@@ -74,7 +74,7 @@ free Expo Go client by QR code, with no build and no store account. A
 development build (`eas build --profile development`) is needed from V2,
 when `react-native-audio-api` arrives. The repository's own packaging (a
 `git archive` zip plus `version.json`, as the siblings do) is a session of
-its own, planned by session 2.
+its own: session 4, straight after the skeleton.
 
 ## Modules
 
@@ -82,8 +82,12 @@ Three modules, each a package of **one npm workspace**: the root
 `package.json` lists `packages/core`, `packages/packs` and `apps/trainer`
 under `workspaces`, and a package reaches the core by a workspace
 dependency on the core's package name at `"*"`, which npm resolves to the
-sibling in the tree, never to a published copy. The skeleton session writes the root `package.json` and the three
-packages; later sessions fill them in.
+sibling in the tree, never to a published copy. The skeleton session (3)
+writes the root `package.json`, `packages/core` and `apps/trainer`;
+`packages/packs` is created by V5, the first session with code for it, and
+added to `workspaces` then (see *Challenge of the cuts* below). The core is
+consumed as TypeScript source: its `exports` point at `src/index.ts`, Metro
+compiles it for the app and `tsx` for Node, and it has no build step.
 
 ```
 apps/trainer ──► packages/core ◄── packages/packs
@@ -127,14 +131,16 @@ Contract:
 
 ### `packages/packs` — the pack builder
 
-Node ESM script; needs LilyPond and the engine checkout. Wired but empty
-until V5.
+Node ESM script; needs LilyPond and the engine checkout. Created in V5,
+when `build.mjs` is written; it does not exist before then.
 
 Responsible for: validating a Configurator config and its `.ly` export
 through the core, writing the pack directory and `manifest.json` with the
 built versions, and, where LilyPond and the engine are present, the
-printables per song and the oracle JSON. Holds the hand-written Kite
-fixture manifest from V1.
+printables per song and the oracle JSON. Until V5 the hand-written Kite
+manifest (session 11) is a core test fixture under
+`packages/core/fixtures/packs/kite-4-369/`, served locally for the demos;
+V5 replaces it with a built pack.
 
 Contract: *in* a config, its `.ly` export and an output directory; *out*
 a directory the core's pack loader accepts (suite `packs-build`); *fails*
@@ -179,6 +185,90 @@ for a bad pack or URL and keeping the last good pack. Checked by suite
   curriculum file.
 - **A server of any kind**: none for 1.0.
 
+### Challenge of the cuts (session 2)
+
+Each module was asked three questions: should it exist now, is its
+contract a promise something can prove, and does the dependency direction
+keep the decisions most likely to change behind a seam.
+
+**`packages/core` — keep, as one package.**
+
+- *Exists now:* yes. Every later session puts its rules here, and it is the
+  only part the run of record can test without a device.
+- *Proof:* suite `core-unit` (`node --test` through `tsx`) proves the
+  parser round trip, seed determinism (property tests over many seeds),
+  the typed errors and the scene for the twelve pitch classes; suite
+  `core-oracle` (session 12, expensive, both LilyPond versions) proves
+  "matches the engine" for the oracle phrases. "Zero runtime dependencies,
+  no React, no Expo, no Node-only APIs" is proved by an architecture test
+  the skeleton adds, `packages/core/test/architecture.test.ts`: the core's
+  `package.json` has no `dependencies`, and every import under
+  `packages/core/src/` is relative — no bare specifier, no `node:` module.
+- *Seams:* the decision most likely to change is the Configurator's
+  schema; the `pack/` loader is the only code that reads raw config and
+  everything downstream takes the typed `Notation`, so a schema change is
+  one loader change plus its tests. The glyphs drawn "by eye" (rests,
+  flags, beams) are the next most likely to change; they stay inside
+  `notation/` behind the scene, which the oracle checks.
+- *Not split further:* `pack/`, `music/`, `curriculum/`, `notation/`,
+  `playback/` and `instruments/` are folders, not packages. They have the
+  same two consumers and change together; packages would add manifests and
+  nothing that a folder does not already give.
+- *How it is consumed:* as TypeScript source, with no build step (see
+  *Modules*). A compiled `dist/` would be a second copy to keep current
+  for no consumer that needs it.
+
+**`packages/packs` — keep the cut, create it in V5.**
+
+- *Exists now:* no. As planned it would be an empty package from the
+  skeleton until V5, and an empty package proves nothing and costs a
+  manifest, a workspace entry and a suite with no tests. It is created by
+  V5, the slice that writes `build.mjs`, and only then joins `workspaces`.
+  The hand-written Kite manifest of session 11 is a core fixture until
+  then, because the core's pack loader is what reads it.
+- *Proof:* suite `packs-build` (V5) builds a pack and loads the output
+  through the core's loader; a bad config or export exits non-zero with
+  the core's validation error.
+- *Seams:* the cut itself is the seam: LilyPond and the engine are needed
+  here and nowhere the app or the core runs.
+
+**`apps/trainer` — keep, as one module.**
+
+- *Exists now:* yes, from the skeleton, so every slice ends on a screen.
+- *Proof:* suite `app-check` (`tsc --noEmit` plus jest-expo) — the
+  control state machine of the exercise screen (session 9) and "show the
+  core's error and keep the last good pack" (session 11) are jest tests;
+  suite `app-web-uat` (V7) proves the flows end to end on the web export.
+  "Draws and plays only" is kept by review, not by a test: the app may
+  import only `react`, `react-native`, Expo packages, `react-native-svg`,
+  the audio libraries and the core.
+- *Seams:* the audio library is the decision most likely to change (it
+  does, at V2); `AudioPort` keeps it to one implementation file per
+  library. The storage of progress is behind one small module in the app.
+
+**Deferred cuts, decided.**
+
+- *Audio as its own package* — stays deferred: it has one consumer, and
+  `AudioPort` is already the seam. Revisit only if a second app appears.
+- *`tools/` as a workspace package* — stays deferred: `build-bank.mjs`,
+  `oracle.mjs` and the fixture copy script are run by hand or by a suite,
+  import the core through `tsx`, and nothing imports them.
+- *Curriculum, songs or instruments as packages or in packs (D4)* — stays
+  deferred: they are data the core's tests read, and out of scope for 1.0
+  as pack content.
+- *A server* — stays out: the production split has none.
+
+**Open operator points, and the session each one blocks.**
+
+- *D12, series 1 order in repeat-mode packs* — needed by session 7 (the V1
+  revision), at the latest before session 9 writes `curriculum.json`.
+- *Sound-bank licence* — before session 6, which commits the first
+  hand-cut piano samples.
+- *Baritone/euphonium as one or two instruments* — before V6's brass
+  session.
+- *Web build as a link rather than an iframe* — before V7's web export
+  session.
+
 ## Phases
 
 Vertical slices, each a thin path through core, screen and sound that the
@@ -188,11 +278,15 @@ feedback step**: the operator writes what to change in
 sessions are rewritten from it before they start. Tests are written with
 each slice; `core-unit` is the run of record from the skeleton on. Session
 2 writes V0 and V1 as numbered sessions in full and the rest as a heading,
-a scope line and the demo. Brief §4 has each session's detail.
+a scope line and the demo. Brief §4 has each session's detail. Numbering:
+session 3 is S1, session 4 the packaging session, sessions 5–6 are S2–S3,
+session 7 revises V1 from Demo 1's feedback, sessions 8–12 are S4–S8, and
+session 13 writes V2's sessions from Demo 2's feedback; each later slice
+ends the same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
 |---|---|---|---|
-| V0 Walking skeleton | 3 | S1 the workspace, three packages, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
+| V0 Walking skeleton | 3 | S1 the workspace, `packages/core` and `apps/trainer`, the architecture test, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
 | V1 Series 1 on piano, from a URL | 5 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
 | V2 Mandolin, two pitches, real audio | 4 | fretboard template and `mandolin.json`; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
 | V3 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 4: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
