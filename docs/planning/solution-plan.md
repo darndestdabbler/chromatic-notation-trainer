@@ -1,0 +1,226 @@
+# Solution plan — `chromatic-notation-trainer`
+
+> Imported 2026-11-19 (session 1) from `docs/planning/brief.md`, which was
+> written from the operator-approved plan
+> `D:\Projects\chromatic-notation-trainer-plan.md` (decisions D1–D12 there).
+> The brief stays the source of the facts (its §3: config fields, pack
+> format, song subset, instruments, audio, sibling pins); this file is the
+> plan the sessions are cut from. Session 2 challenges the cuts below and
+> writes the numbered sessions.
+
+## Objective
+
+Build one cross-platform app (iPhone, Android and the web, one Expo code
+base) that loads a chromatic notation **pack** from a URL and teaches a
+beginner to play from that notation on one of twenty-one instruments:
+
+- an eleven-series **curriculum** of seeded, reproducible exercises (one
+  pitch across whole to eighth notes, then two, three and four pitches
+  fixed and varying, then dotted rhythms, sixteenths, rests, syncopation),
+  with the key introduced after series 1;
+- every staff **drawn on the device from the pack's JSON** (the LilyPond
+  engine's rendering is the test oracle, never what is shown);
+- each phrase **played first** with the instrument's sampled sound and a
+  metronome, then a count-in and play-along; audio at sounding pitch, the
+  staff and fingerings at written pitch;
+- a **fingering picture** for every note, drawn from data;
+- after each series a **public domain song** in three keys suited to the
+  instrument, the student first holding the root (then root and fifth,
+  then I/IV/V roots), from three pitches on optionally the melody;
+- progress kept **on the device**; no account, no server.
+
+Out of scope for 1.0: listening to the student (microphone or MIDI) and
+grading; accounts, sync or any server; chords and multi-voice exercises;
+harmonica and oboe; packs that carry songs or lessons; authoring
+notations (the Configurator does that).
+
+Done when: from the platform site's Kite 4-369 pack, on a phone and in a
+browser, a piano or mandolin beginner plays series 1–11 and every song with
+fingerings and sound; the same build pointed at 45deg-369 shows the same
+exercises with no code change; the oracle suite agrees with the engine on
+notehead positions, colours and hollowness for a fixed phrase set in both
+notations on LilyPond 2.24.2 and 2.26.0; all twenty-one instruments have
+fingerings a teacher accepts and ranges and keys checked against a method
+book; iOS and Android builds are in TestFlight and Play internal testing
+and the web build is linked from the platform site.
+
+## Production split
+
+Answered by the operator in the brief (§2): **nothing of this repository
+runs on a server.** There is no API tier and no database. Three things are
+handed over separately, all static:
+
+1. the **app**, installed on phones or served as static files;
+2. the **notation packs**, static directories served with CORS;
+3. the **sound banks**, bundled with the app (or served beside it and
+   cached).
+
+The only state is the student's progress, stored on the device by the
+app. The only network access is the app fetching a pack (and optionally a
+bank) by URL.
+
+## Handoff artifacts
+
+| Artifact | Built from | Standard command | Hosted by |
+|---|---|---|---|
+| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud; the operator holds the Expo, Apple and Google accounts; no Mac needed) | TestFlight, Play internal testing |
+| Static web build | `apps/trainer` | `npx expo export --platform web` | the platform site, as a link |
+| Notation packs | `packages/packs` | `node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>` | the platform site under `site/packs/` |
+| Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs` (MIT soundfont → one sample every three semitones via `fluidsynth`, notice carried along) | bundled with the app |
+
+The easiest form to test, used from the first slice on, is
+`npx expo start`: the web build in a browser (`--web`) and the app in the
+free Expo Go client by QR code, with no build and no store account. A
+development build (`eas build --profile development`) is needed from V2,
+when `react-native-audio-api` arrives. The repository's own packaging (a
+`git archive` zip plus `version.json`, as the siblings do) is a session of
+its own, planned by session 2.
+
+## Modules
+
+Three modules, each a package of **one npm workspace**: the root
+`package.json` lists `packages/core`, `packages/packs` and `apps/trainer`
+under `workspaces`, and a package reaches the core by a workspace
+dependency on the core's package name at `"*"`, which npm resolves to the
+sibling in the tree, never to a published copy. The skeleton session writes the root `package.json` and the three
+packages; later sessions fill them in.
+
+```
+apps/trainer ──► packages/core ◄── packages/packs
+tools/ (build-bank, oracle) ──► packages/core
+```
+
+Nothing depends on the app; the core depends on nothing (zero runtime
+dependencies, no React, no Expo, no Node-only APIs in what the app
+imports).
+
+### `packages/core` — every rule about music and notation
+
+Pure TypeScript, tested in Node with `node --test` through `tsx`; its suite
+`core-unit` is the run of record.
+
+Responsible for: the pack loader and validator (`pack/`); pitch, key,
+rational duration, time signature, `Phrase` and the LilyPond-subset parser
+and printer (`music/`); `curriculum.json`, the seeded generator and the
+song gate (`curriculum/`); Phrase + config → scene → SVG string
+(`notation/`); Phrase + instrument → timed sounding events, count-in and
+metronome (`playback/`); instrument JSON and the seven fingering templates
+(`instruments/`).
+
+Contract:
+
+- *In:* a Configurator config (schema `"version": "1.0"`) and a pack
+  manifest (`packVersion` 1) as parsed JSON or a URL plus a `fetch`
+  function; songs as text in the LilyPond subset; instrument JSON;
+  `(series, round, seed, key, instrument)` for an exercise.
+- *Out:* a typed `Notation`; a `Phrase` with `print(parse(s))` stable; for
+  the same inputs and seed, the same exercise every time; a scene whose
+  head positions (semitone units), colours and hollowness match the
+  engine's for the oracle phrases; an SVG string the app draws as is; a
+  timed event list at sounding pitch (written pitch plus the instrument's
+  transposition); a fingering SVG keyed by written pitch for every pitch in
+  the instrument's range.
+- *Fails:* by throwing a typed error naming the field or token at fault —
+  an invalid or unsupported config or manifest, a song outside the subset,
+  a pitch outside an instrument's range — never by drawing something
+  wrong silently.
+
+### `packages/packs` — the pack builder
+
+Node ESM script; needs LilyPond and the engine checkout. Wired but empty
+until V5.
+
+Responsible for: validating a Configurator config and its `.ly` export
+through the core, writing the pack directory and `manifest.json` with the
+built versions, and, where LilyPond and the engine are present, the
+printables per song and the oracle JSON. Holds the hand-written Kite
+fixture manifest from V1.
+
+Contract: *in* a config, its `.ly` export and an output directory; *out*
+a directory the core's pack loader accepts (suite `packs-build`); *fails*
+with a non-zero exit and the validation error when the config or export is
+invalid, or when a printable is asked for without LilyPond.
+
+### `apps/trainer` — the Expo app
+
+Expo (TypeScript, Expo Router, SDK pinned). Only draws and plays.
+
+Responsible for: pack URL entry and cache, instrument picker, curriculum
+map, exercise screen (staff, cursor, play, count-in, play-along, tempo,
+loop, new seed), song screen (part and key choice), key lesson, settings,
+progress on the device; the `AudioPort` interface with an `expo-audio`
+implementation (Expo Go, V0–V1) and a `react-native-audio-api`
+implementation (development build, from V2).
+
+Contract: *in* a pack URL, an instrument and the student's taps; *out*
+the core's SVG and fingering drawn with `react-native-svg`, sound through
+`AudioPort`, progress saved locally; *fails* by showing the core's error
+for a bad pack or URL and keeping the last good pack. Checked by suite
+`app-check` (`tsc --noEmit` plus jest-expo) and, at V7, `app-web-uat`
+(Playwright over the web export).
+
+### Why these cuts
+
+- **Core apart from the app** so every notation rule is testable in Node
+  without a device, and the run of record needs nothing but Node.
+- **Packs apart from the core** because building a pack needs LilyPond and
+  the engine; the core and the app must never need them.
+- **The app as one module**: screens, audio and storage change together
+  and have one consumer.
+
+### Cuts deferred
+
+- **Audio as its own package**: the `AudioPort` interface lives in the app
+  until a second consumer exists.
+- **`tools/` as a workspace package**: `build-bank.mjs` and `oracle.mjs`
+  stay plain scripts importing the core.
+- **Curriculum, songs or instruments as their own packages or in packs**
+  (D4): they stay data in the core; a pack may later point at an extra
+  curriculum file.
+- **A server of any kind**: none for 1.0.
+
+## Phases
+
+Vertical slices, each a thin path through core, screen and sound that the
+operator runs on the web and in Expo Go at its end, closed by a **demo and
+feedback step**: the operator writes what to change in
+`docs/planning/feedback.md` under a dated heading, and the next slice's
+sessions are rewritten from it before they start. Tests are written with
+each slice; `core-unit` is the run of record from the skeleton on. Session
+2 writes V0 and V1 as numbered sessions in full and the rest as a heading,
+a scope line and the demo. Brief §4 has each session's detail.
+
+| Slice | Sessions | Key deliverables | Demo |
+|---|---|---|---|
+| V0 Walking skeleton | 3 | S1 the workspace, three packages, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
+| V1 Series 1 on piano, from a URL | 5 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
+| V2 Mandolin, two pitches, real audio | 4 | fretboard template and `mandolin.json`; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
+| V3 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 4: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
+| V4 The whole curriculum | 5 | series 4–11 and their songs; rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 5: everything, two instruments, one notation |
+| V5 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, both reference packs built and handed to the umbrella; 45deg-369 under the oracle | 6: the same exercises in 45deg-369, switched by URL |
+| V6 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 7: one exercise on three borrowed instruments |
+| V7 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+
+**Ordering.** V0 → V1 → V2 → V3 → V4, each gated by its demo. V5 waits
+for Configurator 1.0.2 and may follow V3 if that lands early. V6 may
+interleave with V4 and V5. V7 is last. Until V5, nothing is needed from the
+sibling repositories beyond the Configurator's Kite fixture (copied by a
+script that records the pinned commit) and the engine checkout for
+`core-oracle`. Pins: Configurator `v1.0.2`, engine `v1.2.0`, or their
+`main` commits until tagged.
+
+**Releases.** Proposed: **1.0.0** at the end of V7 (the first public
+release). No release before it; demos run from the working tree.
+
+## Open points for the operator
+
+From the operator's plan, §9, still open:
+
+- D12: in Kite, series 1 opens on four-head whole notes. Keep the
+  operator's order, or start repeat-mode packs on quarter notes?
+- Baritone/euphonium: two instruments (bass clef at pitch, treble clef in
+  Bb), as planned, or one with a switch?
+- Web build on the platform site as a link (the umbrella amendment) rather
+  than an iframe — confirm.
+- Sound-bank licence: the built samples ship under the soundfont's MIT
+  notice — confirm.
