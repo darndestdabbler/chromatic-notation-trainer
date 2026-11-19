@@ -14,6 +14,17 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | ---: | --- | --- | --- |
 | 1 | Author or import the solution plan | no | 2026-11-19 |
 | 2 | Challenge the plan, then break it into numbered sessions | no | 2026-11-19 |
+| 3 | Skeleton — the workspace, the core and the app | no | 2026-11-19 |
+| 4 | Packaging — the source archive | — | not declared |
+| 5 | One note on the Kite staff (V0 S2, Demo 1a) | — | not declared |
+| 6 | It makes a sound (V0 S3, Demo 1b and feedback) | — | not declared |
+| 7 | Revise V1 from Demo 1's feedback | — | not declared |
+| 8 | Phrases and durations (V1 S4) | — | not declared |
+| 9 | Series 1 generator and the exercise screen (V1 S5) | — | not declared |
+| 10 | Keyboard fingering and the piano (V1 S6) | — | not declared |
+| 11 | Pack from a URL and the bank builder (V1 S7) | — | not declared |
+| 12 | First oracle check and Demo 2 (V1 S8) | — | not declared |
+| 13 | Write V2's sessions from Demo 2's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -26,3 +37,9 @@ Import the operator-approved brief (docs/planning/brief.md, drawn from D:\Projec
 **Releasable: no.**
 
 Challenge the cuts of docs/planning/solution-plan.md and record the answers in its rationale: for each module (packages/core, packages/packs, apps/trainer) whether it should exist now, whether its contract is a promise a named suite or test can prove, and whether the dependency direction hides the decisions most likely to change (the Configurator schema behind the typed Notation, the audio library behind AudioPort, the curriculum as data); decide each deferred cut (audio package, tools/ as a package, curriculum/songs/instruments as packages, a server) or say why it stays deferred; say how the core is consumed (as TypeScript source, no build step) and which architecture test the skeleton adds; and say when each open operator point blocks. Then append numbered sessions to docs/sessions/session-plan.md: session 3 the skeleton (workspace, packages, suites core-unit and app-check, architecture test, README), session 4 the packaging session (git archive pack, no push, checked by dabbler packaging --rehearse), sessions 5-6 the rest of V0 ending in Demo 1 and feedback, session 7 a plan session revising V1 from that feedback, sessions 8-12 V1 in full ending in Demo 2, and session 13 a plan session that writes V2's sessions from Demo 2's feedback; V2-V7 and the proposed release 1.0.0 are kept as unnumbered slice headings with a scope line and their demo, as the brief directs.
+
+### Session 3 — Skeleton — the workspace, the core and the app
+
+**Releasable: no.**
+
+Lay down the walking skeleton: a private root package.json declaring the npm workspace (packages/core and apps/trainer) with its lock file and node_modules ignored; packages/core as dependency-free TypeScript consumed as source (exports at src/index.ts, tsx its one devDependency, a node --test script), with src/index.ts exporting the app's title, its test, and the architecture test proving the core's package.json has no dependencies and every import under src/ is relative; apps/trainer scaffolded with create-expo-app (TypeScript, Expo Router, SDK 58 pinned exactly at expo 58.0.26) and pruned to a minimal Stack layout and an index screen that shows the core's exported title, depending on the core at "*", with react-native-svg, jest-expo and a check script (tsc --noEmit then jest) and one jest test rendering the index screen; and the suites core-unit and app-check declared in dabbler.yaml, with README.md describing the handoff artifacts and how to run the app (npx expo start, --web, Expo Go).

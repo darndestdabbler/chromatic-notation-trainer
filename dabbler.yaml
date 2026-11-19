@@ -9,24 +9,24 @@
 schema_version: 1
 posture: greenfield  # no tracked source or build file when bootstrap ran: the framework lays out new projects. Changing this word to maintenance changes it.
 
-# No suite is declared, because nothing in this repository says how its
-# tests run. Setup reads what is there -- a pytest section, a
-# `scripts.test`, a POM or a solution at the root or two levels below it
-# -- and where none of it says how the tests run, it declares nothing
-# rather than emitting a command that would fail on its first use. That is
-# a declaration, not an omission.
-#
-# Declare the suite yourself -- a name, the command that runs it, the paths
-# it covers, and where its tests live:
-#
-#   testing:
-#     suites:
-#       - name: python
-#         command: python -m pytest
-#         expensive: true
-#         covers: ["."]
-#         test_roots: [tests]
-#         test_glob: "test_*.py"
+# The suites. core-unit is the run of record: the core's node --test suite
+# through tsx, with a per-test time limit in its script. app-check is the
+# app's type check and its jest-expo tests, with a per-test time limit in
+# its script; it covers the core's source because the app imports it.
+testing:
+  suites:
+    - name: core-unit
+      command: npm test -w packages/core
+      expensive: true
+      whole_at_close: true
+      runs_whole: true
+      covers: [packages/core/]
+      test_roots: [packages/core/test]
+      test_glob: "*.test.ts"
+    - name: app-check
+      command: npm run check -w apps/trainer
+      expensive: true
+      covers: [apps/trainer/, packages/core/src/]
 
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never

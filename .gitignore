@@ -2,3 +2,6 @@
 # verification round after the tree it describes, so committing it
 # makes verified work look like it changed post-verification.
 .dabbler/
+
+# npm workspace dependencies
+node_modules/
