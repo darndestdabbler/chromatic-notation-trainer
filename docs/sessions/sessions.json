@@ -92,9 +92,9 @@
     {
       "number": 5,
       "title": "One note on the Kite staff (V0 S2, Demo 1a)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-11-19T20:39:59.336000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-11-19T20:58:24.572000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
