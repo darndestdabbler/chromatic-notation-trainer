@@ -18,7 +18,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 4 | Packaging — the source archive | no | 2026-11-19 |
 | 5 | One note on the Kite staff (V0 S2, Demo 1a) | no | 2026-11-19 |
 | 6 | It makes a sound (V0 S3, Demo 1b and feedback) | no | 2026-11-20 |
-| 7 | Revise V1 from Demo 1's feedback | — | not declared |
+| 7 | Revise V1 from Demo 1's feedback | no | 2026-11-20 |
 | 8 | Phrases and durations (V1 S4) | — | not declared |
 | 9 | Series 1 generator and the exercise screen (V1 S5) | — | not declared |
 | 10 | Keyboard fingering and the piano (V1 S6) | — | not declared |
@@ -61,3 +61,9 @@ Put one Kite 4-369 quarter note on screen (V0 S2, Demo 1a). A root script, tools
 **Releasable: no.**
 
 Make the shown note sound. The core gains playback/note.ts: a written MIDI pitch plus an instrument's transposition (semitones from written to sounding: 0 concert, -2 B-flat, -9 E-flat alto) gives the sounding MIDI number and its frequency (A4 = 440 Hz), and a timed event list for one note (start 0, duration from beats and tempo), tested in packages/core/test/playback/note.test.ts. A provisional piano bank of twelve samples, one every three semitones from MIDI 39 (E-flat 2) to 72 (C5) so that written C3-C5 is covered at concert, B-flat and E-flat pitch, is cut by hand this once from MuseScore 4's MS Basic.sf3 (MuseScore General 0.2, FluidR3-derived, MIT; the operator confirmed the licence) and committed under apps/trainer/assets/sounds/piano/ with the soundfont's notice. The app gains the AudioPort interface, its expo-audio implementation, and a piano bank module that picks the nearest sample for a sounding pitch and the playback rate 2^(semitones/12) that shifts it there, with a jest test against a faked AudioPort; tapping the staff on the home screen plays the shown note at concert pitch. A dated Demo 1b heading in docs/planning/feedback.md says how to tap and hear it on the phone and the web, for the operator's Demo 1 feedback before session 7.
+
+### Session 7 — Revise V1 from Demo 1's feedback
+
+**Releasable: no.**
+
+Revise V1 from Demo 1's feedback and the operator's answer on D12 (given 2026-11-20: keep series 1's order whole, half, quarter, eighth, with the staff following the pack, so Kite opens on four-head whole notes). Amend sessions 8-12 of docs/sessions/session-plan.md: session 9's seeded generator takes one parameter set (notes per measure, pitch domain, sequence type, rhythm type), with series 1's rounds as curated learning-path presets of it, and supports the chromatic sequence; its control state machine becomes a media player (play, pause, replay the measure or any given note, auto-advance, a cycle choice of the measure or the measure sequence, a speed choice of 0.25x to 2x defaulting to 1x that scales the event list's tempo and never the samples' playback rate); its exercise screen shows those controls and creates the bank's players when it opens, removing the first-tap delay; session 11's settings keep the speed instead of a tempo; session 12's Demo 2 says to check the controls, the speed and the first tap. Add to Later slices the deferred items: the a la carte menu, a suggested pace kept just below frustration, and longer or looped samples for sustained instruments in V6. Record in docs/planning/solution-plan.md a Demo 1 feedback note saying what changed and why, add learning paths and a la carte sequences to the objective as a platform requirement built incrementally, and mark D12 answered.

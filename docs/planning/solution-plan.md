@@ -18,6 +18,11 @@ beginner to play from that notation on one of twenty-one instruments:
   pitch across whole to eighth notes, then two, three and four pitches
   fixed and varying, then dotted rhythms, sixteenths, rests, syncopation),
   with the key introduced after series 1;
+- **learning paths and à la carte sequences**, a platform requirement
+  built incrementally: one generator with one parameter set (notes per
+  measure, pitch domain, sequence type, rhythm type), a learning-path
+  step being a curated preset of it and à la carte letting the learner
+  set it directly;
 - every staff **drawn on the device from the pack's JSON** (the LilyPond
   engine's rendering is the test oracle, never what is shown);
 - each phrase **played first** with the instrument's sampled sound and a
@@ -260,8 +265,8 @@ keep the decisions most likely to change behind a seam.
 
 **Open operator points, and the session each one blocks.**
 
-- *D12, series 1 order in repeat-mode packs* — needed by session 7 (the V1
-  revision), at the latest before session 9 writes `curriculum.json`.
+- *D12, series 1 order in repeat-mode packs* — answered 2026-11-20 (session
+  7): keep whole, half, quarter, eighth; the staff follows the pack.
 - *Sound-bank licence* — before session 6, which commits the first
   hand-cut piano samples.
 - *Baritone/euphonium as one or two instruments* — before V6's brass
@@ -306,12 +311,44 @@ script that records the pinned commit) and the engine checkout for
 **Releases.** Proposed: **1.0.0** at the end of V7 (the first public
 release). No release before it; demos run from the working tree.
 
+### Demo 1 feedback (2026-11-20, session 7)
+
+From Demo 1a and 1b (`docs/planning/feedback.md`) and the operator's
+answer on D12. The interface stands; what changed:
+
+- **session 9** — the generator takes one parameter set (notes per
+  measure, pitch domain, sequence type, rhythm type), and series 1's
+  rounds in `curriculum.json` are learning-path presets of it, in the
+  order D12 kept (whole, half, quarter, eighth). One generator serves
+  both learning paths and à la carte, so the later menu needs no second
+  one. The chromatic sequence is a sequence type from the start.
+- **session 9** — the exercise control state machine becomes a media
+  player against "too much manual clicking": play, pause, replay the
+  measure or a given note, auto-advance, a cycle choice (the measure or
+  the measure sequence) and a speed choice of 0.25x to 2x, default 1x.
+  The speed scales the tempo of the core's event list, never the
+  samples' playback rate, because the playback rate sets the pitch.
+- **session 9** — the exercise screen creates the bank's players when it
+  opens, removing the first-tap delay (each player was created and
+  loaded on its first tap). What latency remains on the web is the HTML
+  audio element's, which V2's `react-native-audio-api` replaces.
+- **session 11** — settings keep the player's speed in place of a tempo.
+- **session 12** — Demo 2 also checks the controls, that the speed
+  changes the tempo and not the pitch, and the first tap.
+
+Deferred, listed under *Later slices* in the session plan: the à la
+carte menu (session 13 places it from Demo 2's feedback), a suggested
+pace kept just below the learner's frustration level, and, for V6,
+longer or looped samples for sustained instruments, so a slow pace does
+not cut them short. Sessions 8 and 10 are unchanged, and no session was
+added or renumbered.
+
 ## Open points for the operator
 
-From the operator's plan, §9, still open:
+From the operator's plan, §9 (D12 answered):
 
-- D12: in Kite, series 1 opens on four-head whole notes. Keep the
-  operator's order, or start repeat-mode packs on quarter notes?
+- D12: answered 2026-11-20 — keep whole, half, quarter, eighth in every
+  pack; the staff follows the pack, so Kite opens on four-head whole notes.
 - Baritone/euphonium: two instruments (bass clef at pitch, treble clef in
   Bb), as planned, or one with a switch?
 - Web build on the platform site as a link (the umbrella amendment) rather

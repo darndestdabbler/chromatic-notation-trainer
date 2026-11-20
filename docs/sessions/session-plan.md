@@ -222,17 +222,30 @@ starting with the skeleton session.
 ### Session 9: Series 1 generator and the exercise screen (V1 S5)
 
 1. Register.
-2. Core `curriculum/`: `curriculum.json` with series 1 only (one pitch;
-   rounds whole, half, quarter, eighth, in the order D12 settled) and the
-   seeded generator. Tests in `packages/core/test/curriculum/` (suite
-   `core-unit`): the same seed gives the same exercise, and property tests
-   over many seeds keep every exercise inside its round's rules.
-3. App: the exercise control state machine (play with the cursor
-   following the timeline, count-in then play-along with metronome clicks,
-   tempo, loop, new seed, next round) as a plain module, with jest tests
-   of its transitions (suite `app-check`).
-4. App: the exercise screen wiring the staff, the cursor and that state
-   machine to `AudioPort`, with a jest render test (suite `app-check`).
+2. Core `curriculum/`: the seeded generator, taking one parameter set —
+   notes per measure, pitch domain (chromatic for now), sequence type
+   (one pitch, and the chromatic sequence) and rhythm type (uniform for
+   now) — and `curriculum.json` with series 1 only, its rounds whole,
+   half, quarter and eighth (the order D12 settled: the staff follows the
+   pack, so Kite opens on four-head whole notes), each round a
+   learning-path preset of those parameters. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the same seed
+   gives the same exercise, a preset and the same parameters given
+   directly give the same exercise, and property tests over many seeds
+   keep every exercise inside its round's rules.
+3. App: the exercise player as a plain state machine: play, pause, replay
+   the measure or a given note, auto-advance with the cursor following the
+   timeline, a cycle choice (the measure, or the measure sequence such as
+   the chromatic sequence), a speed choice of 0.25x, 0.5x, 0.75x, 1x,
+   1.25x, 1.5x and 2x defaulting to 1x — scaling the tempo of the core's
+   event list and never the samples' playback rate, which sets the pitch —
+   count-in then play-along with metronome clicks, new seed and next
+   round. Jest tests of its transitions (suite `app-check`).
+4. App: the exercise screen wiring the staff, the cursor and that player
+   to `AudioPort`, with the player's controls (play/pause, replay, the
+   cycle dropdown and the speed slider), and creating the bank's players
+   when the screen opens so the first tap sounds at once; a jest render
+   test (suite `app-check`).
 
 ### Session 10: Keyboard fingering and the piano (V1 S6)
 
@@ -257,8 +270,8 @@ starting with the skeleton session.
    typed error.
 3. App: the pack URL screen with the two platform-site defaults and the
    local one, keeping the last good pack and showing the core's error for
-   a bad one; the instrument picker (piano only); settings (tempo,
-   colourblind-safe palette, metronome) kept on the device. Jest tests
+   a bad one; the instrument picker (piano only); settings (the player's
+   speed, colourblind-safe palette, metronome) kept on the device. Jest tests
    (suite `app-check`) for keep-last-good and the settings store.
 4. `tools/build-bank.mjs`: soundfont preset → one sample every three
    semitones via `fluidsynth`, the MIT notice carried along; the piano
@@ -276,8 +289,11 @@ starting with the skeleton session.
    its command), kept apart from `core-unit` so the run of record needs
    only Node.
 3. Add a dated *Demo 2* heading to `docs/planning/feedback.md`: series 1 on
-   piano, Kite loaded from a URL, on the phone and on the web. The
-   operator writes Demo 2's feedback under it before session 13.
+   piano, Kite loaded from a URL, on the phone and on the web; check the
+   player's controls (play, pause, replay, auto-advance, cycle), that the
+   speed changes the tempo and not the pitch, and that the first tap
+   sounds without delay. The operator writes Demo 2's feedback under it
+   before session 13.
 
 ### Session 13: Write V2's sessions from Demo 2's feedback
 
@@ -296,6 +312,15 @@ starting with the skeleton session.
 Each slice is broken into numbered sessions by the plan session that ends
 the slice before it, from that slice's demo feedback. They are listed here
 so the whole road is visible; none of them is a session yet.
+
+**Deferred from Demo 1's feedback, for a plan session to place.** The
+*à la carte* menu, letting the learner set the generator's parameters
+(notes per measure 1–8, the larger counts in landscape; pitch domain;
+sequence type; rhythm type) directly, with more values of each added
+slice by slice — placed by session 13 from Demo 2's feedback. A
+suggested pace, from how well the learner keeps up, kept just below
+frustration. For V6, longer or looped samples for sustained instruments,
+so a slow pace does not cut them short.
 
 **V2 — Mandolin, two pitches, real audio (about 4 sessions).** Fretboard
 template and `mandolin.json`; series 2–3 with the key in a first, plain
