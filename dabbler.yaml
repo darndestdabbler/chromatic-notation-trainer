@@ -31,18 +31,14 @@ testing:
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never
 # shell strings, and `push` naming the credential rather than holding it.
-# This repository declares none, and that is the declaration: it publishes
-# to no feed today. A feed that is a folder on disk -- a drive path, a UNC
-# path or file:// -- takes no credential: leave `secret` out, and the push
-# runs without one. `dabbler packaging --dry-run` rehearses the block and
-# exits 0 when it loads, in a session that may not publish too;
-# `dabbler packaging --rehearse` runs the pack and pushes nothing.
-#
-#   packaging:
-#     pack:
-#       argv: ["dotnet", "pack", "-c", "Release", "-o", "{output}"]
-#     push:
-#       argv: ["dotnet", "nuget", "push", "{artifact}",
-#              "--source", "{feed}", "--api-key", "{secret}"]
-#       feed: https://pkgs.dev.azure.com/<org>/_packaging/<feed>/nuget/v3/index.json
-#       secret: DABBLER_FEED_PAT
+# This repository declares a pack and no push: the artifact is a zip source
+# archive of the trunk (`git archive` of HEAD), and it publishes to no feed.
+# `dabbler packaging --dry-run` rehearses the block and exits 0 when it
+# loads, in a session that may not publish too; `dabbler packaging
+# --rehearse` runs the pack and pushes nothing. `.gitattributes` lists what
+# the archive leaves out; `--worktree-attributes` makes a rehearsal honour an
+# uncommitted change to it (on the release trunk the result is the same).
+packaging:
+  pack:
+    argv: ["git", "archive", "--format=zip", "--worktree-attributes",
+           "--output={output}/chromatic-notation-trainer-{version}.zip", "HEAD"]

@@ -15,7 +15,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 1 | Author or import the solution plan | no | 2026-11-19 |
 | 2 | Challenge the plan, then break it into numbered sessions | no | 2026-11-19 |
 | 3 | Skeleton — the workspace, the core and the app | no | 2026-11-19 |
-| 4 | Packaging — the source archive | — | not declared |
+| 4 | Packaging — the source archive | no | 2026-11-19 |
 | 5 | One note on the Kite staff (V0 S2, Demo 1a) | — | not declared |
 | 6 | It makes a sound (V0 S3, Demo 1b and feedback) | — | not declared |
 | 7 | Revise V1 from Demo 1's feedback | — | not declared |
@@ -43,3 +43,9 @@ Challenge the cuts of docs/planning/solution-plan.md and record the answers in i
 **Releasable: no.**
 
 Lay down the walking skeleton: a private root package.json declaring the npm workspace (packages/core and apps/trainer) with its lock file and node_modules ignored; packages/core as dependency-free TypeScript consumed as source (exports at src/index.ts, tsx its one devDependency, a node --test script), with src/index.ts exporting the app's title, its test, and the architecture test proving the core's package.json has no dependencies and every import under src/ is relative; apps/trainer scaffolded with create-expo-app (TypeScript, Expo Router, SDK 58 pinned exactly at expo 58.0.26) and pruned to a minimal Stack layout and an index screen that shows the core's exported title, depending on the core at "*", with react-native-svg, jest-expo and a check script (tsc --noEmit then jest) and one jest test rendering the index screen; and the suites core-unit and app-check declared in dabbler.yaml, with README.md describing the handoff artifacts and how to run the app (npx expo start, --web, Expo Go).
+
+### Session 4 — Packaging — the source archive
+
+**Releasable: no.**
+
+Declare how this repository packs a release, as its siblings do: add a `packaging:` block to `dabbler.yaml` whose `pack` is `git archive --format=zip --worktree-attributes --output={output}/chromatic-notation-trainer-{version}.zip HEAD` and which has no `push`, since it publishes to no feed; add `.gitattributes` marking `/.vscode`, `/AGENTS.md`, `/CLAUDE.md`, `/docs/sessions`, `/docs/transcripts` and `/docs/planning` `export-ignore` so the archive leaves out editor settings, AI-engine instructions and process records; and add `version.json` at `{ "version": "0.0.0" }` until V7 sets 1.0.0. The block is proven by `dabbler packaging --rehearse`, which packs and pushes nothing.
