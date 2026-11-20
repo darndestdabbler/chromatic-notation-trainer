@@ -1,0 +1,89 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { expoAudioPort } from '../src/audio/expoAudioPort';
+import { CLICK_SAMPLE, PIANO_SAMPLES } from '../src/audio/pianoBank';
+import ExerciseScreen from '../src/app/exercise';
+
+jest.mock('../src/audio/expoAudioPort', () => ({ expoAudioPort: { play: jest.fn(), preload: jest.fn() } }));
+// A host element standing in for SvgXml, so a test can read the SVG a line draws.
+jest.mock('react-native-svg', () => ({
+  SvgXml: (props: { testID: string; xml: string; width: number; height: number }) =>
+    require('react').createElement('SvgXml', props),
+}));
+
+const play = expoAudioPort.play as jest.Mock;
+const preload = expoAudioPort.preload as jest.Mock;
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  play.mockClear();
+  preload.mockClear();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+/** A drawn line: its SVG, its width in pixels, its viewBox, its heads' x and the cursor band. */
+function line(i: number) {
+  const { xml, width } = screen.getByTestId(`staff-line-${i}`).props as { xml: string; width: number };
+  const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  const heads = [...xml.matchAll(/<path [^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
+  const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"/);
+  const highlighted = band ? heads.filter((x) => x >= Number(band[1]) && x <= Number(band[1]) + Number(band[2])) : [];
+  return { heads, highlighted, left, scale: width / boxWidth };
+}
+
+test('the exercise screen draws the staff and shows series 1, whole notes, at 1x', async () => {
+  await render(<ExerciseScreen />);
+  expect(screen.getByTestId('staff')).toBeTruthy();
+  expect(screen.getByText('Series 1 · Whole notes')).toBeTruthy();
+  expect(screen.getByText('1x')).toBeTruthy();
+});
+
+test('the first whole note is drawn as four Kite heads, and the cursor highlights those four', async () => {
+  await render(<ExerciseScreen />);
+  const first = line(0);
+  expect(first.heads.length).toBeGreaterThanOrEqual(8);
+  expect(first.highlighted).toEqual(first.heads.slice(0, 4));
+});
+
+test('tapping a note moves the cursor to it and sounds it once', async () => {
+  await render(<ExerciseScreen />);
+  const before = line(0);
+  const target = before.heads[5];
+  await fireEvent.press(screen.getByRole('button', { name: /^Staff line 1/ }), {
+    nativeEvent: { locationX: (target - before.left) * before.scale },
+  });
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(line(0).highlighted).toEqual(before.heads.slice(4, 8));
+});
+
+test('opening the screen preloads every piano sample and the click', async () => {
+  await render(<ExerciseScreen />);
+  expect(preload).toHaveBeenCalledTimes(1);
+  expect(preload.mock.calls[0][0]).toEqual([...Object.values(PIANO_SAMPLES), CLICK_SAMPLE]);
+});
+
+test('play counts in with clicks and turns the button to pause; pause turns it back', async () => {
+  await render(<ExerciseScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
+  expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+  await act(async () => {
+    jest.advanceTimersByTime(0);
+  });
+  expect(play).toHaveBeenCalledWith(CLICK_SAMPLE, expect.any(Number));
+  await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+  expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+  play.mockClear();
+  await act(async () => {
+    jest.advanceTimersByTime(60_000);
+  });
+  expect(play).not.toHaveBeenCalled();
+});
+
+test('next round shows half notes', async () => {
+  await render(<ExerciseScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Next round' }));
+  expect(screen.getByText('Series 1 · Half notes')).toBeTruthy();
+});
