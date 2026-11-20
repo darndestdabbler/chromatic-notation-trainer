@@ -1,12 +1,17 @@
-import { appTitle, loadNotation, quarterNoteScene, sceneToSvg } from '@cnt/core';
+import { appTitle, loadNotation, quarterNoteScene, sceneToSvg, soundingPitch } from '@cnt/core';
 import kiteConfig from '@cnt/core/fixtures/kite-4-369-config.json';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { expoAudioPort } from '@/audio/expoAudioPort';
+import { playPiano } from '@/audio/pianoBank';
 import PitchStepper from '@/components/PitchStepper';
 
 const notation = loadNotation(kiteConfig);
+
+/** The piano is a concert instrument: it sounds as written. */
+const PIANO_TRANSPOSITION = 0;
 
 /**
  * Middle C, and the range the stepper covers: C3 to C5, two octaves with
@@ -24,7 +29,13 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{appTitle}</Text>
-      <SvgXml testID="staff" xml={svg} width="100%" height={320} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Play the note"
+        onPress={() => playPiano(expoAudioPort, soundingPitch(pitch, PIANO_TRANSPOSITION))}
+        style={styles.staff}>
+        <SvgXml testID="staff" xml={svg} width="100%" height={320} />
+      </Pressable>
       <PitchStepper value={pitch} min={LOWEST} max={HIGHEST} onChange={setPitch} />
     </View>
   );
@@ -38,6 +49,7 @@ const styles = StyleSheet.create({
     gap: 24,
     padding: 16,
   },
+  staff: { alignSelf: 'stretch' },
   title: {
     fontSize: 24,
     fontWeight: '600',

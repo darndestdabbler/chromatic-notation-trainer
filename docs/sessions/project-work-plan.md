@@ -17,7 +17,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 3 | Skeleton — the workspace, the core and the app | no | 2026-11-19 |
 | 4 | Packaging — the source archive | no | 2026-11-19 |
 | 5 | One note on the Kite staff (V0 S2, Demo 1a) | no | 2026-11-19 |
-| 6 | It makes a sound (V0 S3, Demo 1b and feedback) | — | not declared |
+| 6 | It makes a sound (V0 S3, Demo 1b and feedback) | no | 2026-11-20 |
 | 7 | Revise V1 from Demo 1's feedback | — | not declared |
 | 8 | Phrases and durations (V1 S4) | — | not declared |
 | 9 | Series 1 generator and the exercise screen (V1 S5) | — | not declared |
@@ -55,3 +55,9 @@ Declare how this repository packs a release, as its siblings do: add a `packagin
 **Releasable: no.**
 
 Put one Kite 4-369 quarter note on screen (V0 S2, Demo 1a). A root script, tools/copy-fixtures.mjs, reads cnb/fixtures/kite-4-369-config.json at the pinned Configurator tag v1.1.0 (git show from the sibling checkout, ../chromatic-notation-configurator by default), writes it to packages/core/fixtures/ and records the tag and commit in packages/core/fixtures/SOURCES.json; its --check mode exits non-zero when the copy or the record is not current. The core's pack/ module validates parsed config JSON into a typed Notation (shapes, staff, ledgers, noteheadRules, durations, display), throwing a NotationError that names the field at fault for a missing or wrong-typed field and for an unsupported one (a version other than "1.0", an unknown representationMode, an enabled pitchAxis, a legacy palette section -- the Configurator moved colours onto noteheadRules, so head colour comes from the rules, black when none applies). The core's notation/ module turns one written pitch (MIDI number) at a quarter into a scene -- staff lines from semitonePattern around the midpoint, the head's shape, hollowness and colour by resolving noteheadRules in priority order, the stem from the shape's crotchet anchor, ledgers by the ledger templates and proximity rule, all in semitone units -- and renders the scene to an SVG string, porting the semantics of the Configurator's staff and ledger code at the same tag. The app's index screen draws that SVG with react-native-svg's SvgXml under a pitch stepper (down/up a semitone, showing the pitch name), and docs/planning/feedback.md gains a dated Demo 1a heading saying how to run it and what to look at.
+
+### Session 6 — It makes a sound (V0 S3, Demo 1b and feedback)
+
+**Releasable: no.**
+
+Make the shown note sound. The core gains playback/note.ts: a written MIDI pitch plus an instrument's transposition (semitones from written to sounding: 0 concert, -2 B-flat, -9 E-flat alto) gives the sounding MIDI number and its frequency (A4 = 440 Hz), and a timed event list for one note (start 0, duration from beats and tempo), tested in packages/core/test/playback/note.test.ts. A provisional piano bank of twelve samples, one every three semitones from MIDI 39 (E-flat 2) to 72 (C5) so that written C3-C5 is covered at concert, B-flat and E-flat pitch, is cut by hand this once from MuseScore 4's MS Basic.sf3 (MuseScore General 0.2, FluidR3-derived, MIT; the operator confirmed the licence) and committed under apps/trainer/assets/sounds/piano/ with the soundfont's notice. The app gains the AudioPort interface, its expo-audio implementation, and a piano bank module that picks the nearest sample for a sounding pitch and the playback rate 2^(semitones/12) that shifts it there, with a jest test against a faked AudioPort; tapping the staff on the home screen plays the shown note at concert pitch. A dated Demo 1b heading in docs/planning/feedback.md says how to tap and hear it on the phone and the web, for the operator's Demo 1 feedback before session 7.

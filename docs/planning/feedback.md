@@ -18,3 +18,22 @@ and on down to C3 and up to C5. For each pitch, check the head's shape
 its stem is on, and the ledgers below and above the staff and at middle C.
 
 **Feedback.** Write what to change here.
+
+## Demo 1b (2026-11-20)
+
+**Run it.** From `apps/trainer`, as for Demo 1a:
+
+- in a browser: `npx expo start --web`;
+- on the phone: `npx expo start`, then scan the QR code with Expo Go.
+
+**Listen for.** Tap the staff and hear the shown note on a piano, at
+concert pitch. Step from C3 to C5 with − and +, tapping at each pitch, on
+the phone and in the browser. Check that each note sounds at the pitch
+shown and a semitone from its neighbours, that the tone stays even across
+the range (the bank has one sample every three semitones, each stretched
+at most a semitone), that the sound starts promptly, and that a quick
+second tap restarts the note. On the phone, it should sound with the
+silent switch on.
+
+**Feedback.** Write Demo 1's feedback here, for both 1a and 1b, before
+session 7.

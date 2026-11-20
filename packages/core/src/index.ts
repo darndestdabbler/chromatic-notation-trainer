@@ -17,3 +17,6 @@ export type {
 export { quarterNoteScene, resolveHead } from "./notation/scene";
 export type { ResolvedHead, Scene, SceneHead, SceneStem } from "./notation/scene";
 export { sceneToSvg } from "./notation/svg";
+
+export { frequency, noteEvents, soundingPitch } from "./playback/note";
+export type { NoteEvent } from "./playback/note";
