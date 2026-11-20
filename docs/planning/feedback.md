@@ -35,5 +35,45 @@ at most a semitone), that the sound starts promptly, and that a quick
 second tap restarts the note. On the phone, it should sound with the
 silent switch on.
 
-**Feedback.** Write Demo 1's feedback here, for both 1a and 1b, before
-session 7.
+**Feedback** (Demo 1a and 1b, given 2026-11-20, run on the web).
+
+1. **The interface is pretty good**, generally speaking.
+2. **Too much manual clicking.** Add media-player controls for playing,
+   auto-advancing, pausing and replaying the full measure or any given
+   note:
+   - a **cycle** dropdown: cycle the measure, or the measure sequence
+     (here, the chromatic scale);
+   - a **speed** slider defaulting to 1x, with 0.25x, 0.5x, 0.75x, 1.25x,
+     1.5x and 2x.
+3. **Learning paths and à la carte sequences** — a platform requirement,
+   to be built incrementally. Menu options let the learner either have
+   the system present **learning-path** sequences, or invoke **à la
+   carte** sequences by choosing:
+   - (a) the **number of notes at a time**: 1, 2, 3, 4 … 8 (the larger
+     counts may need the phone turned to landscape);
+   - (b) the **scale and mode domain**: chromatic, or a particular scale
+     or mode;
+   - (c) the **sequence type**: chromatic sequence, a specific scale's
+     sequence, intervals on a specific scale, random notes from a scale,
+     random chromatic notes, and so on;
+   - (d) the **rhythm type**: uniform, mixed easy, mixed harder, and so
+     on.
+4. **A delay in the sound.** Not terrible, but the first time a note is
+   clicked there is a slight delay before it sounds.
+
+**Notes for session 7** (the engine's, not the operator's):
+
+- On 3: the learning path and à la carte could be one generator with one
+  set of parameters (notes per measure, pitch domain, sequence type,
+  rhythm type). A learning-path step is then a curated preset of those
+  parameters, and à la carte lets the learner set them directly. Session
+  9's seeded generator and `curriculum.json` are where this lands, so the
+  generator's parameters should be shaped for both from the start.
+- On 2: the speed slider changes the tempo, i.e. the timing of the
+  core's event list (`noteEvents`' `bpm`). It must not change the
+  samples' playback rate, which here sets the pitch.
+- On 4: the first tap of each sample creates its `expo-audio` player and
+  loads the file (`apps/trainer/src/audio/expoAudioPort.ts`). Creating
+  the twelve players when the screen opens should remove the first-tap
+  delay. Whatever latency remains on the web is the HTML audio element's,
+  which V2's `react-native-audio-api` replaces.
