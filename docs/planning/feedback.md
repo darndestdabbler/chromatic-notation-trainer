@@ -72,6 +72,14 @@ silent switch on.
 - On 2: the speed slider changes the tempo, i.e. the timing of the
   core's event list (`noteEvents`' `bpm`). It must not change the
   samples' playback rate, which here sets the pitch.
+- On 2, the goal behind the slider (the operator's): let learners reach
+  the next fingering at a pace **just below frustration level**. A fixed
+  slider is the first step; later, the app could suggest a pace from how
+  well the learner keeps up, and keep it just under that.
+- On 2, for V6: the samples are two seconds long with a fade-out, which
+  suits a piano's decay at slow tempi. Sustained instruments (flute,
+  violin) will need longer or looped samples so a slow pace does not cut
+  them short.
 - On 4: the first tap of each sample creates its `expo-audio` player and
   loads the file (`apps/trainer/src/audio/expoAudioPort.ts`). Creating
   the twelve players when the screen opens should remove the first-tap
