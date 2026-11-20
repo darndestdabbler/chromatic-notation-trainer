@@ -1,13 +1,24 @@
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
-import { PIANO_SAMPLES, pianoSample, playPiano } from '../src/audio/pianoBank';
+import { ACCENT_RATE, CLICK_SAMPLE, PIANO_SAMPLES, pianoSample, playClick, playPiano } from '../src/audio/pianoBank';
 
 const SEMITONE = 2 ** (1 / 12);
 
 function fakePort() {
   const calls: [SampleAsset, number][] = [];
-  const port: AudioPort = { play: (sample, rate) => calls.push([sample, rate]) };
+  const port: AudioPort = { play: (sample, rate) => calls.push([sample, rate]), preload: () => {} };
   return { port, calls };
 }
+
+test('playClick plays the click at rate 1, and higher on an accent', () => {
+  const { port, calls } = fakePort();
+  playClick(port, false);
+  playClick(port, true);
+  expect(calls).toEqual([
+    [CLICK_SAMPLE, 1],
+    [CLICK_SAMPLE, ACCENT_RATE],
+  ]);
+  expect(ACCENT_RATE).toBeGreaterThan(1);
+});
 
 test('the bank has twelve samples, one every three semitones from 39 to 72', () => {
   expect(Object.keys(PIANO_SAMPLES).map(Number)).toEqual([39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72]);

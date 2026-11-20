@@ -8,4 +8,6 @@ export type SampleAsset = number;
  */
 export interface AudioPort {
   play(sample: SampleAsset, rate: number): void;
+  /** Gets each sample ready now, so its first `play` sounds without delay. */
+  preload(samples: SampleAsset[]): void;
 }

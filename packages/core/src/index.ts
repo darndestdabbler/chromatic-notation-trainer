@@ -20,6 +20,11 @@ export { barLength, midiNumber, noteDuration, STEP_SEMITONES } from "./music/phr
 export type { Key, Note, Phrase, Pitch, Step, TimeSignature } from "./music/phrase";
 export { LilyPondError, parsePhrase, printPhrase } from "./music/lilypond";
 
+export { generateExercise } from "./curriculum/generator";
+export type { ExerciseParams, PitchRange } from "./curriculum/generator";
+export { curriculum, roundExercise, roundParams } from "./curriculum/curriculum";
+export type { Curriculum, Round, Series } from "./curriculum/curriculum";
+
 export { phraseScene, quarterNoteScene, resolveHead } from "./notation/scene";
 export type {
   Beam,
@@ -35,3 +40,5 @@ export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";
 
 export { frequency, noteEvents, soundingPitch } from "./playback/note";
 export type { NoteEvent } from "./playback/note";
+export { clickEvents, phraseEvents } from "./playback/phrase";
+export type { ClickEvent, PhraseEvent } from "./playback/phrase";

@@ -1,5 +1,6 @@
 import { appTitle, loadNotation, quarterNoteScene, sceneToSvg, soundingPitch } from '@cnt/core';
 import kiteConfig from '@cnt/core/fixtures/kite-4-369-config.json';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -37,6 +38,9 @@ export default function HomeScreen() {
         <SvgXml testID="staff" xml={svg} width="100%" height={320} />
       </Pressable>
       <PitchStepper value={pitch} min={LOWEST} max={HIGHEST} onChange={setPitch} />
+      <Pressable accessibilityRole="button" onPress={() => router.push('/exercise')} style={styles.open}>
+        <Text style={styles.openText}>Series 1 exercises</Text>
+      </Pressable>
     </View>
   );
 }
@@ -50,6 +54,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   staff: { alignSelf: 'stretch' },
+  open: { paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24, backgroundColor: '#e8e8e8' },
+  openText: { fontSize: 18, fontWeight: '600' },
   title: {
     fontSize: 24,
     fontWeight: '600',

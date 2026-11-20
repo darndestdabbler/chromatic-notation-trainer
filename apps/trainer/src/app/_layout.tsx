@@ -5,6 +5,7 @@ export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen name="index" options={{ title: appTitle }} />
+      <Stack.Screen name="exercise" options={{ title: 'Exercise' }} />
     </Stack>
   );
 }

@@ -1,15 +1,23 @@
 import { appTitle } from '@cnt/core';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { expoAudioPort } from '../src/audio/expoAudioPort';
 import { PIANO_SAMPLES } from '../src/audio/pianoBank';
 import HomeScreen from '../src/app/index';
 
-jest.mock('../src/audio/expoAudioPort', () => ({ expoAudioPort: { play: jest.fn() } }));
+jest.mock('../src/audio/expoAudioPort', () => ({ expoAudioPort: { play: jest.fn(), preload: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const play = expoAudioPort.play as jest.Mock;
 
 beforeEach(() => play.mockClear());
+
+test('the index screen opens the series 1 exercises', async () => {
+  await render(<HomeScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Series 1 exercises' }));
+  expect(router.push).toHaveBeenCalledWith('/exercise');
+});
 
 test('the index screen shows the title exported by the core', async () => {
   await render(<HomeScreen />);

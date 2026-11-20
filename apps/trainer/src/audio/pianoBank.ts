@@ -37,3 +37,14 @@ export function playPiano(port: AudioPort, midi: number): void {
   const { sample, rate } = pianoSample(midi);
   port.play(sample, rate);
 }
+
+/** The metronome's click, written by tools/make-click.mjs. */
+export const CLICK_SAMPLE: SampleAsset = require('../../assets/sounds/click.wav');
+
+/** The rate of an accented click: a fifth above the plain one. */
+export const ACCENT_RATE = 1.5;
+
+/** Plays a metronome click, higher on an accent. */
+export function playClick(port: AudioPort, accent: boolean): void {
+  port.play(CLICK_SAMPLE, accent ? ACCENT_RATE : 1);
+}
