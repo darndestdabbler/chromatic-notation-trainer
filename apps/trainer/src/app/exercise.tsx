@@ -1,0 +1,183 @@
+import {
+  curriculum,
+  loadNotation,
+  phraseScene,
+  phraseSceneToSvg,
+  type Notation,
+  type Phrase,
+  type PhraseLine,
+} from '@cnt/core';
+import kiteConfig from '@cnt/core/fixtures/kite-4-369-config.json';
+import Slider from '@react-native-community/slider';
+import { Picker } from '@react-native-picker/picker';
+import { useEffect, useMemo, useReducer } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+
+import { expoAudioPort } from '@/audio/expoAudioPort';
+import { CLICK_SAMPLE, PIANO_SAMPLES, playClick, playPiano } from '@/audio/pianoBank';
+import {
+  exercise,
+  initialState,
+  reduce,
+  soundAt,
+  SPEEDS,
+  timeline,
+  type Cursor,
+  type Cycle,
+} from '@/player/exercisePlayer';
+
+const notation = loadNotation(kiteConfig);
+
+/** The piano's written range on this screen until instruments arrive: C3 to C5. */
+const RANGE = { lowest: 48, highest: 72 };
+
+/** Screen pixels a bar needs to stay legible; the narrower the screen, the fewer bars a line. */
+const BAR_PIXELS = 180;
+const PAD = 16;
+
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+export default function ExerciseScreen() {
+  const [state, dispatch] = useReducer(reduce, undefined, () => initialState(newSeed()));
+  const { width: windowWidth } = useWindowDimensions();
+  const phrase = useMemo(() => exercise(state, RANGE), [state.series, state.round, state.seed]);
+  const lines = useMemo(() => staffLines(notation, phrase, windowWidth - 2 * PAD), [phrase, windowWidth]);
+
+  // Create every player now, so the first note sounds without a load.
+  useEffect(() => expoAudioPort.preload([...Object.values(PIANO_SAMPLES), CLICK_SAMPLE]), []);
+
+  // Run the current pass: each entry sounds and moves the cursor when due.
+  useEffect(() => {
+    const timers = timeline(state, RANGE).map((entry) =>
+      setTimeout(() => {
+        if (entry.sound?.kind === 'note') playPiano(expoAudioPort, entry.sound.midi);
+        if (entry.sound?.kind === 'click') playClick(expoAudioPort, entry.sound.accent);
+        dispatch({ type: 'tick', entry });
+      }, entry.at * 1000),
+    );
+    return () => timers.forEach(clearTimeout);
+    // A pass starts only when `pass` changes; ticks within it must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.pass]);
+
+  const running = state.status === 'count-in' || state.status === 'playing';
+  const round = curriculum.series.find((s) => s.id === state.series)!.rounds.find((r) => r.id === state.round)!;
+  const replayNote = () => {
+    dispatch({ type: 'replayNote', cursor: state.cursor });
+    playPiano(expoAudioPort, soundAt(state, RANGE, state.cursor));
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.round}>
+        Series {state.series} · {round.name}
+      </Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Play the note at the cursor" onPress={replayNote}>
+        <View testID="staff">
+          {lines.map((line, i) => (
+            <SvgXml key={i} xml={line.svg(state.cursor)} width={line.width} height={line.height} />
+          ))}
+        </View>
+      </Pressable>
+
+      <View style={styles.row}>
+        <Button
+          label={running ? 'Pause' : 'Play'}
+          glyph={running ? '❚❚' : '▶'}
+          onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
+        />
+        <Button label="Replay the measure" glyph="↺" onPress={() => dispatch({ type: 'replayMeasure' })} />
+        <Button label="New exercise" glyph="⟳ New" onPress={() => dispatch({ type: 'newSeed', seed: newSeed() })} />
+        <Button label="Next round" glyph="Next ⏭" onPress={() => dispatch({ type: 'nextRound' })} />
+      </View>
+
+      <View style={styles.row}>
+        <Text>Cycle</Text>
+        <Picker
+          accessibilityLabel="Cycle"
+          selectedValue={state.cycle}
+          onValueChange={(cycle: Cycle) => dispatch({ type: 'setCycle', cycle })}
+          style={styles.picker}>
+          <Picker.Item label="The measure" value="measure" />
+          <Picker.Item label="The sequence" value="sequence" />
+        </Picker>
+      </View>
+
+      <View style={styles.row}>
+        <Text>Speed</Text>
+        <Slider
+          accessibilityLabel="Speed"
+          style={styles.slider}
+          minimumValue={0}
+          maximumValue={SPEEDS.length - 1}
+          step={1}
+          value={SPEEDS.indexOf(state.speed)}
+          onValueChange={(i: number) => dispatch({ type: 'setSpeed', speed: SPEEDS[Math.round(i)] })}
+        />
+        <Text style={styles.speed}>{state.speed}x</Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+type StaffLine = { width: number; height: number; svg: (cursor: Cursor) => string };
+
+/**
+ * The phrase as one SVG per line, scaled to the screen, each drawing a
+ * highlight behind the heads of the note at the cursor when it is on that
+ * line. A line's x is the scene's own, so the highlight sits on its heads.
+ */
+function staffLines(notation: Notation, phrase: Phrase, pixels: number): StaffLine[] {
+  // Laid out a bar a line, the first line's width is one bar's.
+  const barWidth = phraseScene(notation, phrase, 0).lines[0].width;
+  const bars = Math.max(1, Math.floor(pixels / BAR_PIXELS));
+  const space = notation.staff.semitonesPerStaffSpace;
+  const scale = pixels / (bars * barWidth + 2 * space);
+  return phraseScene(notation, phrase, bars * barWidth).lines.map((line) => {
+    const svg = phraseSceneToSvg({ lines: [line] }, notation);
+    const [, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+    return {
+      width: w * scale,
+      height: h * scale,
+      svg: (cursor) => withHighlight(svg, line, cursor, space, y, h),
+    };
+  });
+}
+
+/** The line's SVG with a full-height band behind the cursor's heads, `pad` either side. */
+function withHighlight(svg: string, line: PhraseLine, cursor: Cursor, pad: number, y: number, h: number) {
+  const xs = line.heads.filter((head) => head.bar === cursor.bar && head.note === cursor.note).map((head) => head.x);
+  if (xs.length === 0) return svg;
+  const left = Math.min(...xs) - pad;
+  const width = Math.max(...xs) + pad - left;
+  const rect = `<rect x="${left}" y="${y}" width="${width}" height="${h}" fill="#ffd54f" fill-opacity="0.45"/>`;
+  return svg.replace(/^(<svg[^>]*>)/, `$1${rect}`);
+}
+
+function Button({ label, glyph, onPress }: { label: string; glyph: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.button}>
+      <Text style={styles.glyph}>{glyph}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { alignItems: 'center', gap: 20, padding: PAD },
+  round: { fontSize: 20, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' },
+  button: {
+    minWidth: 56,
+    height: 48,
+    paddingHorizontal: 12,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#e8e8e8',
+  },
+  glyph: { fontSize: 18, fontWeight: '600' },
+  picker: { minWidth: 180 },
+  slider: { width: 200, height: 40 },
+  speed: { minWidth: 48, fontSize: 16, fontVariant: ['tabular-nums'] },
+});
