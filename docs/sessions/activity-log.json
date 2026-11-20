@@ -29,6 +29,13 @@
       "dateTime": "2026-11-19T20:24:43.795000-05:00",
       "task": "Declare how this repository packs a release, as its siblings do: add a `packaging:` block to `dabbler.yaml` whose `pack` is `git archive --format=zip --worktree-attributes --output={output}/chromatic-notation-trainer-{version}.zip HEAD` and which has no `push`, since it publishes to no feed; add `.gitattributes` marking `/.vscode`, `/AGENTS.md`, `/CLAUDE.md`, `/docs/sessions`, `/docs/transcripts` and `/docs/planning` `export-ignore` so the archive leaves out editor settings, AI-engine instructions and process records; and add `version.json` at `{ \"version\": \"0.0.0\" }` until V7 sets 1.0.0. The block is proven by `dabbler packaging --rehearse`, which packs and pushes nothing.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 5,
+      "dateTime": "2026-11-19T20:42:24.397000-05:00",
+      "task": "Put one Kite 4-369 quarter note on screen (V0 S2, Demo 1a). A root script, tools/copy-fixtures.mjs, reads cnb/fixtures/kite-4-369-config.json at the pinned Configurator tag v1.1.0 (git show from the sibling checkout, ../chromatic-notation-configurator by default), writes it to packages/core/fixtures/ and records the tag and commit in packages/core/fixtures/SOURCES.json; its --check mode exits non-zero when the copy or the record is not current. The core's pack/ module validates parsed config JSON into a typed Notation (shapes, staff, ledgers, noteheadRules, durations, display), throwing a NotationError that names the field at fault for a missing or wrong-typed field and for an unsupported one (a version other than \"1.0\", an unknown representationMode, an enabled pitchAxis, a legacy palette section -- the Configurator moved colours onto noteheadRules, so head colour comes from the rules, black when none applies). The core's notation/ module turns one written pitch (MIDI number) at a quarter into a scene -- staff lines from semitonePattern around the midpoint, the head's shape, hollowness and colour by resolving noteheadRules in priority order, the stem from the shape's crotchet anchor, ledgers by the ledger templates and proximity rule, all in semitone units -- and renders the scene to an SVG string, porting the semantics of the Configurator's staff and ledger code at the same tag. The app's index screen draws that SVG with react-native-svg's SvgXml under a pitch stepper (down/up a semitone, showing the pitch name), and docs/planning/feedback.md gains a dated Demo 1a heading saying how to run it and what to look at.",
+      "releasable": false
     }
   ]
 }
