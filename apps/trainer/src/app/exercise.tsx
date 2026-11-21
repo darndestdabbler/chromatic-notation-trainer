@@ -1,8 +1,11 @@
 import {
   curriculum,
+  fingeringSvg,
   loadNotation,
+  midiNumber,
   phraseScene,
   phraseSceneToSvg,
+  piano,
   type Notation,
   type Phrase,
   type PhraseLine,
@@ -43,6 +46,8 @@ const RANGE = { lowest: 48, highest: 72 };
 /** Screen pixels a bar needs to stay legible; the narrower the screen, the fewer bars a line. */
 const BAR_PIXELS = 180;
 const PAD = 16;
+/** The widest the fingering picture is drawn, in screen pixels. */
+const FINGERING_PIXELS = 480;
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
@@ -54,6 +59,9 @@ export default function ExerciseScreen() {
   const scroll = useRef<ScrollViewInstance>(null);
   const lineTops = useRef<number[]>([]);
   const cursorLine = lines.findIndex((line) => line.bars.includes(state.cursor.bar));
+  const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
+  const fingering = useMemo(() => fingeringSvg(piano, written), [written]);
+  const fingeringWidth = Math.min(windowWidth - 2 * PAD, FINGERING_PIXELS);
 
   // Create every player now, so the first note sounds without a load.
   useEffect(() => expoAudioPort.preload([...Object.values(PIANO_SAMPLES), CLICK_SAMPLE]), []);
@@ -126,6 +134,16 @@ export default function ExerciseScreen() {
         </View>
       </View>
 
+      <View style={styles.fingering}>
+        <SvgXml
+          testID="fingering"
+          accessibilityLabel={`${piano.name} fingering: the key to press is filled`}
+          xml={fingering}
+          width={fingeringWidth}
+          height={fingeringWidth * aspect(fingering)}
+        />
+      </View>
+
       <ScrollView ref={scroll} contentContainerStyle={styles.staff} testID="staff">
         {lines.map((line, i) => (
           <Pressable
@@ -190,6 +208,12 @@ function withHighlight(svg: string, line: PhraseLine, cursor: Cursor, pad: numbe
   return svg.replace(/^(<svg[^>]*>)/, `$1${rect}`);
 }
 
+/** An SVG's height over its width, from its viewBox. */
+function aspect(svg: string): number {
+  const [, , w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  return h / w;
+}
+
 function Button({ label, glyph, onPress }: { label: string; glyph: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.button}>
@@ -201,6 +225,7 @@ function Button({ label, glyph, onPress }: { label: string; glyph: string; onPre
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   controls: { alignItems: 'center', gap: 12, padding: PAD },
+  fingering: { alignItems: 'center', paddingHorizontal: PAD },
   staff: { alignItems: 'center', gap: 8, padding: PAD },
   round: { fontSize: 20, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' },

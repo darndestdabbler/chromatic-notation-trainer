@@ -42,3 +42,7 @@ export { frequency, noteEvents, soundingPitch } from "./playback/note";
 export type { NoteEvent } from "./playback/note";
 export { clickEvents, phraseEvents } from "./playback/phrase";
 export type { ClickEvent, PhraseEvent } from "./playback/phrase";
+
+export { fingeringSvg, InstrumentError, loadInstrument, piano } from "./instruments/instrument";
+export type { Instrument, Template } from "./instruments/instrument";
+export { isBlackKey, KEY_COLOURS, keyboardSvg } from "./instruments/keyboard";

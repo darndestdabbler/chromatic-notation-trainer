@@ -3,6 +3,7 @@ import {
   curriculum,
   midiNumber,
   phraseEvents,
+  piano,
   roundExercise,
   soundingPitch,
   type Phrase,
@@ -24,9 +25,6 @@ export type Speed = (typeof SPEEDS)[number];
 
 /** Quarter-note beats a minute at 1x. */
 export const BASE_BPM = 60;
-
-/** The piano is a concert instrument: it sounds as written (instruments come in session 10). */
-const TRANSPOSITION = 0;
 
 export interface PlayerState {
   status: Status;
@@ -127,7 +125,7 @@ export function exercise(state: PlayerState, range: PitchRange): Phrase {
 /** The sounding pitch of the note at a cursor. */
 export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): number {
   const note = exercise(state, range).bars[cursor.bar][cursor.note];
-  return soundingPitch(midiNumber(note.pitch!), TRANSPOSITION);
+  return soundingPitch(midiNumber(note.pitch!), piano.transposition);
 }
 
 /**
@@ -158,7 +156,7 @@ export function timeline(state: PlayerState, range: PitchRange): Entry[] {
 
   const firstBar = state.cycle === 'measure' ? state.cursor.bar : 0;
   const lastBar = state.cycle === 'measure' ? state.cursor.bar : phrase.bars.length - 1;
-  const events = phraseEvents(phrase, TRANSPOSITION, bpm);
+  const events = phraseEvents(phrase, piano.transposition, bpm);
   const from = events.find((e) => e.bar === state.cursor.bar && e.note === state.cursor.note)!.start;
   const spanEnd = (lastBar + 1) * barSeconds;
 

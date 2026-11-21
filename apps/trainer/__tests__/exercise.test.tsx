@@ -1,4 +1,4 @@
-import { midiNumber, roundExercise } from '@cnt/core';
+import { KEY_COLOURS, midiNumber, roundExercise } from '@cnt/core';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { expoAudioPort } from '../src/audio/expoAudioPort';
@@ -33,6 +33,14 @@ function line(i: number) {
   const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"/);
   const highlighted = band ? heads.filter((x) => x >= Number(band[1]) && x <= Number(band[1]) + Number(band[2])) : [];
   return { heads, highlighted, left, scale: width / boxWidth };
+}
+
+/** The pitches of the keys the fingering picture draws pressed. */
+function pressedKeys() {
+  const { xml } = screen.getByTestId('fingering').props as { xml: string };
+  return [...xml.matchAll(/<rect data-midi="(\d+)"[^>]*fill="([^"]+)"/g)]
+    .filter((m) => m[2] === KEY_COLOURS.pressed)
+    .map((m) => Number(m[1]));
 }
 
 test('the exercise screen draws the staff and shows series 1, whole notes, at 1x', async () => {
@@ -93,4 +101,17 @@ test('next round shows half notes', async () => {
   await render(<ExerciseScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Next round' }));
   expect(screen.getByText('Series 1 · Half notes')).toBeTruthy();
+});
+
+test("the fingering picture presses the first note's key, then the tapped note's key", async () => {
+  const random = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+  await render(<ExerciseScreen />);
+  const phrase = roundExercise(1, 'whole', Math.floor(0.5 * 2 ** 31), { lowest: 48, highest: 72 });
+  expect(pressedKeys()).toEqual([midiNumber(phrase.bars[0][0].pitch!)]);
+  const before = line(0);
+  await fireEvent.press(screen.getByRole('button', { name: /^Staff line 1/ }), {
+    nativeEvent: { locationX: (before.heads[5] - before.left) * before.scale },
+  });
+  expect(pressedKeys()).toEqual([midiNumber(phrase.bars[1][0].pitch!)]);
+  random.mockRestore();
 });
