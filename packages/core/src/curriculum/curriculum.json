@@ -1,0 +1,30 @@
+{
+  "series": [
+    {
+      "id": 1,
+      "name": "One pitch",
+      "rounds": [
+        {
+          "id": "whole",
+          "name": "Whole notes",
+          "params": { "notesPerMeasure": 1, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        },
+        {
+          "id": "half",
+          "name": "Half notes",
+          "params": { "notesPerMeasure": 2, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        },
+        {
+          "id": "quarter",
+          "name": "Quarter notes",
+          "params": { "notesPerMeasure": 4, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        },
+        {
+          "id": "eighth",
+          "name": "Eighth notes",
+          "params": { "notesPerMeasure": 8, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        }
+      ]
+    }
+  ]
+}
