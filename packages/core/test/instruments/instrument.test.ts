@@ -1,0 +1,82 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fingeringSvg, InstrumentError, KEY_COLOURS, loadInstrument, piano } from "../../src/index.ts";
+
+const PIANO_JSON = {
+  id: "piano",
+  name: "Piano",
+  template: "keyboard",
+  transposition: 0,
+  start: { lowest: 60, highest: 67 },
+  range: { lowest: 48, highest: 84 },
+  keys: ["C", "G", "F"],
+};
+
+/** The pitches of the keys an SVG draws pressed. */
+function pressed(svg: string): number[] {
+  return [...svg.matchAll(/<rect data-midi="(\d+)"[^>]*fill="([^"]+)"/g)]
+    .filter((m) => m[2] === KEY_COLOURS.pressed)
+    .map((m) => Number(m[1]));
+}
+
+const isInstrumentError = (field: string) => (e: unknown) => e instanceof InstrumentError && e.field === field;
+
+test("piano.json loads with plan 3.1's row: concert pitch, start C4-G4, range C3-C6, keys C, G, F", () => {
+  assert.deepEqual(piano, PIANO_JSON);
+});
+
+test("fingeringSvg gives every written pitch in the piano's range a picture pressing that key", () => {
+  for (let written = piano.range.lowest; written <= piano.range.highest; written++) {
+    assert.deepEqual(pressed(fingeringSvg(piano, written)), [written], `written ${written}`);
+  }
+});
+
+test("fingeringSvg throws an InstrumentError for B2 and C#6, just outside the piano's range", () => {
+  for (const written of [47, 85]) {
+    assert.throws(
+      () => fingeringSvg(piano, written),
+      (e: unknown) => isInstrumentError("range")(e) && (e as Error).message.includes(String(written)),
+    );
+  }
+});
+
+test("loadInstrument names a missing field", () => {
+  for (const field of ["id", "name", "template", "transposition", "start", "range", "keys"]) {
+    const json: Record<string, unknown> = { ...PIANO_JSON };
+    delete json[field];
+    assert.throws(() => loadInstrument(json), isInstrumentError(field), field);
+  }
+});
+
+test("loadInstrument names a field of the wrong type", () => {
+  assert.throws(() => loadInstrument([]), isInstrumentError("instrument"));
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, transposition: 0.5 }), isInstrumentError("transposition"));
+  assert.throws(
+    () => loadInstrument({ ...PIANO_JSON, range: { lowest: "C3", highest: 84 } }),
+    isInstrumentError("range.lowest"),
+  );
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, keys: ["C", 7, "F"] }), isInstrumentError("keys[1]"));
+});
+
+test("loadInstrument refuses a template other than the keyboard", () => {
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, template: "fretboard" }), isInstrumentError("template"));
+});
+
+test("loadInstrument refuses a start outside the range, an upside-down range and keys that are not three tonics", () => {
+  assert.throws(
+    () => loadInstrument({ ...PIANO_JSON, start: { lowest: 40, highest: 67 } }),
+    isInstrumentError("start"),
+  );
+  assert.throws(
+    () => loadInstrument({ ...PIANO_JSON, range: { lowest: 84, highest: 48 } }),
+    isInstrumentError("range"),
+  );
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, keys: ["C", "G"] }), isInstrumentError("keys"));
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, keys: ["C", "H", "F"] }), isInstrumentError("keys[1]"));
+});
+
+test("loadInstrument keeps a transposing instrument's transposition and a flat key", () => {
+  const trumpet = loadInstrument({ ...PIANO_JSON, id: "trumpet", transposition: -2, keys: ["Bb", "Eb", "F"] });
+  assert.equal(trumpet.transposition, -2);
+  assert.deepEqual(trumpet.keys, ["Bb", "Eb", "F"]);
+});

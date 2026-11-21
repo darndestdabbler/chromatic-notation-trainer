@@ -1,0 +1,325 @@
+// One written pitch at a quarter, laid out on the notation's staff. Every
+// vertical position is in semitones above the staff midpoint (up is
+// positive); horizontal positions are in semitones from the head's centre.
+//
+// Sizes the engine fixes rather than the config (stem length, and the line
+// thicknesses svg.ts draws) are LilyPond's defaults in staff spaces, as the
+// Configurator's own preview draws them: its display.stemExtension and
+// lineDefaults change none of them.
+import type { Notation, LedgerTemplate } from "../pack/notation";
+import { add, duration, type Duration } from "../music/duration";
+import { barLength, midiNumber, noteDuration, type Phrase } from "../music/phrase";
+
+/**
+ * MIDI number of middle C, which sits at semitone 0 of the config's grid, as
+ * in the engine and the Configurator's .ly export (middle C = 0): Kite's
+ * midpoint, 12, is C5, as the engine engraves it (session 13's oracle).
+ */
+const MIDDLE_C_MIDI = 60;
+const MIDDLE_C_SEMI = 0;
+/** LilyPond's crotchet stem: 3.5 staff spaces from the head's position. */
+const STEM_LENGTH_SPACES = 3.5;
+
+export interface ResolvedHead {
+  shape: string;
+  hollow: boolean;
+  color: string;
+}
+
+export interface SceneHead extends ResolvedHead {
+  /** The head's centre, in semitones above the staff midpoint. */
+  y: number;
+}
+
+export interface SceneStem {
+  direction: "up" | "down";
+  /** The stem's centre line, in semitones from the head's centre. */
+  x: number;
+  /** Where it leaves the head (the shape's anchor) and where it ends. */
+  y1: number;
+  y2: number;
+}
+
+export interface Scene {
+  staffLines: number[];
+  ledgers: number[];
+  head: SceneHead;
+  stem: SceneStem | null;
+}
+
+/**
+ * The shape, hollowness and colour of a head: the duration's defaults, black,
+ * then each matching notehead rule in ascending priority, a later rule
+ * overriding the fields it sets.
+ */
+export function resolveHead(notation: Notation, pitchClass: number, duration: string): ResolvedHead {
+  const definition = notation.durations.definitions.find((d) => d.name === duration);
+  if (!definition) throw new RangeError(`no duration named "${duration}"`);
+  const head: ResolvedHead = {
+    shape: definition.defaultShape,
+    hollow: definition.defaultHollow,
+    color: "#000000",
+  };
+  for (const rule of notation.noteheadRules) {
+    const { pitchClasses, durations } = rule.match;
+    if (pitchClasses !== "all" && !pitchClasses.includes(pitchClass)) continue;
+    if (durations !== "all" && !durations.includes(duration)) continue;
+    Object.assign(head, rule.apply);
+  }
+  return head;
+}
+
+/** The staff's lines: the pattern over the 24 semitones centred on the midpoint. */
+function staffSemitones(notation: Notation): number[] {
+  const { semitonePattern, midpoint } = notation.staff;
+  const lines: number[] = [];
+  for (let octave = Math.floor((midpoint - 12) / 12); octave * 12 < midpoint + 12; octave++) {
+    for (const s of semitonePattern) {
+      const semi = s + octave * 12;
+      if (semi >= midpoint - 12 && semi < midpoint + 12) lines.push(semi);
+    }
+  }
+  return lines.sort((a, b) => a - b);
+}
+
+/**
+ * True when the ledger lies on the way from the note to the staff: no staff
+ * line between them (either included) and a staff line beyond the ledger.
+ */
+function isBetweenNoteAndStaff(note: number, ledger: number, staff: number[]): boolean {
+  const lo = Math.min(note, ledger);
+  const hi = Math.max(note, ledger);
+  if (staff.some((s) => s >= lo && s <= hi)) return false;
+  if (note < ledger) return staff.some((s) => s > ledger);
+  if (note > ledger) return staff.some((s) => s < ledger);
+  return true;
+}
+
+/**
+ * The ledgers the templates call for under a note, as the Configurator
+ * resolves them (CNBLedgerSet.ledgersFor at the pinned tag): templates and
+ * staff pattern repeated every octave within two octaves of the note. The
+ * Configurator's export hands the engine exactly these for semitones 0-24
+ * (MIDI 60-84).
+ */
+function ledgerSemitones(notation: Notation, note: number): number[] {
+  const { templates, proximityRule } = notation.ledgers;
+  const min = note - 24;
+  const max = note + 24;
+  const staff: number[] = [];
+  for (let octave = Math.floor(min / 12) - 1; octave <= Math.floor(max / 12) + 1; octave++) {
+    for (const s of notation.staff.semitonePattern) {
+      const semi = s + octave * 12;
+      if (semi >= min && semi <= max) staff.push(semi);
+    }
+  }
+  const pc = ((note % 12) + 12) % 12;
+  const nearestStaff = Math.min(...staff.map((s) => Math.abs(note - s)));
+  const shows = (t: LedgerTemplate, semi: number) =>
+    t.triggerMode === "override"
+      ? t.triggerPCs.includes(pc)
+      : proximityRule && Math.abs(note - semi) < nearestStaff;
+  const ledgers = new Set<number>();
+  for (let octave = Math.floor(min / 12); octave <= Math.floor(max / 12); octave++) {
+    for (const t of templates) {
+      const semi = t.semiWithinOctave + octave * 12;
+      if (semi < min || semi > max) continue;
+      if (shows(t, semi) && isBetweenNoteAndStaff(note, semi, staff)) ledgers.add(semi);
+    }
+  }
+  return [...ledgers].sort((a, b) => a - b);
+}
+
+/** A written pitch's semitone on the config's grid, where middle C is 0. */
+const gridSemitone = (writtenMidi: number) => writtenMidi - MIDDLE_C_MIDI + MIDDLE_C_SEMI;
+const pitchClassOf = (writtenMidi: number) => ((writtenMidi % 12) + 12) % 12;
+/** Below the midpoint a stem goes up; on it and above, down. */
+const stemDirectionAt = (y: number): "up" | "down" => (y < 0 ? "up" : "down");
+
+/** A stem from the shape's anchor of a head at y, one stem length long. */
+function stemFor(notation: Notation, shapeName: string, y: number, direction: "up" | "down"): SceneStem {
+  const shape = notation.shapes[shapeName];
+  const scale = shape.semitoneHeight / shape.naturalHeight;
+  const anchor = direction === "up" ? shape.anchors.crotchetUp : shape.anchors.crotchetDown;
+  const length = STEM_LENGTH_SPACES * notation.staff.semitonesPerStaffSpace;
+  return {
+    direction,
+    x: anchor.x * scale,
+    y1: y - anchor.y * scale,
+    y2: direction === "up" ? y + length : y - length,
+  };
+}
+
+function definitionOf(notation: Notation, name: string) {
+  const definition = notation.durations.definitions.find((d) => d.name === name);
+  if (!definition) throw new RangeError(`no duration named "${name}"`);
+  return definition;
+}
+
+/** One written pitch (a MIDI number) as a quarter note on the notation's staff. */
+export function quarterNoteScene(notation: Notation, writtenMidi: number): Scene {
+  const { midpoint } = notation.staff;
+  const semi = gridSemitone(writtenMidi);
+  const resolved = resolveHead(notation, pitchClassOf(writtenMidi), "crotchet");
+  const y = semi - midpoint;
+  const hasStem = definitionOf(notation, "crotchet").hasStem;
+  return {
+    staffLines: staffSemitones(notation).map((s) => s - midpoint),
+    ledgers: ledgerSemitones(notation, semi).map((s) => s - midpoint),
+    head: { ...resolved, y },
+    stem: hasStem ? stemFor(notation, resolved.shape, y, stemDirectionAt(y)) : null,
+  };
+}
+
+// ---- Phrases ---------------------------------------------------------------
+//
+// A phrase laid out as lines of whole bars. Horizontal positions are in
+// semitones from the line's start; vertical ones, as above, in semitones above
+// the line's staff midpoint. Heads are spaced by onset: an eighth takes two
+// head widths, so a whole note's time is sixteen. An eighth is drawn with the
+// crotchet's head; in `repeat` mode a minim or semibreve is drawn as its
+// repeat count of heads sharing its time, each stemmed as its duration says.
+
+/** Head widths per eighth of time. */
+const EIGHTH_HEADS = 2;
+
+export interface PhraseHead extends SceneHead {
+  /** The head's centre, in semitones from the line's start. */
+  x: number;
+  ledgers: number[];
+  /** x is from the head's centre, as in a Scene. */
+  stem: SceneStem | null;
+  /** An eighth with no pair to beam to: its stem carries a flag. */
+  flagged: boolean;
+  /** The phrase's bar (from 0) and the bar's note (from 0) the head draws. */
+  bar: number;
+  note: number;
+}
+
+/** A beam from one stem's tip to the other's, in the line's coordinates. */
+export interface Beam {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  /** The side the stems go, so the beam's thickness lies towards the heads. */
+  direction: "up" | "down";
+}
+
+export interface PhraseLine {
+  staffLines: number[];
+  /** Where the staff ends: the last bar line. */
+  width: number;
+  /** x of the bar line closing each bar of the line. */
+  barLines: number[];
+  heads: PhraseHead[];
+  beams: Beam[];
+}
+
+export interface PhraseScene {
+  lines: PhraseLine[];
+}
+
+const DURATION_NAMES: Record<number, string> = { 1: "semibreve", 2: "minim", 4: "crotchet", 8: "crotchet" };
+
+/**
+ * A phrase laid out in lines no wider than `width` semitones, breaking only
+ * at bar lines (a bar wider than `width` takes a line of its own). An eighth
+ * on a quarter beat followed by another eighth is beamed to it; any other
+ * eighth is flagged. Throws a RangeError naming the bar and note of anything
+ * it does not draw yet: a rest, a dot, a tie or a sixteenth.
+ */
+export function phraseScene(notation: Notation, phrase: Phrase, width: number): PhraseScene {
+  const { midpoint } = notation.staff;
+  const unitShape = notation.shapes[definitionOf(notation, "crotchet").defaultShape];
+  const unit = unitShape.naturalWidth * (unitShape.semitoneHeight / unitShape.naturalHeight);
+  const wholeWidth = 8 * EIGHTH_HEADS * unit;
+  const bar = barLength(phrase.time);
+  const barWidth = (bar.num / bar.den) * wholeWidth;
+  const barsPerLine = Math.max(1, Math.floor(width / barWidth));
+  const staffLines = staffSemitones(notation).map((s) => s - midpoint);
+  const lines: PhraseLine[] = [];
+
+  phrase.bars.forEach((notes, b) => {
+    if (b % barsPerLine === 0) lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [] });
+    const line = lines[lines.length - 1];
+    const start = line.width;
+    let onset = duration(0, 1);
+
+    notes.forEach((note, n) => {
+      const what =
+        note.pitch === null ? "a rest"
+        : note.dots > 0 ? "a dotted note"
+        : note.tie ? "a tie"
+        : !(note.base in DURATION_NAMES) ? `a 1/${note.base} note`
+        : null;
+      if (what) throw new RangeError(`bar ${b + 1}, note ${n + 1}: ${what} is not drawn yet`);
+    });
+
+    for (let n = 0; n < notes.length; n++) {
+      const note = notes[n];
+      const midi = midiNumber(note.pitch!);
+      const y = gridSemitone(midi) - midpoint;
+      const value = noteDuration(note);
+      const xAt = (t: Duration) => start + unit + (t.num / t.den) * wholeWidth;
+
+      if (note.base === 8) {
+        const next = notes[n + 1];
+        const onBeat = (4 * onset.num) % onset.den === 0;
+        if (!onBeat || next?.base !== 8) {
+          const head = placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), xAt(onset), b, n);
+          line.heads.push({ ...head, flagged: true });
+          onset = add(onset, value);
+          continue;
+        }
+        const nextY = gridSemitone(midiNumber(next.pitch!)) - midpoint;
+        const direction = stemDirectionAt(Math.abs(nextY) > Math.abs(y) ? nextY : y);
+        const pair = [
+          placeHead(notation, midi, y, "crotchet", direction, xAt(onset), b, n),
+          placeHead(notation, midiNumber(next.pitch!), nextY, "crotchet", direction, xAt(add(onset, value)), b, n + 1),
+        ];
+        line.heads.push(...pair);
+        const [s1, s2] = pair.map((h) => ({ x: h.x + h.stem!.x, y: h.stem!.y2 }));
+        line.beams.push({ x1: s1.x, y1: s1.y, x2: s2.x, y2: s2.y, direction });
+        onset = add(onset, add(value, value));
+        n++;
+        continue;
+      }
+
+      const name = DURATION_NAMES[note.base];
+      const heads = notation.durations.representationMode === "repeat" ? (notation.durations.repeatCounts[name] ?? 1) : 1;
+      for (let i = 0; i < heads; i++) {
+        const t = add(onset, duration(value.num * i, value.den * heads));
+        line.heads.push(placeHead(notation, midi, y, name, stemDirectionAt(y), xAt(t), b, n));
+      }
+      onset = add(onset, value);
+    }
+    line.width = start + barWidth;
+    line.barLines.push(line.width);
+  });
+  return { lines };
+}
+
+function placeHead(
+  notation: Notation,
+  midi: number,
+  y: number,
+  durationName: string,
+  direction: "up" | "down",
+  x: number,
+  bar: number,
+  note: number,
+): PhraseHead {
+  const resolved = resolveHead(notation, pitchClassOf(midi), durationName);
+  const { midpoint } = notation.staff;
+  return {
+    ...resolved,
+    y,
+    x,
+    ledgers: ledgerSemitones(notation, gridSemitone(midi)).map((s) => s - midpoint),
+    stem: definitionOf(notation, durationName).hasStem ? stemFor(notation, resolved.shape, y, direction) : null,
+    flagged: false,
+    bar,
+    note,
+  };
+}
