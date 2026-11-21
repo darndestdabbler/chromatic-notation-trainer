@@ -26,6 +26,11 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 12 | One measure at a time (V1, from session 11's feedback) | no | 2026-11-21 |
 | 13 | First oracle check and Demo 2 (V1 S8) | no | 2026-11-21 |
 | 14 | Write V2's sessions from Demo 2's feedback | no | 2026-11-21 |
+| 15 | The exercise measure fits the window (V2, from Demo 2's feedback) | no | 2026-11-21 |
+| 16 | The mandolin (V2 S1) | — | not declared |
+| 17 | Series 2–3 and the key (V2 S2) | — | not declared |
+| 18 | Real audio and Demo 3 (V2 S3) | — | not declared |
+| 19 | Write V3's sessions from Demo 3's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -115,3 +120,9 @@ Check the core's scene against the LilyPond engine for the first time, and set u
 **Releasable: no.**
 
 Plan V2 from Demo 2's feedback. The operator gave it in this session's chat (2026-11-21, with a screenshot of the exercise screen in a wide browser window): the exercise screen needs UI work, and the fault they chose is that the measure is drawn too big (it is scaled to the full window width, so on a wide window it dwarfs the controls and the fingering picture and runs off the bottom). They want the fix as the first V2 session and the a la carte menu kept deferred. This session writes that feedback under the Demo 2 heading of docs/planning/feedback.md, records in docs/planning/solution-plan.md what it changes (a Demo 2 feedback note, the phases numbering and the V2 row), and appends V2's numbered sessions to docs/sessions/session-plan.md in full: session 15 fits the exercise measure to the window, session 16 adds the mandolin (fretboard template, mandolin.json, its bank and the picker), session 17 adds series 2-3 with the key in a first plain form, session 18 replaces expo-audio with react-native-audio-api in a development build and adds the Demo 3 heading, and session 19 writes V3's sessions from Demo 3's feedback. Each has at most three work steps and names the suite of every test run. V2 leaves Later slices, and the deferred note there says a la carte stays deferred by the operator's choice.
+
+### Session 15 — The exercise measure fits the window (V2, from Demo 2's feedback)
+
+**Releasable: no.**
+
+Size the exercise screen's measure to fit the window instead of scaling it to the window's full width. A small function, fitMeasure in apps/trainer/src/layout/fitMeasure.ts, takes the window's width and height, the measure's aspect (height over width, from its viewBox) and the pixels the title, the player's controls and the fingering picture take above it, and returns a width and height with that aspect that is no wider than the window less its padding, no taller than the height left below that content less its padding, and no taller than the home screen's 320-pixel staff. Jest tests in apps/trainer/__tests__/fitMeasure.test.ts show a wide desktop window, a phone in portrait and a phone in landscape each give a measure inside the window and the cap with the aspect kept (the portrait phone filled across). The exercise screen measures the height of the content above the measure with onLayout, draws the measure at fitMeasure's size, centred, and maps a tap back to the scene through the drawn scale so tapping a note still finds the note under the finger; its render test is updated so that at a wide window the measure is drawn at the 320-pixel cap and a tap on a head plays that head's note.

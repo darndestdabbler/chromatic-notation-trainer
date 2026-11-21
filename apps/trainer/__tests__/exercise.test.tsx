@@ -1,9 +1,11 @@
 import { KEY_COLOURS, midiNumber, roundExercise } from '@cnt/core';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
 
 import { expoAudioPort } from '../src/audio/expoAudioPort';
 import { CLICK_SAMPLE, PIANO_SAMPLES, pianoSample } from '../src/audio/pianoBank';
 import ExerciseScreen from '../src/app/exercise';
+import { STAFF_PIXELS } from '../src/layout/fitMeasure';
 import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
 
 jest.mock('../src/audio/expoAudioPort', () => ({ expoAudioPort: { play: jest.fn(), preload: jest.fn() } }));
@@ -62,13 +64,40 @@ test('the exercise screen draws one measure and shows series 1, whole notes, at 
   expect(screen.getByText('1x')).toBeTruthy();
 });
 
-test('the first measure is one whole note drawn as four Kite heads, all highlighted, filling the width', async () => {
+test('the first measure is one whole note drawn as four Kite heads, all highlighted', async () => {
   await render(<ExerciseScreen />);
   const first = measure();
   expect(first.heads).toHaveLength(4);
   expect(first.highlighted).toEqual(first.heads);
-  const { width } = screen.getByTestId('measure').props as { width: number };
-  expect(width).toBeGreaterThan(300);
+});
+
+/** Lay the screen out in a wide desktop browser window; returns a function putting the old window back. */
+function wideWindow() {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const wide = { width: 1600, height: 900, scale: 1, fontScale: 1 };
+  Dimensions.set({ window: wide, screen: wide });
+  return () => Dimensions.set(before);
+}
+
+test('at a wide window the measure is drawn at the 320-pixel cap with its aspect kept, and a tap on a head plays its note', async () => {
+  const random = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+  const restore = wideWindow();
+  await render(<ExerciseScreen />);
+  const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
+  const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  expect(height).toBeCloseTo(STAFF_PIXELS);
+  expect(width).toBeLessThan(1600);
+  expect(height / width).toBeCloseTo(boxHeight / boxWidth);
+  await press('Next round');
+  const pitch = midiNumber(fixedExercise('half').bars[0][1].pitch!);
+  const before = measure();
+  await fireEvent.press(screen.getByRole('button', { name: /^Measure 1/ }), {
+    nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
+  });
+  const { sample, rate } = pianoSample(pitch);
+  expect(play.mock.calls).toEqual([[sample, rate]]);
+  restore();
+  random.mockRestore();
 });
 
 test('the next- and previous-measure buttons turn the measure, staying on the first', async () => {

@@ -12,12 +12,13 @@ import {
 } from '@cnt/core';
 import Slider from '@react-native-community/slider';
 import { Picker } from '@react-native-picker/picker';
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { expoAudioPort } from '@/audio/expoAudioPort';
 import { CLICK_SAMPLE, PIANO_SAMPLES, playClick, playPiano } from '@/audio/pianoBank';
+import { fitMeasure } from '@/layout/fitMeasure';
 import { usePack } from '@/pack/packStore';
 import {
   exercise,
@@ -49,11 +50,17 @@ export default function ExerciseScreen() {
   const [state, dispatch] = useReducer(reduce, undefined, () =>
     initialState(newSeed(), { speed: stored.speed, metronome: stored.metronome }),
   );
-  const { width: windowWidth } = useWindowDimensions();
+  const windowSize = useWindowDimensions();
+  const windowWidth = windowSize.width;
+  // The screen's own area once laid out (the window less the header), else the window.
+  const [viewport, setViewport] = useState<{ width: number; height: number }>();
+  // The height the title, the player's controls and the fingering picture take.
+  const [above, setAbove] = useState(0);
   const phrase = useMemo(() => exercise(state, RANGE), [state.series, state.round, state.seed]);
+  const fit = viewport ?? windowSize;
   const measures = useMemo(
-    () => staffMeasures(notation, phrase, windowWidth - 2 * PAD),
-    [notation, phrase, windowWidth],
+    () => staffMeasures(notation, phrase, (aspect) => fitMeasure(fit, aspect, above, PAD)),
+    [notation, phrase, fit.width, fit.height, above],
   );
   const measure = measures[state.cursor.bar];
   const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
@@ -93,64 +100,70 @@ export default function ExerciseScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <View style={styles.controls}>
-        <Text style={styles.round}>
-          Series {state.series} · {round.name}
-        </Text>
-        <View style={styles.row}>
-          <Button label="Previous measure" glyph="‹ Measure" onPress={() => dispatch({ type: 'previousMeasure' })} />
-          <Button
-            label={running ? 'Pause' : 'Play'}
-            glyph={running ? '❚❚' : '▶'}
-            onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
-          />
-          <Button label="Next measure" glyph="Measure ›" onPress={() => dispatch({ type: 'nextMeasure' })} />
-          <Button label="Replay the measure" glyph="↺" onPress={() => dispatch({ type: 'replayMeasure' })} />
-          <Button label="New exercise" glyph="⟳ New" onPress={() => dispatch({ type: 'newSeed', seed: newSeed() })} />
-          <Button label="Next round" glyph="Next ⏭" onPress={() => dispatch({ type: 'nextRound' })} />
+    <ScrollView
+      contentContainerStyle={styles.screen}
+      onLayout={(e) => setViewport({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+      <View onLayout={(e) => setAbove(e.nativeEvent.layout.height)}>
+        <View style={styles.controls}>
+          <Text style={styles.round}>
+            Series {state.series} · {round.name}
+          </Text>
+          <View style={styles.row}>
+            <Button label="Previous measure" glyph="‹ Measure" onPress={() => dispatch({ type: 'previousMeasure' })} />
+            <Button
+              label={running ? 'Pause' : 'Play'}
+              glyph={running ? '❚❚' : '▶'}
+              onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
+            />
+            <Button label="Next measure" glyph="Measure ›" onPress={() => dispatch({ type: 'nextMeasure' })} />
+            <Button label="Replay the measure" glyph="↺" onPress={() => dispatch({ type: 'replayMeasure' })} />
+            <Button label="New exercise" glyph="⟳ New" onPress={() => dispatch({ type: 'newSeed', seed: newSeed() })} />
+            <Button label="Next round" glyph="Next ⏭" onPress={() => dispatch({ type: 'nextRound' })} />
+          </View>
+          <View style={styles.row}>
+            <Text>Cycle</Text>
+            <Picker
+              accessibilityLabel="Cycle"
+              selectedValue={state.cycle}
+              onValueChange={(cycle: Cycle) => dispatch({ type: 'setCycle', cycle })}
+              style={styles.picker}>
+              <Picker.Item label="The measure" value="measure" />
+              <Picker.Item label="The sequence" value="sequence" />
+            </Picker>
+            <Text>Speed</Text>
+            <Slider
+              accessibilityLabel="Speed"
+              style={styles.slider}
+              minimumValue={0}
+              maximumValue={SPEEDS.length - 1}
+              step={1}
+              value={SPEEDS.indexOf(state.speed)}
+              onValueChange={(i: number) => void settings.update({ speed: SPEEDS[Math.round(i)] })}
+            />
+            <Text style={styles.speed}>{state.speed}x</Text>
+          </View>
         </View>
-        <View style={styles.row}>
-          <Text>Cycle</Text>
-          <Picker
-            accessibilityLabel="Cycle"
-            selectedValue={state.cycle}
-            onValueChange={(cycle: Cycle) => dispatch({ type: 'setCycle', cycle })}
-            style={styles.picker}>
-            <Picker.Item label="The measure" value="measure" />
-            <Picker.Item label="The sequence" value="sequence" />
-          </Picker>
-          <Text>Speed</Text>
-          <Slider
-            accessibilityLabel="Speed"
-            style={styles.slider}
-            minimumValue={0}
-            maximumValue={SPEEDS.length - 1}
-            step={1}
-            value={SPEEDS.indexOf(state.speed)}
-            onValueChange={(i: number) => void settings.update({ speed: SPEEDS[Math.round(i)] })}
+
+        <View style={styles.fingering}>
+          <SvgXml
+            testID="fingering"
+            accessibilityLabel={`${instrument.name} fingering: the key to press is filled`}
+            xml={fingering}
+            width={fingeringWidth}
+            height={fingeringWidth * aspect(fingering)}
           />
-          <Text style={styles.speed}>{state.speed}x</Text>
         </View>
       </View>
 
-      <View style={styles.fingering}>
-        <SvgXml
-          testID="fingering"
-          accessibilityLabel={`${instrument.name} fingering: the key to press is filled`}
-          xml={fingering}
-          width={fingeringWidth}
-          height={fingeringWidth * aspect(fingering)}
-        />
+      <View style={styles.measure}>
+        {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Measure ${state.cursor.bar + 1} of ${measures.length}: tap a note to hear it`}
+          onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
+          <SvgXml testID="measure" xml={measure.svg(state.cursor)} width={measure.width} height={measure.height} />
+        </Pressable>
       </View>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Measure ${state.cursor.bar + 1} of ${measures.length}: tap a note to hear it`}
-        onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}
-        style={styles.measure}>
-        <SvgXml testID="measure" xml={measure.svg(state.cursor)} width={measure.width} height={measure.height} />
-      </Pressable>
     </ScrollView>
   );
 }
@@ -164,20 +177,25 @@ type Measure = {
 };
 
 /**
- * Each bar of the phrase as its own SVG, scaled to fill `pixels` of width,
- * drawing a highlight behind the heads of the note at the cursor when it is
- * in that bar. A bar's x is the scene's own, so the highlight sits on its heads.
+ * Each bar of the phrase as its own SVG, drawn at the size `fit` gives for
+ * its aspect, with a highlight behind the heads of the note at the cursor
+ * when it is in that bar. A bar's x is the scene's own, so the highlight sits on its heads.
  */
-function staffMeasures(notation: Notation, phrase: Phrase, pixels: number): Measure[] {
+function staffMeasures(
+  notation: Notation,
+  phrase: Phrase,
+  fit: (aspect: number) => { width: number; height: number },
+): Measure[] {
   const space = notation.staff.semitonesPerStaffSpace;
   // A width of zero lays the phrase out a bar a line.
   return phraseScene(notation, phrase, 0).lines.map((line) => {
     const svg = phraseSceneToSvg({ lines: [line] }, notation);
     const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-    const scale = pixels / w;
+    const { width, height } = fit(h / w);
+    const scale = width / w;
     return {
-      width: pixels,
-      height: h * scale,
+      width,
+      height,
       svg: (cursor) => withHighlight(svg, line, cursor, space, y, h),
       noteAt: (px) => {
         const x = left + px / scale;
