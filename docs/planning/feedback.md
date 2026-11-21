@@ -85,3 +85,18 @@ silent switch on.
   the twelve players when the screen opens should remove the first-tap
   delay. Whatever latency remains on the web is the HTML audio element's,
   which V2's `react-native-audio-api` replaces.
+
+## After session 11 (2026-11-21)
+
+**Feedback** (the operator, after session 11):
+
+> I'm not that fond of the user interface. I think that the main screen
+> with a large notehead looks good. I had imagined that learners would
+> see just one measure at a time -- not the whole series -- at least at
+> first. For playing a whole song, they would see more notes or perhaps
+> auto-scrolling measures.
+
+Asked how the learner moves from one measure to the next, the operator
+chose auto-advance during playback plus previous- and next-measure
+buttons, with looping the measure kept. Session 12 was inserted for it;
+the song screen's view is V3's.

@@ -203,7 +203,7 @@ keep the decisions most likely to change behind a seam.
 - *Proof:* suite `core-unit` (`node --test` through `tsx`) proves the
   parser round trip, seed determinism (property tests over many seeds),
   the typed errors and the scene for the twelve pitch classes; suite
-  `core-oracle` (session 12, expensive, both LilyPond versions) proves
+  `core-oracle` (session 13, expensive, both LilyPond versions) proves
   "matches the engine" for the oracle phrases. "Zero runtime dependencies,
   no React, no Expo, no Node-only APIs" is proved by an architecture test
   the skeleton adds, `packages/core/test/architecture.test.ts`: the core's
@@ -285,14 +285,16 @@ each slice; `core-unit` is the run of record from the skeleton on. Session
 2 writes V0 and V1 as numbered sessions in full and the rest as a heading,
 a scope line and the demo. Brief §4 has each session's detail. Numbering:
 session 3 is S1, session 4 the packaging session, sessions 5–6 are S2–S3,
-session 7 revises V1 from Demo 1's feedback, sessions 8–12 are S4–S8, and
-session 13 writes V2's sessions from Demo 2's feedback; each later slice
+session 7 revises V1 from Demo 1's feedback, sessions 8–11 are S4–S7,
+session 12 shows the exercise a measure at a time (added from session 11's
+feedback), session 13 is S8, and session 14 writes V2's sessions from
+Demo 2's feedback; each later slice
 ends the same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
 |---|---|---|---|
 | V0 Walking skeleton | 3 | S1 the workspace, `packages/core` and `apps/trainer`, the architecture test, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
-| V1 Series 1 on piano, from a URL | 5 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
+| V1 Series 1 on piano, from a URL | 6 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; the exercise a measure at a time (session 12); S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
 | V2 Mandolin, two pitches, real audio | 4 | fretboard template and `mandolin.json`; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
 | V3 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 4: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V4 The whole curriculum | 5 | series 4–11 and their songs; rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 5: everything, two instruments, one notation |
@@ -333,15 +335,30 @@ answer on D12. The interface stands; what changed:
   loaded on its first tap). What latency remains on the web is the HTML
   audio element's, which V2's `react-native-audio-api` replaces.
 - **session 11** — settings keep the player's speed in place of a tempo.
-- **session 12** — Demo 2 also checks the controls, that the speed
+- **session 13** — Demo 2 also checks the controls, that the speed
   changes the tempo and not the pitch, and the first tap.
 
 Deferred, listed under *Later slices* in the session plan: the à la
-carte menu (session 13 places it from Demo 2's feedback), a suggested
+carte menu (session 14 places it from Demo 2's feedback), a suggested
 pace kept just below the learner's frustration level, and, for V6,
 longer or looped samples for sustained instruments, so a slow pace does
 not cut them short. Sessions 8 and 10 are unchanged, and no session was
-added or renumbered.
+added or renumbered. (Session 11's feedback later inserted session 12, so
+the sessions this list calls 12 and 13 are now 13 and 14.)
+
+### Session 11 feedback (2026-11-21)
+
+From the operator after session 11 (`docs/planning/feedback.md`): the home
+screen's one large notehead looks good; the exercise screen, which shows
+the whole phrase, does not. What changed:
+
+- **session 12 (inserted)** — the exercise screen shows one measure at a
+  time, drawn large like the home screen's note; playback turns to the
+  next measure as it reaches it, and previous- and next-measure buttons
+  step by hand. Looping the measure stays. Sessions 12 and 13 became 13
+  and 14.
+- **V3** — the song screen shows more measures than an exercise, or
+  scrolls them as they play.
 
 ## Open points for the operator
 

@@ -277,7 +277,24 @@ starting with the skeleton session.
    semitones via `fluidsynth`, the MIT notice carried along; the piano
    bank rebuilt with it, replacing session 6's provisional bank.
 
-### Session 12: First oracle check and Demo 2 (V1 S8)
+### Session 12: One measure at a time (V1, from session 11's feedback)
+
+1. Register.
+2. App: the exercise player steps by measure: previous- and next-measure
+   actions move the cursor to the start of the measure before or after
+   it, staying put at the first and the last, and starting a new pass
+   when playing. Auto-advance (cycling the sequence) and looping the
+   measure stay as they are. Jest tests of the new transitions (suite
+   `app-check`).
+3. App: the exercise screen shows one measure at a time, drawn large like
+   the home screen's quarter note and filling the screen's width; the
+   shown measure follows the cursor, so playback turns to the next
+   measure as it reaches it, and previous- and next-measure buttons sit
+   with the player's controls. The fingering picture and tapping a note
+   to hear it stay. A jest render test (suite `app-check`): one measure
+   is drawn, and it changes as the cursor moves on and with the buttons.
+
+### Session 13: First oracle check and Demo 2 (V1 S8)
 
 1. Register.
 2. `tools/oracle.mjs` wraps one series-1 phrase in a LilyPond score with
@@ -292,10 +309,11 @@ starting with the skeleton session.
    piano, Kite loaded from a URL, on the phone and on the web; check the
    player's controls (play, pause, replay, auto-advance, cycle), that the
    speed changes the tempo and not the pitch, and that the first tap
-   sounds without delay. The operator writes Demo 2's feedback under it
-   before session 13.
+   sounds without delay, and that the exercise shows one measure at a
+   time and turns to the next as it plays. The operator writes Demo 2's
+   feedback under it before session 14.
 
-### Session 13: Write V2's sessions from Demo 2's feedback
+### Session 14: Write V2's sessions from Demo 2's feedback
 
 1. Register.
 2. Read Demo 2 in `docs/planning/feedback.md`, record in
@@ -317,7 +335,7 @@ so the whole road is visible; none of them is a session yet.
 *à la carte* menu, letting the learner set the generator's parameters
 (notes per measure 1–8, the larger counts in landscape; pitch domain;
 sequence type; rhythm type) directly, with more values of each added
-slice by slice — placed by session 13 from Demo 2's feedback. A
+slice by slice — placed by session 14 from Demo 2's feedback. A
 suggested pace, from how well the learner keeps up, kept just below
 frustration. For V6, longer or looped samples for sustained instruments,
 so a slow pace does not cut them short.
@@ -330,7 +348,9 @@ phone and recorded. *Demo 3:* mandolin, series 1–3, metronome tight.
 
 **V3 — The first song (about 4 sessions).** Songs of series 1–3 in
 `curriculum/songs/` and the song gate test; the song screen with parts,
-cursor and the key chooser over three beginner keys; `core-oracle`
+cursor and the key chooser over three beginner keys, showing more
+measures than an exercise does or scrolling them as they play (session
+11's feedback); `core-oracle`
 extended to every rhythm and both parts. *Demo 4:* *Frère Jacques* with
 the student on the root, three keys, piano and mandolin.
 
