@@ -288,14 +288,17 @@ session 3 is S1, session 4 the packaging session, sessions 5–6 are S2–S3,
 session 7 revises V1 from Demo 1's feedback, sessions 8–11 are S4–S7,
 session 12 shows the exercise a measure at a time (added from session 11's
 feedback), session 13 is S8, and session 14 writes V2's sessions from
-Demo 2's feedback; each later slice
-ends the same way, with a plan session writing the next.
+Demo 2's feedback. V2 is sessions 15–18: session 15 fits the exercise
+measure to the window (from Demo 2's feedback), then the mandolin (16),
+series 2–3 with the key (17) and the new audio with Demo 3 (18); session
+19 writes V3's sessions from Demo 3's feedback. Each later slice ends the
+same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
 |---|---|---|---|
 | V0 Walking skeleton | 3 | S1 the workspace, `packages/core` and `apps/trainer`, the architecture test, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
 | V1 Series 1 on piano, from a URL | 6 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; the exercise a measure at a time (session 12); S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
-| V2 Mandolin, two pitches, real audio | 4 | fretboard template and `mandolin.json`; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
+| V2 Mandolin, two pitches, real audio | 4 (15–18), then plan session 19 | the exercise measure fitted to the window (session 15, from Demo 2's feedback); fretboard template, `mandolin.json` and its bank; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
 | V3 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 4: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V4 The whole curriculum | 5 | series 4–11 and their songs; rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 5: everything, two instruments, one notation |
 | V5 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, both reference packs built and handed to the umbrella; 45deg-369 under the oracle | 6: the same exercises in 45deg-369, switched by URL |
@@ -359,6 +362,30 @@ the whole phrase, does not. What changed:
   and 14.
 - **V3** — the song screen shows more measures than an exercise, or
   scrolls them as they play.
+
+### Demo 2 feedback (2026-11-21, session 14)
+
+From Demo 2 (`docs/planning/feedback.md`), run on the web in a wide
+browser window: the exercise screen needs UI work, and the fault the
+operator chose is that the measure is drawn too big — scaled to the
+window's full width, it dwarfs the controls and the fingering picture and
+runs off the bottom. What changed:
+
+- **session 15 (inserted, first in V2)** — the exercise screen sizes the
+  measure to fit the window: no wider than the window and no taller than
+  the height the controls and the fingering picture leave, capped so a
+  wide window does not blow it up, and still filling the width on a phone.
+  Tapping a note still finds the note under the finger at any size.
+- **V2 as numbered sessions** — 15 the measure fit, 16 the mandolin
+  (fretboard template, `mandolin.json`, its bank, the picker), 17 series
+  2–3 with the key in a first plain form, 18 `react-native-audio-api` in a
+  development build and Demo 3; session 19 writes V3's sessions from Demo
+  3's feedback. The scope is the one session 2 gave V2, plus session 15.
+- **The *à la carte* menu stays deferred**, by the operator's choice; it
+  stays under *Later slices* for a later plan session to place.
+
+Nothing else changed: the player's controls, the speed, the first tap,
+the fingering picture and the pack from a URL drew no comment.
 
 ## Open points for the operator
 

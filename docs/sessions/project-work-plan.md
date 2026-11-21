@@ -25,7 +25,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 11 | Pack from a URL and the bank builder (V1 S7) | no | 2026-11-20 |
 | 12 | One measure at a time (V1, from session 11's feedback) | no | 2026-11-21 |
 | 13 | First oracle check and Demo 2 (V1 S8) | no | 2026-11-21 |
-| 14 | Write V2's sessions from Demo 2's feedback | — | not declared |
+| 14 | Write V2's sessions from Demo 2's feedback | no | 2026-11-21 |
 
 ### Session 1 — Author or import the solution plan
 
@@ -109,3 +109,9 @@ Check the core's scene against the LilyPond engine for the first time, and set u
 
 - 2026-11-21 — step 'oracle': its checks: A step check runs in a built environment without CNB_LILYPOND_2_26, so it cannot run the 2.26.0 half; the check runs the 2.24.2 half (PATH only), and suite core-oracle, which inherits the shell, runs both. (claude-code (anthropic, claude-opus-5-5))
 - 2026-11-21 — the non-goal 'No change to the core's source or scene: where the engine and the scene disagree, the test reports it and the fix is a later session's, not this one's.', dropped: The oracle found the scene centres the Kite staff on C4 and the engine on C5; asked, the operator said they put dozenal 50 (C5) in the middle when they hand-draw Kite, so the engine is right and the scene moves an octave in this session, making the position test strict. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 14 — Write V2's sessions from Demo 2's feedback
+
+**Releasable: no.**
+
+Plan V2 from Demo 2's feedback. The operator gave it in this session's chat (2026-11-21, with a screenshot of the exercise screen in a wide browser window): the exercise screen needs UI work, and the fault they chose is that the measure is drawn too big (it is scaled to the full window width, so on a wide window it dwarfs the controls and the fingering picture and runs off the bottom). They want the fix as the first V2 session and the a la carte menu kept deferred. This session writes that feedback under the Demo 2 heading of docs/planning/feedback.md, records in docs/planning/solution-plan.md what it changes (a Demo 2 feedback note, the phases numbering and the V2 row), and appends V2's numbered sessions to docs/sessions/session-plan.md in full: session 15 fits the exercise measure to the window, session 16 adds the mandolin (fretboard template, mandolin.json, its bank and the picker), session 17 adds series 2-3 with the key in a first plain form, session 18 replaces expo-audio with react-native-audio-api in a development build and adds the Demo 3 heading, and session 19 writes V3's sessions from Demo 3's feedback. Each has at most three work steps and names the suite of every test run. V2 leaves Later slices, and the deferred note there says a la carte stays deferred by the operator's choice.

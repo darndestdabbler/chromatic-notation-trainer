@@ -323,6 +323,112 @@ starting with the skeleton session.
    plan session that writes V3's. Move V2 out of *Later slices*. This
    session writes the plan and nothing else.
 
+### Session 15: The exercise measure fits the window (V2, from Demo 2's feedback)
+
+1. Register.
+2. App: size the exercise screen's measure to fit the window rather than
+   its full width, in a small function of the window's size and the
+   measure's aspect: no wider than the window less its padding, no taller
+   than the height the title, the player's controls and the fingering
+   picture leave, and no larger than the home screen's 320-pixel staff, so
+   a wide browser window shows the whole screen without scrolling and a
+   phone in portrait is still filled across. Jest tests of that function
+   (suite `app-check`): a wide desktop window, a phone in portrait and a
+   phone in landscape each give a measure inside the window and the cap,
+   with the measure's aspect kept.
+3. App: the exercise screen draws the measure at that size, centred, with
+   tapping a note still finding the note under the finger. The exercise
+   render test (suite `app-check`) is updated: at a wide window the
+   measure is drawn at the cap, and a tap on a head plays that head's note.
+
+### Session 16: The mandolin (V2 S1)
+
+1. Register.
+2. Core `instruments/`: the fretboard template (SVG of the strings and
+   the frets, the stopped fret marked on its string and an open string
+   shown as open, the lowest fret for a pitch chosen) and `mandolin.json`
+   (four courses G3 D4 A4 E5, at concert pitch, its starting range, range
+   and beginner keys from the operator's plan §3.1, the source noted),
+   accepted by the instrument loader. Tests in
+   `packages/core/test/instruments/` (suite `core-unit`): every written
+   pitch in the mandolin's range has a fingering, a pitch outside it
+   throws the typed error, and the fretboard marks the right string and
+   fret for the open strings and a stopped note on each.
+3. `tools/build-bank.mjs` takes the instrument (`--instrument piano` or
+   `mandolin`), each with its soundfont preset and its own range of
+   samples one every three semitones; the mandolin bank built into
+   `apps/trainer/assets/sounds/mandolin/` from the soundfont's mandolin
+   preset, or the nearest plucked-string one where it has none, the
+   preset named in the bank's `LICENSE.md` with the MIT notice. The
+   piano bank is unchanged, and `node tools/build-bank.mjs --check
+   --instrument <id>` passes for both.
+4. App: the mandolin in the instrument picker; the fingering picture draws
+   the fretboard for it; notes and the home screen's note sound from the
+   chosen instrument's bank. Jest tests (suite `app-check`): choosing the
+   mandolin draws the fretboard and plays from the mandolin bank, with
+   `AudioPort` faked.
+
+### Session 17: Series 2–3 and the key (V2 S2)
+
+1. Register.
+2. Core `curriculum/`: the generator takes a key, with a pitch domain of
+   the key's scale and the two-pitch sequence types; `curriculum.json`
+   gains series 2 (two pitches, fixed) and series 3 (two pitches,
+   varying), as the operator's plan §4 defines them, each round a
+   learning-path preset in the instrument's first beginner key. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the same seed
+   and key give the same exercise, and property tests over many seeds keep
+   every series 2–3 exercise to its round's rules, inside the key's scale
+   and the instrument's starting range.
+3. Core: the key in a first, plain form — a function giving the key's
+   scale as a one-octave phrase from its tonic for an instrument, drawn by
+   the existing renderer with the tonic marked. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the scale's
+   pitches for each beginner key of the piano and the mandolin, inside
+   their ranges.
+4. App: **Next ⏭** goes on from series 1's last round into series 2 and
+   3; before series 2 a key card shows that scale on the staff, plays it,
+   and names the tonic; the home screen's button becomes **Exercises**.
+   Jest tests (suite `app-check`) of the player's move into series 2 and
+   of the key card.
+
+### Session 18: Real audio and Demo 3 (V2 S3)
+
+1. Register.
+2. App: the `react-native-audio-api` implementation of `AudioPort`
+   (Web Audio on iOS, Android and the web), its samples decoded when the
+   exercise screen opens, and the player's pass scheduled on the audio
+   clock — every note and click of the timeline started at its own time,
+   the cursor still following by timers — replacing the `expo-audio`
+   implementation, which goes with its tests. Jest tests (suite
+   `app-check`) with the library mocked: each entry of a pass is started
+   at its time, scaled by the speed, on the audio clock, at the rate that
+   sets its pitch.
+3. The development build: `expo-dev-client`, `eas.json` with a
+   `development` profile, and the README saying how the operator builds
+   and installs it (`eas build --profile development`, the operator's
+   Expo account) and that the web still runs with `npx expo start --web`;
+   Expo Go no longer runs the app. The `app-check` suite (`tsc --noEmit`
+   and jest) passes with the new packages.
+4. Add a dated *Demo 3* heading to `docs/planning/feedback.md`: the
+   mandolin and the piano, series 1–3 with the key card, on the phone in
+   the development build and on the web; the metronome tight. Ask the
+   operator to measure and write down the delay from a tap to its sound,
+   and the drift of the metronome over a minute at 1x against a reference
+   metronome, on both. The operator writes Demo 3's feedback under it
+   before session 19.
+
+### Session 19: Write V3's sessions from Demo 3's feedback
+
+1. Register.
+2. Read Demo 3 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V3's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V3's demo and a plan session that writes V4's. Place or
+   keep deferring the *à la carte* menu. Move V3 out of *Later slices*.
+   This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -335,16 +441,11 @@ so the whole road is visible; none of them is a session yet.
 *à la carte* menu, letting the learner set the generator's parameters
 (notes per measure 1–8, the larger counts in landscape; pitch domain;
 sequence type; rhythm type) directly, with more values of each added
-slice by slice — placed by session 14 from Demo 2's feedback. A
-suggested pace, from how well the learner keeps up, kept just below
-frustration. For V6, longer or looped samples for sustained instruments,
-so a slow pace does not cut them short.
-
-**V2 — Mandolin, two pitches, real audio (about 4 sessions).** Fretboard
-template and `mandolin.json`; series 2–3 with the key in a first, plain
-form; the development build and the `react-native-audio-api`
-implementation of `AudioPort`, with latency and drift measured on the
-phone and recorded. *Demo 3:* mandolin, series 1–3, metronome tight.
+slice by slice — kept deferred at Demo 2 by the operator's choice, for
+session 19 or a later plan session to place. A suggested pace, from how
+well the learner keeps up, kept just below frustration. For V6, longer or
+looped samples for sustained instruments, so a slow pace does not cut
+them short.
 
 **V3 — The first song (about 4 sessions).** Songs of series 1–3 in
 `curriculum/songs/` and the song gate test; the song screen with parts,

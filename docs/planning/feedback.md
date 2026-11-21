@@ -129,4 +129,24 @@ URL, on the phone and on the web:
 - the **first tap** of the screen sounds without delay;
 - the fingering picture beside the measure following the note played.
 
-**Feedback.** Write what to change here, before session 14.
+**Feedback** (the operator, given 2026-11-21 in session 14, run on the
+web in a wide browser window, with a screenshot of the exercise screen):
+
+> I think that we need some UI work here ...
+
+The screenshot shows a series 1 whole-note measure (four Kite heads)
+scaled to the full width of the window: the staff runs well over a
+thousand pixels wide and past the bottom of the window, while the title,
+the player's controls and the piano picture above it sit small at the
+top. Asked which faults to fix, the operator chose one:
+
+1. **The measure is drawn too big.** On a wide window it is scaled to the
+   window's full width, so it dwarfs everything else on the screen and
+   does not fit in view. It should be sized so the whole screen fits.
+
+Asked where the fix goes and about the *à la carte* menu, the operator
+chose:
+
+- the fix is **the first session of V2**, before the mandolin, series 2–3
+  and the new audio build on the screen;
+- the **à la carte menu stays deferred**, not placed in V2.
