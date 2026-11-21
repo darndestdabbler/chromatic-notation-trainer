@@ -1,0 +1,12 @@
+{
+  "configurator": {
+    "repository": "chromatic-notation-configurator",
+    "ref": "v1.1.0",
+    "commit": "076a66f2b0ee2c9ba0ee43ac77b2d6106187bf53",
+    "files": {
+      "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+      "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+      "packs/kite-4-369/kite-4-369-from-configurator.ly": "cnb/fixtures/kite-4-369-export-baseline.ly"
+    }
+  }
+}
