@@ -1,0 +1,102 @@
+import { loadManifest, loadNotation, PackError, type Pack } from '@cnt/core';
+import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
+import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
+
+import { BUNDLED_PACK, PACK_URLS, packStore } from '../src/pack/packStore';
+import type { KeyValueStorage } from '../src/settings/settingsStore';
+
+const LOCAL = 'http://localhost:8080/kite-4-369/';
+const BAD = 'http://localhost:8080/missing/';
+
+/** The Kite pack as if loaded from `url`, under another name so it can be told from the bundled one. */
+const kiteAt = (url: string): Pack => ({
+  url,
+  manifest: { ...loadManifest(kiteManifest), name: 'Kite from the URL' },
+  config: kiteConfig,
+  notation: loadNotation(kiteConfig),
+});
+
+/** A fake loader: LOCAL loads, anything else fails as the core does for a 404. */
+const load = jest.fn(async (url: string) => {
+  if (url === LOCAL) return kiteAt(url);
+  throw new PackError(`${url}manifest.json`, 'could not be fetched: status 404');
+});
+
+function fakeStorage() {
+  const items: Record<string, string> = {};
+  const storage: KeyValueStorage = {
+    getItem: async (key) => items[key] ?? null,
+    setItem: async (key, value) => void (items[key] = value),
+  };
+  return { storage, items };
+}
+
+beforeEach(() => load.mockClear());
+
+test('the pack screen offers the two platform-site packs and the local one', () => {
+  expect(PACK_URLS.map((p) => p.name)).toEqual(['Kite 4-369', '45deg-369', 'Local Kite']);
+  expect(PACK_URLS[2].url).toBe(LOCAL);
+});
+
+test('the store starts on the bundled Kite pack', () => {
+  const store = packStore(fakeStorage().storage, load);
+  expect(store.get()).toEqual({ pack: BUNDLED_PACK, error: null, loading: false });
+  expect(BUNDLED_PACK.manifest.id).toBe('kite-4-369');
+});
+
+test('a good URL becomes the current pack and is kept', async () => {
+  const { storage, items } = fakeStorage();
+  const store = packStore(storage, load);
+  const listener = jest.fn();
+  store.subscribe(listener);
+  const loading = store.load(` ${LOCAL} `);
+  expect(store.get().loading).toBe(true);
+  await loading;
+  expect(load).toHaveBeenCalledWith(LOCAL);
+  expect(store.get()).toMatchObject({ error: null, loading: false, pack: { url: LOCAL } });
+  expect(store.get().pack.manifest.name).toBe('Kite from the URL');
+  expect(JSON.parse(items.pack)).toMatchObject({ url: LOCAL, manifest: { name: 'Kite from the URL' } });
+  expect(listener).toHaveBeenCalled();
+});
+
+test('a bad URL keeps the last good pack and shows the core\'s error, until a good one loads', async () => {
+  const store = packStore(fakeStorage().storage, load);
+  await store.load(LOCAL);
+  const good = store.get().pack;
+  await store.load(BAD);
+  expect(store.get().pack).toBe(good);
+  expect(store.get().error).toBe(`${BAD}manifest.json: could not be fetched: status 404`);
+  expect(store.get().loading).toBe(false);
+  await store.load(LOCAL);
+  expect(store.get().error).toBeNull();
+});
+
+test('a bad URL keeps nothing', async () => {
+  const { storage, items } = fakeStorage();
+  await packStore(storage, load).load(BAD);
+  expect(items.pack).toBeUndefined();
+});
+
+test('a restart restores the kept pack', async () => {
+  const { storage } = fakeStorage();
+  await packStore(storage, load).load(LOCAL);
+  const restarted = packStore(storage, load);
+  expect(restarted.get().pack).toBe(BUNDLED_PACK);
+  await restarted.restore();
+  expect(restarted.get().pack.url).toBe(LOCAL);
+  expect(restarted.get().pack.manifest.name).toBe('Kite from the URL');
+  expect(restarted.get().pack.notation).toEqual(BUNDLED_PACK.notation);
+  expect(load).toHaveBeenCalledTimes(1);
+});
+
+test('a restart with nothing kept, or a kept pack that no longer loads, stays on the bundled pack', async () => {
+  const empty = packStore(fakeStorage().storage, load);
+  await empty.restore();
+  expect(empty.get().pack).toBe(BUNDLED_PACK);
+
+  const { storage, items } = fakeStorage();
+  items.pack = JSON.stringify({ url: LOCAL, manifest: { packVersion: 2 }, config: kiteConfig });
+  const broken = packStore(storage, load);
+  await broken.restore();
+  expect(broken.get().pack).toBe(BUNDLED_PACK);
+});
