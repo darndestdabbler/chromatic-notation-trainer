@@ -3,7 +3,7 @@ import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import PackScreen from '../src/app/pack';
-import { BUNDLED_PACK, PACK_URLS, packs } from '../src/pack/packStore';
+import { BUNDLED_PACK, BUNDLED_PACKS, PACK_URLS, packs } from '../src/pack/packStore';
 
 const LOCAL = PACK_URLS[2].url;
 
@@ -64,4 +64,17 @@ test('an empty field cannot be loaded', async () => {
   await render(<PackScreen />);
   await fireEvent.changeText(field(), '  ');
   expect(screen.getByRole('button', { name: 'Load' })).toBeDisabled();
+});
+
+test('a bundled pack is chosen with no fetch, and Kite can be chosen back', async () => {
+  await render(<PackScreen />);
+  fetchMock.mockClear();
+  await fireEvent.press(screen.getByRole('button', { name: 'Use 45deg-369' }));
+  await waitFor(() => expect(screen.getByText('Current pack: 45deg-369')).toBeTruthy());
+  expect(packs.get().pack).toBe(BUNDLED_PACKS[1]);
+  expect(field().props.value).toBe(BUNDLED_PACKS[1].url);
+  await fireEvent.press(screen.getByRole('button', { name: 'Use Kite 4-369' }));
+  await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
+  expect(packs.get().pack).toBe(BUNDLED_PACK);
+  expect(fetchMock).not.toHaveBeenCalled();
 });

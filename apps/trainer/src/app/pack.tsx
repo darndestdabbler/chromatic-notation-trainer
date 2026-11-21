@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { PACK_URLS, packs, usePack } from '@/pack/packStore';
+import { BUNDLED_PACKS, PACK_URLS, packs, usePack } from '@/pack/packStore';
 
-/** Choose the notation pack by URL; a pack that fails to load leaves the current one in use. */
+/**
+ * Choose the notation pack: one bundled with the app, or one loaded by URL;
+ * a pack that fails to load leaves the current one in use.
+ */
 export default function PackScreen() {
   const { pack, error, loading } = usePack();
   const [url, setUrl] = useState(pack.url);
@@ -12,6 +15,20 @@ export default function PackScreen() {
     <View style={styles.screen}>
       <Text style={styles.current}>Current pack: {pack.manifest.name}</Text>
       <Text style={styles.detail}>{pack.url}</Text>
+
+      <Text style={styles.heading}>Bundled packs</Text>
+      <View style={styles.row}>
+        {BUNDLED_PACKS.map((p) => (
+          <Button
+            key={p.url}
+            label={`Use ${p.manifest.name}`}
+            onPress={() => {
+              setUrl(p.url);
+              void packs.choose(p);
+            }}
+          />
+        ))}
+      </View>
 
       <Text style={styles.heading}>Pack URL</Text>
       <TextInput

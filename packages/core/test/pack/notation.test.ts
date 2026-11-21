@@ -49,6 +49,24 @@ test("loadNotation reads the Kite fixture", () => {
   assert.equal(notation.ledgers.templates[0].triggerMode, "override");
 });
 
+test("loadNotation reads the 45deg-369 fixture, keeping default shapes the pack does not define", () => {
+  const notation = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "45deg-369", "45deg-369-config.json"), "utf8")),
+  );
+  assert.deepEqual(Object.keys(notation.shapes), ["ellipse-45deg"]);
+  assert.equal(notation.shapes["ellipse-45deg"].semitoneHeight, 4);
+  assert.deepEqual(notation.staff.semitonePattern, [3, 6, 9]);
+  assert.deepEqual(
+    notation.durations.definitions.map((d) => [d.name, d.defaultShape]),
+    [
+      ["crotchet", "crotchet-minim"],
+      ["minim", "crotchet-minim"],
+      ["semibreve", "semibreve"],
+      ["breve", "breve"],
+    ],
+  );
+});
+
 test("loadNotation sorts noteheadRules by priority", () => {
   const config = kite();
   config.noteheadRules.reverse();

@@ -5,7 +5,9 @@ import { Dimensions } from 'react-native';
 import { expoAudioPort } from '../src/audio/expoAudioPort';
 import { CLICK_SAMPLE, PIANO_SAMPLES, pianoSample } from '../src/audio/pianoBank';
 import ExerciseScreen from '../src/app/exercise';
+import PackScreen from '../src/app/pack';
 import { STAFF_PIXELS } from '../src/layout/fitMeasure';
+import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
 import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
 
 jest.mock('../src/audio/expoAudioPort', () => ({ expoAudioPort: { play: jest.fn(), preload: jest.fn() } }));
@@ -237,4 +239,17 @@ test('the colourblind-safe setting redraws the measure in the safe colours', asy
   await act(() => settings.update({ colourblindSafe: true }));
   // Kite's sky blue becomes Okabe-Ito's; its rose and black already are.
   expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c))));
+});
+
+test('choosing 45deg-369 on the pack screen draws the measure\'s heads in the 45deg shape', async () => {
+  const [kite, deg45] = BUNDLED_PACKS;
+  await render(<PackScreen />);
+  await press('Use 45deg-369');
+  await render(<ExerciseScreen />);
+  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
+  expect(paths.length).toBeGreaterThan(0);
+  expect(paths.every((d) => d.startsWith(deg45.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
+  const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
+  expect(paths.some((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(false);
+  await act(() => packs.choose(kite));
 });

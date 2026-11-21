@@ -6,7 +6,7 @@
 // thicknesses svg.ts draws) are LilyPond's defaults in staff spaces, as the
 // Configurator's own preview draws them: its display.stemExtension and
 // lineDefaults change none of them.
-import type { Notation, LedgerTemplate } from "../pack/notation";
+import { NotationError, type Notation, type LedgerTemplate } from "../pack/notation";
 import { add, duration, type Duration } from "../music/duration";
 import { barLength, midiNumber, noteDuration, type Phrase } from "../music/phrase";
 
@@ -50,7 +50,8 @@ export interface Scene {
 /**
  * The shape, hollowness and colour of a head: the duration's defaults, black,
  * then each matching notehead rule in ascending priority, a later rule
- * overriding the fields it sets.
+ * overriding the fields it sets. Throws a NotationError naming the duration's
+ * defaultShape when the shape the head ends up with is not in the pack.
  */
 export function resolveHead(notation: Notation, pitchClass: number, duration: string): ResolvedHead {
   const definition = notation.durations.definitions.find((d) => d.name === duration);
@@ -65,6 +66,9 @@ export function resolveHead(notation: Notation, pitchClass: number, duration: st
     if (pitchClasses !== "all" && !pitchClasses.includes(pitchClass)) continue;
     if (durations !== "all" && !durations.includes(duration)) continue;
     Object.assign(head, rule.apply);
+  }
+  if (!(head.shape in notation.shapes)) {
+    throw new NotationError(`durations.${duration}.defaultShape`, `names no shape: "${head.shape}"`);
   }
   return head;
 }
@@ -231,7 +235,7 @@ const DURATION_NAMES: Record<number, string> = { 1: "semibreve", 2: "minim", 4: 
  */
 export function phraseScene(notation: Notation, phrase: Phrase, width: number): PhraseScene {
   const { midpoint } = notation.staff;
-  const unitShape = notation.shapes[definitionOf(notation, "crotchet").defaultShape];
+  const unitShape = notation.shapes[resolveHead(notation, 0, "crotchet").shape];
   const unit = unitShape.naturalWidth * (unitShape.semitoneHeight / unitShape.naturalHeight);
   const wholeWidth = 8 * EIGHTH_HEADS * unit;
   const bar = barLength(phrase.time);

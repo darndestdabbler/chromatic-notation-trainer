@@ -2,7 +2,7 @@ import { loadManifest, loadNotation, PackError, type Pack } from '@cnt/core';
 import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
 import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
 
-import { BUNDLED_PACK, PACK_URLS, packStore } from '../src/pack/packStore';
+import { BUNDLED_PACK, BUNDLED_PACKS, PACK_URLS, packStore } from '../src/pack/packStore';
 import type { KeyValueStorage } from '../src/settings/settingsStore';
 
 const LOCAL = 'http://localhost:8080/kite-4-369/';
@@ -99,6 +99,37 @@ test('a restore that a load overtakes leaves the loaded pack current', async () 
   resolve(kept);
   await restoring;
   expect(store.get().pack.url).toBe(LOCAL);
+});
+
+test('the app bundles Kite 4-369 and 45deg-369, Kite first', () => {
+  expect(BUNDLED_PACKS.map((p) => p.manifest.name)).toEqual(['Kite 4-369', '45deg-369']);
+  expect(BUNDLED_PACKS.map((p) => p.url)).toEqual([PACK_URLS[0].url, PACK_URLS[1].url]);
+  expect(BUNDLED_PACK).toBe(BUNDLED_PACKS[0]);
+});
+
+test('choosing a bundled pack makes it current and keeps it, with no fetch, and a restart restores it', async () => {
+  const { storage } = fakeStorage();
+  const store = packStore(storage, load);
+  await store.load(BAD);
+  await store.choose(BUNDLED_PACKS[1]);
+  expect(store.get()).toEqual({ pack: BUNDLED_PACKS[1], error: null, loading: false });
+  expect(load).toHaveBeenCalledTimes(1);
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(restarted.get().pack.manifest.id).toBe('45deg-369');
+  expect(restarted.get().pack.notation).toEqual(BUNDLED_PACKS[1].notation);
+});
+
+test('a restore that a choice overtakes leaves the chosen pack current', async () => {
+  const kept = JSON.stringify({ url: LOCAL, manifest: kiteManifest, config: kiteConfig });
+  let resolve!: (text: string | null) => void;
+  const storage: KeyValueStorage = { getItem: () => new Promise((r) => (resolve = r)), setItem: async () => {} };
+  const store = packStore(storage, load);
+  const restoring = store.restore();
+  await store.choose(BUNDLED_PACKS[1]);
+  resolve(kept);
+  await restoring;
+  expect(store.get().pack).toBe(BUNDLED_PACKS[1]);
 });
 
 test('a restart with nothing kept, or a kept pack that no longer loads, stays on the bundled pack', async () => {

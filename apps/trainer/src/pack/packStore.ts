@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadManifest, loadNotation, packLoader, type Pack } from '@cnt/core';
 import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
 import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
+import deg45Config from '@cnt/core/fixtures/packs/45deg-369/45deg-369-config.json';
+import deg45Manifest from '@cnt/core/fixtures/packs/45deg-369/manifest.json';
 import { useSyncExternalStore } from 'react';
 
 import type { KeyValueStorage } from '@/settings/settingsStore';
@@ -13,13 +15,21 @@ export const PACK_URLS = [
   { name: 'Local Kite', url: 'http://localhost:8080/kite-4-369/' },
 ] as const;
 
-/** The Kite pack bundled with the app, current until another is loaded. */
-export const BUNDLED_PACK: Pack = {
-  url: PACK_URLS[0].url,
-  manifest: loadManifest(kiteManifest),
-  config: kiteConfig,
-  notation: loadNotation(kiteConfig),
-};
+const bundled = (url: string, manifest: unknown, config: unknown): Pack => ({
+  url,
+  manifest: loadManifest(manifest),
+  config,
+  notation: loadNotation(config),
+});
+
+/** The packs bundled with the app, to choose between with no network: Kite 4-369 and 45deg-369. */
+export const BUNDLED_PACKS: readonly Pack[] = [
+  bundled(PACK_URLS[0].url, kiteManifest, kiteConfig),
+  bundled(PACK_URLS[1].url, deg45Manifest, deg45Config),
+];
+
+/** The bundled Kite pack, current until another is loaded or chosen. */
+export const BUNDLED_PACK = BUNDLED_PACKS[0];
 
 export interface PackState {
   /** The last good pack. */
@@ -43,18 +53,26 @@ function readPack(text: string | null): Pack | undefined {
 }
 
 /**
- * The current pack, kept in `storage` and loaded through `load`: the bundled
- * pack until `restore` reads a kept one. A URL that fails to load leaves the
- * last good pack current and holds the core's error.
+ * The current pack, kept in `storage` and loaded through `load` or chosen
+ * from the bundled ones: the bundled Kite pack until `restore` reads a kept
+ * one. A URL that fails to load leaves the last good pack current and holds
+ * the core's error.
  */
 export function packStore(storage: KeyValueStorage, load: (url: string) => Promise<Pack>) {
   let current: PackState = { pack: BUNDLED_PACK, error: null, loading: false };
-  /** Counts the loads, so a restore that a load overtook does not undo it. */
+  /** Counts the loads and choices, so a restore that one overtook does not undo it. */
   let loads = 0;
   const listeners = new Set<() => void>();
   const set = (next: PackState) => {
     current = next;
     listeners.forEach((listener) => listener());
+  };
+  /** Makes a good pack current and keeps it. */
+  const use = async (pack: Pack) => {
+    set({ pack, error: null, loading: false });
+    try {
+      await storage.setItem(KEY, JSON.stringify({ url: pack.url, manifest: pack.manifest, config: pack.config }));
+    } catch {}
   };
   return {
     get: () => current,
@@ -81,10 +99,12 @@ export function packStore(storage: KeyValueStorage, load: (url: string) => Promi
         set({ ...current, error: error instanceof Error ? error.message : String(error), loading: false });
         return;
       }
-      set({ pack, error: null, loading: false });
-      try {
-        await storage.setItem(KEY, JSON.stringify({ url: pack.url, manifest: pack.manifest, config: pack.config }));
-      } catch {}
+      await use(pack);
+    },
+    /** Makes a pack already in hand (a bundled one) current and keeps it, as a load does. */
+    async choose(pack: Pack) {
+      loads++;
+      await use(pack);
     },
   };
 }

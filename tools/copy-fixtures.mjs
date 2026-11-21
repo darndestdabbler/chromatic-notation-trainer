@@ -1,7 +1,8 @@
 // Copies the core's test fixtures from the pinned Configurator commit and
 // records where they came from in packages/core/fixtures/SOURCES.json: the
-// Kite config, and the config and .ly export of the Kite pack directory
-// (packs/kite-4-369/, whose manifest.json is written by hand).
+// Kite config, and the config and .ly export of the Kite and 45deg-369 pack
+// directories (packs/kite-4-369/ and packs/45deg-369/, whose manifest.json
+// files are written by hand).
 //
 //   node tools/copy-fixtures.mjs [--configurator <path>] [--check]
 //
@@ -19,6 +20,8 @@ const FILES = {
   "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
   "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
   "packs/kite-4-369/kite-4-369-from-configurator.ly": "cnb/fixtures/kite-4-369-export-baseline.ly",
+  "packs/45deg-369/45deg-369-config.json": "cnb/fixtures/45deg-369-config.json",
+  "packs/45deg-369/45deg-369-from-configurator.ly": "cnb/fixtures/45deg-369-export-baseline.ly",
 };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

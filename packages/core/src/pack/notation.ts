@@ -51,6 +51,11 @@ export interface NoteheadRule {
 
 export interface DurationDefinition {
   name: string;
+  /**
+   * The shape a head of this duration has before the notehead rules. It may
+   * name no shape in the pack when a rule always overrides it: the scene
+   * judges the shape a head ends up with.
+   */
   defaultShape: string;
   defaultHollow: boolean;
   hasStem: boolean;
@@ -244,7 +249,7 @@ export function loadNotation(config: unknown): Notation {
     const def = object(v, f);
     return {
       name: string(def.name, `${f}.name`),
-      defaultShape: shapeName(def.defaultShape, `${f}.defaultShape`, shapes),
+      defaultShape: string(def.defaultShape, `${f}.defaultShape`),
       defaultHollow: boolean(def.defaultHollow, `${f}.defaultHollow`),
       hasStem: boolean(def.hasStem, `${f}.hasStem`),
     };

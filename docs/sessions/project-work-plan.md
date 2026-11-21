@@ -27,10 +27,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 13 | First oracle check and Demo 2 (V1 S8) | no | 2026-11-21 |
 | 14 | Write V2's sessions from Demo 2's feedback | no | 2026-11-21 |
 | 15 | The exercise measure fits the window (V2, from Demo 2's feedback) | no | 2026-11-21 |
-| 16 | The mandolin (V2 S1) | — | not declared |
-| 17 | Series 2–3 and the key (V2 S2) | — | not declared |
-| 18 | Real audio and Demo 3 (V2 S3) | — | not declared |
-| 19 | Write V3's sessions from Demo 3's feedback | — | not declared |
+| 16 | The 45deg-369 pack beside Kite (V2, from the operator's request) | no | 2026-11-21 |
+| 17 | One screen — the practice shell (V2, from the operator's mockup) | — | not declared |
+| 18 | The rows, the two modes and the menu (V2, from the operator's mockup) | — | not declared |
+| 19 | The mandolin (V2 S1) | — | not declared |
+| 20 | Series 2–3 and the key (V2 S2) | — | not declared |
+| 21 | Real audio and Demo 3 (V2 S3) | — | not declared |
+| 22 | Write V3's sessions from Demo 3's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -126,3 +129,9 @@ Plan V2 from Demo 2's feedback. The operator gave it in this session's chat (202
 **Releasable: no.**
 
 Size the exercise screen's measure to fit the window instead of scaling it to the window's full width. A small function, fitMeasure in apps/trainer/src/layout/fitMeasure.ts, takes the window's width and height, the measure's aspect (height over width, from its viewBox) and the pixels the title, the player's controls and the fingering picture take above it, and returns a width and height with that aspect that is no wider than the window less its padding, no taller than the height left below that content less its padding, and no taller than the home screen's 320-pixel staff. Jest tests in apps/trainer/__tests__/fitMeasure.test.ts show a wide desktop window, a phone in portrait and a phone in landscape each give a measure inside the window and the cap with the aspect kept (the portrait phone filled across). The exercise screen measures the height of the content above the measure with onLayout, draws the measure at fitMeasure's size, centred, and maps a tap back to the scene through the drawn scale so tapping a note still finds the note under the finger; its render test is updated so that at a wide window the measure is drawn at the 320-pixel cap and a tap on a head plays that head's note.
+
+### Session 16 — The 45deg-369 pack beside Kite (V2, from the operator's request)
+
+**Releasable: no.**
+
+Bring the 45deg-369 pack into the trainer beside Kite, taking Configurator v1.1.0's fixture unchanged. tools/copy-fixtures.mjs also copies the 45deg-369 config and its .ly export into packages/core/fixtures/packs/45deg-369/, beside a hand-written manifest.json, and records them in SOURCES.json. In the core, loadNotation no longer refuses a duration whose defaultShape names no shape in the pack; resolveHead throws a NotationError naming the duration and the shape only when the shape a head ends up with after the notehead rules is not in the pack, and phraseScene takes its spacing unit from the crotchet head as resolved (pitch class 0) rather than the duration's default shape, so a 45deg-369 phrase draws every head as ellipse-45deg. Core tests show the 45deg-369 config loads, its phrase heads are all ellipse-45deg, an unoverridden missing default shape throws when drawn, and both fixture packs load through packLoader with the 3-6-9 staff and 4-semitone heads. In the app, the pack store bundles both packs (BUNDLED_PACKS) and gains choose(pack), which makes a bundled pack current and keeps it exactly as a loaded pack is kept; the pack screen offers a 'Use <name>' button for each bundled pack, needing no network, and the home and exercise screens, which already draw the current pack, draw the chosen one. Jest tests show choosing 45deg-369 on the pack screen draws the exercise measure's heads with the 45deg shape, and the choice is restored on the next start.

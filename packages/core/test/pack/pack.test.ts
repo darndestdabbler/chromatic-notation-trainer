@@ -94,6 +94,30 @@ test("packLoader loads the Kite pack from its PACK_URL", async () => {
   assert.deepEqual(calls, [`${PACK_URL}manifest.json`, `${PACK_URL}kite-4-369-config.json`]);
 });
 
+test("packLoader loads both fixture packs, each with the 3-6-9 staff and 4-semitone heads", async () => {
+  const packs = join(import.meta.dirname, "..", "..", "fixtures", "packs");
+  // Serves the fixture pack directories under https://example.test/packs/.
+  const fetch: Fetch = async (url) => {
+    const name = url.replace("https://example.test/packs/", "");
+    let body: string;
+    try {
+      body = readFileSync(join(packs, ...name.split("/")), "utf8");
+    } catch {
+      return { ok: false, status: 404, text: async () => "" };
+    }
+    return { ok: true, status: 200, text: async () => body };
+  };
+  const load = packLoader(fetch);
+  for (const id of ["kite-4-369", "45deg-369"]) {
+    const pack = await load(`https://example.test/packs/${id}/`);
+    assert.equal(pack.manifest.id, id);
+    assert.deepEqual(pack.notation.staff.semitonePattern, [3, 6, 9], id);
+    const shapes = Object.values(pack.notation.shapes);
+    assert.ok(shapes.length > 0, id);
+    assert.ok(shapes.every((s) => s.semitoneHeight === 4), id);
+  }
+});
+
 test("packLoader keeps a loaded pack and does not fetch it again", async () => {
   const { fetch, calls } = kitePack();
   const load = packLoader(fetch);

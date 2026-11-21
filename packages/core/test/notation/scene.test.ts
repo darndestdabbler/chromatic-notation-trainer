@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   loadNotation,
   midiNumber,
+  NotationError,
   parsePhrase,
   phraseScene,
   quarterNoteScene,
@@ -270,4 +271,37 @@ test("phraseScene throws a RangeError naming the bar and note of a rest, a dot, 
   for (const [text, message] of cases) {
     assert.throws(() => phraseScene(notation, parsePhrase(text), Infinity), (e: unknown) => e instanceof RangeError && message.test(e.message), text);
   }
+});
+
+// 45deg-369's durations name default shapes the pack does not define; a rule
+// gives every note ellipse-45deg, so the shape a head ends up with is drawn.
+const deg45 = () =>
+  loadNotation(
+    JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "..", "..", "fixtures", "packs", "45deg-369", "45deg-369-config.json"),
+        "utf8",
+      ),
+    ),
+  );
+
+test("phraseScene draws every 45deg-369 head as ellipse-45deg, whole, half and quarter", () => {
+  const scene = phraseScene(deg45(), parsePhrase("c'1 | d'2 ees'2 | e'4 f'4 fis'4 g'4"), Infinity);
+  const drawn = heads(scene);
+  assert.equal(drawn.length, 4 + 4 + 4);
+  assert.ok(drawn.every((h) => h.shape === "ellipse-45deg"), JSON.stringify(drawn.map((h) => h.shape)));
+});
+
+test("resolveHead throws a NotationError naming the duration and the shape a head ends up with when the pack lacks it", () => {
+  const notation = kite();
+  notation.durations.definitions.find((d) => d.name === "minim")!.defaultShape = "missing";
+  for (const rule of notation.noteheadRules) {
+    if (rule.apply.shape !== undefined) rule.match.durations = ["crotchet"];
+  }
+  assert.throws(
+    () => phraseScene(notation, parsePhrase("c'2 c'2"), Infinity),
+    (e: unknown) =>
+      e instanceof NotationError && e.field === "durations.minim.defaultShape" && /"missing"/.test(e.message),
+  );
+  assert.equal(heads(phraseScene(notation, parsePhrase("c'4 c'4 c'4 c'4"), Infinity)).length, 4);
 });
