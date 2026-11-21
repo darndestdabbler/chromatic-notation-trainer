@@ -207,3 +207,8 @@ picture. Its four frames:
 
 The metronome is in Settings, off by default. The clef and the scale
 column wait for the key lesson. Sessions 17 and 18 were inserted for it.
+
+The operator, on seeing it (2026-11-21): folding the rows by default is
+fine; the clef can stay out for now, but **the measure keeps enough room
+for the clef and the key signature**, which the mockup's frames do not yet
+show.

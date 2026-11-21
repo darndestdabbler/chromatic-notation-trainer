@@ -407,7 +407,10 @@ the play-to choice.
    in a read-only banner (series and round, and its sequence, note count
    and rhythm in words); a strip with the instrument (opening the
    instrument choice), "bar n of m" and **next round**; the measure with
-   no clef, the note at the cursor in an outlined band; the keyboard of
+   no clef, but with the room a clef and a key signature take kept empty
+   at its left (about a third of its width, as the operator's drawing
+   has them), so that drawing them later moves no note; the note at the
+   cursor in an outlined band; the keyboard of
    step 2 following the cursor; the transport of replay-the-measure,
    previous measure, play or pause, next measure and the speed, a tap
    stepping it through the player's speeds; and the play-to choice under
