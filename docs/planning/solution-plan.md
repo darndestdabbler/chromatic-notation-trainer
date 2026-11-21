@@ -419,7 +419,8 @@ la carte* menu deferred. What changed:
 
 - **session 17 (inserted)** — the practice shell: one screen with the
   round's banner, a strip (instrument, bar n of m, next round), the
-  measure (room kept at its left for the clef and key signature), a
+  measure (its notes centred while no clef or key signature is drawn,
+  moving right and closing up when one is), a
   two-octave keyboard with the Cs named, and a transport of loop, back,
   play, next and the speed, each captioned. The cycle choice becomes the
   loop (off, this bar, the sequence); back goes to the bar's start, then

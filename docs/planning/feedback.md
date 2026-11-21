@@ -218,4 +218,9 @@ the middle** — loop, back, play, next, speed. The loop steps through off,
 this bar and the whole sequence, replacing *play to*; back goes to the
 start of the bar, then to the bar before, and a hold goes to the start of
 the sequence; each button has a one-word caption. The mockup was redrawn
-with this and the clef's room; frames 1 to 4 are otherwise as above.
+with this; frames 1 to 4 are otherwise as above.
+
+On the redrawn mockup the operator said it looks fine, and settled the
+clef's room: **with no clef and key signature the notes are centred in
+the measure; when a clef and a key signature are drawn, the notes move to
+the right and may be closer together.** No room is held empty.

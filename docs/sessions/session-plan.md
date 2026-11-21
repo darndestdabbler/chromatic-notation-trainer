@@ -411,10 +411,10 @@ title, the round, a strip, the measure, the keyboard and the transport.
    in a read-only banner (series and round, and its sequence, note count
    and rhythm in words); a strip with the instrument (opening the
    instrument choice), "bar n of m" and **next round**; the measure with
-   no clef, but with the room a clef and a key signature take kept empty
-   at its left (about a third of its width, as the operator's drawing
-   has them), so that drawing them later moves no note; the note at the
-   cursor in an outlined band; the keyboard of
+   no clef and no key signature, its notes centred across it (when a
+   later slice draws a clef and a key signature, the notes move to the
+   right of them and close up, so the layout takes the room they need as
+   a parameter, zero here); the note at the cursor in an outlined band; the keyboard of
    step 2 following the cursor; and the transport, left to right the loop
    (a tap stepping it through off, this bar and the sequence, filled when
    on), back (a hold going to the start of the sequence), play or pause
