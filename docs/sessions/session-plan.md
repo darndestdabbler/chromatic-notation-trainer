@@ -341,7 +341,127 @@ starting with the skeleton session.
    render test (suite `app-check`) is updated: at a wide window the
    measure is drawn at the cap, and a tap on a head plays that head's note.
 
-### Session 16: The mandolin (V2 S1)
+### Session 16: The 45deg-369 pack beside Kite (V2, from the operator's request)
+
+The operator asked, after session 15, to see the 45deg noteheads in the
+trainer as well as Kite, to judge the sizing; both use 4-semitone heads
+on the 3-6-9 staff. Configurator v1.1.0 (the ref the Kite fixtures come
+from) already has the 45deg-369 fixture, but its durations name default
+shapes the pack does not define (`crotchet-minim`, `semibreve`, `breve`);
+a rule gives every note `ellipse-45deg`, so they are never drawn. The
+operator chose that the core judge the shape a note ends up with after the
+rules, not a duration's default alone, and that the fixture be taken
+unchanged.
+
+1. Register.
+2. Core `pack/` and `notation/`: the loader no longer refuses a duration
+   whose default shape names no shape in the pack; the scene resolves each
+   head's shape after the notehead rules, and throws the typed error,
+   naming the duration and the shape, only when the shape a head ends up
+   with is not in the pack. Tests in `packages/core/test/pack/notation.test.ts`
+   and `packages/core/test/notation/scene.test.ts` (suite `core-unit`): the
+   45deg-369 config loads; a phrase in it draws every head as
+   `ellipse-45deg`; a default shape that no rule overrides and the pack
+   does not define throws when a head of that duration is drawn.
+3. Core fixtures: `tools/copy-fixtures.mjs` also copies the 45deg-369
+   config and its .ly export from Configurator v1.1.0 into
+   `packages/core/fixtures/packs/45deg-369/`, beside a hand-written
+   `manifest.json`, and records them in `SOURCES.json`; `node
+   tools/copy-fixtures.mjs --check` passes. Tests in
+   `packages/core/test/pack/pack.test.ts` (suite `core-unit`): both
+   bundled packs load, each with the 3-6-9 staff and 4-semitone heads.
+4. App: the pack screen offers the two packs bundled with the app, Kite
+   4-369 and 45deg-369, to switch between with no network, the choice kept
+   like a pack loaded from a URL; the home and exercise screens draw the
+   chosen one. Jest tests (suite `app-check`): choosing 45deg-369 on the
+   pack screen draws the exercise measure's heads in the 45deg shape, and
+   the choice is restored on the next start.
+
+### Session 17: One screen — the practice shell (V2, from the operator's mockup)
+
+The operator drew the screen they had in mind, Sol and Argon reviewed it,
+and the operator approved the revised mockup
+`docs/planning/mockups/one-screen.svg` (`one-screen.png` is the same
+picture; its four frames are named in *The one-screen redesign* in
+`docs/planning/feedback.md`). This session builds frames 1 and 3 without
+the rows: the home and exercise screens become one, top to bottom the
+title, the round, a strip, the measure, the keyboard, the transport and
+the play-to choice.
+
+1. Register.
+2. Core `instruments/`: the keyboard template draws whole octaves from a C
+   to a C covering a given span of written pitches (two octaves and the
+   top C for series 1's range), names each C under its key (C4, C5, C6),
+   and marks the key to press with a fill and a heavier outline, so the
+   mark does not rest on colour alone. Tests in
+   `packages/core/test/instruments/` (suite `core-unit`): the octaves
+   drawn for a span, the C names, and the pressed key's fill and outline
+   for a white and a black key.
+3. App: the exercise player's cycle choice becomes **play to**, with four
+   values — measure end, sequence end (the default), loop the measure and
+   loop the sequence — the two ends stopping where they say; and the
+   settings store's metronome is off for a new learner. Jest tests (suite
+   `app-check`): each play-to value stops or loops where it says, and a
+   fresh settings store has the metronome off.
+4. App: one screen at `/`, as the mockup's frame 3 — the title; the round
+   in a read-only banner (series and round, and its sequence, note count
+   and rhythm in words); a strip with the instrument (opening the
+   instrument choice), "bar n of m" and **next round**; the measure with
+   no clef, the note at the cursor in an outlined band; the keyboard of
+   step 2 following the cursor; the transport of replay-the-measure,
+   previous measure, play or pause, next measure and the speed, a tap
+   stepping it through the player's speeds; and the play-to choice under
+   it. The column is no wider than a phone on a wide window, the measure
+   sized by `fitMeasure`. The quarter-note home screen, its pitch stepper
+   and the `/exercise` route go, with their tests; the pack and settings
+   screens stay, reached from the title's menu button, which session 18
+   fills in. Every button has an accessible name. Jest render tests
+   (suite `app-check`): the screen draws the banner, the strip, the
+   measure, the keyboard and the transport; play, replay, previous and
+   next move the cursor as before; a tap on a head plays its note; the
+   speed steps.
+
+### Session 18: The rows, the two modes and the menu (V2, from the operator's mockup)
+
+The mockup's frames 1, 2 and 4: the learner sets the exercise directly
+(*à la carte*, deferred at Demo 2 and placed here by the operator), or
+follows the training program, chosen in Settings.
+
+1. Register.
+2. Core `curriculum/` and `music/`: a bar's time signature comes from its
+   note count and rhythm, so every bar still adds up — four eighths are
+   one 2/4 bar, three quarters one 3/4 bar; the generator takes a note
+   count of 1 to 8 with the rhythms whole, half, quarter and beamed
+   eighths, and the sequence types it has (one pitch, the chromatic
+   sequence); a function puts a parameter set in words, for the banner
+   and the folded rows ("chromatic sequence · 4 beamed eighths"). Series
+   1's presets generate what they did. Tests in
+   `packages/core/test/curriculum/` and `packages/core/test/music/` (suite
+   `core-unit`): each count from 1 to 8 with each rhythm gives bars that
+   add up to the time signature derived; the same seed gives series 1's
+   rounds the exercises it gave before; the words for a parameter set.
+3. App: the settings store keeps the practice mode (the training program,
+   the default, or à la carte) and the à la carte parameters; in à la
+   carte the player generates from them, and the strip's **new** makes a
+   new exercise where the program has **next round**. The top of the
+   screen in à la carte is the parameters folded to two lines (the
+   notation, then the words of step 2), opening on a tap to the rows of
+   frame 2 — notation (the bundled packs and a pack loaded from a URL),
+   sequence, rhythm, and note count with its bar beside it ("= one 2/4
+   bar") — and folding again; the program keeps session 17's banner. Jest
+   tests (suite `app-check`): changing a row changes the measure drawn;
+   **new** gives another exercise of the same parameters; the mode and
+   the parameters are restored on the next start.
+4. App: the title's menu, as frame 4 — **Settings** (the practice mode,
+   the instrument, the metronome, the speed, the colour-blind palette and
+   the way to the pack screen), **Progress** (the series and round the
+   learner is on in the training program; the curriculum map is V4's) and
+   **About** (what the trainer does, and where to get or build a custom
+   notation — the platform site the pack screen's defaults name). Jest
+   tests (suite `app-check`): the menu opens each of the three, and
+   choosing à la carte in Settings shows the rows on the practice screen.
+
+### Session 19: The mandolin (V2 S1)
 
 1. Register.
 2. Core `instruments/`: the fretboard template (SVG of the strings and
@@ -362,17 +482,18 @@ starting with the skeleton session.
    preset named in the bank's `LICENSE.md` with the MIT notice. The
    piano bank is unchanged, and `node tools/build-bank.mjs --check
    --instrument <id>` passes for both.
-4. App: the mandolin in the instrument picker; the fingering picture draws
-   the fretboard for it; notes and the home screen's note sound from the
-   chosen instrument's bank. Jest tests (suite `app-check`): choosing the
-   mandolin draws the fretboard and plays from the mandolin bank, with
-   `AudioPort` faked.
+4. App: the mandolin in the instrument choice, on the strip and in
+   Settings; the fingering picture draws the fretboard for it in the
+   keyboard's place; notes sound from the chosen instrument's bank. Jest
+   tests (suite `app-check`): choosing the mandolin draws the fretboard
+   and plays from the mandolin bank, with `AudioPort` faked.
 
-### Session 17: Series 2–3 and the key (V2 S2)
+### Session 20: Series 2–3 and the key (V2 S2)
 
 1. Register.
 2. Core `curriculum/`: the generator takes a key, with a pitch domain of
-   the key's scale and the two-pitch sequence types; `curriculum.json`
+   the key's scale, the two-pitch sequence types, and for à la carte the
+   scale's own sequence and random notes from it; `curriculum.json`
    gains series 2 (two pitches, fixed) and series 3 (two pitches,
    varying), as the operator's plan §4 defines them, each round a
    learning-path preset in the instrument's first beginner key. Tests in
@@ -386,13 +507,16 @@ starting with the skeleton session.
    `packages/core/test/curriculum/` (suite `core-unit`): the scale's
    pitches for each beginner key of the piano and the mandolin, inside
    their ranges.
-4. App: **Next ⏭** goes on from series 1's last round into series 2 and
-   3; before series 2 a key card shows that scale on the staff, plays it,
-   and names the tonic; the home screen's button becomes **Exercises**.
-   Jest tests (suite `app-check`) of the player's move into series 2 and
-   of the key card.
+4. App: **next round** goes on from series 1's last round into series 2
+   and 3; before series 2 a key card shows that scale on the staff, plays
+   it, and names the tonic; in à la carte the sequence row offers, for
+   each beginner key of the instrument, the scale's sequence and random
+   notes from it ("G major random"). The practice staff still draws no
+   clef and no scale column; those wait for V4's key lesson. Jest tests
+   (suite `app-check`) of the player's move into series 2, of the key
+   card, and of a key's sequence chosen in the rows.
 
-### Session 18: Real audio and Demo 3 (V2 S3)
+### Session 21: Real audio and Demo 3 (V2 S3)
 
 1. Register.
 2. App: the `react-native-audio-api` implementation of `AudioPort`
@@ -410,23 +534,25 @@ starting with the skeleton session.
    Expo account) and that the web still runs with `npx expo start --web`;
    Expo Go no longer runs the app. The `app-check` suite (`tsc --noEmit`
    and jest) passes with the new packages.
-4. Add a dated *Demo 3* heading to `docs/planning/feedback.md`: the
+4. Add a dated *Demo 3* heading to `docs/planning/feedback.md`: the one
+   screen against the mockup, in the training program and à la carte; the
    mandolin and the piano, series 1–3 with the key card, on the phone in
-   the development build and on the web; the metronome tight. Ask the
+   the development build and on the web; the metronome, switched on in
+   Settings, tight. Ask the
    operator to measure and write down the delay from a tap to its sound,
    and the drift of the metronome over a minute at 1x against a reference
    metronome, on both. The operator writes Demo 3's feedback under it
-   before session 19.
+   before session 22.
 
-### Session 19: Write V3's sessions from Demo 3's feedback
+### Session 22: Write V3's sessions from Demo 3's feedback
 
 1. Register.
 2. Read Demo 3 in `docs/planning/feedback.md`, record in
    `docs/planning/solution-plan.md` what it changes and the latency and
    drift measured, and append V3's numbered sessions to this file in full
    (each at most three work steps, every test run named by its suite),
-   ending with V3's demo and a plan session that writes V4's. Place or
-   keep deferring the *à la carte* menu. Move V3 out of *Later slices*.
+   ending with V3's demo and a plan session that writes V4's. Move V3 out
+   of *Later slices*.
    This session writes the plan and nothing else.
 
 ---
@@ -438,11 +564,11 @@ the slice before it, from that slice's demo feedback. They are listed here
 so the whole road is visible; none of them is a session yet.
 
 **Deferred from Demo 1's feedback, for a plan session to place.** The
-*à la carte* menu, letting the learner set the generator's parameters
-(notes per measure 1–8, the larger counts in landscape; pitch domain;
-sequence type; rhythm type) directly, with more values of each added
-slice by slice — kept deferred at Demo 2 by the operator's choice, for
-session 19 or a later plan session to place. A suggested pace, from how
+*à la carte* menu is placed: sessions 17–18 build it into the one screen,
+and each later slice adds values to its rows (the larger note counts in
+landscape; more pitch domains, sequence types and rhythm types). The
+dozenal clef and the scale column on the practice staff, left out by the
+operator's choice until V4's key lesson. A suggested pace, from how
 well the learner keeps up, kept just below frustration. For V6, longer or
 looped samples for sustained instruments, so a slow pace does not cut
 them short.

@@ -150,3 +150,60 @@ chose:
 - the fix is **the first session of V2**, before the mandolin, series 2–3
   and the new audio build on the screen;
 - the **à la carte menu stays deferred**, not placed in V2.
+
+## The one-screen redesign (2026-11-21)
+
+**Feedback** (the operator, after session 15, with a mockup drawn in
+Inkscape):
+
+> I was envisioning a UI that was more like this.
+
+The operator's mockup is one phone screen, top to bottom: the title
+"Notation Trainer" and a hamburger menu; five rows, each a label and a
+boxed value (notation: kite - 4, 3-6-9; sequence: G major random; note
+count: 4; rhythm: barred eighths; play to: sequence end); one measure
+across the width, with the dozenal clef (the characters "50" and the
+key's scale as a column of heads on a yellow line) and four eighths
+beamed in pairs; a three-octave keyboard across the width; and round
+previous, play and next buttons with the speed, "1x", beside them.
+
+The operator added:
+
+- the menu holds **Settings**, **Progress** and **About**. Settings
+  decides whether to practise *à la carte* or follow the training
+  program; Progress shows progress through the training program; About
+  says what the trainer does and where to get or build a custom notation;
+- the **metronome is optional and off by default** — "it can be
+  annoying"; once the learner knows the notes it adds gentle pressure;
+- the speed stays on the main screen; the rest can go in Settings;
+- the **dozenal clef and key signature may be left out** if that makes
+  sense.
+
+**Sol and Argon's review** (gpt-6.2-sol and gemini-4-argon, asked through
+the router at the operator's request). Both: one screen is the right
+direction, but the rows take too much of it; fold them, and show the
+training program's round as a read-only summary; derive the bar from the
+note count (four eighths are one 2/4 bar); *play to* should offer both
+ends and both loops; three octaves are too small on a phone; keep replay,
+new exercise, next round, "bar n of m" and the instrument in view; cap
+the width on a wide window; say "beamed eighths". They differed on the
+clef (Sol: bring it in with the key lesson; Argon: drop the scale column)
+and the metronome (Sol: in Settings; Argon: beside the speed).
+
+**The mockup approved** (the operator, 2026-11-21: "OK, let's do it"):
+`docs/planning/mockups/one-screen.svg`, with `one-screen.png` the same
+picture. Its four frames:
+
+1. **à la carte, rows folded** — the rows as two lines, a strip with the
+   instrument, "bar 1 of 4" and **new**, the measure with no clef and an
+   outlined band on the note at the cursor, a two-octave keyboard with the
+   Cs named and the key to press filled and outlined, the transport
+   (replay, previous, play, next, 1x) and *play to* under it;
+2. **à la carte, rows open** — notation, sequence, rhythm and note count
+   ("= one 2/4 bar") as the operator drew them;
+3. **training program** — a read-only banner for the round, and **next
+   round** in the strip;
+4. **menu** — Settings, Progress, About.
+
+The metronome is in Settings, off by default. The clef and the scale
+column wait for the key lesson. Sessions 17 and 18 were inserted for it.

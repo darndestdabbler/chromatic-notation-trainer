@@ -288,17 +288,20 @@ session 3 is S1, session 4 the packaging session, sessions 5–6 are S2–S3,
 session 7 revises V1 from Demo 1's feedback, sessions 8–11 are S4–S7,
 session 12 shows the exercise a measure at a time (added from session 11's
 feedback), session 13 is S8, and session 14 writes V2's sessions from
-Demo 2's feedback. V2 is sessions 15–18: session 15 fits the exercise
-measure to the window (from Demo 2's feedback), then the mandolin (16),
-series 2–3 with the key (17) and the new audio with Demo 3 (18); session
-19 writes V3's sessions from Demo 3's feedback. Each later slice ends the
+Demo 2's feedback. V2 is sessions 15–21: session 15 fits the exercise
+measure to the window (from Demo 2's feedback), session 16 bundles the
+45deg-369 pack beside Kite (the operator's request), sessions 17–18 make
+the app one screen with the à la carte rows, the two modes and the menu
+(the operator's mockup), then the mandolin (19), series 2–3 with the key
+(20) and the new audio with Demo 3 (21); session 22 writes V3's sessions
+from Demo 3's feedback. Each later slice ends the
 same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
 |---|---|---|---|
 | V0 Walking skeleton | 3 | S1 the workspace, `packages/core` and `apps/trainer`, the architecture test, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
 | V1 Series 1 on piano, from a URL | 6 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; the exercise a measure at a time (session 12); S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
-| V2 Mandolin, two pitches, real audio | 4 (15–18), then plan session 19 | the exercise measure fitted to the window (session 15, from Demo 2's feedback); fretboard template, `mandolin.json` and its bank; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
+| V2 Mandolin, two pitches, real audio | 7 (15–21), then plan session 22 | the exercise measure fitted to the window (session 15, from Demo 2's feedback); the 45deg-369 pack bundled beside Kite (session 16, the operator's request); the one practice screen, the à la carte rows, the training-program and à la carte modes and the menu (sessions 17–18, the operator's mockup); fretboard template, `mandolin.json` and its bank; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
 | V3 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 4: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V4 The whole curriculum | 5 | series 4–11 and their songs; rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 5: everything, two instruments, one notation |
 | V5 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, both reference packs built and handed to the umbrella; 45deg-369 under the oracle | 6: the same exercises in 45deg-369, switched by URL |
@@ -380,12 +383,59 @@ runs off the bottom. What changed:
   (fretboard template, `mandolin.json`, its bank, the picker), 17 series
   2–3 with the key in a first plain form, 18 `react-native-audio-api` in a
   development build and Demo 3; session 19 writes V3's sessions from Demo
-  3's feedback. The scope is the one session 2 gave V2, plus session 15.
+  3's feedback. (Renumbered 17–20 when session 16 was inserted; see
+  below.) The scope is the one session 2 gave V2, plus session 15.
 - **The *à la carte* menu stays deferred**, by the operator's choice; it
   stays under *Later slices* for a later plan session to place.
 
 Nothing else changed: the player's controls, the speed, the first tap,
 the fingering picture and the pack from a URL drew no comment.
+
+**The operator's request after session 15 (2026-11-21).** The operator
+asked to see the 45deg noteheads in the trainer as well as Kite, to judge
+the sizing; both use 4-semitone heads on the 3-6-9 staff. Neither pack is
+yet on the platform site, so the trainer bundles both. What changed:
+
+- **session 16 (inserted, before the mandolin)** — the 45deg-369 fixture
+  from Configurator v1.1.0 is bundled beside Kite and the pack screen
+  switches between the two. Its durations name default shapes it does not
+  define, which a rule always overrides; by the operator's choice the core
+  checks the shape a head ends up with after the rules, and the fixture is
+  taken unchanged. The mandolin, series 2–3, real audio and the V3 plan
+  session move to 17–20. (They moved again, to 19–22, when sessions 17
+  and 18 were inserted; see below.)
+- **V5 keeps** the packs build, both packs handed to the platform site and
+  45deg-369 under `core-oracle`; only the bundled 45deg-369 moves earlier.
+
+### The one-screen redesign (2026-11-21, the operator's mockup)
+
+The operator drew the screen they had in mind: one screen on which the
+learner sets the exercise and practises it, in place of the home and
+exercise screens. Sol and Argon reviewed it, a revised mockup was drawn
+from their points, and the operator approved it:
+`docs/planning/mockups/one-screen.svg`, recorded in
+`docs/planning/feedback.md`. It reverses Demo 2's choice to keep the *à
+la carte* menu deferred. What changed:
+
+- **session 17 (inserted)** — the practice shell: one screen with the
+  round's banner, a strip (instrument, bar n of m, next round), the
+  measure, a two-octave keyboard with the Cs named, and a transport of
+  replay, previous, play, next and the speed. The cycle choice becomes
+  *play to* with four values, and the metronome is off by default. The
+  quarter-note home screen and its pitch stepper go.
+- **session 18 (inserted)** — the à la carte rows (notation, sequence,
+  rhythm, note count), folded to two lines until tapped; the practice
+  mode, the training program or à la carte, chosen in Settings; the menu
+  of Settings, Progress and About. A bar's time signature now comes from
+  its note count and rhythm (four eighths are one 2/4 bar), so the core's
+  rule that a bar adds up holds for any count.
+- **session 20 (was 18)** — the sequence row gains each beginner key's
+  scale and random notes from it once the generator has keys.
+- **Left out by the operator's choice**: the dozenal clef and the scale
+  column on the practice staff, until V4's key lesson. Progress is the
+  current series and round until V4's curriculum map.
+- The mandolin, series 2–3, real audio and the V3 plan session move to
+  19–22.
 
 ## Open points for the operator
 
