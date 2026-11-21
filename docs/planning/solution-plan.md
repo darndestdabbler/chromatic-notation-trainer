@@ -419,9 +419,11 @@ la carte* menu deferred. What changed:
 
 - **session 17 (inserted)** — the practice shell: one screen with the
   round's banner, a strip (instrument, bar n of m, next round), the
-  measure, a two-octave keyboard with the Cs named, and a transport of
-  replay, previous, play, next and the speed. The cycle choice becomes
-  *play to* with four values, and the metronome is off by default. The
+  measure (room kept at its left for the clef and key signature), a
+  two-octave keyboard with the Cs named, and a transport of loop, back,
+  play, next and the speed, each captioned. The cycle choice becomes the
+  loop (off, this bar, the sequence); back goes to the bar's start, then
+  the bar before; replay goes. The metronome is off by default. The
   quarter-note home screen and its pitch stepper go.
 - **session 18 (inserted)** — the à la carte rows (notation, sequence,
   rhythm, note count), folded to two lines until tapped; the practice

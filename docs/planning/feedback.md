@@ -210,5 +210,12 @@ column wait for the key lesson. Sessions 17 and 18 were inserted for it.
 
 The operator, on seeing it (2026-11-21): folding the rows by default is
 fine; the clef can stay out for now, but **the measure keeps enough room
-for the clef and the key signature**, which the mockup's frames do not yet
-show.
+for the clef and the key signature**.
+
+Asked what play, rewind and repeat would each do, the operator settled the
+transport: **no separate repeat button; the loop at the far left, play in
+the middle** — loop, back, play, next, speed. The loop steps through off,
+this bar and the whole sequence, replacing *play to*; back goes to the
+start of the bar, then to the bar before, and a hold goes to the start of
+the sequence; each button has a one-word caption. The mockup was redrawn
+with this and the clef's room; frames 1 to 4 are otherwise as above.

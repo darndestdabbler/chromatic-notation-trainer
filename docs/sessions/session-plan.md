@@ -385,8 +385,7 @@ and the operator approved the revised mockup
 picture; its four frames are named in *The one-screen redesign* in
 `docs/planning/feedback.md`). This session builds frames 1 and 3 without
 the rows: the home and exercise screens become one, top to bottom the
-title, the round, a strip, the measure, the keyboard, the transport and
-the play-to choice.
+title, the round, a strip, the measure, the keyboard and the transport.
 
 1. Register.
 2. Core `instruments/`: the keyboard template draws whole octaves from a C
@@ -397,12 +396,17 @@ the play-to choice.
    `packages/core/test/instruments/` (suite `core-unit`): the octaves
    drawn for a span, the C names, and the pressed key's fill and outline
    for a white and a black key.
-3. App: the exercise player's cycle choice becomes **play to**, with four
-   values — measure end, sequence end (the default), loop the measure and
-   loop the sequence — the two ends stopping where they say; and the
-   settings store's metronome is off for a new learner. Jest tests (suite
-   `app-check`): each play-to value stops or loops where it says, and a
-   fresh settings store has the metronome off.
+3. App: the exercise player's cycle choice becomes **loop**, with three
+   values — off (the default: play to the end of the sequence, stop, and
+   put the cursor back on the first bar), this bar, and the whole
+   sequence; **back** goes to the start of the bar the cursor is in, or
+   to the bar before when the cursor is already at a bar's start, and a
+   new action goes to the start of the sequence; the replay-the-measure
+   action goes, back and the loop doing its work. The settings store's
+   metronome is off for a new learner. Jest tests (suite `app-check`):
+   each loop value stops or loops where it says; back from inside a bar,
+   from a bar's start and from the first bar; the start-of-sequence
+   action; and a fresh settings store has the metronome off.
 4. App: one screen at `/`, as the mockup's frame 3 — the title; the round
    in a read-only banner (series and round, and its sequence, note count
    and rhythm in words); a strip with the instrument (opening the
@@ -411,18 +415,20 @@ the play-to choice.
    at its left (about a third of its width, as the operator's drawing
    has them), so that drawing them later moves no note; the note at the
    cursor in an outlined band; the keyboard of
-   step 2 following the cursor; the transport of replay-the-measure,
-   previous measure, play or pause, next measure and the speed, a tap
-   stepping it through the player's speeds; and the play-to choice under
-   it. The column is no wider than a phone on a wide window, the measure
+   step 2 following the cursor; and the transport, left to right the loop
+   (a tap stepping it through off, this bar and the sequence, filled when
+   on), back (a hold going to the start of the sequence), play or pause
+   in the middle, next and the speed (a tap stepping it through the
+   player's speeds), each with a one-word caption under it, the loop's
+   saying its value. The column is no wider than a phone on a wide window, the measure
    sized by `fitMeasure`. The quarter-note home screen, its pitch stepper
    and the `/exercise` route go, with their tests; the pack and settings
    screens stay, reached from the title's menu button, which session 18
    fills in. Every button has an accessible name. Jest render tests
    (suite `app-check`): the screen draws the banner, the strip, the
-   measure, the keyboard and the transport; play, replay, previous and
-   next move the cursor as before; a tap on a head plays its note; the
-   speed steps.
+   measure, the keyboard and the transport with its captions; play, back
+   and next move the cursor; the loop steps through its three values and
+   its caption follows; a tap on a head plays its note; the speed steps.
 
 ### Session 18: The rows, the two modes and the menu (V2, from the operator's mockup)
 
