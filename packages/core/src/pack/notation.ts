@@ -1,0 +1,270 @@
+// The Configurator config (schema "1.0") read into a typed Notation. This is
+// the only code that reads raw config: everything downstream takes the
+// Notation, so a schema change is a change here and in its tests.
+
+/** A point in a shape's own SVG units (y grows downwards). */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface Shape {
+  /** The outline, in the shape's own SVG units. */
+  svgPath: string;
+  /** The cut-out drawn when the head is hollow, if the shape has one. */
+  svgHollowPath?: string;
+  naturalWidth: number;
+  naturalHeight: number;
+  /** How many semitones `naturalHeight` spans. */
+  semitoneHeight: number;
+  anchors: { crotchetUp: Point; crotchetDown: Point };
+}
+
+export interface Staff {
+  /** Staff-line semitones within the octave. */
+  semitonePattern: number[];
+  /** The semitone in the middle of the staff (12 is middle C). */
+  midpoint: number;
+  semitonesPerStaffSpace: number;
+}
+
+export interface LedgerTemplate {
+  semiWithinOctave: number;
+  triggerPCs: number[];
+  triggerMode: "override" | "proximity";
+}
+
+export interface Ledgers {
+  templates: LedgerTemplate[];
+  proximityRule: boolean;
+}
+
+export interface NoteheadRule {
+  name: string;
+  priority: number;
+  match: {
+    pitchClasses: "all" | number[];
+    durations: "all" | string[];
+  };
+  apply: { shape?: string; hollow?: boolean; color?: string };
+}
+
+export interface DurationDefinition {
+  name: string;
+  defaultShape: string;
+  defaultHollow: boolean;
+  hasStem: boolean;
+}
+
+export interface Durations {
+  definitions: DurationDefinition[];
+  representationMode: "shape" | "repeat";
+  repeatCounts: Record<string, number>;
+}
+
+export interface Notation {
+  shapes: Record<string, Shape>;
+  staff: Staff;
+  ledgers: Ledgers;
+  /** Sorted by ascending priority: a later rule overrides an earlier one. */
+  noteheadRules: NoteheadRule[];
+  durations: Durations;
+}
+
+/** A config that is not a Notation this core can draw; `field` names why. */
+export class NotationError extends Error {
+  readonly field: string;
+  constructor(field: string, message: string) {
+    super(`${field}: ${message}`);
+    this.name = "NotationError";
+    this.field = field;
+  }
+}
+
+type Json = Record<string, unknown>;
+
+function object(value: unknown, field: string): Json {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new NotationError(field, value === undefined ? "is missing" : "must be an object");
+  }
+  return value as Json;
+}
+
+function number(value: unknown, field: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new NotationError(field, value === undefined ? "is missing" : "must be a number");
+  }
+  return value;
+}
+
+function string(value: unknown, field: string): string {
+  if (typeof value !== "string") {
+    throw new NotationError(field, value === undefined ? "is missing" : "must be a string");
+  }
+  return value;
+}
+
+function boolean(value: unknown, field: string): boolean {
+  if (typeof value !== "boolean") {
+    throw new NotationError(field, value === undefined ? "is missing" : "must be true or false");
+  }
+  return value;
+}
+
+function array<T>(value: unknown, field: string, item: (v: unknown, f: string) => T): T[] {
+  if (!Array.isArray(value)) {
+    throw new NotationError(field, value === undefined ? "is missing" : "must be an array");
+  }
+  return value.map((v, i) => item(v, `${field}[${i}]`));
+}
+
+function allOr<T>(value: unknown, field: string, item: (v: unknown, f: string) => T): "all" | T[] {
+  return value === "all" ? "all" : array(value, field, item);
+}
+
+function point(value: unknown, field: string): Point {
+  const p = object(value, field);
+  return { x: number(p.x, `${field}.x`), y: number(p.y, `${field}.y`) };
+}
+
+function shape(value: unknown, field: string): Shape {
+  const s = object(value, field);
+  const anchors = object(s.anchors, `${field}.anchors`);
+  return {
+    svgPath: string(s.svgPath, `${field}.svgPath`),
+    ...(s.svgHollowPath === undefined
+      ? {}
+      : { svgHollowPath: string(s.svgHollowPath, `${field}.svgHollowPath`) }),
+    naturalWidth: number(s.naturalWidth, `${field}.naturalWidth`),
+    naturalHeight: number(s.naturalHeight, `${field}.naturalHeight`),
+    semitoneHeight: number(s.semitoneHeight, `${field}.semitoneHeight`),
+    anchors: {
+      crotchetUp: point(anchors.crotchetUp, `${field}.anchors.crotchetUp`),
+      crotchetDown: point(anchors.crotchetDown, `${field}.anchors.crotchetDown`),
+    },
+  };
+}
+
+function shapeName(value: unknown, field: string, shapes: Record<string, Shape>): string {
+  const name = string(value, field);
+  if (!(name in shapes)) throw new NotationError(field, `names no shape: "${name}"`);
+  return name;
+}
+
+function ledgerTemplate(value: unknown, field: string): LedgerTemplate {
+  const t = object(value, field);
+  const mode = string(t.triggerMode, `${field}.triggerMode`);
+  if (mode !== "override" && mode !== "proximity") {
+    throw new NotationError(`${field}.triggerMode`, `is not supported: "${mode}"`);
+  }
+  return {
+    semiWithinOctave: number(t.semiWithinOctave, `${field}.semiWithinOctave`),
+    triggerPCs: array(t.triggerPCs, `${field}.triggerPCs`, number),
+    triggerMode: mode,
+  };
+}
+
+function rule(value: unknown, field: string, shapes: Record<string, Shape>): NoteheadRule {
+  const r = object(value, field);
+  const match = object(r.match, `${field}.match`);
+  const apply = object(r.apply, `${field}.apply`);
+  const out: NoteheadRule["apply"] = {};
+  if (apply.shape !== undefined && apply.shape !== null) {
+    out.shape = shapeName(apply.shape, `${field}.apply.shape`, shapes);
+  }
+  if (apply.hollow !== undefined && apply.hollow !== null) {
+    out.hollow = boolean(apply.hollow, `${field}.apply.hollow`);
+  }
+  if (apply.color !== undefined && apply.color !== null) {
+    out.color = string(apply.color, `${field}.apply.color`);
+  }
+  return {
+    name: string(r.name, `${field}.name`),
+    priority: number(r.priority, `${field}.priority`),
+    match: {
+      pitchClasses: allOr(match.pitchClasses, `${field}.match.pitchClasses`, number),
+      durations: allOr(match.durations, `${field}.match.durations`, string),
+    },
+    apply: out,
+  };
+}
+
+/**
+ * Validates a parsed Configurator config and returns the Notation it
+ * describes. Throws a NotationError naming the first field that is missing,
+ * of the wrong type, or not supported by this core.
+ */
+export function loadNotation(config: unknown): Notation {
+  const c = object(config, "config");
+
+  const version = string(c.version, "version");
+  if (version !== "1.0") throw new NotationError("version", `is not supported: "${version}"`);
+  if (c.palette !== undefined) {
+    throw new NotationError("palette", "is not supported: notehead colours belong on noteheadRules");
+  }
+  if (c.pitchAxis !== undefined) {
+    const enabled = object(c.pitchAxis, "pitchAxis").enabled;
+    if (enabled !== undefined && boolean(enabled, "pitchAxis.enabled")) {
+      throw new NotationError("pitchAxis.enabled", "is not supported: only a linear pitch axis is drawn");
+    }
+  }
+
+  const rawShapes = object(c.shapes, "shapes");
+  const shapes: Record<string, Shape> = {};
+  for (const [name, value] of Object.entries(rawShapes)) {
+    shapes[name] = shape(value, `shapes.${name}`);
+  }
+
+  const s = object(c.staff, "staff");
+  const staff: Staff = {
+    semitonePattern: array(s.semitonePattern, "staff.semitonePattern", number),
+    midpoint: number(s.midpoint, "staff.midpoint"),
+    semitonesPerStaffSpace: number(s.semitonesPerStaffSpace, "staff.semitonesPerStaffSpace"),
+  };
+  if (staff.semitonePattern.length === 0) {
+    throw new NotationError("staff.semitonePattern", "must name at least one line");
+  }
+
+  const l = object(c.ledgers, "ledgers");
+  const ledgers: Ledgers = {
+    templates: array(l.templates, "ledgers.templates", ledgerTemplate),
+    proximityRule: boolean(l.proximityRule, "ledgers.proximityRule"),
+  };
+
+  const noteheadRules = array(c.noteheadRules, "noteheadRules", (v, f) => rule(v, f, shapes)).sort(
+    (a, b) => a.priority - b.priority,
+  );
+
+  const d = object(c.durations, "durations");
+  const mode = string(d.representationMode, "durations.representationMode");
+  if (mode !== "shape" && mode !== "repeat") {
+    throw new NotationError("durations.representationMode", `is not supported: "${mode}"`);
+  }
+  const definitions = array(d.definitions, "durations.definitions", (v, f) => {
+    const def = object(v, f);
+    return {
+      name: string(def.name, `${f}.name`),
+      defaultShape: shapeName(def.defaultShape, `${f}.defaultShape`, shapes),
+      defaultHollow: boolean(def.defaultHollow, `${f}.defaultHollow`),
+      hasStem: boolean(def.hasStem, `${f}.hasStem`),
+    };
+  });
+  if (!definitions.some((def) => def.name === "crotchet")) {
+    throw new NotationError("durations.definitions", "has no crotchet");
+  }
+  const repeatCounts: Record<string, number> = {};
+  if (mode === "repeat") {
+    const counts = object(d.repeatCounts, "durations.repeatCounts");
+    for (const [name, value] of Object.entries(counts)) {
+      repeatCounts[name] = number(value, `durations.repeatCounts.${name}`);
+    }
+  }
+
+  return {
+    shapes,
+    staff,
+    ledgers,
+    noteheadRules,
+    durations: { definitions, representationMode: mode, repeatCounts },
+  };
+}
