@@ -57,12 +57,17 @@ export type Action =
   | { type: 'pause' }
   | { type: 'replayMeasure' }
   | { type: 'replayNote'; cursor: Cursor }
+  | { type: 'previousMeasure' }
+  | { type: 'nextMeasure' }
   | { type: 'tick'; entry: Entry }
   | { type: 'setCycle'; cycle: Cycle }
   | { type: 'setSpeed'; speed: Speed }
   | { type: 'setMetronome'; metronome: boolean }
   | { type: 'newSeed'; seed: number }
   | { type: 'nextRound' };
+
+/** The written range exercises are drawn from: the piano's C3 to C5 until instruments arrive. */
+export const RANGE: PitchRange = { lowest: 48, highest: 72 };
 
 const START: Cursor = { bar: 0, note: 0 };
 
@@ -103,6 +108,13 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       return { ...state, status: 'playing', cursor: { bar: state.cursor.bar, note: 0 }, pass: state.pass + 1 };
     case 'replayNote':
       return { ...state, status: 'paused', cursor: action.cursor, pass: state.pass + 1 };
+    case 'previousMeasure':
+    case 'nextMeasure': {
+      // The bar count does not depend on the range, so the player's own range gives it.
+      const bar = state.cursor.bar + (action.type === 'nextMeasure' ? 1 : -1);
+      if (bar < 0 || bar >= exercise(state, RANGE).bars.length) return state;
+      return { ...state, cursor: { bar, note: 0 }, pass: active(state) ? state.pass + 1 : state.pass };
+    }
     case 'tick': {
       const { entry } = action;
       if (entry.pass !== state.pass || !active(state)) return state;

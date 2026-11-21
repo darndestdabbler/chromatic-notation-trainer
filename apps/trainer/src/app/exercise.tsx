@@ -12,16 +12,8 @@ import {
 } from '@cnt/core';
 import Slider from '@react-native-community/slider';
 import { Picker } from '@react-native-picker/picker';
-import { useEffect, useMemo, useReducer, useRef } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { useEffect, useMemo, useReducer } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { expoAudioPort } from '@/audio/expoAudioPort';
@@ -30,6 +22,7 @@ import { usePack } from '@/pack/packStore';
 import {
   exercise,
   initialState,
+  RANGE,
   reduce,
   soundAt,
   SPEEDS,
@@ -39,11 +32,6 @@ import {
 } from '@/player/exercisePlayer';
 import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
 
-/** The piano's written range on this screen until instruments arrive: C3 to C5. */
-const RANGE = { lowest: 48, highest: 72 };
-
-/** Screen pixels a bar needs to stay legible; the narrower the screen, the fewer bars a line. */
-const BAR_PIXELS = 180;
 const PAD = 16;
 /** The widest the fingering picture is drawn, in screen pixels. */
 const FINGERING_PIXELS = 480;
@@ -63,10 +51,11 @@ export default function ExerciseScreen() {
   );
   const { width: windowWidth } = useWindowDimensions();
   const phrase = useMemo(() => exercise(state, RANGE), [state.series, state.round, state.seed]);
-  const lines = useMemo(() => staffLines(notation, phrase, windowWidth - 2 * PAD), [notation, phrase, windowWidth]);
-  const scroll = useRef<ScrollViewInstance>(null);
-  const lineTops = useRef<number[]>([]);
-  const cursorLine = lines.findIndex((line) => line.bars.includes(state.cursor.bar));
+  const measures = useMemo(
+    () => staffMeasures(notation, phrase, windowWidth - 2 * PAD),
+    [notation, phrase, windowWidth],
+  );
+  const measure = measures[state.cursor.bar];
   const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
   const fingering = useMemo(() => fingeringSvg(instrument, written), [instrument, written]);
   const fingeringWidth = Math.min(windowWidth - 2 * PAD, FINGERING_PIXELS);
@@ -96,13 +85,6 @@ export default function ExerciseScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.pass]);
 
-  // Bring the cursor's line into view when a pass starts (play, replay, a
-  // loop) and whenever the cursor moves to another line.
-  useEffect(() => {
-    const top = lineTops.current[cursorLine];
-    if (top !== undefined) scroll.current?.scrollTo({ y: Math.max(0, top - PAD), animated: true });
-  }, [cursorLine, state.pass]);
-
   const running = state.status === 'count-in' || state.status === 'playing';
   const round = curriculum.series.find((s) => s.id === state.series)!.rounds.find((r) => r.id === state.round)!;
   const replayNote = (cursor: Cursor) => {
@@ -111,17 +93,19 @@ export default function ExerciseScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <ScrollView contentContainerStyle={styles.screen}>
       <View style={styles.controls}>
         <Text style={styles.round}>
           Series {state.series} · {round.name}
         </Text>
         <View style={styles.row}>
+          <Button label="Previous measure" glyph="‹ Measure" onPress={() => dispatch({ type: 'previousMeasure' })} />
           <Button
             label={running ? 'Pause' : 'Play'}
             glyph={running ? '❚❚' : '▶'}
             onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
           />
+          <Button label="Next measure" glyph="Measure ›" onPress={() => dispatch({ type: 'nextMeasure' })} />
           <Button label="Replay the measure" glyph="↺" onPress={() => dispatch({ type: 'replayMeasure' })} />
           <Button label="New exercise" glyph="⟳ New" onPress={() => dispatch({ type: 'newSeed', seed: newSeed() })} />
           <Button label="Next round" glyph="Next ⏭" onPress={() => dispatch({ type: 'nextRound' })} />
@@ -160,50 +144,40 @@ export default function ExerciseScreen() {
         />
       </View>
 
-      <ScrollView ref={scroll} contentContainerStyle={styles.staff} testID="staff">
-        {lines.map((line, i) => (
-          <Pressable
-            key={i}
-            accessibilityRole="button"
-            accessibilityLabel={`Staff line ${i + 1}: tap a note to hear it`}
-            onLayout={(e) => (lineTops.current[i] = e.nativeEvent.layout.y)}
-            onPress={(e) => replayNote(line.noteAt(e.nativeEvent.locationX))}>
-            <SvgXml testID={`staff-line-${i}`} xml={line.svg(state.cursor)} width={line.width} height={line.height} />
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Measure ${state.cursor.bar + 1} of ${measures.length}: tap a note to hear it`}
+        onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}
+        style={styles.measure}>
+        <SvgXml testID="measure" xml={measure.svg(state.cursor)} width={measure.width} height={measure.height} />
+      </Pressable>
+    </ScrollView>
   );
 }
 
-type StaffLine = {
+type Measure = {
   width: number;
   height: number;
-  /** The bars the line draws. */
-  bars: number[];
   svg: (cursor: Cursor) => string;
-  /** The note whose heads are nearest a tap this many pixels from the line's left. */
+  /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
 };
 
 /**
- * The phrase as one SVG per line, scaled to the screen, each drawing a
- * highlight behind the heads of the note at the cursor when it is on that
- * line. A line's x is the scene's own, so the highlight sits on its heads.
+ * Each bar of the phrase as its own SVG, scaled to fill `pixels` of width,
+ * drawing a highlight behind the heads of the note at the cursor when it is
+ * in that bar. A bar's x is the scene's own, so the highlight sits on its heads.
  */
-function staffLines(notation: Notation, phrase: Phrase, pixels: number): StaffLine[] {
-  // Laid out a bar a line, the first line's width is one bar's.
-  const barWidth = phraseScene(notation, phrase, 0).lines[0].width;
-  const bars = Math.max(1, Math.floor(pixels / BAR_PIXELS));
+function staffMeasures(notation: Notation, phrase: Phrase, pixels: number): Measure[] {
   const space = notation.staff.semitonesPerStaffSpace;
-  const scale = pixels / (bars * barWidth + 2 * space);
-  return phraseScene(notation, phrase, bars * barWidth).lines.map((line) => {
+  // A width of zero lays the phrase out a bar a line.
+  return phraseScene(notation, phrase, 0).lines.map((line) => {
     const svg = phraseSceneToSvg({ lines: [line] }, notation);
     const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+    const scale = pixels / w;
     return {
-      width: w * scale,
+      width: pixels,
       height: h * scale,
-      bars: [...new Set(line.heads.map((head) => head.bar))],
       svg: (cursor) => withHighlight(svg, line, cursor, space, y, h),
       noteAt: (px) => {
         const x = left + px / scale;
@@ -239,10 +213,10 @@ function Button({ label, glyph, onPress }: { label: string; glyph: string; onPre
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flexGrow: 1 },
   controls: { alignItems: 'center', gap: 12, padding: PAD },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
-  staff: { alignItems: 'center', gap: 8, padding: PAD },
+  measure: { alignItems: 'center', padding: PAD },
   round: { fontSize: 20, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' },
   button: {

@@ -27,9 +27,13 @@ afterEach(async () => {
   await act(() => settings.update(DEFAULT_SETTINGS));
 });
 
-/** A drawn line: its SVG, its width in pixels, its viewBox, its heads' x and the cursor band. */
-function line(i: number) {
-  const { xml, width } = screen.getByTestId(`staff-line-${i}`).props as { xml: string; width: number };
+const SEED = Math.floor(0.5 * 2 ** 31);
+/** The exercise the screen shows once Math.random is fixed at 0.5. */
+const fixedExercise = (round = 'whole') => roundExercise(1, round, SEED, { lowest: 48, highest: 72 });
+
+/** The drawn measure: its SVG, its viewBox's left, its pixels per unit, its heads' x and those in the cursor band. */
+function measure() {
+  const { xml, width } = screen.getByTestId('measure').props as { xml: string; width: number };
   const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const heads = [...xml.matchAll(/<path [^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
   const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"/);
@@ -45,34 +49,75 @@ function pressedKeys() {
     .map((m) => Number(m[1]));
 }
 
-test('the exercise screen draws the staff and shows series 1, whole notes, at 1x', async () => {
+/** The label of the drawn measure, which says which measure it is. */
+const measureLabel = () => screen.getByRole('button', { name: /^Measure \d+ of \d+/ }).props.accessibilityLabel as string;
+
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+test('the exercise screen draws one measure and shows series 1, whole notes, at 1x', async () => {
   await render(<ExerciseScreen />);
-  expect(screen.getByTestId('staff')).toBeTruthy();
+  expect(screen.getAllByTestId('measure')).toHaveLength(1);
+  expect(measureLabel()).toMatch(/^Measure 1 of 12:/);
   expect(screen.getByText('Series 1 · Whole notes')).toBeTruthy();
   expect(screen.getByText('1x')).toBeTruthy();
 });
 
-test('the first whole note is drawn as four Kite heads, and the cursor highlights those four', async () => {
+test('the first measure is one whole note drawn as four Kite heads, all highlighted, filling the width', async () => {
   await render(<ExerciseScreen />);
-  const first = line(0);
-  expect(first.heads.length).toBeGreaterThanOrEqual(8);
-  expect(first.highlighted).toEqual(first.heads.slice(0, 4));
+  const first = measure();
+  expect(first.heads).toHaveLength(4);
+  expect(first.highlighted).toEqual(first.heads);
+  const { width } = screen.getByTestId('measure').props as { width: number };
+  expect(width).toBeGreaterThan(300);
+});
+
+test('the next- and previous-measure buttons turn the measure, staying on the first', async () => {
+  const random = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+  await render(<ExerciseScreen />);
+  const first = measure().xml;
+  await press('Next measure');
+  expect(measureLabel()).toMatch(/^Measure 2 of 12:/);
+  expect(measure().xml).not.toEqual(first);
+  await press('Previous measure');
+  expect(measureLabel()).toMatch(/^Measure 1 of 12:/);
+  expect(measure().xml).toEqual(first);
+  await press('Previous measure');
+  expect(measureLabel()).toMatch(/^Measure 1 of 12:/);
+  random.mockRestore();
+});
+
+test('playback turns to the next measure as it reaches it', async () => {
+  await render(<ExerciseScreen />);
+  const first = measure().xml;
+  await press('Play');
+  // The count-in takes the first four seconds and the first whole note the next four.
+  await act(async () => {
+    jest.advanceTimersByTime(7000);
+  });
+  expect(measureLabel()).toMatch(/^Measure 1 of 12:/);
+  await act(async () => {
+    jest.advanceTimersByTime(1000);
+  });
+  expect(measureLabel()).toMatch(/^Measure 2 of 12:/);
+  expect(measure().xml).not.toEqual(first);
+  await press('Pause');
 });
 
 test('tapping a note moves the cursor to it and sounds that note\'s pitch once', async () => {
   // The screen seeds from Math.random: fix it, so the test knows the exercise.
   const random = jest.spyOn(Math, 'random').mockReturnValue(0.5);
   await render(<ExerciseScreen />);
-  const seed = Math.floor(0.5 * 2 ** 31);
-  const secondBar = midiNumber(roundExercise(1, 'whole', seed, { lowest: 48, highest: 72 }).bars[1][0].pitch!);
-  const before = line(0);
-  const target = before.heads[5];
-  await fireEvent.press(screen.getByRole('button', { name: /^Staff line 1/ }), {
-    nativeEvent: { locationX: (target - before.left) * before.scale },
+  await press('Next round');
+  const pitch = midiNumber(fixedExercise('half').bars[0][1].pitch!);
+  const before = measure();
+  const half = before.heads.length / 2;
+  expect(before.highlighted).toEqual(before.heads.slice(0, half));
+  await fireEvent.press(screen.getByRole('button', { name: /^Measure 1/ }), {
+    nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
   });
-  const { sample, rate } = pianoSample(secondBar);
+  const { sample, rate } = pianoSample(pitch);
   expect(play.mock.calls).toEqual([[sample, rate]]);
-  expect(line(0).highlighted).toEqual(before.heads.slice(4, 8));
+  expect(measure().highlighted).toEqual(before.heads.slice(half));
   random.mockRestore();
 });
 
@@ -105,15 +150,12 @@ test('next round shows half notes', async () => {
   expect(screen.getByText('Series 1 · Half notes')).toBeTruthy();
 });
 
-test("the fingering picture presses the first note's key, then the tapped note's key", async () => {
+test("the fingering picture presses the first note's key, then the next measure's", async () => {
   const random = jest.spyOn(Math, 'random').mockReturnValue(0.5);
   await render(<ExerciseScreen />);
-  const phrase = roundExercise(1, 'whole', Math.floor(0.5 * 2 ** 31), { lowest: 48, highest: 72 });
+  const phrase = fixedExercise();
   expect(pressedKeys()).toEqual([midiNumber(phrase.bars[0][0].pitch!)]);
-  const before = line(0);
-  await fireEvent.press(screen.getByRole('button', { name: /^Staff line 1/ }), {
-    nativeEvent: { locationX: (before.heads[5] - before.left) * before.scale },
-  });
+  await press('Next measure');
   expect(pressedKeys()).toEqual([midiNumber(phrase.bars[1][0].pitch!)]);
   random.mockRestore();
 });
@@ -156,11 +198,13 @@ test('with the metronome off, the count-in clicks and then only the notes sound'
   expect(await soundTimes()).toEqual([0, 1, 2, 3, 4]);
 });
 
-test('the colourblind-safe setting redraws the staff in the safe colours', async () => {
+test('the colourblind-safe setting redraws the measure in the safe colours', async () => {
   await render(<ExerciseScreen />);
-  const colours = () => new Set([...line(0).xml.matchAll(/fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]));
+  const colours = () => new Set([...measure().xml.matchAll(/fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]));
+  // The twelve measures climb through every pitch class: turn to one drawn in Kite's sky blue.
+  for (let i = 0; i < 12 && !colours().has('#50b4e9'); i++) await press('Next measure');
   const before = [...colours()];
-  expect(before.some((c) => c === '#50b4e9' || c === '#cc79a7')).toBe(true);
+  expect(before).toContain('#50b4e9');
   await act(() => settings.update({ colourblindSafe: true }));
   // Kite's sky blue becomes Okabe-Ito's; its rose and black already are.
   expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c))));

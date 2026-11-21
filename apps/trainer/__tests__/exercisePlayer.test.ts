@@ -1,6 +1,7 @@
 import {
   exercise,
   initialState,
+  RANGE,
   reduce,
   soundAt,
   timeline,
@@ -8,8 +9,6 @@ import {
   type Entry,
   type PlayerState,
 } from '../src/player/exercisePlayer';
-
-const RANGE = { lowest: 48, highest: 72 };
 
 const run = (state: PlayerState, ...actions: Action[]) => actions.reduce(reduce, state);
 
@@ -152,6 +151,39 @@ test('replaying a note moves the cursor to it and stops the pass', () => {
   expect(state).toMatchObject({ status: 'paused', cursor: { bar: 6, note: 0 } });
   expect(state.pass).toBeGreaterThan(playing.pass);
   expect(soundAt(state, RANGE, state.cursor)).toBe(soundAt(state, RANGE, { bar: 0, note: 0 }) + 6);
+});
+
+test('the player draws from C3 to C5', () => {
+  expect(RANGE).toEqual({ lowest: 48, highest: 72 });
+});
+
+test('next and previous measure move from mid-measure to the start of the adjacent measure', () => {
+  const paused = run(initialState(5), { type: 'nextRound' }, { type: 'nextRound' }, { type: 'replayNote', cursor: { bar: 3, note: 2 } });
+  expect(reduce(paused, { type: 'nextMeasure' }).cursor).toEqual({ bar: 4, note: 0 });
+  expect(reduce(paused, { type: 'previousMeasure' }).cursor).toEqual({ bar: 2, note: 0 });
+});
+
+test('previous measure stays put at the first measure, and next measure at the last', () => {
+  const first = run(initialState(5), { type: 'replayNote', cursor: { bar: 0, note: 0 } });
+  expect(reduce(first, { type: 'previousMeasure' })).toBe(first);
+  const lastBar = exercise(first, RANGE).bars.length - 1;
+  const last = reduce(first, { type: 'replayNote', cursor: { bar: lastBar, note: 0 } });
+  expect(reduce(last, { type: 'nextMeasure' })).toBe(last);
+});
+
+test('moving a measure while playing starts a new pass from there, and while stopped or paused does not', () => {
+  const playing = tickTo(run(initialState(5), { type: 'play' }), 2);
+  const moved = reduce(playing, { type: 'nextMeasure' });
+  expect(moved).toMatchObject({ status: 'playing', cursor: { bar: 3, note: 0 }, pass: playing.pass + 1 });
+  expect(timeline(moved, RANGE)[0]).toMatchObject({ at: 0, cursor: { bar: 3, note: 0 } });
+
+  const countingIn = run(initialState(5), { type: 'play' });
+  expect(reduce(countingIn, { type: 'nextMeasure' })).toMatchObject({ status: 'count-in', pass: countingIn.pass + 1 });
+
+  const stopped = reduce(initialState(5), { type: 'nextMeasure' });
+  expect(stopped).toMatchObject({ status: 'stopped', cursor: { bar: 1, note: 0 }, pass: 0 });
+  const paused = reduce(playing, { type: 'pause' });
+  expect(reduce(paused, { type: 'previousMeasure' })).toMatchObject({ status: 'paused', cursor: { bar: 1, note: 0 }, pass: paused.pass });
 });
 
 test('at 0.5x every time doubles and the sounded pitches are unchanged', () => {

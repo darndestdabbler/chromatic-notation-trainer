@@ -23,8 +23,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 9 | Series 1 generator and the exercise screen (V1 S5) | no | 2026-11-20 |
 | 10 | Keyboard fingering and the piano (V1 S6) | no | 2026-11-20 |
 | 11 | Pack from a URL and the bank builder (V1 S7) | no | 2026-11-20 |
-| 12 | First oracle check and Demo 2 (V1 S8) | — | not declared |
-| 13 | Write V2's sessions from Demo 2's feedback | — | not declared |
+| 12 | One measure at a time (V1, from session 11's feedback) | no | 2026-11-21 |
+| 13 | First oracle check and Demo 2 (V1 S8) | — | not declared |
+| 14 | Write V2's sessions from Demo 2's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -91,3 +92,9 @@ Add the core's instruments/ folder and show the piano's fingering on the exercis
 **Releasable: no.**
 
 Load a notation pack from a URL and rebuild the piano bank with a script (V1 S7). The core gains pack/pack.ts: a typed PackError, loadManifest validating a packVersion 1 manifest (id, name, description, author, licence, homepage, config, configSchema "1.0", lilypondInclude, built, optional printables; file names relative and inside the pack), and packLoader(fetch), which fetches <pack URL>/manifest.json and the config it names with the given fetch, validates both (the config through loadNotation) and caches each good pack by URL, throwing PackError for a failed fetch, a non-OK status, unparsable JSON or a bad manifest. The first Kite pack directory is packages/core/fixtures/packs/kite-4-369/: a hand-written manifest.json beside the config and the Configurator's .ly export, both copied from the pinned Configurator ref by tools/copy-fixtures.mjs; tools/serve-packs.mjs serves packages/core/fixtures/packs locally with CORS. The core also gains notation/palette.ts, colourblindSafe(notation), which maps the notehead rules' colours onto the Okabe-Ito colourblind-safe set, for the palette setting. The app gains a settings store (the player's speed, colourblind-safe palette on or off, metronome on or off, the instrument) and a pack store that starts from the bundled Kite pack, loads a URL through the core, keeps the last good pack on the device with @react-native-async-storage/async-storage, and on a bad URL keeps that pack and shows the core's error; the pack screen offers the two platform-site URLs and the local one; the home screen gains the instrument picker (piano only) and links to the pack and settings screens; the exercise screen draws the current pack's notation in the chosen palette, keeps its speed in the settings, and leaves out the play-along clicks when the metronome is off (the count-in still clicks). tools/build-bank.mjs renders one sample every three semitones from a soundfont preset with fluidsynth, encodes them as the bank's mp3s with ffmpeg and writes LICENSE.md with the soundfont's MIT notice carried along verbatim; the piano bank (MIDI 39 to 72 from MS Basic.sf3, Grand Piano) is rebuilt with it, replacing session 6's hand-cut bank.
+
+### Session 12 — One measure at a time (V1, from session 11's feedback)
+
+**Releasable: no.**
+
+Make the exercise screen work one measure at a time (V1, from session 11's feedback). The exercise player (apps/trainer/src/player/exercisePlayer.ts) gains previous- and next-measure actions that move the cursor to the first note of the measure before or after the cursor's, staying put at the first and the last measure, and start a new pass when the player is counting in or playing (and only move the cursor when it is stopped or paused); auto-advance through the sequence and looping the measure are unchanged. The exercise screen (apps/trainer/src/app/exercise.tsx) stops drawing the whole phrase as scrolling staff lines and draws only the measure at the cursor, scaled to fill the screen's width as large as the home screen's quarter note, so it turns to the next measure as playback reaches it; previous- and next-measure buttons join the player's controls; the fingering picture, the cursor highlight and tapping a note to hear it stay. Jest tests in apps/trainer/__tests__/exercisePlayer.test.ts for the transitions and in apps/trainer/__tests__/exercise.test.tsx for the one-measure view (suite app-check).
