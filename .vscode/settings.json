@@ -1,0 +1,4 @@
+{
+  "dabbler.reviewerModel": "gpt-6.1-terra",
+  "dabbler.auxiliaryModel": "gemini-4-argon"
+}

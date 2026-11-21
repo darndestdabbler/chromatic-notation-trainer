@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 014 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 014 transcript</h1>
+<p class="stamp">Rendered 2026-11-21T16:16:21.225Z by dabbler-ai-router 3.40.0 at 3672544a12e4fcef8c6ed89127e8d7938c281972.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-21T10:59:48.579-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 14: Write V2's sessions from Demo 2's feedback</h3>
+<ol><li>Register.</li><li>Read Demo 2 in <code>docs/planning/feedback.md</code>, record in <code>docs/planning/solution-plan.md</code> what it changes, and append V2's numbered sessions to this file in full (each at most three work steps, every test run named by its suite), ending with V2's demo and a plan session that writes V3's. Move V2 out of *Later slices*. This session writes the plan and nothing else.</li></ol>
+<h2>Work Plan</h2>
+<p>Plan V2 from Demo 2's feedback. The operator gave it in this session's chat (2026-11-21, with a screenshot of the exercise screen in a wide browser window): the exercise screen needs UI work, and the fault they chose is that the measure is drawn too big (it is scaled to the full window width, so on a wide window it dwarfs the controls and the fingering picture and runs off the bottom). They want the fix as the first V2 session and the a la carte menu kept deferred. This session writes that feedback under the Demo 2 heading of docs/planning/feedback.md, records in docs/planning/solution-plan.md what it changes (a Demo 2 feedback note, the phases numbering and the V2 row), and appends V2's numbered sessions to docs/sessions/session-plan.md in full: session 15 fits the exercise measure to the window, session 16 adds the mandolin (fretboard template, mandolin.json, its bank and the picker), session 17 adds series 2-3 with the key in a first plain form, session 18 replaces expo-audio with react-native-audio-api in a development build and adds the Demo 3 heading, and session 19 writes V3's sessions from Demo 3's feedback. Each has at most three work steps and names the suite of every test run. V2 leaves Later slices, and the deferred note there says a la carte stays deferred by the operator's choice.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/d8dccf07c2a61e3eb0efa721ea2d246c8c399547"><code>d8dccf07c2a61e3eb0efa721ea2d246c8c399547</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Record feedback</td><td><p>Write the operator's Demo 2 feedback under the Demo 2 heading of docs/planning/feedback.md, replacing the 'Write what to change here' placeholder: the measure is drawn too big on a wide window, the fix comes first in V2, and the a la carte menu stays deferred. In docs/planning/solution-plan.md add a 'Demo 2 feedback (2026-11-21, session 14)' section saying what it changes (session 15 inserted to fit the measure to the window; V2's sessions are 15-18 and 19 plans V3; a la carte stays deferred), and update the Phases numbering paragraph and the V2 row of the slices table to match.</p></td><td><span class="mono">docs/planning/feedback.md</span><br><span class="mono">docs/planning/solution-plan.md</span></td><td><code>node -e const fs=require('fs');const f=fs.readFileSync('docs/planning/feedback.md','utf8');const p=fs.readFileSync('docs/planning/solution-plan.md','utf8');const d=f.slice(f.indexOf('## Demo 2'));if(d.includes('Write what to change here')||!/too big/i.test(d))process.exit(1);if(!p.includes('### Demo 2 feedback'))process.exit(2);</code></td><td>yes</td></tr>
+<tr><td>Write v2 sessions</td><td><p>Append V2's numbered sessions to docs/sessions/session-plan.md after session 14, each with 'Register.' as step 1, at most three work steps, and every test run named by its suite: 15 fit the exercise measure to the window (app-check); 16 the mandolin: fretboard template and mandolin.json in core instruments/ (core-unit), its bank built with tools/build-bank.mjs and the picker and fingering in the app (app-check); 17 series 2-3 in curriculum.json with the key in a first plain form (core-unit) and the app moving through series 1-3 with the key shown before series 2 (app-check); 18 react-native-audio-api as the AudioPort in a development build with the timeline scheduled on the audio clock (app-check), eas.json's development profile and README, and the Demo 3 heading in feedback.md asking the operator to measure latency and drift; 19 write V3's sessions from Demo 3's feedback. Remove V2 from Later slices and update the deferred note there: a la carte stays deferred by the operator's choice at Demo 2.</p></td><td><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const s=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');for(const n of [15,16,17,18,19]){if(!new RegExp('### Session '+n+':').test(s))process.exit(n);}const later=s.slice(s.indexOf('## Later slices'));if(later.includes('**V2'))process.exit(1);</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No code, test, project, build file, asset, dabbler.yaml suite or packaging is created, edited or deleted: this session writes the plan and nothing else.</li><li>The a la carte menu is not placed in V2: the operator kept it deferred, and it stays under Later slices for a later plan session (session 19 or after) to place.</li><li>V3 and the later slices are not broken into numbered sessions: session 19 writes V3's from Demo 3's feedback.</li><li>No release is planned or versioned beyond the existing proposal of 1.0.0 at the end of V7.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:59:48]</span> <span class="muted">run-started</span> session=014 mode=pull</div>
+<div class="line"><span class="at">[15:59:49]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[16:09:20]</span> <span class="muted">run-resumed</span> session=014 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[16:09:20]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[16:09:20]</span> <span class="muted">plan-accepted</span> steps=[&quot;record-feedback&quot;,&quot;write-v2-sessions&quot;] non_goals=4</div>
+<div class="line"><span class="at">[16:09:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[16:09:26]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=record-feedback</div>
+<div class="line"><span class="at">[16:10:07]</span> <span class="muted">run-resumed</span> session=014 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[16:10:07]</span> <span class="muted">answer-taken</span> seq=2 step=record-feedback status=done notes=Demo 2 feedback recorded (measure too big; fix first in V2; a la carte deferred) and its changes noted in the solution plan</div>
+<div class="line"><span class="at">[16:10:12]</span> <span class="muted">check-started</span> step=record-feedback argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const f=fs.readFileSync('docs/planning/feedback.md','utf8');const p=fs.readFileSync('docs/planning/solution-plan.md','utf8');const d=f.slice(f.indexOf('## Demo 2'));if(d.includes('Write what to change here')||!/too big/i.test(d))process.exit(1);if(!p.includes('### Demo 2 feedback'))process.exit(2);&quot;]</div>
+<div class="line"><span class="at">[16:10:18]</span> <span class="muted">check-ended</span> step=record-feedback argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const f=fs.readFileSync('docs/planning/feedback.md','utf8');const p=fs.readFileSync('docs/planning/solution-plan.md','utf8');const d=f.slice(f.indexOf('## Demo 2'));if(d.includes('Write what to change here')||!/too big/i.test(d))process.exit(1);if(!p.includes('### Demo 2 feedback'))process.exit(2);&quot;] outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[16:10:22]</span> <span class="muted">report-accepted</span> seq=2 step=record-feedback files=[&quot;docs/planning/feedback.md&quot;,&quot;docs/planning/solution-plan.md&quot;] notes=Demo 2 feedback recorded (measure too big; fix first in V2; a la carte deferred) and its changes noted in the solution plan</div>
+<div class="line"><span class="at">[16:10:22]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=write-v2-sessions</div>
+<div class="line"><span class="at">[16:11:31]</span> <span class="muted">run-resumed</span> session=014 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[16:11:31]</span> <span class="muted">answer-taken</span> seq=3 step=write-v2-sessions status=done notes=V2 appended as sessions 15-19 (measure fit, mandolin, series 2-3 and key, real audio with Demo 3, V3 plan); V2 removed from Later slices; a la carte kept deferred</div>
+<div class="line"><span class="at">[16:11:36]</span> <span class="muted">check-started</span> step=write-v2-sessions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');for(const n of [15,16,17,18,19]){if(!new RegExp('### Session '+n+':').test(s))process.exit(n);}const later=s.slice(s.indexOf('## Later slices'));if(later.includes('**V2'))process.exit(1);&quot;]</div>
+<div class="line"><span class="at">[16:11:39]</span> <span class="muted">check-ended</span> step=write-v2-sessions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');for(const n of [15,16,17,18,19]){if(!new RegExp('### Session '+n+':').test(s))process.exit(n);}const later=s.slice(s.indexOf('## Later slices'));if(later.includes('**V2'))process.exit(1);&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[16:11:41]</span> <span class="muted">report-accepted</span> seq=3 step=write-v2-sessions files=[&quot;docs/sessions/session-plan.md&quot;] notes=V2 appended as sessions 15-19 (measure fit, mandolin, series 2-3 and key, real audio with Demo 3, V3 plan); V2 removed from Later slices; a la carte kept deferred</div>
+<div class="line"><span class="at">[16:11:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[16:11:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[16:11:47]</span> <span class="muted">job-started</span> name=verification pid=56376 log=.dabbler/runs/s14/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:13:00]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s14/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:13:00]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[16:13:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[16:13:06]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[16:13:07]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=69312 log=.dabbler/runs/s14/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[16:13:30]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s14/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[16:13:35]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[16:13:37]</span> <span class="muted">job-started</span> name=run of record: app-check pid=23904 log=.dabbler/runs/s14/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[16:14:18]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s14/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[16:14:24]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[16:14:26]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=59596 log=.dabbler/runs/s14/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[16:14:41]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s14/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[16:14:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[16:14:53]</span> <span class="muted">committing</span> subject=Session 14: Write V2's sessions from Demo 2's feedback</div>
+<div class="line"><span class="at">[16:15:00]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[16:15:13]</span> <span class="muted">landed</span> commit=d8dccf07c2a61e3eb0efa721ea2d246c8c399547</div>
+<div class="line"><span class="at">[16:15:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[16:15:14]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[16:15:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[16:15:19]</span> <span class="muted">job-started</span> name=close pid=8016 log=.dabbler/runs/s14/driver/jobs/close.log</div>
+<div class="line"><span class="at">[16:16:21]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s14/driver/jobs/close.log</div>
+<div class="line"><span class="at">[16:16:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[16:16:21]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit: Conflicting portrait sizing.** **Location:** `docs/sessions/session-plan.md`, session 15. **Issue:** The measure must fill a portrait phone’s available width but is also capped at 320 pixels. On a 390-pixel viewport with 16-pixel side padding, those requirements call for both 358 and at most 320 pixels. **Fix:** Clarify which requirement takes priority or make the cap conditional.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit: Outdated demo environment.** **Location:** `docs/planning/solution-plan.md`, Phases; `docs/sessions/session-plan.md`, session 18. **Issue:** The phases text says every slice is demonstrated in Expo Go, while session 18 says Expo Go no longer runs the app. **Fix:** Update the phases text to distinguish V2 onward.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit: Outdated menu disposition.** **Location:** `docs/planning/solution-plan.md`, Demo 1 feedback. **Issue:** It still says session 14 places the à la carte menu, although Demo 2 explicitly keeps it deferred. **Fix:** Mark that statement as superseded by the Demo 2 decision.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>16s</td><td>103</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>32s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>7s</td><td>9</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
