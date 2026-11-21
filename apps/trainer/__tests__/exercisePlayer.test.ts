@@ -32,7 +32,14 @@ const sounds = (entries: Entry[]) => entries.map((e) => [e.at, e.sound]);
 
 test('the player starts stopped on series 1, round whole, at 1x, at the start', () => {
   const state = initialState(5);
-  expect(state).toMatchObject({ status: 'stopped', series: 1, round: 'whole', speed: 1, cursor: { bar: 0, note: 0 } });
+  expect(state).toMatchObject({
+    status: 'stopped',
+    series: 1,
+    round: 'whole',
+    speed: 1,
+    metronome: true,
+    cursor: { bar: 0, note: 0 },
+  });
   expect(timeline(state, RANGE)).toEqual([]);
 });
 
@@ -63,6 +70,28 @@ test('the play-along clicks every beat under the notes', () => {
     [6, { bar: 0, note: 2 }],
     [7, { bar: 0, note: 3 }],
   ]);
+});
+
+test('the player starts at a given speed and with the metronome as given', () => {
+  expect(initialState(5, { speed: 0.5, metronome: false })).toMatchObject({ speed: 0.5, metronome: false });
+});
+
+test('with the metronome off the count-in still clicks and the play-along does not', () => {
+  const state = run(initialState(5, { metronome: false }), { type: 'nextRound' }, { type: 'nextRound' }, { type: 'play' });
+  const clicks = timeline(state, RANGE).filter((e) => e.sound?.kind === 'click').map((e) => e.at);
+  expect(clicks).toEqual([0, 1, 2, 3]);
+  const notes = timeline(state, RANGE).filter((e) => e.sound?.kind === 'note');
+  expect(notes.map((e) => e.at)).toEqual(timeline(run(state, { type: 'setMetronome', metronome: true }), RANGE)
+    .filter((e) => e.sound?.kind === 'note')
+    .map((e) => e.at));
+});
+
+test('setting the metronome while playing starts a new pass, and while stopped does not', () => {
+  const playing = run(initialState(5), { type: 'play' });
+  const off = reduce(playing, { type: 'setMetronome', metronome: false });
+  expect(off).toMatchObject({ metronome: false, pass: playing.pass + 1 });
+  const stopped = reduce(initialState(5), { type: 'setMetronome', metronome: false });
+  expect(stopped).toMatchObject({ metronome: false, pass: 0 });
 });
 
 test('ticks move the cursor along the timeline', () => {

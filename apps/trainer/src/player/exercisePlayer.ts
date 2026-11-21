@@ -31,6 +31,8 @@ export interface PlayerState {
   cursor: Cursor;
   cycle: Cycle;
   speed: Speed;
+  /** Whether the metronome clicks under the play-along; the count-in clicks either way. */
+  metronome: boolean;
   series: number;
   round: string;
   seed: number;
@@ -58,6 +60,7 @@ export type Action =
   | { type: 'tick'; entry: Entry }
   | { type: 'setCycle'; cycle: Cycle }
   | { type: 'setSpeed'; speed: Speed }
+  | { type: 'setMetronome'; metronome: boolean }
   | { type: 'newSeed'; seed: number }
   | { type: 'nextRound' };
 
@@ -66,14 +69,21 @@ const START: Cursor = { bar: 0, note: 0 };
 /** Seconds below which two times computed different ways are the same time. */
 const EPSILON = 1e-9;
 
-/** Series 1's first round at 1x, stopped, cycling the measure sequence. */
-export function initialState(seed: number): PlayerState {
+/**
+ * Series 1's first round, stopped, cycling the measure sequence, at the
+ * given speed (1x unless given) and with the metronome on unless turned off.
+ */
+export function initialState(
+  seed: number,
+  { speed = 1, metronome = true }: { speed?: Speed; metronome?: boolean } = {},
+): PlayerState {
   const series = curriculum.series[0];
   return {
     status: 'stopped',
     cursor: START,
     cycle: 'sequence',
-    speed: 1,
+    speed,
+    metronome,
     series: series.id,
     round: series.rounds[0].id,
     seed,
@@ -106,6 +116,8 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       return { ...state, cycle: action.cycle, pass: active(state) ? state.pass + 1 : state.pass };
     case 'setSpeed':
       return { ...state, speed: action.speed, pass: active(state) ? state.pass + 1 : state.pass };
+    case 'setMetronome':
+      return { ...state, metronome: action.metronome, pass: active(state) ? state.pass + 1 : state.pass };
     case 'newSeed':
       return { ...state, seed: action.seed, status: 'stopped', cursor: START, pass: state.pass + 1 };
     case 'nextRound': {
@@ -131,7 +143,8 @@ export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): 
 /**
  * The current pass, in time order: a bar of count-in clicks when counting
  * in, then the notes and clicks from the cursor to the end of the measure or
- * the sequence, then the end. Only the bpm changes with the speed.
+ * the sequence, then the end. Only the bpm changes with the speed. With the
+ * metronome off the play-along has no clicks; the count-in keeps its own.
  */
 export function timeline(state: PlayerState, range: PitchRange): Entry[] {
   if (!active(state)) return [];
@@ -163,7 +176,7 @@ export function timeline(state: PlayerState, range: PitchRange): Entry[] {
   const notes = events
     .filter((e) => e.bar >= firstBar && e.bar <= lastBar && e.start >= from)
     .map((e) => entry(offset + e.start - from, { kind: 'note', midi: e.midi }, { bar: e.bar, note: e.note }));
-  const clicks = clickEvents(phrase.time, lastBar - firstBar + 1, bpm)
+  const clicks = (state.metronome ? clickEvents(phrase.time, lastBar - firstBar + 1, bpm) : [])
     .map((c) => ({ ...c, start: c.start + firstBar * barSeconds }))
     .filter((c) => c.start >= from - EPSILON)
     .map((c) => entry(offset + c.start - from, { kind: 'click', accent: c.accent }));

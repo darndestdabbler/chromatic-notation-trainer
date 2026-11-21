@@ -1,12 +1,13 @@
-# Provisional piano bank
+# Piano bank
 
-Twelve piano samples, one every three semitones from MIDI 39 (E♭2) to 72
-(C5), cut by hand this once from **MS Basic.sf3** as shipped with MuseScore
-4 (MuseScore General 0.2), preset 0, bank 0 (*Grand Piano*), at velocity
-100. Each file is named by its MIDI number: the nearest recorded sample,
-pitch-shifted to that key where it was not recorded there, two seconds
-long with a fade-out, mono mp3. They ship under the soundfont's MIT
-licence, whose notice and acknowledgements follow verbatim.
+Twelve piano samples, one every three semitones from MIDI 39 (E♭2) to
+72 (C5), built by `tools/build-bank.mjs` from **MS Basic.sf3** as
+shipped with MuseScore 4 (MuseScore General 0.2), preset 0, bank
+0 (*Grand Piano*), at velocity 100: each key rendered by fluidsynth
+without reverb or chorus, held 1.8 seconds, and encoded by ffmpeg as a
+2-second mono mp3 with a 0.5-second fade-out. Each file is named by
+its MIDI number. They ship under the soundfont's MIT licence, whose notice
+and acknowledgements follow verbatim.
 
 ---
 # MuseScore_General.sf2

@@ -1,8 +1,8 @@
 import type { AudioPort, SampleAsset } from './AudioPort';
 
 /**
- * The provisional piano bank, by sounding MIDI number: one sample every
- * three semitones from E♭2 (39) to C5 (72), cut by hand from MS Basic (see
+ * The piano bank, by sounding MIDI number: one sample every three semitones
+ * from E♭2 (39) to C5 (72), built from MS Basic by tools/build-bank.mjs (see
  * assets/sounds/piano/LICENSE.md). Every pitch from 38 to 73 is within a
  * semitone of one.
  */

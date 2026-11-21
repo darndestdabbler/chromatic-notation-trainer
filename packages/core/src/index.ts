@@ -13,6 +13,8 @@ export type {
   Shape,
   Staff,
 } from "./pack/notation";
+export { loadManifest, packLoader, PackError } from "./pack/pack";
+export type { Fetch, Manifest, Pack } from "./pack/pack";
 
 export { add, compare, duration, noteValue, BASES } from "./music/duration";
 export type { Duration } from "./music/duration";
@@ -37,6 +39,7 @@ export type {
   SceneStem,
 } from "./notation/scene";
 export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";
+export { colourblindSafe, OKABE_ITO } from "./notation/palette";
 
 export { frequency, noteEvents, soundingPitch } from "./playback/note";
 export type { NoteEvent } from "./playback/note";

@@ -1,7 +1,7 @@
 import {
+  colourblindSafe,
   curriculum,
   fingeringSvg,
-  loadNotation,
   midiNumber,
   phraseScene,
   phraseSceneToSvg,
@@ -10,7 +10,6 @@ import {
   type Phrase,
   type PhraseLine,
 } from '@cnt/core';
-import kiteConfig from '@cnt/core/fixtures/kite-4-369-config.json';
 import Slider from '@react-native-community/slider';
 import { Picker } from '@react-native-picker/picker';
 import { useEffect, useMemo, useReducer, useRef } from 'react';
@@ -27,6 +26,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { expoAudioPort } from '@/audio/expoAudioPort';
 import { CLICK_SAMPLE, PIANO_SAMPLES, playClick, playPiano } from '@/audio/pianoBank';
+import { usePack } from '@/pack/packStore';
 import {
   exercise,
   initialState,
@@ -37,8 +37,7 @@ import {
   type Cursor,
   type Cycle,
 } from '@/player/exercisePlayer';
-
-const notation = loadNotation(kiteConfig);
+import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
 
 /** The piano's written range on this screen until instruments arrive: C3 to C5. */
 const RANGE = { lowest: 48, highest: 72 };
@@ -52,19 +51,36 @@ const FINGERING_PIXELS = 480;
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 export default function ExerciseScreen() {
-  const [state, dispatch] = useReducer(reduce, undefined, () => initialState(newSeed()));
+  const stored = useSettings();
+  const { pack } = usePack();
+  const instrument = INSTRUMENTS.find((i) => i.id === stored.instrument) ?? piano;
+  const notation = useMemo(
+    () => (stored.colourblindSafe ? colourblindSafe(pack.notation) : pack.notation),
+    [pack, stored.colourblindSafe],
+  );
+  const [state, dispatch] = useReducer(reduce, undefined, () =>
+    initialState(newSeed(), { speed: stored.speed, metronome: stored.metronome }),
+  );
   const { width: windowWidth } = useWindowDimensions();
   const phrase = useMemo(() => exercise(state, RANGE), [state.series, state.round, state.seed]);
-  const lines = useMemo(() => staffLines(notation, phrase, windowWidth - 2 * PAD), [phrase, windowWidth]);
+  const lines = useMemo(() => staffLines(notation, phrase, windowWidth - 2 * PAD), [notation, phrase, windowWidth]);
   const scroll = useRef<ScrollViewInstance>(null);
   const lineTops = useRef<number[]>([]);
   const cursorLine = lines.findIndex((line) => line.bars.includes(state.cursor.bar));
   const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
-  const fingering = useMemo(() => fingeringSvg(piano, written), [written]);
+  const fingering = useMemo(() => fingeringSvg(instrument, written), [instrument, written]);
   const fingeringWidth = Math.min(windowWidth - 2 * PAD, FINGERING_PIXELS);
 
   // Create every player now, so the first note sounds without a load.
   useEffect(() => expoAudioPort.preload([...Object.values(PIANO_SAMPLES), CLICK_SAMPLE]), []);
+
+  // Follow the stored speed and metronome when another screen changes them.
+  useEffect(() => {
+    if (stored.speed !== state.speed) dispatch({ type: 'setSpeed', speed: stored.speed });
+    if (stored.metronome !== state.metronome) dispatch({ type: 'setMetronome', metronome: stored.metronome });
+    // Only a change of the stored values is followed; the player's own changes are stored first.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stored.speed, stored.metronome]);
 
   // Run the current pass: each entry sounds and moves the cursor when due.
   useEffect(() => {
@@ -128,7 +144,7 @@ export default function ExerciseScreen() {
             maximumValue={SPEEDS.length - 1}
             step={1}
             value={SPEEDS.indexOf(state.speed)}
-            onValueChange={(i: number) => dispatch({ type: 'setSpeed', speed: SPEEDS[Math.round(i)] })}
+            onValueChange={(i: number) => void settings.update({ speed: SPEEDS[Math.round(i)] })}
           />
           <Text style={styles.speed}>{state.speed}x</Text>
         </View>
@@ -137,7 +153,7 @@ export default function ExerciseScreen() {
       <View style={styles.fingering}>
         <SvgXml
           testID="fingering"
-          accessibilityLabel={`${piano.name} fingering: the key to press is filled`}
+          accessibilityLabel={`${instrument.name} fingering: the key to press is filled`}
           xml={fingering}
           width={fingeringWidth}
           height={fingeringWidth * aspect(fingering)}

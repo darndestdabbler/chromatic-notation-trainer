@@ -59,4 +59,11 @@ On a phone, install the free **Expo Go** client (App Store or Google Play)
 and scan the QR code `npx expo start` prints; no build and no store account
 are needed.
 
+Serve the fixture notation packs on this machine, with CORS, from the root:
+
+    node tools/serve-packs.mjs              # port 8080; --port <n> for another
+
+and enter `http://localhost:8080/kite-4-369/` on the app's pack screen (on
+a phone, this machine's network address in place of `localhost`).
+
 Licence: CC0 1.0 (see `LICENSE`).

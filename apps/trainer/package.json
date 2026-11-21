@@ -11,10 +11,14 @@
     "check": "tsc --noEmit && jest --ci --testTimeout=60000"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^@react-native-async-storage/async-storage$": "@react-native-async-storage/async-storage/jest/async-storage-mock"
+    }
   },
   "dependencies": {
     "@cnt/core": "*",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/slider": "5.2.1",
     "@react-native-picker/picker": "2.11.4",
     "expo": "58.0.26",

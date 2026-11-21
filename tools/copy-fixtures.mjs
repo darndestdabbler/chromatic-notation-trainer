@@ -1,5 +1,7 @@
 // Copies the core's test fixtures from the pinned Configurator commit and
-// records where they came from in packages/core/fixtures/SOURCES.json.
+// records where they came from in packages/core/fixtures/SOURCES.json: the
+// Kite config, and the config and .ly export of the Kite pack directory
+// (packs/kite-4-369/, whose manifest.json is written by hand).
 //
 //   node tools/copy-fixtures.mjs [--configurator <path>] [--check]
 //
@@ -13,7 +15,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REF = "v1.1.0";
-const FILES = { "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json" };
+const FILES = {
+  "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+  "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+  "packs/kite-4-369/kite-4-369-from-configurator.ly": "cnb/fixtures/kite-4-369-export-baseline.ly",
+};
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "packages", "core", "fixtures");
@@ -55,8 +61,8 @@ if (check) {
   process.exit(stale.length ? 1 : 0);
 }
 
-mkdirSync(outDir, { recursive: true });
 for (const [name, text] of wanted) {
+  mkdirSync(dirname(join(outDir, name)), { recursive: true });
   writeFileSync(join(outDir, name), text);
   console.log(`wrote packages/core/fixtures/${name}`);
 }
