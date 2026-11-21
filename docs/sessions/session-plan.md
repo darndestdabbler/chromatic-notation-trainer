@@ -1,0 +1,482 @@
+# Session plan
+
+> **Purpose:** the numbered sessions this repository runs, in order. The
+> first two set the project up; everything after them is the work.
+> **Workflow:** Full
+
+---
+
+## Sessions
+
+### Session 1: Author or import the solution plan
+
+1. Register.
+2. The brief is the prompt this session was started with, or
+   `docs/planning/brief.md`: what the solution is — its purpose, who uses
+   it, what it must do and what is out of scope, what success looks like,
+   and whether a plan or notes already exist. With neither, ask the person
+   who started the session for it and write their answer to that path
+   before any work. The plan's substance is theirs: do not search
+   neighbouring directories for one, and do not draft one from the folder
+   name. Before any module is proposed, ask them how production is split:
+   what runs separately in production, and which part may talk to the
+   database? Offer the default -- an application tier that calls an API
+   tier, and only the API tier talks to the database. Then create — or
+   import — `docs/planning/solution-plan.md`: the
+   objective a reader can act on; the *Production split* they answered;
+   the *Handoff artifacts*, what each separately running part is handed
+   over as, with the standard command for its form -- for .NET an IIS site
+   package (`dotnet publish`) or a Windows Service (a Worker Service
+   published for a service host), for Java a runnable jar or a war (`mvn
+   package` writing into `{output}`, which `packaging.pack` requires --
+   say through a property the POM's jar or war plugin takes as its
+   output directory, `-Dhandoff.dir={output}`) or an image (Spring
+   Boot's `build-image`), for the database a
+   SQL migration script (`dotnet ef migrations script --idempotent`); the
+   real form is produced later, and a tutorial produces the easiest one to
+   test; the modules, with what each is
+   responsible for, the contract each exposes (what must be true going
+   in, what is guaranteed coming out, how it fails), the dependency
+   direction, the reason for each cut and the cuts deferred — one module
+   is a fine answer, and most small solutions are one; and the phases or
+   feature areas with their key deliverables, each scoped to a handful of
+   focused AI sessions. A repository that already has
+   `docs/planning/project-plan.md` amends that file instead.
+3. Where the plan has several modules, say in it how each is a project:
+   a `.csproj` listed in the root solution file for .NET, or a Maven module
+   listed in the parent `pom.xml`, each reaching a sibling by project
+   reference -- a `<ProjectReference>`, or a dependency at
+   `${project.version}`. The first numbered session, the skeleton, writes
+   the projects.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** `docs/planning/solution-plan.md`. A later revision is just
+another plan session that amends the same file.
+
+### Session 2: Challenge the plan, then break it into numbered sessions
+
+1. Register.
+2. Read `docs/planning/solution-plan.md` (or `docs/planning/project-plan.md`
+   where that is the file this repository keeps its plan in) and challenge
+   its cuts: for each
+   module, whether it should exist, whether its contract is a promise
+   something can prove, and whether the dependency direction hides the
+   decisions most likely to change; decide each deferred cut or say why it
+   stays deferred. Record the answers in the plan's rationale.
+3. Break the plan into numbered sessions appended to this file. Each
+   session is a focused unit of
+   work one AI coding session can complete: one
+   `### Session <N>: <title>` heading, and its steps as a top-level
+   ordered list. Step 1 registers the session and the rest are the
+   work: cross-provider verification, the run of record and the close
+   are the framework's, never steps to plan. Never
+   write a step that says "run the tests" without saying which run it
+   means. Order sessions so earlier ones unblock later ones — a module
+   before the modules that depend on it — and keep at most ~3 work steps
+   per session.
+
+   The first numbered session is the skeleton. For .NET it writes the
+   solution file and every project the plan names, with their
+   references; for Maven or Gradle, the parent build and every module.
+   Either way it declares the test suite in `dabbler.yaml` under
+   `testing.suites`, even before any tests exist, with `expensive: true`
+   where its run is the run of record and a hang limit in its command --
+   `dotnet test --blame-hang-timeout 5m`, or Surefire's
+   `forkedProcessTimeoutInSeconds` -- so every later run inherits it,
+   and adds the architecture test the plan requires -- where only the
+   API tier may reach the database, that rule. Later sessions fill the
+   modules in and never re-create what the skeleton made.
+
+   Packaging and releases are sessions of their own. Where the plan
+   names *Handoff artifacts*, plan one packaging session -- early, with
+   project files only, or later -- that writes the `packaging:` block in
+   `dabbler.yaml` and does nothing else; its check is `dabbler packaging
+   --rehearse`, which runs the pack and pushes nothing. A release is a
+   session with no steps, headed `### Session <N>: Release <version> (release:
+   <version>)`; propose its version -- patch, minor or major by what the
+   sessions it releases change -- for the person to approve with the plan.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** the numbered session list the rest of this repository runs,
+starting with the skeleton session.
+
+> Do NOT hand-author `sessions.json`. The first `session start`
+> bootstraps it from this plan — state files are the writers' job.
+
+### Session 3: Skeleton — the workspace, the core and the app
+
+1. Register.
+2. Write the root `package.json` (private, `workspaces: ["packages/core",
+   "apps/trainer"]`; `packages/packs` joins in V5) and `packages/core`:
+   `package.json` with no `dependencies`, `exports` pointing at
+   `src/index.ts`, `tsx` as its one devDependency and a `test` script
+   `node --import tsx --test --test-timeout=300000 "test/**/*.test.ts"`;
+   `tsconfig.json`; `src/index.ts`; and the architecture test
+   `test/architecture.test.ts` — the core's `package.json` has no
+   `dependencies`, and every import under `src/` is relative (no bare
+   specifier, no `node:` module).
+3. Create `apps/trainer` with `create-expo-app` (TypeScript, Expo Router,
+   the current SDK pinned exactly), depending on the core's package name
+   at `"*"`; add `react-native-svg`, `jest-expo` and a `check` script
+   (`tsc --noEmit` then `jest --ci --testTimeout=60000`); one jest test
+   that renders the index screen showing a string exported by the core.
+4. Declare the suites in `dabbler.yaml` under `testing.suites`, `command:`
+   form: `core-unit` (`npm test -w packages/core`, `expensive: true`,
+   `whole_at_close: true`, `runs_whole: true`, covering `packages/core/`,
+   test roots `packages/core/test`, glob `*.test.ts`) and `app-check`
+   (`npm run check -w apps/trainer`, `expensive: true`, covering
+   `apps/trainer/` and `packages/core/src/`); write `README.md` with the
+   handoff artifacts and how to run it (`npx expo start`, `--web` and
+   Expo Go).
+
+### Session 4: Packaging — the source archive
+
+1. Register.
+2. Add the `packaging:` block to `dabbler.yaml`, as the siblings do: a
+   `pack` of `git archive --format=zip --worktree-attributes
+   --output={output}/chromatic-notation-trainer-{version}.zip HEAD` and no
+   `push` (it publishes to no feed); `.gitattributes` with `export-ignore`
+   for `.vscode`, `AGENTS.md`, `CLAUDE.md`, `docs/sessions`,
+   `docs/transcripts` and `docs/planning`; and `version.json` at
+   `{ "version": "0.0.0" }` until V7 sets 1.0.0. Its check is `dabbler
+   packaging --rehearse`, which packs and pushes nothing. Nothing else
+   changes in this session.
+
+### Session 5: One note on the Kite staff (V0 S2, Demo 1a)
+
+1. Register.
+2. Core `pack/`: `tools/copy-fixtures.mjs` copies
+   `cnb/fixtures/kite-4-369-config.json` from the pinned Configurator
+   checkout into `packages/core/fixtures/` and records the commit in
+   `packages/core/fixtures/SOURCES.json`; load and validate a config into
+   a typed `Notation`, throwing a typed error that names the field at
+   fault. Tests in `packages/core/test/pack/` (suite `core-unit`): the
+   Kite fixture loads; each missing or unsupported field is named.
+3. Core `notation/`: one written pitch at a quarter → a scene (staff lines
+   from `semitonePattern`, the head by `noteheadRules` and `palette`, the
+   stem from the shape's anchor, ledgers when needed) → an SVG string.
+   Tests in `packages/core/test/notation/` (suite `core-unit`): head
+   positions in semitone units and rule resolution for all twelve pitch
+   classes.
+4. App: one screen drawing that SVG with `react-native-svg` (`SvgXml`) and
+   a pitch stepper, with a jest test of the stepper (suite `app-check`).
+   Add to `docs/planning/feedback.md` a dated *Demo 1a* heading saying
+   how to run it (`npx expo start --web`, Expo Go by QR) and what to look
+   at: a Kite quarter note through the twelve pitch classes.
+
+### Session 6: It makes a sound (V0 S3, Demo 1b and feedback)
+
+1. Register.
+2. Core `playback/`: written pitch plus the instrument's transposition →
+   sounding MIDI number and frequency, and a timed event list for one
+   note. Tests in `packages/core/test/playback/` (suite `core-unit`):
+   concert, B♭ and E♭ transpositions, and the event list's timing.
+3. App: the `AudioPort` interface and its `expo-audio` implementation
+   playing a piano sample for the shown note, from a provisional bank of
+   about a dozen samples (one every three semitones) cut by hand this once
+   and committed with the soundfont's MIT notice; a jest test of the
+   sample choice and playback rate with `AudioPort` faked (suite
+   `app-check`). Needs the operator's answer on the sound-bank licence.
+4. Add a dated *Demo 1b* heading to `docs/planning/feedback.md`: tap the
+   note and hear it, on the phone and on the web. The operator writes
+   Demo 1's feedback under it before session 7.
+
+### Session 7: Revise V1 from Demo 1's feedback
+
+1. Register.
+2. Read Demo 1a and 1b in `docs/planning/feedback.md` and the operator's
+   answer on D12, and amend sessions 8–12 of this file to match; record
+   in `docs/planning/solution-plan.md` a *Demo 1 feedback* note saying
+   what changed, or that nothing did. This session writes the plan and
+   nothing else.
+
+### Session 8: Phrases and durations (V1 S4)
+
+1. Register.
+2. Core `music/`: pitch, key, rational duration, time signature,
+   `Phrase`, and the LilyPond-subset parser and printer, with a typed
+   error naming the token at fault. Tests in `packages/core/test/music/`
+   (suite `core-unit`) from a table of phrases: `print(parse(s))` is
+   stable, durations add up per bar, bad tokens are named.
+3. Core `notation/`: the renderer extended to a four-bar phrase — whole,
+   half, quarter and eighth notes, stems up and down, beams on eighth
+   pairs, bar lines, the `repeat` duration mode (two and four heads), and
+   line breaks at bar boundaries for a width. Tests in
+   `packages/core/test/notation/` (suite `core-unit`) over the same
+   table.
+
+### Session 9: Series 1 generator and the exercise screen (V1 S5)
+
+1. Register.
+2. Core `curriculum/`: the seeded generator, taking one parameter set —
+   notes per measure, pitch domain (chromatic for now), sequence type
+   (one pitch, and the chromatic sequence) and rhythm type (uniform for
+   now) — and `curriculum.json` with series 1 only, its rounds whole,
+   half, quarter and eighth (the order D12 settled: the staff follows the
+   pack, so Kite opens on four-head whole notes), each round a
+   learning-path preset of those parameters. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the same seed
+   gives the same exercise, a preset and the same parameters given
+   directly give the same exercise, and property tests over many seeds
+   keep every exercise inside its round's rules.
+3. App: the exercise player as a plain state machine: play, pause, replay
+   the measure or a given note, auto-advance with the cursor following the
+   timeline, a cycle choice (the measure, or the measure sequence such as
+   the chromatic sequence), a speed choice of 0.25x, 0.5x, 0.75x, 1x,
+   1.25x, 1.5x and 2x defaulting to 1x — scaling the tempo of the core's
+   event list and never the samples' playback rate, which sets the pitch —
+   count-in then play-along with metronome clicks, new seed and next
+   round. Jest tests of its transitions (suite `app-check`).
+4. App: the exercise screen wiring the staff, the cursor and that player
+   to `AudioPort`, with the player's controls (play/pause, replay, the
+   cycle dropdown and the speed slider), and creating the bank's players
+   when the screen opens so the first tap sounds at once; a jest render
+   test (suite `app-check`).
+
+### Session 10: Keyboard fingering and the piano (V1 S6)
+
+1. Register.
+2. Core `instruments/`: the instrument JSON schema and loader, the
+   keyboard template (SVG from a highlighted key) and `piano.json`. Tests
+   in `packages/core/test/instruments/` (suite `core-unit`): every
+   written pitch in the piano's range has a fingering; a pitch outside it
+   throws the typed error.
+3. App: the fingering picture beside the staff, following the cursor,
+   with a jest test (suite `app-check`).
+
+### Session 11: Pack from a URL and the bank builder (V1 S7)
+
+1. Register.
+2. Core `pack/`: fetch `manifest.json` and the config from a URL with a
+   given `fetch`, validate, and cache; the first Kite `manifest.json`
+   written by hand into `packages/core/fixtures/packs/kite-4-369/`, and
+   `tools/serve-packs.mjs` serving that directory locally with CORS.
+   Tests in `packages/core/test/pack/` (suite `core-unit`) with a fake
+   `fetch`: a good pack loads, a bad manifest or a failed fetch throws the
+   typed error.
+3. App: the pack URL screen with the two platform-site defaults and the
+   local one, keeping the last good pack and showing the core's error for
+   a bad one; the instrument picker (piano only); settings (the player's
+   speed, colourblind-safe palette, metronome) kept on the device. Jest tests
+   (suite `app-check`) for keep-last-good and the settings store.
+4. `tools/build-bank.mjs`: soundfont preset → one sample every three
+   semitones via `fluidsynth`, the MIT notice carried along; the piano
+   bank rebuilt with it, replacing session 6's provisional bank.
+
+### Session 12: One measure at a time (V1, from session 11's feedback)
+
+1. Register.
+2. App: the exercise player steps by measure: previous- and next-measure
+   actions move the cursor to the start of the measure before or after
+   it, staying put at the first and the last, and starting a new pass
+   when playing. Auto-advance (cycling the sequence) and looping the
+   measure stay as they are. Jest tests of the new transitions (suite
+   `app-check`).
+3. App: the exercise screen shows one measure at a time, drawn large like
+   the home screen's quarter note and filling the screen's width; the
+   shown measure follows the cursor, so playback turns to the next
+   measure as it reaches it, and previous- and next-measure buttons sit
+   with the player's controls. The fingering picture and tapping a note
+   to hear it stay. A jest render test (suite `app-check`): one measure
+   is drawn, and it changes as the cursor moves on and with the buttons.
+
+### Session 13: First oracle check and Demo 2 (V1 S8)
+
+1. Register.
+2. `tools/oracle.mjs` wraps one series-1 phrase in a LilyPond score with
+   the pack's include and runs the engine's harvest; the oracle test in
+   `packages/core/oracle/` compares head staff positions, colours and
+   hollowness with the core's scene. Declare suite `core-oracle` in
+   `dabbler.yaml` (`expensive: true`, run once on LilyPond 2.24.2 on
+   `PATH` and once on 2.26.0 via `CNB_LILYPOND_2_26`, with a timeout in
+   its command), kept apart from `core-unit` so the run of record needs
+   only Node.
+3. Add a dated *Demo 2* heading to `docs/planning/feedback.md`: series 1 on
+   piano, Kite loaded from a URL, on the phone and on the web; check the
+   player's controls (play, pause, replay, auto-advance, cycle), that the
+   speed changes the tempo and not the pitch, and that the first tap
+   sounds without delay, and that the exercise shows one measure at a
+   time and turns to the next as it plays. The operator writes Demo 2's
+   feedback under it before session 14.
+
+### Session 14: Write V2's sessions from Demo 2's feedback
+
+1. Register.
+2. Read Demo 2 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes, and append V2's
+   numbered sessions to this file in full (each at most three work
+   steps, every test run named by its suite), ending with V2's demo and a
+   plan session that writes V3's. Move V2 out of *Later slices*. This
+   session writes the plan and nothing else.
+
+### Session 15: The exercise measure fits the window (V2, from Demo 2's feedback)
+
+1. Register.
+2. App: size the exercise screen's measure to fit the window rather than
+   its full width, in a small function of the window's size and the
+   measure's aspect: no wider than the window less its padding, no taller
+   than the height the title, the player's controls and the fingering
+   picture leave, and no larger than the home screen's 320-pixel staff, so
+   a wide browser window shows the whole screen without scrolling and a
+   phone in portrait is still filled across. Jest tests of that function
+   (suite `app-check`): a wide desktop window, a phone in portrait and a
+   phone in landscape each give a measure inside the window and the cap,
+   with the measure's aspect kept.
+3. App: the exercise screen draws the measure at that size, centred, with
+   tapping a note still finding the note under the finger. The exercise
+   render test (suite `app-check`) is updated: at a wide window the
+   measure is drawn at the cap, and a tap on a head plays that head's note.
+
+### Session 16: The mandolin (V2 S1)
+
+1. Register.
+2. Core `instruments/`: the fretboard template (SVG of the strings and
+   the frets, the stopped fret marked on its string and an open string
+   shown as open, the lowest fret for a pitch chosen) and `mandolin.json`
+   (four courses G3 D4 A4 E5, at concert pitch, its starting range, range
+   and beginner keys from the operator's plan §3.1, the source noted),
+   accepted by the instrument loader. Tests in
+   `packages/core/test/instruments/` (suite `core-unit`): every written
+   pitch in the mandolin's range has a fingering, a pitch outside it
+   throws the typed error, and the fretboard marks the right string and
+   fret for the open strings and a stopped note on each.
+3. `tools/build-bank.mjs` takes the instrument (`--instrument piano` or
+   `mandolin`), each with its soundfont preset and its own range of
+   samples one every three semitones; the mandolin bank built into
+   `apps/trainer/assets/sounds/mandolin/` from the soundfont's mandolin
+   preset, or the nearest plucked-string one where it has none, the
+   preset named in the bank's `LICENSE.md` with the MIT notice. The
+   piano bank is unchanged, and `node tools/build-bank.mjs --check
+   --instrument <id>` passes for both.
+4. App: the mandolin in the instrument picker; the fingering picture draws
+   the fretboard for it; notes and the home screen's note sound from the
+   chosen instrument's bank. Jest tests (suite `app-check`): choosing the
+   mandolin draws the fretboard and plays from the mandolin bank, with
+   `AudioPort` faked.
+
+### Session 17: Series 2–3 and the key (V2 S2)
+
+1. Register.
+2. Core `curriculum/`: the generator takes a key, with a pitch domain of
+   the key's scale and the two-pitch sequence types; `curriculum.json`
+   gains series 2 (two pitches, fixed) and series 3 (two pitches,
+   varying), as the operator's plan §4 defines them, each round a
+   learning-path preset in the instrument's first beginner key. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the same seed
+   and key give the same exercise, and property tests over many seeds keep
+   every series 2–3 exercise to its round's rules, inside the key's scale
+   and the instrument's starting range.
+3. Core: the key in a first, plain form — a function giving the key's
+   scale as a one-octave phrase from its tonic for an instrument, drawn by
+   the existing renderer with the tonic marked. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the scale's
+   pitches for each beginner key of the piano and the mandolin, inside
+   their ranges.
+4. App: **Next ⏭** goes on from series 1's last round into series 2 and
+   3; before series 2 a key card shows that scale on the staff, plays it,
+   and names the tonic; the home screen's button becomes **Exercises**.
+   Jest tests (suite `app-check`) of the player's move into series 2 and
+   of the key card.
+
+### Session 18: Real audio and Demo 3 (V2 S3)
+
+1. Register.
+2. App: the `react-native-audio-api` implementation of `AudioPort`
+   (Web Audio on iOS, Android and the web), its samples decoded when the
+   exercise screen opens, and the player's pass scheduled on the audio
+   clock — every note and click of the timeline started at its own time,
+   the cursor still following by timers — replacing the `expo-audio`
+   implementation, which goes with its tests. Jest tests (suite
+   `app-check`) with the library mocked: each entry of a pass is started
+   at its time, scaled by the speed, on the audio clock, at the rate that
+   sets its pitch.
+3. The development build: `expo-dev-client`, `eas.json` with a
+   `development` profile, and the README saying how the operator builds
+   and installs it (`eas build --profile development`, the operator's
+   Expo account) and that the web still runs with `npx expo start --web`;
+   Expo Go no longer runs the app. The `app-check` suite (`tsc --noEmit`
+   and jest) passes with the new packages.
+4. Add a dated *Demo 3* heading to `docs/planning/feedback.md`: the
+   mandolin and the piano, series 1–3 with the key card, on the phone in
+   the development build and on the web; the metronome tight. Ask the
+   operator to measure and write down the delay from a tap to its sound,
+   and the drift of the metronome over a minute at 1x against a reference
+   metronome, on both. The operator writes Demo 3's feedback under it
+   before session 19.
+
+### Session 19: Write V3's sessions from Demo 3's feedback
+
+1. Register.
+2. Read Demo 3 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V3's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V3's demo and a plan session that writes V4's. Place or
+   keep deferring the *à la carte* menu. Move V3 out of *Later slices*.
+   This session writes the plan and nothing else.
+
+---
+
+## Later slices (not yet numbered)
+
+Each slice is broken into numbered sessions by the plan session that ends
+the slice before it, from that slice's demo feedback. They are listed here
+so the whole road is visible; none of them is a session yet.
+
+**Deferred from Demo 1's feedback, for a plan session to place.** The
+*à la carte* menu, letting the learner set the generator's parameters
+(notes per measure 1–8, the larger counts in landscape; pitch domain;
+sequence type; rhythm type) directly, with more values of each added
+slice by slice — kept deferred at Demo 2 by the operator's choice, for
+session 19 or a later plan session to place. A suggested pace, from how
+well the learner keeps up, kept just below frustration. For V6, longer or
+looped samples for sustained instruments, so a slow pace does not cut
+them short.
+
+**V3 — The first song (about 4 sessions).** Songs of series 1–3 in
+`curriculum/songs/` and the song gate test; the song screen with parts,
+cursor and the key chooser over three beginner keys, showing more
+measures than an exercise does or scrolling them as they play (session
+11's feedback); `core-oracle`
+extended to every rhythm and both parts. *Demo 4:* *Frère Jacques* with
+the student on the root, three keys, piano and mandolin.
+
+**V4 — The whole curriculum (about 5 sessions).** Series 4–11 and their
+songs; rests, dots, sixteenths and ties; the key lesson in full; the
+curriculum map and progress on the device, with reset. *Demo 5:*
+everything, two instruments, one notation.
+
+**V5 — Packs and the second notation (about 3 sessions).** Creates
+`packages/packs` and adds it to `workspaces`; `build.mjs` and suite
+`packs-build`; both reference packs built from Configurator 1.0.2 and
+handed to the platform site; 45deg-369 under `core-oracle`. Waits for
+Configurator 1.0.2. *Demo 6:* the same exercises in 45deg-369, switched by
+URL.
+
+**V6 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+bells, with their banks; each instrument's JSON, coverage test and a
+method-book check with the source noted. Needs the operator's answer on
+baritone/euphonium. *Demo 7:* one exercise on three borrowed instruments.
+
+**V7 — Release (about 3 sessions, then the release).** Web export and
+suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
+store text, TestFlight and Play internal builds (the session prepares, the
+operator submits); README, a guide page per screen, CHANGELOG and
+`version.json` set to 1.0.0. Needs the operator's answer on the web link.
+Then the release session, headed `Release 1.0.0 (release: 1.0.0)` with no
+steps. **Proposed version: 1.0.0, major** — the first public release; no
+release comes before it.
