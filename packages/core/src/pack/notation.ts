@@ -23,7 +23,7 @@ export interface Shape {
 export interface Staff {
   /** Staff-line semitones within the octave. */
   semitonePattern: number[];
-  /** The semitone in the middle of the staff (12 is middle C). */
+  /** The semitone in the middle of the staff (0 is middle C, so 12 is C5). */
   midpoint: number;
   semitonesPerStaffSpace: number;
 }

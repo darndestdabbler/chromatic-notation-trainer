@@ -24,7 +24,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 10 | Keyboard fingering and the piano (V1 S6) | no | 2026-11-20 |
 | 11 | Pack from a URL and the bank builder (V1 S7) | no | 2026-11-20 |
 | 12 | One measure at a time (V1, from session 11's feedback) | no | 2026-11-21 |
-| 13 | First oracle check and Demo 2 (V1 S8) | — | not declared |
+| 13 | First oracle check and Demo 2 (V1 S8) | no | 2026-11-21 |
 | 14 | Write V2's sessions from Demo 2's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
@@ -98,3 +98,14 @@ Load a notation pack from a URL and rebuild the piano bank with a script (V1 S7)
 **Releasable: no.**
 
 Make the exercise screen work one measure at a time (V1, from session 11's feedback). The exercise player (apps/trainer/src/player/exercisePlayer.ts) gains previous- and next-measure actions that move the cursor to the first note of the measure before or after the cursor's, staying put at the first and the last measure, and start a new pass when the player is counting in or playing (and only move the cursor when it is stopped or paused); auto-advance through the sequence and looping the measure are unchanged. The exercise screen (apps/trainer/src/app/exercise.tsx) stops drawing the whole phrase as scrolling staff lines and draws only the measure at the cursor, scaled to fill the screen's width as large as the home screen's quarter note, so it turns to the next measure as playback reaches it; previous- and next-measure buttons join the player's controls; the fingering picture, the cursor highlight and tapping a note to hear it stay. Jest tests in apps/trainer/__tests__/exercisePlayer.test.ts for the transitions and in apps/trainer/__tests__/exercise.test.tsx for the one-measure view (suite app-check).
+
+### Session 13 — First oracle check and Demo 2 (V1 S8)
+
+**Releasable: no.**
+
+Check the core's scene against the LilyPond engine for the first time, and set up Demo 2. tools/oracle.mjs takes a phrase's LilyPond music, wraps it in a score that includes the pack's .ly export (packages/core/fixtures/packs/kite-4-369) and the engine's cnb/test-ids.ly, engraves it to SVG with a given lilypond executable, runs the engine's tools/harvest_svg.py on it, and returns one record per notehead: measure, beat, MIDI number, staff-relative vertical position and colour from the harvest, and hollowness read from the SVG beside it (the engine draws a hollow head's cut-out inside the head's element, which the harvest does not record). The engine checkout is CNB_ENGINE or ../lilypond-chromatic-notation-base, and Python is CNB_PYTHON or python (python3 off Windows). packages/core/oracle/oracle.test.ts generates series 1's quarter round (twelve bars of a chromatic sequence, so every pitch class, stems up and down) for a fixed seed, prints it with printPhrase, runs the oracle once with the lilypond on PATH (asserting it reports 2.24.2) and once with CNB_LILYPOND_2_26 (asserting 2.26.0), and compares each engraved note with the core's phraseScene heads for the same bar and note: the vertical position in semitones from the staff midpoint (from the harvest's 0-1 staff-relative value over the scene's lowest and highest staff lines, within a small tolerance), the colour (the harvest's rgb percentages against the scene's hex), and hollowness. The test fails, naming what is missing, when LilyPond, the engine or Python is not found. A package script `oracle` in packages/core runs it with a per-test time limit, and dabbler.yaml declares suite core-oracle (expensive, both LilyPond versions, apart from core-unit so the run of record still needs only Node). docs/planning/feedback.md gets a dated Demo 2 heading saying how to run it and what to look at, with the operator's feedback to be written under it before session 14.
+
+**Amended after acceptance:**
+
+- 2026-11-21 — step 'oracle': its checks: A step check runs in a built environment without CNB_LILYPOND_2_26, so it cannot run the 2.26.0 half; the check runs the 2.24.2 half (PATH only), and suite core-oracle, which inherits the shell, runs both. (claude-code (anthropic, claude-opus-5-5))
+- 2026-11-21 — the non-goal 'No change to the core's source or scene: where the engine and the scene disagree, the test reports it and the fix is a later session's, not this one's.', dropped: The oracle found the scene centres the Kite staff on C4 and the engine on C5; asked, the operator said they put dozenal 50 (C5) in the middle when they hand-draw Kite, so the engine is right and the scene moves an octave in this session, making the position test strict. (claude-code (anthropic, claude-opus-5-5))

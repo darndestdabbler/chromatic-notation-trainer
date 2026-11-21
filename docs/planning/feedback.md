@@ -100,3 +100,33 @@ Asked how the learner moves from one measure to the next, the operator
 chose auto-advance during playback plus previous- and next-measure
 buttons, with looping the measure kept. Session 12 was inserted for it;
 the song screen's view is V3's.
+
+## Demo 2 (2026-11-21)
+
+**Run it.** From the repository root, serve the Kite pack:
+`node tools/serve-packs.mjs` (port 8080). Then, from `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the phone: `npx expo start`, then scan the QR code with Expo Go.
+
+On the home screen, **Change pack** opens the pack screen: enter
+`http://localhost:8080/kite-4-369/` (on the phone, this machine's network
+address in place of `localhost`), or tap **Local Kite**, then **Load**.
+Choose the piano, then **Series 1 exercises**.
+
+**Look at and listen for.** Series 1 on piano, the Kite pack loaded from a
+URL, on the phone and on the web:
+
+- **one measure at a time**, drawn large, turning to the next measure as
+  playback reaches it; **‹ Measure** and **Measure ›** step by hand;
+- the player's controls: **Play** and **Pause**, **↺** to replay the
+  measure, tapping a note to hear it, auto-advance (playback going on from
+  measure to measure by itself), and the **Cycle** choice: loop the
+  measure, or the whole sequence; **Next ⏭** moves to the next round
+  (whole, half, quarter, eighth notes) and **⟳ New** makes a new exercise;
+- the **Speed** choice (0.25x to 2x, also in Settings): it changes the
+  tempo, never the pitch — a note sounds the same at 0.5x as at 2x;
+- the **first tap** of the screen sounds without delay;
+- the fingering picture beside the measure following the note played.
+
+**Feedback.** Write what to change here, before session 14.

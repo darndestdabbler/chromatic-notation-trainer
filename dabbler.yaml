@@ -13,6 +13,12 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # through tsx, with a per-test time limit in its script. app-check is the
 # app's type check and its jest-expo tests, with a per-test time limit in
 # its script; it covers the core's source because the app imports it.
+# core-oracle is the core's scene against the LilyPond engine
+# (tools/oracle.mjs), with a per-test time limit in its script: it runs once
+# on LilyPond 2.24.2 on PATH and once on 2.26.0 via CNB_LILYPOND_2_26, and
+# needs the engine checkout (CNB_ENGINE, else ../lilypond-chromatic-notation-base)
+# and Python. It is kept apart from core-unit so the run of record needs only
+# Node.
 testing:
   suites:
     - name: core-unit
@@ -27,6 +33,13 @@ testing:
       command: npm run check -w apps/trainer
       expensive: true
       covers: [apps/trainer/, packages/core/src/]
+    - name: core-oracle
+      command: npm run oracle -w packages/core
+      expensive: true
+      covers: [packages/core/src/notation/, packages/core/src/pack/, packages/core/fixtures/packs/,
+               packages/core/oracle/, tools/oracle.mjs]
+      test_roots: [packages/core/oracle]
+      test_glob: "*.test.ts"
 
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never

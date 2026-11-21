@@ -10,9 +10,13 @@ import type { Notation, LedgerTemplate } from "../pack/notation";
 import { add, duration, type Duration } from "../music/duration";
 import { barLength, midiNumber, noteDuration, type Phrase } from "../music/phrase";
 
-/** MIDI number of middle C, which sits at semitone 12 of the config's grid. */
+/**
+ * MIDI number of middle C, which sits at semitone 0 of the config's grid, as
+ * in the engine and the Configurator's .ly export (middle C = 0): Kite's
+ * midpoint, 12, is C5, as the engine engraves it (session 13's oracle).
+ */
 const MIDDLE_C_MIDI = 60;
-const MIDDLE_C_SEMI = 12;
+const MIDDLE_C_SEMI = 0;
 /** LilyPond's crotchet stem: 3.5 staff spaces from the head's position. */
 const STEM_LENGTH_SPACES = 3.5;
 
@@ -96,7 +100,7 @@ function isBetweenNoteAndStaff(note: number, ledger: number, staff: number[]): b
  * resolves them (CNBLedgerSet.ledgersFor at the pinned tag): templates and
  * staff pattern repeated every octave within two octaves of the note. The
  * Configurator's export hands the engine exactly these for semitones 0-24
- * (MIDI 48-72), the range the app steps through.
+ * (MIDI 60-84).
  */
 function ledgerSemitones(notation: Notation, note: number): number[] {
   const { templates, proximityRule } = notation.ledgers;
@@ -126,7 +130,7 @@ function ledgerSemitones(notation: Notation, note: number): number[] {
   return [...ledgers].sort((a, b) => a - b);
 }
 
-/** A written pitch's semitone on the config's grid, where middle C is 12. */
+/** A written pitch's semitone on the config's grid, where middle C is 0. */
 const gridSemitone = (writtenMidi: number) => writtenMidi - MIDDLE_C_MIDI + MIDDLE_C_SEMI;
 const pitchClassOf = (writtenMidi: number) => ((writtenMidi % 12) + 12) % 12;
 /** Below the midpoint a stem goes up; on it and above, down. */

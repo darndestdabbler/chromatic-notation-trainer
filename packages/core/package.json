@@ -8,7 +8,8 @@
     "./fixtures/*": "./fixtures/*"
   },
   "scripts": {
-    "test": "node --import tsx --test --test-timeout=300000 \"test/**/*.test.ts\""
+    "test": "node --import tsx --test --test-timeout=300000 \"test/**/*.test.ts\"",
+    "oracle": "node --import tsx --test --test-timeout=600000 \"oracle/**/*.test.ts\""
   },
   "devDependencies": {
     "tsx": "4.23.15"

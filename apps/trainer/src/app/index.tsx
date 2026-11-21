@@ -12,9 +12,9 @@ import { usePack } from '@/pack/packStore';
 import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
 
 /**
- * Middle C, and the range the stepper covers: C3 to C5, two octaves with
- * ledgers below the staff, at middle C and above it -- the range whose
- * ledgers the Configurator's export hands the engine.
+ * Middle C, and the range the stepper covers: C3 to C5, the piano bank's
+ * range up to its top sample. On the Kite staff, whose midpoint is C5, it
+ * runs from two octaves below the midpoint to the midpoint.
  */
 const MIDDLE_C = 60;
 const LOWEST = 48;

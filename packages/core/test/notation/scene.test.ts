@@ -53,33 +53,35 @@ test("resolveHead lets a later rule override an earlier one, and skips rules for
   assert.equal(resolveHead(notation, 2, "minim").color, "#ff0000");
 });
 
-test("quarterNoteScene places each of the twelve pitch classes a semitone apart, middle C on the midpoint", () => {
+// Kite's midpoint, grid semitone 12, is C5 (MIDI 72): the grid's 0 is middle
+// C, as in the engine (session 13's oracle).
+test("quarterNoteScene places each of the twelve pitch classes a semitone apart, C5 on the midpoint", () => {
   const notation = kite();
   for (let pc = 0; pc < 12; pc++) {
-    const scene = quarterNoteScene(notation, 60 + pc);
-    assert.equal(scene.head.y, pc, `MIDI ${60 + pc}`);
+    const scene = quarterNoteScene(notation, 72 + pc);
+    assert.equal(scene.head.y, pc, `MIDI ${72 + pc}`);
     assert.deepEqual(
       { shape: scene.head.shape, hollow: scene.head.hollow, color: scene.head.color },
       kiteTable(pc),
-      `MIDI ${60 + pc}`,
+      `MIDI ${72 + pc}`,
     );
   }
-  assert.equal(quarterNoteScene(notation, 48).head.y, -12);
-  assert.equal(quarterNoteScene(notation, 72).head.y, 12);
+  assert.equal(quarterNoteScene(notation, 60).head.y, -12);
+  assert.equal(quarterNoteScene(notation, 84).head.y, 12);
 });
 
 test("quarterNoteScene draws the 3-6-9 staff around the midpoint", () => {
-  assert.deepEqual(quarterNoteScene(kite(), 60).staffLines, [-9, -6, -3, 3, 6, 9]);
+  assert.deepEqual(quarterNoteScene(kite(), 72).staffLines, [-9, -6, -3, 3, 6, 9]);
 });
 
 test("quarterNoteScene puts the stem up below the midpoint and down from it, on the shape's anchor", () => {
   const notation = kite();
-  const low = quarterNoteScene(notation, 57);
+  const low = quarterNoteScene(notation, 69);
   assert.equal(low.stem?.direction, "up");
   assert.equal(low.stem?.x, 0);
   assert.equal(low.stem?.y1, -3 + 1.8);
   assert.equal(low.stem?.y2, -3 + 10.5);
-  const middle = quarterNoteScene(notation, 60);
+  const middle = quarterNoteScene(notation, 72);
   assert.equal(middle.stem?.direction, "down");
   assert.equal(middle.stem?.y1, -1.8);
   assert.equal(middle.stem?.y2, -10.5);
@@ -88,28 +90,28 @@ test("quarterNoteScene puts the stem up below the midpoint and down from it, on 
 test("quarterNoteScene adds the ledgers the Kite templates call for", () => {
   const notation = kite();
   const ledgersAt = (midi: number) => quarterNoteScene(notation, midi).ledgers;
-  // Middle C and the two semitones above it take the ledger between the staves.
-  assert.deepEqual(ledgersAt(60), [0]);
-  assert.deepEqual(ledgersAt(61), [0]);
-  assert.deepEqual(ledgersAt(62), [0]);
-  assert.deepEqual(ledgersAt(59), []);
-  assert.deepEqual(ledgersAt(66), []);
+  // C5 and the two semitones above it take the ledger between the staves.
+  assert.deepEqual(ledgersAt(72), [0]);
+  assert.deepEqual(ledgersAt(73), [0]);
+  assert.deepEqual(ledgersAt(74), [0]);
+  assert.deepEqual(ledgersAt(71), []);
+  assert.deepEqual(ledgersAt(78), []);
   // Above the staff: C, C# and D take the C ledger a staff space past the top line.
-  assert.deepEqual(ledgersAt(72), [12]);
-  assert.deepEqual(ledgersAt(74), [12]);
-  // Below the staff: C, C# and D take the low C ledger, B and A none.
-  assert.deepEqual(ledgersAt(48), [-12]);
-  assert.deepEqual(ledgersAt(49), [-12]);
-  assert.deepEqual(ledgersAt(50), [-12]);
-  assert.deepEqual(ledgersAt(51), []);
-  assert.deepEqual(ledgersAt(47), []);
+  assert.deepEqual(ledgersAt(84), [12]);
+  assert.deepEqual(ledgersAt(86), [12]);
+  // Below the staff: middle C, C# and D take the low C ledger, B and A none.
+  assert.deepEqual(ledgersAt(60), [-12]);
+  assert.deepEqual(ledgersAt(61), [-12]);
+  assert.deepEqual(ledgersAt(62), [-12]);
+  assert.deepEqual(ledgersAt(63), []);
+  assert.deepEqual(ledgersAt(59), []);
 });
 
-test("quarterNoteScene's ledgers across C3-C5 are the C ledgers of C, C# and D only", () => {
+test("quarterNoteScene's ledgers across C4-C6 are the C ledgers of C, C# and D only", () => {
   const notation = kite();
-  for (let midi = 48; midi <= 72; midi++) {
+  for (let midi = 60; midi <= 84; midi++) {
     const pc = midi % 12;
-    const expected = pc <= 2 ? [(Math.floor(midi / 12) - 5) * 12] : [];
+    const expected = pc <= 2 ? [(Math.floor(midi / 12) - 6) * 12] : [];
     assert.deepEqual(quarterNoteScene(notation, midi).ledgers, expected, `MIDI ${midi}`);
   }
 });
@@ -163,7 +165,7 @@ test("phraseScene's heads take the Kite table's shape, colour and hollowness, a 
   for (const { name, phrase } of table) {
     for (const head of heads(phraseScene(notation, phrase, Infinity))) {
       const midi = midiNumber(noteOf(phrase, head).pitch!);
-      assert.equal(head.y, midi - 60, name);
+      assert.equal(head.y, midi - 72, name);
       assert.deepEqual({ shape: head.shape, hollow: head.hollow, color: head.color }, kiteTable(midi % 12), name);
       assert.deepEqual(head.ledgers, quarterNoteScene(notation, midi).ledgers, name);
     }
@@ -201,7 +203,7 @@ test("phraseScene beams every eighth pair, both stems turned the way of the note
       });
     }
   }
-  const pair = phraseScene(notation, parsePhrase("a8 f'8 c'4 c'2 | c'1"), Infinity).lines[0].heads;
+  const pair = phraseScene(notation, parsePhrase("a'8 f''8 c''4 c''2 | c''1"), Infinity).lines[0].heads;
   assert.deepEqual([pair[0].stem?.direction, pair[1].stem?.direction], ["down", "down"]);
 });
 
