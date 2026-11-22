@@ -31,6 +31,17 @@ test("fingeringSvg gives every written pitch in the piano's range a picture pres
   }
 });
 
+/** The pitches of the keys an SVG draws, low to high. */
+const drawn = (svg: string) => [...svg.matchAll(/<rect data-midi="(\d+)"/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+
+test("fingeringSvg draws the instrument's range when given no span, and a span's octaves when given one", () => {
+  const whole = drawn(fingeringSvg(piano, 60));
+  assert.deepEqual([whole[0], whole[whole.length - 1], whole.length], [48, 84, 37]);
+  const span = drawn(fingeringSvg(piano, 60, { lowest: 50, highest: 70 }));
+  assert.deepEqual([span[0], span[span.length - 1], span.length], [48, 72, 25]);
+  assert.deepEqual(pressed(fingeringSvg(piano, 60, { lowest: 48, highest: 72 })), [60]);
+});
+
 test("fingeringSvg throws an InstrumentError for B2 and C#6, just outside the piano's range", () => {
   for (const written of [47, 85]) {
     assert.throws(

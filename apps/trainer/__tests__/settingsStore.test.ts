@@ -14,14 +14,15 @@ function fakeStorage(items: Record<string, string> = {}) {
   return { storage, items };
 }
 
-test('the defaults are 1x, the pack\'s own colours, the metronome on and the piano', () => {
-  expect(DEFAULT_SETTINGS).toEqual({ speed: 1, colourblindSafe: false, metronome: true, instrument: 'piano' });
+test('the defaults are 1x, the pack\'s own colours, the metronome off and the piano', () => {
+  expect(DEFAULT_SETTINGS).toEqual({ speed: 1, colourblindSafe: false, metronome: false, instrument: 'piano' });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano']);
 });
 
 test('a new store holds the defaults, and restores them when nothing is kept', async () => {
   const store = settingsStore(fakeStorage().storage);
   expect(store.get()).toEqual(DEFAULT_SETTINGS);
+  expect(store.get().metronome).toBe(false);
   await store.restore();
   expect(store.get()).toEqual(DEFAULT_SETTINGS);
 });
@@ -31,14 +32,14 @@ test('update changes the settings at once, tells subscribers and keeps them for 
   const store = settingsStore(storage);
   const listener = jest.fn();
   store.subscribe(listener);
-  await store.update({ speed: 0.5, metronome: false });
-  expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, metronome: false });
+  await store.update({ speed: 0.5, metronome: true });
+  expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, metronome: true });
   expect(listener).toHaveBeenCalled();
   await store.update({ colourblindSafe: true });
 
   const restarted = settingsStore(storage);
   await restarted.restore();
-  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, metronome: false, colourblindSafe: true });
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, metronome: true, colourblindSafe: true });
 });
 
 test('an unsubscribed listener is not told', async () => {
@@ -53,9 +54,9 @@ test('readSettings takes each kept value that is good and the default for each t
   expect(readSettings(null)).toEqual(DEFAULT_SETTINGS);
   expect(readSettings('not json')).toEqual(DEFAULT_SETTINGS);
   expect(readSettings('[1]')).toEqual(DEFAULT_SETTINGS);
-  expect(readSettings(JSON.stringify({ speed: 3, colourblindSafe: 'yes', metronome: false, instrument: 'kazoo' }))).toEqual({
+  expect(readSettings(JSON.stringify({ speed: 3, colourblindSafe: 'yes', metronome: true, instrument: 'kazoo' }))).toEqual({
     ...DEFAULT_SETTINGS,
-    metronome: false,
+    metronome: true,
   });
   expect(readSettings(JSON.stringify({ speed: 0.25 })).speed).toBe(0.25);
 });

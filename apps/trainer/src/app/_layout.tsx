@@ -14,8 +14,8 @@ export default function RootLayout() {
 
   return (
     <Stack>
-      <Stack.Screen name="index" options={{ title: appTitle }} />
-      <Stack.Screen name="exercise" options={{ title: 'Exercise' }} />
+      {/* The practice screen draws its own title, with the menu beside it. */}
+      <Stack.Screen name="index" options={{ title: appTitle, headerShown: false }} />
       <Stack.Screen name="pack" options={{ title: 'Notation pack' }} />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
     </Stack>

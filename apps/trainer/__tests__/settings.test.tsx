@@ -12,7 +12,7 @@ test('the settings screen shows the defaults', async () => {
   await render(<SettingsScreen />);
   expect(screen.getByText('1x')).toBeTruthy();
   expect(screen.getByLabelText('Colourblind-safe palette').props.value).toBe(false);
-  expect(screen.getByLabelText('Metronome').props.value).toBe(true);
+  expect(screen.getByLabelText('Metronome').props.value).toBe(false);
 });
 
 test('the speed slider sets and keeps the speed', async () => {
@@ -26,8 +26,8 @@ test('the speed slider sets and keeps the speed', async () => {
 test('the switches set and keep the palette and the metronome', async () => {
   await render(<SettingsScreen />);
   await fireEvent(screen.getByLabelText('Colourblind-safe palette'), 'valueChange', true);
-  await fireEvent(screen.getByLabelText('Metronome'), 'valueChange', false);
+  await fireEvent(screen.getByLabelText('Metronome'), 'valueChange', true);
   expect(screen.getByLabelText('Colourblind-safe palette').props.value).toBe(true);
-  expect(screen.getByLabelText('Metronome').props.value).toBe(false);
-  expect(JSON.parse((await AsyncStorage.getItem('settings'))!)).toMatchObject({ colourblindSafe: true, metronome: false });
+  expect(screen.getByLabelText('Metronome').props.value).toBe(true);
+  expect(JSON.parse((await AsyncStorage.getItem('settings'))!)).toMatchObject({ colourblindSafe: true, metronome: true });
 });

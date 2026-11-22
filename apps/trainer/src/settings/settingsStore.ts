@@ -18,7 +18,8 @@ export interface Settings {
   instrument: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { speed: 1, colourblindSafe: false, metronome: true, instrument: piano.id };
+/** A new learner's settings: the metronome is off until they turn it on. */
+export const DEFAULT_SETTINGS: Settings = { speed: 1, colourblindSafe: false, metronome: false, instrument: piano.id };
 
 /** The part of AsyncStorage the stores use, so a test can hand them a fake. */
 export interface KeyValueStorage {

@@ -224,3 +224,9 @@ On the redrawn mockup the operator said it looks fine, and settled the
 clef's room: **with no clef and key signature the notes are centred in
 the measure; when a clef and a key signature are drawn, the notes move to
 the right and may be closer together.** No room is held empty.
+
+During session 17 (2026-11-22) the mockup's keyboard labels, C4, C5 and C6,
+disagreed with series 1's range, which was then C3 to C5 (MIDI 48 to 72).
+Asked, the operator chose to **move series 1 to C4 to C6** (MIDI 60 to 84),
+two octaves centred on the Kite staff's midpoint, at once. The piano bank
+was extended to C6 to play it.

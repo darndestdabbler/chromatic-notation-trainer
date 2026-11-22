@@ -1,5 +1,5 @@
 // Builds the piano bank, apps/trainer/assets/sounds/piano/: one sample every
-// three semitones from MIDI 39 (E-flat 2) to 72 (C5), rendered from a
+// three semitones from MIDI 39 (E-flat 2) to 84 (C6), rendered from a
 // soundfont preset by fluidsynth and encoded by ffmpeg as two-second mono
 // mp3s with a fade-out, each named by its MIDI number, and LICENSE.md, which
 // says how they were made and carries the soundfont's notice verbatim.
@@ -23,7 +23,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "trainer
 const DEFAULT_SOUNDFONT = "C:/Program Files/MuseScore 4/sound/MS Basic.sf3";
 const PRESET = { bank: 0, program: 0, name: "Grand Piano" };
 const VELOCITY = 100;
-const KEYS = Array.from({ length: 12 }, (_, i) => 39 + 3 * i);
+const KEYS = Array.from({ length: 16 }, (_, i) => 39 + 3 * i);
 /** Each sample's length, the time the key is held, and the fade-out at its end. */
 const SECONDS = 2;
 const HOLD = 1.8;
@@ -48,8 +48,8 @@ function notice() {
 function licence() {
   return `# Piano bank
 
-Twelve piano samples, one every three semitones from MIDI ${KEYS[0]} (E♭2) to
-${KEYS.at(-1)} (C5), built by \`tools/build-bank.mjs\` from **${basename(soundfont)}** as
+Sixteen piano samples, one every three semitones from MIDI ${KEYS[0]} (E♭2) to
+${KEYS.at(-1)} (C6), built by \`tools/build-bank.mjs\` from **${basename(soundfont)}** as
 shipped with MuseScore 4 (MuseScore General 0.2), preset ${PRESET.program}, bank
 ${PRESET.bank} (*${PRESET.name}*), at velocity ${VELOCITY}: each key rendered by fluidsynth
 without reverb or chorus, held ${HOLD} seconds, and encoded by ffmpeg as a

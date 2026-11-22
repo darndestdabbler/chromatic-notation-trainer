@@ -2,8 +2,8 @@ import type { AudioPort, SampleAsset } from './AudioPort';
 
 /**
  * The piano bank, by sounding MIDI number: one sample every three semitones
- * from E♭2 (39) to C5 (72), built from MS Basic by tools/build-bank.mjs (see
- * assets/sounds/piano/LICENSE.md). Every pitch from 38 to 73 is within a
+ * from E♭2 (39) to C6 (84), built from MS Basic by tools/build-bank.mjs (see
+ * assets/sounds/piano/LICENSE.md). Every pitch from 38 to 85 is within a
  * semitone of one.
  */
 export const PIANO_SAMPLES: Readonly<Record<number, SampleAsset>> = {
@@ -19,6 +19,10 @@ export const PIANO_SAMPLES: Readonly<Record<number, SampleAsset>> = {
   66: require('../../assets/sounds/piano/66.mp3'),
   69: require('../../assets/sounds/piano/69.mp3'),
   72: require('../../assets/sounds/piano/72.mp3'),
+  75: require('../../assets/sounds/piano/75.mp3'),
+  78: require('../../assets/sounds/piano/78.mp3'),
+  81: require('../../assets/sounds/piano/81.mp3'),
+  84: require('../../assets/sounds/piano/84.mp3'),
 };
 
 const KEYS = Object.keys(PIANO_SAMPLES).map(Number);

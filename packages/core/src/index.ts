@@ -48,4 +48,4 @@ export type { ClickEvent, PhraseEvent } from "./playback/phrase";
 
 export { fingeringSvg, InstrumentError, loadInstrument, piano } from "./instruments/instrument";
 export type { Instrument, Template } from "./instruments/instrument";
-export { isBlackKey, KEY_COLOURS, keyboardSvg } from "./instruments/keyboard";
+export { isBlackKey, KEY_COLOURS, keyboardSvg, PRESSED_STROKE } from "./instruments/keyboard";

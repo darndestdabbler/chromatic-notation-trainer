@@ -73,13 +73,16 @@ export function loadInstrument(json: unknown): Instrument {
   };
 }
 
-/** The fingering picture for a written pitch, as an SVG string; an InstrumentError outside the range. */
-export function fingeringSvg(instrument: Instrument, written: number): string {
+/**
+ * The fingering picture for a written pitch, as an SVG string, over `span`
+ * (the instrument's range unless given); an InstrumentError outside the range.
+ */
+export function fingeringSvg(instrument: Instrument, written: number, span: PitchRange = instrument.range): string {
   const { lowest, highest } = instrument.range;
   if (!Number.isInteger(written) || written < lowest || written > highest) {
     throw new InstrumentError("range", `${written} is outside ${instrument.name}'s range, ${lowest} to ${highest}`);
   }
-  return keyboardSvg(instrument.range, written);
+  return keyboardSvg(span, written);
 }
 
 /** The piano: concert pitch, C3 to C6, starting at C4 to G4. */

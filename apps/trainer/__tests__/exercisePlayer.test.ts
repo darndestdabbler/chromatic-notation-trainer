@@ -112,37 +112,47 @@ test('pause stops the pass, and play resumes where the cursor was after a count-
   expect(entries.find((e) => e.cursor)).toMatchObject({ at: 4, cursor: { bar: 2, note: 0 } });
 });
 
-test('cycling the sequence plays every bar, then loops back to the first without a count-in', () => {
+/** The bars a pass's notes move the cursor through, in order. */
+const barsOf = (state: PlayerState) => timeline(state, RANGE).flatMap((e) => (e.cursor ? [e.cursor.bar] : []));
+
+test('the loop starts off and setting it while playing starts a new pass, while stopped does not', () => {
+  expect(initialState(5).loop).toBe('off');
+  const playing = run(initialState(5), { type: 'play' });
+  expect(reduce(playing, { type: 'setLoop', loop: 'bar' })).toMatchObject({ loop: 'bar', pass: playing.pass + 1 });
+  expect(reduce(initialState(5), { type: 'setLoop', loop: 'bar' })).toMatchObject({ loop: 'bar', pass: 0 });
+});
+
+test('with the loop off, play goes to the end of the sequence, stops and puts the cursor on the first bar', () => {
   let state = run(initialState(5), { type: 'play' });
-  const bars = timeline(state, RANGE).flatMap((e) => (e.cursor ? [e.cursor.bar] : []));
-  expect(bars).toEqual([...Array(12).keys()]);
+  expect(barsOf(state)).toEqual([...Array(12).keys()]);
+  state = tickPass(tickTo(state, 3));
+  expect(state).toMatchObject({ status: 'stopped', cursor: { bar: 0, note: 0 } });
+  expect(timeline(state, RANGE)).toEqual([]);
+});
+
+test('looping the sequence plays every bar, then loops back to the first without a count-in', () => {
+  let state = run(initialState(5), { type: 'setLoop', loop: 'sequence' }, { type: 'play' });
+  expect(barsOf(state)).toEqual([...Array(12).keys()]);
   state = tickPass(state);
   expect(state).toMatchObject({ status: 'playing', cursor: { bar: 0, note: 0 } });
   const again = timeline(state, RANGE);
   expect(again[0]).toMatchObject({ at: 0, cursor: { bar: 0, note: 0 } });
+  expect(again.at(-1)!.end).toBe(true);
+  expect(barsOf(state)).toEqual([...Array(12).keys()]);
 });
 
-test('cycling the measure plays the cursor\'s bar, then loops back to its start', () => {
+test("looping the bar plays the cursor's bar to its end, then loops back to its start", () => {
   let state = tickTo(run(initialState(5), { type: 'nextRound' }, { type: 'play' }), 4);
-  state = reduce(state, { type: 'setCycle', cycle: 'measure' });
+  state = reduce(state, { type: 'setLoop', loop: 'bar' });
   const cursors = timeline(state, RANGE).flatMap((e) => (e.cursor ? [e.cursor] : []));
   expect(cursors).toEqual([
     { bar: 4, note: 0 },
     { bar: 4, note: 1 },
   ]);
+  // A whole bar at 1x is four seconds: the pass ends at the bar line.
+  expect(timeline(state, RANGE).at(-1)).toMatchObject({ at: 4, end: true });
   state = tickPass(state);
   expect(state).toMatchObject({ status: 'playing', cursor: { bar: 4, note: 0 } });
-});
-
-test('replaying the measure moves the cursor to its start and plays at once', () => {
-  let state = run(initialState(5), { type: 'nextRound' }, { type: 'nextRound' }, { type: 'play' });
-  state = tickTo(state, 1);
-  const entries = timeline(state, RANGE);
-  state = reduce(state, { type: 'tick', entry: entries.find((e) => e.cursor?.note === 2)! });
-  expect(state.cursor).toEqual({ bar: 1, note: 2 });
-  state = reduce(state, { type: 'replayMeasure' });
-  expect(state).toMatchObject({ status: 'playing', cursor: { bar: 1, note: 0 } });
-  expect(timeline(state, RANGE)[0]).toMatchObject({ at: 0, cursor: { bar: 1, note: 0 } });
 });
 
 test('replaying a note moves the cursor to it and stops the pass', () => {
@@ -153,37 +163,56 @@ test('replaying a note moves the cursor to it and stops the pass', () => {
   expect(soundAt(state, RANGE, state.cursor)).toBe(soundAt(state, RANGE, { bar: 0, note: 0 }) + 6);
 });
 
-test('the player draws from C3 to C5', () => {
-  expect(RANGE).toEqual({ lowest: 48, highest: 72 });
+test('the player draws from C4 to C6', () => {
+  expect(RANGE).toEqual({ lowest: 60, highest: 84 });
 });
 
-test('next and previous measure move from mid-measure to the start of the adjacent measure', () => {
-  const paused = run(initialState(5), { type: 'nextRound' }, { type: 'nextRound' }, { type: 'replayNote', cursor: { bar: 3, note: 2 } });
-  expect(reduce(paused, { type: 'nextMeasure' }).cursor).toEqual({ bar: 4, note: 0 });
-  expect(reduce(paused, { type: 'previousMeasure' }).cursor).toEqual({ bar: 2, note: 0 });
+/** Series 1's quarter-note round, paused on a cursor. */
+const quarterAt = (bar: number, note: number) =>
+  run(initialState(5), { type: 'nextRound' }, { type: 'nextRound' }, { type: 'replayNote', cursor: { bar, note } });
+
+test('back from inside a bar goes to the start of that bar', () => {
+  expect(reduce(quarterAt(3, 2), { type: 'back' }).cursor).toEqual({ bar: 3, note: 0 });
 });
 
-test('previous measure stays put at the first measure, and next measure at the last', () => {
-  const first = run(initialState(5), { type: 'replayNote', cursor: { bar: 0, note: 0 } });
-  expect(reduce(first, { type: 'previousMeasure' })).toBe(first);
-  const lastBar = exercise(first, RANGE).bars.length - 1;
-  const last = reduce(first, { type: 'replayNote', cursor: { bar: lastBar, note: 0 } });
-  expect(reduce(last, { type: 'nextMeasure' })).toBe(last);
+test("back from a bar's start goes to the start of the bar before", () => {
+  expect(reduce(quarterAt(3, 0), { type: 'back' }).cursor).toEqual({ bar: 2, note: 0 });
 });
 
-test('moving a measure while playing starts a new pass from there, and while stopped or paused does not', () => {
+test("back from the first bar's start stays put", () => {
+  const first = quarterAt(0, 0);
+  expect(reduce(first, { type: 'back' })).toBe(first);
+  expect(reduce(quarterAt(0, 3), { type: 'back' }).cursor).toEqual({ bar: 0, note: 0 });
+});
+
+test('toStart goes to the first note of the first bar', () => {
+  expect(reduce(quarterAt(5, 2), { type: 'toStart' }).cursor).toEqual({ bar: 0, note: 0 });
+});
+
+test('next goes from mid-bar to the start of the next bar, and stays put at the last', () => {
+  expect(reduce(quarterAt(3, 2), { type: 'next' }).cursor).toEqual({ bar: 4, note: 0 });
+  const lastBar = exercise(quarterAt(0, 0), RANGE).bars.length - 1;
+  const last = quarterAt(lastBar, 0);
+  expect(reduce(last, { type: 'next' })).toBe(last);
+});
+
+test('moving the cursor while playing starts a new pass from there, and while stopped or paused does not', () => {
   const playing = tickTo(run(initialState(5), { type: 'play' }), 2);
-  const moved = reduce(playing, { type: 'nextMeasure' });
+  const moved = reduce(playing, { type: 'next' });
   expect(moved).toMatchObject({ status: 'playing', cursor: { bar: 3, note: 0 }, pass: playing.pass + 1 });
   expect(timeline(moved, RANGE)[0]).toMatchObject({ at: 0, cursor: { bar: 3, note: 0 } });
+  const back = reduce(playing, { type: 'back' });
+  expect(back).toMatchObject({ status: 'playing', cursor: { bar: 1, note: 0 }, pass: playing.pass + 1 });
+  expect(reduce(playing, { type: 'toStart' })).toMatchObject({ cursor: { bar: 0, note: 0 }, pass: playing.pass + 1 });
 
   const countingIn = run(initialState(5), { type: 'play' });
-  expect(reduce(countingIn, { type: 'nextMeasure' })).toMatchObject({ status: 'count-in', pass: countingIn.pass + 1 });
+  expect(reduce(countingIn, { type: 'next' })).toMatchObject({ status: 'count-in', pass: countingIn.pass + 1 });
 
-  const stopped = reduce(initialState(5), { type: 'nextMeasure' });
+  const stopped = reduce(initialState(5), { type: 'next' });
   expect(stopped).toMatchObject({ status: 'stopped', cursor: { bar: 1, note: 0 }, pass: 0 });
   const paused = reduce(playing, { type: 'pause' });
-  expect(reduce(paused, { type: 'previousMeasure' })).toMatchObject({ status: 'paused', cursor: { bar: 1, note: 0 }, pass: paused.pass });
+  expect(reduce(paused, { type: 'back' })).toMatchObject({ status: 'paused', cursor: { bar: 1, note: 0 }, pass: paused.pass });
+  expect(reduce(paused, { type: 'toStart' })).toMatchObject({ status: 'paused', cursor: { bar: 0, note: 0 }, pass: paused.pass });
 });
 
 test('at 0.5x every time doubles and the sounded pitches are unchanged', () => {

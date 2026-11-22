@@ -12,11 +12,12 @@ import {
 
 // The exercise player as a plain state machine. `reduce` is pure; the screen
 // runs a pass's `timeline` with timers, sounds each entry and dispatches it
-// back as a `tick`. Every play, loop and change of speed or cycle starts a
+// back as a `tick`. Every play, loop and change of speed or loop starts a
 // new pass, so a tick from an earlier pass is ignored.
 
 export type Status = 'stopped' | 'count-in' | 'playing' | 'paused';
-export type Cycle = 'measure' | 'sequence';
+/** Where play goes at the end: stop at the sequence's end (off), or loop the bar or the sequence. */
+export type Loop = 'off' | 'bar' | 'sequence';
 export type Cursor = { bar: number; note: number };
 
 /** The speeds the learner picks from; 1 plays at `BASE_BPM`. */
@@ -29,7 +30,7 @@ export const BASE_BPM = 60;
 export interface PlayerState {
   status: Status;
   cursor: Cursor;
-  cycle: Cycle;
+  loop: Loop;
   speed: Speed;
   /** Whether the metronome clicks under the play-along; the count-in clicks either way. */
   metronome: boolean;
@@ -55,19 +56,22 @@ export interface Entry {
 export type Action =
   | { type: 'play' }
   | { type: 'pause' }
-  | { type: 'replayMeasure' }
   | { type: 'replayNote'; cursor: Cursor }
-  | { type: 'previousMeasure' }
-  | { type: 'nextMeasure' }
+  | { type: 'back' }
+  | { type: 'toStart' }
+  | { type: 'next' }
   | { type: 'tick'; entry: Entry }
-  | { type: 'setCycle'; cycle: Cycle }
+  | { type: 'setLoop'; loop: Loop }
   | { type: 'setSpeed'; speed: Speed }
   | { type: 'setMetronome'; metronome: boolean }
   | { type: 'newSeed'; seed: number }
   | { type: 'nextRound' };
 
-/** The written range exercises are drawn from: the piano's C3 to C5 until instruments arrive. */
-export const RANGE: PitchRange = { lowest: 48, highest: 72 };
+/**
+ * The written range exercises are drawn from: C4 to C6, two octaves centred
+ * on the Kite staff's midpoint (C5), as the operator chose for series 1.
+ */
+export const RANGE: PitchRange = { lowest: 60, highest: 84 };
 
 const START: Cursor = { bar: 0, note: 0 };
 
@@ -75,7 +79,7 @@ const START: Cursor = { bar: 0, note: 0 };
 const EPSILON = 1e-9;
 
 /**
- * Series 1's first round, stopped, cycling the measure sequence, at the
+ * Series 1's first round, stopped, the loop off, at the
  * given speed (1x unless given) and with the metronome on unless turned off.
  */
 export function initialState(
@@ -86,7 +90,7 @@ export function initialState(
   return {
     status: 'stopped',
     cursor: START,
-    cycle: 'sequence',
+    loop: 'off',
     speed,
     metronome,
     series: series.id,
@@ -104,28 +108,34 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       return active(state) ? state : { ...state, status: 'count-in', pass: state.pass + 1 };
     case 'pause':
       return active(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
-    case 'replayMeasure':
-      return { ...state, status: 'playing', cursor: { bar: state.cursor.bar, note: 0 }, pass: state.pass + 1 };
     case 'replayNote':
       return { ...state, status: 'paused', cursor: action.cursor, pass: state.pass + 1 };
-    case 'previousMeasure':
-    case 'nextMeasure': {
+    case 'back': {
+      // To the start of the cursor's bar, or from a bar's start to the bar before.
+      const { bar, note } = state.cursor;
+      if (bar === 0 && note === 0) return state;
+      return moveTo(state, { bar: note > 0 ? bar : bar - 1, note: 0 });
+    }
+    case 'toStart':
+      return moveTo(state, START);
+    case 'next': {
       // The bar count does not depend on the range, so the player's own range gives it.
-      const bar = state.cursor.bar + (action.type === 'nextMeasure' ? 1 : -1);
-      if (bar < 0 || bar >= exercise(state, RANGE).bars.length) return state;
-      return { ...state, cursor: { bar, note: 0 }, pass: active(state) ? state.pass + 1 : state.pass };
+      const bar = state.cursor.bar + 1;
+      if (bar >= exercise(state, RANGE).bars.length) return state;
+      return moveTo(state, { bar, note: 0 });
     }
     case 'tick': {
       const { entry } = action;
       if (entry.pass !== state.pass || !active(state)) return state;
       if (entry.end) {
-        const cursor = state.cycle === 'measure' ? { bar: state.cursor.bar, note: 0 } : START;
+        if (state.loop === 'off') return { ...state, status: 'stopped', cursor: START, pass: state.pass + 1 };
+        const cursor = state.loop === 'bar' ? { bar: state.cursor.bar, note: 0 } : START;
         return { ...state, status: 'playing', cursor, pass: state.pass + 1 };
       }
       return entry.cursor ? { ...state, status: 'playing', cursor: entry.cursor } : state;
     }
-    case 'setCycle':
-      return { ...state, cycle: action.cycle, pass: active(state) ? state.pass + 1 : state.pass };
+    case 'setLoop':
+      return { ...state, loop: action.loop, pass: active(state) ? state.pass + 1 : state.pass };
     case 'setSpeed':
       return { ...state, speed: action.speed, pass: active(state) ? state.pass + 1 : state.pass };
     case 'setMetronome':
@@ -141,6 +151,11 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
   }
 }
 
+/** The state with the cursor moved, a new pass started from there when playing. */
+function moveTo(state: PlayerState, cursor: Cursor): PlayerState {
+  return { ...state, cursor, pass: active(state) ? state.pass + 1 : state.pass };
+}
+
 /** The exercise the state shows. */
 export function exercise(state: PlayerState, range: PitchRange): Phrase {
   return roundExercise(state.series, state.round, state.seed, range);
@@ -154,8 +169,8 @@ export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): 
 
 /**
  * The current pass, in time order: a bar of count-in clicks when counting
- * in, then the notes and clicks from the cursor to the end of the measure or
- * the sequence, then the end. Only the bpm changes with the speed. With the
+ * in, then the notes and clicks from the cursor to the end of the bar (the
+ * loop on the bar) or of the sequence, then the end. Only the bpm changes with the speed. With the
  * metronome off the play-along has no clicks; the count-in keeps its own.
  */
 export function timeline(state: PlayerState, range: PitchRange): Entry[] {
@@ -179,8 +194,8 @@ export function timeline(state: PlayerState, range: PitchRange): Entry[] {
       : [];
   const offset = countIn.length > 0 ? barSeconds : 0;
 
-  const firstBar = state.cycle === 'measure' ? state.cursor.bar : 0;
-  const lastBar = state.cycle === 'measure' ? state.cursor.bar : phrase.bars.length - 1;
+  const firstBar = state.loop === 'bar' ? state.cursor.bar : 0;
+  const lastBar = state.loop === 'bar' ? state.cursor.bar : phrase.bars.length - 1;
   const events = phraseEvents(phrase, piano.transposition, bpm);
   const from = events.find((e) => e.bar === state.cursor.bar && e.note === state.cursor.note)!.start;
   const spanEnd = (lastBar + 1) * barSeconds;
