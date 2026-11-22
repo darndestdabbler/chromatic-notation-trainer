@@ -59,20 +59,31 @@ Run the app, from `apps/trainer`:
 
 The app plays through `react-native-audio-api`, a native module, so
 **Expo Go no longer runs it**: a phone needs the app's own *development
-build*. Build it once, and again only when a native package changes, from
-`apps/trainer` with your own Expo account (EAS Build runs in the cloud):
+build*. On Android it is built on this machine and installed over USB,
+with no Expo account. The phone needs **Android 7.0 (API 24) or later**.
 
-    npx eas-cli login                                          # your Expo account
-    npx eas-cli init                                           # the first time only: links the project to the account
-    npx eas-cli build --profile development --platform ios     # or --platform android
+1. Install [Android Studio](https://developer.android.com/studio). It
+   brings the Android SDK and the JDK the build uses. Open it once so it
+   finishes installing the SDK.
+2. On the phone, turn on **Developer options** (Settings → About phone →
+   Software information → tap *Build number* seven times), then turn on
+   **USB debugging** in Developer options. Connect the phone by USB and
+   allow this computer when the phone asks.
+3. From `apps/trainer`, build the development build and install it on the
+   phone. Do this once, and again only when a native package changes:
 
-The `development` profile is in `apps/trainer/eas.json`. When the build
-finishes, EAS gives a link and a QR code: open it on the phone to install
-the build (an iPhone must first be registered with
-`npx eas-cli device:create`, which the build offers to run). Then run
-`npx expo start` and open the app in the development build, which finds
-the dev server on the same network or by scanning its QR code. The web
-needs no build.
+       npx expo run:android --device
+
+4. Then start the dev server and open the app in the development build,
+   which finds the server on the same network or by scanning its QR code:
+
+       npx expo start
+
+The build writes the native project to `apps/trainer/android/`, which is
+generated and ignored by git. The web needs no build.
+
+The cloud build (EAS Build, whose `development` profile is kept in
+`apps/trainer/eas.json`) and the iPhone wait for a rented Mac.
 
 Serve the fixture notation packs on this machine, with CORS, from the root:
 

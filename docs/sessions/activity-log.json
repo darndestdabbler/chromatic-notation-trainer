@@ -172,6 +172,13 @@
       "what": "step 'audio-api-port': its files",
       "reason": "npx expo install added the config plugins of react-native-audio-api and expo-asset to apps/trainer/app.json; the native build needs them",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 22,
+      "dateTime": "2026-11-22T14:24:24.327000-05:00",
+      "task": "Make the Android development build something the operator builds on this Windows machine and installs over USB on their old Samsung, with no Expo account and no Apple account. Give the app its permanent Android package name, org.darndestdabbler.notationtrainer, as android.package in apps/trainer/app.json; rewrite the README's phone instructions around a local Android build (Android Studio with its Android SDK and JDK, Developer options and USB debugging on the phone, `npx expo run:android --device` from apps/trainer to build and install the development build, then `npx expo start` and the app opened in it; Android 7.0, API 24, or later), keeping eas.json and saying that the cloud build and the iPhone wait for a rented Mac, with the generated android/ folder still ignored by git; and rewrite Demo 3's Run it in docs/planning/feedback.md for the operator's Samsung in the Android development build, the web as it is.",
+      "releasable": false
     }
   ]
 }

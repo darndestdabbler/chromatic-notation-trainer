@@ -235,10 +235,11 @@ was extended to C6 to play it.
 **Run it.** From `apps/trainer`:
 
 - in a browser: `npx expo start --web`;
-- on the phone: build and install the development build once, as the
-  README says (`npx eas-cli build --profile development`, with your Expo
-  account), then `npx expo start` and open the app in the development
-  build. Expo Go no longer runs the app.
+- on the operator's Samsung: build the Android development build on this
+  machine and install it over USB once, as the README says (Android
+  Studio, USB debugging on the phone, then
+  `npx expo run:android --device`), then `npx expo start` and open the app
+  in the development build. Expo Go no longer runs the app.
 
 **Look at and listen for.** On the phone in the development build and on
 the web:

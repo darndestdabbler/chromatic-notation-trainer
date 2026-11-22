@@ -33,7 +33,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 19 | The mandolin (V2 S1) | no | 2026-11-22 |
 | 20 | Series 2–3 and the key (V2 S2) | no | 2026-11-22 |
 | 21 | Real audio and Demo 3 (V2 S3) | no | 2026-11-22 |
-| 22 | Write V3's sessions from Demo 3's feedback | — | not declared |
+| 22 | The Android development build on this machine (V2 S4) | no | 2026-11-22 |
+| 23 | Write V3's sessions from Demo 3's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -169,3 +170,9 @@ Replace the app's expo-audio implementation of AudioPort with one through react-
 **Amended after acceptance:**
 
 - 2026-11-22 — step 'audio-api-port': its files: npx expo install added the config plugins of react-native-audio-api and expo-asset to apps/trainer/app.json; the native build needs them (claude-code (anthropic, claude-opus-5-5))
+
+### Session 22 — The Android development build on this machine (V2 S4)
+
+**Releasable: no.**
+
+Make the Android development build something the operator builds on this Windows machine and installs over USB on their old Samsung, with no Expo account and no Apple account. Give the app its permanent Android package name, org.darndestdabbler.notationtrainer, as android.package in apps/trainer/app.json; rewrite the README's phone instructions around a local Android build (Android Studio with its Android SDK and JDK, Developer options and USB debugging on the phone, `npx expo run:android --device` from apps/trainer to build and install the development build, then `npx expo start` and the app opened in it; Android 7.0, API 24, or later), keeping eas.json and saying that the cloud build and the iPhone wait for a rented Mac, with the generated android/ folder still ignored by git; and rewrite Demo 3's Run it in docs/planning/feedback.md for the operator's Samsung in the Android development build, the web as it is.
