@@ -1,0 +1,593 @@
+import {
+  appTitle,
+  barTime,
+  colourblindSafe,
+  curriculum,
+  fingeringSvg,
+  midiNumber,
+  paramsInWords,
+  phraseScene,
+  phraseSceneToSvg,
+  piano,
+  type ExerciseParams,
+  type Notation,
+  type Pack,
+  type Phrase,
+  type PhraseLine,
+  type Rhythm,
+} from '@cnt/core';
+import { router } from 'expo-router';
+import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { SvgXml } from 'react-native-svg';
+
+import { expoAudioPort } from '@/audio/expoAudioPort';
+import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
+import { centreBar } from '@/layout/centreBar';
+import { fitMeasure } from '@/layout/fitMeasure';
+import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
+import {
+  exercise,
+  initialState,
+  RANGE,
+  reduce,
+  soundAt,
+  SPEEDS,
+  timeline,
+  type Cursor,
+  type Loop,
+} from '@/player/exercisePlayer';
+import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
+
+/** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
+export const COLUMN_PIXELS = 480;
+const PAD = 16;
+/** The room before a bar's notes that a clef and a key signature take: none, as neither is drawn yet. */
+const LEAD = 0;
+
+const LOOPS: Loop[] = ['off', 'bar', 'sequence'];
+const LOOP_CAPTIONS: Record<Loop, string> = { off: 'Off', bar: 'Bar', sequence: 'Sequence' };
+const SEQUENCES: [ExerciseParams['sequenceType'], string][] = [
+  ['one-pitch', 'One pitch'],
+  ['chromatic', 'Chromatic sequence'],
+];
+/** Each rhythm's caption and note value. */
+const RHYTHMS: [Rhythm, string, number][] = [
+  ['whole', 'Whole', 1],
+  ['half', 'Half', 2],
+  ['quarter', 'Quarter', 4],
+  ['eighth', 'Beamed eighths', 8],
+];
+
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+/**
+ * The practice screen: the title, the round, a strip with the instrument and
+ * the bar, the measure, the instrument's fingering picture following the\n * cursor, and the transport.
+ */
+export default function PracticeScreen() {
+  const stored = useSettings();
+  const { pack } = usePack();
+  const instrument = INSTRUMENTS.find((i) => i.id === stored.instrument) ?? piano;
+  const notation = useMemo(
+    () => (stored.colourblindSafe ? colourblindSafe(pack.notation) : pack.notation),
+    [pack, stored.colourblindSafe],
+  );
+  const [state, dispatch] = useReducer(reduce, undefined, () =>
+    initialState(newSeed(), {
+      speed: stored.speed,
+      metronome: stored.metronome,
+      mode: stored.mode,
+      params: stored.alaCarte,
+      round: stored.round,
+    }),
+  );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [rowsOpen, setRowsOpen] = useState(false);
+  const [choosingInstrument, setChoosingInstrument] = useState(false);
+
+  const windowSize = useWindowDimensions();
+  // The screen's own height once laid out, else the window's.
+  const [viewHeight, setViewHeight] = useState<number>();
+  // The height everything but the measure takes, above it and below it.
+  const [above, setAbove] = useState(0);
+  const [below, setBelow] = useState(0);
+  const column = Math.min(windowSize.width, COLUMN_PIXELS);
+  const height = viewHeight ?? windowSize.height;
+
+  // The exercises' range, kept to what the instrument plays, so every note has a fingering.
+  const range = useMemo(
+    () => ({
+      lowest: Math.max(RANGE.lowest, instrument.range.lowest),
+      highest: Math.min(RANGE.highest, instrument.range.highest),
+    }),
+    [instrument],
+  );
+  const phrase = useMemo(
+    () => exercise(state, range),
+    [state.mode, state.params, state.series, state.round, state.seed, range],
+  );
+  const measures = useMemo(
+    () => staffMeasures(notation, phrase, (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD)),
+    [notation, phrase, column, height, above, below],
+  );
+  const measure = measures[state.cursor.bar];
+  const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
+  const fingering = useMemo(() => fingeringSvg(instrument, written, range), [instrument, written, range]);
+  const fingeringWidth = column - 2 * PAD;
+
+  // Create every player of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
+  useEffect(() => expoAudioPort.preload([...Object.values(BANKS[instrument.id]), CLICK_SAMPLE]), [instrument.id]);
+
+  // A new instrument can mean a new exercise and always a new bank: pause, which ends the pass scheduled with the old one.
+  useEffect(() => dispatch({ type: 'pause' }), [instrument.id]);
+
+  // Follow the stored speed and metronome when they change.
+  useEffect(() => {
+    if (stored.speed !== state.speed) dispatch({ type: 'setSpeed', speed: stored.speed });
+    if (stored.metronome !== state.metronome) dispatch({ type: 'setMetronome', metronome: stored.metronome });
+    // Only a change of the stored values is followed; the player's own changes are stored first.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stored.speed, stored.metronome]);
+
+  // Follow the stored mode, à la carte parameters and round: each is stored first, then followed here.
+  useEffect(() => {
+    if (stored.mode !== state.mode) dispatch({ type: 'setMode', mode: stored.mode });
+    if (stored.alaCarte !== state.params) dispatch({ type: 'setParams', params: stored.alaCarte });
+    if (stored.round !== state.round) dispatch({ type: 'setRound', round: stored.round });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stored.mode, stored.alaCarte, stored.round]);
+
+  // Run the current pass: each entry sounds and moves the cursor when due.
+  useEffect(() => {
+    const timers = timeline(state, range).map((entry) =>
+      setTimeout(() => {
+        if (entry.sound?.kind === 'note') playNote(expoAudioPort, instrument.id, entry.sound.midi);
+        if (entry.sound?.kind === 'click') playClick(expoAudioPort, entry.sound.accent);
+        dispatch({ type: 'tick', entry });
+      }, entry.at * 1000),
+    );
+    return () => timers.forEach(clearTimeout);
+    // A pass starts only when `pass` changes; ticks within it must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.pass]);
+
+  const running = state.status === 'count-in' || state.status === 'playing';
+  const series = curriculum.series.find((s) => s.id === state.series)!;
+  const round = series.rounds.find((r) => r.id === state.round)!;
+  const nextRound = series.rounds[series.rounds.indexOf(round) + 1];
+  const alaCarte = state.mode === 'a-la-carte';
+  const bar =`Bar ${state.cursor.bar + 1} of ${measures.length}`;
+  const replayNote = (cursor: Cursor) => {
+    dispatch({ type: 'replayNote', cursor });
+    playNote(expoAudioPort, instrument.id, soundAt(state, range, cursor));
+  };
+  /** A new seed for New: two seeds can draw the same exercise, so draw again (a bounded few times) until it differs. */
+  const newExercise = () => {
+    const shown = JSON.stringify(phrase);
+    let seed = newSeed();
+    for (let i = 0; i < 20 && JSON.stringify(exercise({ ...state, seed }, range)) === shown; i++) seed = newSeed();
+    dispatch({ type: 'newSeed', seed });
+  };
+  const nextLoop = LOOPS[(LOOPS.indexOf(state.loop) + 1) % LOOPS.length];
+  const nextSpeed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
+  const open = (path: '/settings' | '/progress' | '/about') => {
+    setMenuOpen(false);
+    router.push(path);
+  };
+
+  return (
+    // With no native header, the screen keeps itself clear of the status bar, a notch and the home indicator.
+    <SafeAreaView style={styles.safe}>
+      <ScrollView
+        contentContainerStyle={styles.screen}
+        onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}>
+        <View style={[styles.column, { width: column }]}>
+          <View onLayout={(e) => setAbove(e.nativeEvent.layout.height)}>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>{appTitle}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Menu"
+                accessibilityState={{ expanded: menuOpen }}
+                onPress={() => setMenuOpen(!menuOpen)}
+                style={styles.menuButton}>
+                <Text style={styles.glyph}>☰</Text>
+              </Pressable>
+            </View>
+            {menuOpen && (
+              <View style={styles.list}>
+                <ListItem label="Settings" onPress={() => open('/settings')} />
+                <ListItem label="Progress" onPress={() => open('/progress')} />
+                <ListItem label="About" onPress={() => open('/about')} />
+              </View>
+            )}
+
+            {!alaCarte ? (
+              <View style={styles.banner}>
+                <Text style={styles.bannerTitle}>
+                  Series {series.id} · {round.name}
+                </Text>
+                <Text style={styles.bannerWords}>{paramsInWords(round.params)}</Text>
+              </View>
+            ) : rowsOpen ? (
+              <Rows pack={pack} params={stored.alaCarte} onFold={() => setRowsOpen(false)} />
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Exercise: ${pack.manifest.name}, ${paramsInWords(stored.alaCarte)}`}
+                accessibilityHint="Opens the exercise's rows"
+                accessibilityState={{ expanded: false }}
+                onPress={() => setRowsOpen(true)}
+                style={styles.banner}>
+                <Text style={styles.bannerTitle}>{pack.manifest.name}</Text>
+                <Text style={styles.bannerWords}>{paramsInWords(stored.alaCarte)}</Text>
+              </Pressable>
+            )}
+
+            <View style={styles.strip}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Instrument: ${instrument.name}`}
+                accessibilityState={{ expanded: choosingInstrument }}
+                onPress={() => setChoosingInstrument(!choosingInstrument)}
+                style={styles.chip}>
+                <Text style={styles.chipText}>{instrument.name} ▾</Text>
+              </Pressable>
+              <Text style={styles.bar}>{bar}</Text>
+              {alaCarte ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="New"
+                  accessibilityHint="A new exercise of the same parameters"
+                  onPress={newExercise}
+                  style={styles.chip}>
+                  <Text style={styles.chipText}>New</Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Next round"
+                  onPress={() => nextRound && void settings.update({ round: nextRound.id })}
+                  style={styles.chip}>
+                  <Text style={styles.chipText}>Next round</Text>
+                </Pressable>
+              )}
+            </View>
+            {choosingInstrument && (
+              <View style={styles.list}>
+                {INSTRUMENTS.map((i) => (
+                  <ListItem
+                    key={i.id}
+                    label={i.name}
+                    selected={i.id === instrument.id}
+                    onPress={() => {
+                      setChoosingInstrument(false);
+                      void settings.update({ instrument: i.id });
+                    }}
+                  />
+                ))}
+              </View>
+            )}
+          </View>
+
+          <View style={styles.measure}>
+            {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${bar}: tap a note to hear it`}
+              onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
+              <SvgXml testID="measure" xml={measure.svg(state.cursor)} width={measure.width} height={measure.height} />
+            </Pressable>
+          </View>
+
+          <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
+            <View style={styles.fingering}>
+              <SvgXml
+                testID="fingering"
+                accessibilityLabel={
+                  instrument.template === 'fretboard'
+                    ? `${instrument.name} fretboard: the string and fret to play are marked`
+                    : `${instrument.name} keyboard: the key to press is filled and outlined`
+                }
+                xml={fingering}
+                width={fingeringWidth}
+                height={fingeringWidth * aspect(fingering)}
+              />
+            </View>
+
+            <View style={styles.transport}>
+              <TransportButton
+                label={`Loop: ${LOOP_CAPTIONS[state.loop].toLowerCase()}`}
+                glyph="⟲"
+                caption={LOOP_CAPTIONS[state.loop]}
+                on={state.loop !== 'off'}
+                onPress={() => dispatch({ type: 'setLoop', loop: nextLoop })}
+              />
+              <TransportButton
+                label="Back"
+                hint="Hold to go to the start"
+                glyph="⏮"
+                caption="Back"
+                onPress={() => dispatch({ type: 'back' })}
+                onLongPress={() => dispatch({ type: 'toStart' })}
+              />
+              <TransportButton
+                label={running ? 'Pause' : 'Play'}
+                glyph={running ? '❚❚' : '▶'}
+                caption={running ? 'Pause' : 'Play'}
+                large
+                onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
+              />
+              <TransportButton label="Next" glyph="⏭" caption="Next" onPress={() => dispatch({ type: 'next' })} />
+              <TransportButton
+                label={`Speed ${state.speed}x`}
+                glyph={`${state.speed}x`}
+                caption="Speed"
+                onPress={() => void settings.update({ speed: nextSpeed })}
+              />
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+/**
+ * The à la carte rows (the mockup's frame 2): the notation, the sequence, the
+ * rhythm and the note count with the bar it makes. Each change is stored, and
+ * the screen follows it.
+ */
+function Rows({ pack, params, onFold }: { pack: Pack; params: ExerciseParams; onFold: () => void }) {
+  const change = (next: Partial<ExerciseParams>) => void settings.update({ alaCarte: { ...params, ...next } });
+  const count = params.notesPerMeasure;
+  const base = RHYTHMS.find(([r]) => r === params.rhythm)![2];
+  const time = barTime(count, base);
+  // The bundled packs, and the current one when it was loaded from a URL.
+  const choices = BUNDLED_PACKS.some((p) => p.url === pack.url) ? BUNDLED_PACKS : [...BUNDLED_PACKS, pack];
+  return (
+    <View style={styles.rows}>
+      <Row label="Notation">
+        {choices.map((p) => (
+          <Chip key={p.url} label={p.manifest.name} selected={p.url === pack.url} onPress={() => void packs.choose(p)} />
+        ))}
+        <Chip label="Load from URL" onPress={() => router.push('/pack')} />
+      </Row>
+      <Row label="Sequence">
+        {SEQUENCES.map(([value, label]) => (
+          <Chip
+            key={value}
+            label={label}
+            selected={params.sequenceType === value}
+            onPress={() => change({ sequenceType: value })}
+          />
+        ))}
+      </Row>
+      <Row label="Rhythm">
+        {RHYTHMS.map(([value, label]) => (
+          <Chip key={value} label={label} selected={params.rhythm === value} onPress={() => change({ rhythm: value })} />
+        ))}
+      </Row>
+      <Row label="Note count">
+        <Chip label="−" name="Fewer notes" disabled={count <= 1} onPress={() => change({ notesPerMeasure: count - 1 })} />
+        <Text style={styles.count} accessibilityLabel={`Note count: ${count}`}>
+          {count}
+        </Text>
+        <Chip label="+" name="More notes" disabled={count >= 8} onPress={() => change({ notesPerMeasure: count + 1 })} />
+        <Text style={styles.rowNote}>
+          = one {time.beats}/{time.beatUnit} bar
+        </Text>
+      </Row>
+      <Chip label="Done" name="Fold the rows" onPress={onFold} />
+    </View>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <View style={styles.rowChoices}>{children}</View>
+    </View>
+  );
+}
+
+function Chip({
+  label,
+  name = label,
+  selected = false,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  name?: string;
+  selected?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.chip, selected && styles.chipSelected, disabled && styles.disabled]}>
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+type Measure = {
+  width: number;
+  height: number;
+  svg: (cursor: Cursor) => string;
+  /** The note whose heads are nearest a tap this many pixels from the measure's left. */
+  noteAt: (pixels: number) => Cursor;
+};
+
+/**
+ * Each bar of the phrase as its own SVG, its notes centred, drawn at the size
+ * `fit` gives for its aspect, with an outlined band behind the heads of the
+ * note at the cursor when it is in that bar.
+ */
+function staffMeasures(
+  notation: Notation,
+  phrase: Phrase,
+  fit: (aspect: number) => { width: number; height: number },
+): Measure[] {
+  const space = notation.staff.semitonesPerStaffSpace;
+  // A width of zero lays the phrase out a bar a line.
+  return phraseScene(notation, phrase, 0).lines.map((drawn) => {
+    const line = centreBar(drawn, LEAD);
+    const svg = phraseSceneToSvg({ lines: [line] }, notation);
+    const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+    const { width, height } = fit(h / w);
+    const scale = width / w;
+    return {
+      width,
+      height,
+      svg: (cursor) => withBand(svg, line, cursor, space, y, h),
+      noteAt: (px) => {
+        const x = left + px / scale;
+        const nearest = line.heads.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
+        return { bar: nearest.bar, note: nearest.note };
+      },
+    };
+  });
+}
+
+/** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side. */
+function withBand(svg: string, line: PhraseLine, cursor: Cursor, pad: number, y: number, h: number) {
+  const xs = line.heads.filter((head) => head.bar === cursor.bar && head.note === cursor.note).map((head) => head.x);
+  if (xs.length === 0) return svg;
+  const left = Math.min(...xs) - pad;
+  const width = Math.max(...xs) + pad - left;
+  const rect =
+    `<rect x="${left}" y="${y}" width="${width}" height="${h}" fill="#ffd54f" fill-opacity="0.45" ` +
+    `stroke="#8a6d00" stroke-width="${pad / 6}"/>`;
+  return svg.replace(/^(<svg[^>]*>)/, `$1${rect}`);
+}
+
+/** An SVG's height over its width, from its viewBox. */
+function aspect(svg: string): number {
+  const [, , w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  return h / w;
+}
+
+function TransportButton({
+  label,
+  hint,
+  glyph,
+  caption,
+  on = false,
+  large = false,
+  onPress,
+  onLongPress,
+}: {
+  label: string;
+  hint?: string;
+  glyph: string;
+  caption: string;
+  on?: boolean;
+  large?: boolean;
+  onPress: () => void;
+  onLongPress?: () => void;
+}) {
+  return (
+    <View style={styles.transportItem}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+        accessibilityState={{ selected: on }}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        style={[styles.round, large && styles.roundLarge, on && styles.roundOn]}>
+        <Text style={[styles.glyph, on && styles.glyphOn]}>{glyph}</Text>
+      </Pressable>
+      <Text style={styles.caption}>{caption}</Text>
+    </View>
+  );
+}
+
+function ListItem({ label, selected = false, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={styles.listItem}>
+      <Text style={[styles.listText, selected && styles.listTextSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  // Scrolls, so a short screen still reaches every control; the column centred on a wide window.
+  screen: { flexGrow: 1, alignItems: 'center' },
+  column: { flexGrow: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: PAD },
+  title: { flexShrink: 1, fontSize: 22, fontWeight: '600' },
+  menuButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  list: { marginHorizontal: PAD, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: '#cccccc' },
+  listItem: { paddingHorizontal: 16, paddingVertical: 12 },
+  listText: { fontSize: 16 },
+  listTextSelected: { fontWeight: '700' },
+  banner: {
+    marginHorizontal: PAD,
+    padding: 12,
+    gap: 4,
+    borderRadius: 8,
+    backgroundColor: '#f2f2f2',
+  },
+  bannerTitle: { fontSize: 18, fontWeight: '600' },
+  bannerWords: { fontSize: 14, color: '#444444' },
+  strip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingHorizontal: PAD,
+    paddingTop: 12,
+  },
+  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#e8e8e8' },
+  chipText: { fontSize: 15, fontWeight: '600' },
+  chipSelected: { backgroundColor: '#1e88e5' },
+  chipTextSelected: { color: '#ffffff' },
+  disabled: { opacity: 0.4 },
+  rows: { marginHorizontal: PAD, padding: 12, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
+  row: { gap: 6 },
+  rowLabel: { fontSize: 14, fontWeight: '600', color: '#444444' },
+  rowChoices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  count: { minWidth: 24, textAlign: 'center', fontSize: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  rowNote: { fontSize: 15, color: '#444444' },
+  bar: { fontSize: 15, fontVariant: ['tabular-nums'] },
+  measure: { alignItems: 'center', padding: PAD },
+  fingering: { alignItems: 'center', paddingHorizontal: PAD },
+  transport: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-around',
+    paddingHorizontal: PAD,
+    paddingVertical: 12,
+  },
+  transportItem: { alignItems: 'center', gap: 4, minWidth: 56 },
+  round: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#e8e8e8',
+  },
+  roundLarge: { width: 64, height: 64, borderRadius: 32 },
+  roundOn: { backgroundColor: '#1e88e5' },
+  glyph: { fontSize: 18, fontWeight: '600' },
+  glyphOn: { color: '#ffffff' },
+  caption: { fontSize: 12 },
+});
