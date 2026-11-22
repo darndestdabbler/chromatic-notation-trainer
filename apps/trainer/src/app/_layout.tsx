@@ -18,6 +18,8 @@ export default function RootLayout() {
       <Stack.Screen name="index" options={{ title: appTitle, headerShown: false }} />
       <Stack.Screen name="pack" options={{ title: 'Notation pack' }} />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+      <Stack.Screen name="progress" options={{ title: 'Progress' }} />
+      <Stack.Screen name="about" options={{ title: 'About' }} />
     </Stack>
   );
 }

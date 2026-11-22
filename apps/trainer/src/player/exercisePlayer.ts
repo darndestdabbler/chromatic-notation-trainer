@@ -1,14 +1,18 @@
 import {
   clickEvents,
   curriculum,
+  generateExercise,
   midiNumber,
   phraseEvents,
   piano,
   roundExercise,
   soundingPitch,
+  type ExerciseParams,
   type Phrase,
   type PitchRange,
 } from '@cnt/core';
+
+import type { Mode } from '@/settings/settingsStore';
 
 // The exercise player as a plain state machine. `reduce` is pure; the screen
 // runs a pass's `timeline` with timers, sounds each entry and dispatches it
@@ -34,6 +38,10 @@ export interface PlayerState {
   speed: Speed;
   /** Whether the metronome clicks under the play-along; the count-in clicks either way. */
   metronome: boolean;
+  /** The training program's round, or the learner's own parameters (à la carte). */
+  mode: Mode;
+  /** The parameters the exercise is generated from in à la carte. */
+  params: ExerciseParams;
   series: number;
   round: string;
   seed: number;
@@ -65,7 +73,10 @@ export type Action =
   | { type: 'setSpeed'; speed: Speed }
   | { type: 'setMetronome'; metronome: boolean }
   | { type: 'newSeed'; seed: number }
-  | { type: 'nextRound' };
+  | { type: 'nextRound' }
+  | { type: 'setRound'; round: string }
+  | { type: 'setMode'; mode: Mode }
+  | { type: 'setParams'; params: ExerciseParams };
 
 /**
  * The written range exercises are drawn from: C4 to C6, two octaves centred
@@ -79,12 +90,20 @@ const START: Cursor = { bar: 0, note: 0 };
 const EPSILON = 1e-9;
 
 /**
- * Series 1's first round, stopped, the loop off, at the
- * given speed (1x unless given) and with the metronome on unless turned off.
+ * Stopped, the loop off, in the given mode (the program unless given) on
+ * series 1's given round (its first unless given), with the given à la carte
+ * parameters (the first round's unless given), at the given speed (1x unless
+ * given) and with the metronome on unless turned off.
  */
 export function initialState(
   seed: number,
-  { speed = 1, metronome = true }: { speed?: Speed; metronome?: boolean } = {},
+  {
+    speed = 1,
+    metronome = true,
+    mode = 'program',
+    params,
+    round,
+  }: { speed?: Speed; metronome?: boolean; mode?: Mode; params?: ExerciseParams; round?: string } = {},
 ): PlayerState {
   const series = curriculum.series[0];
   return {
@@ -93,8 +112,10 @@ export function initialState(
     loop: 'off',
     speed,
     metronome,
+    mode,
+    params: params ?? series.rounds[0].params,
     series: series.id,
-    round: series.rounds[0].id,
+    round: round ?? series.rounds[0].id,
     seed,
     pass: 0,
   };
@@ -146,9 +167,20 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       const rounds = curriculum.series.find((s) => s.id === state.series)!.rounds;
       const next = rounds[rounds.findIndex((r) => r.id === state.round) + 1];
       if (!next) return state;
-      return { ...state, round: next.id, status: 'stopped', cursor: START, pass: state.pass + 1 };
+      return restart({ ...state, round: next.id });
     }
+    case 'setRound':
+      return restart({ ...state, round: action.round });
+    case 'setMode':
+      return restart({ ...state, mode: action.mode });
+    case 'setParams':
+      return restart({ ...state, params: action.params });
   }
+}
+
+/** The state stopped at the start of its (new) exercise, with a new pass. */
+function restart(state: PlayerState): PlayerState {
+  return { ...state, status: 'stopped', cursor: START, pass: state.pass + 1 };
 }
 
 /** The state with the cursor moved, a new pass started from there when playing. */
@@ -156,9 +188,11 @@ function moveTo(state: PlayerState, cursor: Cursor): PlayerState {
   return { ...state, cursor, pass: active(state) ? state.pass + 1 : state.pass };
 }
 
-/** The exercise the state shows. */
+/** The exercise the state shows: the round's in the program, the parameters' à la carte. */
 export function exercise(state: PlayerState, range: PitchRange): Phrase {
-  return roundExercise(state.series, state.round, state.seed, range);
+  return state.mode === 'a-la-carte'
+    ? generateExercise(state.params, state.seed, range)
+    : roundExercise(state.series, state.round, state.seed, range);
 }
 
 /** The sounding pitch of the note at a cursor. */
@@ -176,7 +210,8 @@ export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): 
 export function timeline(state: PlayerState, range: PitchRange): Entry[] {
   if (!active(state)) return [];
   const phrase = exercise(state, range);
-  const bpm = BASE_BPM * state.speed;
+  // The core counts beats of the time signature's beat unit; the speed is in quarters, so an eighth beat is twice as fast.
+  const bpm = BASE_BPM * state.speed * (phrase.time.beatUnit / 4);
   const beat = 60 / bpm;
   const barSeconds = phrase.time.beats * beat;
   const { pass } = state;

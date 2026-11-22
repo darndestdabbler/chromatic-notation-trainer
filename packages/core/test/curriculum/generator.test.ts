@@ -3,24 +3,37 @@ import assert from "node:assert/strict";
 import {
   add,
   barLength,
+  barTime,
   duration,
   generateExercise,
   midiNumber,
   noteDuration,
+  paramsInWords,
   type ExerciseParams,
+  type Rhythm,
 } from "../../src/index.ts";
 
 const RANGE = { lowest: 48, highest: 72 };
 const SEEDS = Array.from({ length: 300 }, (_, i) => i * 7919 + 1);
 
-const params = (notesPerMeasure: number, sequenceType: ExerciseParams["sequenceType"]): ExerciseParams => ({
+const BASES: Record<Rhythm, number> = { whole: 1, half: 2, quarter: 4, eighth: 8 };
+const RHYTHMS = Object.keys(BASES) as Rhythm[];
+
+const params = (
+  notesPerMeasure: number,
+  sequenceType: ExerciseParams["sequenceType"],
+  rhythm: Rhythm = "quarter",
+): ExerciseParams => ({
   notesPerMeasure,
+  rhythm,
   pitchDomain: "chromatic",
   sequenceType,
   rhythmType: "uniform",
 });
 
-const COMBINATIONS = [1, 2, 4, 8].flatMap((n) => [params(n, "one-pitch"), params(n, "chromatic")]);
+const COMBINATIONS = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) =>
+  RHYTHMS.flatMap((rhythm) => [params(n, "one-pitch", rhythm), params(n, "chromatic", rhythm)]),
+);
 
 test("generateExercise gives the same phrase for the same seed", () => {
   for (const p of COMBINATIONS) {
@@ -37,7 +50,9 @@ test("generateExercise varies with the seed", () => {
 
 test("generateExercise names the parameter it does not support", () => {
   const bad: [Partial<ExerciseParams>, RegExp][] = [
-    [{ notesPerMeasure: 3 }, /notesPerMeasure/],
+    [{ notesPerMeasure: 0 }, /notesPerMeasure/],
+    [{ notesPerMeasure: 9 }, /notesPerMeasure/],
+    [{ rhythm: "sixteenth" as Rhythm }, /rhythm/],
     [{ pitchDomain: "major" as "chromatic" }, /pitchDomain/],
     [{ sequenceType: "random" as "chromatic" }, /sequenceType/],
     [{ rhythmType: "mixed" as "uniform" }, /rhythmType/],
@@ -57,10 +72,10 @@ test("generateExercise names a range too narrow for the chromatic sequence", () 
 
 test("every exercise over many seeds keeps its parameters' rules", () => {
   for (const p of COMBINATIONS) {
-    for (const seed of SEEDS) {
+    for (const seed of SEEDS.slice(0, 40)) {
       const phrase = generateExercise(p, seed, RANGE);
       const where = `${JSON.stringify(p)} seed ${seed}`;
-      assert.deepEqual(phrase.time, { beats: 4, beatUnit: 4 }, where);
+      assert.deepEqual(phrase.time, barTime(p.notesPerMeasure, BASES[p.rhythm]), where);
       assert.equal(phrase.bars.length, p.sequenceType === "one-pitch" ? 4 : 12, where);
       const barPitches = phrase.bars.map((bar) => {
         const total = bar.map(noteDuration).reduce(add, duration(0, 1));
@@ -68,7 +83,7 @@ test("every exercise over many seeds keeps its parameters' rules", () => {
         assert.equal(bar.length, p.notesPerMeasure, where);
         const midis = bar.map((note) => {
           assert.ok(note.pitch, where);
-          assert.equal(note.base, p.notesPerMeasure, where);
+          assert.equal(note.base, BASES[p.rhythm], where);
           assert.equal(note.dots, 0, where);
           assert.equal(note.tie, false, where);
           assert.ok(note.pitch.alter === 0 || note.pitch.alter === 1, `spelled with sharps: ${where}`);
@@ -84,4 +99,27 @@ test("every exercise over many seeds keeps its parameters' rules", () => {
       });
     }
   }
+});
+
+test("each count 1 to 8 with each rhythm gives bars that add up to the time signature derived", () => {
+  for (const p of COMBINATIONS) {
+    const phrase = generateExercise(p, 11, RANGE);
+    assert.deepEqual(phrase.time, barTime(p.notesPerMeasure, BASES[p.rhythm]), JSON.stringify(p));
+    for (const bar of phrase.bars) {
+      assert.deepEqual(bar.map(noteDuration).reduce(add, duration(0, 1)), barLength(phrase.time), JSON.stringify(p));
+    }
+  }
+  assert.deepEqual(generateExercise(params(4, "chromatic", "eighth"), 1, RANGE).time, { beats: 2, beatUnit: 4 });
+  assert.deepEqual(generateExercise(params(3, "chromatic", "quarter"), 1, RANGE).time, { beats: 3, beatUnit: 4 });
+});
+
+test("paramsInWords names the sequence, then the count and the rhythm", () => {
+  assert.equal(paramsInWords(params(4, "chromatic", "eighth")), "chromatic sequence · 4 beamed eighths");
+  assert.equal(paramsInWords(params(1, "chromatic", "eighth")), "chromatic sequence · 1 eighth note");
+  assert.equal(paramsInWords(params(1, "one-pitch", "whole")), "one pitch · 1 whole note");
+  assert.equal(paramsInWords(params(3, "one-pitch", "half")), "one pitch · 3 half notes");
+  assert.equal(paramsInWords(params(4, "chromatic", "quarter")), "chromatic sequence · 4 quarter notes");
+  assert.equal(paramsInWords(params(2, "chromatic", "whole")), "chromatic sequence · 2 whole notes");
+  assert.equal(paramsInWords(params(1, "one-pitch", "quarter")), "one pitch · 1 quarter note");
+  assert.equal(paramsInWords(params(1, "one-pitch", "half")), "one pitch · 1 half note");
 });

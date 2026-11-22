@@ -1,11 +1,19 @@
 // The seeded exercise generator. One parameter set serves both a
 // learning-path round (a preset of it in curriculum.json) and, later, the
 // learner's own choice of each parameter.
-import type { Note, Phrase, Pitch, Step } from "../music/phrase";
+import { barTime, type Note, type Phrase, type Pitch, type Step } from "../music/phrase";
+
+/** The note value every note of a bar takes. */
+export type Rhythm = "whole" | "half" | "quarter" | "eighth";
+
+/** Each rhythm's note value: 1 whole, 2 half, 4 quarter, 8 eighth. */
+const RHYTHM_BASES: Record<Rhythm, number> = { whole: 1, half: 2, quarter: 4, eighth: 8 };
 
 export interface ExerciseParams {
-  /** Notes in each 4/4 bar: 1, 2, 4 or 8. */
+  /** Notes in each bar: 1 to 8; the bar's time signature follows from them and the rhythm. */
   notesPerMeasure: number;
+  /** The value of every note. */
+  rhythm: Rhythm;
   /** Where pitches come from: only `chromatic` for now. */
   pitchDomain: "chromatic";
   /** `one-pitch`: one pitch throughout; `chromatic`: one pitch a bar, a semitone up each bar. */
@@ -20,7 +28,6 @@ export interface PitchRange {
   highest: number;
 }
 
-const NOTES_PER_MEASURE = [1, 2, 4, 8];
 const ONE_PITCH_BARS = 4;
 const CHROMATIC_BARS = 12;
 
@@ -38,17 +45,34 @@ export function generateExercise(params: ExerciseParams, seed: number, range: Pi
     params.sequenceType === "one-pitch"
       ? new Array<number>(ONE_PITCH_BARS).fill(pick(random, range.lowest, range.highest, "range"))
       : chromaticBars(random, range);
+  const base = RHYTHM_BASES[params.rhythm];
   return {
-    time: { beats: 4, beatUnit: 4 },
+    time: barTime(params.notesPerMeasure, base),
     key: { tonic: { step: "c", alter: 0 }, mode: "major" },
-    bars: bars.map((midi) => uniformBar(midi, params.notesPerMeasure)),
+    bars: bars.map((midi) => uniformBar(midi, params.notesPerMeasure, base)),
   };
 }
 
+const RHYTHM_WORDS: Record<Rhythm, [string, string]> = {
+  whole: ["whole note", "whole notes"],
+  half: ["half note", "half notes"],
+  quarter: ["quarter note", "quarter notes"],
+  eighth: ["eighth note", "beamed eighths"],
+};
+
+/** A parameter set in words, as the banner and the folded rows show it: "chromatic sequence · 4 beamed eighths". */
+export function paramsInWords(params: ExerciseParams): string {
+  const sequence = params.sequenceType === "one-pitch" ? "one pitch" : "chromatic sequence";
+  const n = params.notesPerMeasure;
+  return `${sequence} · ${n} ${RHYTHM_WORDS[params.rhythm][n === 1 ? 0 : 1]}`;
+}
+
 function check(params: ExerciseParams): void {
-  if (!NOTES_PER_MEASURE.includes(params.notesPerMeasure)) {
+  const n = params.notesPerMeasure;
+  if (!Number.isInteger(n) || n < 1 || n > 8) {
     throw new RangeError(`unsupported notesPerMeasure: ${params.notesPerMeasure}`);
   }
+  if (!Object.hasOwn(RHYTHM_BASES, params.rhythm)) throw new RangeError(`unsupported rhythm: ${params.rhythm}`);
   if (params.pitchDomain !== "chromatic") throw new RangeError(`unsupported pitchDomain: ${params.pitchDomain}`);
   if (params.sequenceType !== "one-pitch" && params.sequenceType !== "chromatic") {
     throw new RangeError(`unsupported sequenceType: ${params.sequenceType}`);
@@ -61,8 +85,8 @@ function chromaticBars(random: () => number, range: PitchRange): number[] {
   return Array.from({ length: CHROMATIC_BARS }, (_, i) => start + i);
 }
 
-function uniformBar(midi: number, notes: number): Note[] {
-  return Array.from({ length: notes }, () => ({ pitch: spell(midi), base: notes, dots: 0, tie: false }));
+function uniformBar(midi: number, notes: number, base: number): Note[] {
+  return Array.from({ length: notes }, () => ({ pitch: spell(midi), base, dots: 0, tie: false }));
 }
 
 /** A MIDI number as a pitch spelled with sharps: 48 is `c`, 60 is `c'`. */

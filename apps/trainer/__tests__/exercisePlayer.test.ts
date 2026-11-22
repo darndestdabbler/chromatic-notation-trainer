@@ -1,3 +1,5 @@
+import { generateExercise, midiNumber, roundExercise, type ExerciseParams } from '@cnt/core';
+
 import {
   exercise,
   initialState,
@@ -33,6 +35,7 @@ test('the player starts stopped on series 1, round whole, at 1x, at the start', 
   const state = initialState(5);
   expect(state).toMatchObject({
     status: 'stopped',
+    mode: 'program',
     series: 1,
     round: 'whole',
     speed: 1,
@@ -244,4 +247,97 @@ test('next round moves whole to half to quarter to eighth, and stays on the last
   expect(rounds).toEqual(['whole', 'half', 'quarter', 'eighth', 'eighth']);
   expect(state.status).toBe('stopped');
   expect(exercise(state, RANGE).bars[0]).toHaveLength(8);
+});
+
+const THREE_QUARTERS: ExerciseParams = {
+  notesPerMeasure: 3,
+  rhythm: 'quarter',
+  pitchDomain: 'chromatic',
+  sequenceType: 'one-pitch',
+  rhythmType: 'uniform',
+};
+const FOUR_EIGHTHS: ExerciseParams = { ...THREE_QUARTERS, notesPerMeasure: 4, rhythm: 'eighth', sequenceType: 'chromatic' };
+
+test('the player starts in the mode, on the round and with the parameters given', () => {
+  const state = initialState(5, { mode: 'a-la-carte', params: THREE_QUARTERS, round: 'quarter' });
+  expect(state).toMatchObject({ mode: 'a-la-carte', params: THREE_QUARTERS, round: 'quarter' });
+});
+
+test("a la carte the exercise is the generator's for the state's parameters and seed", () => {
+  const state = initialState(5, { mode: 'a-la-carte', params: FOUR_EIGHTHS });
+  expect(exercise(state, RANGE)).toEqual(generateExercise(FOUR_EIGHTHS, 5, RANGE));
+  expect(exercise(state, RANGE).time).toEqual({ beats: 2, beatUnit: 4 });
+});
+
+test('setParams changes the exercise and stops at the start', () => {
+  const playing = tickTo(run(initialState(5, { mode: 'a-la-carte', params: FOUR_EIGHTHS }), { type: 'play' }), 2);
+  const state = reduce(playing, { type: 'setParams', params: THREE_QUARTERS });
+  expect(state).toMatchObject({ status: 'stopped', params: THREE_QUARTERS, cursor: { bar: 0, note: 0 }, pass: playing.pass + 1 });
+  expect(exercise(state, RANGE)).toEqual(generateExercise(THREE_QUARTERS, 5, RANGE));
+});
+
+test('a new seed a la carte gives another exercise of the same parameters', () => {
+  const state = initialState(5, { mode: 'a-la-carte', params: FOUR_EIGHTHS });
+  const shape = (s: PlayerState) => exercise(s, RANGE).bars.map((bar) => bar.map((note) => note.base));
+  const start = (s: PlayerState) => midiNumber(exercise(s, RANGE).bars[0][0].pitch!);
+  const others = Array.from({ length: 10 }, (_, i) => reduce(state, { type: 'newSeed', seed: 100 + i }));
+  for (const other of others) {
+    expect(other.params).toEqual(FOUR_EIGHTHS);
+    expect(exercise(other, RANGE).time).toEqual(exercise(state, RANGE).time);
+    expect(shape(other)).toEqual(shape(state));
+  }
+  expect(others.some((other) => start(other) !== start(state))).toBe(true);
+});
+
+test("setMode switches between the round's exercise and the parameters', stopping at the start", () => {
+  const program = initialState(5, { params: THREE_QUARTERS, round: 'half' });
+  expect(exercise(program, RANGE)).toEqual(roundExercise(1, 'half', 5, RANGE));
+  const alaCarte = reduce(tickTo(run(program, { type: 'play' }), 1), { type: 'setMode', mode: 'a-la-carte' });
+  expect(alaCarte).toMatchObject({ mode: 'a-la-carte', status: 'stopped', cursor: { bar: 0, note: 0 } });
+  expect(exercise(alaCarte, RANGE)).toEqual(generateExercise(THREE_QUARTERS, 5, RANGE));
+  expect(exercise(reduce(alaCarte, { type: 'setMode', mode: 'program' }), RANGE)).toEqual(roundExercise(1, 'half', 5, RANGE));
+});
+
+test('setRound goes to that round, stopped at the start', () => {
+  const state = reduce(run(initialState(5), { type: 'play' }), { type: 'setRound', round: 'quarter' });
+  expect(state).toMatchObject({ round: 'quarter', status: 'stopped', cursor: { bar: 0, note: 0 } });
+  expect(exercise(state, RANGE)).toEqual(roundExercise(1, 'quarter', 5, RANGE));
+});
+
+test('the timeline of a 3/4 bar counts in three clicks, then plays a note a beat', () => {
+  const state = run(initialState(5, { mode: 'a-la-carte', params: THREE_QUARTERS }), { type: 'play' });
+  const entries = timeline(state, RANGE);
+  expect(sounds(entries.slice(0, 3))).toEqual([
+    [0, { kind: 'click', accent: true }],
+    [1, { kind: 'click', accent: false }],
+    [2, { kind: 'click', accent: false }],
+  ]);
+  const notes = entries.filter((e) => e.sound?.kind === 'note').slice(0, 4);
+  expect(notes.map((e) => e.at)).toEqual([3, 4, 5, 6]);
+  expect(notes.map((e) => e.cursor)).toEqual([
+    { bar: 0, note: 0 },
+    { bar: 0, note: 1 },
+    { bar: 0, note: 2 },
+    { bar: 1, note: 0 },
+  ]);
+});
+
+test('at 1x a 3/8 bar counts in three eighth clicks in 1.5 seconds, its eighths half a second each, while 3/4 keeps three seconds', () => {
+  const threeEighths: ExerciseParams = { ...THREE_QUARTERS, rhythm: 'eighth' };
+  const state = run(initialState(5, { mode: 'a-la-carte', params: threeEighths }), { type: 'play' });
+  expect(exercise(state, RANGE).time).toEqual({ beats: 3, beatUnit: 8 });
+  const entries = timeline(state, RANGE);
+  expect(sounds(entries.slice(0, 3))).toEqual([
+    [0, { kind: 'click', accent: true }],
+    [0.5, { kind: 'click', accent: false }],
+    [1, { kind: 'click', accent: false }],
+  ]);
+  const notes = entries.filter((e) => e.sound?.kind === 'note').slice(0, 4);
+  expect(notes.map((e) => e.at)).toEqual([1.5, 2, 2.5, 3]);
+  // Four eighths (2/4) play their eighths at the same half second.
+  const twoFour = run(initialState(5, { mode: 'a-la-carte', params: { ...threeEighths, notesPerMeasure: 4 } }), { type: 'play' });
+  const twoFourNotes = timeline(twoFour, RANGE).filter((e) => e.sound?.kind === 'note').slice(0, 2);
+  expect(twoFourNotes.map((e) => e.at)).toEqual([2, 2.5]);
+  const threeFour = run(initialState(5, { mode: 'a-la-carte', params: THREE_QUARTERS }), { type: 'play' });
+  expect(timeline(threeFour, RANGE).find((e) => e.sound?.kind === 'note')!.at).toBe(3);
 });

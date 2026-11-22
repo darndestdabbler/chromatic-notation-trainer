@@ -1,7 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { add, barLength, duration, midiNumber, noteDuration, parsePhrase } from "../../src/index.ts";
+import { add, barLength, barTime, duration, midiNumber, noteDuration, parsePhrase } from "../../src/index.ts";
 import { phrases, subsetOnly } from "./phrases.ts";
+
+test("barTime counts a bar in quarters when it can, else in eighths", () => {
+  assert.deepEqual(barTime(4, 8), { beats: 2, beatUnit: 4 });
+  assert.deepEqual(barTime(8, 8), { beats: 4, beatUnit: 4 });
+  assert.deepEqual(barTime(3, 8), { beats: 3, beatUnit: 8 });
+  assert.deepEqual(barTime(3, 4), { beats: 3, beatUnit: 4 });
+  assert.deepEqual(barTime(1, 1), { beats: 4, beatUnit: 4 });
+  assert.deepEqual(barTime(2, 2), { beats: 4, beatUnit: 4 });
+});
+
+test("barTime's bar holds exactly its notes, for each count 1 to 8 and each value", () => {
+  for (let count = 1; count <= 8; count++) {
+    for (const base of [1, 2, 4, 8]) {
+      const notes = Array.from({ length: count }, () => ({ pitch: null, base, dots: 0, tie: false }));
+      const total = notes.map(noteDuration).reduce(add, duration(0, 1));
+      assert.deepEqual(total, barLength(barTime(count, base)), `${count} of ${base}`);
+    }
+  }
+});
+
+test("barTime names a bad count or base", () => {
+  for (const count of [0, 9, 2.5]) assert.throws(() => barTime(count, 4), (e: unknown) => e instanceof RangeError && /count/.test(e.message));
+  for (const base of [3, 16]) assert.throws(() => barTime(4, base), (e: unknown) => e instanceof RangeError && /base/.test(e.message));
+});
 
 test("midiNumber puts c' on middle C and counts octave marks and alterations", () => {
   assert.equal(midiNumber({ step: "c", alter: 0, octave: 1 }), 60);

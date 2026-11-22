@@ -1,19 +1,23 @@
 import {
   appTitle,
+  barTime,
   colourblindSafe,
   curriculum,
   fingeringSvg,
   midiNumber,
+  paramsInWords,
   phraseScene,
   phraseSceneToSvg,
   piano,
   type ExerciseParams,
   type Notation,
+  type Pack,
   type Phrase,
   type PhraseLine,
+  type Rhythm,
 } from '@cnt/core';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
@@ -22,7 +26,7 @@ import { expoAudioPort } from '@/audio/expoAudioPort';
 import { CLICK_SAMPLE, PIANO_SAMPLES, playClick, playPiano } from '@/audio/pianoBank';
 import { centreBar } from '@/layout/centreBar';
 import { fitMeasure } from '@/layout/fitMeasure';
-import { usePack } from '@/pack/packStore';
+import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   exercise,
   initialState,
@@ -44,16 +48,19 @@ const LEAD = 0;
 
 const LOOPS: Loop[] = ['off', 'bar', 'sequence'];
 const LOOP_CAPTIONS: Record<Loop, string> = { off: 'Off', bar: 'Bar', sequence: 'Sequence' };
-const RHYTHMS: Record<number, string> = { 1: 'whole notes', 2: 'half notes', 4: 'quarter notes', 8: 'beamed eighths' };
+const SEQUENCES: [ExerciseParams['sequenceType'], string][] = [
+  ['one-pitch', 'One pitch'],
+  ['chromatic', 'Chromatic sequence'],
+];
+/** Each rhythm's caption and note value. */
+const RHYTHMS: [Rhythm, string, number][] = [
+  ['whole', 'Whole', 1],
+  ['half', 'Half', 2],
+  ['quarter', 'Quarter', 4],
+  ['eighth', 'Beamed eighths', 8],
+];
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
-
-/** A round's parameters in words: its sequence, note count and rhythm. */
-function inWords(params: ExerciseParams): string {
-  const sequence = params.sequenceType === 'one-pitch' ? 'One pitch' : 'Chromatic sequence';
-  const n = params.notesPerMeasure;
-  return `${sequence} · ${n} ${n === 1 ? 'note' : 'notes'} a bar · ${RHYTHMS[n] ?? 'even notes'}`;
-}
 
 /**
  * The practice screen: the title, the round, a strip with the instrument and
@@ -68,9 +75,16 @@ export default function PracticeScreen() {
     [pack, stored.colourblindSafe],
   );
   const [state, dispatch] = useReducer(reduce, undefined, () =>
-    initialState(newSeed(), { speed: stored.speed, metronome: stored.metronome }),
+    initialState(newSeed(), {
+      speed: stored.speed,
+      metronome: stored.metronome,
+      mode: stored.mode,
+      params: stored.alaCarte,
+      round: stored.round,
+    }),
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [rowsOpen, setRowsOpen] = useState(false);
   const [choosingInstrument, setChoosingInstrument] = useState(false);
 
   const windowSize = useWindowDimensions();
@@ -82,7 +96,10 @@ export default function PracticeScreen() {
   const column = Math.min(windowSize.width, COLUMN_PIXELS);
   const height = viewHeight ?? windowSize.height;
 
-  const phrase = useMemo(() => exercise(state, RANGE), [state.series, state.round, state.seed]);
+  const phrase = useMemo(
+    () => exercise(state, RANGE),
+    [state.mode, state.params, state.series, state.round, state.seed],
+  );
   const measures = useMemo(
     () => staffMeasures(notation, phrase, (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD)),
     [notation, phrase, column, height, above, below],
@@ -103,6 +120,14 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.speed, stored.metronome]);
 
+  // Follow the stored mode, à la carte parameters and round: each is stored first, then followed here.
+  useEffect(() => {
+    if (stored.mode !== state.mode) dispatch({ type: 'setMode', mode: stored.mode });
+    if (stored.alaCarte !== state.params) dispatch({ type: 'setParams', params: stored.alaCarte });
+    if (stored.round !== state.round) dispatch({ type: 'setRound', round: stored.round });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stored.mode, stored.alaCarte, stored.round]);
+
   // Run the current pass: each entry sounds and moves the cursor when due.
   useEffect(() => {
     const timers = timeline(state, RANGE).map((entry) =>
@@ -120,14 +145,23 @@ export default function PracticeScreen() {
   const running = state.status === 'count-in' || state.status === 'playing';
   const series = curriculum.series.find((s) => s.id === state.series)!;
   const round = series.rounds.find((r) => r.id === state.round)!;
-  const bar = `Bar ${state.cursor.bar + 1} of ${measures.length}`;
+  const nextRound = series.rounds[series.rounds.indexOf(round) + 1];
+  const alaCarte = state.mode === 'a-la-carte';
+  const bar =`Bar ${state.cursor.bar + 1} of ${measures.length}`;
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
     playPiano(expoAudioPort, soundAt(state, RANGE, cursor));
   };
+  /** A new seed for New: two seeds can draw the same exercise, so draw again (a bounded few times) until it differs. */
+  const newExercise = () => {
+    const shown = JSON.stringify(phrase);
+    let seed = newSeed();
+    for (let i = 0; i < 20 && JSON.stringify(exercise({ ...state, seed }, RANGE)) === shown; i++) seed = newSeed();
+    dispatch({ type: 'newSeed', seed });
+  };
   const nextLoop = LOOPS[(LOOPS.indexOf(state.loop) + 1) % LOOPS.length];
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
-  const open = (path: '/settings' | '/pack') => {
+  const open = (path: '/settings' | '/progress' | '/about') => {
     setMenuOpen(false);
     router.push(path);
   };
@@ -154,16 +188,32 @@ export default function PracticeScreen() {
             {menuOpen && (
               <View style={styles.list}>
                 <ListItem label="Settings" onPress={() => open('/settings')} />
-                <ListItem label="Notation pack" onPress={() => open('/pack')} />
+                <ListItem label="Progress" onPress={() => open('/progress')} />
+                <ListItem label="About" onPress={() => open('/about')} />
               </View>
             )}
 
-            <View style={styles.banner}>
-              <Text style={styles.bannerTitle}>
-                Series {series.id} · {round.name}
-              </Text>
-              <Text style={styles.bannerWords}>{inWords(round.params)}</Text>
-            </View>
+            {!alaCarte ? (
+              <View style={styles.banner}>
+                <Text style={styles.bannerTitle}>
+                  Series {series.id} · {round.name}
+                </Text>
+                <Text style={styles.bannerWords}>{paramsInWords(round.params)}</Text>
+              </View>
+            ) : rowsOpen ? (
+              <Rows pack={pack} params={stored.alaCarte} onFold={() => setRowsOpen(false)} />
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Exercise: ${pack.manifest.name}, ${paramsInWords(stored.alaCarte)}`}
+                accessibilityHint="Opens the exercise's rows"
+                accessibilityState={{ expanded: false }}
+                onPress={() => setRowsOpen(true)}
+                style={styles.banner}>
+                <Text style={styles.bannerTitle}>{pack.manifest.name}</Text>
+                <Text style={styles.bannerWords}>{paramsInWords(stored.alaCarte)}</Text>
+              </Pressable>
+            )}
 
             <View style={styles.strip}>
               <Pressable
@@ -175,13 +225,24 @@ export default function PracticeScreen() {
                 <Text style={styles.chipText}>{instrument.name} ▾</Text>
               </Pressable>
               <Text style={styles.bar}>{bar}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Next round"
-                onPress={() => dispatch({ type: 'nextRound' })}
-                style={styles.chip}>
-                <Text style={styles.chipText}>Next round</Text>
-              </Pressable>
+              {alaCarte ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="New"
+                  accessibilityHint="A new exercise of the same parameters"
+                  onPress={newExercise}
+                  style={styles.chip}>
+                  <Text style={styles.chipText}>New</Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Next round"
+                  onPress={() => nextRound && void settings.update({ round: nextRound.id })}
+                  style={styles.chip}>
+                  <Text style={styles.chipText}>Next round</Text>
+                </Pressable>
+              )}
             </View>
             {choosingInstrument && (
               <View style={styles.list}>
@@ -256,6 +317,91 @@ export default function PracticeScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/**
+ * The à la carte rows (the mockup's frame 2): the notation, the sequence, the
+ * rhythm and the note count with the bar it makes. Each change is stored, and
+ * the screen follows it.
+ */
+function Rows({ pack, params, onFold }: { pack: Pack; params: ExerciseParams; onFold: () => void }) {
+  const change = (next: Partial<ExerciseParams>) => void settings.update({ alaCarte: { ...params, ...next } });
+  const count = params.notesPerMeasure;
+  const base = RHYTHMS.find(([r]) => r === params.rhythm)![2];
+  const time = barTime(count, base);
+  // The bundled packs, and the current one when it was loaded from a URL.
+  const choices = BUNDLED_PACKS.some((p) => p.url === pack.url) ? BUNDLED_PACKS : [...BUNDLED_PACKS, pack];
+  return (
+    <View style={styles.rows}>
+      <Row label="Notation">
+        {choices.map((p) => (
+          <Chip key={p.url} label={p.manifest.name} selected={p.url === pack.url} onPress={() => void packs.choose(p)} />
+        ))}
+        <Chip label="Load from URL" onPress={() => router.push('/pack')} />
+      </Row>
+      <Row label="Sequence">
+        {SEQUENCES.map(([value, label]) => (
+          <Chip
+            key={value}
+            label={label}
+            selected={params.sequenceType === value}
+            onPress={() => change({ sequenceType: value })}
+          />
+        ))}
+      </Row>
+      <Row label="Rhythm">
+        {RHYTHMS.map(([value, label]) => (
+          <Chip key={value} label={label} selected={params.rhythm === value} onPress={() => change({ rhythm: value })} />
+        ))}
+      </Row>
+      <Row label="Note count">
+        <Chip label="−" name="Fewer notes" disabled={count <= 1} onPress={() => change({ notesPerMeasure: count - 1 })} />
+        <Text style={styles.count} accessibilityLabel={`Note count: ${count}`}>
+          {count}
+        </Text>
+        <Chip label="+" name="More notes" disabled={count >= 8} onPress={() => change({ notesPerMeasure: count + 1 })} />
+        <Text style={styles.rowNote}>
+          = one {time.beats}/{time.beatUnit} bar
+        </Text>
+      </Row>
+      <Chip label="Done" name="Fold the rows" onPress={onFold} />
+    </View>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <View style={styles.rowChoices}>{children}</View>
+    </View>
+  );
+}
+
+function Chip({
+  label,
+  name = label,
+  selected = false,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  name?: string;
+  selected?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[styles.chip, selected && styles.chipSelected, disabled && styles.disabled]}>
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -396,6 +542,15 @@ const styles = StyleSheet.create({
   },
   chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#e8e8e8' },
   chipText: { fontSize: 15, fontWeight: '600' },
+  chipSelected: { backgroundColor: '#1e88e5' },
+  chipTextSelected: { color: '#ffffff' },
+  disabled: { opacity: 0.4 },
+  rows: { marginHorizontal: PAD, padding: 12, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
+  row: { gap: 6 },
+  rowLabel: { fontSize: 14, fontWeight: '600', color: '#444444' },
+  rowChoices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  count: { minWidth: 24, textAlign: 'center', fontSize: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  rowNote: { fontSize: 15, color: '#444444' },
   bar: { fontSize: 15, fontVariant: ['tabular-nums'] },
   measure: { alignItems: 'center', padding: PAD },
   keyboard: { alignItems: 'center', paddingHorizontal: PAD },

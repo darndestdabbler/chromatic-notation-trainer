@@ -1,13 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { piano, type Instrument } from '@cnt/core';
+import { curriculum, generateExercise, piano, type ExerciseParams, type Instrument } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
-import { SPEEDS, type Speed } from '@/player/exercisePlayer';
+import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
 
 /** The instruments the picker offers. */
 export const INSTRUMENTS: readonly Instrument[] = [piano];
 
+/** Follow the training program's rounds, or set the exercise's parameters directly. */
+export type Mode = 'program' | 'a-la-carte';
+const MODES: readonly Mode[] = ['program', 'a-la-carte'];
+
+/** Series 1's rounds, the program's only series for now. */
+const ROUNDS = curriculum.series[0].rounds;
+
 export interface Settings {
+  /** Whether the practice screen follows the training program or the learner's own parameters. */
+  mode: Mode;
+  /** The parameters the exercise is generated from in à la carte. */
+  alaCarte: ExerciseParams;
+  /** The id of the series 1 round the learner is on in the training program. */
+  round: string;
   /** The exercise player's speed. */
   speed: Speed;
   /** Whether noteheads are drawn in the colourblind-safe palette rather than the pack's own colours. */
@@ -18,8 +31,20 @@ export interface Settings {
   instrument: string;
 }
 
-/** A new learner's settings: the metronome is off until they turn it on. */
-export const DEFAULT_SETTINGS: Settings = { speed: 1, colourblindSafe: false, metronome: false, instrument: piano.id };
+/**
+ * A new learner's settings: the training program from its first round, à la
+ * carte ready with the chromatic sequence in four beamed eighths, and the
+ * metronome off until they turn it on.
+ */
+export const DEFAULT_SETTINGS: Settings = {
+  mode: 'program',
+  alaCarte: { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' },
+  round: ROUNDS[0].id,
+  speed: 1,
+  colourblindSafe: false,
+  metronome: false,
+  instrument: piano.id,
+};
 
 /** The part of AsyncStorage the stores use, so a test can hand them a fake. */
 export interface KeyValueStorage {
@@ -36,13 +61,29 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { speed, colourblindSafe, metronome, instrument } = stored;
+  const { mode, alaCarte, round, speed, colourblindSafe, metronome, instrument } = stored;
   return {
+    mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
+    alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
+    round: ROUNDS.some((r) => r.id === round) ? (round as string) : DEFAULT_SETTINGS.round,
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     metronome: typeof metronome === 'boolean' ? metronome : DEFAULT_SETTINGS.metronome,
     instrument: INSTRUMENTS.some((i) => i.id === instrument) ? (instrument as string) : DEFAULT_SETTINGS.instrument,
   };
+}
+
+/** Kept à la carte parameters, or undefined unless the generator accepts them. */
+function readParams(value: unknown): ExerciseParams | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType } = value as ExerciseParams;
+  const params = { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType };
+  try {
+    generateExercise(params, 0, RANGE);
+    return params;
+  } catch {
+    return undefined;
+  }
 }
 
 /** The settings, kept in `storage`: the defaults until `restore` reads what was kept. */

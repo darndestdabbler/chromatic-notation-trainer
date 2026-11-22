@@ -51,6 +51,18 @@ export function barLength(time: TimeSignature): Duration {
   return duration(time.beats, time.beatUnit);
 }
 
+/**
+ * The time signature of one bar holding `count` notes (1 to 8) of value
+ * `base` (1, 2, 4 or 8): counted in quarters when the bar is a whole number
+ * of them (four eighths are 2/4), else in eighths (three eighths are 3/8).
+ */
+export function barTime(count: number, base: number): TimeSignature {
+  if (!Number.isInteger(count) || count < 1 || count > 8) throw new RangeError(`unsupported count: ${count}`);
+  if (![1, 2, 4, 8].includes(base)) throw new RangeError(`unsupported base: ${base}`);
+  const quarters = (4 * count) / base;
+  return Number.isInteger(quarters) ? { beats: quarters, beatUnit: 4 } : { beats: count, beatUnit: 8 };
+}
+
 export function noteDuration(note: Note): Duration {
   return noteValue(note.base, note.dots);
 }

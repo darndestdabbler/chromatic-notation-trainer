@@ -7,22 +7,22 @@
         {
           "id": "whole",
           "name": "Whole notes",
-          "params": { "notesPerMeasure": 1, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+          "params": { "notesPerMeasure": 1, "rhythm": "whole", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
         },
         {
           "id": "half",
           "name": "Half notes",
-          "params": { "notesPerMeasure": 2, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+          "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
         },
         {
           "id": "quarter",
           "name": "Quarter notes",
-          "params": { "notesPerMeasure": 4, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+          "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
         },
         {
           "id": "eighth",
           "name": "Eighth notes",
-          "params": { "notesPerMeasure": 8, "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+          "params": { "notesPerMeasure": 8, "rhythm": "eighth", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
         }
       ]
     }

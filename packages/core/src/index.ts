@@ -18,12 +18,12 @@ export type { Fetch, Manifest, Pack } from "./pack/pack";
 
 export { add, compare, duration, noteValue, BASES } from "./music/duration";
 export type { Duration } from "./music/duration";
-export { barLength, midiNumber, noteDuration, STEP_SEMITONES } from "./music/phrase";
+export { barLength, barTime, midiNumber, noteDuration, STEP_SEMITONES } from "./music/phrase";
 export type { Key, Note, Phrase, Pitch, Step, TimeSignature } from "./music/phrase";
 export { LilyPondError, parsePhrase, printPhrase } from "./music/lilypond";
 
-export { generateExercise } from "./curriculum/generator";
-export type { ExerciseParams, PitchRange } from "./curriculum/generator";
+export { generateExercise, paramsInWords } from "./curriculum/generator";
+export type { ExerciseParams, PitchRange, Rhythm } from "./curriculum/generator";
 export { curriculum, roundExercise, roundParams } from "./curriculum/curriculum";
 export type { Curriculum, Round, Series } from "./curriculum/curriculum";
 

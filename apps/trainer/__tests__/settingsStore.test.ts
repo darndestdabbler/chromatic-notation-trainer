@@ -14,8 +14,18 @@ function fakeStorage(items: Record<string, string> = {}) {
   return { storage, items };
 }
 
-test('the defaults are 1x, the pack\'s own colours, the metronome off and the piano', () => {
-  expect(DEFAULT_SETTINGS).toEqual({ speed: 1, colourblindSafe: false, metronome: false, instrument: 'piano' });
+const EIGHTHS = { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' } as const;
+
+test('the defaults are the program from its first round, 1x, the pack\'s own colours, the metronome off and the piano', () => {
+  expect(DEFAULT_SETTINGS).toEqual({
+    mode: 'program',
+    alaCarte: EIGHTHS,
+    round: 'whole',
+    speed: 1,
+    colourblindSafe: false,
+    metronome: false,
+    instrument: 'piano',
+  });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano']);
 });
 
@@ -40,6 +50,29 @@ test('update changes the settings at once, tells subscribers and keeps them for 
   const restarted = settingsStore(storage);
   await restarted.restore();
   expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, metronome: true, colourblindSafe: true });
+});
+
+test('update keeps the mode, the à la carte parameters and the round, and a restart restores them', async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  const threeHalves = { ...EIGHTHS, notesPerMeasure: 3, rhythm: 'half' as const, sequenceType: 'one-pitch' as const };
+  await store.update({ mode: 'a-la-carte', alaCarte: threeHalves, round: 'quarter' });
+
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, mode: 'a-la-carte', alaCarte: threeHalves, round: 'quarter' });
+});
+
+test('readSettings takes the default for a bad mode, parameters the generator refuses and an unknown round', () => {
+  const read = (kept: object) => readSettings(JSON.stringify(kept));
+  expect(read({ mode: 'freestyle' }).mode).toBe('program');
+  expect(read({ mode: 'a-la-carte' }).mode).toBe('a-la-carte');
+  expect(read({ alaCarte: { ...EIGHTHS, notesPerMeasure: 9 } }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: { ...EIGHTHS, rhythm: 'sixteenth' } }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: 'eighths' }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: { ...EIGHTHS, notesPerMeasure: 5, extra: true } }).alaCarte).toEqual({ ...EIGHTHS, notesPerMeasure: 5 });
+  expect(read({ round: 'sixteenth' }).round).toBe('whole');
+  expect(read({ round: 'eighth' }).round).toBe('eighth');
 });
 
 test('an unsubscribed listener is not told', async () => {

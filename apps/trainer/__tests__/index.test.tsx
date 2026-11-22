@@ -1,4 +1,12 @@
-import { appTitle, KEY_COLOURS, midiNumber, PRESSED_STROKE, roundExercise } from '@cnt/core';
+import {
+  appTitle,
+  generateExercise,
+  KEY_COLOURS,
+  midiNumber,
+  PRESSED_STROKE,
+  roundExercise,
+  type ExerciseParams,
+} from '@cnt/core';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Dimensions } from 'react-native';
@@ -7,6 +15,7 @@ import { expoAudioPort } from '../src/audio/expoAudioPort';
 import { CLICK_SAMPLE, PIANO_SAMPLES, pianoSample } from '../src/audio/pianoBank';
 import PracticeScreen, { COLUMN_PIXELS } from '../src/app/index';
 import PackScreen from '../src/app/pack';
+import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
 import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
 
@@ -40,7 +49,8 @@ afterEach(async () => {
 
 const SEED = Math.floor(0.5 * 2 ** 31);
 /** The exercise the screen shows once Math.random is fixed at 0.5. */
-const fixedExercise = (round = 'whole') => roundExercise(1, round, SEED, { lowest: 60, highest: 84 });
+const RANGE = { lowest: 60, highest: 84 };
+const fixedExercise = (round = 'whole') => roundExercise(1, round, SEED, RANGE);
 
 /** The drawn measure: its SVG, its viewBox's left, its pixels per unit, its heads' x and those in the cursor band. */
 function measure() {
@@ -72,7 +82,7 @@ test('the screen draws the title, the banner, the strip, the measure, the keyboa
   expect(screen.getByText(appTitle)).toBeTruthy();
   expect(button('Menu')).toBeTruthy();
   expect(screen.getByText('Series 1 · Whole notes')).toBeTruthy();
-  expect(screen.getByText('Chromatic sequence · 1 note a bar · whole notes')).toBeTruthy();
+  expect(screen.getByText('chromatic sequence · 1 whole note')).toBeTruthy();
   expect(button('Instrument: Piano')).toBeTruthy();
   expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
   expect(button('Next round')).toBeTruthy();
@@ -96,11 +106,12 @@ test('the measure draws no clef: the first bar is four Kite heads, all in the cu
   expect(first.highlighted).toEqual(first.heads);
 });
 
-test('the banner follows next round', async () => {
+test('the banner follows next round, which is kept', async () => {
   await render(<PracticeScreen />);
   await press('Next round');
+  expect(settings.get().round).toBe('half');
   expect(screen.getByText('Series 1 · Half notes')).toBeTruthy();
-  expect(screen.getByText('Chromatic sequence · 2 notes a bar · half notes')).toBeTruthy();
+  expect(screen.getByText('chromatic sequence · 2 half notes')).toBeTruthy();
 });
 
 test('play counts in, then moves the cursor bar by bar; pause stops it', async () => {
@@ -226,15 +237,29 @@ test('the instrument button opens the instrument choice', async () => {
   expect(screen.queryByRole('button', { name: 'Piano' })).toBeNull();
 });
 
-test('the menu reaches the settings and the pack screen', async () => {
+test('the menu opens Settings, Progress and About, closing as it goes', async () => {
   await render(<PracticeScreen />);
   expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
-  await press('Menu');
-  await press('Settings');
-  expect(router.push).toHaveBeenCalledWith('/settings');
-  await press('Menu');
-  await press('Notation pack');
-  expect(router.push).toHaveBeenCalledWith('/pack');
+  for (const [name, path] of [
+    ['Settings', '/settings'],
+    ['Progress', '/progress'],
+    ['About', '/about'],
+  ]) {
+    await press('Menu');
+    expect(button('Menu').props.accessibilityState).toMatchObject({ expanded: true });
+    await press(name);
+    expect(router.push).toHaveBeenLastCalledWith(path);
+    expect(screen.queryByRole('button', { name })).toBeNull();
+  }
+});
+
+test('choosing a la carte in Settings shows the rows, folded, and New on the practice screen', async () => {
+  await render(<SettingsScreen />);
+  await press('À la carte');
+  await render(<PracticeScreen />);
+  expect(button(/^Exercise: Kite 4-369, /)).toBeTruthy();
+  expect(button('New')).toBeTruthy();
+  expect(screen.queryByText(/^Series 1/)).toBeNull();
 });
 
 test('opening the screen preloads every piano sample and the click', async () => {
@@ -299,4 +324,113 @@ test("choosing 45deg-369 on the pack screen draws the measure's heads in the 45d
   const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
   expect(paths.some((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(false);
   await act(() => packs.choose(kite));
+});
+
+const FOUR_EIGHTHS: ExerciseParams = {
+  notesPerMeasure: 4,
+  rhythm: 'eighth',
+  pitchDomain: 'chromatic',
+  sequenceType: 'chromatic',
+  rhythmType: 'uniform',
+};
+const THREE_QUARTERS: ExerciseParams = { ...FOUR_EIGHTHS, notesPerMeasure: 3, rhythm: 'quarter', sequenceType: 'one-pitch' };
+
+/** Renders the practice screen in à la carte with these parameters. */
+async function renderAlaCarte(params = FOUR_EIGHTHS) {
+  await act(() => settings.update({ mode: 'a-la-carte', alaCarte: params }));
+  await render(<PracticeScreen />);
+}
+
+test('a la carte the rows are folded to the notation and the words, and a tap opens them; Done folds them', async () => {
+  await renderAlaCarte();
+  expect(screen.queryByText(/^Series 1/)).toBeNull();
+  expect(screen.getByText('Kite 4-369')).toBeTruthy();
+  expect(screen.getByText('chromatic sequence · 4 beamed eighths')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
+  await press('Exercise: Kite 4-369, chromatic sequence · 4 beamed eighths');
+  for (const name of ['Kite 4-369', '45deg-369', 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
+    expect(button(name)).toBeTruthy();
+  }
+  expect(button('Beamed eighths').props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.getByText('= one 2/4 bar')).toBeTruthy();
+  await press('Fold the rows');
+  expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
+  expect(button(/^Exercise: /)).toBeTruthy();
+});
+
+test('changing a row changes the measure drawn and keeps the parameters; the note count shows its bar', async () => {
+  await renderAlaCarte();
+  await press(/^Exercise: /);
+  let before = measure().xml;
+  await press('Half');
+  expect(measure().xml).not.toEqual(before);
+  expect(settings.get().alaCarte).toEqual({ ...FOUR_EIGHTHS, rhythm: 'half' });
+  expect(screen.getByText('= one 8/4 bar')).toBeTruthy();
+
+  before = measure().xml;
+  await press('Fewer notes');
+  expect(measure().xml).not.toEqual(before);
+  expect(screen.getByText('= one 6/4 bar')).toBeTruthy();
+  await press('Beamed eighths');
+  expect(screen.getByText('= one 3/8 bar')).toBeTruthy();
+  await press('More notes');
+  expect(screen.getByText('= one 2/4 bar')).toBeTruthy();
+
+  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+  await press('One pitch');
+  expect(screen.getByText('Bar 1 of 4')).toBeTruthy();
+  expect(settings.get().alaCarte).toEqual({ ...FOUR_EIGHTHS, sequenceType: 'one-pitch' });
+});
+
+test('the note count steps from 1 to 8 and no further', async () => {
+  await renderAlaCarte({ ...FOUR_EIGHTHS, notesPerMeasure: 1 });
+  await press(/^Exercise: /);
+  expect(button('Fewer notes').props.accessibilityState).toMatchObject({ disabled: true });
+  for (let i = 0; i < 7; i++) await press('More notes');
+  expect(settings.get().alaCarte.notesPerMeasure).toBe(8);
+  expect(button('More notes').props.accessibilityState).toMatchObject({ disabled: true });
+  expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
+});
+
+test("choosing 45deg-369 in the notation row draws the heads in the 45deg shape; Load from URL opens the pack screen", async () => {
+  const [kite, deg45] = BUNDLED_PACKS;
+  await renderAlaCarte();
+  await press(/^Exercise: /);
+  await press('45deg-369');
+  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
+  expect(paths.length).toBeGreaterThan(0);
+  expect(paths.every((d) => d.startsWith(deg45.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
+  expect(button('45deg-369').props.accessibilityState).toMatchObject({ selected: true });
+  await press('Load from URL');
+  expect(router.push).toHaveBeenCalledWith('/pack');
+  await act(() => packs.choose(kite));
+});
+
+test('a la carte New gives another exercise of the same parameters, where the program has Next round', async () => {
+  await renderAlaCarte();
+  expect(screen.queryByRole('button', { name: 'Next round' })).toBeNull();
+  const first = (seed: number) => midiNumber(generateExercise(FOUR_EIGHTHS, seed, RANGE).bars[0][0].pitch!);
+  const before = measure();
+  expect(pressedKeys()).toEqual([first(SEED)]);
+  // A seed that draws the same exercise (the same first pitch, so the same chromatic sequence) is passed over.
+  expect(first(Math.floor(0.25 * 2 ** 31))).toBe(first(SEED));
+  random.mockReturnValueOnce(0.25).mockReturnValue(0.75);
+  await press('New');
+  const after = measure();
+  // The next seed's exercise, its first pitch another than the first seed's.
+  expect(pressedKeys()).toEqual([first(Math.floor(0.75 * 2 ** 31))]);
+  expect(first(Math.floor(0.75 * 2 ** 31))).not.toBe(first(SEED));
+  expect(after.heads).toHaveLength(before.heads.length);
+  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+  expect(settings.get().alaCarte).toEqual(FOUR_EIGHTHS);
+});
+
+test('the mode and the parameters kept before a render are what the screen starts from', async () => {
+  await renderAlaCarte(THREE_QUARTERS);
+  expect(screen.getByText('one pitch · 3 quarter notes')).toBeTruthy();
+  expect(screen.getByText('Bar 1 of 4')).toBeTruthy();
+  expect(button('New')).toBeTruthy();
+  await act(() => settings.update({ mode: 'program', round: 'quarter' }));
+  expect(screen.getByText('Series 1 · Quarter notes')).toBeTruthy();
+  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
 });
