@@ -551,9 +551,32 @@ follows the training program, chosen in Settings.
    operator to measure and write down the delay from a tap to its sound,
    and the drift of the metronome over a minute at 1x against a reference
    metronome, on both. The operator writes Demo 3's feedback under it
-   before session 22.
+   before session 23.
 
-### Session 22: Write V3's sessions from Demo 3's feedback
+### Session 22: The Android development build on this machine (V2 S4)
+
+Inserted after session 21 by the operator's choice (2026-11-22): the
+phone is the operator's old Samsung, built here on Windows with no Expo
+and no Apple account; an iPhone waits for a rented cloud Mac.
+
+1. Register.
+2. Give the app its Android package name in `apps/trainer/app.json`
+   (`android.package`): `io.github.darndestdabbler.chromaticnotationtrainer`,
+   unless the operator names another before this session starts — it is
+   permanent once the app is in the Play Store; the display name is
+   separate and is chosen with the store listing in V7. Rewrite the
+   README's phone instructions around a local Android build: Android
+   Studio (the Android SDK and its JDK); Developer options and USB
+   debugging on the phone; from `apps/trainer`, `npx expo run:android
+   --device`, which builds the development build and installs it over USB;
+   then `npx expo start` and the app opened in it. Say that Android 7.0
+   (API 24) or later is needed. Keep `eas.json`, and say that the cloud
+   build and the iPhone wait for a rented Mac. The generated `android/`
+   folder stays ignored by git. The `app-check` suite passes.
+3. Rewrite Demo 3's *Run it* in `docs/planning/feedback.md` for the
+   operator's Samsung in the Android development build, the web as it is.
+
+### Session 23: Write V3's sessions from Demo 3's feedback
 
 1. Register.
 2. Read Demo 3 in `docs/planning/feedback.md`, record in

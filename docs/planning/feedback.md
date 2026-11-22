@@ -268,4 +268,4 @@ the web:
 | Phone (development build) | | |
 | Web | | |
 
-**Feedback** (the operator, before session 22):
+**Feedback** (the operator, before session 23):

@@ -288,12 +288,13 @@ session 3 is S1, session 4 the packaging session, sessions 5–6 are S2–S3,
 session 7 revises V1 from Demo 1's feedback, sessions 8–11 are S4–S7,
 session 12 shows the exercise a measure at a time (added from session 11's
 feedback), session 13 is S8, and session 14 writes V2's sessions from
-Demo 2's feedback. V2 is sessions 15–21: session 15 fits the exercise
+Demo 2's feedback. V2 is sessions 15–22: session 15 fits the exercise
 measure to the window (from Demo 2's feedback), session 16 bundles the
 45deg-369 pack beside Kite (the operator's request), sessions 17–18 make
 the app one screen with the à la carte rows, the two modes and the menu
 (the operator's mockup), then the mandolin (19), series 2–3 with the key
-(20) and the new audio with Demo 3 (21); session 22 writes V3's sessions
+(20), the new audio with Demo 3 (21) and the Android development build
+built on this machine (22, inserted); session 23 writes V3's sessions
 from Demo 3's feedback. Each later slice ends the
 same way, with a plan session writing the next.
 
@@ -301,7 +302,7 @@ same way, with a plan session writing the next.
 |---|---|---|---|
 | V0 Walking skeleton | 3 | S1 the workspace, `packages/core` and `apps/trainer`, the architecture test, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
 | V1 Series 1 on piano, from a URL | 6 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; the exercise a measure at a time (session 12); S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
-| V2 Mandolin, two pitches, real audio | 7 (15–21), then plan session 22 | the exercise measure fitted to the window (session 15, from Demo 2's feedback); the 45deg-369 pack bundled beside Kite (session 16, the operator's request); the one practice screen, the à la carte rows, the training-program and à la carte modes and the menu (sessions 17–18, the operator's mockup); fretboard template, `mandolin.json` and its bank; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
+| V2 Mandolin, two pitches, real audio | 8 (15–22), then plan session 23 | the exercise measure fitted to the window (session 15, from Demo 2's feedback); the 45deg-369 pack bundled beside Kite (session 16, the operator's request); the one practice screen, the à la carte rows, the training-program and à la carte modes and the menu (sessions 17–18, the operator's mockup); fretboard template, `mandolin.json` and its bank; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
 | V3 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 4: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V4 The whole curriculum | 5 | series 4–11 and their songs; rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 5: everything, two instruments, one notation |
 | V5 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, both reference packs built and handed to the umbrella; 45deg-369 under the oracle | 6: the same exercises in 45deg-369, switched by URL |
@@ -439,6 +440,22 @@ la carte* menu deferred. What changed:
   current series and round until V4's curriculum map.
 - The mandolin, series 2–3, real audio and the V3 plan session move to
   19–22.
+
+### The Android development build (2026-11-22, after session 21)
+
+Session 21 wrote the phone's development build as a cloud build on EAS,
+which needs an Expo account, and an iPhone's needs a paid Apple
+Developer account or a Mac. The operator has neither a Mac nor a wish
+for the accounts yet, and chose to develop on an old Samsung Android
+phone, built on this Windows machine, renting a cloud Mac when the
+iPhone is needed. What changed:
+
+- **session 22 (inserted)** — the Android package name in `app.json`
+  (`io.github.darndestdabbler.chromaticnotationtrainer` unless the
+  operator names another; the display name waits for V7's store
+  listing), the README's phone instructions as a local build with
+  `npx expo run:android --device`, and Demo 3's *Run it* for the Samsung.
+- The V3 plan session moves to 23.
 
 ## Open points for the operator
 
