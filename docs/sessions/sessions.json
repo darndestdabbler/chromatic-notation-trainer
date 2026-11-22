@@ -356,9 +356,9 @@
     {
       "number": 17,
       "title": "One screen \u2014 the practice shell (V2, from the operator's mockup)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-11-21T16:34:16.975000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-11-22T02:49:18.484000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
