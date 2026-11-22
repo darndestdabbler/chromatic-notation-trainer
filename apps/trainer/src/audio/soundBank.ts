@@ -1,0 +1,71 @@
+import type { AudioPort, Cancel, SampleAsset } from './AudioPort';
+
+/**
+ * Each instrument's bank, by its id, then by sounding MIDI number: one sample
+ * every three semitones, built from MS Basic by tools/build-bank.mjs (see each
+ * bank's LICENSE.md). The piano's runs from E♭2 (39) to C6 (84), so every
+ * pitch from 38 to 85 is within a semitone of one; the mandolin's from A♭3
+ * (56) to B5 (83), covering 55 to 84.
+ */
+export const BANKS: Readonly<Record<string, Readonly<Record<number, SampleAsset>>>> = {
+  piano: {
+    39: require('../../assets/sounds/piano/39.mp3'),
+    42: require('../../assets/sounds/piano/42.mp3'),
+    45: require('../../assets/sounds/piano/45.mp3'),
+    48: require('../../assets/sounds/piano/48.mp3'),
+    51: require('../../assets/sounds/piano/51.mp3'),
+    54: require('../../assets/sounds/piano/54.mp3'),
+    57: require('../../assets/sounds/piano/57.mp3'),
+    60: require('../../assets/sounds/piano/60.mp3'),
+    63: require('../../assets/sounds/piano/63.mp3'),
+    66: require('../../assets/sounds/piano/66.mp3'),
+    69: require('../../assets/sounds/piano/69.mp3'),
+    72: require('../../assets/sounds/piano/72.mp3'),
+    75: require('../../assets/sounds/piano/75.mp3'),
+    78: require('../../assets/sounds/piano/78.mp3'),
+    81: require('../../assets/sounds/piano/81.mp3'),
+    84: require('../../assets/sounds/piano/84.mp3'),
+  },
+  mandolin: {
+    56: require('../../assets/sounds/mandolin/56.mp3'),
+    59: require('../../assets/sounds/mandolin/59.mp3'),
+    62: require('../../assets/sounds/mandolin/62.mp3'),
+    65: require('../../assets/sounds/mandolin/65.mp3'),
+    68: require('../../assets/sounds/mandolin/68.mp3'),
+    71: require('../../assets/sounds/mandolin/71.mp3'),
+    74: require('../../assets/sounds/mandolin/74.mp3'),
+    77: require('../../assets/sounds/mandolin/77.mp3'),
+    80: require('../../assets/sounds/mandolin/80.mp3'),
+    83: require('../../assets/sounds/mandolin/83.mp3'),
+  },
+};
+
+/** The nearest sample in an instrument's bank to a sounding pitch, and the rate that shifts it there. */
+export function bankSample(instrument: string, midi: number): { sample: SampleAsset; rate: number } {
+  const bank = BANKS[instrument];
+  if (!bank) throw new RangeError(`No sound bank for ${instrument}`);
+  const key = Object.keys(bank)
+    .map(Number)
+    .reduce((best, k) => (Math.abs(k - midi) < Math.abs(best - midi) ? k : best));
+  if (Math.abs(key - midi) > 1) {
+    throw new RangeError(`No ${instrument} sample within a semitone of MIDI ${midi}`);
+  }
+  return { sample: bank[key], rate: 2 ** ((midi - key) / 12) };
+}
+
+/** Plays a sounding pitch from an instrument's bank through the port, delay seconds from now (at once unless given). */
+export function playNote(port: AudioPort, instrument: string, midi: number, delay = 0): Cancel {
+  const { sample, rate } = bankSample(instrument, midi);
+  return port.play(sample, rate, delay);
+}
+
+/** The metronome's click, written by tools/make-click.mjs. */
+export const CLICK_SAMPLE: SampleAsset = require('../../assets/sounds/click.wav');
+
+/** The rate of an accented click: a fifth above the plain one. */
+export const ACCENT_RATE = 1.5;
+
+/** Plays a metronome click, higher on an accent, delay seconds from now (at once unless given). */
+export function playClick(port: AudioPort, accent: boolean, delay = 0): Cancel {
+  return port.play(CLICK_SAMPLE, accent ? ACCENT_RATE : 1, delay);
+}
