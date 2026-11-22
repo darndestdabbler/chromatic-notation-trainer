@@ -3,6 +3,7 @@ import {
   curriculum,
   generateExercise,
   midiNumber,
+  nextRound,
   phraseEvents,
   piano,
   roundExercise,
@@ -74,7 +75,8 @@ export type Action =
   | { type: 'setMetronome'; metronome: boolean }
   | { type: 'newSeed'; seed: number }
   | { type: 'nextRound' }
-  | { type: 'setRound'; round: string }
+  /** To a round of the program: of the given series, else of the current one. */
+  | { type: 'setRound'; round: string; series?: number }
   | { type: 'setMode'; mode: Mode }
   | { type: 'setParams'; params: ExerciseParams };
 
@@ -91,7 +93,7 @@ const EPSILON = 1e-9;
 
 /**
  * Stopped, the loop off, in the given mode (the program unless given) on
- * series 1's given round (its first unless given), with the given à la carte
+ * the given series (1 unless given) and round (its first unless given), with the given à la carte
  * parameters (the first round's unless given), at the given speed (1x unless
  * given) and with the metronome on unless turned off.
  */
@@ -102,10 +104,11 @@ export function initialState(
     metronome = true,
     mode = 'program',
     params,
+    series: id = 1,
     round,
-  }: { speed?: Speed; metronome?: boolean; mode?: Mode; params?: ExerciseParams; round?: string } = {},
+  }: { speed?: Speed; metronome?: boolean; mode?: Mode; params?: ExerciseParams; series?: number; round?: string } = {},
 ): PlayerState {
-  const series = curriculum.series[0];
+  const series = curriculum.series.find((s) => s.id === id)!;
   return {
     status: 'stopped',
     cursor: START,
@@ -113,7 +116,7 @@ export function initialState(
     speed,
     metronome,
     mode,
-    params: params ?? series.rounds[0].params,
+    params: params ?? curriculum.series[0].rounds[0].params,
     series: series.id,
     round: round ?? series.rounds[0].id,
     seed,
@@ -164,13 +167,12 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
     case 'newSeed':
       return { ...state, seed: action.seed, status: 'stopped', cursor: START, pass: state.pass + 1 };
     case 'nextRound': {
-      const rounds = curriculum.series.find((s) => s.id === state.series)!.rounds;
-      const next = rounds[rounds.findIndex((r) => r.id === state.round) + 1];
-      if (!next) return state;
-      return restart({ ...state, round: next.id });
+      // On through the series' rounds, then into the next series.
+      const next = nextRound(state.series, state.round);
+      return next ? restart({ ...state, ...next }) : state;
     }
     case 'setRound':
-      return restart({ ...state, round: action.round });
+      return restart({ ...state, series: action.series ?? state.series, round: action.round });
     case 'setMode':
       return restart({ ...state, mode: action.mode });
     case 'setParams':
@@ -188,16 +190,18 @@ function moveTo(state: PlayerState, cursor: Cursor): PlayerState {
   return { ...state, cursor, pass: active(state) ? state.pass + 1 : state.pass };
 }
 
-/** The exercise the state shows: the round's in the program, the parameters' à la carte. */
-export function exercise(state: PlayerState, range: PitchRange): Phrase {
+/**
+ * The exercise the state shows: the round's in the program, played in key`n * (C unless given), or à la carte the parameters', which carry their own key.
+ */
+export function exercise(state: PlayerState, range: PitchRange, key = 'C'): Phrase {
   return state.mode === 'a-la-carte'
     ? generateExercise(state.params, state.seed, range)
-    : roundExercise(state.series, state.round, state.seed, range);
+    : roundExercise(state.series, state.round, state.seed, range, key);
 }
 
-/** The sounding pitch of the note at a cursor. */
-export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): number {
-  const note = exercise(state, range).bars[cursor.bar][cursor.note];
+/** The sounding pitch of the note at a cursor, the program's round played in key (C unless given). */
+export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor, key = 'C'): number {
+  const note = exercise(state, range, key).bars[cursor.bar][cursor.note];
   return soundingPitch(midiNumber(note.pitch!), piano.transposition);
 }
 
@@ -206,10 +210,11 @@ export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): 
  * in, then the notes and clicks from the cursor to the end of the bar (the
  * loop on the bar) or of the sequence, then the end. Only the bpm changes with the speed. With the
  * metronome off the play-along has no clicks; the count-in keeps its own.
+ * The program's round is played in key (C unless given).
  */
-export function timeline(state: PlayerState, range: PitchRange): Entry[] {
+export function timeline(state: PlayerState, range: PitchRange, key = 'C'): Entry[] {
   if (!active(state)) return [];
-  const phrase = exercise(state, range);
+  const phrase = exercise(state, range, key);
   // The core counts beats of the time signature's beat unit; the speed is in quarters, so an eighth beat is twice as fast.
   const bpm = BASE_BPM * state.speed * (phrase.time.beatUnit / 4);
   const beat = 60 / bpm;

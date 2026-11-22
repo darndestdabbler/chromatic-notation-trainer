@@ -3,9 +3,14 @@ import assert from "node:assert/strict";
 import {
   curriculum,
   generateExercise,
+  majorKey,
+  mandolin,
   midiNumber,
+  nextRound,
+  piano,
   roundExercise,
   roundParams,
+  scalePitches,
   type Note,
   type Rhythm,
 } from "../../src/index.ts";
@@ -31,10 +36,14 @@ const BEFORE: [number, number][] = [
   [123456, 65],
 ];
 
-test("the curriculum has series 1 only, its rounds whole, half, quarter and eighth in order", () => {
+test("the curriculum has series 1 to 3 in order, series 1's rounds whole, half, quarter and eighth in order", () => {
   assert.deepEqual(
-    curriculum.series.map((s) => s.id),
-    [1],
+    curriculum.series.map((s) => [s.id, s.name]),
+    [
+      [1, "One pitch"],
+      [2, "Two pitches, fixed"],
+      [3, "Two pitches, varying"],
+    ],
   );
   assert.deepEqual(
     curriculum.series[0].rounds.map((r) => r.id),
@@ -55,7 +64,8 @@ test("roundParams gives each round's preset: its note count and rhythm, chromati
 });
 
 test("roundParams names an unknown series or round", () => {
-  assert.throws(() => roundParams(2, "whole"), (e: unknown) => e instanceof RangeError && /series: 2/.test(e.message));
+  assert.throws(() => roundParams(4, "half"), (e: unknown) => e instanceof RangeError && /series: 4/.test(e.message));
+  assert.throws(() => roundParams(2, "whole"), (e: unknown) => e instanceof RangeError && /series 2: whole/.test(e.message));
   assert.throws(() => roundParams(1, "sixteenth"), (e: unknown) => e instanceof RangeError && /sixteenth/.test(e.message));
 });
 
@@ -118,4 +128,121 @@ test("the same seed gives series 1's rounds the exercises they gave before", () 
       });
     }
   }
+});
+
+const SERIES_2_3_ROUNDS: [string, number][] = [
+  ["half", 2],
+  ["quarter", 4],
+  ["eighth", 8],
+];
+
+test("series 2 and 3 have the rounds half, quarter and eighth, in the key's scale, two pitches fixed and varying", () => {
+  for (const [series, sequenceType] of [
+    [2, "two-fixed"],
+    [3, "two-varying"],
+  ] as const) {
+    assert.deepEqual(
+      curriculum.series[series - 1].rounds.map((r) => [r.id, r.name]),
+      [
+        ["half", "Half notes"],
+        ["quarter", "Quarter notes"],
+        ["eighth", "Eighth notes"],
+      ],
+    );
+    for (const [round, notes] of SERIES_2_3_ROUNDS) {
+      assert.deepEqual(roundParams(series, round), {
+        notesPerMeasure: notes,
+        rhythm: round,
+        pitchDomain: "scale",
+        sequenceType,
+        rhythmType: "uniform",
+      });
+    }
+  }
+});
+
+test("roundExercise plays a round in the key given, as the generator does with that key", () => {
+  const range = mandolin.start;
+  for (const series of [1, 2, 3]) {
+    const round = curriculum.series[series - 1].rounds[1].id;
+    const inG = roundExercise(series, round, 7, series === 1 ? RANGE : range, "G");
+    assert.deepEqual(inG, generateExercise({ ...roundParams(series, round), key: "G" }, 7, series === 1 ? RANGE : range));
+    assert.deepEqual(inG.key, majorKey("G"));
+  }
+  assert.deepEqual(roundExercise(2, "half", 7, range), roundExercise(2, "half", 7, range, "C"));
+});
+
+test("the same seed and key give series 2 and 3 the same exercise", () => {
+  for (const series of [2, 3]) {
+    for (const [round] of SERIES_2_3_ROUNDS) {
+      assert.deepEqual(roundExercise(series, round, 2026, piano.start, "F"), roundExercise(series, round, 2026, piano.start, "F"));
+    }
+  }
+});
+
+test("every series 2-3 exercise over many seeds, in each beginner key of the piano and the mandolin, keeps its round's rules inside the key's scale and the starting range", () => {
+  for (const instrument of [piano, mandolin]) {
+    const range = instrument.start;
+    for (const key of instrument.keys) {
+      const scale = scalePitches(key, range).map((p) => JSON.stringify(p));
+      const tonicClass = midiNumber({ ...majorKey(key).tonic, octave: 0 }) % 12;
+      for (const series of [2, 3]) {
+        for (const [round, notes] of SERIES_2_3_ROUNDS) {
+          const pairs = new Set<string>();
+          for (const seed of SEEDS.slice(0, 100)) {
+            const where = `${instrument.id} ${key} series ${series} ${round} seed ${seed}`;
+            const phrase = roundExercise(series, round, seed, range, key);
+            assert.deepEqual(phrase.key, majorKey(key), where);
+            assert.equal(phrase.bars.length, 4, where);
+            const heard = new Set<number>();
+            for (const bar of phrase.bars) {
+              assert.equal(bar.length, notes, where);
+              for (const note of bar) {
+                assert.deepEqual([note.base, note.dots, note.tie], [notes, 0, false], where);
+                assert.ok(scale.includes(JSON.stringify(note.pitch)), `in the key's scale and the starting range: ${where}`);
+                heard.add(midiNumber(note.pitch!));
+              }
+            }
+            assert.equal(heard.size, 2, `two pitches: ${where}`);
+            const [low, high] = [...heard].sort((a, b) => a - b);
+            pairs.add(`${low} ${high}`);
+            if (series === 2) {
+              // The tonic and its fifth: the fifth above the tonic, or below it.
+              const fifthAbove = low % 12 === tonicClass && high - low === 7;
+              const fifthBelow = high % 12 === tonicClass && high - low === 5;
+              assert.ok(fifthAbove || fifthBelow, `the tonic and its fifth: ${where}`);
+            }
+          }
+          if (series === 2) assert.equal(pairs.size, 1, `fixed: ${instrument.id} ${key} ${round}`);
+          else assert.ok(pairs.size > 1, `varying: ${instrument.id} ${key} ${round}`);
+        }
+      }
+    }
+  }
+});
+
+test("nextRound goes through each series' rounds, on from its last to the next series' first, and ends after series 3", () => {
+  const order: string[] = [];
+  let at: { series: number; round: string } | undefined = { series: 1, round: "whole" };
+  while (at) {
+    order.push(`${at.series} ${at.round}`);
+    at = nextRound(at.series, at.round);
+  }
+  assert.deepEqual(order, [
+    "1 whole",
+    "1 half",
+    "1 quarter",
+    "1 eighth",
+    "2 half",
+    "2 quarter",
+    "2 eighth",
+    "3 half",
+    "3 quarter",
+    "3 eighth",
+  ]);
+});
+
+test("nextRound names an unknown series or round", () => {
+  assert.throws(() => nextRound(4, "half"), /series: 4/);
+  assert.throws(() => nextRound(2, "whole"), /series 2: whole/);
 });

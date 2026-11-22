@@ -20,6 +20,7 @@ test('the defaults are the program from its first round, 1x, the pack\'s own col
   expect(DEFAULT_SETTINGS).toEqual({
     mode: 'program',
     alaCarte: EIGHTHS,
+    series: 1,
     round: 'whole',
     speed: 1,
     colourblindSafe: false,
@@ -52,15 +53,15 @@ test('update changes the settings at once, tells subscribers and keeps them for 
   expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, metronome: true, colourblindSafe: true });
 });
 
-test('update keeps the mode, the à la carte parameters and the round, and a restart restores them', async () => {
+test('update keeps the mode, the à la carte parameters and its key, the series and the round, and a restart restores them', async () => {
   const { storage } = fakeStorage();
   const store = settingsStore(storage);
-  const threeHalves = { ...EIGHTHS, notesPerMeasure: 3, rhythm: 'half' as const, sequenceType: 'one-pitch' as const };
-  await store.update({ mode: 'a-la-carte', alaCarte: threeHalves, round: 'quarter' });
+  const gRandom = { ...EIGHTHS, notesPerMeasure: 3, rhythm: 'half' as const, pitchDomain: 'scale' as const, sequenceType: 'random' as const, key: 'G' };
+  await store.update({ mode: 'a-la-carte', alaCarte: gRandom, series: 2, round: 'quarter' });
 
   const restarted = settingsStore(storage);
   await restarted.restore();
-  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, mode: 'a-la-carte', alaCarte: threeHalves, round: 'quarter' });
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, mode: 'a-la-carte', alaCarte: gRandom, series: 2, round: 'quarter' });
 });
 
 test('readSettings takes the default for a bad mode, parameters the generator refuses and an unknown round', () => {
@@ -73,6 +74,20 @@ test('readSettings takes the default for a bad mode, parameters the generator re
   expect(read({ alaCarte: { ...EIGHTHS, notesPerMeasure: 5, extra: true } }).alaCarte).toEqual({ ...EIGHTHS, notesPerMeasure: 5 });
   expect(read({ round: 'sixteenth' }).round).toBe('whole');
   expect(read({ round: 'eighth' }).round).toBe('eighth');
+  expect(read({ alaCarte: { ...EIGHTHS, key: 'G' } }).alaCarte).toEqual({ ...EIGHTHS, key: 'G' });
+  expect(read({ alaCarte: { ...EIGHTHS, key: 'H' } }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: { ...EIGHTHS, pitchDomain: 'scale' } }).alaCarte).toEqual(EIGHTHS);
+});
+
+test('readSettings keeps a series and round the curriculum has, and takes series 1, round whole for one it does not', () => {
+  const read = (kept: object) => readSettings(JSON.stringify(kept));
+  const pair = (s: { series: number; round: string }) => [s.series, s.round];
+  expect(pair(read({ series: 2, round: 'half' }))).toEqual([2, 'half']);
+  expect(pair(read({ series: 3, round: 'eighth' }))).toEqual([3, 'eighth']);
+  expect(pair(read({ round: 'quarter' }))).toEqual([1, 'quarter']);
+  expect(pair(read({ series: 2, round: 'whole' }))).toEqual([1, 'whole']);
+  expect(pair(read({ series: 4, round: 'half' }))).toEqual([1, 'whole']);
+  expect(pair(read({ series: '2', round: 'half' }))).toEqual([1, 'whole']);
 });
 
 test('an unsubscribed listener is not told', async () => {

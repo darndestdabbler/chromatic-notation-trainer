@@ -5,8 +5,8 @@ import { useSettings } from '@/settings/settingsStore';
 
 /** Where the learner is in the training program: the series and the round. */
 export default function ProgressScreen() {
-  const { round: id } = useSettings();
-  const series = curriculum.series[0];
+  const { series: seriesId, round: id } = useSettings();
+  const series = curriculum.series.find((s) => s.id === seriesId)!;
   const index = series.rounds.findIndex((r) => r.id === id);
   const round = series.rounds[index];
 

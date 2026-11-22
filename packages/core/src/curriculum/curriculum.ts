@@ -20,7 +20,7 @@ export interface Curriculum {
   series: Series[];
 }
 
-/** The curriculum, in order: series 1 only for now. */
+/** The curriculum, in order: series 1 to 3 for now. */
 export const curriculum = data as Curriculum;
 
 /** A round's preset parameters, throwing a RangeError naming an unknown series or round. */
@@ -32,7 +32,22 @@ export function roundParams(series: number, round: string): ExerciseParams {
   return preset.params;
 }
 
-/** A round's exercise for a seed: its preset given to the generator. */
-export function roundExercise(series: number, round: string, seed: number, range: PitchRange): Phrase {
-  return generateExercise(roundParams(series, round), seed, range);
+/** A round's exercise for a seed in a major key (C unless given): its preset given to the generator. */
+export function roundExercise(series: number, round: string, seed: number, range: PitchRange, key = "C"): Phrase {
+  return generateExercise({ ...roundParams(series, round), key }, seed, range);
+}
+
+/**
+ * The round after a round: the next of its series, or from a series' last
+ * round the next series' first; undefined after the curriculum's last.
+ * A RangeError naming an unknown series or round.
+ */
+export function nextRound(series: number, round: string): { series: number; round: string } | undefined {
+  roundParams(series, round);
+  const s = curriculum.series.findIndex((found) => found.id === series);
+  const rounds = curriculum.series[s].rounds;
+  const next = rounds[rounds.findIndex((r) => r.id === round) + 1];
+  if (next) return { series, round: next.id };
+  const following = curriculum.series[s + 1];
+  return following && { series: following.id, round: following.rounds[0].id };
 }

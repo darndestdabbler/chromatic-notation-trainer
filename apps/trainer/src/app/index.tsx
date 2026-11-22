@@ -4,12 +4,16 @@ import {
   colourblindSafe,
   curriculum,
   fingeringSvg,
+  keyScale,
   midiNumber,
+  nextRound,
   paramsInWords,
+  phraseEvents,
   phraseScene,
   phraseSceneToSvg,
   piano,
   type ExerciseParams,
+  type Instrument,
   type Notation,
   type Pack,
   type Phrase,
@@ -28,6 +32,7 @@ import { centreBar } from '@/layout/centreBar';
 import { fitMeasure } from '@/layout/fitMeasure';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
+  BASE_BPM,
   exercise,
   initialState,
   RANGE,
@@ -37,12 +42,15 @@ import {
   timeline,
   type Cursor,
   type Loop,
+  type Speed,
 } from '@/player/exercisePlayer';
 import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
 
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
 const PAD = 16;
+/** The key card's padding. */
+const CARD_PAD = 12;
 /** The room before a bar's notes that a clef and a key signature take: none, as neither is drawn yet. */
 const LEAD = 0;
 
@@ -51,6 +59,11 @@ const LOOP_CAPTIONS: Record<Loop, string> = { off: 'Off', bar: 'Bar', sequence: 
 const SEQUENCES: [ExerciseParams['sequenceType'], string][] = [
   ['one-pitch', 'One pitch'],
   ['chromatic', 'Chromatic sequence'],
+];
+/** The sequences each beginner key offers, captioned after the key: "G major scale", "G major random". */
+const KEY_SEQUENCES: [ExerciseParams['sequenceType'], string][] = [
+  ['scale', 'scale'],
+  ['random', 'random'],
 ];
 /** Each rhythm's caption and note value. */
 const RHYTHMS: [Rhythm, string, number][] = [
@@ -80,12 +93,15 @@ export default function PracticeScreen() {
       metronome: stored.metronome,
       mode: stored.mode,
       params: stored.alaCarte,
+      series: stored.series,
       round: stored.round,
     }),
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [rowsOpen, setRowsOpen] = useState(false);
   const [choosingInstrument, setChoosingInstrument] = useState(false);
+  /** The key card, shown on the way into series 2. */
+  const [keyCard, setKeyCard] = useState(false);
 
   const windowSize = useWindowDimensions();
   // The screen's own height once laid out, else the window's.
@@ -96,17 +112,20 @@ export default function PracticeScreen() {
   const column = Math.min(windowSize.width, COLUMN_PIXELS);
   const height = viewHeight ?? windowSize.height;
 
-  // The exercises' range, kept to what the instrument plays, so every note has a fingering.
-  const range = useMemo(
+  // The exercises' range, kept to what the instrument plays, so every note has a fingering; the keyboard spans it.
+  const span = useMemo(
     () => ({
       lowest: Math.max(RANGE.lowest, instrument.range.lowest),
       highest: Math.min(RANGE.highest, instrument.range.highest),
     }),
     [instrument],
   );
+  // The program's series 2 on are in the instrument's starting range and its first beginner key.
+  const range = state.mode === 'program' && state.series > 1 ? instrument.start : span;
+  const key = instrument.keys[0];
   const phrase = useMemo(
-    () => exercise(state, range),
-    [state.mode, state.params, state.series, state.round, state.seed, range],
+    () => exercise(state, range, key),
+    [state.mode, state.params, state.series, state.round, state.seed, range, key],
   );
   const measures = useMemo(
     () => staffMeasures(notation, phrase, (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD)),
@@ -114,7 +133,7 @@ export default function PracticeScreen() {
   );
   const measure = measures[state.cursor.bar];
   const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
-  const fingering = useMemo(() => fingeringSvg(instrument, written, range), [instrument, written, range]);
+  const fingering = useMemo(() => fingeringSvg(instrument, written, span), [instrument, written, span]);
   const fingeringWidth = column - 2 * PAD;
 
   // Create every player of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
@@ -131,17 +150,19 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.speed, stored.metronome]);
 
-  // Follow the stored mode, à la carte parameters and round: each is stored first, then followed here.
+  // Follow the stored mode, à la carte parameters, series and round: each is stored first, then followed here.
   useEffect(() => {
     if (stored.mode !== state.mode) dispatch({ type: 'setMode', mode: stored.mode });
     if (stored.alaCarte !== state.params) dispatch({ type: 'setParams', params: stored.alaCarte });
-    if (stored.round !== state.round) dispatch({ type: 'setRound', round: stored.round });
+    if (stored.series !== state.series || stored.round !== state.round) {
+      dispatch({ type: 'setRound', series: stored.series, round: stored.round });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.mode, stored.alaCarte, stored.round]);
+  }, [stored.mode, stored.alaCarte, stored.series, stored.round]);
 
   // Run the current pass: each entry sounds and moves the cursor when due.
   useEffect(() => {
-    const timers = timeline(state, range).map((entry) =>
+    const timers = timeline(state, range, key).map((entry) =>
       setTimeout(() => {
         if (entry.sound?.kind === 'note') playNote(expoAudioPort, instrument.id, entry.sound.midi);
         if (entry.sound?.kind === 'click') playClick(expoAudioPort, entry.sound.accent);
@@ -156,18 +177,18 @@ export default function PracticeScreen() {
   const running = state.status === 'count-in' || state.status === 'playing';
   const series = curriculum.series.find((s) => s.id === state.series)!;
   const round = series.rounds.find((r) => r.id === state.round)!;
-  const nextRound = series.rounds[series.rounds.indexOf(round) + 1];
+  const next = nextRound(series.id, round.id);
   const alaCarte = state.mode === 'a-la-carte';
   const bar =`Bar ${state.cursor.bar + 1} of ${measures.length}`;
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
-    playNote(expoAudioPort, instrument.id, soundAt(state, range, cursor));
+    playNote(expoAudioPort, instrument.id, soundAt(state, range, cursor, key));
   };
   /** A new seed for New: two seeds can draw the same exercise, so draw again (a bounded few times) until it differs. */
   const newExercise = () => {
     const shown = JSON.stringify(phrase);
     let seed = newSeed();
-    for (let i = 0; i < 20 && JSON.stringify(exercise({ ...state, seed }, range)) === shown; i++) seed = newSeed();
+    for (let i = 0; i < 20 && JSON.stringify(exercise({ ...state, seed }, range, key)) === shown; i++) seed = newSeed();
     dispatch({ type: 'newSeed', seed });
   };
   const nextLoop = LOOPS[(LOOPS.indexOf(state.loop) + 1) % LOOPS.length];
@@ -209,10 +230,13 @@ export default function PracticeScreen() {
                 <Text style={styles.bannerTitle}>
                   Series {series.id} · {round.name}
                 </Text>
-                <Text style={styles.bannerWords}>{paramsInWords(round.params)}</Text>
+                <Text style={styles.bannerWords}>
+                  {paramsInWords(round.params)}
+                  {round.params.pitchDomain === 'scale' && ` · in ${key} major`}
+                </Text>
               </View>
             ) : rowsOpen ? (
-              <Rows pack={pack} params={stored.alaCarte} onFold={() => setRowsOpen(false)} />
+              <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={() => setRowsOpen(false)} />
             ) : (
               <Pressable
                 accessibilityRole="button"
@@ -249,7 +273,14 @@ export default function PracticeScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Next round"
-                  onPress={() => nextRound && void settings.update({ round: nextRound.id })}
+                  onPress={() => {
+                    if (!next) return;
+                    // The way into series 2 goes through the key card, which moves on when the learner is ready.
+                    if (state.series === 1 && next.series === 2) {
+                      dispatch({ type: 'pause' });
+                      setKeyCard(true);
+                    } else void settings.update(next);
+                  }}
                   style={styles.chip}>
                   <Text style={styles.chipText}>Next round</Text>
                 </Pressable>
@@ -272,63 +303,79 @@ export default function PracticeScreen() {
             )}
           </View>
 
-          <View style={styles.measure}>
-            {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${bar}: tap a note to hear it`}
-              onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
-              <SvgXml testID="measure" xml={measure.svg(state.cursor)} width={measure.width} height={measure.height} />
-            </Pressable>
-          </View>
-
-          <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
-            <View style={styles.fingering}>
-              <SvgXml
-                testID="fingering"
-                accessibilityLabel={
-                  instrument.template === 'fretboard'
-                    ? `${instrument.name} fretboard: the string and fret to play are marked`
-                    : `${instrument.name} keyboard: the key to press is filled and outlined`
-                }
-                xml={fingering}
-                width={fingeringWidth}
-                height={fingeringWidth * aspect(fingering)}
-              />
+          {keyCard && next ? (
+            <KeyCard
+              notation={notation}
+              instrument={instrument}
+              tonic={key}
+              speed={state.speed}
+              width={column - 2 * PAD}
+              onStart={() => {
+                setKeyCard(false);
+                void settings.update(next);
+              }}
+            />
+          ) : (
+            <>
+            <View style={styles.measure}>
+              {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${bar}: tap a note to hear it`}
+                onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
+                <SvgXml testID="measure" xml={measure.svg(state.cursor)} width={measure.width} height={measure.height} />
+              </Pressable>
             </View>
 
-            <View style={styles.transport}>
-              <TransportButton
-                label={`Loop: ${LOOP_CAPTIONS[state.loop].toLowerCase()}`}
-                glyph="⟲"
-                caption={LOOP_CAPTIONS[state.loop]}
-                on={state.loop !== 'off'}
-                onPress={() => dispatch({ type: 'setLoop', loop: nextLoop })}
-              />
-              <TransportButton
-                label="Back"
-                hint="Hold to go to the start"
-                glyph="⏮"
-                caption="Back"
-                onPress={() => dispatch({ type: 'back' })}
-                onLongPress={() => dispatch({ type: 'toStart' })}
-              />
-              <TransportButton
-                label={running ? 'Pause' : 'Play'}
-                glyph={running ? '❚❚' : '▶'}
-                caption={running ? 'Pause' : 'Play'}
-                large
-                onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
-              />
-              <TransportButton label="Next" glyph="⏭" caption="Next" onPress={() => dispatch({ type: 'next' })} />
-              <TransportButton
-                label={`Speed ${state.speed}x`}
-                glyph={`${state.speed}x`}
-                caption="Speed"
-                onPress={() => void settings.update({ speed: nextSpeed })}
-              />
+            <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
+              <View style={styles.fingering}>
+                <SvgXml
+                  testID="fingering"
+                  accessibilityLabel={
+                    instrument.template === 'fretboard'
+                      ? `${instrument.name} fretboard: the string and fret to play are marked`
+                      : `${instrument.name} keyboard: the key to press is filled and outlined`
+                  }
+                  xml={fingering}
+                  width={fingeringWidth}
+                  height={fingeringWidth * aspect(fingering)}
+                />
+              </View>
+
+              <View style={styles.transport}>
+                <TransportButton
+                  label={`Loop: ${LOOP_CAPTIONS[state.loop].toLowerCase()}`}
+                  glyph="⟲"
+                  caption={LOOP_CAPTIONS[state.loop]}
+                  on={state.loop !== 'off'}
+                  onPress={() => dispatch({ type: 'setLoop', loop: nextLoop })}
+                />
+                <TransportButton
+                  label="Back"
+                  hint="Hold to go to the start"
+                  glyph="⏮"
+                  caption="Back"
+                  onPress={() => dispatch({ type: 'back' })}
+                  onLongPress={() => dispatch({ type: 'toStart' })}
+                />
+                <TransportButton
+                  label={running ? 'Pause' : 'Play'}
+                  glyph={running ? '❚❚' : '▶'}
+                  caption={running ? 'Pause' : 'Play'}
+                  large
+                  onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
+                />
+                <TransportButton label="Next" glyph="⏭" caption="Next" onPress={() => dispatch({ type: 'next' })} />
+                <TransportButton
+                  label={`Speed ${state.speed}x`}
+                  glyph={`${state.speed}x`}
+                  caption="Speed"
+                  onPress={() => void settings.update({ speed: nextSpeed })}
+                />
+              </View>
             </View>
-          </View>
+            </>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -340,7 +387,18 @@ export default function PracticeScreen() {
  * rhythm and the note count with the bar it makes. Each change is stored, and
  * the screen follows it.
  */
-function Rows({ pack, params, onFold }: { pack: Pack; params: ExerciseParams; onFold: () => void }) {
+function Rows({
+  pack,
+  params,
+  keys,
+  onFold,
+}: {
+  pack: Pack;
+  params: ExerciseParams;
+  /** The instrument's beginner keys, each offering its scale and random notes from it. */
+  keys: string[];
+  onFold: () => void;
+}) {
   const change = (next: Partial<ExerciseParams>) => void settings.update({ alaCarte: { ...params, ...next } });
   const count = params.notesPerMeasure;
   const base = RHYTHMS.find(([r]) => r === params.rhythm)![2];
@@ -361,9 +419,19 @@ function Rows({ pack, params, onFold }: { pack: Pack; params: ExerciseParams; on
             key={value}
             label={label}
             selected={params.sequenceType === value}
-            onPress={() => change({ sequenceType: value })}
+            onPress={() => change({ pitchDomain: 'chromatic', sequenceType: value })}
           />
         ))}
+        {keys.flatMap((key) =>
+          KEY_SEQUENCES.map(([value, words]) => (
+            <Chip
+              key={`${key} ${value}`}
+              label={`${key} major ${words}`}
+              selected={params.sequenceType === value && params.key === key}
+              onPress={() => change({ pitchDomain: 'scale', sequenceType: value, key })}
+            />
+          )),
+        )}
       </Row>
       <Row label="Rhythm">
         {RHYTHMS.map(([value, label]) => (
@@ -381,6 +449,59 @@ function Rows({ pack, params, onFold }: { pack: Pack; params: ExerciseParams; on
         </Text>
       </Row>
       <Chip label="Done" name="Fold the rows" onPress={onFold} />
+    </View>
+  );
+}
+
+/**
+ * The key card, on the way into series 2: the key's scale for the instrument
+ * on the staff with its tonic marked by the cursor band, played when the card
+ * opens and again on request, and the tonic named.
+ */
+function KeyCard({
+  notation,
+  instrument,
+  tonic,
+  speed,
+  width,
+  onStart,
+}: {
+  notation: Notation;
+  instrument: Instrument;
+  tonic: string;
+  speed: Speed;
+  /** The card's width; the staff takes it less the card's padding. */
+  width: number;
+  onStart: () => void;
+}) {
+  const phrase = useMemo(() => keyScale(tonic, instrument), [tonic, instrument]);
+  const inner = width - 2 * CARD_PAD;
+  const scale = useMemo(
+    () => staffMeasures(notation, phrase, (aspect) => ({ width: inner, height: inner * aspect }))[0],
+    [notation, phrase, inner],
+  );
+  // Counts the times the scale is asked for: once when the card opens, again for each "Hear the scale".
+  const [plays, setPlays] = useState(1);
+  useEffect(() => {
+    const timers = phraseEvents(phrase, instrument.transposition, BASE_BPM * speed).map((e) =>
+      setTimeout(() => playNote(expoAudioPort, instrument.id, e.midi), e.start * 1000),
+    );
+    return () => timers.forEach(clearTimeout);
+    // Only a new ask plays the scale again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plays]);
+  return (
+    <View style={[styles.card, { width }]}>
+      <Text style={styles.bannerTitle}>{`The key of ${tonic} major`}</Text>
+      <Text style={styles.bannerWords}>
+        {`Series 2 is in this key. Its scale is these eight notes, from the tonic up to the tonic an octave higher.`}
+      </Text>
+      <SvgXml testID="key-scale" xml={scale.svg({ bar: 0, note: 0 })} width={scale.width} height={scale.height} />
+      <Text style={styles.cardTonic}>{`The tonic of ${tonic} major is ${tonic}`}</Text>
+      <View style={styles.rowChoices}>
+        <Chip label="Hear the scale" onPress={() => setPlays(plays + 1)} />
+        <Chip label="Start series 2" onPress={onStart} />
+      </View>
     </View>
   );
 }
@@ -561,6 +682,8 @@ const styles = StyleSheet.create({
   chipTextSelected: { color: '#ffffff' },
   disabled: { opacity: 0.4 },
   rows: { marginHorizontal: PAD, padding: 12, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
+  card: { alignSelf: 'center', marginTop: 12, padding: CARD_PAD, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
+  cardTonic: { fontSize: 16, fontWeight: '600' },
   row: { gap: 6 },
   rowLabel: { fontSize: 14, fontWeight: '600', color: '#444444' },
   rowChoices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },

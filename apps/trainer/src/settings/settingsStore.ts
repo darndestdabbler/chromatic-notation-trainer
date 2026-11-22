@@ -11,15 +11,18 @@ export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
 
-/** Series 1's rounds, the program's only series for now. */
-const ROUNDS = curriculum.series[0].rounds;
+/** Whether the curriculum has this round in this series. */
+const hasRound = (series: unknown, round: unknown) =>
+  curriculum.series.some((s) => s.id === series && s.rounds.some((r) => r.id === round));
 
 export interface Settings {
   /** Whether the practice screen follows the training program or the learner's own parameters. */
   mode: Mode;
   /** The parameters the exercise is generated from in à la carte. */
   alaCarte: ExerciseParams;
-  /** The id of the series 1 round the learner is on in the training program. */
+  /** The series the learner is on in the training program. */
+  series: number;
+  /** The id of the round of that series the learner is on. */
   round: string;
   /** The exercise player's speed. */
   speed: Speed;
@@ -39,7 +42,8 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'program',
   alaCarte: { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' },
-  round: ROUNDS[0].id,
+  series: curriculum.series[0].id,
+  round: curriculum.series[0].rounds[0].id,
   speed: 1,
   colourblindSafe: false,
   metronome: false,
@@ -61,11 +65,14 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { mode, alaCarte, round, speed, colourblindSafe, metronome, instrument } = stored;
+  const { mode, alaCarte, series, round, speed, colourblindSafe, metronome, instrument } = stored;
+  // The series and the round go together: a pair the curriculum does not have is the first round, and a
+  // round kept with no series (as before series 2) is series 1's.
   return {
     mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
     alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
-    round: ROUNDS.some((r) => r.id === round) ? (round as string) : DEFAULT_SETTINGS.round,
+    series: hasRound(series, round) ? (series as number) : DEFAULT_SETTINGS.series,
+    round: hasRound(series ?? DEFAULT_SETTINGS.series, round) ? (round as string) : DEFAULT_SETTINGS.round,
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     metronome: typeof metronome === 'boolean' ? metronome : DEFAULT_SETTINGS.metronome,
@@ -76,8 +83,9 @@ export function readSettings(text: string | null): Settings {
 /** Kept à la carte parameters, or undefined unless the generator accepts them. */
 function readParams(value: unknown): ExerciseParams | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType } = value as ExerciseParams;
-  const params = { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType };
+  const { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType, key } = value as ExerciseParams;
+  const params: ExerciseParams = { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType };
+  if (key !== undefined) params.key = key;
   try {
     generateExercise(params, 0, RANGE);
     return params;

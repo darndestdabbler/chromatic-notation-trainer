@@ -5,6 +5,7 @@ import {
   KEY_COLOURS,
   mandolin,
   midiNumber,
+  piano,
   PRESSED_STROKE,
   roundExercise,
   type ExerciseParams,
@@ -54,9 +55,9 @@ const SEED = Math.floor(0.5 * 2 ** 31);
 const RANGE = { lowest: 60, highest: 84 };
 const fixedExercise = (round = 'whole') => roundExercise(1, round, SEED, RANGE);
 
-/** The drawn measure: its SVG, its viewBox's left, its pixels per unit, its heads' x and those in the cursor band. */
-function measure() {
-  const { xml, width } = screen.getByTestId('measure').props as { xml: string; width: number };
+/** A drawn measure (the practice one unless named): its SVG, its viewBox's left, its pixels per unit, its heads' x and those in the cursor band. */
+function measure(testID = 'measure') {
+  const { xml, width } = screen.getByTestId(testID).props as { xml: string; width: number };
   const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const heads = [...xml.matchAll(/<path [^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
   const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"[^>]*stroke="[^"]+"/);
@@ -475,4 +476,118 @@ test('the mode and the parameters kept before a render are what the screen start
   await act(() => settings.update({ mode: 'program', round: 'quarter' }));
   expect(screen.getByText('Series 1 · Quarter notes')).toBeTruthy();
   expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+});
+
+/** The written MIDI numbers of a phrase's notes, in order. */
+const midis = (phrase: { bars: { pitch: Parameters<typeof midiNumber>[0] | null }[][] }) =>
+  phrase.bars.flat().map((note) => midiNumber(note.pitch!));
+/** The play calls a run of notes on the piano makes. */
+const pianoCalls = (notes: number[]) => notes.map((midi) => Object.values(bankSample('piano', midi)));
+
+test("next round from series 1's last round shows the key card: the scale drawn with its tonic marked, played, the tonic named", async () => {
+  await act(() => settings.update({ round: 'eighth' }));
+  await render(<PracticeScreen />);
+  play.mockClear();
+  await press('Next round');
+  // The card comes first: nothing moves on until the learner starts series 2.
+  expect(settings.get()).toMatchObject({ series: 1, round: 'eighth' });
+  expect(screen.getByText('The key of C major')).toBeTruthy();
+  expect(screen.getByText('The tonic of C major is C')).toBeTruthy();
+  expect(screen.queryByTestId('measure')).toBeNull();
+
+  const scale = measure('key-scale');
+  expect(scale.heads).toHaveLength(8);
+  expect(scale.highlighted).toEqual([scale.heads[0]]);
+
+  const C_MAJOR = [60, 62, 64, 65, 67, 69, 71, 72];
+  await advance(8000); // eight quarter notes at 60 bpm
+  expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
+  play.mockClear();
+  await press('Hear the scale');
+  await advance(8000);
+  expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
+});
+
+test('starting series 2 from the key card plays its rounds in the first key inside the starting range; next round goes on to series 3', async () => {
+  await act(() => settings.update({ round: 'eighth' }));
+  await render(<PracticeScreen />);
+  await press('Next round');
+  await press('Start series 2');
+  expect(settings.get()).toMatchObject({ series: 2, round: 'half' });
+  expect(screen.queryByText('The key of C major')).toBeNull();
+  expect(screen.getByText('Series 2 · Half notes')).toBeTruthy();
+  expect(screen.getByText('tonic and fifth · 2 half notes · in C major')).toBeTruthy();
+  expect(screen.getByText('Bar 1 of 4')).toBeTruthy();
+
+  const phrase = roundExercise(2, 'half', SEED, piano.start, 'C');
+  expect(new Set(midis(phrase))).toEqual(new Set([60, 67]));
+  expect(pressedKeys()).toEqual([midis(phrase)[0]]);
+  expect(measure().heads).toHaveLength(4); // two half notes, two Kite heads each
+
+  await press('Next round');
+  expect(settings.get()).toMatchObject({ series: 2, round: 'quarter' });
+  expect(screen.queryByText(/^The key of/)).toBeNull();
+  await press('Next round');
+  await press('Next round');
+  expect(settings.get()).toMatchObject({ series: 3, round: 'half' });
+  expect(screen.getByText('Series 3 · Half notes')).toBeTruthy();
+  expect(screen.getByText('two pitches · 2 half notes · in C major')).toBeTruthy();
+});
+
+test("on the mandolin series 2 is in G inside the mandolin's starting range, and its key card is G major's", async () => {
+  await act(() => settings.update({ instrument: 'mandolin', series: 2, round: 'quarter' }));
+  await render(<PracticeScreen />);
+  expect(screen.getByText('tonic and fifth · 4 quarter notes · in G major')).toBeTruthy();
+  const phrase = roundExercise(2, 'quarter', SEED, mandolin.start, 'G');
+  expect(new Set(midis(phrase))).toEqual(new Set([67, 74]));
+  const fingering = screen.getByTestId('fingering').props as { xml: string };
+  expect(fingering.xml).toBe(fingeringSvg(mandolin, midis(phrase)[0]));
+
+  await act(() => settings.update({ series: 1, round: 'eighth' }));
+  await press('Next round');
+  expect(screen.getByText('The key of G major')).toBeTruthy();
+  expect(screen.getByText('The tonic of G major is G')).toBeTruthy();
+});
+
+test("a la carte the sequence row offers each beginner key's scale and random notes; a choice is kept and draws that exercise", async () => {
+  await renderAlaCarte();
+  await press(/^Exercise: /);
+  for (const key of ['C', 'G', 'F']) {
+    expect(button(`${key} major scale`)).toBeTruthy();
+    expect(button(`${key} major random`)).toBeTruthy();
+  }
+  expect(screen.queryByRole('button', { name: 'D major scale' })).toBeNull();
+
+  await press('G major scale');
+  const gScale = { ...FOUR_EIGHTHS, pitchDomain: 'scale' as const, sequenceType: 'scale' as const, key: 'G' };
+  expect(settings.get().alaCarte).toEqual(gScale);
+  expect(button('G major scale').props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.getByText('Bar 1 of 8')).toBeTruthy();
+  // The first bar is the G major scale's first note, four eighths of it.
+  const phrase = generateExercise(gScale, SEED, RANGE);
+  expect(midis(phrase)[0] % 12).toBe(7);
+  expect(pressedKeys()).toEqual([midis(phrase)[0]]);
+
+  await press('F major random');
+  expect(settings.get().alaCarte).toEqual({ ...gScale, sequenceType: 'random', key: 'F' });
+  expect(screen.getByText('Bar 1 of 4')).toBeTruthy();
+  await press('Chromatic sequence');
+  expect(settings.get().alaCarte).toMatchObject({ pitchDomain: 'chromatic', sequenceType: 'chromatic' });
+  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+  await press('F major random');
+  await press('Fold the rows');
+  expect(screen.getByText('F major random · 4 beamed eighths')).toBeTruthy();
+});
+
+test("the mandolin's sequence row offers G, D and A", async () => {
+  await act(() => settings.update({ instrument: 'mandolin' }));
+  await renderAlaCarte();
+  await press(/^Exercise: /);
+  for (const key of ['G', 'D', 'A']) {
+    expect(button(`${key} major scale`)).toBeTruthy();
+    expect(button(`${key} major random`)).toBeTruthy();
+  }
+  expect(screen.queryByRole('button', { name: 'C major scale' })).toBeNull();
+  await press('D major random');
+  expect(settings.get().alaCarte).toMatchObject({ pitchDomain: 'scale', sequenceType: 'random', key: 'D' });
 });

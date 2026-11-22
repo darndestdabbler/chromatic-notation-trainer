@@ -237,16 +237,58 @@ test('a new seed changes the exercise and stops at the start', () => {
   expect(exercise(state, RANGE)).not.toEqual(exercise(playing, RANGE));
 });
 
-test('next round moves whole to half to quarter to eighth, and stays on the last', () => {
+test('next round moves whole to half to quarter to eighth, on into series 2 and 3, and stays on the last', () => {
   let state = run(initialState(5), { type: 'play' });
-  const rounds = [state.round];
-  for (let i = 0; i < 4; i++) {
+  const rounds = [`${state.series} ${state.round}`];
+  for (let i = 0; i < 10; i++) {
     state = reduce(state, { type: 'nextRound' });
-    rounds.push(state.round);
+    rounds.push(`${state.series} ${state.round}`);
   }
-  expect(rounds).toEqual(['whole', 'half', 'quarter', 'eighth', 'eighth']);
+  expect(rounds).toEqual([
+    '1 whole',
+    '1 half',
+    '1 quarter',
+    '1 eighth',
+    '2 half',
+    '2 quarter',
+    '2 eighth',
+    '3 half',
+    '3 quarter',
+    '3 eighth',
+    '3 eighth',
+  ]);
   expect(state.status).toBe('stopped');
   expect(exercise(state, RANGE).bars[0]).toHaveLength(8);
+});
+
+test("from series 1's last round, next round moves into series 2's first, stopped at the start", () => {
+  const playing = tickTo(run(initialState(5, { round: 'eighth' }), { type: 'play' }), 1);
+  const state = reduce(playing, { type: 'nextRound' });
+  expect(state).toMatchObject({ series: 2, round: 'half', status: 'stopped', cursor: { bar: 0, note: 0 }, pass: playing.pass + 1 });
+  expect(exercise(state, RANGE)).toEqual(roundExercise(2, 'half', 5, RANGE));
+});
+
+/** The mandolin's starting range, D4 to E5. */
+const MANDOLIN_START = { lowest: 62, highest: 76 };
+
+test("a series 2 round's exercise, timeline and sounds are the round's in the key given, C unless given", () => {
+  const state = initialState(5, { series: 2, round: 'quarter' });
+  expect(state).toMatchObject({ series: 2, round: 'quarter' });
+  const inG = roundExercise(2, 'quarter', 5, MANDOLIN_START, 'G');
+  expect(exercise(state, MANDOLIN_START, 'G')).toEqual(inG);
+  expect(exercise(state, MANDOLIN_START)).toEqual(roundExercise(2, 'quarter', 5, MANDOLIN_START, 'C'));
+  const cursor = { bar: 1, note: 2 };
+  expect(soundAt(state, MANDOLIN_START, cursor, 'G')).toBe(midiNumber(inG.bars[1][2].pitch!));
+  const played = timeline(reduce(state, { type: 'play' }), MANDOLIN_START, 'G')
+    .flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : []));
+  expect(played).toEqual(inG.bars.flat().map((note) => midiNumber(note.pitch!)));
+});
+
+test('a la carte the key is the parameters\' own, whatever key the program would take', () => {
+  const gScale: ExerciseParams = { notesPerMeasure: 1, rhythm: 'whole', pitchDomain: 'scale', sequenceType: 'scale', rhythmType: 'uniform', key: 'G' };
+  const state = initialState(5, { mode: 'a-la-carte', params: gScale });
+  expect(exercise(state, RANGE, 'F')).toEqual(generateExercise(gScale, 5, RANGE));
+  expect(exercise(state, RANGE, 'F').bars).toHaveLength(8);
 });
 
 const THREE_QUARTERS: ExerciseParams = {
@@ -302,6 +344,12 @@ test('setRound goes to that round, stopped at the start', () => {
   const state = reduce(run(initialState(5), { type: 'play' }), { type: 'setRound', round: 'quarter' });
   expect(state).toMatchObject({ round: 'quarter', status: 'stopped', cursor: { bar: 0, note: 0 } });
   expect(exercise(state, RANGE)).toEqual(roundExercise(1, 'quarter', 5, RANGE));
+});
+test("setRound with a series goes to that series' round, and without one stays in the series", () => {
+  const state = reduce(run(initialState(5), { type: 'play' }), { type: 'setRound', series: 3, round: 'eighth' });
+  expect(state).toMatchObject({ series: 3, round: 'eighth', status: 'stopped', cursor: { bar: 0, note: 0 } });
+  expect(exercise(state, RANGE)).toEqual(roundExercise(3, 'eighth', 5, RANGE));
+  expect(reduce(state, { type: 'setRound', round: 'half' })).toMatchObject({ series: 3, round: 'half' });
 });
 
 test('the timeline of a 3/4 bar counts in three clicks, then plays a note a beat', () => {

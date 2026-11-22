@@ -6,11 +6,15 @@ import {
   barTime,
   duration,
   generateExercise,
+  majorKey,
   midiNumber,
   noteDuration,
   paramsInWords,
+  scalePitches,
   type ExerciseParams,
+  type Phrase,
   type Rhythm,
+  type SequenceType,
 } from "../../src/index.ts";
 
 const RANGE = { lowest: 48, highest: 72 };
@@ -54,7 +58,9 @@ test("generateExercise names the parameter it does not support", () => {
     [{ notesPerMeasure: 9 }, /notesPerMeasure/],
     [{ rhythm: "sixteenth" as Rhythm }, /rhythm/],
     [{ pitchDomain: "major" as "chromatic" }, /pitchDomain/],
-    [{ sequenceType: "random" as "chromatic" }, /sequenceType/],
+    [{ sequenceType: "zigzag" as "chromatic" }, /sequenceType/],
+    [{ sequenceType: "random" }, /sequenceType for the chromatic pitchDomain: random/],
+    [{ key: "H" }, /unknown key: "H"/],
     [{ rhythmType: "mixed" as "uniform" }, /rhythmType/],
   ];
   for (const [change, name] of bad) {
@@ -122,4 +128,128 @@ test("paramsInWords names the sequence, then the count and the rhythm", () => {
   assert.equal(paramsInWords(params(2, "chromatic", "whole")), "chromatic sequence · 2 whole notes");
   assert.equal(paramsInWords(params(1, "one-pitch", "quarter")), "one pitch · 1 quarter note");
   assert.equal(paramsInWords(params(1, "one-pitch", "half")), "one pitch · 1 half note");
+});
+
+const scaleParams = (
+  notesPerMeasure: number,
+  sequenceType: SequenceType,
+  key: string,
+  rhythm: Rhythm = "quarter",
+): ExerciseParams => ({ notesPerMeasure, rhythm, pitchDomain: "scale", sequenceType, rhythmType: "uniform", key });
+
+const SCALE_TYPES: SequenceType[] = ["two-fixed", "two-varying", "scale", "random"];
+const KEYS = ["C", "G", "F", "D", "A", "Bb"];
+/** A wide range and the mandolin's starting range, D4 to E5. */
+const SCALE_RANGES = [RANGE, { lowest: 62, highest: 76 }];
+
+const midis = (phrase: Phrase) => phrase.bars.flat().map((note) => midiNumber(note.pitch!));
+
+/** The scale-domain rules every exercise keeps, and its sequence type's own. */
+function assertScaleRules(phrase: Phrase, p: ExerciseParams, range: { lowest: number; highest: number }, where: string) {
+  const scale = scalePitches(p.key!, range);
+  assert.deepEqual(phrase.key, majorKey(p.key!), where);
+  assert.deepEqual(phrase.time, barTime(p.notesPerMeasure, BASES[p.rhythm]), where);
+  assert.equal(phrase.bars.length, p.sequenceType === "scale" ? 8 : 4, where);
+  for (const bar of phrase.bars) {
+    assert.equal(bar.length, p.notesPerMeasure, where);
+    for (const note of bar) {
+      assert.equal(note.base, BASES[p.rhythm], where);
+      assert.deepEqual([note.dots, note.tie], [0, false], where);
+      assert.ok(scale.some((s) => JSON.stringify(s) === JSON.stringify(note.pitch)), `in the key's scale and range, spelled in the key: ${where}`);
+    }
+  }
+  const heard = new Set(midis(phrase));
+  const tonicClass = midiNumber({ ...majorKey(p.key!).tonic, octave: 0 }) % 12;
+  if (p.sequenceType === "two-fixed") {
+    assert.equal(heard.size, 2, `two pitches: ${where}`);
+    const [low, high] = [...heard].sort((a, b) => a - b);
+    const tonic = low % 12 === tonicClass ? low : high;
+    assert.equal(tonic % 12, tonicClass, `the tonic: ${where}`);
+    assert.ok(high - low === 7 || high - low === 5, `a fifth above or below: ${where}`);
+    assert.equal(tonic === low ? high - low : low - high, tonic === low ? 7 : -5, `the fifth: ${where}`);
+  } else if (p.sequenceType === "two-varying") {
+    assert.equal(heard.size, 2, `two pitches: ${where}`);
+  } else if (p.sequenceType === "scale") {
+    const bars = phrase.bars.map((bar) => new Set(bar.map((note) => midiNumber(note.pitch!))));
+    assert.ok(bars.every((b) => b.size === 1), `one pitch a bar: ${where}`);
+    const pitches = bars.map((b) => [...b][0]);
+    assert.equal(pitches[0] % 12, tonicClass, `from the tonic: ${where}`);
+    assert.equal(pitches[7], pitches[0] + 12, `to the tonic an octave up: ${where}`);
+    const start = scale.findIndex((s) => midiNumber(s) === pitches[0]);
+    assert.deepEqual(pitches, scale.slice(start, start + 8).map(midiNumber), `a scale step a bar: ${where}`);
+  }
+}
+
+test("every scale-domain exercise over many seeds keeps its sequence type's rules inside the key's scale and the range", () => {
+  for (const type of SCALE_TYPES) {
+    for (const key of KEYS) {
+      for (const range of SCALE_RANGES) {
+        if (type === "scale" && range !== RANGE) continue;
+        for (const n of [1, 2, 4, 8]) {
+          const rhythm = RHYTHMS[[1, 2, 4, 8].indexOf(n)];
+          const p = scaleParams(n, type, key, rhythm);
+          for (const seed of SEEDS.slice(0, 40)) {
+            assertScaleRules(generateExercise(p, seed, range), p, range, `${JSON.stringify(p)} ${JSON.stringify(range)} seed ${seed}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("the same seed and key give the same scale-domain exercise, and another key another", () => {
+  for (const type of SCALE_TYPES) {
+    const g = scaleParams(4, type, "G");
+    assert.deepEqual(generateExercise(g, 42, RANGE), generateExercise(g, 42, RANGE), type);
+    assert.notDeepEqual(generateExercise(g, 42, RANGE), generateExercise(scaleParams(4, type, "F"), 42, RANGE), type);
+  }
+});
+
+test("tonic and fifth are the same two pitches for every seed: the tonic nearest the range's centre, the fifth above, else below", () => {
+  const pair = (key: string, range: { lowest: number; highest: number }) => {
+    const sets = SEEDS.slice(0, 40).map((seed) => [...new Set(midis(generateExercise(scaleParams(4, "two-fixed", key), seed, range)))].sort((a, b) => a - b));
+    sets.forEach((s) => assert.deepEqual(s, sets[0], key));
+    return sets[0];
+  };
+  const C4_G4 = { lowest: 60, highest: 67 };
+  assert.deepEqual(pair("C", C4_G4), [60, 67]);
+  assert.deepEqual(pair("G", C4_G4), [62, 67]);
+  assert.deepEqual(pair("F", C4_G4), [60, 65]);
+});
+
+test("two varying pitches, the scale's start and its random notes vary with the seed", () => {
+  for (const type of ["two-varying", "scale", "random"] as SequenceType[]) {
+    const drawn = new Set(SEEDS.map((seed) => JSON.stringify(midis(generateExercise(scaleParams(4, type, "C"), seed, RANGE)))));
+    assert.ok(drawn.size > 1, type);
+  }
+});
+
+test("a scale-domain exercise needs the scale domain, and a range wide enough names it", () => {
+  assert.throws(
+    () => generateExercise({ ...scaleParams(4, "two-fixed", "C"), pitchDomain: "chromatic" }, 1, RANGE),
+    /sequenceType for the chromatic pitchDomain: two-fixed/,
+  );
+  assert.throws(
+    () => generateExercise({ ...params(4, "chromatic"), pitchDomain: "scale" }, 1, RANGE),
+    /sequenceType for the scale pitchDomain: chromatic/,
+  );
+  assert.throws(() => generateExercise(scaleParams(4, "scale", "C"), 1, { lowest: 60, highest: 71 }), /range too narrow for scale/);
+  assert.throws(() => generateExercise(scaleParams(4, "two-fixed", "C"), 1, { lowest: 60, highest: 64 }), /range too narrow for two-fixed/);
+  assert.throws(() => generateExercise(scaleParams(4, "two-varying", "C"), 1, { lowest: 60, highest: 61 }), /range too narrow for two-varying/);
+  assert.throws(() => generateExercise(scaleParams(4, "random", "C"), 1, { lowest: 61, highest: 61 }), /range too narrow for random/);
+});
+
+test("the chromatic domain's exercises are in C unless a key is given, and carry the key given", () => {
+  assert.deepEqual(generateExercise(params(4, "chromatic"), 1, RANGE).key, majorKey("C"));
+  const inG = generateExercise({ ...params(4, "chromatic"), key: "G" }, 1, RANGE);
+  assert.deepEqual(inG.key, majorKey("G"));
+  assert.deepEqual(inG.bars, generateExercise(params(4, "chromatic"), 1, RANGE).bars);
+});
+
+test("paramsInWords names the scale domain's sequences, the scale's own and its random notes by their key", () => {
+  assert.equal(paramsInWords(scaleParams(2, "two-fixed", "C", "half")), "tonic and fifth · 2 half notes");
+  assert.equal(paramsInWords(scaleParams(8, "two-varying", "G", "eighth")), "two pitches · 8 beamed eighths");
+  assert.equal(paramsInWords(scaleParams(4, "scale", "G")), "G major scale · 4 quarter notes");
+  assert.equal(paramsInWords(scaleParams(4, "random", "Bb")), "Bb major random · 4 quarter notes");
+  assert.equal(paramsInWords({ ...scaleParams(4, "random", "C"), key: undefined }), "C major random · 4 quarter notes");
 });

@@ -23,8 +23,9 @@ export type { Key, Note, Phrase, Pitch, Step, TimeSignature } from "./music/phra
 export { LilyPondError, parsePhrase, printPhrase } from "./music/lilypond";
 
 export { generateExercise, paramsInWords } from "./curriculum/generator";
-export type { ExerciseParams, PitchRange, Rhythm } from "./curriculum/generator";
-export { curriculum, roundExercise, roundParams } from "./curriculum/curriculum";
+export type { ExerciseParams, PitchRange, Rhythm, SequenceType } from "./curriculum/generator";
+export { curriculum, nextRound, roundExercise, roundParams } from "./curriculum/curriculum";
+export { keyScale, majorKey, scalePitches } from "./curriculum/key";
 export type { Curriculum, Round, Series } from "./curriculum/curriculum";
 
 export { phraseScene, quarterNoteScene, resolveHead } from "./notation/scene";
