@@ -451,9 +451,8 @@ phone, built on this Windows machine, renting a cloud Mac when the
 iPhone is needed. What changed:
 
 - **session 22 (inserted)** — the Android package name in `app.json`
-  (`io.github.darndestdabbler.chromaticnotationtrainer` unless the
-  operator names another; the display name waits for V7's store
-  listing), the README's phone instructions as a local build with
+  (`org.darndestdabbler.notationtrainer`, the operator's choice; the
+  display name waits for V7's store listing), the README's phone instructions as a local build with
   `npx expo run:android --device`, and Demo 3's *Run it* for the Samsung.
 - The V3 plan session moves to 23.
 

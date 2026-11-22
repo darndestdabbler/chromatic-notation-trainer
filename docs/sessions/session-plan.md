@@ -561,9 +561,9 @@ and no Apple account; an iPhone waits for a rented cloud Mac.
 
 1. Register.
 2. Give the app its Android package name in `apps/trainer/app.json`
-   (`android.package`): `io.github.darndestdabbler.chromaticnotationtrainer`,
-   unless the operator names another before this session starts — it is
-   permanent once the app is in the Play Store; the display name is
+   (`android.package`): `org.darndestdabbler.notationtrainer`, the
+   operator's choice — it is permanent once the app is in the Play
+   Store; the display name is
    separate and is chosen with the store listing in V7. Rewrite the
    README's phone instructions around a local Android build: Android
    Studio (the Android SDK and its JDK); Developer options and USB
