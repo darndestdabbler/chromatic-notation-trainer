@@ -1,0 +1,118 @@
+import { AudioContext, AudioManager } from 'react-native-audio-api';
+
+import { audioApiPort } from '../src/audio/audioApiPort';
+
+/** A buffer source that records how it was set up, started and stopped. */
+function fakeSource() {
+  return { buffer: null as unknown, playbackRate: { value: 1 }, connect: jest.fn(), start: jest.fn(), stop: jest.fn() };
+}
+
+jest.mock('react-native-audio-api', () => {
+  const context = {
+    currentTime: 0,
+    state: 'running',
+    destination: { destination: true },
+    resume: jest.fn(() => Promise.resolve()),
+    // A decoded buffer names the sample it was decoded from.
+    decodeAudioData: jest.fn((input: unknown) => Promise.resolve({ decodedFrom: input })),
+    createBufferSource: jest.fn(),
+  };
+  return {
+    AudioContext: jest.fn(() => context),
+    AudioManager: { setSystemOptions: jest.fn() },
+    /** The one context, for the tests to read and set its clock. */
+    fakeContext: context,
+  };
+});
+
+const Context = AudioContext as unknown as jest.Mock;
+const setSystemOptions = AudioManager.setSystemOptions as jest.Mock;
+
+/** The context the mocked library makes. */
+const context = () =>
+  (
+    jest.requireMock('react-native-audio-api') as {
+      fakeContext: { currentTime: number; destination: unknown; decodeAudioData: jest.Mock; createBufferSource: jest.Mock };
+    }
+  ).fakeContext;
+
+/** Lets the decoding promises settle. */
+const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+let sources: ReturnType<typeof fakeSource>[];
+
+beforeEach(() => {
+  sources = [];
+  context().createBufferSource.mockImplementation(() => {
+    const source = fakeSource();
+    sources.push(source);
+    return source;
+  });
+  context().currentTime = 10;
+});
+
+// The port keeps its context and buffers for the app's life, so each test uses samples no other test has used.
+
+test('the first use makes one context and sets the session to sound with the silent switch on, once', () => {
+  audioApiPort.preload([1]);
+  audioApiPort.play(1, 1);
+  expect(Context).toHaveBeenCalledTimes(1);
+  expect(setSystemOptions).toHaveBeenCalledTimes(1);
+  expect(setSystemOptions).toHaveBeenCalledWith({ ios: { category: 'playback' } });
+});
+
+test('preload decodes each sample once, from its bundled asset', () => {
+  const { decodeAudioData } = context();
+  decodeAudioData.mockClear();
+  audioApiPort.preload([101, 102]);
+  audioApiPort.preload([101]);
+  expect(decodeAudioData.mock.calls).toEqual([[101], [102]]);
+});
+
+test("play starts a source of the sample's buffer at the clock's time plus the delay, at the rate", async () => {
+  const { decodeAudioData, destination } = context();
+  audioApiPort.preload([201]);
+  decodeAudioData.mockClear();
+  audioApiPort.play(201, 1.5, 2.25);
+  await settle();
+  expect(decodeAudioData).not.toHaveBeenCalled();
+  expect(sources).toHaveLength(1);
+  const [source] = sources;
+  expect(source.buffer).toEqual({ decodedFrom: 201 });
+  expect(source.playbackRate.value).toBe(1.5);
+  expect(source.connect).toHaveBeenCalledWith(destination);
+  expect(source.start).toHaveBeenCalledWith(12.25);
+});
+
+test('with no delay, play starts the sample now', async () => {
+  audioApiPort.play(301, 1);
+  await settle();
+  expect(sources[0].start).toHaveBeenCalledWith(10);
+});
+
+test('a sample decoded after its time starts at once', async () => {
+  const ctx = context();
+  audioApiPort.play(401, 1, 0.5);
+  ctx.currentTime = 11; // the decoding took a second
+  await settle();
+  expect(sources[0].start).toHaveBeenCalledWith(11);
+});
+
+test('cancel stops a sound not yet started and leaves one already started', async () => {
+  const ctx = context();
+  const later = audioApiPort.play(501, 1, 3);
+  const now = audioApiPort.play(501, 1, 0);
+  await settle();
+  ctx.currentTime = 11;
+  later();
+  now();
+  expect(sources[0].stop).toHaveBeenCalledTimes(1);
+  expect(sources[1].stop).not.toHaveBeenCalled();
+});
+
+test('a sound cancelled before its sample is decoded never starts', async () => {
+  const cancel = audioApiPort.play(601, 1, 1);
+  cancel();
+  await settle();
+  expect(sources).toHaveLength(0);
+});
