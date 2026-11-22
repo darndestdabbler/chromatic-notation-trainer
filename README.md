@@ -11,8 +11,10 @@ documentation home. The plan is `docs/planning/solution-plan.md` (from
 `docs/planning/brief.md`); the sessions that build it are written under
 `docs/sessions/`.
 
-Status (2026-11-19): walking skeleton. The app shows its title, read from
-the core.
+Status (2026-11-22): slice V2. One practice screen, in the training
+program (series 1–3, with the key card) or à la carte, for the piano and
+the mandolin, with its sound scheduled on the audio clock through
+`react-native-audio-api`; settings, progress and about.
 
 ## Layout
 
@@ -52,12 +54,25 @@ Run the tests:
 
 Run the app, from `apps/trainer`:
 
-    npx expo start          # the dev server; scan its QR code with Expo Go
     npx expo start --web    # the app in a browser
+    npx expo start          # the dev server, for the development build on a phone
 
-On a phone, install the free **Expo Go** client (App Store or Google Play)
-and scan the QR code `npx expo start` prints; no build and no store account
-are needed.
+The app plays through `react-native-audio-api`, a native module, so
+**Expo Go no longer runs it**: a phone needs the app's own *development
+build*. Build it once, and again only when a native package changes, from
+`apps/trainer` with your own Expo account (EAS Build runs in the cloud):
+
+    npx eas-cli login                                          # your Expo account
+    npx eas-cli init                                           # the first time only: links the project to the account
+    npx eas-cli build --profile development --platform ios     # or --platform android
+
+The `development` profile is in `apps/trainer/eas.json`. When the build
+finishes, EAS gives a link and a QR code: open it on the phone to install
+the build (an iPhone must first be registered with
+`npx eas-cli device:create`, which the build offers to run). Then run
+`npx expo start` and open the app in the development build, which finds
+the dev server on the same network or by scanning its QR code. The web
+needs no build.
 
 Serve the fixture notation packs on this machine, with CORS, from the root:
 

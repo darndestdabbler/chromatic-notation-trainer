@@ -14,30 +14,49 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Dimensions } from 'react-native';
 
-import { expoAudioPort } from '../src/audio/expoAudioPort';
-import { BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
+import { audioApiPort } from '../src/audio/audioApiPort';
+import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
+import { initialState, reduce, timeline, type Speed } from '../src/player/exercisePlayer';
 import PracticeScreen, { COLUMN_PIXELS } from '../src/app/index';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
 import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
 
-jest.mock('../src/audio/expoAudioPort', () => ({ expoAudioPort: { play: jest.fn(), preload: jest.fn() } }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('../src/audio/audioApiPort', () => ({ audioApiPort: { play: jest.fn(), preload: jest.fn() } }));
+/** Leaves the practice screen for another, as opening one over it does: the cleanup of its focus effect. */
+let mockBlur: (() => void) | undefined;
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  // The screen is focused while mounted; a test blurs it through mockBlur.
+  useFocusEffect: (effect: () => (() => void) | undefined) =>
+    require('react').useEffect(() => {
+      mockBlur = effect();
+      return mockBlur;
+    }, [effect]),
+}));
 // A host element standing in for SvgXml, so a test can read the SVG it draws.
 jest.mock('react-native-svg', () => ({
   SvgXml: (props: { testID: string; xml: string; width: number; height: number }) =>
     require('react').createElement('SvgXml', props),
 }));
 
-const play = expoAudioPort.play as jest.Mock;
-const preload = expoAudioPort.preload as jest.Mock;
+const play = audioApiPort.play as jest.Mock;
+const preload = audioApiPort.preload as jest.Mock;
+/** The cancel each play returned, in the order of the plays. */
+let cancels: jest.Mock[];
 
 let random: jest.SpyInstance;
 
 beforeEach(() => {
   jest.useFakeTimers();
   play.mockClear();
+  cancels = [];
+  play.mockImplementation(() => {
+    const cancel = jest.fn();
+    cancels.push(cancel);
+    return cancel;
+  });
   preload.mockClear();
   (router.push as jest.Mock).mockClear();
   // The screen seeds from Math.random: fix it, so a test knows the exercise.
@@ -136,6 +155,63 @@ test('play counts in, then moves the cursor bar by bar; pause stops it', async (
   expect(play).not.toHaveBeenCalled();
 });
 
+/** The plays a pass of the screen's program exercise at a speed makes: each sound at its time in the timeline, at the rate that sets its pitch. */
+function passCalls(speed: Speed) {
+  const state = reduce(initialState(SEED, { speed, metronome: settings.get().metronome }), { type: 'play' });
+  return timeline(state, RANGE).flatMap(({ sound, at }) =>
+    sound?.kind === 'note'
+      ? [[...Object.values(bankSample('piano', sound.midi)), at]]
+      : sound?.kind === 'click'
+        ? [[CLICK_SAMPLE, sound.accent ? ACCENT_RATE : 1, at]]
+        : [],
+  );
+}
+
+test('play starts every note and click of the pass at once on the audio clock, each delayed to its time at the speed', async () => {
+  await act(() => settings.update({ metronome: true }));
+  await render(<PracticeScreen />);
+  await press('Play');
+  const atOne = passCalls(1);
+  expect(play.mock.calls).toEqual(atOne);
+  // The cursor still follows by timers, and they start no sound.
+  play.mockClear();
+  await advance(8000);
+  expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
+  expect(play).not.toHaveBeenCalled();
+
+  await press('Pause');
+  await act(() => settings.update({ speed: 0.5 }));
+  await press('Back');
+  await press('Play');
+  const atHalf = passCalls(0.5);
+  expect(play.mock.calls).toEqual(atHalf);
+  // Twice as long at half the speed, each sound at the same rate.
+  expect(atHalf.map(([sample, rate, at]) => [sample, rate, at / 2])).toEqual(atOne);
+});
+
+test('leaving the screen for another pauses and cancels every sound of the pass', async () => {
+  await render(<PracticeScreen />);
+  await press('Play');
+  const pass = [...cancels];
+  expect(pass.length).toBeGreaterThan(0);
+  await act(async () => mockBlur!());
+  expect(button('Play')).toBeTruthy();
+  for (const cancel of pass) expect(cancel).toHaveBeenCalledTimes(1);
+  play.mockClear();
+  await advance(60_000);
+  expect(play).not.toHaveBeenCalled();
+});
+
+test('pause cancels every sound of the pass', async () => {
+  await render(<PracticeScreen />);
+  await press('Play');
+  const pass = [...cancels];
+  expect(pass.length).toBeGreaterThan(0);
+  expect(pass.some((cancel) => cancel.mock.calls.length > 0)).toBe(false);
+  await press('Pause');
+  for (const cancel of pass) expect(cancel).toHaveBeenCalledTimes(1);
+});
+
 test("next moves to the next bar; back goes to the bar before from a bar's start, and stays on the first", async () => {
   await render(<PracticeScreen />);
   const first = measure().xml;
@@ -207,7 +283,7 @@ test("a tap on a head moves the cursor to it and plays its note once", async () 
     nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
   });
   const { sample, rate } = bankSample('piano', pitch);
-  expect(play.mock.calls).toEqual([[sample, rate]]);
+  expect(play.mock.calls).toEqual([[sample, rate, 0]]);
 });
 
 test('a tap on the speed steps it to the next speed and keeps it, wrapping at the fastest', async () => {
@@ -258,13 +334,11 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
 
   expect(preload.mock.calls.at(-1)![0]).toEqual([...Object.values(BANKS.mandolin), CLICK_SAMPLE]);
   await press('Play');
-  await advance(3500); // the count-in's four clicks at 60 bpm
-  play.mockClear();
-  await advance(600); // the first note, at 4 seconds
+  // The first note, after the count-in's four clicks at 60 bpm.
   // The banks' samples fall between each other's, so the rate tells which bank sounded.
   const { sample, rate } = bankSample('mandolin', written);
   expect(rate).not.toBeCloseTo(bankSample('piano', written).rate, 10);
-  expect(play.mock.calls).toEqual([[sample, rate]]);
+  expect(play.mock.calls.filter(([, , at]) => at === 4)).toEqual([[sample, rate, 4]]);
 });
 
 test('choosing another instrument while playing pauses, so nothing scheduled with the old one sounds', async () => {
@@ -272,9 +346,11 @@ test('choosing another instrument while playing pauses, so nothing scheduled wit
   await press('Play');
   await advance(4500); // through the count-in and into the first note
   expect(button('Pause')).toBeTruthy();
+  const pass = [...cancels];
   await press('Instrument: Piano');
   await press('Mandolin');
   expect(button('Play')).toBeTruthy();
+  for (const cancel of pass) expect(cancel).toHaveBeenCalledTimes(1);
   play.mockClear();
   await advance(20000);
   expect(play).not.toHaveBeenCalled();
@@ -326,17 +402,12 @@ test('on a wide window the measure is no wider than the column, its aspect kept'
 });
 
 test('with the metronome off, the count-in clicks and then only the notes sound; on, the clicks go on', async () => {
-  /** The seconds after play at which anything sounds, over the first eight at 1x. */
+  /** The seconds after play at which anything is set to sound, over the first eight at 1x. */
   async function soundTimes() {
+    play.mockClear();
     await press('Play');
-    const times: number[] = [];
-    for (let t = 0; t < 8; t++) {
-      play.mockClear();
-      await advance(t === 0 ? 0 : 1000);
-      if (play.mock.calls.length > 0) times.push(t);
-    }
     await press('Pause');
-    return times;
+    return [...new Set(play.mock.calls.map(([, , at]: number[]) => at))].filter((at) => at < 8);
   }
   await render(<PracticeScreen />);
   expect(await soundTimes()).toEqual([0, 1, 2, 3, 4]);
@@ -481,8 +552,8 @@ test('the mode and the parameters kept before a render are what the screen start
 /** The written MIDI numbers of a phrase's notes, in order. */
 const midis = (phrase: { bars: { pitch: Parameters<typeof midiNumber>[0] | null }[][] }) =>
   phrase.bars.flat().map((note) => midiNumber(note.pitch!));
-/** The play calls a run of notes on the piano makes. */
-const pianoCalls = (notes: number[]) => notes.map((midi) => Object.values(bankSample('piano', midi)));
+/** The play calls a run of quarter notes on the piano at 60 bpm makes: each at once, delayed to its beat. */
+const pianoCalls = (notes: number[]) => notes.map((midi, beat) => [...Object.values(bankSample('piano', midi)), beat]);
 
 test("next round from series 1's last round shows the key card: the scale drawn with its tonic marked, played, the tonic named", async () => {
   await act(() => settings.update({ round: 'eighth' }));
@@ -500,11 +571,9 @@ test("next round from series 1's last round shows the key card: the scale drawn 
   expect(scale.highlighted).toEqual([scale.heads[0]]);
 
   const C_MAJOR = [60, 62, 64, 65, 67, 69, 71, 72];
-  await advance(8000); // eight quarter notes at 60 bpm
   expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
   play.mockClear();
   await press('Hear the scale');
-  await advance(8000);
   expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
 });
 

@@ -29,7 +29,9 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "react-native-audio-api",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

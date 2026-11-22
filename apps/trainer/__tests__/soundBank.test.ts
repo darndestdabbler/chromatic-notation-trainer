@@ -5,23 +5,41 @@ import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE, playClick, playNote } fro
 
 const SEMITONE = 2 ** (1 / 12);
 
+/** A port that records each play as its sample, rate and delay. */
 function fakePort() {
-  const calls: [SampleAsset, number][] = [];
-  const port: AudioPort = { play: (sample, rate) => calls.push([sample, rate]), preload: () => {} };
-  return { port, calls };
+  const calls: [SampleAsset, number, number | undefined][] = [];
+  const cancel = () => {};
+  const port: AudioPort = {
+    play: (sample, rate, delay) => {
+      calls.push([sample, rate, delay]);
+      return cancel;
+    },
+    preload: () => {},
+  };
+  return { port, calls, cancel };
 }
 
 const keys = (instrument: string) => Object.keys(BANKS[instrument]).map(Number);
 
-test('playClick plays the click at rate 1, and higher on an accent', () => {
+test('playClick plays the click at once at rate 1, and higher on an accent', () => {
   const { port, calls } = fakePort();
   playClick(port, false);
   playClick(port, true);
   expect(calls).toEqual([
-    [CLICK_SAMPLE, 1],
-    [CLICK_SAMPLE, ACCENT_RATE],
+    [CLICK_SAMPLE, 1, 0],
+    [CLICK_SAMPLE, ACCENT_RATE, 0],
   ]);
   expect(ACCENT_RATE).toBeGreaterThan(1);
+});
+
+test('playNote and playClick pass the delay to the port and return its cancel', () => {
+  const { port, calls, cancel } = fakePort();
+  expect(playNote(port, 'piano', 60, 1.5)).toBe(cancel);
+  expect(playClick(port, true, 2.25)).toBe(cancel);
+  expect(calls).toEqual([
+    [BANKS.piano[60], 1, 1.5],
+    [CLICK_SAMPLE, ACCENT_RATE, 2.25],
+  ]);
 });
 
 test('the piano bank has sixteen samples, one every three semitones from 39 to 84', () => {
@@ -40,12 +58,12 @@ test("every pitch of each instrument's range has a sample within a semitone in i
   }
 });
 
-test('playNote plays each sample of each bank at its own pitch at rate 1', () => {
+test('playNote plays each sample of each bank at once at its own pitch at rate 1', () => {
   for (const instrument of ['piano', 'mandolin']) {
     for (const key of keys(instrument)) {
       const { port, calls } = fakePort();
       playNote(port, instrument, key);
-      expect(calls).toEqual([[BANKS[instrument][key], 1]]);
+      expect(calls).toEqual([[BANKS[instrument][key], 1, 0]]);
     }
   }
 });

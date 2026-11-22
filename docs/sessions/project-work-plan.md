@@ -32,7 +32,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 18 | The rows, the two modes and the menu (V2, from the operator's mockup) | no | 2026-11-22 |
 | 19 | The mandolin (V2 S1) | no | 2026-11-22 |
 | 20 | Series 2–3 and the key (V2 S2) | no | 2026-11-22 |
-| 21 | Real audio and Demo 3 (V2 S3) | — | not declared |
+| 21 | Real audio and Demo 3 (V2 S3) | no | 2026-11-22 |
 | 22 | Write V3's sessions from Demo 3's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
@@ -159,3 +159,13 @@ Bring in the mandolin, V2's first instrument after the piano. The core gains the
 **Releasable: no.**
 
 Bring series 2 and 3 and a first, plain form of the key into the trainer. In the core, the generator takes a key (a major key named by its tonic, C unless given, carried as an optional `key` member of ExerciseParams so à la carte can keep it), with a pitch domain of the key's scale beside the chromatic one, the two-pitch sequence types (two-fixed: the tonic and its fifth; two-varying: two scale pitches drawn by the seed) and, for à la carte, the scale's own sequence (a scale step up each bar, tonic to tonic) and random notes from the scale; pitches of the scale domain are spelled in the key. curriculum.json gains series 2 (two pitches, fixed) and series 3 (two pitches, varying), each with half, quarter and eighth rounds as plan §4 defines them, and roundExercise takes the key the round is played in; a nextRound function goes on from a series' last round into the next series. A new core file curriculum/key.ts gives the key's scale pitches inside a range and the key's scale as a one-octave phrase from its tonic for an instrument. In the app, the program plays series 2–3 in the instrument's first beginner key inside the instrument's starting range; next round goes on from series 1's last round into series 2 and 3, and before series 2 a key card shows the scale on the staff with its tonic marked, plays it, and names the tonic; in à la carte the sequence row offers, for each of the instrument's beginner keys, the scale's sequence and random notes from it ("G major scale", "G major random"); settings and progress keep and show the series as well as the round.
+
+### Session 21 — Real audio and Demo 3 (V2 S3)
+
+**Releasable: no.**
+
+Replace the app's expo-audio implementation of AudioPort with one through react-native-audio-api (Web Audio on iOS, Android and the web), and schedule the player's sounds on the audio clock. AudioPort.play takes a delay in seconds (0 unless given) and starts the sample that long from now on the audio clock, at the rate that sets its pitch, returning a function that cancels it if it has not yet started; preload decodes each sample into a buffer, and the exercise screen preloads its instrument's bank and the click when it opens, as it does now. The new port keeps one AudioContext, sounds with the phone's silent switch on (as the expo-audio port did), and loads each bundled sample through its asset. soundBank's playNote and playClick pass the delay through. The exercise screen schedules every note and click of a pass on the audio clock when the pass starts, each at its entry's time (which the timeline already scales by the speed), while timers still dispatch the ticks that move the cursor; a new pass, a pause or leaving the screen cancels the sounds not yet started. The key card's scale is scheduled the same way. expo-audio, its port and its tests go. Jest tests (suite app-check) mock the library in the port's own tests and mock the port in the screen's. Then the development build: expo-dev-client, apps/trainer/eas.json with a development profile, and the README saying how the operator builds and installs it with their own Expo account (eas build --profile development), that the web still runs with npx expo start --web, and that Expo Go no longer runs the app. Last, a dated Demo 3 heading in docs/planning/feedback.md saying what the demo shows and asking the operator to measure tap-to-sound latency and the metronome's drift over a minute at 1x against a reference metronome, on the phone and on the web, with room for the operator's feedback before session 22.
+
+**Amended after acceptance:**
+
+- 2026-11-22 — step 'audio-api-port': its files: npx expo install added the config plugins of react-native-audio-api and expo-asset to apps/trainer/app.json; the native build needs them (claude-code (anthropic, claude-opus-5-5))

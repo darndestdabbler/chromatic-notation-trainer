@@ -20,13 +20,13 @@ import {
   type PhraseLine,
   type Rhythm,
 } from '@cnt/core';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
-import { expoAudioPort } from '@/audio/expoAudioPort';
+import { audioApiPort } from '@/audio/audioApiPort';
 import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
 import { fitMeasure } from '@/layout/fitMeasure';
@@ -136,11 +136,14 @@ export default function PracticeScreen() {
   const fingering = useMemo(() => fingeringSvg(instrument, written, span), [instrument, written, span]);
   const fingeringWidth = column - 2 * PAD;
 
-  // Create every player of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
-  useEffect(() => expoAudioPort.preload([...Object.values(BANKS[instrument.id]), CLICK_SAMPLE]), [instrument.id]);
+  // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
+  useEffect(() => audioApiPort.preload([...Object.values(BANKS[instrument.id]), CLICK_SAMPLE]), [instrument.id]);
 
   // A new instrument can mean a new exercise and always a new bank: pause, which ends the pass scheduled with the old one.
   useEffect(() => dispatch({ type: 'pause' }), [instrument.id]);
+
+  // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
+  useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
 
   // Follow the stored speed and metronome when they change.
   useEffect(() => {
@@ -160,16 +163,21 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.mode, stored.alaCarte, stored.series, stored.round]);
 
-  // Run the current pass: each entry sounds and moves the cursor when due.
+  // Run the current pass: every sound is started now on the audio clock at its time, and timers move the cursor.
   useEffect(() => {
-    const timers = timeline(state, range, key).map((entry) =>
-      setTimeout(() => {
-        if (entry.sound?.kind === 'note') playNote(expoAudioPort, instrument.id, entry.sound.midi);
-        if (entry.sound?.kind === 'click') playClick(expoAudioPort, entry.sound.accent);
-        dispatch({ type: 'tick', entry });
-      }, entry.at * 1000),
+    const entries = timeline(state, range, key);
+    const sounds = entries.flatMap(({ sound, at }) =>
+      sound?.kind === 'note'
+        ? [playNote(audioApiPort, instrument.id, sound.midi, at)]
+        : sound?.kind === 'click'
+          ? [playClick(audioApiPort, sound.accent, at)]
+          : [],
     );
-    return () => timers.forEach(clearTimeout);
+    const timers = entries.map((entry) => setTimeout(() => dispatch({ type: 'tick', entry }), entry.at * 1000));
+    return () => {
+      timers.forEach(clearTimeout);
+      sounds.forEach((cancel) => cancel());
+    };
     // A pass starts only when `pass` changes; ticks within it must not restart it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.pass]);
@@ -182,7 +190,7 @@ export default function PracticeScreen() {
   const bar =`Bar ${state.cursor.bar + 1} of ${measures.length}`;
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
-    playNote(expoAudioPort, instrument.id, soundAt(state, range, cursor, key));
+    playNote(audioApiPort, instrument.id, soundAt(state, range, cursor, key));
   };
   /** A new seed for New: two seeds can draw the same exercise, so draw again (a bounded few times) until it differs. */
   const newExercise = () => {
@@ -483,10 +491,10 @@ function KeyCard({
   // Counts the times the scale is asked for: once when the card opens, again for each "Hear the scale".
   const [plays, setPlays] = useState(1);
   useEffect(() => {
-    const timers = phraseEvents(phrase, instrument.transposition, BASE_BPM * speed).map((e) =>
-      setTimeout(() => playNote(expoAudioPort, instrument.id, e.midi), e.start * 1000),
+    const sounds = phraseEvents(phrase, instrument.transposition, BASE_BPM * speed).map((e) =>
+      playNote(audioApiPort, instrument.id, e.midi, e.start),
     );
-    return () => timers.forEach(clearTimeout);
+    return () => sounds.forEach((cancel) => cancel());
     // Only a new ask plays the scale again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plays]);

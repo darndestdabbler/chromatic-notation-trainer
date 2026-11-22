@@ -230,3 +230,42 @@ disagreed with series 1's range, which was then C3 to C5 (MIDI 48 to 72).
 Asked, the operator chose to **move series 1 to C4 to C6** (MIDI 60 to 84),
 two octaves centred on the Kite staff's midpoint, at once. The piano bank
 was extended to C6 to play it.
+## Demo 3 (2026-11-22)
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the phone: build and install the development build once, as the
+  README says (`npx eas-cli build --profile development`, with your Expo
+  account), then `npx expo start` and open the app in the development
+  build. Expo Go no longer runs the app.
+
+**Look at and listen for.** On the phone in the development build and on
+the web:
+
+- **the one screen against the mockup**
+  (`docs/planning/mockups/one-screen.svg`), in the **training program**
+  (the round's banner, **Next round**) and **à la carte** (the rows, folded
+  and open, and **New**), chosen in Settings;
+- **the mandolin and the piano**, each with its own fingering picture and
+  sound bank;
+- **series 1–3**: next round goes on from series 1's last round to the
+  **key card** (the scale drawn and played, the tonic named), then into
+  series 2 and 3 in the instrument's first key;
+- **the metronome**, switched on in Settings: **tight**, each click on
+  the beat with the notes, at every speed, now that every note and click
+  of a pass is started on the audio clock.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound (a slow-
+  motion video of the tap with the sound, or an app that measures it);
+- **metronome drift**: over one minute at 1x (60 beats a minute), how far
+  the metronome's clicks drift from a reference metronome started with it.
+
+| | Tap to sound | Drift over a minute at 1x |
+|---|---|---|
+| Phone (development build) | | |
+| Web | | |
+
+**Feedback** (the operator, before session 22):
