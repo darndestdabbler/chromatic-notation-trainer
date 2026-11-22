@@ -34,8 +34,13 @@ test('the practice mode is set and kept', async () => {
   expect(settings.get().mode).toBe('program');
 });
 
-test('the instrument is chosen and kept', async () => {
+test('the instrument is chosen and kept: the mandolin, then the piano', async () => {
   await render(<SettingsScreen />);
+  expect(button('Mandolin').props.accessibilityState).toMatchObject({ selected: false });
+  await fireEvent.press(button('Mandolin'));
+  expect(button('Mandolin').props.accessibilityState).toMatchObject({ selected: true });
+  expect(settings.get().instrument).toBe('mandolin');
+  expect((await kept()).instrument).toBe('mandolin');
   await fireEvent.press(button('Piano'));
   expect(settings.get().instrument).toBe('piano');
   expect((await kept()).instrument).toBe('piano');

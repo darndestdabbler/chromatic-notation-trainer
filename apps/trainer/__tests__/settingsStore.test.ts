@@ -26,7 +26,7 @@ test('the defaults are the program from its first round, 1x, the pack\'s own col
     metronome: false,
     instrument: 'piano',
   });
-  expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano']);
+  expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
 });
 
 test('a new store holds the defaults, and restores them when nothing is kept', async () => {
@@ -92,6 +92,7 @@ test('readSettings takes each kept value that is good and the default for each t
     metronome: true,
   });
   expect(readSettings(JSON.stringify({ speed: 0.25 })).speed).toBe(0.25);
+  expect(readSettings(JSON.stringify({ instrument: 'mandolin' })).instrument).toBe('mandolin');
 });
 
 test('a restore that an update overtakes leaves the update in place', async () => {

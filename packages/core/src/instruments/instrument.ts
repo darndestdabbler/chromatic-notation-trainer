@@ -2,17 +2,29 @@
 // written pitch on it. Pitches are written MIDI numbers (60 is middle C); a
 // transposition is the semitones from written to sounding pitch.
 import type { PitchRange } from "../curriculum/generator";
+import { fretboardSvg } from "./fretboard";
 import { keyboardSvg } from "./keyboard";
+import mandolinJson from "./mandolin.json";
 import pianoJson from "./piano.json";
 
-/** The fingering templates this core draws: only the keyboard for now. */
-export type Template = "keyboard";
+/** The fingering templates this core draws. */
+export type Template = Instrument["template"];
 
-/** An instrument's JSON file, validated. */
-export interface Instrument {
+/** An instrument's JSON file, validated: a keyboard, or a fretboard with its strings and frets. */
+export type Instrument =
+  | (InstrumentFields & { template: "keyboard" })
+  | (InstrumentFields & {
+      template: "fretboard";
+      /** The open strings, written, low to high. */
+      tuning: number[];
+      /** The frets drawn, and the highest a note is stopped at. */
+      frets: number;
+    });
+
+/** What every instrument's file gives. */
+interface InstrumentFields {
   id: string;
   name: string;
-  template: Template;
   /** Semitones added to the written pitch to get the sounding pitch. */
   transposition: number;
   /** Where the first exercises sit, written. */
@@ -33,7 +45,7 @@ export class InstrumentError extends Error {
   }
 }
 
-const TEMPLATES: Template[] = ["keyboard"];
+const TEMPLATES: Template[] = ["keyboard", "fretboard"];
 const TONIC = /^[A-G](#|b)?$/;
 
 type Json = Record<string, unknown>;
@@ -62,31 +74,51 @@ export function loadInstrument(json: unknown): Instrument {
     if (!TONIC.test(tonic)) throw new InstrumentError(`keys[${i}]`, `is not a tonic: "${tonic}"`);
     return tonic;
   });
-  return {
+  const fields: InstrumentFields = {
     id: string(root.id, "id"),
     name: string(root.name, "name"),
-    template: template as Template,
     transposition: integer(root.transposition, "transposition"),
     start,
     range,
     keys,
   };
+  if (template === "keyboard") return { ...fields, template };
+
+  if (!Array.isArray(root.tuning) || root.tuning.length === 0) {
+    throw new InstrumentError("tuning", root.tuning === undefined ? "is missing" : "must be an array of strings");
+  }
+  const tuning = root.tuning.map((open, i) => integer(open, `tuning[${i}]`));
+  if (tuning.some((open, i) => i > 0 && open <= tuning[i - 1])) throw new InstrumentError("tuning", "must rise");
+  const frets = integer(root.frets, "frets");
+  if (frets < 1) throw new InstrumentError("frets", "must be at least 1");
+  for (let pitch = range.lowest; pitch <= range.highest; pitch++) {
+    if (!tuning.some((open) => pitch >= open && pitch <= open + frets)) {
+      throw new InstrumentError("range", `must lie within the strings' reach: ${pitch} is on no string`);
+    }
+  }
+  return { ...fields, template: "fretboard", tuning, frets };
 }
 
 /**
- * The fingering picture for a written pitch, as an SVG string, over `span`
- * (the instrument's range unless given); an InstrumentError outside the range.
+ * The fingering picture for a written pitch, as an SVG string: the keyboard
+ * over `span` (the instrument's range unless given), or the whole fretboard,
+ * which takes no span. An InstrumentError outside the range.
  */
 export function fingeringSvg(instrument: Instrument, written: number, span: PitchRange = instrument.range): string {
   const { lowest, highest } = instrument.range;
   if (!Number.isInteger(written) || written < lowest || written > highest) {
     throw new InstrumentError("range", `${written} is outside ${instrument.name}'s range, ${lowest} to ${highest}`);
   }
-  return keyboardSvg(span, written);
+  return instrument.template === "fretboard"
+    ? fretboardSvg(instrument.tuning, instrument.frets, written)
+    : keyboardSvg(span, written);
 }
 
 /** The piano: concert pitch, C3 to C6, starting at C4 to G4. */
 export const piano: Instrument = loadInstrument(pianoJson);
+
+/** The mandolin: four courses G3 D4 A4 E5, concert pitch, G3 to B5, starting at D4 to E5. */
+export const mandolin: Instrument = loadInstrument(mandolinJson);
 
 function object(value: unknown, field: string): Json {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {

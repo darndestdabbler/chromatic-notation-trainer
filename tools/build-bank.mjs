@@ -1,13 +1,15 @@
-// Builds the piano bank, apps/trainer/assets/sounds/piano/: one sample every
-// three semitones from MIDI 39 (E-flat 2) to 84 (C6), rendered from a
-// soundfont preset by fluidsynth and encoded by ffmpeg as two-second mono
-// mp3s with a fade-out, each named by its MIDI number, and LICENSE.md, which
-// says how they were made and carries the soundfont's notice verbatim.
+// Builds an instrument's bank, apps/trainer/assets/sounds/<instrument>/: one
+// sample every three semitones over the instrument's sounding range, rendered
+// from its soundfont preset by fluidsynth and encoded by ffmpeg as two-second
+// mono mp3s with a fade-out, each named by its MIDI number, and LICENSE.md,
+// which says how they were made and carries the soundfont's notice verbatim.
 //
-//   node tools/build-bank.mjs [--soundfont <path.sf2|.sf3>]   build the bank
-//   node tools/build-bank.mjs --check [--soundfont <path>]    write nothing;
-//       exit 1 if a sample is missing or empty, a sample is there that the
-//       bank does not have, or LICENSE.md is not what a build would write
+//   node tools/build-bank.mjs --instrument <piano|mandolin> [--soundfont <path.sf2|.sf3>]
+//       build the bank
+//   node tools/build-bank.mjs --check --instrument <id> [--soundfont <path>]
+//       write nothing; exit 1 if a sample is missing or empty, a sample is
+//       there that the bank does not have, or LICENSE.md is not what a build
+//       would write
 //
 // fluidsynth is found on PATH or at FLUIDSYNTH, ffmpeg on PATH or at FFMPEG.
 // The soundfont's notice is read from `<soundfont name>_License.md` beside
@@ -19,22 +21,55 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "trainer", "assets", "sounds", "piano");
+const SOUNDS = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "trainer", "assets", "sounds");
 const DEFAULT_SOUNDFONT = "C:/Program Files/MuseScore 4/sound/MS Basic.sf3";
-const PRESET = { bank: 0, program: 0, name: "Grand Piano" };
+/**
+ * Each bank: its soundfont preset, its samples' MIDI numbers, fluidsynth's
+ * output gain (with it the loudest sample peaks a few dB under full scale),
+ * and the words its LICENSE.md uses for them.
+ */
+const INSTRUMENTS = {
+  piano: {
+    preset: { bank: 0, program: 0, name: "Grand Piano" },
+    keys: every3(39, 84),
+    gain: 5,
+    title: "Piano",
+    count: "Sixteen piano",
+    lowest: "E♭2",
+    highest: "C6",
+  },
+  mandolin: {
+    preset: { bank: 16, program: 25, name: "Mandolin" },
+    keys: every3(56, 83), // every sounding pitch of G3 (55) to B5 (83) within a semitone of one
+    gain: 2,
+    title: "Mandolin",
+    count: "Ten mandolin",
+    lowest: "A♭3",
+    highest: "B5",
+  },
+};
 const VELOCITY = 100;
-const KEYS = Array.from({ length: 16 }, (_, i) => 39 + 3 * i);
 /** Each sample's length, the time the key is held, and the fade-out at its end. */
 const SECONDS = 2;
 const HOLD = 1.8;
 const FADE = 0.5;
-/** fluidsynth's output gain; with it the loudest sample peaks a few dB under full scale. */
-const GAIN = 5;
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 const at = args.indexOf("--soundfont");
 const soundfont = at >= 0 ? args[at + 1] : DEFAULT_SOUNDFONT;
+const id = args[args.indexOf("--instrument") + 1];
+if (!args.includes("--instrument") || !Object.hasOwn(INSTRUMENTS, id)) {
+  console.error(`give the instrument: --instrument ${Object.keys(INSTRUMENTS).join(" or ")}`);
+  process.exit(1);
+}
+const { preset: PRESET, keys: KEYS, gain: GAIN, ...words } = INSTRUMENTS[id];
+const OUT = join(SOUNDS, id);
+
+/** The MIDI numbers from `from` to `to`, three semitones apart. */
+function every3(from, to) {
+  return Array.from({ length: (to - from) / 3 + 1 }, (_, i) => from + 3 * i);
+}
 
 function notice() {
   const path = join(dirname(soundfont), `${basename(soundfont, extname(soundfont))}_License.md`);
@@ -46,10 +81,10 @@ function notice() {
 }
 
 function licence() {
-  return `# Piano bank
+  return `# ${words.title} bank
 
-Sixteen piano samples, one every three semitones from MIDI ${KEYS[0]} (E♭2) to
-${KEYS.at(-1)} (C6), built by \`tools/build-bank.mjs\` from **${basename(soundfont)}** as
+${words.count} samples, one every three semitones from MIDI ${KEYS[0]} (${words.lowest}) to
+${KEYS.at(-1)} (${words.highest}), built by \`tools/build-bank.mjs\` from **${basename(soundfont)}** as
 shipped with MuseScore 4 (MuseScore General 0.2), preset ${PRESET.program}, bank
 ${PRESET.bank} (*${PRESET.name}*), at velocity ${VELOCITY}: each key rendered by fluidsynth
 without reverb or chorus, held ${HOLD} seconds, and encoded by ffmpeg as a
@@ -129,7 +164,7 @@ function checkBank() {
   if (!existsSync(path) || lf(readFileSync(path, "utf8")) !== lf(licence())) problems.push(`not current: ${path}`);
   for (const problem of problems) console.error(problem);
   if (problems.length) {
-    console.error("run node tools/build-bank.mjs");
+    console.error(`run node tools/build-bank.mjs --instrument ${id}`);
     process.exit(1);
   }
   console.log(`current: ${KEYS.length} samples and LICENSE.md in ${OUT}`);

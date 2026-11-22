@@ -46,6 +46,7 @@ export type { NoteEvent } from "./playback/note";
 export { clickEvents, phraseEvents } from "./playback/phrase";
 export type { ClickEvent, PhraseEvent } from "./playback/phrase";
 
-export { fingeringSvg, InstrumentError, loadInstrument, piano } from "./instruments/instrument";
+export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano } from "./instruments/instrument";
 export type { Instrument, Template } from "./instruments/instrument";
 export { isBlackKey, KEY_COLOURS, keyboardSvg, PRESSED_STROKE } from "./instruments/keyboard";
+export { fretboardSvg, fretPosition, MARK_COLOUR } from "./instruments/fretboard";

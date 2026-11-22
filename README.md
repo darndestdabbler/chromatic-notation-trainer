@@ -34,7 +34,7 @@ Nothing here runs on a server. What is handed over:
 | iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing |
 | Static web build | `apps/trainer` | `npx expo export --platform web` | the platform site, as a link |
 | Notation packs | `packages/packs` | `node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>` | the platform site under `site/packs/` |
-| Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs` | bundled with the app |
+| Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
 
 Only the app exists so far; the others arrive with the sessions that
 build them.

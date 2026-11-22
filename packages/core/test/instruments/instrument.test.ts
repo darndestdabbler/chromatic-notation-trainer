@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fingeringSvg, InstrumentError, KEY_COLOURS, loadInstrument, piano } from "../../src/index.ts";
+import { fingeringSvg, InstrumentError, KEY_COLOURS, loadInstrument, mandolin, MARK_COLOUR, piano } from "../../src/index.ts";
 
 const PIANO_JSON = {
   id: "piano",
@@ -69,8 +69,8 @@ test("loadInstrument names a field of the wrong type", () => {
   assert.throws(() => loadInstrument({ ...PIANO_JSON, keys: ["C", 7, "F"] }), isInstrumentError("keys[1]"));
 });
 
-test("loadInstrument refuses a template other than the keyboard", () => {
-  assert.throws(() => loadInstrument({ ...PIANO_JSON, template: "fretboard" }), isInstrumentError("template"));
+test("loadInstrument refuses a template other than the keyboard and the fretboard", () => {
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, template: "valves" }), isInstrumentError("template"));
 });
 
 test("loadInstrument refuses a start outside the range, an upside-down range and keys that are not three tonics", () => {
@@ -90,4 +90,96 @@ test("loadInstrument keeps a transposing instrument's transposition and a flat k
   const trumpet = loadInstrument({ ...PIANO_JSON, id: "trumpet", transposition: -2, keys: ["Bb", "Eb", "F"] });
   assert.equal(trumpet.transposition, -2);
   assert.deepEqual(trumpet.keys, ["Bb", "Eb", "F"]);
+});
+
+const MANDOLIN_JSON = {
+  id: "mandolin",
+  name: "Mandolin",
+  template: "fretboard",
+  transposition: 0,
+  start: { lowest: 62, highest: 76 },
+  range: { lowest: 55, highest: 83 },
+  keys: ["G", "D", "A"],
+  tuning: [55, 62, 69, 76],
+  frets: 12,
+};
+
+/** The place an SVG's fretboard marks: string, fret and whether stopped (filled) or open (hollow). */
+function marked(svg: string) {
+  return [...svg.matchAll(/<circle data-string="(\d+)" data-fret="(\d+)"[^>]*fill="([^"]+)"/g)].map((m) => ({
+    string: Number(m[1]),
+    fret: Number(m[2]),
+    stopped: m[3] === MARK_COLOUR,
+  }));
+}
+
+test("mandolin.json loads with plan 3.1's row: concert pitch, start D4-E5, range G3-B5, keys G, D, A, strings G3 D4 A4 E5", () => {
+  assert.deepEqual(mandolin, MANDOLIN_JSON);
+});
+
+test("fingeringSvg gives every written pitch in the mandolin's range one mark, at its lowest fret", () => {
+  for (let written = mandolin.range.lowest; written <= mandolin.range.highest; written++) {
+    // The highest open string at or below the pitch.
+    const string = [55, 62, 69, 76].filter((open) => open <= written).length - 1;
+    const fret = written - [55, 62, 69, 76][string];
+    assert.deepEqual(marked(fingeringSvg(mandolin, written)), [{ string, fret, stopped: fret > 0 }], `written ${written}`);
+  }
+});
+
+test("fingeringSvg marks the open strings G3 D4 A4 E5 open, each on its own string", () => {
+  for (const [string, written] of [55, 62, 69, 76].entries()) {
+    assert.deepEqual(marked(fingeringSvg(mandolin, written)), [{ string, fret: 0, stopped: false }], `written ${written}`);
+  }
+});
+
+test("fingeringSvg marks a stopped note on each string at its fret: B3, G4, C5, B5", () => {
+  for (const [written, string, fret] of [
+    [59, 0, 4],
+    [67, 1, 5],
+    [72, 2, 3],
+    [83, 3, 7],
+  ]) {
+    assert.deepEqual(marked(fingeringSvg(mandolin, written)), [{ string, fret, stopped: true }], `written ${written}`);
+  }
+});
+
+test("fingeringSvg throws an InstrumentError for F#3 and C6, just outside the mandolin's range", () => {
+  for (const written of [54, 84]) {
+    assert.throws(
+      () => fingeringSvg(mandolin, written),
+      (e: unknown) => isInstrumentError("range")(e) && (e as Error).message.includes(String(written)),
+    );
+  }
+});
+
+test("loadInstrument names a fretboard's missing or wrong tuning and frets", () => {
+  for (const field of ["tuning", "frets"]) {
+    const json: Record<string, unknown> = { ...MANDOLIN_JSON };
+    delete json[field];
+    assert.throws(() => loadInstrument(json), isInstrumentError(field), field);
+  }
+  assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, tuning: [] }), isInstrumentError("tuning"));
+  assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, tuning: [55, "D4", 69, 76] }), isInstrumentError("tuning[1]"));
+  assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, tuning: [62, 55, 69, 76] }), isInstrumentError("tuning"));
+  assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, frets: 0 }), isInstrumentError("frets"));
+});
+
+test("loadInstrument refuses a fretboard range beyond the strings' reach", () => {
+  assert.throws(
+    () => loadInstrument({ ...MANDOLIN_JSON, range: { lowest: 54, highest: 83 }, start: { lowest: 62, highest: 76 } }),
+    isInstrumentError("range"),
+  );
+  assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, frets: 6 }), isInstrumentError("range"));
+});
+
+test("loadInstrument refuses a fretboard range with a gap between two strings that no fret reaches", () => {
+  // G3 and E5 with seven frets reach 55-62 and 76-83: 63 to 75 are on no string.
+  assert.throws(
+    () => loadInstrument({ ...MANDOLIN_JSON, tuning: [55, 76], frets: 7 }),
+    (e: unknown) => isInstrumentError("range")(e) && (e as Error).message.includes("63"),
+  );
+});
+
+test("loadInstrument gives a keyboard no tuning or frets", () => {
+  assert.deepEqual(loadInstrument({ ...PIANO_JSON, tuning: [55], frets: 3 }), PIANO_JSON);
 });

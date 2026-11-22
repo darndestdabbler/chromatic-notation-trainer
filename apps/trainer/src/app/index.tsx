@@ -23,7 +23,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
 import { expoAudioPort } from '@/audio/expoAudioPort';
-import { CLICK_SAMPLE, PIANO_SAMPLES, playClick, playPiano } from '@/audio/pianoBank';
+import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
 import { fitMeasure } from '@/layout/fitMeasure';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
@@ -64,7 +64,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
  * The practice screen: the title, the round, a strip with the instrument and
- * the bar, the measure, the keyboard following the cursor, and the transport.
+ * the bar, the measure, the instrument's fingering picture following the\n * cursor, and the transport.
  */
 export default function PracticeScreen() {
   const stored = useSettings();
@@ -96,9 +96,17 @@ export default function PracticeScreen() {
   const column = Math.min(windowSize.width, COLUMN_PIXELS);
   const height = viewHeight ?? windowSize.height;
 
+  // The exercises' range, kept to what the instrument plays, so every note has a fingering.
+  const range = useMemo(
+    () => ({
+      lowest: Math.max(RANGE.lowest, instrument.range.lowest),
+      highest: Math.min(RANGE.highest, instrument.range.highest),
+    }),
+    [instrument],
+  );
   const phrase = useMemo(
-    () => exercise(state, RANGE),
-    [state.mode, state.params, state.series, state.round, state.seed],
+    () => exercise(state, range),
+    [state.mode, state.params, state.series, state.round, state.seed, range],
   );
   const measures = useMemo(
     () => staffMeasures(notation, phrase, (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD)),
@@ -106,11 +114,14 @@ export default function PracticeScreen() {
   );
   const measure = measures[state.cursor.bar];
   const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
-  const keyboard = useMemo(() => fingeringSvg(instrument, written, RANGE), [instrument, written]);
-  const keyboardWidth = column - 2 * PAD;
+  const fingering = useMemo(() => fingeringSvg(instrument, written, range), [instrument, written, range]);
+  const fingeringWidth = column - 2 * PAD;
 
-  // Create every player now, so the first note sounds without a load.
-  useEffect(() => expoAudioPort.preload([...Object.values(PIANO_SAMPLES), CLICK_SAMPLE]), []);
+  // Create every player of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
+  useEffect(() => expoAudioPort.preload([...Object.values(BANKS[instrument.id]), CLICK_SAMPLE]), [instrument.id]);
+
+  // A new instrument can mean a new exercise and always a new bank: pause, which ends the pass scheduled with the old one.
+  useEffect(() => dispatch({ type: 'pause' }), [instrument.id]);
 
   // Follow the stored speed and metronome when they change.
   useEffect(() => {
@@ -130,9 +141,9 @@ export default function PracticeScreen() {
 
   // Run the current pass: each entry sounds and moves the cursor when due.
   useEffect(() => {
-    const timers = timeline(state, RANGE).map((entry) =>
+    const timers = timeline(state, range).map((entry) =>
       setTimeout(() => {
-        if (entry.sound?.kind === 'note') playPiano(expoAudioPort, entry.sound.midi);
+        if (entry.sound?.kind === 'note') playNote(expoAudioPort, instrument.id, entry.sound.midi);
         if (entry.sound?.kind === 'click') playClick(expoAudioPort, entry.sound.accent);
         dispatch({ type: 'tick', entry });
       }, entry.at * 1000),
@@ -150,13 +161,13 @@ export default function PracticeScreen() {
   const bar =`Bar ${state.cursor.bar + 1} of ${measures.length}`;
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
-    playPiano(expoAudioPort, soundAt(state, RANGE, cursor));
+    playNote(expoAudioPort, instrument.id, soundAt(state, range, cursor));
   };
   /** A new seed for New: two seeds can draw the same exercise, so draw again (a bounded few times) until it differs. */
   const newExercise = () => {
     const shown = JSON.stringify(phrase);
     let seed = newSeed();
-    for (let i = 0; i < 20 && JSON.stringify(exercise({ ...state, seed }, RANGE)) === shown; i++) seed = newSeed();
+    for (let i = 0; i < 20 && JSON.stringify(exercise({ ...state, seed }, range)) === shown; i++) seed = newSeed();
     dispatch({ type: 'newSeed', seed });
   };
   const nextLoop = LOOPS[(LOOPS.indexOf(state.loop) + 1) % LOOPS.length];
@@ -272,13 +283,17 @@ export default function PracticeScreen() {
           </View>
 
           <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
-            <View style={styles.keyboard}>
+            <View style={styles.fingering}>
               <SvgXml
-                testID="keyboard"
-                accessibilityLabel={`${instrument.name} keyboard: the key to press is filled and outlined`}
-                xml={keyboard}
-                width={keyboardWidth}
-                height={keyboardWidth * aspect(keyboard)}
+                testID="fingering"
+                accessibilityLabel={
+                  instrument.template === 'fretboard'
+                    ? `${instrument.name} fretboard: the string and fret to play are marked`
+                    : `${instrument.name} keyboard: the key to press is filled and outlined`
+                }
+                xml={fingering}
+                width={fingeringWidth}
+                height={fingeringWidth * aspect(fingering)}
               />
             </View>
 
@@ -553,7 +568,7 @@ const styles = StyleSheet.create({
   rowNote: { fontSize: 15, color: '#444444' },
   bar: { fontSize: 15, fontVariant: ['tabular-nums'] },
   measure: { alignItems: 'center', padding: PAD },
-  keyboard: { alignItems: 'center', paddingHorizontal: PAD },
+  fingering: { alignItems: 'center', paddingHorizontal: PAD },
   transport: {
     flexDirection: 'row',
     alignItems: 'flex-start',

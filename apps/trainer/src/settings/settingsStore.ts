@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { curriculum, generateExercise, piano, type ExerciseParams, type Instrument } from '@cnt/core';
+import { curriculum, generateExercise, mandolin, piano, type ExerciseParams, type Instrument } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
 import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
 
 /** The instruments the picker offers. */
-export const INSTRUMENTS: readonly Instrument[] = [piano];
+export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
 
 /** Follow the training program's rounds, or set the exercise's parameters directly. */
 export type Mode = 'program' | 'a-la-carte';

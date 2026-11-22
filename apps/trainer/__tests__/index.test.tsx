@@ -1,7 +1,9 @@
 import {
   appTitle,
+  fingeringSvg,
   generateExercise,
   KEY_COLOURS,
+  mandolin,
   midiNumber,
   PRESSED_STROKE,
   roundExercise,
@@ -12,7 +14,7 @@ import { router } from 'expo-router';
 import { Dimensions } from 'react-native';
 
 import { expoAudioPort } from '../src/audio/expoAudioPort';
-import { CLICK_SAMPLE, PIANO_SAMPLES, pianoSample } from '../src/audio/pianoBank';
+import { BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
 import PracticeScreen, { COLUMN_PIXELS } from '../src/app/index';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
@@ -64,7 +66,7 @@ function measure() {
 
 /** The keys the keyboard draws pressed: the pressed fill and the heavier outline. */
 function pressedKeys() {
-  const { xml } = screen.getByTestId('keyboard').props as { xml: string };
+  const { xml } = screen.getByTestId('fingering').props as { xml: string };
   return [...xml.matchAll(/<rect data-midi="(\d+)"[^>]*fill="([^"]+)"[^>]*stroke-width="([\d.]+)"/g)]
     .filter((m) => m[2] === KEY_COLOURS.pressed && Number(m[3]) === PRESSED_STROKE)
     .map((m) => Number(m[1]));
@@ -87,7 +89,7 @@ test('the screen draws the title, the banner, the strip, the measure, the keyboa
   expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
   expect(button('Next round')).toBeTruthy();
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
-  expect(screen.getByTestId('keyboard')).toBeTruthy();
+  expect(screen.getByTestId('fingering')).toBeTruthy();
   for (const name of ['Loop: off', 'Back', 'Play', 'Next', 'Speed 1x']) expect(button(name)).toBeTruthy();
   for (const caption of ['Off', 'Back', 'Play', 'Next', 'Speed']) expect(screen.getByText(caption)).toBeTruthy();
 });
@@ -203,7 +205,7 @@ test("a tap on a head moves the cursor to it and plays its note once", async () 
   await fireEvent.press(button(/^Bar 1 of 12:/), {
     nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
   });
-  const { sample, rate } = pianoSample(pitch);
+  const { sample, rate } = bankSample('piano', pitch);
   expect(play.mock.calls).toEqual([[sample, rate]]);
 });
 
@@ -220,7 +222,7 @@ test('a tap on the speed steps it to the next speed and keeps it, wrapping at th
 
 test("the keyboard draws C4 to C6 and presses the cursor's note, following it to the next bar", async () => {
   await render(<PracticeScreen />);
-  const { xml } = screen.getByTestId('keyboard').props as { xml: string };
+  const { xml } = screen.getByTestId('fingering').props as { xml: string };
   expect([...xml.matchAll(/>(C\d)</g)].map((m) => m[1])).toEqual(['C4', 'C5', 'C6']);
   const phrase = fixedExercise();
   expect(pressedKeys()).toEqual([midiNumber(phrase.bars[0][0].pitch!)]);
@@ -235,6 +237,46 @@ test('the instrument button opens the instrument choice', async () => {
   await press('Piano');
   expect(settings.get().instrument).toBe('piano');
   expect(screen.queryByRole('button', { name: 'Piano' })).toBeNull();
+});
+
+test('choosing the mandolin draws the fretboard at the cursor\'s note and plays and preloads from the mandolin bank', async () => {
+  await render(<PracticeScreen />);
+  await press('Instrument: Piano');
+  await press('Mandolin');
+  expect(settings.get().instrument).toBe('mandolin');
+  expect(button('Instrument: Mandolin')).toBeTruthy();
+
+  // The mandolin's range ends at B5, so its exercises are drawn from C4 to B5.
+  const phrase = roundExercise(1, 'whole', SEED, { lowest: 60, highest: 83 });
+  const written = midiNumber(phrase.bars[0][0].pitch!);
+  const fingering = screen.getByTestId('fingering').props as { xml: string; accessibilityLabel: string };
+  expect(fingering.accessibilityLabel).toMatch(/^Mandolin fretboard/);
+  expect(fingering.xml).toBe(fingeringSvg(mandolin, written));
+  expect(fingering.xml).toMatch(/<circle data-string="\d" data-fret="\d+"/);
+  expect(fingering.xml).not.toMatch(/data-midi/);
+
+  expect(preload.mock.calls.at(-1)![0]).toEqual([...Object.values(BANKS.mandolin), CLICK_SAMPLE]);
+  await press('Play');
+  await advance(3500); // the count-in's four clicks at 60 bpm
+  play.mockClear();
+  await advance(600); // the first note, at 4 seconds
+  // The banks' samples fall between each other's, so the rate tells which bank sounded.
+  const { sample, rate } = bankSample('mandolin', written);
+  expect(rate).not.toBeCloseTo(bankSample('piano', written).rate, 10);
+  expect(play.mock.calls).toEqual([[sample, rate]]);
+});
+
+test('choosing another instrument while playing pauses, so nothing scheduled with the old one sounds', async () => {
+  await render(<PracticeScreen />);
+  await press('Play');
+  await advance(4500); // through the count-in and into the first note
+  expect(button('Pause')).toBeTruthy();
+  await press('Instrument: Piano');
+  await press('Mandolin');
+  expect(button('Play')).toBeTruthy();
+  play.mockClear();
+  await advance(20000);
+  expect(play).not.toHaveBeenCalled();
 });
 
 test('the menu opens Settings, Progress and About, closing as it goes', async () => {
@@ -265,7 +307,7 @@ test('choosing a la carte in Settings shows the rows, folded, and New on the pra
 test('opening the screen preloads every piano sample and the click', async () => {
   await render(<PracticeScreen />);
   expect(preload).toHaveBeenCalledTimes(1);
-  expect(preload.mock.calls[0][0]).toEqual([...Object.values(PIANO_SAMPLES), CLICK_SAMPLE]);
+  expect(preload.mock.calls[0][0]).toEqual([...Object.values(BANKS.piano), CLICK_SAMPLE]);
 });
 
 test('on a wide window the measure is no wider than the column, its aspect kept', async () => {
@@ -278,7 +320,7 @@ test('on a wide window the measure is no wider than the column, its aspect kept'
   expect(width).toBeGreaterThan(0);
   expect(width).toBeLessThanOrEqual(COLUMN_PIXELS);
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
-  expect((screen.getByTestId('keyboard').props as { width: number }).width).toBeLessThanOrEqual(COLUMN_PIXELS);
+  expect((screen.getByTestId('fingering').props as { width: number }).width).toBeLessThanOrEqual(COLUMN_PIXELS);
   await act(() => Dimensions.set(before));
 });
 
