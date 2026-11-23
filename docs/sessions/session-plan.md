@@ -587,6 +587,50 @@ and no Apple account; an iPhone waits for a rented cloud Mac.
    of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 24: Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request)
+
+**A placeholder**, planned 2026-11-23 at the operator's request. Its steps
+are rewritten in full once Configurator session 83 has investigated the
+notation, and it does not start before then: it needs a Configurator ref
+that carries the renamed fixture and the new one
+(`tools/copy-fixtures.mjs` pins `v1.1.0` today).
+
+The operator drew a third sample notation, **Oval-4-3579**: 4-semitone
+ovals, solid and hollow by turns up the chromatic scale, on a staff with
+lines at 3, 5, 7 and 9 semitones. The mockup,
+`C:\Users\denmi\OneDrive\Documents\Music\LilyPond\Oval-4-3579-Notation.svg`
+(a LilyPond engraving), shows one chromatic octave three times, the ovals
+turned 45, 60 and 90 degrees. The 45deg-369 pack is renamed **Oval-4-369**,
+so that both are named as Kite 4-369 is, by head, height and staff; 45
+degrees is recorded as a rotation at which its ovals look reasonable, not as
+the notation's name.
+
+What the investigation is about, and what the trainer is for in it: a
+notehead's proportions are a trade. A wider head is easier to see when the
+music is drawn small, as on a phone, and takes more room along the staff.
+A head that is not a circle, held to a fixed height (here 4 semitones) and
+turned, changes its width with the angle: the steeper the oval, the
+narrower the head. So the rotation is a setting to balance, and the trainer
+is where the operator judges it at the size music is really read.
+
+1. Register.
+2. The rename: the bundled pack 45deg-369 becomes Oval-4-369 (its fixture
+   directory, `manifest.json`, `tools/copy-fixtures.mjs` and `SOURCES.json`
+   at the Configurator ref that carries the rename, the pack screen's name
+   for it, and the tests that name it, suites `core-unit` and `app-check`).
+   A pack choice kept under the old name on a device still restores. The
+   *Later slices* text for V5 follows the rename.
+3. Oval-4-3579 as a third bundled pack beside Kite 4-369 and Oval-4-369,
+   from the Configurator's fixture, at the rotation session 83 settles on;
+   whatever the core needs to draw the 3-5-7-9 staff and its ledgers from
+   the config, with tests in suite `core-unit`, and the pack screen
+   offering all three, with tests in suite `app-check`. If session 83
+   leaves more than one rotation to judge, each is a pack here.
+4. Record in `docs/planning/solution-plan.md` the trade between a head's
+   width and the room it takes, and ask the operator, in
+   `docs/planning/feedback.md`, to compare the packs on the phone and on
+   the web at the sizes the exercise screen draws.
+
 ---
 
 ## Later slices (not yet numbered)
