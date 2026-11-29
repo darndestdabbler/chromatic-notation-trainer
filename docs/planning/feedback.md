@@ -1,0 +1,401 @@
+# Demo feedback
+
+Each demo has a dated heading: how to run it, what to look at, and the
+operator's feedback written under it before the next slice is planned.
+
+## Demo 1a (2026-11-19)
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the phone: `npx expo start`, then scan the QR code with the free
+  Expo Go app.
+
+**Look at.** One Kite 4-369 quarter note on the Kite staff, stepped with
+the − and + buttons from middle C (C4) through the twelve pitch classes,
+and on down to C3 and up to C5. For each pitch, check the head's shape
+(kite up or down), hollowness, colour (sky blue, rose or black), the side
+its stem is on, and the ledgers below and above the staff and at middle C.
+
+**Feedback.** Write what to change here.
+
+## Demo 1b (2026-11-20)
+
+**Run it.** From `apps/trainer`, as for Demo 1a:
+
+- in a browser: `npx expo start --web`;
+- on the phone: `npx expo start`, then scan the QR code with Expo Go.
+
+**Listen for.** Tap the staff and hear the shown note on a piano, at
+concert pitch. Step from C3 to C5 with − and +, tapping at each pitch, on
+the phone and in the browser. Check that each note sounds at the pitch
+shown and a semitone from its neighbours, that the tone stays even across
+the range (the bank has one sample every three semitones, each stretched
+at most a semitone), that the sound starts promptly, and that a quick
+second tap restarts the note. On the phone, it should sound with the
+silent switch on.
+
+**Feedback** (Demo 1a and 1b, given 2026-11-20, run on the web).
+
+1. **The interface is pretty good**, generally speaking.
+2. **Too much manual clicking.** Add media-player controls for playing,
+   auto-advancing, pausing and replaying the full measure or any given
+   note:
+   - a **cycle** dropdown: cycle the measure, or the measure sequence
+     (here, the chromatic scale);
+   - a **speed** slider defaulting to 1x, with 0.25x, 0.5x, 0.75x, 1.25x,
+     1.5x and 2x.
+3. **Learning paths and à la carte sequences** — a platform requirement,
+   to be built incrementally. Menu options let the learner either have
+   the system present **learning-path** sequences, or invoke **à la
+   carte** sequences by choosing:
+   - (a) the **number of notes at a time**: 1, 2, 3, 4 … 8 (the larger
+     counts may need the phone turned to landscape);
+   - (b) the **scale and mode domain**: chromatic, or a particular scale
+     or mode;
+   - (c) the **sequence type**: chromatic sequence, a specific scale's
+     sequence, intervals on a specific scale, random notes from a scale,
+     random chromatic notes, and so on;
+   - (d) the **rhythm type**: uniform, mixed easy, mixed harder, and so
+     on.
+4. **A delay in the sound.** Not terrible, but the first time a note is
+   clicked there is a slight delay before it sounds.
+
+**Notes for session 7** (the engine's, not the operator's):
+
+- On 3: the learning path and à la carte could be one generator with one
+  set of parameters (notes per measure, pitch domain, sequence type,
+  rhythm type). A learning-path step is then a curated preset of those
+  parameters, and à la carte lets the learner set them directly. Session
+  9's seeded generator and `curriculum.json` are where this lands, so the
+  generator's parameters should be shaped for both from the start.
+- On 2: the speed slider changes the tempo, i.e. the timing of the
+  core's event list (`noteEvents`' `bpm`). It must not change the
+  samples' playback rate, which here sets the pitch.
+- On 2, the goal behind the slider (the operator's): let learners reach
+  the next fingering at a pace **just below frustration level**. A fixed
+  slider is the first step; later, the app could suggest a pace from how
+  well the learner keeps up, and keep it just under that.
+- On 2, for V6: the samples are two seconds long with a fade-out, which
+  suits a piano's decay at slow tempi. Sustained instruments (flute,
+  violin) will need longer or looped samples so a slow pace does not cut
+  them short.
+- On 4: the first tap of each sample creates its `expo-audio` player and
+  loads the file (`apps/trainer/src/audio/expoAudioPort.ts`). Creating
+  the twelve players when the screen opens should remove the first-tap
+  delay. Whatever latency remains on the web is the HTML audio element's,
+  which V2's `react-native-audio-api` replaces.
+
+## After session 11 (2026-11-21)
+
+**Feedback** (the operator, after session 11):
+
+> I'm not that fond of the user interface. I think that the main screen
+> with a large notehead looks good. I had imagined that learners would
+> see just one measure at a time -- not the whole series -- at least at
+> first. For playing a whole song, they would see more notes or perhaps
+> auto-scrolling measures.
+
+Asked how the learner moves from one measure to the next, the operator
+chose auto-advance during playback plus previous- and next-measure
+buttons, with looping the measure kept. Session 12 was inserted for it;
+the song screen's view is V3's.
+
+## Demo 2 (2026-11-21)
+
+**Run it.** From the repository root, serve the Kite pack:
+`node tools/serve-packs.mjs` (port 8080). Then, from `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the phone: `npx expo start`, then scan the QR code with Expo Go.
+
+On the home screen, **Change pack** opens the pack screen: enter
+`http://localhost:8080/kite-4-369/` (on the phone, this machine's network
+address in place of `localhost`), or tap **Local Kite**, then **Load**.
+Choose the piano, then **Series 1 exercises**.
+
+**Look at and listen for.** Series 1 on piano, the Kite pack loaded from a
+URL, on the phone and on the web:
+
+- **one measure at a time**, drawn large, turning to the next measure as
+  playback reaches it; **‹ Measure** and **Measure ›** step by hand;
+- the player's controls: **Play** and **Pause**, **↺** to replay the
+  measure, tapping a note to hear it, auto-advance (playback going on from
+  measure to measure by itself), and the **Cycle** choice: loop the
+  measure, or the whole sequence; **Next ⏭** moves to the next round
+  (whole, half, quarter, eighth notes) and **⟳ New** makes a new exercise;
+- the **Speed** choice (0.25x to 2x, also in Settings): it changes the
+  tempo, never the pitch — a note sounds the same at 0.5x as at 2x;
+- the **first tap** of the screen sounds without delay;
+- the fingering picture beside the measure following the note played.
+
+**Feedback** (the operator, given 2026-11-21 in session 14, run on the
+web in a wide browser window, with a screenshot of the exercise screen):
+
+> I think that we need some UI work here ...
+
+The screenshot shows a series 1 whole-note measure (four Kite heads)
+scaled to the full width of the window: the staff runs well over a
+thousand pixels wide and past the bottom of the window, while the title,
+the player's controls and the piano picture above it sit small at the
+top. Asked which faults to fix, the operator chose one:
+
+1. **The measure is drawn too big.** On a wide window it is scaled to the
+   window's full width, so it dwarfs everything else on the screen and
+   does not fit in view. It should be sized so the whole screen fits.
+
+Asked where the fix goes and about the *à la carte* menu, the operator
+chose:
+
+- the fix is **the first session of V2**, before the mandolin, series 2–3
+  and the new audio build on the screen;
+- the **à la carte menu stays deferred**, not placed in V2.
+
+## The one-screen redesign (2026-11-21)
+
+**Feedback** (the operator, after session 15, with a mockup drawn in
+Inkscape):
+
+> I was envisioning a UI that was more like this.
+
+The operator's mockup is one phone screen, top to bottom: the title
+"Notation Trainer" and a hamburger menu; five rows, each a label and a
+boxed value (notation: kite - 4, 3-6-9; sequence: G major random; note
+count: 4; rhythm: barred eighths; play to: sequence end); one measure
+across the width, with the dozenal clef (the characters "50" and the
+key's scale as a column of heads on a yellow line) and four eighths
+beamed in pairs; a three-octave keyboard across the width; and round
+previous, play and next buttons with the speed, "1x", beside them.
+
+The operator added:
+
+- the menu holds **Settings**, **Progress** and **About**. Settings
+  decides whether to practise *à la carte* or follow the training
+  program; Progress shows progress through the training program; About
+  says what the trainer does and where to get or build a custom notation;
+- the **metronome is optional and off by default** — "it can be
+  annoying"; once the learner knows the notes it adds gentle pressure;
+- the speed stays on the main screen; the rest can go in Settings;
+- the **dozenal clef and key signature may be left out** if that makes
+  sense.
+
+**Sol and Argon's review** (gpt-6.2-sol and gemini-4-argon, asked through
+the router at the operator's request). Both: one screen is the right
+direction, but the rows take too much of it; fold them, and show the
+training program's round as a read-only summary; derive the bar from the
+note count (four eighths are one 2/4 bar); *play to* should offer both
+ends and both loops; three octaves are too small on a phone; keep replay,
+new exercise, next round, "bar n of m" and the instrument in view; cap
+the width on a wide window; say "beamed eighths". They differed on the
+clef (Sol: bring it in with the key lesson; Argon: drop the scale column)
+and the metronome (Sol: in Settings; Argon: beside the speed).
+
+**The mockup approved** (the operator, 2026-11-21: "OK, let's do it"):
+`docs/planning/mockups/one-screen.svg`, with `one-screen.png` the same
+picture. Its four frames:
+
+1. **à la carte, rows folded** — the rows as two lines, a strip with the
+   instrument, "bar 1 of 4" and **new**, the measure with no clef and an
+   outlined band on the note at the cursor, a two-octave keyboard with the
+   Cs named and the key to press filled and outlined, the transport
+   (replay, previous, play, next, 1x) and *play to* under it;
+2. **à la carte, rows open** — notation, sequence, rhythm and note count
+   ("= one 2/4 bar") as the operator drew them;
+3. **training program** — a read-only banner for the round, and **next
+   round** in the strip;
+4. **menu** — Settings, Progress, About.
+
+The metronome is in Settings, off by default. The clef and the scale
+column wait for the key lesson. Sessions 17 and 18 were inserted for it.
+
+The operator, on seeing it (2026-11-21): folding the rows by default is
+fine; the clef can stay out for now, but **the measure keeps enough room
+for the clef and the key signature**.
+
+Asked what play, rewind and repeat would each do, the operator settled the
+transport: **no separate repeat button; the loop at the far left, play in
+the middle** — loop, back, play, next, speed. The loop steps through off,
+this bar and the whole sequence, replacing *play to*; back goes to the
+start of the bar, then to the bar before, and a hold goes to the start of
+the sequence; each button has a one-word caption. The mockup was redrawn
+with this; frames 1 to 4 are otherwise as above.
+
+On the redrawn mockup the operator said it looks fine, and settled the
+clef's room: **with no clef and key signature the notes are centred in
+the measure; when a clef and a key signature are drawn, the notes move to
+the right and may be closer together.** No room is held empty.
+
+During session 17 (2026-11-22) the mockup's keyboard labels, C4, C5 and C6,
+disagreed with series 1's range, which was then C3 to C5 (MIDI 48 to 72).
+Asked, the operator chose to **move series 1 to C4 to C6** (MIDI 60 to 84),
+two octaves centred on the Kite staff's midpoint, at once. The piano bank
+was extended to C6 to play it.
+## Demo 3 (2026-11-22)
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: build the Android development build on this
+  machine and install it over USB once, as the README says (Android
+  Studio, USB debugging on the phone, then
+  `npx expo run:android --device`), then `npx expo start` and open the app
+  in the development build. Expo Go no longer runs the app.
+
+**Look at and listen for.** On the phone in the development build and on
+the web:
+
+- **the one screen against the mockup**
+  (`docs/planning/mockups/one-screen.svg`), in the **training program**
+  (the round's banner, **Next round**) and **à la carte** (the rows, folded
+  and open, and **New**), chosen in Settings;
+- **the mandolin and the piano**, each with its own fingering picture and
+  sound bank;
+- **series 1–3**: next round goes on from series 1's last round to the
+  **key card** (the scale drawn and played, the tonic named), then into
+  series 2 and 3 in the instrument's first key;
+- **the metronome**, switched on in Settings: **tight**, each click on
+  the beat with the notes, at every speed, now that every note and click
+  of a pass is started on the audio clock.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound (a slow-
+  motion video of the tap with the sound, or an app that measures it);
+- **metronome drift**: over one minute at 1x (60 beats a minute), how far
+  the metronome's clicks drift from a reference metronome started with it.
+
+| | Tap to sound | Drift over a minute at 1x |
+|---|---|---|
+| Phone (development build) | not reported | not measured |
+| Web | a delay still heard; not measured as a number | not measured |
+
+On the web the highlight was seen to come **before** the note sounds.
+Neither figure was measured as a number; Demo 4 asks again.
+
+**Feedback** (the operator, given 2026-11-29 in session 23, run on the
+web, with screenshots of the practice screen):
+
+1. **The repeated heads should overlap.** Series 1's first round showed a
+   Kite whole note as four heads spread across the bar. "That is correct,
+   but the half notes, whole notes and double whole notes have
+   overlapping heads (by default, 50% horizontal overlap, I believe)."
+   The pack says so: Kite's and 45deg-369's configs carry
+   `engine.multinotePadding: -0.5`, and their LilyPond exports set
+   `cnb:multinote-overlap 0.3333` and `cnb:multinote-stem-on-head #t`.
+   The core spreads a note's heads over its time
+   (`packages/core/src/notation/scene.ts`) and reads neither setting, and
+   the oracle checks no head's horizontal place, so nothing caught it.
+2. **A console error on the web**: React does not recognise the
+   `dataMidi` prop. The keyboard's keys carry `data-midi`, which the SVG
+   library renames on the web. Harmless, and to be removed.
+3. **Eighths.** The operator first asked for a quarter rest between eighth
+   pairs, clicked by the metronome, then withdrew it: "It seems a bit
+   boring to have the user play the same note as eighth notes over and
+   over again, but perhaps it is OK for initial rounds. The more
+   interesting bar would have two or more pitches in the eighth notes.
+   Perhaps we don't need the rests yet." Rests stay with the rest of the
+   curriculum.
+4. **The key card's scale (C major) is too small.** "The staff is too
+   small. Make it larger." All eight notes are drawn as one bar squeezed
+   into the card's width.
+5. **The key card's highlight does not move with the played notes.** The
+   card always draws the band at the tonic.
+6. **The key card's Next round does nothing.** While the card is open,
+   the strip above it still shows the round just finished ("Bar 8 of
+   12") and its **Next round**, which only asks for the open card again;
+   the card moves on from its own **Start series 2**.
+7. **Series and bars, not rounds.** "By default, the trainer plays the
+   same currently presented bar(s) repeatedly until the user hits the
+   next button. The difference between series, rounds, and bars is
+   confusing. This needs to be more intuitive. For this simple trainer, I
+   think that it would be sufficient to have a series and a bar or two
+   bars. So 'next' would be next bar(s)."
+8. **Listen, then try.** "What if by default the bar just repeated. Then
+   the first two times through the user was encouraged to listen. (I
+   would have beat markers below and above the bar, and the first time
+   through, the metronome highlights only the beat markers for the bar,
+   and then subsequent times through, the notes are played with both the
+   notes and beat markers highlighted at appropriate times.) Then the
+   next two times through, the user is encouraged to focus on the
+   fingering only, and then after that to focus on playing the notes. For
+   vocals and piano, clearly the last two phases would be the same, but
+   for strumming instruments, horns, and woodwinds, the fingering is
+   independent of the sound." The screen says which, in italics:
+   "Listen (to beats/notes)", then "Now you try (fingering only/
+   playing)", and "the looping button could simply be the number of loops
+   for the bar(s)".
+9. **Half speed first.** "Except for whole notes, I think that it would be
+   good for initial rounds to have each bar played at half speed at first
+   and then full speed -- with it clearly marked as half speed -- although
+   this could be a configuration."
+10. **Quarters as two bars.** "The current spacing for eighth notes could
+    be used for two bars of quarter notes."
+11. **The mandolin** "looks good".
+12. **The delay.** "There is still a delay when playing notes. Also, we
+    shouldn't show the highlight until the note is actually played. I am
+    wondering if we need to have a hidden lead-in note or two that are
+    played at very low volume prior to the actual bar so that the timing
+    is better."
+13. **Teacher configuration.** "I am now wondering if the trainer needs to
+    be configurable -- both for the within bar training and the series
+    training. I think that a music teacher would appreciate this.
+    Configurable aspects might be things like ... design a program (or
+    multiple series), design an individual series, assign a program to a
+    particular student. Perhaps we should get input from Sol and Argon on
+    this."
+
+**The operator's answers** to the questions asked in session 23:
+
+- **The pass count**: the loop button sets how many passes the bar(s)
+  play, ∞ by default (loop until **Next**); with a count set, playback
+  stops on the same bar(s) when it is done.
+- **Half speed**: except for whole notes, all the passes once at half
+  speed, marked "½ speed", then all of them again at 1x; a setting may
+  turn it off.
+- **What the learner hears in the passes**: "Listen (to beats)" is clicks
+  only, with the beat markers lit; "Listen (to notes)" is clicks and
+  notes, the notes and markers lit as they sound; "Now you try" is clicks
+  only, the notes silent so the learner's own playing is heard, the notes
+  and markers still lit in time.
+- **The beat in an eighth-note bar** is the quarter note: one marker and
+  one click for each pair of eighths.
+- **V3 is the practice loop**: the redesign and the fixes above, ending in
+  Demo 4. The first song moves to V4 and the later slices each move back
+  by one.
+- **Teacher configuration**: V3 keeps the phase recipe and the series as
+  data in the core, with no file format, importer or editor; teacher
+  program files, which a student opens from a file or a link, are a later
+  slice after the curriculum and before the release.
+- **Session 24 stays first**, rewritten now, and still starts only after
+  Configurator session 85 closes; V3's sessions follow it.
+
+**Sol and Argon on teacher configuration** (gpt-6.2-sol and
+gemini-4-argon, asked through the router at the operator's request, read
+only). Both: yes, as data, with no teacher screens for 1.0 — a program
+being a list of named series whose steps are the generator's existing
+parameter set, plus the pass settings. Sol: one versioned JSON program
+file per program, imported by the student ("assignment is delivery": the
+teacher sends the file by whatever channel they use; progress kept per
+program on the device; no student names in files); in V3 prove the loop,
+with no schema, importer or editor, and pilot file import in a small slice
+before the release. Argon: keep the phase schedule as data in the core
+now, so a teacher's file later needs no rewrite; put a flag in the
+instrument's JSON for whether fingering and playing are one pass; share a
+program later as a link or a hosted `programUrl`, fetched as a pack is.
+Both warned that ten or more passes a bar will tire a learner on an easy
+one: **Next** must work at any moment, and the tempo must be marked.
+Argon added that the beat must stay audible in the try passes, which the
+operator's answer above settles.
+
+**The Configurator's notations** (the operator, during session 23, from
+Configurator sessions 83–85): 45deg-369 is renamed **Oval-4-369**. The
+operator's third notation is **Oval-3-3579**, not Oval-4-3579: 3-semitone
+ovals at 45° (axes 1.42 : 1), solid and hollow by turns, on the 3-5-7-9
+staff, with the pitch point — where the head aligns to its semitone — 2/3
+of the way up the head rather than centred, "which allows a more natural
+alignment of notehead and staff lines"; its config gives it as the
+shape's reference point (`shapes[name].reference`), and its ledgers are
+as drawn (C takes B's ledger, C♯ its own). A fourth, **Oval-3-48**, uses
+Clairnote's staff with slightly different notehead sizes and vertical
+placement; Configurator session 85, which adds it, was still open.
+Session 24 is rewritten for all three.
