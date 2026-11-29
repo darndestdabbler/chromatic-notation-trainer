@@ -32,7 +32,10 @@ beginner to play from that notation on one of twenty-one instruments:
 - after each series a **public domain song** in three keys suited to the
   instrument, the student first holding the root (then root and fifth,
   then I/IV/V roots), from three pitches on optionally the melody;
-- progress kept **on the device**; no account, no server.
+- progress kept **on the device**; no account, no server;
+- **teacher program files** (added from Demo 3's feedback): a teacher's
+  own series and pass settings, as a file a student opens from a file or
+  a link.
 
 Out of scope for 1.0: listening to the student (microphone or MIDI) and
 grading; accounts, sync or any server; chords and multi-voice exercises;
@@ -41,7 +44,7 @@ notations (the Configurator does that).
 
 Done when: from the platform site's Kite 4-369 pack, on a phone and in a
 browser, a piano or mandolin beginner plays series 1–11 and every song with
-fingerings and sound; the same build pointed at 45deg-369 shows the same
+fingerings and sound; the same build pointed at Oval-4-369 (formerly 45deg-369) shows the same
 exercises with no code change; the oracle suite agrees with the engine on
 notehead positions, colours and hollowness for a fixed phrase set in both
 notations on LilyPond 2.24.2 and 2.26.0; all twenty-one instruments have
@@ -89,7 +92,7 @@ under `workspaces`, and a package reaches the core by a workspace
 dependency on the core's package name at `"*"`, which npm resolves to the
 sibling in the tree, never to a published copy. The skeleton session (3)
 writes the root `package.json`, `packages/core` and `apps/trainer`;
-`packages/packs` is created by V5, the first session with code for it, and
+`packages/packs` is created by V6, the first session with code for it, and
 added to `workspaces` then (see *Challenge of the cuts* below). The core is
 consumed as TypeScript source: its `exports` point at `src/index.ts`, Metro
 compiles it for the app and `tsx` for Node, and it has no build step.
@@ -136,16 +139,16 @@ Contract:
 
 ### `packages/packs` — the pack builder
 
-Node ESM script; needs LilyPond and the engine checkout. Created in V5,
+Node ESM script; needs LilyPond and the engine checkout. Created in V6,
 when `build.mjs` is written; it does not exist before then.
 
 Responsible for: validating a Configurator config and its `.ly` export
 through the core, writing the pack directory and `manifest.json` with the
 built versions, and, where LilyPond and the engine are present, the
-printables per song and the oracle JSON. Until V5 the hand-written Kite
+printables per song and the oracle JSON. Until V6 the hand-written Kite
 manifest (session 11) is a core test fixture under
 `packages/core/fixtures/packs/kite-4-369/`, served locally for the demos;
-V5 replaces it with a built pack.
+V6 replaces it with a built pack.
 
 Contract: *in* a config, its `.ly` export and an output directory; *out*
 a directory the core's pack loader accepts (suite `packs-build`); *fails*
@@ -167,7 +170,7 @@ Contract: *in* a pack URL, an instrument and the student's taps; *out*
 the core's SVG and fingering drawn with `react-native-svg`, sound through
 `AudioPort`, progress saved locally; *fails* by showing the core's error
 for a bad pack or URL and keeping the last good pack. Checked by suite
-`app-check` (`tsc --noEmit` plus jest-expo) and, at V7, `app-web-uat`
+`app-check` (`tsc --noEmit` plus jest-expo) and, at V9, `app-web-uat`
 (Playwright over the web export).
 
 ### Why these cuts
@@ -223,15 +226,15 @@ keep the decisions most likely to change behind a seam.
   *Modules*). A compiled `dist/` would be a second copy to keep current
   for no consumer that needs it.
 
-**`packages/packs` — keep the cut, create it in V5.**
+**`packages/packs` — keep the cut, create it in V6.**
 
 - *Exists now:* no. As planned it would be an empty package from the
-  skeleton until V5, and an empty package proves nothing and costs a
+  skeleton until V6, and an empty package proves nothing and costs a
   manifest, a workspace entry and a suite with no tests. It is created by
-  V5, the slice that writes `build.mjs`, and only then joins `workspaces`.
+  V6, the slice that writes `build.mjs`, and only then joins `workspaces`.
   The hand-written Kite manifest of session 11 is a core fixture until
   then, because the core's pack loader is what reads it.
-- *Proof:* suite `packs-build` (V5) builds a pack and loads the output
+- *Proof:* suite `packs-build` (V6) builds a pack and loads the output
   through the core's loader; a bad config or export exits non-zero with
   the core's validation error.
 - *Seams:* the cut itself is the seam: LilyPond and the engine are needed
@@ -243,7 +246,7 @@ keep the decisions most likely to change behind a seam.
 - *Proof:* suite `app-check` (`tsc --noEmit` plus jest-expo) — the
   control state machine of the exercise screen (session 9) and "show the
   core's error and keep the last good pack" (session 11) are jest tests;
-  suite `app-web-uat` (V7) proves the flows end to end on the web export.
+  suite `app-web-uat` (V9) proves the flows end to end on the web export.
   "Draws and plays only" is kept by review, not by a test: the app may
   import only `react`, `react-native`, Expo packages, `react-native-svg`,
   the audio libraries and the core.
@@ -269,9 +272,9 @@ keep the decisions most likely to change behind a seam.
   7): keep whole, half, quarter, eighth; the staff follows the pack.
 - *Sound-bank licence* — before session 6, which commits the first
   hand-cut piano samples.
-- *Baritone/euphonium as one or two instruments* — before V6's brass
+- *Baritone/euphonium as one or two instruments* — before V7's brass
   session.
-- *Web build as a link rather than an iframe* — before V7's web export
+- *Web build as a link rather than an iframe* — before V9's web export
   session.
 
 ## Phases
@@ -295,29 +298,41 @@ the app one screen with the à la carte rows, the two modes and the menu
 (the operator's mockup), then the mandolin (19), series 2–3 with the key
 (20), the new audio with Demo 3 (21) and the Android development build
 built on this machine (22, inserted); session 23 writes V3's sessions
-from Demo 3's feedback. Each later slice ends the
-same way, with a plan session writing the next.
+from Demo 3's feedback. Session 24 bundles the Configurator's notations
+Oval-4-369, Oval-3-3579 and Oval-3-48 (the operator's request, after
+Configurator session 85). V3, the practice loop from Demo 3's feedback, is
+sessions 25–29: the repeated heads overlapped (25), the note sounding when
+it is shown (26), series and bar groups and the phase recipe in the core
+(27), the practice loop on the screen (28), and the key card with Demo 4
+(29); session 30 writes V4's sessions from Demo 4's feedback. Each later
+slice ends the same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
 |---|---|---|---|
 | V0 Walking skeleton | 3 | S1 the workspace, `packages/core` and `apps/trainer`, the architecture test, suites `core-unit` and `app-check`, README; S2 Kite config loaded into a typed `Notation`, one quarter note rendered to scene and SVG, one screen with a pitch stepper; S3 `playback/` (written pitch + transposition → sounding MIDI and frequency), `AudioPort` with `expo-audio`, a hand-built provisional piano bank | 1a: a Kite quarter note through twelve pitch classes; 1b: tap it and hear it, phone and web |
 | V1 Series 1 on piano, from a URL | 6 | S4 `music/` and the LilyPond-subset parser and printer, four-bar phrases with whole to eighth notes, beams, bar lines, `repeat` mode, line breaks; S5 series 1 in `curriculum.json`, seeded generator, exercise screen; S6 keyboard template and `piano.json`; S7 pack from a URL, pack and instrument screens, settings, `tools/build-bank.mjs`; the exercise a measure at a time (session 12); S8 `tools/oracle.mjs` and suite `core-oracle` | 2: series 1 on piano, Kite loaded from a URL |
 | V2 Mandolin, two pitches, real audio | 8 (15–22), then plan session 23 | the exercise measure fitted to the window (session 15, from Demo 2's feedback); the 45deg-369 pack bundled beside Kite (session 16, the operator's request); the one practice screen, the à la carte rows, the training-program and à la carte modes and the menu (sessions 17–18, the operator's mockup); fretboard template, `mandolin.json` and its bank; series 2–3 with the key in a first plain form; development build and `react-native-audio-api` with latency and drift measured | 3: mandolin, series 1–3, tight metronome |
-| V3 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 4: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
-| V4 The whole curriculum | 5 | series 4–11 and their songs; rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 5: everything, two instruments, one notation |
-| V5 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, both reference packs built and handed to the umbrella; 45deg-369 under the oracle | 6: the same exercises in 45deg-369, switched by URL |
-| V6 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 7: one exercise on three borrowed instruments |
-| V7 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| *(between V2 and V3)* | 1 (24) | Oval-4-369 (45deg-369 renamed), Oval-3-3579 and Oval-3-48 bundled beside Kite, the shape's reference point (the pitch point) in the core | asked in `feedback.md`: the notations compared on the phone and the web |
+| V3 The practice loop | 5 (25–29), then plan session 30 | the repeated heads overlapped at the pack's setting with one stem, the oracle on their places, the keyboard's tag; the note sounding when it is shown (a primed audio clock, the highlight on it); series and bar groups with no rounds in view, the phase recipe as data in the core; the loop of listen and try passes with beat markers, the pass count and half speed first, on the screen; the key card fixed | 4: the practice loop, piano and mandolin, latency and drift measured again |
+| V4 The first song | 4 | songs of series 1–3 and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 5: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
+| V5 The whole curriculum | 5 | series 4–11 and their songs; rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 6: everything, two instruments, one notation |
+| V6 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 7: the same exercises in Oval-4-369, switched by URL |
+| V7 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 8: one exercise on three borrowed instruments |
+| V8 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 9: a teacher's program opened on the phone and the web |
+| V9 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
-**Ordering.** V0 → V1 → V2 → V3 → V4, each gated by its demo. V5 waits
-for Configurator 1.0.2 and may follow V3 if that lands early. V6 may
-interleave with V4 and V5. V7 is last. Until V5, nothing is needed from the
-sibling repositories beyond the Configurator's Kite fixture (copied by a
-script that records the pinned commit) and the engine checkout for
-`core-oracle`. Pins: Configurator `v1.0.2`, engine `v1.2.0`, or their
+**Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5, each gated by its
+demo; session 24 starts only after Configurator session 85 closes. V6
+waits for the Configurator release that carries the reference notations
+(1.2.0, proposed there) and may follow V4 if that lands early. V7 may
+interleave with V5 and V6. V8 follows V5, whose curriculum and progress it
+builds on. V9 is last. Until V6, nothing is needed from the sibling
+repositories beyond the Configurator's fixtures (copied by a script that
+records the pinned ref) and the engine checkout for `core-oracle`. Pins:
+the Configurator ref that carries session 85, engine `v1.2.0`, or their
 `main` commits until tagged.
 
-**Releases.** Proposed: **1.0.0** at the end of V7 (the first public
+**Releases.** Proposed: **1.0.0** at the end of V9 (the first public
 release). No release before it; demos run from the working tree.
 
 ### Demo 1 feedback (2026-11-20, session 7)
@@ -455,6 +470,73 @@ iPhone is needed. What changed:
   display name waits for V7's store listing), the README's phone instructions as a local build with
   `npx expo run:android --device`, and Demo 3's *Run it* for the Samsung.
 - The V3 plan session moves to 23.
+
+### Demo 3 feedback (2026-11-29, session 23)
+
+From Demo 3 (`docs/planning/feedback.md`), run on the web. The mandolin
+looks good and the one screen stands, but practice is to work differently,
+and the operator chose that V3 build that before any song.
+
+**Measured.** Neither figure was measured as a number. Tap to sound: on
+the web a delay is still heard, and the highlight comes before the note
+sounds. Metronome drift: not measured. The phone was not reported on.
+Demo 4 asks for both again.
+
+What changed:
+
+- **V3 is the practice loop**, sessions 25–29, with plan session 30:
+  - **25** — a repeat-mode note's heads (two for a half, four for a whole,
+    eight for a breve, in Kite and Oval-4-369) drawn as one cluster
+    overlapping at the pack's `engine.multinotePadding`, with one stem, as
+    the engine draws them, and `core-oracle` comparing their horizontal
+    places with the engine's; the keyboard's keys tagged so the web
+    console no longer warns about `dataMidi`.
+  - **26** — the note sounds when it is shown: the audio context started
+    and primed with a silent lead-in when the screen opens (the operator's
+    idea of a hidden lead-in note, in its cheapest form), each pass
+    scheduled a short fixed lead ahead on the audio clock, and the
+    highlight read from that clock, less the output latency, so a head
+    lights when it is heard.
+  - **27** — in the core, a series becomes one run of **bar groups** (one
+    bar, or two bars for quarters, at the spacing eighths take now) with
+    no rounds in the learner's view, Next going to the next group and the
+    last group to the next series; series 2–3 eighth bars carry both
+    pitches in every bar; and the **phase recipe as data** in
+    `curriculum.json`: listen to the beats, listen to the notes, try the
+    fingering twice, then play, all at half speed and then again at 1x
+    except for whole notes. The instrument's JSON says whether fingering
+    and playing are one pass (piano yes, mandolin no). Beats are quarter
+    notes; every pass clicks them; only "Listen (to notes)" sounds the
+    notes.
+  - **28** — the loop on the screen: beat markers above and below the
+    bar(s), the italic instruction and "½ speed", the loop button as the
+    pass count (∞ by default, stopping on the same bars when a count runs
+    out), **Next** at any moment, the strip as "Series n · bar k of m",
+    the Settings switch for half speed first; the metronome switch goes,
+    since every pass clicks the beat.
+  - **29** — the key card: its scale drawn at least as large as the
+    practice measure, the highlight following it as it plays, the strip's
+    **Next** moving on while it is open; and Demo 4.
+- **The first song moves to V4**, and the whole curriculum, packs,
+  instruments and release become V5, V6, V7 and V9. Sections above written
+  before this name them by their old numbers. The rests the operator first
+  asked for between eighth pairs were withdrawn; they stay with V5's
+  rests.
+- **Teacher program files** become V8, after the curriculum and before the
+  release. The operator asked whether a teacher could design a program or a
+  series and assign it to a student; Sol and Argon both answered yes, as
+  data with no teacher screens for 1.0. A program is a list of named
+  series whose steps are the generator's parameter sets, plus the pass
+  settings, in a file a student opens from a file or a link, with no
+  account: assignment is delivery. V3 builds only the seam: the phase
+  recipe and the series as data in the core, read by the screen, so a
+  teacher's file later needs no rewrite.
+- **Session 24 is rewritten**, still first and still waiting for
+  Configurator session 85: Oval-4-369 (45deg-369 renamed), **Oval-3-3579**
+  (3-semitone ovals at 45° on the 3-5-7-9 staff, the pitch point 2/3 of the
+  way up the head, given by the shape's reference point, which the core
+  does not yet read) and **Oval-3-48** (Clairnote's staff), bundled beside
+  Kite. A head's width against the room it takes is recorded there.
 
 ## Open points for the operator
 

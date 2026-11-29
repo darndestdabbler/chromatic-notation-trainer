@@ -34,7 +34,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 20 | Series 2–3 and the key (V2 S2) | no | 2026-11-22 |
 | 21 | Real audio and Demo 3 (V2 S3) | no | 2026-11-22 |
 | 22 | The Android development build on this machine (V2 S4) | no | 2026-11-22 |
-| 23 | Write V3's sessions from Demo 3's feedback | — | not declared |
+| 23 | Write V3's sessions from Demo 3's feedback | no | 2026-11-29 |
+| 24 | Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -176,3 +177,9 @@ Replace the app's expo-audio implementation of AudioPort with one through react-
 **Releasable: no.**
 
 Make the Android development build something the operator builds on this Windows machine and installs over USB on their old Samsung, with no Expo account and no Apple account. Give the app its permanent Android package name, org.darndestdabbler.notationtrainer, as android.package in apps/trainer/app.json; rewrite the README's phone instructions around a local Android build (Android Studio with its Android SDK and JDK, Developer options and USB debugging on the phone, `npx expo run:android --device` from apps/trainer to build and install the development build, then `npx expo start` and the app opened in it; Android 7.0, API 24, or later), keeping eas.json and saying that the cloud build and the iPhone wait for a rented Mac, with the generated android/ folder still ignored by git; and rewrite Demo 3's Run it in docs/planning/feedback.md for the operator's Samsung in the Android development build, the web as it is.
+
+### Session 23 — Write V3's sessions from Demo 3's feedback
+
+**Releasable: no.**
+
+Write V3's sessions from Demo 3's feedback, which the operator gave in this session in chat: record it in docs/planning/feedback.md under Demo 3 (the overlapping repeated heads, the web console's dataMidi warning, the key card's size, highlight and Next round, the delay still heard and the highlight shown before the sound with latency and drift not measured as numbers, the practice redesign -- series and bar(s) with no rounds in view, the bar(s) looping until Next, the listen and now-you-try passes with beat markers, the pass count, half speed then full, quarters as two bars, eighths with two or more pitches, rests withdrawn -- the mandolin looking good, the question of teacher configuration with Sol's and Argon's review and the operator's choices, and the operator's report of the Configurator's sessions 83-85: Oval-4-369, Oval-3-3579 with its pitch 2/3 up the head, and Oval-3-48 on Clairnote's staff). Record in docs/planning/solution-plan.md a Demo 3 feedback note saying what it changes and what was measured, with V3 becoming the practice loop, the first song moving to V4 and the later slices shifting by one, teacher program files placed as a slice before the release, and the phase recipe kept as data in the core as the seam for them. In docs/sessions/session-plan.md rewrite session 24 in full for Oval-4-369, Oval-3-3579 and Oval-3-48 (its registered title kept; it still waits for Configurator session 85), append V3's numbered sessions from 25 (each at most three work steps, every test run named by its suite) ending with V3's demo, Demo 4, and a plan session that writes V4's, and move V3 out of Later slices.

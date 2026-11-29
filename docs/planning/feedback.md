@@ -266,7 +266,136 @@ the web:
 
 | | Tap to sound | Drift over a minute at 1x |
 |---|---|---|
-| Phone (development build) | | |
-| Web | | |
+| Phone (development build) | not reported | not measured |
+| Web | a delay still heard; not measured as a number | not measured |
 
-**Feedback** (the operator, before session 23):
+On the web the highlight was seen to come **before** the note sounds.
+Neither figure was measured as a number; Demo 4 asks again.
+
+**Feedback** (the operator, given 2026-11-29 in session 23, run on the
+web, with screenshots of the practice screen):
+
+1. **The repeated heads should overlap.** Series 1's first round showed a
+   Kite whole note as four heads spread across the bar. "That is correct,
+   but the half notes, whole notes and double whole notes have
+   overlapping heads (by default, 50% horizontal overlap, I believe)."
+   The pack says so: Kite's and 45deg-369's configs carry
+   `engine.multinotePadding: -0.5`, and their LilyPond exports set
+   `cnb:multinote-overlap 0.3333` and `cnb:multinote-stem-on-head #t`.
+   The core spreads a note's heads over its time
+   (`packages/core/src/notation/scene.ts`) and reads neither setting, and
+   the oracle checks no head's horizontal place, so nothing caught it.
+2. **A console error on the web**: React does not recognise the
+   `dataMidi` prop. The keyboard's keys carry `data-midi`, which the SVG
+   library renames on the web. Harmless, and to be removed.
+3. **Eighths.** The operator first asked for a quarter rest between eighth
+   pairs, clicked by the metronome, then withdrew it: "It seems a bit
+   boring to have the user play the same note as eighth notes over and
+   over again, but perhaps it is OK for initial rounds. The more
+   interesting bar would have two or more pitches in the eighth notes.
+   Perhaps we don't need the rests yet." Rests stay with the rest of the
+   curriculum.
+4. **The key card's scale (C major) is too small.** "The staff is too
+   small. Make it larger." All eight notes are drawn as one bar squeezed
+   into the card's width.
+5. **The key card's highlight does not move with the played notes.** The
+   card always draws the band at the tonic.
+6. **The key card's Next round does nothing.** While the card is open,
+   the strip above it still shows the round just finished ("Bar 8 of
+   12") and its **Next round**, which only asks for the open card again;
+   the card moves on from its own **Start series 2**.
+7. **Series and bars, not rounds.** "By default, the trainer plays the
+   same currently presented bar(s) repeatedly until the user hits the
+   next button. The difference between series, rounds, and bars is
+   confusing. This needs to be more intuitive. For this simple trainer, I
+   think that it would be sufficient to have a series and a bar or two
+   bars. So 'next' would be next bar(s)."
+8. **Listen, then try.** "What if by default the bar just repeated. Then
+   the first two times through the user was encouraged to listen. (I
+   would have beat markers below and above the bar, and the first time
+   through, the metronome highlights only the beat markers for the bar,
+   and then subsequent times through, the notes are played with both the
+   notes and beat markers highlighted at appropriate times.) Then the
+   next two times through, the user is encouraged to focus on the
+   fingering only, and then after that to focus on playing the notes. For
+   vocals and piano, clearly the last two phases would be the same, but
+   for strumming instruments, horns, and woodwinds, the fingering is
+   independent of the sound." The screen says which, in italics:
+   "Listen (to beats/notes)", then "Now you try (fingering only/
+   playing)", and "the looping button could simply be the number of loops
+   for the bar(s)".
+9. **Half speed first.** "Except for whole notes, I think that it would be
+   good for initial rounds to have each bar played at half speed at first
+   and then full speed -- with it clearly marked as half speed -- although
+   this could be a configuration."
+10. **Quarters as two bars.** "The current spacing for eighth notes could
+    be used for two bars of quarter notes."
+11. **The mandolin** "looks good".
+12. **The delay.** "There is still a delay when playing notes. Also, we
+    shouldn't show the highlight until the note is actually played. I am
+    wondering if we need to have a hidden lead-in note or two that are
+    played at very low volume prior to the actual bar so that the timing
+    is better."
+13. **Teacher configuration.** "I am now wondering if the trainer needs to
+    be configurable -- both for the within bar training and the series
+    training. I think that a music teacher would appreciate this.
+    Configurable aspects might be things like ... design a program (or
+    multiple series), design an individual series, assign a program to a
+    particular student. Perhaps we should get input from Sol and Argon on
+    this."
+
+**The operator's answers** to the questions asked in session 23:
+
+- **The pass count**: the loop button sets how many passes the bar(s)
+  play, ∞ by default (loop until **Next**); with a count set, playback
+  stops on the same bar(s) when it is done.
+- **Half speed**: except for whole notes, all the passes once at half
+  speed, marked "½ speed", then all of them again at 1x; a setting may
+  turn it off.
+- **What the learner hears in the passes**: "Listen (to beats)" is clicks
+  only, with the beat markers lit; "Listen (to notes)" is clicks and
+  notes, the notes and markers lit as they sound; "Now you try" is clicks
+  only, the notes silent so the learner's own playing is heard, the notes
+  and markers still lit in time.
+- **The beat in an eighth-note bar** is the quarter note: one marker and
+  one click for each pair of eighths.
+- **V3 is the practice loop**: the redesign and the fixes above, ending in
+  Demo 4. The first song moves to V4 and the later slices each move back
+  by one.
+- **Teacher configuration**: V3 keeps the phase recipe and the series as
+  data in the core, with no file format, importer or editor; teacher
+  program files, which a student opens from a file or a link, are a later
+  slice after the curriculum and before the release.
+- **Session 24 stays first**, rewritten now, and still starts only after
+  Configurator session 85 closes; V3's sessions follow it.
+
+**Sol and Argon on teacher configuration** (gpt-6.2-sol and
+gemini-4-argon, asked through the router at the operator's request, read
+only). Both: yes, as data, with no teacher screens for 1.0 — a program
+being a list of named series whose steps are the generator's existing
+parameter set, plus the pass settings. Sol: one versioned JSON program
+file per program, imported by the student ("assignment is delivery": the
+teacher sends the file by whatever channel they use; progress kept per
+program on the device; no student names in files); in V3 prove the loop,
+with no schema, importer or editor, and pilot file import in a small slice
+before the release. Argon: keep the phase schedule as data in the core
+now, so a teacher's file later needs no rewrite; put a flag in the
+instrument's JSON for whether fingering and playing are one pass; share a
+program later as a link or a hosted `programUrl`, fetched as a pack is.
+Both warned that ten or more passes a bar will tire a learner on an easy
+one: **Next** must work at any moment, and the tempo must be marked.
+Argon added that the beat must stay audible in the try passes, which the
+operator's answer above settles.
+
+**The Configurator's notations** (the operator, during session 23, from
+Configurator sessions 83–85): 45deg-369 is renamed **Oval-4-369**. The
+operator's third notation is **Oval-3-3579**, not Oval-4-3579: 3-semitone
+ovals at 45° (axes 1.42 : 1), solid and hollow by turns, on the 3-5-7-9
+staff, with the pitch point — where the head aligns to its semitone — 2/3
+of the way up the head rather than centred, "which allows a more natural
+alignment of notehead and staff lines"; its config gives it as the
+shape's reference point (`shapes[name].reference`), and its ledgers are
+as drawn (C takes B's ledger, C♯ its own). A fourth, **Oval-3-48**, uses
+Clairnote's staff with slightly different notehead sizes and vertical
+placement; Configurator session 85, which adds it, was still open.
+Session 24 is rewritten for all three.
