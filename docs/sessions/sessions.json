@@ -488,9 +488,9 @@
     {
       "number": 23,
       "title": "Write V3's sessions from Demo 3's feedback",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-11-29T06:59:01.299000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-11-29T16:25:33.183000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
