@@ -2,16 +2,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadManifest, loadNotation, packLoader, type Pack } from '@cnt/core';
 import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
 import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
-import deg45Config from '@cnt/core/fixtures/packs/45deg-369/45deg-369-config.json';
-import deg45Manifest from '@cnt/core/fixtures/packs/45deg-369/manifest.json';
+import oval4Config from '@cnt/core/fixtures/packs/oval-4-369/oval-4-369-config.json';
+import oval4Manifest from '@cnt/core/fixtures/packs/oval-4-369/manifest.json';
+import oval3579Config from '@cnt/core/fixtures/packs/oval-3-3579/oval-3-3579-config.json';
+import oval3579Manifest from '@cnt/core/fixtures/packs/oval-3-3579/manifest.json';
+import oval48Config from '@cnt/core/fixtures/packs/oval-3-48/oval-3-48-config.json';
+import oval48Manifest from '@cnt/core/fixtures/packs/oval-3-48/manifest.json';
 import { useSyncExternalStore } from 'react';
 
 import type { KeyValueStorage } from '@/settings/settingsStore';
 
-/** The packs the pack screen offers: the platform site's two, and the one tools/serve-packs.mjs serves. */
+const SITE = 'https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/';
+
+/** The packs the pack screen offers: the platform site's four, and the one tools/serve-packs.mjs serves. */
 export const PACK_URLS = [
-  { name: 'Kite 4-369', url: 'https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/kite-4-369/' },
-  { name: '45deg-369', url: 'https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/45deg-369/' },
+  { name: 'Kite 4-369', url: `${SITE}kite-4-369/` },
+  { name: 'Oval-4-369', url: `${SITE}oval-4-369/` },
+  { name: 'Oval-3-3579', url: `${SITE}oval-3-3579/` },
+  { name: 'Oval-3-48', url: `${SITE}oval-3-48/` },
   { name: 'Local Kite', url: 'http://localhost:8080/kite-4-369/' },
 ] as const;
 
@@ -22,10 +30,15 @@ const bundled = (url: string, manifest: unknown, config: unknown): Pack => ({
   notation: loadNotation(config),
 });
 
-/** The packs bundled with the app, to choose between with no network: Kite 4-369 and 45deg-369. */
+/**
+ * The packs bundled with the app, to choose between with no network: Kite
+ * 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48.
+ */
 export const BUNDLED_PACKS: readonly Pack[] = [
   bundled(PACK_URLS[0].url, kiteManifest, kiteConfig),
-  bundled(PACK_URLS[1].url, deg45Manifest, deg45Config),
+  bundled(PACK_URLS[1].url, oval4Manifest, oval4Config),
+  bundled(PACK_URLS[2].url, oval3579Manifest, oval3579Config),
+  bundled(PACK_URLS[3].url, oval48Manifest, oval48Config),
 ];
 
 /** The bundled Kite pack, current until another is loaded or chosen. */
@@ -41,11 +54,15 @@ export interface PackState {
 
 const KEY = 'pack';
 
-/** A kept pack read back through the core, or undefined if it no longer loads. */
+/**
+ * A kept pack read back through the core, or undefined if it no longer
+ * loads. One kept under 45deg-369, Oval-4-369's old name, is Oval-4-369.
+ */
 function readPack(text: string | null): Pack | undefined {
   if (!text) return undefined;
   try {
     const { url, manifest, config } = JSON.parse(text);
+    if (manifest?.id === '45deg-369') return BUNDLED_PACKS[1];
     return { url, manifest: loadManifest(manifest), config, notation: loadNotation(config) };
   } catch {
     return undefined;

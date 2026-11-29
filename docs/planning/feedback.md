@@ -399,3 +399,26 @@ as drawn (C takes B's ledger, C♯ its own). A fourth, **Oval-3-48**, uses
 Clairnote's staff with slightly different notehead sizes and vertical
 placement; Configurator session 85, which adds it, was still open.
 Session 24 is rewritten for all three.
+
+## The four notations side by side (2026-11-29, after session 24)
+
+**Run it** as for Demo 3: `npx expo start --web` from `apps/trainer` in a
+browser, and the Android development build on the Samsung.
+
+**Compare** the four bundled packs, **Kite 4-369**, **Oval-4-369**,
+**Oval-3-3579** and **Oval-3-48**, chosen in the practice screen's
+notation row or on the pack screen. Look at each one on the phone and on
+the web, at the sizes the practice screen draws it: the practice measure
+and the key card's scale.
+
+- **Seeing a head when it is small**: which heads are easy to tell apart,
+  solid from hollow and one pitch from the next, on the phone.
+- **The room each takes**: how much space each head needs along the staff,
+  and so how much fits one line. A wider head is easier to see and takes
+  more room; a turned oval's width changes with its angle.
+- **The pitch point**: Oval-3-3579's and Oval-3-48's heads sit with their
+  pitch 2/3 of the way up the head. Do they read naturally against the
+  staff lines and the ledgers (C on B's ledger, C♯ on its own)?
+- **The staves**: 3-6-9, 3-5-7-9 and Clairnote's 4-8 at these sizes.
+
+**Feedback**: not yet given.

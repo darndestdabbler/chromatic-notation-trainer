@@ -49,9 +49,9 @@ test("loadNotation reads the Kite fixture", () => {
   assert.equal(notation.ledgers.templates[0].triggerMode, "override");
 });
 
-test("loadNotation reads the 45deg-369 fixture, keeping default shapes the pack does not define", () => {
+test("loadNotation reads the Oval-4-369 fixture, keeping default shapes the pack does not define", () => {
   const notation = loadNotation(
-    JSON.parse(readFileSync(join(fixtures, "packs", "45deg-369", "45deg-369-config.json"), "utf8")),
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-4-369", "oval-4-369-config.json"), "utf8")),
   );
   assert.deepEqual(Object.keys(notation.shapes), ["ellipse-45deg"]);
   assert.equal(notation.shapes["ellipse-45deg"].semitoneHeight, 4);
@@ -65,6 +65,29 @@ test("loadNotation reads the 45deg-369 fixture, keeping default shapes the pack 
       ["breve", "breve"],
     ],
   );
+});
+
+test("loadNotation gives repeat mode the engine's fixed counts, reading no config's repeatCounts", () => {
+  const oval3 = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),
+  );
+  assert.equal(oval3.durations.representationMode, "repeat");
+  assert.deepEqual(oval3.durations.repeatCounts, { minim: 2, semibreve: 4 });
+  const own = loadNotation(setAt(kite(), "durations.repeatCounts", { minim: 3, semibreve: 8 }));
+  assert.deepEqual(own.durations.repeatCounts, { minim: 2, semibreve: 4 });
+  const shape = loadNotation(setAt(kite(), "durations.representationMode", "shape"));
+  assert.deepEqual(shape.durations.repeatCounts, {});
+});
+
+test("loadNotation reads a shape's reference point, and leaves it out when the shape has none", () => {
+  const oval3 = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),
+  );
+  assert.deepEqual(oval3.shapes["oval-3-3579"].reference, { x: 0, y: -50 });
+  const notation = loadNotation(kite());
+  assert.ok(!("reference" in notation.shapes["kite-up"]));
+  assert.ok(!("reference" in notation.shapes["kite-down"]));
+  assert.equal(fieldOf(setAt(kite(), "shapes.kite-up.reference", { x: 0, y: "-50" })), "shapes.kite-up.reference.y");
 });
 
 test("loadNotation sorts noteheadRules by priority", () => {
@@ -107,7 +130,6 @@ test("loadNotation names each missing field", () => {
     "durations",
     "durations.representationMode",
     "durations.definitions",
-    "durations.repeatCounts",
   ];
   for (const path of required) {
     assert.equal(fieldOf(setAt(kite(), path, undefined)), path, `removing ${path}`);

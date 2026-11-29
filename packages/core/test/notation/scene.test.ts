@@ -273,23 +273,77 @@ test("phraseScene throws a RangeError naming the bar and note of a rest, a dot, 
   }
 });
 
-// 45deg-369's durations name default shapes the pack does not define; a rule
+// Oval-4-369's durations name default shapes the pack does not define; a rule
 // gives every note ellipse-45deg, so the shape a head ends up with is drawn.
-const deg45 = () =>
+const oval4 = () =>
   loadNotation(
     JSON.parse(
       readFileSync(
-        join(import.meta.dirname, "..", "..", "fixtures", "packs", "45deg-369", "45deg-369-config.json"),
+        join(import.meta.dirname, "..", "..", "fixtures", "packs", "oval-4-369", "oval-4-369-config.json"),
         "utf8",
       ),
     ),
   );
 
-test("phraseScene draws every 45deg-369 head as ellipse-45deg, whole, half and quarter", () => {
-  const scene = phraseScene(deg45(), parsePhrase("c'1 | d'2 ees'2 | e'4 f'4 fis'4 g'4"), Infinity);
+test("phraseScene draws every Oval-4-369 head as ellipse-45deg, whole, half and quarter", () => {
+  const scene = phraseScene(oval4(), parsePhrase("c'1 | d'2 ees'2 | e'4 f'4 fis'4 g'4"), Infinity);
   const drawn = heads(scene);
   assert.equal(drawn.length, 4 + 4 + 4);
   assert.ok(drawn.every((h) => h.shape === "ellipse-45deg"), JSON.stringify(drawn.map((h) => h.shape)));
+});
+
+test("quarterNoteScene and phraseScene keep Oval-4-369's heads, which have no reference point, on their pitch", () => {
+  const notation = oval4();
+  for (let pc = 0; pc < 12; pc++) assert.equal(quarterNoteScene(notation, 72 + pc).head.y, pc, `MIDI ${72 + pc}`);
+  const phrase = parsePhrase("c''4 cis''4 d''4 b'4");
+  assert.deepEqual(heads(phraseScene(notation, phrase, Infinity)).map((h) => h.y), [0, 1, 2, -1]);
+});
+
+// ---- Oval-3-3579 and Oval-3-48: 3-semitone heads with a pitch point ---------
+//
+// Their shape's reference point is half a semitone above its centre, so the
+// pitch sits 2/3 of the way up the head and the centre half a semitone below
+// the pitch (to the config's precision: 50 of 300.025 units in 3 semitones).
+
+const packNotation = (id: string) =>
+  loadNotation(
+    JSON.parse(
+      readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8"),
+    ),
+  );
+const near = (actual: number, expected: number, message: string) =>
+  assert.ok(Math.abs(actual - expected) < 1e-3, `${message}: ${actual}, not ${expected}`);
+
+test("quarterNoteScene puts an Oval-3-3579 head's centre half a semitone below its pitch, its stem turned by the pitch", () => {
+  const notation = packNotation("oval-3-3579");
+  for (let pc = 0; pc < 12; pc++) near(quarterNoteScene(notation, 72 + pc).head.y, pc - 0.5, `MIDI ${72 + pc}`);
+  // C5 is on the midpoint: its centre is below it, and its stem still goes down, from the anchor.
+  const c5 = quarterNoteScene(notation, 72);
+  assert.equal(c5.stem?.direction, "down");
+  const shape = notation.shapes["oval-3-3579"];
+  near(c5.stem!.y1, c5.head.y - shape.anchors.crotchetDown.y * (3 / shape.naturalHeight), "stem y1");
+});
+
+test("phraseScene puts each Oval-3-3579 head's centre half a semitone below its pitch", () => {
+  const notation = packNotation("oval-3-3579");
+  const phrase = parsePhrase("c''4 cis''4 d''4 b'4 | e'2 g''2");
+  for (const head of heads(phraseScene(notation, phrase, Infinity))) {
+    near(head.y, midiNumber(noteOf(phrase, head).pitch!) - 72 - 0.5, `bar ${head.bar + 1}, note ${head.note + 1}`);
+  }
+});
+
+test("quarterNoteScene draws Oval-3-3579's ledgers: C at B's line, C# on its own, B and D none", () => {
+  const notation = packNotation("oval-3-3579");
+  const ledgersAt = (midi: number) => quarterNoteScene(notation, midi).ledgers;
+  assert.deepEqual(ledgersAt(72), [-1]);
+  assert.deepEqual(ledgersAt(73), [1]);
+  assert.deepEqual(ledgersAt(71), []);
+  assert.deepEqual(ledgersAt(74), []);
+});
+
+test("quarterNoteScene draws the 3-5-7-9 staff of Oval-3-3579 and the 4-8 staff of Oval-3-48", () => {
+  assert.deepEqual(quarterNoteScene(packNotation("oval-3-3579"), 72).staffLines, [-9, -7, -5, -3, 3, 5, 7, 9]);
+  assert.deepEqual(quarterNoteScene(packNotation("oval-3-48"), 72).staffLines, [-8, -4, 4, 8]);
 });
 
 test("resolveHead throws a NotationError naming the duration and the shape a head ends up with when the pack lacks it", () => {

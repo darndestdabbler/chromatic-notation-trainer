@@ -33,9 +33,9 @@ function fakeStorage() {
 
 beforeEach(() => load.mockClear());
 
-test('the pack screen offers the two platform-site packs and the local one', () => {
-  expect(PACK_URLS.map((p) => p.name)).toEqual(['Kite 4-369', '45deg-369', 'Local Kite']);
-  expect(PACK_URLS[2].url).toBe(LOCAL);
+test('the pack screen offers the four platform-site packs and the local one', () => {
+  expect(PACK_URLS.map((p) => p.name)).toEqual(['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48', 'Local Kite']);
+  expect(PACK_URLS[4].url).toBe(LOCAL);
 });
 
 test('the store starts on the bundled Kite pack', () => {
@@ -101,10 +101,23 @@ test('a restore that a load overtakes leaves the loaded pack current', async () 
   expect(store.get().pack.url).toBe(LOCAL);
 });
 
-test('the app bundles Kite 4-369 and 45deg-369, Kite first', () => {
-  expect(BUNDLED_PACKS.map((p) => p.manifest.name)).toEqual(['Kite 4-369', '45deg-369']);
-  expect(BUNDLED_PACKS.map((p) => p.url)).toEqual([PACK_URLS[0].url, PACK_URLS[1].url]);
+test('the app bundles Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48, Kite first', () => {
+  expect(BUNDLED_PACKS.map((p) => p.manifest.name)).toEqual(['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48']);
+  expect(BUNDLED_PACKS.map((p) => p.url)).toEqual(PACK_URLS.slice(0, 4).map((p) => p.url));
   expect(BUNDLED_PACK).toBe(BUNDLED_PACKS[0]);
+});
+
+test('a choice kept under the old name 45deg-369 restores as the bundled Oval-4-369', async () => {
+  const { storage, items } = fakeStorage();
+  items.pack = JSON.stringify({
+    url: 'https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/45deg-369/',
+    manifest: { ...loadManifest(kiteManifest), id: '45deg-369', name: '45deg-369' },
+    config: kiteConfig,
+  });
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(restarted.get().pack).toBe(BUNDLED_PACKS[1]);
+  expect(restarted.get().pack.manifest.name).toBe('Oval-4-369');
 });
 
 test('choosing a bundled pack makes it current and keeps it, with no fetch, and a restart restores it', async () => {
@@ -116,7 +129,7 @@ test('choosing a bundled pack makes it current and keeps it, with no fetch, and 
   expect(load).toHaveBeenCalledTimes(1);
   const restarted = packStore(storage, load);
   await restarted.restore();
-  expect(restarted.get().pack.manifest.id).toBe('45deg-369');
+  expect(restarted.get().pack.manifest.id).toBe('oval-4-369');
   expect(restarted.get().pack.notation).toEqual(BUNDLED_PACKS[1].notation);
 });
 

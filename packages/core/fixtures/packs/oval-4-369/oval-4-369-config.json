@@ -253,12 +253,12 @@
     "stemThickness": null
   },
   "meta": {
-    "configName": "45deg-369",
-    "fileSuffix": "-45deg-369",
-    "notationLabel": "45deg-369",
-    "notationFootnote": "*45deg-369 Notation: 4-semitone ellipses tilted 45°; staff lines at +/- 3, 6 & 9 semitones",
+    "configName": "Oval-4-369",
+    "fileSuffix": "-Oval-4-369",
+    "notationLabel": "Oval-4-369",
+    "notationFootnote": "*Oval-4-369 Notation: 4-semitone ovals tilted 45°; staff lines at +/- 3, 6 & 9 semitones",
     "author": "",
-    "description": "45deg-369 reference alternative to Kite 4-369: 4-semitone ellipses tilted 45°, 3-color cycle, alternating solid/hollow, staff lines at +/- 3, 6, 9 semitones, stems from the edge of the hole.",
+    "description": "Oval-4-369 reference alternative to Kite 4-369: 4-semitone ovals tilted 45°, an angle at which they look reasonable, 3-color cycle, alternating solid/hollow, staff lines at +/- 3, 6, 9 semitones, stems from the edge of the hole.",
     "created": "2026-11-06T01:03:42.297Z",
     "modified": "2026-11-06T01:03:42.297Z"
   }

@@ -538,6 +538,58 @@ What changed:
   does not yet read) and **Oval-3-48** (Clairnote's staff), bundled beside
   Kite. A head's width against the room it takes is recorded there.
 
+### Four reference notations (2026-11-29, session 24)
+
+From Configurator sessions 83–85 (its
+`docs/planning/oval-4-3579-investigation.md`), taken at session 85's
+commit on `main`, `28cb048`, since no 1.2.0 tag carries them yet
+(`tools/copy-fixtures.mjs`). The app bundles four packs, all chosen with no
+network:
+
+| Pack | Heads | Staff lines | Pitch point |
+|---|---|---|---|
+| Kite 4-369 | 4-semitone kites, three colours | 3, 6, 9 | centre |
+| Oval-4-369 | 4-semitone ovals at 45°, three colours | 3, 6, 9 | centre |
+| Oval-3-3579 | 3-semitone ovals at 45°, black | 3, 5, 7, 9 | 2/3 up the head |
+| Oval-3-48 | 3-semitone ovals at 45°, black | 4, 8 (Clairnote's) | 2/3 up the head |
+
+- **45deg-369 is Oval-4-369.** Its bundled directory is `oval-4-369/`, its
+  shape still `ellipse-45deg`; a choice the app kept under the old name
+  restores as Oval-4-369.
+- **The pitch point.** A head an odd number of semitones tall aligns to its
+  semitone 2/3 of the way up the head, not at its centre. The config gives
+  the point as the shape's reference point (`shapes[name].reference`, LY
+  spec §4.1e; for these ovals half a semitone above the centre). The core
+  reads it, and the scene puts each head's centre where that point sits on
+  the pitch, as the Configurator's preview and the engine do: an
+  Oval-3-3579 head's centre is half a semitone below its pitch. A shape
+  with no reference point is centred, so Kite and Oval-4-369 are drawn as
+  before. Stems leave the anchors measured from the head's centre; a
+  stem's direction is still judged from the pitch. The point moves a head
+  vertically only.
+- **The oracle** compares an Oval-3-3579 phrase with the engine as it does
+  Kite's. It now reads a head's height as the centre of its drawn outline,
+  on the system that holds its measure: the harvest's own figure is the
+  head's origin, which the engine puts at the pitch point, measured on
+  whichever staff is nearest.
+- **Repeat counts are the engine's.** The new configs carry no
+  `durations.repeatCounts`, which the Configurator retired in its
+  session 34, so the core no longer reads it. In repeat mode a minim is
+  two heads and a semibreve four, as the engine draws them, and as Kite's
+  config already said.
+- **The dozenal clef** these notations take stays undrawn, as on every
+  practice staff until the key lesson.
+
+**Width against room.** A notehead's proportions are a trade. A wider head
+is easier to see when the music is drawn small, as on a phone, and takes
+more room along the staff, so fewer notes fit a line. A non-circular head
+held to a fixed height and turned changes its width with the angle, so the
+same oval is wider or narrower depending on how far it is turned. The
+Configurator sets the angle and the proportions; the trainer is where the
+operator judges them at the size music is really read. `feedback.md`'s
+heading *The four notations side by side* asks for that comparison on the
+phone and on the web.
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):

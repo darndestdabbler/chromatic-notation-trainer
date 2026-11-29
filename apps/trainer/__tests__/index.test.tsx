@@ -427,14 +427,14 @@ test('the colourblind-safe setting redraws the measure in the safe colours', asy
   expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c))));
 });
 
-test("choosing 45deg-369 on the pack screen draws the measure's heads in the 45deg shape", async () => {
-  const [kite, deg45] = BUNDLED_PACKS;
+test("choosing Oval-4-369 on the pack screen draws the measure's heads in the ellipse-45deg shape", async () => {
+  const [kite, oval4] = BUNDLED_PACKS;
   await render(<PackScreen />);
-  await press('Use 45deg-369');
+  await press('Use Oval-4-369');
   await render(<PracticeScreen />);
   const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
   expect(paths.length).toBeGreaterThan(0);
-  expect(paths.every((d) => d.startsWith(deg45.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
+  expect(paths.every((d) => d.startsWith(oval4.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
   const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
   expect(paths.some((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(false);
   await act(() => packs.choose(kite));
@@ -462,7 +462,7 @@ test('a la carte the rows are folded to the notation and the words, and a tap op
   expect(screen.getByText('chromatic sequence · 4 beamed eighths')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   await press('Exercise: Kite 4-369, chromatic sequence · 4 beamed eighths');
-  for (const name of ['Kite 4-369', '45deg-369', 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
+  for (const name of ['Kite 4-369', 'Oval-4-369', 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
     expect(button(name)).toBeTruthy();
   }
   expect(button('Beamed eighths').props.accessibilityState).toMatchObject({ selected: true });
@@ -506,15 +506,15 @@ test('the note count steps from 1 to 8 and no further', async () => {
   expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
 });
 
-test("choosing 45deg-369 in the notation row draws the heads in the 45deg shape; Load from URL opens the pack screen", async () => {
-  const [kite, deg45] = BUNDLED_PACKS;
+test("choosing Oval-4-369 in the notation row draws the heads in the ellipse-45deg shape; Load from URL opens the pack screen", async () => {
+  const [kite, oval4] = BUNDLED_PACKS;
   await renderAlaCarte();
   await press(/^Exercise: /);
-  await press('45deg-369');
+  await press('Oval-4-369');
   const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
   expect(paths.length).toBeGreaterThan(0);
-  expect(paths.every((d) => d.startsWith(deg45.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
-  expect(button('45deg-369').props.accessibilityState).toMatchObject({ selected: true });
+  expect(paths.every((d) => d.startsWith(oval4.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
+  expect(button('Oval-4-369').props.accessibilityState).toMatchObject({ selected: true });
   await press('Load from URL');
   expect(router.push).toHaveBeenCalledWith('/pack');
   await act(() => packs.choose(kite));

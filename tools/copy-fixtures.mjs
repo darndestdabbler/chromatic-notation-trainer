@@ -1,8 +1,10 @@
 // Copies the core's test fixtures from the pinned Configurator commit and
 // records where they came from in packages/core/fixtures/SOURCES.json: the
-// Kite config, and the config and .ly export of the Kite and 45deg-369 pack
-// directories (packs/kite-4-369/ and packs/45deg-369/, whose manifest.json
-// files are written by hand).
+// Kite config, and the config and .ly export of each bundled pack directory
+// (packs/kite-4-369/, packs/oval-4-369/, packs/oval-3-3579/ and
+// packs/oval-3-48/, whose manifest.json files are written by hand). The ref
+// is Configurator session 85's commit on main, as no 1.2.0 tag carries the
+// renamed Oval-4-369 and the two 3-semitone ovals yet.
 //
 //   node tools/copy-fixtures.mjs [--configurator <path>] [--check]
 //
@@ -15,13 +17,16 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REF = "v1.1.0";
+const REF = "28cb04808d1ee290d3fb5607782fa1cc40952d1d";
+const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
 const FILES = {
   "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
-  "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
-  "packs/kite-4-369/kite-4-369-from-configurator.ly": "cnb/fixtures/kite-4-369-export-baseline.ly",
-  "packs/45deg-369/45deg-369-config.json": "cnb/fixtures/45deg-369-config.json",
-  "packs/45deg-369/45deg-369-from-configurator.ly": "cnb/fixtures/45deg-369-export-baseline.ly",
+  ...Object.fromEntries(
+    PACKS.flatMap((id) => [
+      [`packs/${id}/${id}-config.json`, `cnb/fixtures/${id}-config.json`],
+      [`packs/${id}/${id}-from-configurator.ly`, `cnb/fixtures/${id}-export-baseline.ly`],
+    ]),
+  ),
 };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

@@ -69,13 +69,28 @@ export function oracle(music, options = {}) {
         beat: Number(e.data.beat),
         midi: Number(e.data.midi),
         duration: Number(e.data.duration),
-        vertical: e.staff_relative.vertical,
+        vertical: centreOnStaff(e, harvested.systems),
         color: hex(e.visual.color),
         hollow: isHollow(elementSvg(svg, e.id)),
       }));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/**
+ * A head's centre on its staff, 0 at the bottom line and 1 at the top: the
+ * centre of its drawn outline (the harvest's bbox), on the system that holds
+ * its measure. The harvest's own staff_relative.vertical is the head's
+ * origin, which the engine puts at the shape's pitch point rather than its
+ * centre, on whichever system's staff is nearest, which for a head far
+ * below its staff can be the next system's.
+ */
+function centreOnStaff(e, systems) {
+  const system = systems.find((s) => e.data.measure in s.measures);
+  if (!system) throw new Error(`no system in the harvest holds measure ${e.data.measure}`);
+  const { y, h } = e.visual.bbox;
+  return (system.bottom_line_y - (y + h / 2)) / system.staff_height;
 }
 
 /** A command as given if it is a bare name, looked up on PATH; else its absolute path. */

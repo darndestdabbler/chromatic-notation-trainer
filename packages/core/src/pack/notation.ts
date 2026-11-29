@@ -18,6 +18,12 @@ export interface Shape {
   /** How many semitones `naturalHeight` spans. */
   semitoneHeight: number;
   anchors: { crotchetUp: Point; crotchetDown: Point };
+  /**
+   * The head's pitch point, where it aligns to its semitone, in the shape's
+   * own SVG units (LY spec §4.1e). With none, the head is centred on its
+   * pitch.
+   */
+  reference?: Point;
 }
 
 export interface Staff {
@@ -64,8 +70,17 @@ export interface DurationDefinition {
 export interface Durations {
   definitions: DurationDefinition[];
   representationMode: "shape" | "repeat";
+  /**
+   * Heads per note by duration in `repeat` mode: the engine's fixed counts
+   * (minim 2, semibreve 4), as the Configurator draws them. A config's own
+   * `durations.repeatCounts`, retired in the Configurator's session 34, is
+   * not read. Empty in `shape` mode.
+   */
   repeatCounts: Record<string, number>;
 }
+
+/** The engine's heads per note in `repeat` mode (the Configurator's CNBCard.repeatCount). */
+const ENGINE_REPEAT_COUNTS: Readonly<Record<string, number>> = { minim: 2, semibreve: 4 };
 
 export interface Notation {
   shapes: Record<string, Shape>;
@@ -147,6 +162,9 @@ function shape(value: unknown, field: string): Shape {
       crotchetUp: point(anchors.crotchetUp, `${field}.anchors.crotchetUp`),
       crotchetDown: point(anchors.crotchetDown, `${field}.anchors.crotchetDown`),
     },
+    ...(s.reference === undefined || s.reference === null
+      ? {}
+      : { reference: point(s.reference, `${field}.reference`) }),
   };
 }
 
@@ -257,13 +275,7 @@ export function loadNotation(config: unknown): Notation {
   if (!definitions.some((def) => def.name === "crotchet")) {
     throw new NotationError("durations.definitions", "has no crotchet");
   }
-  const repeatCounts: Record<string, number> = {};
-  if (mode === "repeat") {
-    const counts = object(d.repeatCounts, "durations.repeatCounts");
-    for (const [name, value] of Object.entries(counts)) {
-      repeatCounts[name] = number(value, `durations.repeatCounts.${name}`);
-    }
-  }
+  const repeatCounts = mode === "repeat" ? { ...ENGINE_REPEAT_COUNTS } : {};
 
   return {
     shapes,

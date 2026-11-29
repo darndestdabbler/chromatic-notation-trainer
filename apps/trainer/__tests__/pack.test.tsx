@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import PackScreen from '../src/app/pack';
 import { BUNDLED_PACK, BUNDLED_PACKS, PACK_URLS, packs } from '../src/pack/packStore';
 
-const LOCAL = PACK_URLS[2].url;
+const LOCAL = PACK_URLS.find((p) => p.name === 'Local Kite')!.url;
 
 /** A fetch serving the Kite pack, renamed, at the local URL; anything else is a 404. */
 const files: Record<string, unknown> = {
@@ -66,11 +66,27 @@ test('an empty field cannot be loaded', async () => {
   expect(screen.getByRole('button', { name: 'Load' })).toBeDisabled();
 });
 
+test('the pack screen offers the four bundled packs', async () => {
+  await render(<PackScreen />);
+  for (const name of ['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48']) {
+    expect(screen.getByRole('button', { name: `Use ${name}` })).toBeTruthy();
+  }
+});
+
+test('choosing Oval-3-3579 makes it current with no fetch', async () => {
+  await render(<PackScreen />);
+  fetchMock.mockClear();
+  await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-3-3579' }));
+  await waitFor(() => expect(screen.getByText('Current pack: Oval-3-3579')).toBeTruthy());
+  expect(packs.get().pack).toBe(BUNDLED_PACKS[2]);
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
 test('a bundled pack is chosen with no fetch, and Kite can be chosen back', async () => {
   await render(<PackScreen />);
   fetchMock.mockClear();
-  await fireEvent.press(screen.getByRole('button', { name: 'Use 45deg-369' }));
-  await waitFor(() => expect(screen.getByText('Current pack: 45deg-369')).toBeTruthy());
+  await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-4-369' }));
+  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
   expect(packs.get().pack).toBe(BUNDLED_PACKS[1]);
   expect(field().props.value).toBe(BUNDLED_PACKS[1].url);
   await fireEvent.press(screen.getByRole('button', { name: 'Use Kite 4-369' }));

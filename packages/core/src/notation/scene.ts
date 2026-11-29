@@ -140,7 +140,18 @@ const pitchClassOf = (writtenMidi: number) => ((writtenMidi % 12) + 12) % 12;
 /** Below the midpoint a stem goes up; on it and above, down. */
 const stemDirectionAt = (y: number): "up" | "down" => (y < 0 ? "up" : "down");
 
-/** A stem from the shape's anchor of a head at y, one stem length long. */
+/**
+ * The centre of a head whose pitch is at y: its shape's reference point, the
+ * pitch point, sits on the pitch (an Oval-3-3579 head's centre is half a
+ * semitone below it); a shape with none is centred on the pitch.
+ */
+function headCentre(notation: Notation, shapeName: string, y: number): number {
+  const shape = notation.shapes[shapeName];
+  if (!shape.reference) return y;
+  return y + shape.reference.y * (shape.semitoneHeight / shape.naturalHeight);
+}
+
+/** A stem from the shape's anchor of a head centred at y, one stem length long. */
 function stemFor(notation: Notation, shapeName: string, y: number, direction: "up" | "down"): SceneStem {
   const shape = notation.shapes[shapeName];
   const scale = shape.semitoneHeight / shape.naturalHeight;
@@ -165,13 +176,14 @@ export function quarterNoteScene(notation: Notation, writtenMidi: number): Scene
   const { midpoint } = notation.staff;
   const semi = gridSemitone(writtenMidi);
   const resolved = resolveHead(notation, pitchClassOf(writtenMidi), "crotchet");
-  const y = semi - midpoint;
+  const pitch = semi - midpoint;
+  const y = headCentre(notation, resolved.shape, pitch);
   const hasStem = definitionOf(notation, "crotchet").hasStem;
   return {
     staffLines: staffSemitones(notation).map((s) => s - midpoint),
     ledgers: ledgerSemitones(notation, semi).map((s) => s - midpoint),
     head: { ...resolved, y },
-    stem: hasStem ? stemFor(notation, resolved.shape, y, stemDirectionAt(y)) : null,
+    stem: hasStem ? stemFor(notation, resolved.shape, y, stemDirectionAt(pitch)) : null,
   };
 }
 
@@ -304,6 +316,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number): 
   return { lines };
 }
 
+/** A head of `midi`, whose pitch is at y, its stem turned `direction`. */
 function placeHead(
   notation: Notation,
   midi: number,
@@ -316,12 +329,13 @@ function placeHead(
 ): PhraseHead {
   const resolved = resolveHead(notation, pitchClassOf(midi), durationName);
   const { midpoint } = notation.staff;
+  const centre = headCentre(notation, resolved.shape, y);
   return {
     ...resolved,
-    y,
+    y: centre,
     x,
     ledgers: ledgerSemitones(notation, gridSemitone(midi)).map((s) => s - midpoint),
-    stem: definitionOf(notation, durationName).hasStem ? stemFor(notation, resolved.shape, y, direction) : null,
+    stem: definitionOf(notation, durationName).hasStem ? stemFor(notation, resolved.shape, centre, direction) : null,
     flagged: false,
     bar,
     note,

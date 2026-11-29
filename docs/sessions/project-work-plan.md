@@ -35,7 +35,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 21 | Real audio and Demo 3 (V2 S3) | no | 2026-11-22 |
 | 22 | The Android development build on this machine (V2 S4) | no | 2026-11-22 |
 | 23 | Write V3's sessions from Demo 3's feedback | no | 2026-11-29 |
-| 24 | Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request) | — | not declared |
+| 24 | Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request) | no | 2026-11-29 |
+| 25 | The repeated heads overlap (V3 S1, from Demo 3's feedback) | — | not declared |
+| 26 | The note sounds when it is shown (V3 S2, from Demo 3's feedback) | — | not declared |
+| 27 | Series, bar groups and the phase recipe, in the core (V3 S3, from Demo 3's feedback) | — | not declared |
+| 28 | The practice loop on the screen (V3 S4, from Demo 3's feedback) | — | not declared |
+| 29 | The key card, and Demo 4 (V3 S5, from Demo 3's feedback) | — | not declared |
+| 30 | Write V4's sessions from Demo 4's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -183,3 +189,14 @@ Make the Android development build something the operator builds on this Windows
 **Releasable: no.**
 
 Write V3's sessions from Demo 3's feedback, which the operator gave in this session in chat: record it in docs/planning/feedback.md under Demo 3 (the overlapping repeated heads, the web console's dataMidi warning, the key card's size, highlight and Next round, the delay still heard and the highlight shown before the sound with latency and drift not measured as numbers, the practice redesign -- series and bar(s) with no rounds in view, the bar(s) looping until Next, the listen and now-you-try passes with beat markers, the pass count, half speed then full, quarters as two bars, eighths with two or more pitches, rests withdrawn -- the mandolin looking good, the question of teacher configuration with Sol's and Argon's review and the operator's choices, and the operator's report of the Configurator's sessions 83-85: Oval-4-369, Oval-3-3579 with its pitch 2/3 up the head, and Oval-3-48 on Clairnote's staff). Record in docs/planning/solution-plan.md a Demo 3 feedback note saying what it changes and what was measured, with V3 becoming the practice loop, the first song moving to V4 and the later slices shifting by one, teacher program files placed as a slice before the release, and the phase recipe kept as data in the core as the seam for them. In docs/sessions/session-plan.md rewrite session 24 in full for Oval-4-369, Oval-3-3579 and Oval-3-48 (its registered title kept; it still waits for Configurator session 85), append V3's numbered sessions from 25 (each at most three work steps, every test run named by its suite) ending with V3's demo, Demo 4, and a plan session that writes V4's, and move V3 out of Later slices.
+
+### Session 24 — Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request)
+
+**Releasable: no.**
+
+Bring the Configurator's renamed and new reference notations into the trainer and place their heads by their pitch point. The fixture copier moves from v1.1.0 to Configurator session 85's commit on main (28cb048, as no 1.2.0 tag exists), and copies Kite 4-369 as before, the renamed Oval-4-369 (the bundled 45deg-369 directory becoming oval-4-369/, its shape still ellipse-45deg), and the new Oval-3-3579 and Oval-3-48, each config and export beside a hand-written manifest.json and recorded in SOURCES.json. Every reader of the old 45deg-369 directory follows the rename in the same step. The core's loader then reads a shape's optional reference point (shapes[name].reference), and the scene puts each head's centre where that point sits on the pitch: half a semitone below the pitch for the 3-semitone ovals, and unchanged for a shape with no reference point (Kite and Oval-4-369). The oracle compares an Oval-3-3579 phrase's head heights with the engine's as it does Kite's. The app bundles and offers all four packs with no network, and a choice kept under the old name 45deg-369 restores as Oval-4-369. The solution plan records the width-against-room trade and the pitch point, and feedback.md gets a dated heading asking the operator to compare the four on the phone and on the web.
+
+**Amended after acceptance:**
+
+- 2026-11-29 — step 'fixtures': its files: The Oval-3-3579 and Oval-3-48 configs at Configurator 28cb048 carry no durations.repeatCounts: the Configurator retired it in its session 34 (the engine's repeat counts are fixed, minim x2 and semibreve x4, CNBCard.repeatCount), so the loader must stop requiring it for the new packs to load. (claude-code (anthropic, claude-opus-5-5))
+- 2026-11-29 — step 'oracle': its files: Run against LilyPond, the Oval-3-3579 heights disagree for two reasons in the oracle, not the scene: the harvest's staff_relative.vertical is the head's drawing origin (the engine's pitch point), not the centre oracle.mjs documents, and a low head in a multi-system engraving is assigned to the nearer system's staff. oracle.mjs must give the centre of the head's bbox on the system holding its measure. (claude-code (anthropic, claude-opus-5-5))
