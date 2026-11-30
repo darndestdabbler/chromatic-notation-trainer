@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 024 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 024 transcript</h1>
+<p class="stamp">Rendered 2026-11-29T23:06:39.400Z by dabbler-ai-router 3.40.0 at c27bbc59e6ea4f25737b6a306f9290ea3ad6561c.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-29T17:54:17.776-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 24: Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request)</h3>
+<p>Planned 2026-11-23 as a placeholder at the operator's request, and rewritten in full in session 23 (2026-11-29) from Configurator sessions 83–85; its registered title keeps the placeholder's name. It does not start before Configurator session 85 closes: it needs the Configurator ref that carries the renamed fixture and both new ones — the 1.2.0 tag if it is released by then, else that session's commit on <code>main</code> (<code>tools/copy-fixtures.mjs</code> pins <code>v1.1.0</code> today).</p>
+<p>What the Configurator settled (its <code>docs/planning/oval-4-3579-investigation.md</code>): 45deg-369 is renamed <strong>Oval-4-369</strong>, its shape keeping the name <code>ellipse-45deg</code>. The operator's third notation is <strong>Oval-3-3579</strong>, not Oval-4-3579: 3-semitone ovals turned 45° (axes 1.42 : 1), solid and hollow by turns, black, on a staff with lines at 3, 5, 7 and 9 semitones, ledgers as drawn (C takes B's ledger, C♯ its own, B and D none), and the dozenal clef. A head an odd number of semitones tall takes its <strong>pitch point</strong> — where it aligns to its semitone — 2/3 of the way up the head, not at its centre, which the config gives as the shape's reference point (<code>shapes[name].reference</code>, LY spec §4.1e; for this oval half a semitone above its centre). The fourth, <strong>Oval-3-48</strong>, is 3-semitone ovals on Clairnote's 4-8 staff with the same pitch point; its angle, ledgers and clef are Configurator session 85's decisions, taken here as its fixture has them. The core already reads ledger templates; it does not read a shape's reference point, so today it would centre every head on its pitch. The dozenal clef stays undrawn, as on every practice staff until the key lesson.</p>
+<p>What the trainer is for here: a notehead's proportions are a trade. A wider head is easier to see when the music is drawn small, as on a phone, and takes more room along the staff; a non-circular head held to a fixed height and turned changes its width with the angle. The trainer is where the operator judges it at the size music is really read.</p>
+<ol><li>Register.</li><li>Core <code>pack/</code> and <code>notation/</code>: the loader reads a shape's reference point, and the scene places each head so that point, not its centre, sits on the pitch, as the Configurator's preview and the engine do; a shape with no reference point is centred as today. Tests in <code>packages/core/test/pack/notation.test.ts</code> and <code>packages/core/test/notation/scene.test.ts</code> (suite <code>core-unit</code>): an Oval-3-3579 head's centre half a semitone below its pitch; Kite and Oval-4-369 heads where they were; Oval-3-3579's ledgers as drawn (C at B's, C♯ on its own, B and D none); the 3-5-7-9 and 4-8 staves' lines.</li><li>Fixtures: <code>tools/copy-fixtures.mjs</code> at that ref copies the renamed <code>oval-4-369</code> config and export (the bundled directory <code>packages/core/fixtures/packs/45deg-369/</code> becoming <code>oval-4-369/</code>), and <code>oval-3-3579</code> and <code>oval-3-48</code> with their exports, each beside a hand-written <code>manifest.json</code>, recorded in <code>SOURCES.json</code>; <code>node tools/copy-fixtures.mjs --check</code> passes. Tests in <code>packages/core/test/pack/pack.test.ts</code> (suite <code>core-unit</code>): the four bundled packs load, each with its staff and head height; the oracle in <code>packages/core/oracle/oracle.test.ts</code> compares an Oval-3-3579 phrase's head heights with the engine's (suite <code>core-oracle</code>).</li><li>App: the pack screen offers the four bundled packs, Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48, with no network; a choice kept under the old name 45deg-369 restores as Oval-4-369. Jest tests in <code>apps/trainer/__tests__/pack.test.tsx</code> and <code>packStore.test.ts</code> (suite <code>app-check</code>). Record the width-against-room trade and the pitch point in <code>docs/planning/solution-plan.md</code>, and add a dated heading to <code>docs/planning/feedback.md</code> asking the operator to compare the four on the phone and on the web at the sizes the practice screen draws.</li></ol>
+<h2>Work Plan</h2>
+<p>Bring the Configurator's renamed and new reference notations into the trainer and place their heads by their pitch point. The fixture copier moves from v1.1.0 to Configurator session 85's commit on main (28cb048, as no 1.2.0 tag exists), and copies Kite 4-369 as before, the renamed Oval-4-369 (the bundled 45deg-369 directory becoming oval-4-369/, its shape still ellipse-45deg), and the new Oval-3-3579 and Oval-3-48, each config and export beside a hand-written manifest.json and recorded in SOURCES.json. Every reader of the old 45deg-369 directory follows the rename in the same step. The core's loader then reads a shape's optional reference point (shapes[name].reference), and the scene puts each head's centre where that point sits on the pitch: half a semitone below the pitch for the 3-semitone ovals, and unchanged for a shape with no reference point (Kite and Oval-4-369). The oracle compares an Oval-3-3579 phrase's head heights with the engine's as it does Kite's. The app bundles and offers all four packs with no network, and a choice kept under the old name 45deg-369 restores as Oval-4-369. The solution plan records the width-against-room trade and the pitch point, and feedback.md gets a dated heading asking the operator to compare the four on the phone and on the web.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/17dfb8f754a0dbd5293738f028e496e1ef562b65"><code>17dfb8f754a0dbd5293738f028e496e1ef562b65</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Fixtures</td><td><p>Point tools/copy-fixtures.mjs at Configurator commit 28cb048 (session 85, with no 1.2.0 tag) and make it copy Kite 4-369 as before, cnb/fixtures/oval-4-369-config.json and oval-4-369-export-baseline.ly into packs/oval-4-369/ (oval-4-369-config.json and oval-4-369-from-configurator.ly), and the same pair for oval-3-3579 and oval-3-48 into packs/oval-3-3579/ and packs/oval-3-48/. Run it, so SOURCES.json records the new ref and files. Delete packs/45deg-369/, and write manifest.json by hand for each new directory, in the form of the old 45deg-369 one: ids oval-4-369, oval-3-3579 and oval-3-48, names Oval-4-369, Oval-3-3579 and Oval-3-48. Move every reader of the old directory to oval-4-369: the paths in packages/core/test/pack/notation.test.ts and packages/core/test/notation/scene.test.ts, the bundled pack's imports in apps/trainer/src/pack/packStore.ts, and the pack name the app tests press and expect (Oval-4-369, not 45deg-369). In packages/core/test/pack/pack.test.ts the loader test loads the four bundled packs, each with its own staff pattern and head height: Kite and Oval-4-369 on 3-6-9 with 4-semitone heads, Oval-3-3579 on 3-5-7-9 and Oval-3-48 on 4-8, both with 3-semitone heads.</p></td><td></td><td><code>node tools/copy-fixtures.mjs --check</code><br><code>node --import tsx --test packages/core/test/pack/pack.test.ts packages/core/test/pack/notation.test.ts packages/core/test/notation/scene.test.ts</code><br><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Pitch point</td><td><p>In packages/core/src/pack/notation.ts, read a shape's optional reference point (shapes[name].reference, {x, y} in the shape's own SVG units, LY spec section 4.1e) into Shape.reference, validated as the anchors are and left out when the config has none. In packages/core/src/notation/scene.ts, place each head, in quarterNoteScene and in phraseScene, so that point sits on the pitch: the head's centre y is the pitch's y plus reference.y scaled to semitones, which puts an Oval-3-3579 head's centre half a semitone below its pitch. A shape with no reference point is centred on the pitch as today. Stems keep leaving the shape's anchors, measured from the head's centre, and a stem's direction is still judged from the pitch. Tests: in packages/core/test/pack/notation.test.ts, Oval-3-3579's shape has its reference point and Kite's has none. In packages/core/test/notation/scene.test.ts: an Oval-3-3579 head's centre half a semitone below its pitch, in a quarter-note scene and a phrase; Kite and Oval-4-369 heads still at their pitch; Oval-3-3579's ledgers as drawn (C at B's line, C sharp on its own, B and D none); the 3-5-7-9 staff's lines and the 4-8 staff's lines.</p></td><td></td><td><code>node --import tsx --test packages/core/test/pack/notation.test.ts packages/core/test/notation/scene.test.ts packages/core/test/notation/svg.test.ts</code></td><td>yes</td></tr>
+<tr><td>Oracle</td><td><p>In packages/core/oracle/oracle.test.ts, run the existing comparison (pitch, colour, hollowness and each head's height on the staff) for an Oval-3-3579 phrase beside Kite's, with the same seed and range, engraved through the Oval-3-3579 pack's include. Keep the comparisons as they are, looped over the two packs rather than copied. The step's check runs only the engine-free test, that the scene draws each pack's phrase on one line with one head per note. The suite core-oracle compares it with LilyPond.</p></td><td></td><td><code>node --import tsx --test --test-name-pattern=on one line packages/core/oracle/oracle.test.ts</code></td><td>yes</td></tr>
+<tr><td>App packs</td><td><p>In apps/trainer/src/pack/packStore.ts, bundle the four packs, Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48, in that order. Each has its URL on the platform site's packs/&lt;id&gt;/ path in PACK_URLS, beside Local Kite, so the pack screen and the practice screen's notation row offer all four with no network. When a pack kept in storage is the old 45deg-369 (its manifest id), restore the bundled Oval-4-369 in its place. Jest tests: apps/trainer/__tests__/packStore.test.ts gets the four bundled packs in order, PACK_URLS' names, and a kept 45deg-369 choice restoring as Oval-4-369. apps/trainer/__tests__/pack.test.tsx gets the pack screen offering the four and choosing Oval-3-3579 making it current.</p></td><td></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Docs</td><td><p>In docs/planning/solution-plan.md, add a dated section (2026-11-29, session 24) that records three things. First, the rename of 45deg-369 to Oval-4-369 and the two new 3-semitone notations. Second, the pitch point: a head an odd number of semitones tall aligns to its semitone 2/3 of the way up, read from the shape's reference point, a shape with none being centred. Third, the width-against-room trade: a wider head is easier to see when the music is drawn small, as on a phone, and takes more room along the staff, and a non-circular head held to a fixed height and turned changes its width with the angle, so the trainer is where the operator judges it at the size music is really read. In docs/planning/feedback.md, add a dated heading (2026-11-29) asking the operator to compare Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 on the phone and on the web, at the sizes the practice screen draws.</p></td><td></td><td><code>node -e const f=require('fs');const s=f.readFileSync('docs/planning/solution-plan.md','utf8');const b=f.readFileSync('docs/planning/feedback.md','utf8');process.exit(/pitch point/i.test(s)&amp;&amp;/Oval-3-48/.test(s)&amp;&amp;/^## .*2026-11-29/m.test(b)&amp;&amp;/Oval-3-3579/.test(b)?0:1)</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>The dozenal clef is not drawn, on these staves or any other practice staff, until the key lesson.</li><li>A reference point moves a head vertically only. Its x (0 in every fixture) does not shift the head's horizontal spacing, and the stem stays on the shape's anchors measured from the head's centre.</li><li>No new notehead controls in the app: angle, width and proportions are the Configurator's decisions, and the trainer only draws what each fixture has.</li><li>No pack is published to the platform site. The bundled packs' URLs follow the site's packs/&lt;id&gt;/ pattern only as identifiers.</li><li>No release: this session publishes nothing.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[22:54:17]</span> <span class="muted">run-started</span> session=024 mode=pull</div>
+<div class="line"><span class="at">[22:54:17]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[22:57:00]</span> <span class="muted">run-resumed</span> session=024 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[22:57:00]</span> <span class="muted">answer-taken</span> steps=5</div>
+<div class="line"><span class="at">[22:57:00]</span> <span class="muted">plan-accepted</span> steps=[&quot;fixtures&quot;,&quot;pitch-point&quot;,&quot;oracle&quot;,&quot;app-packs&quot;,&quot;docs&quot;] non_goals=5</div>
+<div class="line"><span class="at">[22:57:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[22:57:01]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=fixtures</div>
+<div class="line"><span class="at">[22:59:56]</span> <span class="muted">run-resumed</span> session=024 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[22:59:56]</span> <span class="muted">answer-taken</span> seq=2 step=fixtures status=done notes=Copier pinned to Configurator 28cb048 (session 85, no 1.2.0 tag); 45deg-369 renamed oval-4-369 everywhere it was read; oval-3-3579 and oval-3-48 added with hand-written manifests; the loader no longer requires durations.repeatCounts (retired in the Configurator's session 34, absent from the new configs) and gives repeat mode the engine's fixed minim 2 / semibreve 4.</div>
+<div class="line"><span class="at">[22:59:56]</span> <span class="muted">step-file-unchanged</span> step=fixtures file=packages/core/fixtures/packs/45deg-369/45deg-369-config.json</div>
+<div class="line"><span class="at">[22:59:56]</span> <span class="muted">step-file-unchanged</span> step=fixtures file=packages/core/fixtures/packs/45deg-369/45deg-369-from-configurator.ly</div>
+<div class="line"><span class="at">[22:59:56]</span> <span class="muted">check-started</span> step=fixtures argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;]</div>
+<div class="line"><span class="at">[22:59:57]</span> <span class="muted">check-ended</span> step=fixtures argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[22:59:57]</span> <span class="muted">check-started</span> step=fixtures argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/pack.test.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;]</div>
+<div class="line"><span class="at">[22:59:58]</span> <span class="muted">check-ended</span> step=fixtures argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/pack.test.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[22:59:58]</span> <span class="muted">check-started</span> step=fixtures argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[23:00:07]</span> <span class="muted">check-ended</span> step=fixtures argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=9</div>
+<div class="line"><span class="at">[23:00:07]</span> <span class="muted">report-accepted</span> seq=2 step=fixtures files=[] notes=Copier pinned to Configurator 28cb048 (session 85, no 1.2.0 tag); 45deg-369 renamed oval-4-369 everywhere it was read; oval-3-3579 and oval-3-48 added with hand-written manifests; the loader no longer requires durations.repeatCounts (retired in the Configurator's session 34, absent from the new configs) and gives repeat mode the engine's fixed minim 2 / semibreve 4.</div>
+<div class="line"><span class="at">[23:00:07]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=pitch-point</div>
+<div class="line"><span class="at">[23:01:19]</span> <span class="muted">run-resumed</span> session=024 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[23:01:19]</span> <span class="muted">answer-taken</span> seq=3 step=pitch-point status=done notes=Shape.reference read (optional, validated as a point); quarterNoteScene and phraseScene centre each head at pitch + reference.y scaled to semitones, stems from the centre, direction from the pitch; Kite and Oval-4-369 unchanged; tests for the Oval-3-3579 offset, its ledgers, and the 3-5-7-9 and 4-8 staves.</div>
+<div class="line"><span class="at">[23:01:20]</span> <span class="muted">check-started</span> step=pitch-point argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;]</div>
+<div class="line"><span class="at">[23:01:20]</span> <span class="muted">check-ended</span> step=pitch-point argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[23:01:20]</span> <span class="muted">report-accepted</span> seq=3 step=pitch-point files=[] notes=Shape.reference read (optional, validated as a point); quarterNoteScene and phraseScene centre each head at pitch + reference.y scaled to semitones, stems from the centre, direction from the pitch; Kite and Oval-4-369 unchanged; tests for the Oval-3-3579 offset, its ledgers, and the 3-5-7-9 and 4-8 staves.</div>
+<div class="line"><span class="at">[23:01:20]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=oracle</div>
+<div class="line"><span class="at">[23:03:45]</span> <span class="muted">run-resumed</span> session=024 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[23:03:45]</span> <span class="muted">answer-taken</span> seq=4 step=oracle status=done notes=oracle.test.ts loops its comparisons over Kite 4-369 and Oval-3-3579; tools/oracle.mjs now gives a head's vertical as its outline's centre on the system holding its measure (the harvest's own vertical was the engine's pitch-point origin, on the nearest system's staff); full oracle 18/18 on LilyPond 2.24.2 and 2.26.0.</div>
+<div class="line"><span class="at">[23:03:45]</span> <span class="muted">check-started</span> step=oracle argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-name-pattern=on one line&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;]</div>
+<div class="line"><span class="at">[23:03:45]</span> <span class="muted">check-ended</span> step=oracle argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-name-pattern=on one line&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[23:03:46]</span> <span class="muted">report-accepted</span> seq=4 step=oracle files=[] notes=oracle.test.ts loops its comparisons over Kite 4-369 and Oval-3-3579; tools/oracle.mjs now gives a head's vertical as its outline's centre on the system holding its measure (the harvest's own vertical was the engine's pitch-point origin, on the nearest system's staff); full oracle 18/18 on LilyPond 2.24.2 and 2.26.0.</div>
+<div class="line"><span class="at">[23:03:46]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=app-packs</div>
+<div class="line"><span class="at">[23:04:35]</span> <span class="muted">run-resumed</span> session=024 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[23:04:35]</span> <span class="muted">answer-taken</span> seq=5 step=app-packs status=done notes=packStore bundles Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 with their platform-site URLs beside Local Kite; a kept pack whose manifest id is 45deg-369 restores as the bundled Oval-4-369; tests for the four, the old-name restore, and choosing Oval-3-3579 on the pack screen.</div>
+<div class="line"><span class="at">[23:04:36]</span> <span class="muted">check-started</span> step=app-packs argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[23:04:45]</span> <span class="muted">check-ended</span> step=app-packs argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=9</div>
+<div class="line"><span class="at">[23:04:45]</span> <span class="muted">report-accepted</span> seq=5 step=app-packs files=[] notes=packStore bundles Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 with their platform-site URLs beside Local Kite; a kept pack whose manifest id is 45deg-369 restores as the bundled Oval-4-369; tests for the four, the old-name restore, and choosing Oval-3-3579 on the pack screen.</div>
+<div class="line"><span class="at">[23:04:45]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=docs</div>
+<div class="line"><span class="at">[23:05:26]</span> <span class="muted">run-resumed</span> session=024 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[23:05:26]</span> <span class="muted">answer-taken</span> seq=6 step=docs status=done notes=solution-plan.md: section 'Four reference notations (2026-11-29, session 24)' with the four packs, the rename, the pitch point, the oracle's centre-on-its-system reading, the engine's repeat counts, and the width-against-room trade; feedback.md: dated heading asking the operator to compare the four on the phone and the web at the practice screen's sizes.</div>
+<div class="line"><span class="at">[23:05:26]</span> <span class="muted">check-started</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs');const s=f.readFileSync('docs/planning/solution-plan.md','utf8');const b=f.readFileSync('docs/planning/feedback.md','utf8');process.exit(/pitch point/i.test(s)&amp;&amp;/Oval-3-48/.test(s)&amp;&amp;/^## .*2026-11-29/m.test(b)&amp;&amp;/Oval-3-3579/.test(b)?0:1)&quot;]</div>
+<div class="line"><span class="at">[23:05:26]</span> <span class="muted">check-ended</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs');const s=f.readFileSync('docs/planning/solution-plan.md','utf8');const b=f.readFileSync('docs/planning/feedback.md','utf8');process.exit(/pitch point/i.test(s)&amp;&amp;/Oval-3-48/.test(s)&amp;&amp;/^## .*2026-11-29/m.test(b)&amp;&amp;/Oval-3-3579/.test(b)?0:1)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[23:05:27]</span> <span class="muted">report-accepted</span> seq=6 step=docs files=[] notes=solution-plan.md: section 'Four reference notations (2026-11-29, session 24)' with the four packs, the rename, the pitch point, the oracle's centre-on-its-system reading, the engine's repeat counts, and the width-against-room trade; feedback.md: dated heading asking the operator to compare the four on the phone and the web at the practice screen's sizes.</div>
+<div class="line"><span class="at">[23:05:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[23:05:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[23:05:27]</span> <span class="muted">job-started</span> name=verification pid=19660 log=.dabbler/runs/s24/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[23:06:20]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s24/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[23:06:20]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[23:06:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[23:06:20]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[23:06:20]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=26732 log=.dabbler/runs/s24/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[23:06:22]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s24/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[23:06:22]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[23:06:22]</span> <span class="muted">job-started</span> name=run of record: app-check pid=50840 log=.dabbler/runs/s24/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[23:06:27]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s24/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[23:06:27]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[23:06:27]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=30612 log=.dabbler/runs/s24/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[23:06:31]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s24/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[23:06:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[23:06:32]</span> <span class="muted">committing</span> subject=Session 24: Oval-4-369 and Oval-4-3579 (placeholder, from the operator'…</div>
+<div class="line"><span class="at">[23:06:32]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[23:06:34]</span> <span class="muted">landed</span> commit=17dfb8f754a0dbd5293738f028e496e1ef562b65</div>
+<div class="line"><span class="at">[23:06:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[23:06:34]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[23:06:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[23:06:34]</span> <span class="muted">job-started</span> name=close pid=49996 log=.dabbler/runs/s24/driver/jobs/close.log</div>
+<div class="line"><span class="at">[23:06:39]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s24/driver/jobs/close.log</div>
+<div class="line"><span class="at">[23:06:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[23:06:39]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Legacy repeat counts are ignored.** In `packages/core/src/pack/notation.ts`, a previously supported config specifying `minim: 3` and `semibreve: 8` now loads as `2` and `4`. Preserve explicit counts where present and use defaults for configs that omit them.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Oval-3-48 ledger behavior is not pinned by the visible tests.** In `packages/core/test/notation/scene.test.ts`, load Oval-3-48 and assert that MIDI 71, 72, 73, and 74 each receive the C ledger at staff-relative position `0`. The shown `isBetweenNoteAndStaff` call warrants checking, but its implementation is not visible enough to establish the current result.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**The comparison prompt conflates ledger rules.** In `docs/planning/feedback.md`, “C on B’s ledger, C♯ on its own” is presented after naming both new ovals. Clarify that this describes Oval-3-3579; Oval-3-48’s fixture gives B, C, C♯, and D the C ledger.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>163</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>18</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
