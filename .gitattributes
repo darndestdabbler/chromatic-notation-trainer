@@ -1,0 +1,8 @@
+# Process records, editor settings and AI-engine instructions, kept out of
+# the release zip (`git archive`, the dabbler.yaml pack).
+/.vscode export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/docs/sessions export-ignore
+/docs/transcripts export-ignore
+/docs/planning export-ignore
