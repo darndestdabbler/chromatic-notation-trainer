@@ -21,6 +21,12 @@ test('a wide desktop window draws the measure at the staff cap', () => {
   expect(size.height).toBeCloseTo(STAFF_PIXELS);
 });
 
+test('the staff cap is larger than the 320 pixels it was before session 34', () => {
+  expect(STAFF_PIXELS).toBeGreaterThan(320);
+  const size = fitMeasure({ width: 1600, height: 1000 }, ASPECT, ABOVE, PAD);
+  expect(size.height).toBeGreaterThan(320);
+});
+
 test('a phone in portrait fills the measure across the window', () => {
   const window = { width: 390, height: 844 };
   const size = fitMeasure(window, ASPECT, ABOVE, PAD);

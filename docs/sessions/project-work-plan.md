@@ -45,7 +45,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 31 | The progression, in the core (V4 S1, from Demo 4's feedback) | no | 2026-11-30 |
 | 32 | Listen, then your turn, with the click off (V4 S2, from Demo 4's feedback) | no | 2026-11-30 |
 | 33 | The rhythm graph (V4 S3, from Demo 4's feedback) | no | 2026-11-30 |
-| 34 | Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback) | — | not declared |
+| 34 | Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback) | no | 2026-11-30 |
 | 35 | Write V5's sessions from Demo 5's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
@@ -259,3 +259,13 @@ Make the practice loop Demo 4's points 1 and 4: Listen, then Your turn, at full 
 **Releasable: no.**
 
 Replace the beat markers with a rhythm graph under the measure (Demo 4's point 2, with the operator's answers). In the core, a new notation/rhythmGraph.ts gives a bar group's rhythm graph from its phrase, in beats of the time signature's beat unit: for each sounding note (a tie lengthening the note before it) a short attack column where it starts on a beat -- the tallest height on a bar's first beat, a little lower on another beat, none off the beat -- then the sustain height while it sounds, and nothing where no note sounds; a thin start line at every attack; a tick on every beat, each bar's first beat's stronger; and rhythmGraphSvg draws it symmetric about a thin axis at a given width, height and colour, up to a given beat (the whole graph unless given). playback/phrase.ts's passEvents loses its beat markers, which the graph replaces. In the app, the exercise player loses its lit beat and its marker entries and gains playhead(state, range, position): the beats of the pass elapsed at a position in seconds, from the same bpm its timeline uses, null when not playing or before the pass is heard. The play screen draws the graph under the measure across its bars, in light grey, and over it in a darker blue -- told from the grey by lightness as well as hue -- up to the playhead, which each frame reads from the audio clock less the output latency as the heads are (session 26), in Listen and in Your turn; the blue is gone before a pass is heard, while paused or stopped, and starts again from the left at each pass; the marker rows above and below the staff go.
+
+### Session 34 — Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback)
+
+**Releasable: no.**
+
+Make the notation larger and Oval-4-369 the default, from Demo 4's point 5, and write up Demo 5. In apps/trainer/src/pack/packStore.ts the bundled default (BUNDLED_PACK, the store's starting pack) becomes Oval-4-369 in place of Kite 4-369; Kite stays bundled and on the pack screen, the pack list and its order are unchanged, and a pack the learner chose and kept is still restored over the default. In the core, notation/scene.ts sets notes a little closer along the staff (fewer head widths per eighth of time) while no head, stem or ledger line of one note touches the next note's, in every bundled notation; in the app, layout/fitMeasure.ts draws the measure larger -- a higher staff cap, using the room above the staff the removed top marker row left (session 33) -- while it still fits within the window's width and the height left under the content above it. docs/planning/feedback.md gains a dated Demo 5 heading: how to run it on the web and on the operator's Samsung development build as in Demo 4, what to look at (the fourteen series in C major then the chromatic scale, the scale card before each run, Listen then Your turn with the click off and the Click toggle, the rhythm graph and its playhead, Next and the pair count, the larger Oval-4-369 notation, on piano and mandolin), and a table for the operator to measure tap-to-sound delay, whether a head is lit before it is heard, and the click's drift over a minute at 1x, on the phone and the web; the operator writes Demo 5's feedback under it before session 35.
+
+**Amended after acceptance:**
+
+- 2026-11-30 — step 'larger-notation': its files: The closer spacing narrows Kite's one-bar C major scale from 134 to 118 units, so index.test.tsx's Kite-calibrated scale-card width test needs its window widths and expected card width recomputed (claude-code (anthropic, claude-opus-5-5))

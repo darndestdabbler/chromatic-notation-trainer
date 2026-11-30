@@ -568,3 +568,79 @@ rhythms mix.
 - **V4 is these changes**, ending in Demo 5; the first song moves to V5
   and each later slice moves back by one.
 - Demo 4 was **run on the web** only; nothing was measured.
+
+## Demo 5 (2026-11-30)
+
+The end of V4, Demo 4's feedback put in: sessions 31–34 together — the
+progression of series (31), Listen then Your turn with the click off (32),
+the rhythm graph (33), and the larger notation with Oval-4-369 the default
+(34).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 4
+  (rebuilt with `npx expo run:android --device` only if the native
+  modules changed since it was installed), then `npx expo start` and open
+  the app in the development build.
+
+**Look at and listen for.** On the phone and on the web, with the
+**piano** and then the **mandolin** (the instrument chip in the strip),
+in the training program:
+
+- **The fourteen series**: series 1–7 in C major, then 8–14 the same
+  progression in the chromatic scale — whole notes, two halves of one
+  pitch, four quarters of one pitch, two halves of two pitches, quarter–
+  quarter–half of three pitches, four quarters of four pitches, and the
+  whole scale (C major's eight as two bars of quarters; the chromatic
+  thirteen as four bars, the upper C a whole note). Every bar 4/4, every
+  note at full speed.
+- **The scale card** before each run: before series 1 (C major) and
+  series 8 (the chromatic scale) — the scale played with its highlight
+  following each note, **Hear the scale** to play it again, a tap on a
+  note to hear it, and **Start series 1** (or 8) to begin.
+- **Listen, then Your turn**: each bar (or the scale's bars) played once
+  under *Listen*, then the same time left silent under *Your turn* for you
+  to play it, the heads lit in time in both. The click is **off** by
+  default; the **Click** toggle by the transport (♩) turns a click on
+  every beat on in both passes, and off again; it stays as you left it.
+- **The rhythm graph** under the measure, in place of the beat markers:
+  light grey, symmetric about its axis — the tallest column at an attack
+  on the bar's first beat, a little lower on another beat, the sustain
+  height while a note sounds, nothing for a rest — a thin start line at
+  every attack (two halves of one pitch read as two notes), and a tick on
+  every beat, the first beat's stronger. Its **playhead**: the graph turns
+  darker blue from the left as the pass is heard, in Listen and in Your
+  turn, starts again from the left at each pass, and is gone while paused
+  or stopped.
+- **Next and the pair count**: **Next** at any moment, mid-pass, on to the
+  next bar(s) from their Listen, the strip saying "Series n · bar k of m",
+  and from a series' last bar into the next series; **Back** to the bar(s)
+  before, held to go to the first. The passes button (∞, 1, 2, 5, 10)
+  counts Listen–Your turn pairs: ∞ loops until Next; with a count set,
+  playback stops on the same bar(s) when the pairs are done. **Speed**
+  still scales the tempo.
+- **The larger notation**: **Oval-4-369** the notation the app opens in,
+  its heads larger and a little closer together, the staff drawn larger
+  where the window has room, and no head, stem or ledger line of one note
+  touching the next's. **Kite 4-369** (and Oval-3-3579 and Oval-3-48)
+  still on the pack screen; a notation you chose and kept is still the
+  one the app opens in.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound (a slow-
+  motion video of the tap with the sound, or an app that measures it);
+- **lit before heard**: whether any head is lit before its note is heard,
+  in a pass and on the scale card;
+- **drift**: with the **Click** on, over one minute at 1x (60 beats a
+  minute), how far the clicks drift from a reference metronome started
+  with them.
+
+| | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x (click on) |
+|---|---|---|---|
+| Phone (development build) | | | |
+| Web | | | |
+
+**Feedback**: the operator writes Demo 5's feedback here, under this
+heading, before session 35.

@@ -191,14 +191,17 @@ export function quarterNoteScene(notation: Notation, writtenMidi: number): Scene
 //
 // A phrase laid out as lines of whole bars. Horizontal positions are in
 // semitones from the line's start; vertical ones, as above, in semitones above
-// the line's staff midpoint. Heads are spaced by onset: an eighth takes two
-// head widths, so a whole note's time is sixteen. An eighth is drawn with the
+// the line's staff midpoint. Heads are spaced by onset: an eighth takes 1.75
+// head widths, so a whole note's time is fourteen. An eighth is drawn with the
 // crotchet's head; in `repeat` mode a minim or semibreve is drawn as its
 // repeat count of heads in one overlapping cluster at its onset, as the engine
 // engraves it (repeatedHeadOffsets), a minim's one stem on one of its heads.
 
-/** Head widths per eighth of time. */
-const EIGHTH_HEADS = 2;
+/**
+ * Head widths per eighth of time: more than the 1.5 head widths a ledger line
+ * spans (svg.ts), so two eighths' ledgers, stems and heads never touch.
+ */
+const EIGHTH_HEADS = 1.75;
 
 /** A head's width, in semitones. */
 function headWidth(notation: Notation, shapeName: string): number {

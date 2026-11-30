@@ -1,7 +1,10 @@
 import { generateExercise, phraseScene, type PhraseLine, type Rhythm } from '@cnt/core';
 
 import { centreBar } from '../src/layout/centreBar';
-import { BUNDLED_PACK } from '../src/pack/packStore';
+import { BUNDLED_PACKS } from '../src/pack/packStore';
+
+/** The bundled Kite pack. */
+const [kite] = BUNDLED_PACKS;
 
 /**
  * The first bar of the chromatic sequence (V3's series 1) on the Kite staff, a bar a line: four
@@ -10,7 +13,7 @@ import { BUNDLED_PACK } from '../src/pack/packStore';
 const bar = (rhythm: Rhythm = 'quarter'): PhraseLine => {
   const notesPerMeasure = rhythm === 'eighth' ? 8 : 4;
   const params = { notesPerMeasure, rhythm, pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' } as const;
-  return phraseScene(BUNDLED_PACK.notation, generateExercise(params, 5, { lowest: 60, highest: 84 }), 0).lines[0];
+  return phraseScene(kite.notation, generateExercise(params, 5, { lowest: 60, highest: 84 }), 0).lines[0];
 };
 
 const span = (line: PhraseLine) => {

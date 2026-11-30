@@ -4,9 +4,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   loadNotation,
+  majorKey,
   midiNumber,
   NotationError,
   parsePhrase,
+  scaleOctave,
   phraseScene,
   quarterNoteScene,
   repeatedHeadOffsets,
@@ -203,7 +205,7 @@ test("phraseScene gives a Kite half note one stem, on its last head going up and
 test("phraseScene makes no bar narrower than its clusters", () => {
   const notation = kite();
   notation.durations.repeatOverlap = 0;
-  // Unwidened, a 1/8 bar is two head widths; a cluster of four touching heads needs five.
+  // Unwidened, a 1/8 bar is 1.75 head widths; a cluster of four touching heads needs five.
   const phrase = { ...parsePhrase("\\time 4/4 c'1"), time: { beats: 1, beatUnit: 8 } };
   const [line] = phraseScene(notation, phrase, Infinity).lines;
   assert.ok(Math.max(...line.heads.map((h) => h.x)) + KITE_HEAD <= line.width, JSON.stringify(line.barLines));
@@ -414,4 +416,65 @@ test("resolveHead throws a NotationError naming the duration and the shape a hea
       e instanceof NotationError && e.field === "durations.minim.defaultShape" && /"missing"/.test(e.message),
   );
   assert.equal(heads(phraseScene(notation, parsePhrase("c'4 c'4 c'4 c'4"), Infinity)).length, 4);
+});
+
+// ---- Spacing: closer notes that never touch ---------------------------------
+
+const BUNDLED = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
+/** A ledger's length in head widths, as svg.ts draws it. */
+const LEDGER_HEADS = 1.5;
+
+/** One octave of the domain's scale from `lowest` (C4 or C5), one bar of quarters or of eighths. */
+function octavePhrase(domain: "chromatic" | "scale", base: 4 | 8, lowest: number): Phrase {
+  const pitches = scaleOctave(domain, "C", { lowest, highest: lowest + 12 });
+  return {
+    time: { beats: pitches.length, beatUnit: base },
+    key: majorKey("C"),
+    bars: [pitches.map((pitch) => ({ pitch, base, dots: 0, tie: false }))],
+  };
+}
+
+/** Each note's horizontal extent on its line: its heads' boxes, its stem and its ledgers. */
+function noteExtents(notation: Notation, scene: PhraseScene) {
+  const extents = new Map<string, { left: number; right: number }>();
+  for (const head of heads(scene)) {
+    const shape = notation.shapes[head.shape];
+    const half = (shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight)) / 2;
+    const reach = head.ledgers.length > 0 ? half * LEDGER_HEADS : half;
+    const xs = [head.x - reach, head.x + reach, ...(head.stem ? [head.x + head.stem.x] : [])];
+    const key = `${head.bar}:${head.note}`;
+    const e = extents.get(key) ?? { left: Infinity, right: -Infinity };
+    extents.set(key, { left: Math.min(e.left, ...xs), right: Math.max(e.right, ...xs) });
+  }
+  return [...extents.values()];
+}
+
+test("phraseScene keeps a gap between each note's heads, stem and ledgers and the next note's, in every bundled notation", () => {
+  for (const id of BUNDLED) {
+    const notation = packNotation(id);
+    for (const domain of ["chromatic", "scale"] as const) {
+      for (const base of [4, 8] as const) {
+        for (const lowest of [60, 72]) {
+          const name = `${id}, ${domain} ${base === 4 ? "quarters" : "eighths"} from MIDI ${lowest}`;
+          const extents = noteExtents(notation, phraseScene(notation, octavePhrase(domain, base, lowest), Infinity));
+          for (let i = 1; i < extents.length; i++) {
+            assert.ok(extents[i].left - extents[i - 1].right > 0, `${name}: note ${i} touches note ${i + 1}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("phraseScene sets an eighth under two head widths after the one before", () => {
+  for (const id of BUNDLED) {
+    const notation = packNotation(id);
+    const shape = notation.shapes[resolveHead(notation, 0, "crotchet").shape];
+    const unit = shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight);
+    const xs = heads(phraseScene(notation, octavePhrase("chromatic", 8, 60), Infinity)).map((h) => h.x);
+    for (let i = 1; i < xs.length; i++) {
+      const step = (xs[i] - xs[i - 1]) / unit;
+      assert.ok(step > LEDGER_HEADS && step < 2, `${id}: an eighth ${step} head widths after the one before`);
+    }
+  }
 });

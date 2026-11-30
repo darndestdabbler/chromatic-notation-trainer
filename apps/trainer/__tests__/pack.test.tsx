@@ -28,7 +28,7 @@ const field = () => screen.getByLabelText('Pack URL');
 
 test('the pack screen shows the current pack and its URL in the field', async () => {
   await render(<PackScreen />);
-  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
+  expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy();
   expect(field().props.value).toBe(BUNDLED_PACK.url);
   expect(screen.queryByTestId('pack-error')).toBeNull();
 });
@@ -47,7 +47,7 @@ test("a URL that fails to load keeps the current pack and shows the core's error
   await fireEvent.press(screen.getByRole('button', { name: 'Load' }));
   await waitFor(() => expect(screen.getByTestId('pack-error')).toBeTruthy());
   expect(screen.getByText(/http:\/\/localhost:8080\/missing\/manifest\.json: could not be fetched: status 404/)).toBeTruthy();
-  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
+  expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy();
   expect(packs.get().pack).toBe(BUNDLED_PACK);
 });
 
@@ -82,15 +82,15 @@ test('choosing Oval-3-3579 makes it current with no fetch', async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('a bundled pack is chosen with no fetch, and Kite can be chosen back', async () => {
+test('Kite is chosen with no fetch, and Oval-4-369 can be chosen back', async () => {
   await render(<PackScreen />);
   fetchMock.mockClear();
-  await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-4-369' }));
-  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
-  expect(packs.get().pack).toBe(BUNDLED_PACKS[1]);
-  expect(field().props.value).toBe(BUNDLED_PACKS[1].url);
   await fireEvent.press(screen.getByRole('button', { name: 'Use Kite 4-369' }));
   await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
+  expect(packs.get().pack).toBe(BUNDLED_PACKS[0]);
+  expect(field().props.value).toBe(BUNDLED_PACKS[0].url);
+  await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-4-369' }));
+  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
   expect(packs.get().pack).toBe(BUNDLED_PACK);
   expect(fetchMock).not.toHaveBeenCalled();
 });

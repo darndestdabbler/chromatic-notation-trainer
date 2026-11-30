@@ -41,8 +41,8 @@ export const BUNDLED_PACKS: readonly Pack[] = [
   bundled(PACK_URLS[3].url, oval48Manifest, oval48Config),
 ];
 
-/** The bundled Kite pack, current until another is loaded or chosen. */
-export const BUNDLED_PACK = BUNDLED_PACKS[0];
+/** The bundled Oval-4-369 pack, current until another is loaded, chosen or restored. */
+export const BUNDLED_PACK = BUNDLED_PACKS[1];
 
 export interface PackState {
   /** The last good pack. */
@@ -71,7 +71,7 @@ function readPack(text: string | null): Pack | undefined {
 
 /**
  * The current pack, kept in `storage` and loaded through `load` or chosen
- * from the bundled ones: the bundled Kite pack until `restore` reads a kept
+ * from the bundled ones: the bundled Oval-4-369 pack until `restore` reads a kept
  * one. A URL that fails to load leaves the last good pack current and holds
  * the core's error.
  */

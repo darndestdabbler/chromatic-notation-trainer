@@ -166,7 +166,7 @@ test('the screen, drawn with no native header, keeps clear of the status bar, a 
   for (const edge of ['top', 'left', 'right', 'bottom']) expect(root.props.edges[edge]).toBe('additive');
 });
 
-test('the measure draws no clef: the first bar is four Kite heads, none lit before play', async () => {
+test('the measure draws no clef: the first bar is four Oval-4-369 heads, none lit before play', async () => {
   await renderPractice();
   const first = measure();
   expect(first.heads).toHaveLength(4);
@@ -802,7 +802,7 @@ test('choosing a la carte in Settings shows the rows, folded, and New on the pra
   await render(<SettingsScreen />);
   await press('À la carte');
   await renderPractice();
-  expect(button(/^Exercise: Kite 4-369, /)).toBeTruthy();
+  expect(button(/^Exercise: Oval-4-369, /)).toBeTruthy();
   expect(button('New')).toBeTruthy();
   expect(screen.queryByText(/^Series 1/)).toBeNull();
 });
@@ -831,26 +831,30 @@ test('the colourblind-safe setting redraws the measure in the safe colours', asy
   await act(() => settings.update({ series: 8, group: 1 }));
   await renderPractice();
   const colours = () => new Set([...measure().xml.matchAll(/fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]));
-  // Series 8's bars climb through every pitch class: turn to one drawn in Kite's sky blue.
-  for (let i = 0; i < 12 && !colours().has('#50b4e9'); i++) await press('Next');
+  // Series 8's bars climb through every pitch class: turn to one drawn in Oval-4-369's sky blue.
+  for (let i = 0; i < 12 && !colours().has('#56b3e9'); i++) await press('Next');
   const before = [...colours()];
-  expect(before).toContain('#50b4e9');
+  expect(before).toContain('#56b3e9');
   await act(() => settings.update({ colourblindSafe: true }));
-  // Kite's sky blue becomes Okabe-Ito's; its rose and black already are.
-  expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c))));
+  // Oval-4-369's sky blue becomes Okabe-Ito's; its rose and black already are.
+  expect(colours()).toEqual(new Set(before.map((c) => (c === '#56b3e9' ? '#56b4e9' : c))));
 });
 
-test("choosing Oval-4-369 on the pack screen draws the measure's heads in the ellipse-45deg shape", async () => {
+test("the measure starts in Oval-4-369's ellipse-45deg heads, and choosing Kite on the pack screen draws Kite's", async () => {
   const [kite, oval4] = BUNDLED_PACKS;
-  await render(<PackScreen />);
-  await press('Use Oval-4-369');
-  await renderPractice();
-  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
-  expect(paths.length).toBeGreaterThan(0);
-  expect(paths.every((d) => d.startsWith(oval4.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
   const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
-  expect(paths.some((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(false);
-  await act(() => packs.choose(kite));
+  const ellipse = oval4.notation.shapes['ellipse-45deg'].svgPath;
+  const paths = () => [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
+  await renderPractice();
+  expect(paths().length).toBeGreaterThan(0);
+  expect(paths().every((d) => d.startsWith(ellipse))).toBe(true);
+  await render(<PackScreen />);
+  await press('Use Kite 4-369');
+  await renderPractice();
+  expect(paths().length).toBeGreaterThan(0);
+  expect(paths().every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
+  expect(paths().some((d) => d.startsWith(ellipse))).toBe(false);
+  await act(() => packs.choose(oval4));
 });
 
 const FOUR_EIGHTHS: ExerciseParams = {
@@ -871,10 +875,10 @@ async function renderAlaCarte(params = FOUR_EIGHTHS) {
 test('a la carte the rows are folded to the notation and the words, and a tap opens them; Done folds them', async () => {
   await renderAlaCarte();
   expect(screen.queryByText(/^Series 1/)).toBeNull();
-  expect(screen.getByText('Kite 4-369')).toBeTruthy();
+  expect(screen.getByText('Oval-4-369')).toBeTruthy();
   expect(screen.getByText('chromatic sequence · 4 beamed eighths')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
-  await press('Exercise: Kite 4-369, chromatic sequence · 4 beamed eighths');
+  await press('Exercise: Oval-4-369, chromatic sequence · 4 beamed eighths');
   for (const name of ['Kite 4-369', 'Oval-4-369', 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
     expect(button(name)).toBeTruthy();
   }
@@ -919,18 +923,20 @@ test('the note count steps from 1 to 8 and no further', async () => {
   expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
 });
 
-test("choosing Oval-4-369 in the notation row draws the heads in the ellipse-45deg shape; Load from URL opens the pack screen", async () => {
+test("choosing Kite in the notation row draws the heads in Kite's shapes; Load from URL opens the pack screen", async () => {
   const [kite, oval4] = BUNDLED_PACKS;
   await renderAlaCarte();
   await press(/^Exercise: /);
-  await press('Oval-4-369');
-  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
-  expect(paths.length).toBeGreaterThan(0);
-  expect(paths.every((d) => d.startsWith(oval4.notation.shapes['ellipse-45deg'].svgPath))).toBe(true);
   expect(button('Oval-4-369').props.accessibilityState).toMatchObject({ selected: true });
+  await press('Kite 4-369');
+  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
+  const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
+  expect(paths.length).toBeGreaterThan(0);
+  expect(paths.every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
+  expect(button('Kite 4-369').props.accessibilityState).toMatchObject({ selected: true });
   await press('Load from URL');
   expect(router.push).toHaveBeenCalledWith('/pack');
-  await act(() => packs.choose(kite));
+  await act(() => packs.choose(oval4));
 });
 
 test('a la carte New gives another exercise of the same parameters', async () => {
@@ -1130,22 +1136,25 @@ test('on a short window, where the practice measure is drawn small, the scale ca
 
 test('a scale of eight exactly as wide as the card is one bar; a pixel wider, two', async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  // The practice bar, C4's whole note, is 35 units high with its ledger line and the scale's one bar 134 wide: at a
-  // window 137 high the practice measure is drawn at 3 pixels a unit, the scale's bar at 402 pixels, and a column of
-  // 434 makes a card 402 wide.
+  const [kite, oval4] = BUNDLED_PACKS;
+  await act(() => packs.choose(kite));
+  // On the Kite staff, whose units are whole: the practice bar, C4's whole note, is 35 units high with its ledger
+  // line and the scale's one bar 118 wide: at a window 137 high the practice measure is drawn at 3 pixels a unit, the
+  // scale's bar at 354 pixels, and a column of 386 makes a card 354 wide.
   for (const [width, bars] of [
-    [434, 1],
-    [433, 2],
+    [386, 1],
+    [385, 2],
   ]) {
     const size = { width, height: 137, scale: 1, fontScale: 1 };
     await act(() => Dimensions.set({ window: size, screen: size }));
     await openScaleCard();
     expect(cardBars()).toHaveLength(bars);
-    if (bars === 1) expect((screen.getByTestId('scale-card-1').props as { width: number }).width).toBe(402);
-    expect(await practiceScale()).toBe(3);
+    if (bars === 1) expect((screen.getByTestId('scale-card-1').props as { width: number }).width).toBeCloseTo(354);
+    expect(await practiceScale()).toBeCloseTo(3);
     await act(() => settings.update(DEFAULT_SETTINGS));
   }
   await act(() => Dimensions.set(before));
+  await act(() => packs.choose(oval4));
 });
 
 test("the scale card's band follows each note on the audio clock as it is heard, and is back on the tonic at the end", async () => {
@@ -1233,7 +1242,7 @@ test('on the mandolin the program is in C major from C4 too, inside its range', 
   expect(midis(phrase)).toEqual(C_MAJOR.flatMap((midi) => [midi, midi]));
   const fingering = screen.getByTestId('fingering').props as { xml: string };
   expect(fingering.xml).toBe(fingeringSvg(mandolin, 60));
-  expect(measure().heads).toHaveLength(4); // two half notes, two Kite heads each
+  expect(measure().heads).toHaveLength(4); // two half notes, two Oval-4-369 heads each
 });
 
 test("a la carte the sequence row offers each beginner key's scale and random notes; a choice is kept and draws that exercise", async () => {
