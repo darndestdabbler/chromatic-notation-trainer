@@ -72,11 +72,25 @@ test("loadNotation gives repeat mode the engine's fixed counts, reading no confi
     JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),
   );
   assert.equal(oval3.durations.representationMode, "repeat");
-  assert.deepEqual(oval3.durations.repeatCounts, { minim: 2, semibreve: 4 });
+  assert.deepEqual(oval3.durations.repeatCounts, { minim: 2, semibreve: 4, breve: 8 });
   const own = loadNotation(setAt(kite(), "durations.repeatCounts", { minim: 3, semibreve: 8 }));
-  assert.deepEqual(own.durations.repeatCounts, { minim: 2, semibreve: 4 });
+  assert.deepEqual(own.durations.repeatCounts, { minim: 2, semibreve: 4, breve: 8 });
   const shape = loadNotation(setAt(kite(), "durations.representationMode", "shape"));
   assert.deepEqual(shape.durations.repeatCounts, {});
+});
+
+test("loadNotation reads durations.repeatOverlap, 1/3 when unset, and not the retired multinotePadding", () => {
+  const oval3 = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),
+  );
+  assert.equal(oval3.durations.repeatOverlap, 1 / 3);
+  assert.equal(loadNotation(kite()).durations.repeatOverlap, 1 / 3);
+  assert.equal(loadNotation(setAt(kite(), "engine.multinotePadding", 3)).durations.repeatOverlap, 1 / 3);
+  assert.equal(loadNotation(setAt(kite(), "durations.repeatOverlap", 0.25)).durations.repeatOverlap, 0.25);
+  assert.equal(loadNotation(setAt(kite(), "durations.repeatOverlap", 0)).durations.repeatOverlap, 0);
+  for (const bad of [-0.1, 1, "0.5"]) {
+    assert.equal(fieldOf(setAt(kite(), "durations.repeatOverlap", bad)), "durations.repeatOverlap", String(bad));
+  }
 });
 
 test("loadNotation reads a shape's reference point, and leaves it out when the shape has none", () => {

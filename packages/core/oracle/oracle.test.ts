@@ -4,7 +4,9 @@
 // hollowness compared with the scene's. A repeat-mode note the scene draws
 // as several heads is one engraved notehead, so each of its heads is
 // compared with that one. It runs for Kite 4-369 and for Oval-3-3579, whose
-// heads the engine places by their pitch point, not their centre. Needs
+// heads the engine places by their pitch point, not their centre. A Kite half
+// and whole note's heads are compared across, as offsets from the first head
+// in head widths. Needs
 // LilyPond, the engine checkout and Python (see tools/oracle.mjs); suite
 // core-oracle, apart from the run of record.
 import { describe, test } from "node:test";
@@ -12,7 +14,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadNotation, midiNumber, phraseScene, printPhrase, roundExercise } from "../src/index.ts";
+import { loadNotation, midiNumber, parsePhrase, phraseScene, printPhrase, roundExercise } from "../src/index.ts";
 import { oracle } from "../../../tools/oracle.mjs";
 
 interface EngravedHead {
@@ -23,6 +25,8 @@ interface EngravedHead {
   vertical: number;
   color: string;
   hollow: boolean;
+  copies: number[];
+  width: number;
 }
 
 const PACKS = ["kite-4-369", "oval-3-3579"];
@@ -103,4 +107,37 @@ for (const id of PACKS) {
       });
     });
   }
+}
+
+// A repeat-mode note's heads overlap as the engine engraves them: each Kite
+// half and whole note's heads, as offsets from its first head in head widths,
+// are the scene's, the export's overlap being 0.3333 where the scene's is 1/3.
+const CLUSTER_TOLERANCE = 0.01;
+const CLUSTER_PHRASE = parsePhrase("\\time 4/4 a2 c''2 | e'1 | c'1");
+const kitePack = join(import.meta.dirname, "..", "fixtures", "packs", "kite-4-369");
+const kiteManifest = JSON.parse(readFileSync(join(kitePack, "manifest.json"), "utf8"));
+const kite = loadNotation(JSON.parse(readFileSync(join(kitePack, kiteManifest.config), "utf8")));
+
+for (const { version, lilypond, from } of VERSIONS) {
+  test(`${kiteManifest.name} on LilyPond ${version}: a half and a whole note's heads overlap as the scene's`, () => {
+    assert.ok(lilypond, `${from} is not set: it names LilyPond ${version}'s lilypond executable`);
+    const engraved: EngravedHead[] = oracle(printPhrase(CLUSTER_PHRASE), { pack: kitePack, lilypond });
+    const [line] = phraseScene(kite, CLUSTER_PHRASE, Number.MAX_SAFE_INTEGER).lines;
+    CLUSTER_PHRASE.bars.forEach((notes, b) => {
+      const bar = engraved.filter((h) => h.measure === b + 1).sort((x, y) => x.beat - y.beat);
+      assert.equal(bar.length, notes.length, `bar ${b + 1}: engraved notes`);
+      notes.forEach((_, n) => {
+        const at = `bar ${b + 1}, note ${n + 1}`;
+        const engine = bar[n].copies.map((x) => (x - bar[n].copies[0]) / bar[n].width);
+        const heads = line.heads.filter((h) => h.bar === b && h.note === n);
+        const shape = kite.shapes[heads[0].shape];
+        const width = shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight);
+        const scene = heads.map((h) => (h.x - heads[0].x) / width);
+        assert.equal(engine.length, scene.length, `${at}: heads ${JSON.stringify(engine)}`);
+        engine.forEach((x, i) =>
+          assert.ok(Math.abs(x - scene[i]) <= CLUSTER_TOLERANCE, `${at}: engine ${JSON.stringify(engine)}, scene ${JSON.stringify(scene)}`),
+        );
+      });
+    });
+  });
 }

@@ -87,7 +87,9 @@ function measure(testID = 'measure') {
 /** The keys the keyboard draws pressed: the pressed fill and the heavier outline. */
 function pressedKeys() {
   const { xml } = screen.getByTestId('fingering').props as { xml: string };
-  return [...xml.matchAll(/<rect data-midi="(\d+)"[^>]*fill="([^"]+)"[^>]*stroke-width="([\d.]+)"/g)]
+  // Keys carry their pitch in their id: a data- attribute warns on the web.
+  expect(xml).not.toMatch(/data-midi/);
+  return [...xml.matchAll(/<rect id="key-(\d+)"[^>]*fill="([^"]+)"[^>]*stroke-width="([\d.]+)"/g)]
     .filter((m) => m[2] === KEY_COLOURS.pressed && Number(m[3]) === PRESSED_STROKE)
     .map((m) => Number(m[1]));
 }
@@ -330,7 +332,7 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
   expect(fingering.accessibilityLabel).toMatch(/^Mandolin fretboard/);
   expect(fingering.xml).toBe(fingeringSvg(mandolin, written));
   expect(fingering.xml).toMatch(/<circle data-string="\d" data-fret="\d+"/);
-  expect(fingering.xml).not.toMatch(/data-midi/);
+  expect(fingering.xml).not.toMatch(/id="key-/);
 
   expect(preload.mock.calls.at(-1)![0]).toEqual([...Object.values(BANKS.mandolin), CLICK_SAMPLE]);
   await press('Play');

@@ -27,9 +27,13 @@ const TIMEOUT_MS = 300_000;
 /**
  * The noteheads LilyPond engraves for `music` with the pack's include, in
  * the order of the harvest: { measure, beat, midi, duration, vertical,
- * color, hollow }. `vertical` is the head's centre on the staff, 0 at the
- * bottom line and 1 at the top; `color` is "#rrggbb"; `duration` is
- * LilyPond's log (0 whole, 1 half, 2 quarter, 3 eighth).
+ * color, hollow, copies, width }. `vertical` is the head's centre on the
+ * staff, 0 at the bottom line and 1 at the top; `color` is "#rrggbb";
+ * `duration` is LilyPond's log (0 whole, 1 half, 2 quarter, 3 eighth).
+ * `copies` is the horizontal place of each head the notehead draws, left to
+ * right (a repeat-mode note is one notehead whose stencil holds its heads),
+ * and `width` one head's width, both in the SVG's units inside the
+ * notehead's element.
  */
 export function oracle(music, options = {}) {
   // Every path is made absolute here, because the commands run in a
@@ -57,7 +61,9 @@ export function oracle(music, options = {}) {
         "",
       ].join("\n"),
     );
-    run(lilypond, ["-dbackend=svg", "-dno-point-and-click", "-I", engine, "-I", pack, "-o", join(dir, "score"), score], dir);
+    // The pack first: the engine checkout keeps an older Kite export of the
+    // same name at its root, which would otherwise be included in its place.
+    run(lilypond, ["-dbackend=svg", "-dno-point-and-click", "-I", pack, "-I", engine, "-o", join(dir, "score"), score], dir);
     const svgPath = join(dir, "score.svg");
     if (!existsSync(svgPath)) throw new Error(`LilyPond wrote no ${svgPath} (a score of more than one page?)`);
     const harvested = JSON.parse(run(python, [harvester, svgPath], dir));
@@ -72,6 +78,7 @@ export function oracle(music, options = {}) {
         vertical: centreOnStaff(e, harvested.systems),
         color: hex(e.visual.color),
         hollow: isHollow(elementSvg(svg, e.id)),
+        ...headPlaces(elementSvg(svg, e.id)),
       }));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -140,6 +147,27 @@ const WHITE = /color="rgba?\(\s*100(?:\.0+)?%\s*,\s*100(?:\.0+)?%\s*,\s*100(?:\.
 function isHollow(element) {
   if (WHITE.test(element)) return true;
   return [...element.matchAll(/\sd="([^"]*)"/g)].some((m) => (m[1].match(/[Mm]/g) ?? []).length > 1);
+}
+
+/**
+ * The heads a notehead's element draws: each head is a coloured group holding
+ * a translated path, so its place is the translation's x; a false-hollow
+ * head's white cut-out repeats its head's translation and is skipped. The
+ * width is the x extent of the first head's path, whose commands LilyPond
+ * writes with absolute coordinates.
+ */
+function headPlaces(element) {
+  const heads = [
+    ...element.matchAll(/<g color="([^"]*)">\s*<g transform="translate\(([-\d.]+),\s*[-\d.]+\)">\s*<path[^>]*\sd="([^"]*)"/g),
+  ].filter((m) => !WHITE.test(`color="${m[1]}"`));
+  if (heads.length === 0) throw new Error("a notehead's element holds no translated head");
+  const xs = [...heads[0][3].matchAll(/[A-Za-z]([^A-Za-z]*)/g)].flatMap((c) =>
+    (c[1].trim().match(/-?[\d.]+/g) ?? []).map(Number).filter((_, i) => i % 2 === 0),
+  );
+  return {
+    copies: heads.map((m) => Number(m[2])).sort((a, b) => a - b),
+    width: Math.max(...xs) - Math.min(...xs),
+  };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

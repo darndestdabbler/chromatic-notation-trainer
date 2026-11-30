@@ -194,10 +194,37 @@ export function quarterNoteScene(notation: Notation, writtenMidi: number): Scene
 // the line's staff midpoint. Heads are spaced by onset: an eighth takes two
 // head widths, so a whole note's time is sixteen. An eighth is drawn with the
 // crotchet's head; in `repeat` mode a minim or semibreve is drawn as its
-// repeat count of heads sharing its time, each stemmed as its duration says.
+// repeat count of heads in one overlapping cluster at its onset, as the engine
+// engraves it (repeatedHeadOffsets), a minim's one stem on one of its heads.
 
 /** Head widths per eighth of time. */
 const EIGHTH_HEADS = 2;
+
+/** A head's width, in semitones. */
+function headWidth(notation: Notation, shapeName: string): number {
+  const shape = notation.shapes[shapeName];
+  return shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight);
+}
+
+/**
+ * The x offsets, in semitones, of a note's heads from its first head, as the
+ * engine engraves them (cnb:build-duration-stencil): in `repeat` mode each
+ * head starts (1 - repeatOverlap) of the shape's width after the one before,
+ * and a breve is two groups of four, the second starting one staff space
+ * after the first group's right edge (cnb:tie-groups). One head, [0], for a
+ * duration that is not repeated.
+ */
+export function repeatedHeadOffsets(notation: Notation, shape: string, durationName: string): number[] {
+  const { repeatCounts, repeatOverlap } = notation.durations;
+  const count = notation.durations.representationMode === "repeat" ? (repeatCounts[durationName] ?? 1) : 1;
+  const width = headWidth(notation, shape);
+  const step = (1 - repeatOverlap) * width;
+  const group = Math.min(count, 4);
+  const offsets = Array.from({ length: group }, (_, i) => i * step);
+  const groupStep = (group - 1) * step + width + notation.staff.semitonesPerStaffSpace;
+  for (let g = 1; g < count / group; g++) offsets.push(...offsets.slice(0, group).map((x) => x + g * groupStep));
+  return offsets;
+}
 
 export interface PhraseHead extends SceneHead {
   /** The head's centre, in semitones from the line's start. */
@@ -251,7 +278,29 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number): 
   const unit = unitShape.naturalWidth * (unitShape.semitoneHeight / unitShape.naturalHeight);
   const wholeWidth = 8 * EIGHTH_HEADS * unit;
   const bar = barLength(phrase.time);
-  const barWidth = (bar.num / bar.den) * wholeWidth;
+  const offsetsOf = (midi: number, name: string) =>
+    repeatedHeadOffsets(notation, resolveHead(notation, pitchClassOf(midi), name).shape, name);
+
+  // Every note is one the scene draws, and every bar is wide enough for its
+  // clusters: a head width from the last head of each to the bar line, as
+  // the first head stands a head width from the bar's start.
+  let barWidth = (bar.num / bar.den) * wholeWidth;
+  phrase.bars.forEach((notes, b) => {
+    let onset = duration(0, 1);
+    notes.forEach((note, n) => {
+      const what =
+        note.pitch === null ? "a rest"
+        : note.dots > 0 ? "a dotted note"
+        : note.tie ? "a tie"
+        : !(note.base in DURATION_NAMES) ? `a 1/${note.base} note`
+        : null;
+      if (what) throw new RangeError(`bar ${b + 1}, note ${n + 1}: ${what} is not drawn yet`);
+      const last = offsetsOf(midiNumber(note.pitch!), DURATION_NAMES[note.base]).at(-1)!;
+      barWidth = Math.max(barWidth, unit + (onset.num / onset.den) * wholeWidth + last + unit);
+      onset = add(onset, noteDuration(note));
+    });
+  });
+
   const barsPerLine = Math.max(1, Math.floor(width / barWidth));
   const staffLines = staffSemitones(notation).map((s) => s - midpoint);
   const lines: PhraseLine[] = [];
@@ -261,16 +310,6 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number): 
     const line = lines[lines.length - 1];
     const start = line.width;
     let onset = duration(0, 1);
-
-    notes.forEach((note, n) => {
-      const what =
-        note.pitch === null ? "a rest"
-        : note.dots > 0 ? "a dotted note"
-        : note.tie ? "a tie"
-        : !(note.base in DURATION_NAMES) ? `a 1/${note.base} note`
-        : null;
-      if (what) throw new RangeError(`bar ${b + 1}, note ${n + 1}: ${what} is not drawn yet`);
-    });
 
     for (let n = 0; n < notes.length; n++) {
       const note = notes[n];
@@ -302,12 +341,16 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number): 
         continue;
       }
 
+      // A cluster's one stem stands on its last head when it goes up and its
+      // first when it goes down (cnb:multinote-stem-on-head).
       const name = DURATION_NAMES[note.base];
-      const heads = notation.durations.representationMode === "repeat" ? (notation.durations.repeatCounts[name] ?? 1) : 1;
-      for (let i = 0; i < heads; i++) {
-        const t = add(onset, duration(value.num * i, value.den * heads));
-        line.heads.push(placeHead(notation, midi, y, name, stemDirectionAt(y), xAt(t), b, n));
-      }
+      const direction = stemDirectionAt(y);
+      const offsets = offsetsOf(midi, name);
+      const stemmed = direction === "up" ? offsets.length - 1 : 0;
+      offsets.forEach((offset, i) => {
+        const head = placeHead(notation, midi, y, name, direction, xAt(onset) + offset, b, n);
+        line.heads.push(i === stemmed ? head : { ...head, stem: null });
+      });
       onset = add(onset, value);
     }
     line.width = start + barWidth;

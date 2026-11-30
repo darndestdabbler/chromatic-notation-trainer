@@ -72,15 +72,25 @@ export interface Durations {
   representationMode: "shape" | "repeat";
   /**
    * Heads per note by duration in `repeat` mode: the engine's fixed counts
-   * (minim 2, semibreve 4), as the Configurator draws them. A config's own
-   * `durations.repeatCounts`, retired in the Configurator's session 34, is
-   * not read. Empty in `shape` mode.
+   * (minim 2, semibreve 4, breve 8 as two tied semibreve groups), as the
+   * Configurator draws them. A config's own `durations.repeatCounts`,
+   * retired in the Configurator's session 34, is not read. Empty in `shape`
+   * mode.
    */
   repeatCounts: Record<string, number>;
+  /**
+   * How much each repeated head overlaps the one before, as a share of its
+   * own width: `durations.repeatOverlap`, else 1/3, which the Configurator's
+   * export writes as `cnb:multinote-overlap` and the engine reads in place
+   * of the retired `engine.multinotePadding` (not read here).
+   */
+  repeatOverlap: number;
 }
 
 /** The engine's heads per note in `repeat` mode (the Configurator's CNBCard.repeatCount). */
-const ENGINE_REPEAT_COUNTS: Readonly<Record<string, number>> = { minim: 2, semibreve: 4 };
+const ENGINE_REPEAT_COUNTS: Readonly<Record<string, number>> = { minim: 2, semibreve: 4, breve: 8 };
+/** The Configurator's overlap when a config sets none. */
+const DEFAULT_REPEAT_OVERLAP = 1 / 3;
 
 export interface Notation {
   shapes: Record<string, Shape>;
@@ -276,12 +286,19 @@ export function loadNotation(config: unknown): Notation {
     throw new NotationError("durations.definitions", "has no crotchet");
   }
   const repeatCounts = mode === "repeat" ? { ...ENGINE_REPEAT_COUNTS } : {};
+  const repeatOverlap =
+    d.repeatOverlap === undefined || d.repeatOverlap === null
+      ? DEFAULT_REPEAT_OVERLAP
+      : number(d.repeatOverlap, "durations.repeatOverlap");
+  if (repeatOverlap < 0 || repeatOverlap >= 1) {
+    throw new NotationError("durations.repeatOverlap", "must be from 0 up to 1");
+  }
 
   return {
     shapes,
     staff,
     ledgers,
     noteheadRules,
-    durations: { definitions, representationMode: mode, repeatCounts },
+    durations: { definitions, representationMode: mode, repeatCounts, repeatOverlap },
   };
 }

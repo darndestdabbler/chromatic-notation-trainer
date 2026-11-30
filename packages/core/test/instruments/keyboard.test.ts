@@ -7,7 +7,7 @@ const C3_C5 = { lowest: 48, highest: 72 };
 
 /** Each key the SVG draws: its pitch, its x, its fill and its stroke width. */
 function keys(svg: string) {
-  return [...svg.matchAll(/<rect data-midi="(\d+)" x="([-\d.]+)"[^>]*fill="([^"]+)"[^>]*stroke-width="([\d.]+)"/g)].map(
+  return [...svg.matchAll(/<rect id="key-(\d+)" x="([-\d.]+)"[^>]*fill="([^"]+)"[^>]*stroke-width="([\d.]+)"/g)].map(
     (m) => ({ midi: Number(m[1]), x: Number(m[2]), fill: m[3], stroke: Number(m[4]) }),
   );
 }

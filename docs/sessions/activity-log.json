@@ -209,6 +209,24 @@
       "what": "step 'oracle': its files",
       "reason": "Run against LilyPond, the Oval-3-3579 heights disagree for two reasons in the oracle, not the scene: the harvest's staff_relative.vertical is the head's drawing origin (the engine's pitch point), not the centre oracle.mjs documents, and a low head in a multi-system engraving is assigned to the nearer system's staff. oracle.mjs must give the centre of the head's bbox on the system holding its measure.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 25,
+      "dateTime": "2026-11-30T04:10:57.089000-05:00",
+      "task": "Draw a repeat-mode note's heads as the engine engraves them and stop the web console's data-midi warning (Demo 3's points 1 and 2). The core's notation reads the overlap the engine draws: the Configurator retired engine.multinotePadding in its session 58 and every bundled export writes cnb:multinote-overlap 0.3333 (the config's durations.repeatOverlap, 1/3 when unset), which the engine reads in place of the padding, so the cluster's overlap is durations.repeatOverlap, defaulting to 1/3, and the retired padding is not read. phraseScene draws a half's two heads and a whole's four as one cluster at the note's onset, each head starting (1 - overlap) head widths after the one before, with a minim's one stem on the last head when it goes up and the first when it goes down (cnb:multinote-stem-on-head, which the exports set); a new exported repeatedHeadOffsets gives a repeat-mode duration's head offsets, a breve's eight being, as the engine and the Configurator draw it and as the operator chose, two such groups of four, the second starting one staff space after the first one's right edge; the bar is never narrower than its clusters. The oracle harvests each engraved head copy's horizontal place, and its test compares a Kite half and whole note's head offsets from the first head, in head widths, with the scene's on both LilyPond versions. The keyboard's keys carry their pitch as id=\"key-<midi>\" in place of data-midi, and the core's and the app's tests find keys by it.",
+      "releasable": false
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D1",
+      "ordinal": 1,
+      "sessionNumber": 25,
+      "decidedOn": "2026-11-30",
+      "recordedAt": "2026-11-30T05:20:23.512000-05:00",
+      "decider": "operator",
+      "headline": "Session 25: a repeat-mode breve follows the engine (two tied groups of four), and breves in phrases are deferred",
+      "body": "Asked during session 25's planning and again at its third verification round, the operator chose the engine's layout for a repeat-mode breve over the session plan's 'eight in one cluster': the engine and the Configurator's preview draw it as two semibreve groups of four, one staff space apart, tied below, and the core's repeatedHeadOffsets gives exactly that. The operator approved deferring a breve in phrases: the core's music model has no breve note value (BASES 1 to 16), so phraseScene does not draw one, nor the tie between its groups, until a curriculum needs breves, which the operator judged rare in training. This approves the deferral the session plan's added note (session 25's section) records."
     }
   ]
 }

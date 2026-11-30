@@ -681,6 +681,17 @@ and the web console warns about the keyboard's `data-midi`.
    `apps/trainer/__tests__/index.test.tsx` (suite `app-check`) find keys by
    it.
 
+**The breve, decided in planning** (the operator, 2026-11-30, asked while
+this session was planned): the engine and the Configurator's preview draw
+a repeat-mode breve not as one cluster of eight but as two semibreve
+groups of four, one staff space apart, joined by a tie below. The breve
+follows the engine: its eight heads are two such groups, each overlapping
+as a whole note's does, the second starting a staff space after the
+first's right edge, tested through the scene's `repeatedHeadOffsets`. The
+core's music model has no breve (note values 1 to 16), so no phrase holds
+one yet: `phraseScene` does not draw a breve, nor the tie between its
+groups, until a later session adds breves to the music.
+
 ### Session 26: The note sounds when it is shown (V3 S2, from Demo 3's feedback)
 
 Demo 3's point 12: a delay is still heard, and the highlight comes before

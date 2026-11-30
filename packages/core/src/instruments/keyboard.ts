@@ -1,7 +1,8 @@
 // The keyboard template: a piano-style keyboard of whole octaves over a
 // written range, each C named under its key and the key to press filled in
 // and outlined more heavily. Pitches are written MIDI numbers (60 is middle
-// C, named C4); each key carries its pitch as `data-midi`.
+// C, named C4); each key carries its pitch as `id="key-<midi>"` (not a `data-`
+// attribute, which React on the web renames and warns about).
 import type { PitchRange } from "../curriculum/generator";
 
 const WHITE_WIDTH = 20;
@@ -73,5 +74,5 @@ export function keyboardSvg(range: PitchRange, key: number): string {
 
 function rect(midi: number, x: number, width: number, height: number, fill: string, pressed: boolean): string {
   const stroke = pressed ? PRESSED_STROKE : STROKE;
-  return `<rect data-midi="${midi}" x="${x}" y="0" width="${width}" height="${height}" fill="${fill}" stroke="#000000" stroke-width="${stroke}"/>`;
+  return `<rect id="key-${midi}" x="${x}" y="0" width="${width}" height="${height}" fill="${fill}" stroke="#000000" stroke-width="${stroke}"/>`;
 }

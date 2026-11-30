@@ -36,7 +36,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 22 | The Android development build on this machine (V2 S4) | no | 2026-11-22 |
 | 23 | Write V3's sessions from Demo 3's feedback | no | 2026-11-29 |
 | 24 | Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request) | no | 2026-11-29 |
-| 25 | The repeated heads overlap (V3 S1, from Demo 3's feedback) | — | not declared |
+| 25 | The repeated heads overlap (V3 S1, from Demo 3's feedback) | no | 2026-11-30 |
 | 26 | The note sounds when it is shown (V3 S2, from Demo 3's feedback) | — | not declared |
 | 27 | Series, bar groups and the phase recipe, in the core (V3 S3, from Demo 3's feedback) | — | not declared |
 | 28 | The practice loop on the screen (V3 S4, from Demo 3's feedback) | — | not declared |
@@ -200,3 +200,9 @@ Bring the Configurator's renamed and new reference notations into the trainer an
 
 - 2026-11-29 — step 'fixtures': its files: The Oval-3-3579 and Oval-3-48 configs at Configurator 28cb048 carry no durations.repeatCounts: the Configurator retired it in its session 34 (the engine's repeat counts are fixed, minim x2 and semibreve x4, CNBCard.repeatCount), so the loader must stop requiring it for the new packs to load. (claude-code (anthropic, claude-opus-5-5))
 - 2026-11-29 — step 'oracle': its files: Run against LilyPond, the Oval-3-3579 heights disagree for two reasons in the oracle, not the scene: the harvest's staff_relative.vertical is the head's drawing origin (the engine's pitch point), not the centre oracle.mjs documents, and a low head in a multi-system engraving is assigned to the nearer system's staff. oracle.mjs must give the centre of the head's bbox on the system holding its measure. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 25 — The repeated heads overlap (V3 S1, from Demo 3's feedback)
+
+**Releasable: no.**
+
+Draw a repeat-mode note's heads as the engine engraves them and stop the web console's data-midi warning (Demo 3's points 1 and 2). The core's notation reads the overlap the engine draws: the Configurator retired engine.multinotePadding in its session 58 and every bundled export writes cnb:multinote-overlap 0.3333 (the config's durations.repeatOverlap, 1/3 when unset), which the engine reads in place of the padding, so the cluster's overlap is durations.repeatOverlap, defaulting to 1/3, and the retired padding is not read. phraseScene draws a half's two heads and a whole's four as one cluster at the note's onset, each head starting (1 - overlap) head widths after the one before, with a minim's one stem on the last head when it goes up and the first when it goes down (cnb:multinote-stem-on-head, which the exports set); a new exported repeatedHeadOffsets gives a repeat-mode duration's head offsets, a breve's eight being, as the engine and the Configurator draw it and as the operator chose, two such groups of four, the second starting one staff space after the first one's right edge; the bar is never narrower than its clusters. The oracle harvests each engraved head copy's horizontal place, and its test compares a Kite half and whole note's head offsets from the first head, in head widths, with the scene's on both LilyPond versions. The keyboard's keys carry their pitch as id="key-<midi>" in place of data-midi, and the core's and the app's tests find keys by it.

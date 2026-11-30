@@ -14,7 +14,7 @@ const PIANO_JSON = {
 
 /** The pitches of the keys an SVG draws pressed. */
 function pressed(svg: string): number[] {
-  return [...svg.matchAll(/<rect data-midi="(\d+)"[^>]*fill="([^"]+)"/g)]
+  return [...svg.matchAll(/<rect id="key-(\d+)"[^>]*fill="([^"]+)"/g)]
     .filter((m) => m[2] === KEY_COLOURS.pressed)
     .map((m) => Number(m[1]));
 }
@@ -32,7 +32,7 @@ test("fingeringSvg gives every written pitch in the piano's range a picture pres
 });
 
 /** The pitches of the keys an SVG draws, low to high. */
-const drawn = (svg: string) => [...svg.matchAll(/<rect data-midi="(\d+)"/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+const drawn = (svg: string) => [...svg.matchAll(/<rect id="key-(\d+)"/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
 
 test("fingeringSvg draws the instrument's range when given no span, and a span's octaves when given one", () => {
   const whole = drawn(fingeringSvg(piano, 60));

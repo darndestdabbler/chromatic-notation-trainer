@@ -28,7 +28,7 @@ export { curriculum, nextRound, roundExercise, roundParams } from "./curriculum/
 export { keyScale, majorKey, scalePitches } from "./curriculum/key";
 export type { Curriculum, Round, Series } from "./curriculum/curriculum";
 
-export { phraseScene, quarterNoteScene, resolveHead } from "./notation/scene";
+export { phraseScene, quarterNoteScene, repeatedHeadOffsets, resolveHead } from "./notation/scene";
 export type {
   Beam,
   PhraseHead,
