@@ -1,0 +1,83 @@
+{
+  "practice": {
+    "phases": {
+      "listen-beats": "Listen (to beats)",
+      "listen-notes": "Listen (to notes)",
+      "try-fingering": "Now you try (fingering only)",
+      "try-playing": "Now you try (playing)"
+    },
+    "passes": ["listen-beats", "listen-notes", "try-fingering", "try-fingering", "try-playing"],
+    "speeds": [0.5, 1],
+    "fullSpeedOnly": ["whole"]
+  },
+  "series": [
+    {
+      "id": 1,
+      "name": "One pitch",
+      "rounds": [
+        {
+          "id": "whole",
+          "name": "Whole notes",
+          "params": { "notesPerMeasure": 1, "rhythm": "whole", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        },
+        {
+          "id": "half",
+          "name": "Half notes",
+          "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        },
+        {
+          "id": "quarter",
+          "name": "Quarter notes",
+          "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        },
+        {
+          "id": "eighth",
+          "name": "Eighth notes",
+          "params": { "notesPerMeasure": 8, "rhythm": "eighth", "pitchDomain": "chromatic", "sequenceType": "chromatic", "rhythmType": "uniform" }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Two pitches, fixed",
+      "rounds": [
+        {
+          "id": "half",
+          "name": "Half notes",
+          "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "scale", "sequenceType": "two-fixed", "rhythmType": "uniform" }
+        },
+        {
+          "id": "quarter",
+          "name": "Quarter notes",
+          "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "sequenceType": "two-fixed", "rhythmType": "uniform" }
+        },
+        {
+          "id": "eighth",
+          "name": "Eighth notes",
+          "params": { "notesPerMeasure": 8, "rhythm": "eighth", "pitchDomain": "scale", "sequenceType": "two-fixed", "rhythmType": "uniform" }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Two pitches, varying",
+      "rounds": [
+        {
+          "id": "half",
+          "name": "Half notes",
+          "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "scale", "sequenceType": "two-varying", "rhythmType": "uniform" }
+        },
+        {
+          "id": "quarter",
+          "name": "Quarter notes",
+          "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "sequenceType": "two-varying", "rhythmType": "uniform" }
+        },
+        {
+          "id": "eighth",
+          "name": "Eighth notes",
+          "params": { "notesPerMeasure": 8, "rhythm": "eighth", "pitchDomain": "scale", "sequenceType": "two-varying", "rhythmType": "uniform" }
+        }
+      ]
+    }
+  ]
+}
