@@ -100,7 +100,7 @@ export default function PracticeScreen() {
   const [state, dispatch] = useReducer(reduce, undefined, () =>
     initialState(newSeed(), {
       speed: stored.speed,
-      halfSpeedFirst: stored.halfSpeedFirst,
+      click: stored.click,
       mode: stored.mode,
       params: stored.alaCarte,
       series: stored.series,
@@ -157,7 +157,7 @@ export default function PracticeScreen() {
     [notation, phrase, column, height, above, below],
   );
   // The pass played, or to be played: its instruction is shown under the measure.
-  const pass = practice(state, group, instrument);
+  const pass = practice(state);
   // The note lit, else the group's first: the fingering picture shows it.
   const cursor = state.head ?? { bar: 0, note: 0 };
   const written = midiNumber(phrase.bars[cursor.bar][cursor.note].pitch!);
@@ -176,15 +176,13 @@ export default function PracticeScreen() {
   // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
   useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
 
-  // Follow the stored speed and half speed first when they change.
+  // Follow the stored speed and click when they change.
   useEffect(() => {
     if (stored.speed !== state.speed) dispatch({ type: 'setSpeed', speed: stored.speed });
-    if (stored.halfSpeedFirst !== state.halfSpeedFirst) {
-      dispatch({ type: 'setHalfSpeedFirst', halfSpeedFirst: stored.halfSpeedFirst });
-    }
+    if (stored.click !== state.click) dispatch({ type: 'setClick', click: stored.click });
     // Only a change of the stored values is followed; the player's own changes are stored first.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.speed, stored.halfSpeedFirst]);
+  }, [stored.speed, stored.click]);
 
   // Follow the stored mode, à la carte parameters and program's place: each is stored first, then followed here.
   useEffect(() => {
@@ -428,7 +426,7 @@ export default function PracticeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`${bar}: tap a note to hear it`}
                 onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
-                {/* A head is lit when its note is heard, none while the learner listens to the beats; a marker on its beat. */}
+                {/* A head is lit in its note's time, in Listen and in Your turn; a marker on its beat. */}
                 <SvgXml
                   testID="measure"
                   xml={measure.svg(state.head, state.beat)}
@@ -441,7 +439,6 @@ export default function PracticeScreen() {
             <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
               <View style={styles.instructionRow}>
                 <Text style={styles.instruction}>{pass.words}</Text>
-                {pass.speed === 0.5 && <Text style={styles.halfSpeed}>½ speed</Text>}
               </View>
               <View style={styles.fingering}>
                 <SvgXml
@@ -486,6 +483,13 @@ export default function PracticeScreen() {
                   glyph={`${state.speed}x`}
                   caption="Speed"
                   onPress={() => void settings.update({ speed: nextSpeed })}
+                />
+                <TransportButton
+                  label={state.click ? 'Click on' : 'Click off'}
+                  glyph="♩"
+                  caption="Click"
+                  on={state.click}
+                  onPress={() => void settings.update({ click: !state.click })}
                 />
               </View>
             </View>
@@ -924,7 +928,6 @@ const styles = StyleSheet.create({
   measure: { alignItems: 'center', padding: PAD },
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
   instruction: { fontSize: 16, fontStyle: 'italic' },
-  halfSpeed: { fontSize: 14, fontWeight: '600', color: '#8a6d00' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   transport: {
     flexDirection: 'row',

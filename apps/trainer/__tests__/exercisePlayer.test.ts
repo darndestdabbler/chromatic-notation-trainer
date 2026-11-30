@@ -38,13 +38,11 @@ function tickUntil(state: PlayerState, seconds: number, instrument: Instrument =
   return state;
 }
 
-/** The phase and speed of each of the next `count` passes, each played to its end. */
+/** The phase of each of the next `count` passes, each played to its end. */
 function passesOf(state: PlayerState, count: number, instrument: Instrument = mandolin) {
-  const played: [string, number][] = [];
+  const played: string[] = [];
   for (let i = 0; i < count; i++) {
-    const group = groups(state, RANGE)[state.group];
-    const { phase, speed } = practice(state, group, instrument);
-    played.push([phase, speed]);
+    played.push(practice(state).phase);
     state = tickPass(state, instrument);
   }
   return played;
@@ -55,9 +53,7 @@ const WHOLE = 0;
 /** Series 14's first group, the chromatic scale's first eight notes as two bars of quarters; its second is the rest. */
 const QUARTERS = { series: 14, group: 0 };
 
-const MANDOLIN = ['listen-beats', 'listen-notes', 'try-fingering', 'try-fingering', 'try-playing'];
-const PIANO = ['listen-beats', 'listen-notes', 'try-playing', 'try-playing', 'try-playing'];
-const at = (speed: number, phases: string[]) => phases.map((phase) => [phase, speed]);
+const PAIR = ['listen', 'your-turn'];
 
 const kinds = (entries: Entry[]) => ({
   clicks: entries.filter((e) => e.sound?.kind === 'click').map((e) => e.at),
@@ -67,7 +63,7 @@ const kinds = (entries: Entry[]) => ({
   end: entries.at(-1),
 });
 
-test('the player starts stopped on series 1, its first group, looping until Next, at 1x with half speed first', () => {
+test('the player starts stopped on series 1, its first group, looping until Next, at 1x with the click off', () => {
   const state = initialState(5);
   expect(state).toMatchObject({
     status: 'stopped',
@@ -77,19 +73,20 @@ test('the player starts stopped on series 1, its first group, looping until Next
     played: 0,
     passes: null,
     speed: 1,
-    halfSpeedFirst: true,
+    click: false,
     beat: null,
     head: null,
   });
+  expect(state).not.toHaveProperty('halfSpeedFirst');
   expect(timeline(state, mandolin, RANGE)).toEqual([]);
 });
 
-test('the player starts on the series, group, speed and half speed first given', () => {
-  expect(initialState(5, { series: 2, group: 3, speed: 0.5, halfSpeedFirst: false })).toMatchObject({
+test('the player starts on the series, group, speed and click given', () => {
+  expect(initialState(5, { series: 2, group: 3, speed: 0.5, click: true })).toMatchObject({
     series: 2,
     group: 3,
     speed: 0.5,
-    halfSpeedFirst: false,
+    click: true,
   });
 });
 
@@ -99,105 +96,105 @@ test("the program's groups are the series' run for the seed, in its own scale", 
   expect(groups(initialState(5, { series: 8 }), span)).toEqual(seriesGroups(8, 5, span));
 });
 
-test("a quarter group's passes on the mandolin: the five phases at half speed, then again at 1x, then round again", () => {
-  const state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
-  expect(passesOf(state, 12)).toEqual([...at(0.5, MANDOLIN), ...at(1, MANDOLIN), ...at(0.5, MANDOLIN.slice(0, 2))]);
+test('a group plays Listen, then Your turn, in turn, on every instrument and rhythm', () => {
+  const quarters = run(initialState(5, { ...QUARTERS }), { type: 'play' });
+  expect(passesOf(quarters, 6)).toEqual([...PAIR, ...PAIR, ...PAIR]);
+  expect(passesOf(quarters, 4, piano)).toEqual([...PAIR, ...PAIR]);
+  const whole = run(initialState(5, { group: WHOLE }), { type: 'play' });
+  expect(passesOf(whole, 4)).toEqual([...PAIR, ...PAIR]);
+  expect(practice(quarters)).toEqual({ phase: 'listen', words: 'Listen' });
+  expect(practice(tickPass(quarters))).toEqual({ phase: 'your-turn', words: 'Your turn' });
 });
 
-test("the piano's fingering passes are its playing passes", () => {
-  const state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
-  expect(passesOf(state, 10, piano)).toEqual([...at(0.5, PIANO), ...at(1, PIANO)]);
-});
-
-test('a whole-note group plays its passes at 1x only', () => {
-  const state = run(initialState(5, { group: WHOLE }), { type: 'play' });
-  expect(passesOf(state, 7)).toEqual([...at(1, MANDOLIN), ...at(1, MANDOLIN.slice(0, 2))]);
-});
-
-test('with half speed first off, only the full-speed passes play', () => {
-  const state = run(initialState(5, { ...QUARTERS, halfSpeedFirst: false }), { type: 'play' });
-  expect(passesOf(state, 7)).toEqual([...at(1, MANDOLIN), ...at(1, MANDOLIN.slice(0, 2))]);
-  const turned = run(initialState(5, { ...QUARTERS }), { type: 'play' }, { type: 'setHalfSpeedFirst', halfSpeedFirst: false });
-  expect(passesOf(turned, 1)).toEqual([['listen-beats', 1]]);
-});
-
-test('turning half speed first while playing starts a new pass, and while stopped does not', () => {
-  const playing = run(initialState(5), { type: 'play' });
-  expect(reduce(playing, { type: 'setHalfSpeedFirst', halfSpeedFirst: false })).toMatchObject({ pass: playing.pass + 1 });
-  expect(reduce(initialState(5), { type: 'setHalfSpeedFirst', halfSpeedFirst: false })).toMatchObject({ pass: 0 });
-});
-
-test('listening to the beats clicks every beat and lights its marker, sounding no note and lighting no head', () => {
-  // Two bars of quarters at half speed: a beat every two seconds.
-  const state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
-  const { clicks, beats, notes, heads, end } = kinds(timeline(state, mandolin, RANGE));
-  const times = [0, 2, 4, 6, 8, 10, 12, 14];
-  expect(clicks).toEqual(times);
-  expect(beats).toEqual(times.map((t, beat) => [t, beat]));
-  expect(notes).toEqual([]);
-  expect(heads).toEqual([]);
-  expect(end).toMatchObject({ at: 16, end: true });
-  const accents = timeline(state, mandolin, RANGE).filter((e) => e.sound?.kind === 'click').map((e) => e.sound);
-  expect(accents.map((s) => s?.kind === 'click' && s.accent)).toEqual([true, false, false, false, true, false, false, false]);
-});
-
-test('listening to the notes sounds them and lights their heads with the beats', () => {
-  let state = tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' }));
-  expect(state.played).toBe(1);
+test('Listen sounds the notes and lights their heads and markers in time, at full speed', () => {
+  // Two bars of quarters at 1x: a beat a second.
+  let state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   const entries = timeline(state, mandolin, RANGE);
-  const { clicks, notes, heads } = kinds(entries);
-  expect(clicks).toHaveLength(8);
-  expect(notes).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
+  const { beats, notes, heads, end } = kinds(entries);
+  const times = [0, 1, 2, 3, 4, 5, 6, 7];
+  expect(beats).toEqual(times.map((t, beat) => [t, beat]));
+  expect(notes).toEqual(times);
   expect(heads.map(([, head]) => head)).toEqual([0, 1].flatMap((bar) => [0, 1, 2, 3].map((note) => ({ bar, note }))));
+  expect(end).toMatchObject({ at: 8, end: true });
   const group = groups(state, RANGE)[0];
   const midis = entries.flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : []));
   expect(midis).toEqual(group.phrase.bars.flat().map((n) => midiNumber(n.pitch!)));
-  state = tickUntil(state, 5);
+  state = tickUntil(state, 2.5);
   expect(state).toMatchObject({ beat: 2, head: { bar: 0, note: 2 } });
 });
 
-test('trying leaves the notes silent and lights the heads and markers in time', () => {
-  const state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
-  const trying = tickPass(tickPass(state));
-  expect(practice(trying, groups(trying, RANGE)[0], mandolin).phase).toBe('try-fingering');
-  const { clicks, notes, heads } = kinds(timeline(trying, mandolin, RANGE));
-  expect(clicks).toHaveLength(8);
+test('Your turn leaves the notes silent for the same time and lights the heads and markers in time', () => {
+  const state = tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' }));
+  expect(state.played).toBe(1);
+  const { beats, notes, heads, end } = kinds(timeline(state, mandolin, RANGE));
   expect(notes).toEqual([]);
-  expect(heads).toHaveLength(8);
+  expect(beats).toHaveLength(8);
+  expect(heads.map(([at]) => at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(end).toMatchObject({ at: 8, end: true });
 });
 
-test("the speed scales the pass's speed: at 2x a half-speed pass plays at 1x, its sounds unchanged", () => {
-  const half = tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' }));
-  expect(practice(half, groups(half, RANGE)[0], mandolin)).toMatchObject({ phase: 'listen-notes', speed: 0.5 });
-  const fast = reduce(half, { type: 'setSpeed', speed: 2 });
-  expect(fast.pass).toBe(half.pass + 1);
-  const a = timeline(half, mandolin, RANGE);
+test('with the click off no pass clicks; with it on both passes click every beat, the downbeats accented', () => {
+  const off = run(initialState(5, { ...QUARTERS }), { type: 'play' });
+  expect(kinds(timeline(off, mandolin, RANGE)).clicks).toEqual([]);
+  expect(kinds(timeline(tickPass(off), mandolin, RANGE)).clicks).toEqual([]);
+  const on = run(initialState(5, { ...QUARTERS, click: true }), { type: 'play' });
+  for (const state of [on, tickPass(on)]) {
+    const entries = timeline(state, mandolin, RANGE);
+    expect(kinds(entries).clicks).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    const accents = entries.flatMap((e) => (e.sound?.kind === 'click' ? [e.sound.accent] : []));
+    expect(accents).toEqual([true, false, false, false, true, false, false, false]);
+  }
+});
+
+test('turning the click while playing starts a new pass with or without clicks, and while stopped does not', () => {
+  const playing = run(initialState(5, { ...QUARTERS }), { type: 'play' });
+  const on = reduce(playing, { type: 'setClick', click: true });
+  expect(on).toMatchObject({ click: true, pass: playing.pass + 1, played: 0 });
+  expect(kinds(timeline(on, mandolin, RANGE)).clicks).toHaveLength(8);
+  expect(kinds(timeline(reduce(on, { type: 'setClick', click: false }), mandolin, RANGE)).clicks).toEqual([]);
+  expect(reduce(initialState(5), { type: 'setClick', click: true })).toMatchObject({ click: true, pass: 0 });
+});
+
+test('the speed scales the tempo: at 2x a pass takes half the time, its sounds unchanged', () => {
+  const normal = run(initialState(5, { ...QUARTERS, click: true }), { type: 'play' });
+  const fast = reduce(normal, { type: 'setSpeed', speed: 2 });
+  expect(fast.pass).toBe(normal.pass + 1);
+  const a = timeline(normal, mandolin, RANGE);
   const b = timeline(fast, mandolin, RANGE);
   expect(b.map((e) => e.at * 2)).toEqual(a.map((e) => e.at));
   expect(b.map((e) => e.sound)).toEqual(a.map((e) => e.sound));
 });
 
-test('the loop button steps through ∞ and the set counts', () => {
+test('the loop button steps through ∞ and the set counts of pairs', () => {
   expect(PASS_COUNTS).toEqual([null, 1, 2, 5, 10]);
   expect(reduce(initialState(5), { type: 'setPasses', passes: 5 }).passes).toBe(5);
 });
 
-test('with a count set the player stops on the same group when it has played that many passes', () => {
-  let state = run(initialState(5, { ...QUARTERS }), { type: 'setPasses', passes: 2 }, { type: 'play' });
+test('a count of one pair stops on the same group after Listen and Your turn', () => {
+  let state = run(initialState(5, { ...QUARTERS }), { type: 'setPasses', passes: 1 }, { type: 'play' });
   state = tickPass(state);
   expect(state).toMatchObject({ status: 'playing', group: 0, played: 1 });
   state = tickPass(state);
   expect(state).toMatchObject({ status: 'stopped', group: 0, played: 0, beat: null, head: null });
   expect(timeline(state, mandolin, RANGE)).toEqual([]);
-  // Play starts the group again from its first pass.
+  // Play starts the group again from Listen.
   state = reduce(state, { type: 'play' });
-  expect(passesOf(state, 1)).toEqual([['listen-beats', 0.5]]);
+  expect(passesOf(state, 1)).toEqual(['listen']);
 });
 
-test('looping until Next plays the group pass after pass and never stops', () => {
+test('a count of two pairs stops on the same group after four passes', () => {
+  let state = run(initialState(5, { ...QUARTERS }), { type: 'setPasses', passes: 2 }, { type: 'play' });
+  for (let i = 0; i < 3; i++) state = tickPass(state);
+  expect(state).toMatchObject({ status: 'playing', group: 0, played: 3 });
+  state = tickPass(state);
+  expect(state).toMatchObject({ status: 'stopped', series: 14, group: 0, played: 0 });
+});
+
+test('looping until Next plays the pairs over and over and never stops', () => {
   let state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   for (let i = 0; i < 25; i++) state = tickPass(state);
   expect(state).toMatchObject({ status: 'playing', group: 0, played: 25 });
+  expect(practice(state).phase).toBe('your-turn');
 });
 
 test("a pass's end lights nothing until the next pass lights its own", () => {
@@ -208,10 +205,12 @@ test("a pass's end lights nothing until the next pass lights its own", () => {
   expect(state).toMatchObject({ beat: null, head: null });
 });
 
-test('next mid-pass goes to the next group from its first pass, starting a new pass', () => {
+test("next mid-pass goes to the next group's Listen, starting a new pass", () => {
   const mid = tickUntil(tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' })), 5);
+  expect(practice(mid).phase).toBe('your-turn');
   const next = reduce(mid, { type: 'next' });
   expect(next).toMatchObject({ status: 'playing', series: 14, group: 1, played: 0, beat: null, head: null, pass: mid.pass + 1 });
+  expect(practice(next).phase).toBe('listen');
   expect(timeline(next, mandolin, RANGE)[0]).toMatchObject({ at: 0, pass: next.pass });
   // A tick of the pass before is ignored.
   expect(reduce(next, { type: 'tick', entry: timeline(mid, mandolin, RANGE).at(-1)! })).toBe(next);
@@ -225,9 +224,11 @@ test("back from a series' first group goes into the series before's last, and st
   expect(reduce(initialState(5, { series: 2, group: 4 }), { type: 'toStart' })).toMatchObject({ series: 2, group: 0 });
 });
 
-test('back mid-pass goes to the group before from its first pass, and stays on the first', () => {
+test("back mid-pass goes to the group before's Listen, and stays on the first", () => {
   const mid = tickUntil(tickPass(run(initialState(5, { series: 14, group: 1 }), { type: 'play' })), 5);
-  expect(reduce(mid, { type: 'back' })).toMatchObject({ status: 'playing', series: 14, group: 0, played: 0, pass: mid.pass + 1 });
+  const back = reduce(mid, { type: 'back' });
+  expect(back).toMatchObject({ status: 'playing', series: 14, group: 0, played: 0, pass: mid.pass + 1 });
+  expect(practice(back).phase).toBe('listen');
   const first = run(initialState(5), { type: 'play' });
   expect(reduce(first, { type: 'back' })).toBe(first);
   expect(reduce(mid, { type: 'toStart' })).toMatchObject({ group: 0, played: 0, pass: mid.pass + 1 });
@@ -256,7 +257,7 @@ test('pause ends the pass, and play plays the same pass again from its start', (
   expect(reduce(state, { type: 'tick', entry: stale })).toBe(state);
   state = reduce(state, { type: 'play' });
   expect(state).toMatchObject({ status: 'playing', played: 1, beat: null, head: null });
-  expect(passesOf(state, 1)).toEqual([['listen-notes', 0.5]]);
+  expect(passesOf(state, 1)).toEqual(['your-turn']);
 });
 
 test('replaying a note lights it and pauses the pass; its sound is the note in the group', () => {
@@ -293,7 +294,7 @@ test("a la carte the groups are the parameters' exercise's, in its own key, a ba
   expect(groups(state, RANGE)).toEqual(barGroups(generateExercise(gScale, 5, RANGE)));
   const quarters = run(initialState(5, { mode: 'a-la-carte', params: THREE_QUARTERS }), { type: 'play' });
   expect(groups(quarters, RANGE)[0].phrase.bars).toHaveLength(1);
-  expect(passesOf(quarters, 6)).toEqual([...at(0.5, MANDOLIN), ['listen-beats', 1]]);
+  expect(passesOf(quarters, 3)).toEqual([...PAIR, 'listen']);
 });
 
 test('a la carte next stays on the last group and back on the first', () => {
@@ -327,25 +328,24 @@ test("setMode and setParams switch the exercise, stopped on its first group", ()
   expect(changed).toMatchObject({ status: 'stopped', group: 0, params: FOUR_EIGHTHS });
 });
 
-test("an eighth group a la carte clicks the quarter beat, a pair of eighths a click, at 1x on its full-speed passes", () => {
+test("an eighth group a la carte clicks the quarter beat with the click on, a pair of eighths a click", () => {
   const eighths: ExerciseParams = { ...THREE_QUARTERS, notesPerMeasure: 8, rhythm: 'eighth', sequenceType: 'chromatic' };
-  const state = run(initialState(5, { mode: 'a-la-carte', params: eighths, halfSpeedFirst: false }), { type: 'play' });
-  const listening = tickPass(state);
-  const { clicks, notes } = kinds(timeline(listening, mandolin, RANGE));
+  const state = run(initialState(5, { mode: 'a-la-carte', params: eighths, click: true }), { type: 'play' });
+  const { clicks, notes } = kinds(timeline(state, mandolin, RANGE));
   expect(clicks).toEqual([0, 1, 2, 3]);
   expect(notes).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
 });
 
-test('a 3/8 bar a la carte clicks three eighth beats in 1.5 seconds at full speed', () => {
+test('a 3/8 bar a la carte clicks three eighth beats in 1.5 seconds with the click on', () => {
   const threeEighths: ExerciseParams = { ...THREE_QUARTERS, rhythm: 'eighth' };
-  const state = run(initialState(5, { mode: 'a-la-carte', params: threeEighths, halfSpeedFirst: false }), { type: 'play' });
+  const state = run(initialState(5, { mode: 'a-la-carte', params: threeEighths, click: true }), { type: 'play' });
   const { clicks, end } = kinds(timeline(state, mandolin, RANGE));
   expect(clicks).toEqual([0, 0.5, 1]);
   expect(end!.at).toBe(1.5);
 });
 
 test('reached counts the entries a fake audio clock has come to: none before its time, each from it', () => {
-  const state = tickPass(run(initialState(5, { ...QUARTERS, halfSpeedFirst: false }), { type: 'play' }));
+  const state = tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' }));
   const entries = timeline(state, mandolin, RANGE);
   // The clock as the screen reads it: its time less the output latency, against the pass's start.
   const start = 10.05;

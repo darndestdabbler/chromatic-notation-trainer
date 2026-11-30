@@ -6,7 +6,6 @@
   "start": { "lowest": 62, "highest": 76 },
   "range": { "lowest": 55, "highest": 83 },
   "keys": ["G", "D", "A"],
-  "fingeringIsPlaying": false,
   "tuning": [55, 62, 69, 76],
   "frets": 12,
   "source": "The operator's plan, section 3.1 (mandolin: transposition 0, start D4-E5 on the D and A strings, range G3-B5, beginner concert keys G, D, A); four courses tuned G3 D4 A4 E5, notated at concert pitch. Not yet checked against a method book."

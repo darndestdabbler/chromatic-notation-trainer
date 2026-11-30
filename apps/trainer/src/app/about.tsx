@@ -14,16 +14,15 @@ export default function AboutScreen() {
         twelve semitones has its own place on the staff.
       </Text>
       <Text style={styles.text}>
-        It plays a bar, or two bars of quarter notes, over and over: first you listen to the beats, then to the notes,
-        then you try it yourself, while the beats click and each note is lit in time. On an instrument such as the
-        mandolin you try the fingering before the playing; on the piano, where fingering is playing, you play each
-        time. The bars are played at half speed first and then at full speed, except whole notes, which are played at
-        full speed only. Tap Next for the next bars whenever you are ready, or set the loop button to stop after a
-        number of passes.
+        It plays a bar, or two bars of quarter notes, over and over at full speed: first you listen while the notes
+        are played and each is lit in time, then it is your turn, for the same time, with the notes silent and each
+        still lit in time, so you hear your own playing. The metronome is off unless you turn it on with the Click
+        button beside Speed. Tap Next for the next bars whenever you are ready, or set the loop button to stop after a number of
+        listen-and-your-turn pairs.
       </Text>
       <Text style={styles.text}>
         Follow the training program series by series, or practise à la carte: choose the notation, the sequence, the
-        rhythm and the note count yourself. Switch between them, or turn half speed first off, in Settings.
+        rhythm and the note count yourself. Switch between them in Settings.
       </Text>
       <Text style={styles.text}>
         The trainer draws any notation pack. To get another notation, or to build your own, visit the chromatic music

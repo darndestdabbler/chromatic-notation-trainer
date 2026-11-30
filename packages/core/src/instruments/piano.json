@@ -5,6 +5,5 @@
   "transposition": 0,
   "start": { "lowest": 60, "highest": 67 },
   "range": { "lowest": 48, "highest": 84 },
-  "keys": ["C", "G", "F"],
-  "fingeringIsPlaying": true
+  "keys": ["C", "G", "F"]
 }

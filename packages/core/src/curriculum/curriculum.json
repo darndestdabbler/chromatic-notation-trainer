@@ -1,14 +1,10 @@
 {
   "practice": {
     "phases": {
-      "listen-beats": "Listen (to beats)",
-      "listen-notes": "Listen (to notes)",
-      "try-fingering": "Now you try (fingering only)",
-      "try-playing": "Now you try (playing)"
+      "listen": "Listen",
+      "your-turn": "Your turn"
     },
-    "passes": ["listen-beats", "listen-notes", "try-fingering", "try-fingering", "try-playing"],
-    "speeds": [0.5, 1],
-    "fullSpeedOnly": ["whole"]
+    "passes": ["listen", "your-turn"]
   },
   "series": [
     {

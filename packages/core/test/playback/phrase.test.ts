@@ -63,65 +63,74 @@ test("phraseEvents times the beat as the time signature's beat unit", () => {
   );
 });
 
-const PHASES: Phase[] = ["listen-beats", "listen-notes", "try-fingering", "try-playing"];
+const PHASES: Phase[] = ["listen", "your-turn"];
 /** Two bars of eighths, as the generator gives them: 4/4, a beat a pair. */
 const eighths = parsePhrase(
   "\\time 4/4 \\key c \\major c'8 d'8 c'8 d'8 c'8 d'8 c'8 d'8 | d'8 c'8 d'8 c'8 d'8 c'8 d'8 c'8",
 );
 
-test("passEvents clicks the four quarter beats of an eighth bar, a pair of eighths a beat, the downbeats accented", () => {
-  const { clicks } = passEvents(eighths, "listen-notes", 0, 60);
+test("passEvents clicks the four quarter beats of an eighth bar with the click on, a pair of eighths a beat, the downbeats accented", () => {
+  const { clicks } = passEvents(eighths, "listen", true, 0, 60);
   assert.deepEqual(
     clicks.map((c) => [c.start, c.accent]),
     [0, 1, 2, 3, 4, 5, 6, 7].map((beat) => [beat, beat % 4 === 0]),
   );
-  const pairs = passEvents(eighths, "listen-notes", 0, 60).notes.filter((n) => n.note % 2 === 0);
+  const pairs = passEvents(eighths, "listen", true, 0, 60).notes.filter((n) => n.note % 2 === 0);
   assert.deepEqual(
     pairs.map((n) => n.start),
     clicks.map((c) => c.start),
   );
 });
 
-test("passEvents clicks and lights a marker on every beat in every phase", () => {
+test("passEvents clicks every beat in both phases with the click on, and none with it off", () => {
   for (const phase of PHASES) {
-    const pass = passEvents(quarters, phase, 0, 120);
-    assert.deepEqual(pass.clicks, clickEvents(quarters.time, 2, 120), phase);
-    assert.deepEqual(
-      pass.markers,
-      pass.clicks.map((c, beat) => ({ beat, start: c.start })),
-      phase,
-    );
+    assert.deepEqual(passEvents(quarters, phase, true, 0, 120).clicks, clickEvents(quarters.time, 2, 120), phase);
+    assert.deepEqual(passEvents(quarters, phase, false, 0, 120).clicks, [], phase);
   }
 });
 
-test("passEvents sounds the notes only in listen-notes", () => {
+test("passEvents lights a marker on every beat in both phases, the click on or off", () => {
   for (const phase of PHASES) {
-    const { notes } = passEvents(quarters, phase, -2, 60);
-    assert.deepEqual(notes, phase === "listen-notes" ? phraseEvents(quarters, -2, 60) : [], phase);
+    for (const click of [true, false]) {
+      assert.deepEqual(
+        passEvents(quarters, phase, click, 0, 120).markers,
+        clickEvents(quarters.time, 2, 120).map((c, beat) => ({ beat, start: c.start })),
+        `${phase} click ${click}`,
+      );
+    }
   }
 });
 
-test("passEvents lights no head in listen-beats and every head at its note's start in the other phases", () => {
-  assert.deepEqual(passEvents(quarters, "listen-beats", 0, 60).heads, []);
-  for (const phase of PHASES.slice(1)) {
-    assert.deepEqual(
-      passEvents(quarters, phase, 0, 60).heads,
-      [
-        { bar: 0, note: 0, start: 0 },
-        { bar: 0, note: 1, start: 1 },
-        { bar: 0, note: 2, start: 2 },
-        { bar: 0, note: 3, start: 3 },
-        { bar: 1, note: 0, start: 4 },
-      ],
-      phase,
-    );
+test("passEvents sounds the notes in Listen and none in Your turn", () => {
+  for (const click of [true, false]) {
+    assert.deepEqual(passEvents(quarters, "listen", click, -2, 60).notes, phraseEvents(quarters, -2, 60));
+    assert.deepEqual(passEvents(quarters, "your-turn", click, -2, 60).notes, []);
   }
 });
 
-test("passEvents ends after the phrase's bars", () => {
-  assert.equal(passEvents(quarters, "listen-beats", 0, 60).end, 8);
-  assert.equal(passEvents(quarters, "try-playing", 0, 120).end, 4);
-  assert.equal(passEvents(parsePhrase("\\time 3/8 \\key c \\major c'8 d'8 e'8"), "listen-notes", 0, 60).end, 3);
+test("passEvents lights every head at its note's start in both phases, the click on or off", () => {
+  for (const phase of PHASES) {
+    for (const click of [true, false]) {
+      assert.deepEqual(
+        passEvents(quarters, phase, click, 0, 60).heads,
+        [
+          { bar: 0, note: 0, start: 0 },
+          { bar: 0, note: 1, start: 1 },
+          { bar: 0, note: 2, start: 2 },
+          { bar: 0, note: 3, start: 3 },
+          { bar: 1, note: 0, start: 4 },
+        ],
+        `${phase} click ${click}`,
+      );
+    }
+  }
+});
+
+test("passEvents ends after the phrase's bars, so Your turn lasts as long as Listen", () => {
+  assert.equal(passEvents(quarters, "listen", false, 0, 60).end, 8);
+  assert.equal(passEvents(quarters, "your-turn", false, 0, 60).end, 8);
+  assert.equal(passEvents(quarters, "your-turn", true, 0, 120).end, 4);
+  assert.equal(passEvents(parsePhrase("\\time 3/8 \\key c \\major c'8 d'8 e'8"), "listen", false, 0, 60).end, 3);
 });
 
 test("clickEvents clicks each beat with the downbeats accented", () => {

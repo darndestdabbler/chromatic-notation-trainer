@@ -33,8 +33,6 @@ interface InstrumentFields {
   range: PitchRange;
   /** The three beginner concert keys, by tonic: "C", "Bb", "F#". */
   keys: string[];
-  /** Whether fingering a note is playing it (a piano key), so a fingering-only pass is a playing pass. */
-  fingeringIsPlaying: boolean;
 }
 
 /** An instrument file that is not an Instrument, or a pitch it cannot play; `field` names why. */
@@ -83,7 +81,6 @@ export function loadInstrument(json: unknown): Instrument {
     start,
     range,
     keys,
-    fingeringIsPlaying: boolean(root.fingeringIsPlaying, "fingeringIsPlaying"),
   };
   if (template === "keyboard") return { ...fields, template };
 
@@ -133,13 +130,6 @@ function object(value: unknown, field: string): Json {
 function string(value: unknown, field: string): string {
   if (typeof value !== "string") {
     throw new InstrumentError(field, value === undefined ? "is missing" : "must be a string");
-  }
-  return value;
-}
-
-function boolean(value: unknown, field: string): boolean {
-  if (typeof value !== "boolean") {
-    throw new InstrumentError(field, value === undefined ? "is missing" : "must be true or false");
   }
   return value;
 }

@@ -16,7 +16,7 @@ function fakeStorage(items: Record<string, string> = {}) {
 
 const EIGHTHS = { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' } as const;
 
-test("the defaults are the program from its first bar, 1x, the pack's own colours, half speed first and the piano", () => {
+test("the defaults are the program from its first bar, 1x, the pack's own colours, the click off and the piano", () => {
   expect(DEFAULT_SETTINGS).toEqual({
     mode: 'program',
     alaCarte: EIGHTHS,
@@ -24,7 +24,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     group: 0,
     speed: 1,
     colourblindSafe: false,
-    halfSpeedFirst: true,
+    click: false,
     instrument: 'piano',
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
@@ -33,7 +33,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
 test('a new store holds the defaults, and restores them when nothing is kept', async () => {
   const store = settingsStore(fakeStorage().storage);
   expect(store.get()).toEqual(DEFAULT_SETTINGS);
-  expect(store.get().halfSpeedFirst).toBe(true);
+  expect(store.get().click).toBe(false);
   await store.restore();
   expect(store.get()).toEqual(DEFAULT_SETTINGS);
 });
@@ -43,14 +43,14 @@ test('update changes the settings at once, tells subscribers and keeps them for 
   const store = settingsStore(storage);
   const listener = jest.fn();
   store.subscribe(listener);
-  await store.update({ speed: 0.5, halfSpeedFirst: false });
-  expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, halfSpeedFirst: false });
+  await store.update({ speed: 0.5, click: true });
+  expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, click: true });
   expect(listener).toHaveBeenCalled();
   await store.update({ colourblindSafe: true });
 
   const restarted = settingsStore(storage);
   await restarted.restore();
-  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, halfSpeedFirst: false, colourblindSafe: true });
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, click: true, colourblindSafe: true });
 });
 
 test('update keeps the mode, the à la carte parameters and its key, the series and the group, and a restart restores them', async () => {
@@ -115,13 +115,16 @@ test('readSettings takes each kept value that is good and the default for each t
   expect(readSettings(null)).toEqual(DEFAULT_SETTINGS);
   expect(readSettings('not json')).toEqual(DEFAULT_SETTINGS);
   expect(readSettings('[1]')).toEqual(DEFAULT_SETTINGS);
-  expect(readSettings(JSON.stringify({ speed: 3, colourblindSafe: 'yes', halfSpeedFirst: false, instrument: 'kazoo' }))).toEqual({
+  expect(readSettings(JSON.stringify({ speed: 3, colourblindSafe: 'yes', click: true, instrument: 'kazoo' }))).toEqual({
     ...DEFAULT_SETTINGS,
-    halfSpeedFirst: false,
+    click: true,
   });
   // A metronome kept before every pass clicked the beat is passed over.
   expect(readSettings(JSON.stringify({ metronome: true }))).toEqual(DEFAULT_SETTINGS);
-  expect(readSettings(JSON.stringify({ halfSpeedFirst: 'no' })).halfSpeedFirst).toBe(true);
+  expect(readSettings(JSON.stringify({ click: 'on' })).click).toBe(false);
+  // Half speed first, kept by an older version, is ignored.
+  expect(readSettings(JSON.stringify({ halfSpeedFirst: false }))).toEqual(DEFAULT_SETTINGS);
+  expect(readSettings(JSON.stringify({ halfSpeedFirst: true, click: true }))).toEqual({ ...DEFAULT_SETTINGS, click: true });
   expect(readSettings(JSON.stringify({ speed: 0.25 })).speed).toBe(0.25);
   expect(readSettings(JSON.stringify({ instrument: 'mandolin' })).instrument).toBe('mandolin');
 });

@@ -19,7 +19,7 @@ import {
 import type { Mode } from '@/settings/settingsStore';
 
 // The exercise player as a plain state machine: it plays a bar group pass
-// after pass, each pass as the core's practice recipe gives it. `reduce` is
+// after pass, Listen then Your turn, as the core's practice recipe gives them. `reduce` is
 // pure; the screen sounds each entry of a pass's `timeline` on the audio
 // clock and, as that clock reaches it (`reached`), dispatches it back as a
 // `tick`. Every play, move and change of speed starts a new pass, so a tick
@@ -28,15 +28,15 @@ import type { Mode } from '@/settings/settingsStore';
 export type Status = 'stopped' | 'playing' | 'paused';
 export type Cursor = { bar: number; note: number };
 
-/** The pass counts the loop button steps through: null loops until Next. */
+/** The counts of Listen-and-Your-turn pairs the loop button steps through: null loops until Next. */
 export const PASS_COUNTS = [null, 1, 2, 5, 10] as const;
 export type PassCount = (typeof PASS_COUNTS)[number];
 
-/** The speeds the learner picks from, each scaling the recipe's: 1 plays its passes as it gives them. */
+/** The speeds the learner picks from, each scaling the tempo: 1 plays at BASE_BPM. */
 export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-/** Quarter-note beats a minute for a pass at full speed and 1x. */
+/** Quarter-note beats a minute for a pass at 1x. */
 export const BASE_BPM = 60;
 
 export interface PlayerState {
@@ -51,12 +51,12 @@ export interface PlayerState {
   seed: number;
   /** The passes of the group played so far: so the pass being played, from 0. */
   played: number;
-  /** How many passes the group plays before stopping on it; null loops until Next. */
+  /** How many Listen-and-Your-turn pairs the group plays before stopping on it; null loops until Next. */
   passes: PassCount;
-  /** Scales the recipe's speeds. */
+  /** Scales the tempo. */
   speed: Speed;
-  /** Whether the recipe's half-speed passes are played; off, only its full-speed ones are. */
-  halfSpeedFirst: boolean;
+  /** Whether the metronome clicks each beat, in both passes. */
+  click: boolean;
   /** The beat marker lit, numbered from 0 across the group's bars, or none. */
   beat: number | null;
   /** The note whose heads are lit, or none. */
@@ -88,7 +88,7 @@ export type Action =
   | { type: 'tick'; entry: Entry }
   | { type: 'setPasses'; passes: PassCount }
   | { type: 'setSpeed'; speed: Speed }
-  | { type: 'setHalfSpeedFirst'; halfSpeedFirst: boolean }
+  | { type: 'setClick'; click: boolean }
   | { type: 'newSeed'; seed: number }
   /** To a group of a series of the program. */
   | { type: 'goTo'; series: number; group: number }
@@ -108,21 +108,21 @@ const EPSILON = 1e-9;
  * Stopped on the group's first pass, looping until Next, in the given mode
  * (the program unless given) on the given series (1 unless given) and group
  * (its first unless given), with the given à la carte parameters (series 1's
- * preset unless given), at the given speed (1x unless given) and with
- * half speed first unless turned off.
+ * preset unless given), at the given speed (1x unless given) and with the
+ * click off unless turned on.
  */
 export function initialState(
   seed: number,
   {
     speed = 1,
-    halfSpeedFirst = true,
+    click = false,
     mode = 'program',
     params,
     series = 1,
     group = 0,
   }: {
     speed?: Speed;
-    halfSpeedFirst?: boolean;
+    click?: boolean;
     mode?: Mode;
     params?: ExerciseParams;
     series?: number;
@@ -139,7 +139,7 @@ export function initialState(
     played: 0,
     passes: null,
     speed,
-    halfSpeedFirst,
+    click,
     beat: null,
     head: null,
     pass: 0,
@@ -179,9 +179,9 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       const { entry } = action;
       if (entry.pass !== state.pass || !playing(state)) return state;
       if (entry.end) {
-        // On to the group's next pass, or with a count set, stopped on the group once it has played them.
+        // On to the group's next pass, or with a count set, stopped on the group once it has played its pairs.
         const played = state.played + 1;
-        const done = state.passes !== null && played >= state.passes;
+        const done = state.passes !== null && played >= 2 * state.passes;
         return done
           ? { ...state, status: 'stopped', played: 0, beat: null, head: null, pass: state.pass + 1 }
           : { ...state, played, beat: null, head: null, pass: state.pass + 1 };
@@ -193,8 +193,8 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       return { ...state, passes: action.passes };
     case 'setSpeed':
       return { ...state, speed: action.speed, pass: playing(state) ? state.pass + 1 : state.pass };
-    case 'setHalfSpeedFirst':
-      return { ...state, halfSpeedFirst: action.halfSpeedFirst, pass: playing(state) ? state.pass + 1 : state.pass };
+    case 'setClick':
+      return { ...state, click: action.click, pass: playing(state) ? state.pass + 1 : state.pass };
     case 'newSeed':
       return restart({ ...state, seed: action.seed, group: 0 });
     case 'goTo':
@@ -226,17 +226,9 @@ export function groups(state: PlayerState, range: PitchRange): BarGroup[] {
     : seriesGroups(state.series, state.seed, range);
 }
 
-/**
- * The pass being played of a group on an instrument: the recipe's pass, or
- * with half speed first off, the recipe's full-speed passes only, in order.
- */
-export function practice(state: PlayerState, group: BarGroup, instrument: Instrument): Pass {
-  if (state.halfSpeedFirst) return practicePass(group, state.played, instrument);
-  // The recipe's passes at full speed, counted until the one played.
-  for (let k = 0, seen = -1; ; k++) {
-    const pass = practicePass(group, k, instrument);
-    if (pass.speed === 1 && ++seen === state.played) return pass;
-  }
+/** The pass being played of the group: Listen or Your turn, in turn. */
+export function practice(state: PlayerState): Pass {
+  return practicePass(state.played);
 }
 
 /** The sounding pitch of the note at a cursor in the state's group. */
@@ -253,18 +245,17 @@ export function reached(entries: Entry[], position: number): number {
 
 /**
  * The current pass, in time order, as the core's `passEvents` gives it for
- * the pass's phase: a click on every beat, each beat's marker lit, the
- * notes sounding only while the learner listens to them, the heads lit in
- * every phase but listening to the beats, then the end. Played at the pass's
- * speed times the state's.
+ * the pass's phase: a click on every beat only with the click on, each beat's
+ * marker lit, the notes sounding only in Listen, the heads lit in both
+ * passes, then the end. Played at the state's speed.
  */
 export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange): Entry[] {
   if (!playing(state)) return [];
   const group = groups(state, range)[state.group];
-  const { phase, speed } = practice(state, group, instrument);
+  const { phase } = practice(state);
   // The core counts beats of the time signature's beat unit; the speed is in quarters, so an eighth beat is twice as fast.
-  const bpm = BASE_BPM * speed * state.speed * (group.phrase.time.beatUnit / 4);
-  const events = passEvents(group.phrase, phase, instrument.transposition, bpm);
+  const bpm = BASE_BPM * state.speed * (group.phrase.time.beatUnit / 4);
+  const events = passEvents(group.phrase, phase, state.click, instrument.transposition, bpm);
   const { pass } = state;
   const entry = (at: number, fields: Partial<Entry>): Entry => ({
     at,
