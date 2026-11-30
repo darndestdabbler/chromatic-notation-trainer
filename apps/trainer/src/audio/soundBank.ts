@@ -53,8 +53,8 @@ export function bankSample(instrument: string, midi: number): { sample: SampleAs
   return { sample: bank[key], rate: 2 ** ((midi - key) / 12) };
 }
 
-/** Plays a sounding pitch from an instrument's bank through the port, delay seconds from now (at once unless given). */
-export function playNote(port: AudioPort, instrument: string, midi: number, delay = 0): Cancel {
+/** Plays a sounding pitch from an instrument's bank through the port: in a pass, delay seconds into it; at once unless given. */
+export function playNote(port: AudioPort, instrument: string, midi: number, delay?: number): Cancel {
   const { sample, rate } = bankSample(instrument, midi);
   return port.play(sample, rate, delay);
 }
@@ -65,7 +65,7 @@ export const CLICK_SAMPLE: SampleAsset = require('../../assets/sounds/click.wav'
 /** The rate of an accented click: a fifth above the plain one. */
 export const ACCENT_RATE = 1.5;
 
-/** Plays a metronome click, higher on an accent, delay seconds from now (at once unless given). */
-export function playClick(port: AudioPort, accent: boolean, delay = 0): Cancel {
+/** Plays a metronome click, higher on an accent: in a pass, delay seconds into it; at once unless given. */
+export function playClick(port: AudioPort, accent: boolean, delay?: number): Cancel {
   return port.play(CLICK_SAMPLE, accent ? ACCENT_RATE : 1, delay);
 }

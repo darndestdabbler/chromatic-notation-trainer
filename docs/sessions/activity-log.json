@@ -227,6 +227,13 @@
       "decider": "operator",
       "headline": "Session 25: a repeat-mode breve follows the engine (two tied groups of four), and breves in phrases are deferred",
       "body": "Asked during session 25's planning and again at its third verification round, the operator chose the engine's layout for a repeat-mode breve over the session plan's 'eight in one cluster': the engine and the Configurator's preview draw it as two semibreve groups of four, one staff space apart, tied below, and the core's repeatedHeadOffsets gives exactly that. The operator approved deferring a breve in phrases: the core's music model has no breve note value (BASES 1 to 16), so phraseScene does not draw one, nor the tie between its groups, until a curriculum needs breves, which the operator judged rare in training. This approves the deferral the session plan's added note (session 25's section) records."
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 26,
+      "dateTime": "2026-11-30T05:34:24.467000-05:00",
+      "task": "Make a note sound when it is shown (Demo 3's point 12). The audio port gains a primer, a fixed pass lead and a clock: AudioPort declares LEAD (0.05 s) and adds prime(), now() and latency(); audioApiPort's prime() makes and resumes the one audio context and, once, plays a silent buffer through the same destination, so the first tap and the first pass pay no start-up; a play with no delay (a tap) starts at the clock's current time, and a play with a delay (a pass's entry) starts at the task's shared now plus LEAD plus the delay; now() is that shared reading of the audio clock and latency() the context's output latency. soundBank's playNote and playClick pass an omitted delay through as omitted, so a tap stays a tap. The practice screen primes the port when it opens and again on a touch (the browser starts a context only from one), and follows the audio clock instead of per-entry timers: a pass's start is now() plus LEAD, and a frame loop dispatches each entry of the timeline once the clock less the output latency has reached the pass's start plus its time, through a pure helper in exercisePlayer.ts that says how many of a pass's entries have been reached at a position, so a head is lit when its note is heard and not before.",
+      "releasable": false
     }
   ]
 }

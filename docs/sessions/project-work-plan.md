@@ -37,7 +37,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 23 | Write V3's sessions from Demo 3's feedback | no | 2026-11-29 |
 | 24 | Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request) | no | 2026-11-29 |
 | 25 | The repeated heads overlap (V3 S1, from Demo 3's feedback) | no | 2026-11-30 |
-| 26 | The note sounds when it is shown (V3 S2, from Demo 3's feedback) | — | not declared |
+| 26 | The note sounds when it is shown (V3 S2, from Demo 3's feedback) | no | 2026-11-30 |
 | 27 | Series, bar groups and the phase recipe, in the core (V3 S3, from Demo 3's feedback) | — | not declared |
 | 28 | The practice loop on the screen (V3 S4, from Demo 3's feedback) | — | not declared |
 | 29 | The key card, and Demo 4 (V3 S5, from Demo 3's feedback) | — | not declared |
@@ -206,3 +206,9 @@ Bring the Configurator's renamed and new reference notations into the trainer an
 **Releasable: no.**
 
 Draw a repeat-mode note's heads as the engine engraves them and stop the web console's data-midi warning (Demo 3's points 1 and 2). The core's notation reads the overlap the engine draws: the Configurator retired engine.multinotePadding in its session 58 and every bundled export writes cnb:multinote-overlap 0.3333 (the config's durations.repeatOverlap, 1/3 when unset), which the engine reads in place of the padding, so the cluster's overlap is durations.repeatOverlap, defaulting to 1/3, and the retired padding is not read. phraseScene draws a half's two heads and a whole's four as one cluster at the note's onset, each head starting (1 - overlap) head widths after the one before, with a minim's one stem on the last head when it goes up and the first when it goes down (cnb:multinote-stem-on-head, which the exports set); a new exported repeatedHeadOffsets gives a repeat-mode duration's head offsets, a breve's eight being, as the engine and the Configurator draw it and as the operator chose, two such groups of four, the second starting one staff space after the first one's right edge; the bar is never narrower than its clusters. The oracle harvests each engraved head copy's horizontal place, and its test compares a Kite half and whole note's head offsets from the first head, in head widths, with the scene's on both LilyPond versions. The keyboard's keys carry their pitch as id="key-<midi>" in place of data-midi, and the core's and the app's tests find keys by it.
+
+### Session 26 — The note sounds when it is shown (V3 S2, from Demo 3's feedback)
+
+**Releasable: no.**
+
+Make a note sound when it is shown (Demo 3's point 12). The audio port gains a primer, a fixed pass lead and a clock: AudioPort declares LEAD (0.05 s) and adds prime(), now() and latency(); audioApiPort's prime() makes and resumes the one audio context and, once, plays a silent buffer through the same destination, so the first tap and the first pass pay no start-up; a play with no delay (a tap) starts at the clock's current time, and a play with a delay (a pass's entry) starts at the task's shared now plus LEAD plus the delay; now() is that shared reading of the audio clock and latency() the context's output latency. soundBank's playNote and playClick pass an omitted delay through as omitted, so a tap stays a tap. The practice screen primes the port when it opens and again on a touch (the browser starts a context only from one), and follows the audio clock instead of per-entry timers: a pass's start is now() plus LEAD, and a frame loop dispatches each entry of the timeline once the clock less the output latency has reached the pass's start plus its time, through a pure helper in exercisePlayer.ts that says how many of a pass's entries have been reached at a position, so a head is lit when its note is heard and not before.

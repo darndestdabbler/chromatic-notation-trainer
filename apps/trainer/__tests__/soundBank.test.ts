@@ -15,6 +15,9 @@ function fakePort() {
       return cancel;
     },
     preload: () => {},
+    prime: () => {},
+    now: () => 0,
+    latency: () => 0,
   };
   return { port, calls, cancel };
 }
@@ -26,8 +29,8 @@ test('playClick plays the click at once at rate 1, and higher on an accent', () 
   playClick(port, false);
   playClick(port, true);
   expect(calls).toEqual([
-    [CLICK_SAMPLE, 1, 0],
-    [CLICK_SAMPLE, ACCENT_RATE, 0],
+    [CLICK_SAMPLE, 1, undefined],
+    [CLICK_SAMPLE, ACCENT_RATE, undefined],
   ]);
   expect(ACCENT_RATE).toBeGreaterThan(1);
 });
@@ -63,7 +66,7 @@ test('playNote plays each sample of each bank at once at its own pitch at rate 1
     for (const key of keys(instrument)) {
       const { port, calls } = fakePort();
       playNote(port, instrument, key);
-      expect(calls).toEqual([[BANKS[instrument][key], 1, 0]]);
+      expect(calls).toEqual([[BANKS[instrument][key], 1, undefined]]);
     }
   }
 });

@@ -1,5 +1,6 @@
 import { AudioContext, AudioManager } from 'react-native-audio-api';
 
+import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 
 /** A buffer source that records how it was set up, started and stopped. */
@@ -10,12 +11,16 @@ function fakeSource() {
 jest.mock('react-native-audio-api', () => {
   const context = {
     currentTime: 0,
+    sampleRate: 48000,
+    outputLatency: 0.02 as number | undefined,
     state: 'running',
     destination: { destination: true },
     resume: jest.fn(() => Promise.resolve()),
     // A decoded buffer names the sample it was decoded from.
     decodeAudioData: jest.fn((input: unknown) => Promise.resolve({ decodedFrom: input })),
     createBufferSource: jest.fn(),
+    // A made buffer names its channels, frames and rate.
+    createBuffer: jest.fn((channels: number, frames: number, rate: number) => ({ channels, frames, rate })),
   };
   return {
     AudioContext: jest.fn(() => context),
@@ -32,7 +37,15 @@ const setSystemOptions = AudioManager.setSystemOptions as jest.Mock;
 const context = () =>
   (
     jest.requireMock('react-native-audio-api') as {
-      fakeContext: { currentTime: number; destination: unknown; decodeAudioData: jest.Mock; createBufferSource: jest.Mock };
+      fakeContext: {
+        currentTime: number;
+        outputLatency: number | undefined;
+        state: string;
+        destination: unknown;
+        resume: jest.Mock;
+        decodeAudioData: jest.Mock;
+        createBufferSource: jest.Mock;
+      };
     }
   ).fakeContext;
 
@@ -69,7 +82,7 @@ test('preload decodes each sample once, from its bundled asset', () => {
   expect(decodeAudioData.mock.calls).toEqual([[101], [102]]);
 });
 
-test("play starts a source of the sample's buffer at the clock's time plus the delay, at the rate", async () => {
+test("a pass's play starts a source of the sample's buffer at the clock's time plus the lead plus its delay, at the rate", async () => {
   const { decodeAudioData, destination } = context();
   audioApiPort.preload([201]);
   decodeAudioData.mockClear();
@@ -81,13 +94,20 @@ test("play starts a source of the sample's buffer at the clock's time plus the d
   expect(source.buffer).toEqual({ decodedFrom: 201 });
   expect(source.playbackRate.value).toBe(1.5);
   expect(source.connect).toHaveBeenCalledWith(destination);
-  expect(source.start).toHaveBeenCalledWith(12.25);
+  expect(source.start.mock.calls[0][0]).toBeCloseTo(10 + LEAD + 2.25, 10);
 });
 
-test('with no delay, play starts the sample now', async () => {
+test("a tap, a play with no delay, starts the sample at the clock's current time, not the task's shared now", async () => {
+  const ctx = context();
+  audioApiPort.play(301, 1, 1);
+  ctx.currentTime = 10.5;
   audioApiPort.play(301, 1);
   await settle();
-  expect(sources[0].start).toHaveBeenCalledWith(10);
+  expect(sources[1].start).toHaveBeenCalledWith(10.5);
+});
+
+test('the lead is about 50 ms', () => {
+  expect(LEAD).toBe(0.05);
 });
 
 test('a sample decoded after its time starts at once', async () => {
@@ -101,7 +121,7 @@ test('a sample decoded after its time starts at once', async () => {
 test('cancel stops a sound not yet started and leaves one already started', async () => {
   const ctx = context();
   const later = audioApiPort.play(501, 1, 3);
-  const now = audioApiPort.play(501, 1, 0);
+  const now = audioApiPort.play(501, 1);
   await settle();
   ctx.currentTime = 11;
   later();
@@ -118,11 +138,13 @@ test('the plays of one task share one origin on the clock, however far it moves 
   ctx.currentTime = 10.01;
   audioApiPort.play(702, 1.5, 4);
   await settle();
-  expect(sources.map((s) => s.start.mock.calls[0][0])).toEqual([14, 14]);
+  const starts = sources.map((s) => s.start.mock.calls[0][0]);
+  expect(starts[0]).toBeCloseTo(10 + LEAD + 4, 10);
+  expect(starts[1]).toBe(starts[0]);
   ctx.currentTime = 12;
   audioApiPort.play(701, 1, 1);
   await settle();
-  expect(sources[2].start).toHaveBeenCalledWith(13);
+  expect(sources[2].start.mock.calls[0][0]).toBeCloseTo(12 + LEAD + 1, 10);
 });
 
 test('a sound cancelled before its sample is decoded never starts', async () => {
@@ -130,4 +152,45 @@ test('a sound cancelled before its sample is decoded never starts', async () => 
   cancel();
   await settle();
   expect(sources).toHaveLength(0);
+});
+
+test('prime plays one silent frame through the output, once however often it is called', () => {
+  const { destination } = context();
+  audioApiPort.prime();
+  audioApiPort.prime();
+  audioApiPort.prime();
+  expect(sources).toHaveLength(1);
+  const [source] = sources;
+  expect(source.buffer).toEqual({ channels: 1, frames: 1, rate: 48000 });
+  expect(source.connect).toHaveBeenCalledWith(destination);
+  expect(source.start).toHaveBeenCalledWith(10);
+});
+
+test('prime resumes a suspended context', () => {
+  const ctx = context();
+  ctx.resume.mockClear();
+  ctx.state = 'suspended';
+  audioApiPort.prime();
+  ctx.state = 'running';
+  expect(ctx.resume).toHaveBeenCalledTimes(1);
+});
+
+test("now reads the clock once a task, the origin a pass's plays share", async () => {
+  const ctx = context();
+  await settle();
+  expect(audioApiPort.now()).toBe(10);
+  ctx.currentTime = 10.02;
+  expect(audioApiPort.now()).toBe(10);
+  audioApiPort.play(801, 1, 0);
+  await settle();
+  expect(sources[0].start.mock.calls[0][0]).toBeCloseTo(10 + LEAD, 10);
+  expect(audioApiPort.now()).toBe(10.02);
+});
+
+test("latency is the context's output latency, 0 when the platform gives none", () => {
+  const ctx = context();
+  expect(audioApiPort.latency()).toBe(0.02);
+  ctx.outputLatency = undefined;
+  expect(audioApiPort.latency()).toBe(0);
+  ctx.outputLatency = 0.02;
 });

@@ -16,8 +16,8 @@ import {
 import type { Mode } from '@/settings/settingsStore';
 
 // The exercise player as a plain state machine. `reduce` is pure; the screen
-// runs a pass's `timeline` with timers, sounds each entry and dispatches it
-// back as a `tick`. Every play, loop and change of speed or loop starts a
+// sounds each entry of a pass's `timeline` on the audio clock and, as that
+// clock reaches it (`reached`), dispatches it back as a `tick`. Every play, loop and change of speed or loop starts a
 // new pass, so a tick from an earlier pass is ignored.
 
 export type Status = 'stopped' | 'count-in' | 'playing' | 'paused';
@@ -203,6 +203,12 @@ export function exercise(state: PlayerState, range: PitchRange, key = 'C'): Phra
 export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor, key = 'C'): number {
   const note = exercise(state, range, key).bars[cursor.bar][cursor.note];
   return soundingPitch(midiNumber(note.pitch!), piano.transposition);
+}
+
+/** How many of a pass's entries, in time order, are due `position` seconds into the pass: each is due from its time on. */
+export function reached(entries: Entry[], position: number): number {
+  const next = entries.findIndex((e) => e.at > position + EPSILON);
+  return next === -1 ? entries.length : next;
 }
 
 /**

@@ -14,6 +14,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Dimensions } from 'react-native';
 
+import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, reduce, timeline, type Speed } from '../src/player/exercisePlayer';
@@ -23,7 +24,16 @@ import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
 import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
 
-jest.mock('../src/audio/audioApiPort', () => ({ audioApiPort: { play: jest.fn(), preload: jest.fn() } }));
+jest.mock('../src/audio/audioApiPort', () => ({
+  // The fake audio clock is the fake timers' clock, in seconds: advancing the timers moves it.
+  audioApiPort: {
+    play: jest.fn(),
+    preload: jest.fn(),
+    prime: jest.fn(),
+    now: jest.fn(() => Date.now() / 1000),
+    latency: jest.fn(() => 0),
+  },
+}));
 /** Leaves the practice screen for another, as opening one over it does: the cleanup of its focus effect. */
 let mockBlur: (() => void) | undefined;
 jest.mock('expo-router', () => ({
@@ -43,6 +53,8 @@ jest.mock('react-native-svg', () => ({
 
 const play = audioApiPort.play as jest.Mock;
 const preload = audioApiPort.preload as jest.Mock;
+const prime = audioApiPort.prime as jest.Mock;
+const latency = audioApiPort.latency as jest.Mock;
 /** The cancel each play returned, in the order of the plays. */
 let cancels: jest.Mock[];
 
@@ -58,6 +70,8 @@ beforeEach(() => {
     return cancel;
   });
   preload.mockClear();
+  prime.mockClear();
+  latency.mockReturnValue(0);
   (router.push as jest.Mock).mockClear();
   // The screen seeds from Math.random: fix it, so a test knows the exercise.
   random = jest.spyOn(Math, 'random').mockReturnValue(0.5);
@@ -100,6 +114,8 @@ const advance = (ms: number) =>
   act(async () => {
     jest.advanceTimersByTime(ms);
   });
+/** Milliseconds past a time in a pass by which its entry has been ticked: the pass's lead, then a frame. */
+const LATE = LEAD * 1000 + 16;
 
 test('the screen draws the title, the banner, the strip, the measure, the keyboard and the transport', async () => {
   await render(<PracticeScreen />);
@@ -138,6 +154,84 @@ test('the banner follows next round, which is kept', async () => {
   expect(screen.getByText('chromatic sequence · 2 half notes')).toBeTruthy();
 });
 
+test('the screen primes the audio when it opens, and again on a touch, which a browser needs to start it', async () => {
+  await render(<PracticeScreen />);
+  expect(prime).toHaveBeenCalledTimes(1);
+  fireEvent(screen.root!, 'pointerUp');
+  expect(prime).toHaveBeenCalledTimes(2);
+});
+
+test('with a fake audio clock and an output latency, no head is lit before its note is heard and each is lit from then', async () => {
+  latency.mockReturnValue(0.1);
+  await act(() => settings.update({ round: 'quarter' }));
+  await render(<PracticeScreen />);
+  const { heads, highlighted } = measure();
+  expect(heads).toHaveLength(4);
+  // Stopped, the cursor rests on the first head.
+  expect(highlighted).toEqual([heads[0]]);
+  await press('Play');
+  // A quarter at 1x is a second, after four of count-in; a note is heard the lead and the latency after its time.
+  const heard = (seconds: number) => (seconds + LEAD + 0.1) * 1000;
+  let elapsed = 0;
+  const to = async (ms: number) => {
+    await advance(ms - elapsed);
+    elapsed = ms;
+  };
+  // Through the count-in no head is lit, the first not until its note is heard.
+  expect(measure().highlighted).toEqual([]);
+  for (const note of [0, 1, 2, 3]) {
+    await to(heard(4 + note) - 10);
+    expect(measure().highlighted).toEqual(note === 0 ? [] : [heads[note - 1]]);
+    await to(heard(4 + note) + 20);
+    expect(measure().highlighted).toEqual([heads[note]]);
+  }
+});
+
+test("a loop's next pass sounds from where the one before ends, and its first head is lit when its note is heard", async () => {
+  latency.mockReturnValue(0.1);
+  /** The time on the fake audio clock each sound is set to sound at: the port's now, the lead and the delay. */
+  const times: number[] = [];
+  play.mockImplementation((_sample: number, _rate: number, delay: number) => {
+    times.push(Date.now() / 1000 + LEAD + delay);
+    return jest.fn();
+  });
+  await act(() => settings.update({ round: 'quarter', metronome: false }));
+  await render(<PracticeScreen />);
+  const { heads } = measure();
+  await press('Loop: off');
+  expect(button('Loop: bar')).toBeTruthy();
+  const opened = Date.now() / 1000;
+  // Rounded to the microsecond; adding 0 makes a rounded -0 a 0.
+  const beats = () => times.map((t) => Math.round((t - opened - LEAD) * 1e6) / 1e6 + 0);
+  await press('Play');
+  // Four seconds of count-in, the bar's quarters from 4 to 7 and its end at 8; looped, they sound again from 8 to 11.
+  // The looped bar is set to sound as Play is pressed, before any frame, so no late frame can delay it.
+  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  const heard = (seconds: number) => (seconds + LEAD + 0.1) * 1000;
+  await advance(heard(8) - 10);
+  expect(measure().highlighted).toEqual([heads[3]]);
+  await advance(30);
+  expect(measure().highlighted).toEqual([heads[0]]);
+  // The looped bar, now playing, sets the one after it to sound from 12, where it ends.
+  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+});
+
+test("pausing a loop cancels every sound set for the pass and for the next one started ahead", async () => {
+  await act(() => settings.update({ round: 'quarter', metronome: false }));
+  await render(<PracticeScreen />);
+  await press('Loop: off');
+  await press('Play');
+  // The bar with its count-in, and the looped bar after it: four clicks and four notes, then four notes.
+  const set = [...cancels];
+  expect(set).toHaveLength(12);
+  await advance(2000);
+  await press('Pause');
+  for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
+  play.mockClear();
+  await advance(60_000);
+  expect(play).not.toHaveBeenCalled();
+});
+
 test('play counts in, then moves the cursor bar by bar; pause stops it', async () => {
   await render(<PracticeScreen />);
   const first = measure().xml;
@@ -147,7 +241,7 @@ test('play counts in, then moves the cursor bar by bar; pause stops it', async (
   // The count-in takes the first four seconds and the first whole note the next four.
   await advance(7000);
   expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
-  await advance(1000);
+  await advance(1000 + LATE);
   expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
   expect(measure().xml).not.toEqual(first);
   await press('Pause');
@@ -175,9 +269,9 @@ test('play starts every note and click of the pass at once on the audio clock, e
   await press('Play');
   const atOne = passCalls(1);
   expect(play.mock.calls).toEqual(atOne);
-  // The cursor still follows by timers, and they start no sound.
+  // The cursor follows the audio clock, and following it starts no sound.
   play.mockClear();
-  await advance(8000);
+  await advance(8000 + LATE);
   expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
   expect(play).not.toHaveBeenCalled();
 
@@ -271,7 +365,7 @@ test('with the loop off, play stops at the end of the sequence and goes back to 
   expect(screen.getByText('Bar 12 of 12')).toBeTruthy();
   await press('Play');
   // A bar of count-in and the last whole note.
-  await advance(8000);
+  await advance(8000 + LATE);
   expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
   expect(button('Play')).toBeTruthy();
 });
@@ -285,7 +379,7 @@ test("a tap on a head moves the cursor to it and plays its note once", async () 
     nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
   });
   const { sample, rate } = bankSample('piano', pitch);
-  expect(play.mock.calls).toEqual([[sample, rate, 0]]);
+  expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
 });
 
 test('a tap on the speed steps it to the next speed and keeps it, wrapping at the fastest', async () => {

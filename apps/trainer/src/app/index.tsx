@@ -21,11 +21,12 @@ import {
   type Rhythm,
 } from '@cnt/core';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
+import { LEAD as AUDIO_LEAD, type Cancel } from '@/audio/AudioPort';
 import { audioApiPort } from '@/audio/audioApiPort';
 import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
@@ -36,11 +37,13 @@ import {
   exercise,
   initialState,
   RANGE,
+  reached,
   reduce,
   soundAt,
   SPEEDS,
   timeline,
   type Cursor,
+  type Entry,
   type Loop,
   type Speed,
 } from '@/player/exercisePlayer';
@@ -102,6 +105,8 @@ export default function PracticeScreen() {
   const [choosingInstrument, setChoosingInstrument] = useState(false);
   /** The key card, shown on the way into series 2. */
   const [keyCard, setKeyCard] = useState(false);
+  /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
+  const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
 
   const windowSize = useWindowDimensions();
   // The screen's own height once laid out, else the window's.
@@ -139,6 +144,9 @@ export default function PracticeScreen() {
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload([...Object.values(BANKS[instrument.id]), CLICK_SAMPLE]), [instrument.id]);
 
+  // Start and prime the audio output on opening, so the first tap and the first pass pay no start-up.
+  useEffect(() => audioApiPort.prime(), []);
+
   // A new instrument can mean a new exercise and always a new bank: pause, which ends the pass scheduled with the old one.
   useEffect(() => dispatch({ type: 'pause' }), [instrument.id]);
 
@@ -163,20 +171,53 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.mode, stored.alaCarte, stored.series, stored.round]);
 
-  // Run the current pass: every sound is started now on the audio clock at its time, and timers move the cursor.
-  useEffect(() => {
-    const entries = timeline(state, range, key);
-    const sounds = entries.flatMap(({ sound, at }) =>
+  /** Starts a pass's sounds on the audio clock, each at its time, shifted by `shift` seconds from the port's start for a pass. */
+  const soundPass = (entries: Entry[], shift: number): Cancel[] =>
+    entries.flatMap(({ sound, at }) =>
       sound?.kind === 'note'
-        ? [playNote(audioApiPort, instrument.id, sound.midi, at)]
+        ? [playNote(audioApiPort, instrument.id, sound.midi, at + shift)]
         : sound?.kind === 'click'
-          ? [playClick(audioApiPort, sound.accent, at)]
+          ? [playClick(audioApiPort, sound.accent, at + shift)]
           : [],
     );
-    const timers = entries.map((entry) => setTimeout(() => dispatch({ type: 'tick', entry }), entry.at * 1000));
+
+  // Run the current pass on the audio clock: every sound is started now at its time after the pass's start, and
+  // each frame ticks the entries the clock has reached, less the output latency, so a head is lit when it is heard.
+  useEffect(() => {
+    const entries = timeline(state, range, key);
+    // A pass a loop started ahead is taken over when it is this one, and silenced otherwise.
+    const early = ahead.current;
+    ahead.current = undefined;
+    const taken = early?.pass === state.pass && entries.length > 0 ? early : undefined;
+    if (early && !taken) early.sounds.forEach((cancel) => cancel());
+    if (entries.length === 0) return;
+    const now = audioApiPort.now();
+    const start = taken?.start ?? now + AUDIO_LEAD;
+    const sounds = taken?.sounds ?? soundPass(entries, 0);
+    // What the pass's end leads to: a loop's next pass, its sounds started now at this pass's end,
+    // a whole pass ahead, so no late frame can delay them.
+    const end = entries[entries.length - 1];
+    const next = reduce(state, { type: 'tick', entry: end });
+    if (next.status === 'playing') {
+      const nextStart = start + end.at;
+      const nextSounds = soundPass(timeline(next, range, key), nextStart - now - AUDIO_LEAD);
+      ahead.current = { pass: next.pass, start: nextStart, sounds: nextSounds };
+    }
+    let ticked = 0;
+    const follow = () => {
+      const due = reached(entries, audioApiPort.now() - audioApiPort.latency() - start);
+      for (; ticked < due; ticked++) dispatch({ type: 'tick', entry: entries[ticked] });
+      if (ticked < entries.length) frame = requestAnimationFrame(follow);
+    };
+    let frame = requestAnimationFrame(follow);
     return () => {
-      timers.forEach(clearTimeout);
+      cancelAnimationFrame(frame);
       sounds.forEach((cancel) => cancel());
+      // A pass left before its end silences the pass it started ahead; one that ended hands it on.
+      if (ticked < entries.length && ahead.current) {
+        ahead.current.sounds.forEach((cancel) => cancel());
+        ahead.current = undefined;
+      }
     };
     // A pass starts only when `pass` changes; ticks within it must not restart it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -208,7 +249,8 @@ export default function PracticeScreen() {
 
   return (
     // With no native header, the screen keeps itself clear of the status bar, a notch and the home indicator.
-    <SafeAreaView style={styles.safe}>
+    // A browser starts audio only from a touch: any touch of the screen starts it.
+    <SafeAreaView style={styles.safe} onPointerUp={() => audioApiPort.prime()}>
       <ScrollView
         contentContainerStyle={styles.screen}
         onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}>
@@ -331,7 +373,13 @@ export default function PracticeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`${bar}: tap a note to hear it`}
                 onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
-                <SvgXml testID="measure" xml={measure.svg(state.cursor)} width={measure.width} height={measure.height} />
+                {/* Through the count-in no head is lit: the first is lit when its note is heard. */}
+                <SvgXml
+                  testID="measure"
+                  xml={measure.svg(state.status === 'count-in' ? null : state.cursor)}
+                  width={measure.width}
+                  height={measure.height}
+                />
               </Pressable>
             </View>
 
@@ -552,7 +600,8 @@ function Chip({
 type Measure = {
   width: number;
   height: number;
-  svg: (cursor: Cursor) => string;
+  /** The measure drawn with a band behind the cursor's heads, or with none. */
+  svg: (cursor: Cursor | null) => string;
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
 };
@@ -588,8 +637,9 @@ function staffMeasures(
   });
 }
 
-/** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side. */
-function withBand(svg: string, line: PhraseLine, cursor: Cursor, pad: number, y: number, h: number) {
+/** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side; with no cursor, none. */
+function withBand(svg: string, line: PhraseLine, cursor: Cursor | null, pad: number, y: number, h: number) {
+  if (!cursor) return svg;
   const xs = line.heads.filter((head) => head.bar === cursor.bar && head.note === cursor.note).map((head) => head.x);
   if (xs.length === 0) return svg;
   const left = Math.min(...xs) - pad;

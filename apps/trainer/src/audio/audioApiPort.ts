@@ -2,21 +2,25 @@ import { Asset } from 'expo-asset';
 import { Platform } from 'react-native';
 import { AudioContext, AudioManager, type AudioBuffer } from 'react-native-audio-api';
 
-import type { AudioPort, SampleAsset } from './AudioPort';
+import { LEAD, type AudioPort, type SampleAsset } from './AudioPort';
 
 let context: AudioContext | undefined;
+/** Whether the silent primer has been played. */
+let primed = false;
 /** The clock's time the plays of the current task count their delays from, so a pass's sounds share one origin. */
 let origin: number | undefined;
 /** Each sample's buffer, decoded once on preload or first use and kept. */
 const buffers = new Map<SampleAsset, Promise<AudioBuffer>>();
 
-/** The one audio context, made on first use, with the session set to sound with the silent switch on. */
+/** The one audio context, made on first use, with the session set to sound with the silent switch on, and started. */
 function audio(): AudioContext {
   if (!context) {
     // Sound even with the phone's silent switch on: the student asked for it.
     AudioManager.setSystemOptions({ ios: { category: 'playback' } });
     context = new AudioContext();
   }
+  // A browser keeps a context suspended until the page has been used.
+  if (context.state === 'suspended') void context.resume();
   return context;
 }
 
@@ -46,11 +50,25 @@ export const audioApiPort: AudioPort = {
   preload(samples) {
     samples.forEach(bufferFor);
   },
-  play(sample, rate, delay = 0) {
+  prime() {
     const ctx = audio();
-    // A browser keeps a context suspended until the page has been used.
-    if (ctx.state === 'suspended') void ctx.resume();
-    const at = now(ctx) + delay;
+    if (primed) return;
+    primed = true;
+    // One silent frame through the output the notes take wakes it before the first note.
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    source.connect(ctx.destination);
+    source.start(ctx.currentTime);
+  },
+  now() {
+    return now(audio());
+  },
+  latency() {
+    return audio().outputLatency || 0;
+  },
+  play(sample, rate, delay) {
+    const ctx = audio();
+    const at = delay === undefined ? ctx.currentTime : now(ctx) + LEAD + delay;
     let source: ReturnType<AudioContext['createBufferSource']> | undefined;
     let cancelled = false;
     void bufferFor(sample).then((buffer) => {

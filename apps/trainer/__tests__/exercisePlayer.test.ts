@@ -4,6 +4,7 @@ import {
   exercise,
   initialState,
   RANGE,
+  reached,
   reduce,
   soundAt,
   timeline,
@@ -388,4 +389,30 @@ test('at 1x a 3/8 bar counts in three eighth clicks in 1.5 seconds, its eighths 
   expect(twoFourNotes.map((e) => e.at)).toEqual([2, 2.5]);
   const threeFour = run(initialState(5, { mode: 'a-la-carte', params: THREE_QUARTERS }), { type: 'play' });
   expect(timeline(threeFour, RANGE).find((e) => e.sound?.kind === 'note')!.at).toBe(3);
+});
+
+test('reached counts the entries a fake audio clock has come to: none before its time, each from it', () => {
+  const state = run(initialState(5), { type: 'nextRound' }, { type: 'nextRound' }, { type: 'play' });
+  const entries = timeline(state, RANGE);
+  // The clock as the screen reads it: its time less the output latency, against the pass's start.
+  const start = 10.05;
+  const latency = 0.1;
+  const position = (clock: number) => clock - latency - start;
+  expect(reached(entries, position(start))).toBe(0);
+  for (const [i, entry] of entries.entries()) {
+    const heard = start + latency + entry.at;
+    const before = reached(entries, position(heard - 0.001));
+    const from = reached(entries, position(heard));
+    expect(entries.slice(0, before).every((e) => e.at < entry.at)).toBe(true);
+    expect(from).toBeGreaterThan(i);
+  }
+  expect(reached(entries, position(1000))).toBe(entries.length);
+  // The head the cursor is on at a moment is the last note reached by then.
+  const lit = (clock: number) => entries.slice(0, reached(entries, position(clock))).filter((e) => e.cursor).at(-1)?.cursor;
+  expect(lit(start + latency + 3.999)).toBeUndefined();
+  expect(lit(start + latency + 4)).toEqual({ bar: 0, note: 0 });
+  expect(lit(start + latency + 4.999)).toEqual({ bar: 0, note: 0 });
+  expect(lit(start + latency + 5)).toEqual({ bar: 0, note: 1 });
+  expect(lit(start + latency + 5.999)).toEqual({ bar: 0, note: 1 });
+  expect(lit(start + latency + 6)).toEqual({ bar: 0, note: 2 });
 });
