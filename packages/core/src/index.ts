@@ -24,9 +24,20 @@ export { LilyPondError, parsePhrase, printPhrase } from "./music/lilypond";
 
 export { generateExercise, paramsInWords } from "./curriculum/generator";
 export type { ExerciseParams, PitchRange, Rhythm, SequenceType } from "./curriculum/generator";
-export { curriculum, nextRound, roundExercise, roundParams } from "./curriculum/curriculum";
+export {
+  barGroups,
+  curriculum,
+  groupInWords,
+  nextGroup,
+  nextRound,
+  roundExercise,
+  roundParams,
+  seriesGroups,
+} from "./curriculum/curriculum";
 export { keyScale, majorKey, scalePitches } from "./curriculum/key";
-export type { Curriculum, Round, Series } from "./curriculum/curriculum";
+export { practicePass } from "./curriculum/practice";
+export type { Pass, Phase } from "./curriculum/practice";
+export type { BarGroup, Curriculum, Round, Series } from "./curriculum/curriculum";
 
 export { phraseScene, quarterNoteScene, repeatedHeadOffsets, resolveHead } from "./notation/scene";
 export type {
@@ -44,8 +55,8 @@ export { colourblindSafe, OKABE_ITO } from "./notation/palette";
 
 export { frequency, noteEvents, soundingPitch } from "./playback/note";
 export type { NoteEvent } from "./playback/note";
-export { clickEvents, phraseEvents } from "./playback/phrase";
-export type { ClickEvent, PhraseEvent } from "./playback/phrase";
+export { clickEvents, passEvents, phraseEvents } from "./playback/phrase";
+export type { ClickEvent, PassEvents, PhraseEvent } from "./playback/phrase";
 
 export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano } from "./instruments/instrument";
 export type { Instrument, Template } from "./instruments/instrument";

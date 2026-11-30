@@ -4,6 +4,7 @@
 import { add, duration, type Duration } from "../music/duration";
 import { midiNumber, noteDuration, type Phrase, type TimeSignature } from "../music/phrase";
 import { frequency, soundingPitch, type NoteEvent } from "./note";
+import type { Phase } from "../curriculum/practice";
 
 /** A note event with the bar and the note within the bar it was written at. */
 export type PhraseEvent = NoteEvent & { bar: number; note: number };
@@ -47,6 +48,36 @@ export function phraseEvents(phrase: Phrase, transposition: number, bpm: number)
     });
   });
   return events;
+}
+
+/** What a practice pass sounds and lights, timed in seconds from its start. */
+export interface PassEvents {
+  /** A click on every beat, in every phase. */
+  clicks: ClickEvent[];
+  /** The notes, sounding only while the learner listens to them. */
+  notes: PhraseEvent[];
+  /** When each beat's marker is lit, numbered from 0 across the bars, in every phase. */
+  markers: { beat: number; start: number }[];
+  /** When each note's head is lit: in every phase but listening to the beats alone. */
+  heads: { bar: number; note: number; start: number }[];
+  /** The pass's length. */
+  end: number;
+}
+
+/**
+ * One practice pass of a phrase (a group's bars) in a phase, at `bpm` beats
+ * of the time signature's beat unit, at sounding pitch.
+ */
+export function passEvents(phrase: Phrase, phase: Phase, transposition: number, bpm: number): PassEvents {
+  const clicks = clickEvents(phrase.time, phrase.bars.length, bpm);
+  const events = phraseEvents(phrase, transposition, bpm);
+  return {
+    clicks,
+    notes: phase === "listen-notes" ? events : [],
+    markers: clicks.map((c, beat) => ({ beat, start: c.start })),
+    heads: phase === "listen-beats" ? [] : events.map(({ bar, note, start }) => ({ bar, note, start })),
+    end: (phrase.bars.length * phrase.time.beats * 60) / bpm,
+  };
 }
 
 /** One click a beat for `bars` bars at `bpm`, the first beat of each bar accented. */

@@ -69,14 +69,21 @@ export function generateExercise(params: ExerciseParams, seed: number, range: Pi
   return {
     time: barTime(n, base),
     key: majorKey(key),
-    bars: barPitches(params.sequenceType, random, range, key, n).map((bar) =>
+    bars: barPitches(params.sequenceType, random, range, key, n, params.rhythm).map((bar) =>
       bar.map((pitch) => ({ pitch, base, dots: 0, tie: false })),
     ),
   };
 }
 
 /** Each bar's pitches, a pitch a note, for a sequence type. */
-function barPitches(type: SequenceType, random: () => number, range: PitchRange, key: string, n: number): Pitch[][] {
+function barPitches(
+  type: SequenceType,
+  random: () => number,
+  range: PitchRange,
+  key: string,
+  n: number,
+  rhythm: Rhythm,
+): Pitch[][] {
   const bars = (count: number, pitchAt: (bar: number, note: number) => Pitch) =>
     Array.from({ length: count }, (_, bar) => Array.from({ length: n }, (_, note) => pitchAt(bar, note)));
   if (type === "one-pitch") {
@@ -120,8 +127,15 @@ function barPitches(type: SequenceType, random: () => number, range: PitchRange,
     pair = [scale[first], scale[other < first ? other : other + 1]];
   }
   const notes = bars(SCALE_BARS, () => pair[pick(random, 0, 1, "range")]);
-  // Both pitches are heard: if the draw gave only one, the last note takes the other.
-  if (notes.flat().every((p) => p === notes[0][0])) notes[SCALE_BARS - 1][n - 1] = pair.find((p) => p !== notes[0][0])!;
+  const other = (p: Pitch) => (p === pair[0] ? pair[1] : pair[0]);
+  const onePitch = (pitches: Pitch[]) => pitches.every((p) => p === pitches[0]);
+  if (rhythm === "eighth" && n > 1) {
+    // A bar of eighths carries both pitches: where a bar's draw gave one, its last note takes the other.
+    for (const bar of notes) if (onePitch(bar)) bar[n - 1] = other(bar[0]);
+  } else if (onePitch(notes.flat())) {
+    // Both pitches are heard: if the draw gave only one, the last note takes the other.
+    notes[SCALE_BARS - 1][n - 1] = other(notes[0][0]);
+  }
   return notes;
 }
 

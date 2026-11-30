@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clickEvents, frequency, parsePhrase, phraseEvents } from "../../src/index.ts";
+import { clickEvents, frequency, parsePhrase, passEvents, phraseEvents, type Phase } from "../../src/index.ts";
 
 const quarters = parsePhrase("\\time 4/4 \\key c \\major c'4 d'4 e'4 f'4 | g'1");
 
@@ -61,6 +61,67 @@ test("phraseEvents times the beat as the time signature's beat unit", () => {
     events.map((e) => e.start),
     [0, 1, 2],
   );
+});
+
+const PHASES: Phase[] = ["listen-beats", "listen-notes", "try-fingering", "try-playing"];
+/** Two bars of eighths, as the generator gives them: 4/4, a beat a pair. */
+const eighths = parsePhrase(
+  "\\time 4/4 \\key c \\major c'8 d'8 c'8 d'8 c'8 d'8 c'8 d'8 | d'8 c'8 d'8 c'8 d'8 c'8 d'8 c'8",
+);
+
+test("passEvents clicks the four quarter beats of an eighth bar, a pair of eighths a beat, the downbeats accented", () => {
+  const { clicks } = passEvents(eighths, "listen-notes", 0, 60);
+  assert.deepEqual(
+    clicks.map((c) => [c.start, c.accent]),
+    [0, 1, 2, 3, 4, 5, 6, 7].map((beat) => [beat, beat % 4 === 0]),
+  );
+  const pairs = passEvents(eighths, "listen-notes", 0, 60).notes.filter((n) => n.note % 2 === 0);
+  assert.deepEqual(
+    pairs.map((n) => n.start),
+    clicks.map((c) => c.start),
+  );
+});
+
+test("passEvents clicks and lights a marker on every beat in every phase", () => {
+  for (const phase of PHASES) {
+    const pass = passEvents(quarters, phase, 0, 120);
+    assert.deepEqual(pass.clicks, clickEvents(quarters.time, 2, 120), phase);
+    assert.deepEqual(
+      pass.markers,
+      pass.clicks.map((c, beat) => ({ beat, start: c.start })),
+      phase,
+    );
+  }
+});
+
+test("passEvents sounds the notes only in listen-notes", () => {
+  for (const phase of PHASES) {
+    const { notes } = passEvents(quarters, phase, -2, 60);
+    assert.deepEqual(notes, phase === "listen-notes" ? phraseEvents(quarters, -2, 60) : [], phase);
+  }
+});
+
+test("passEvents lights no head in listen-beats and every head at its note's start in the other phases", () => {
+  assert.deepEqual(passEvents(quarters, "listen-beats", 0, 60).heads, []);
+  for (const phase of PHASES.slice(1)) {
+    assert.deepEqual(
+      passEvents(quarters, phase, 0, 60).heads,
+      [
+        { bar: 0, note: 0, start: 0 },
+        { bar: 0, note: 1, start: 1 },
+        { bar: 0, note: 2, start: 2 },
+        { bar: 0, note: 3, start: 3 },
+        { bar: 1, note: 0, start: 4 },
+      ],
+      phase,
+    );
+  }
+});
+
+test("passEvents ends after the phrase's bars", () => {
+  assert.equal(passEvents(quarters, "listen-beats", 0, 60).end, 8);
+  assert.equal(passEvents(quarters, "try-playing", 0, 120).end, 4);
+  assert.equal(passEvents(parsePhrase("\\time 3/8 \\key c \\major c'8 d'8 e'8"), "listen-notes", 0, 60).end, 3);
 });
 
 test("clickEvents clicks each beat with the downbeats accented", () => {

@@ -10,6 +10,7 @@ const PIANO_JSON = {
   start: { lowest: 60, highest: 67 },
   range: { lowest: 48, highest: 84 },
   keys: ["C", "G", "F"],
+  fingeringIsPlaying: true,
 };
 
 /** The pitches of the keys an SVG draws pressed. */
@@ -52,7 +53,7 @@ test("fingeringSvg throws an InstrumentError for B2 and C#6, just outside the pi
 });
 
 test("loadInstrument names a missing field", () => {
-  for (const field of ["id", "name", "template", "transposition", "start", "range", "keys"]) {
+  for (const field of ["id", "name", "template", "transposition", "start", "range", "keys", "fingeringIsPlaying"]) {
     const json: Record<string, unknown> = { ...PIANO_JSON };
     delete json[field];
     assert.throws(() => loadInstrument(json), isInstrumentError(field), field);
@@ -67,6 +68,13 @@ test("loadInstrument names a field of the wrong type", () => {
     isInstrumentError("range.lowest"),
   );
   assert.throws(() => loadInstrument({ ...PIANO_JSON, keys: ["C", 7, "F"] }), isInstrumentError("keys[1]"));
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, fingeringIsPlaying: "yes" }), isInstrumentError("fingeringIsPlaying"));
+  assert.throws(() => loadInstrument({ ...PIANO_JSON, fingeringIsPlaying: 0 }), isInstrumentError("fingeringIsPlaying"));
+});
+
+test("fingering is playing on the piano and not on the mandolin", () => {
+  assert.equal(piano.fingeringIsPlaying, true);
+  assert.equal(mandolin.fingeringIsPlaying, false);
 });
 
 test("loadInstrument refuses a template other than the keyboard and the fretboard", () => {
@@ -100,6 +108,7 @@ const MANDOLIN_JSON = {
   start: { lowest: 62, highest: 76 },
   range: { lowest: 55, highest: 83 },
   keys: ["G", "D", "A"],
+  fingeringIsPlaying: false,
   tuning: [55, 62, 69, 76],
   frets: 12,
 };

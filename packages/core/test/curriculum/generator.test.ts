@@ -246,6 +246,63 @@ test("the chromatic domain's exercises are in C unless a key is given, and carry
   assert.deepEqual(inG.bars, generateExercise(params(4, "chromatic"), 1, RANGE).bars);
 });
 
+test("every bar of eighths in the two-pitch sequences carries both pitches, over many seeds, keys and ranges", () => {
+  for (const type of ["two-fixed", "two-varying"] as SequenceType[]) {
+    for (const key of KEYS) {
+      for (const range of SCALE_RANGES) {
+        for (const n of [2, 5, 8]) {
+          for (const seed of SEEDS) {
+            const phrase = generateExercise(scaleParams(n, type, key, "eighth"), seed, range);
+            phrase.bars.forEach((bar, b) => {
+              const heard = new Set(bar.map((note) => midiNumber(note.pitch!)));
+              assert.equal(heard.size, 2, `${type} ${key} ${n} eighths seed ${seed} bar ${b}`);
+            });
+          }
+        }
+      }
+    }
+  }
+});
+
+/**
+ * Series 2's and 3's exercises in C over the piano's start (C4 to G4) as the
+ * generator gave them before every eighth bar carried both pitches
+ * (session 27), each bar's MIDI pitches.
+ */
+const BEFORE: Record<string, string[]> = {
+  "two-fixed half 1": ["67 60", "67 67", "67 60", "67 67"],
+  "two-fixed quarter 2026": ["60 60 67 67", "60 60 67 67", "60 60 60 67", "60 60 60 60"],
+  "two-fixed eighth 1": ["67 60 67 67 67 60 67 67", "60 67 60 60 60 60 60 60", "60 60 60 67 60 60 60 60", "67 67 60 60 67 67 67 60"],
+  "two-varying half 7": ["62 62", "62 60", "60 60", "62 62"],
+  "two-varying quarter 1": ["60 60 60 65", "60 60 65 60", "65 65 65 65", "65 65 65 65"],
+  "two-varying eighth 1": ["60 60 60 65 60 60 65 60", "65 65 65 65 65 65 65 65", "65 60 65 65 65 65 60 60", "65 65 60 60 60 65 60 65"],
+};
+
+test("the same seed gives the two-pitch sequences the bars they gave before, but a one-pitch eighth bar's last note", () => {
+  const range = { lowest: 60, highest: 67 };
+  for (const [name, before] of Object.entries(BEFORE)) {
+    const [type, rhythm, seed] = name.split(" ");
+    const n = BASES[rhythm as Rhythm];
+    const phrase = generateExercise(scaleParams(n, type as SequenceType, "C", rhythm as Rhythm), Number(seed), range);
+    const bars = phrase.bars.map((bar) => bar.map((note) => midiNumber(note.pitch!)));
+    before.forEach((was, b) => {
+      const pitches = was.split(" ").map(Number);
+      if (rhythm === "eighth" && new Set(pitches).size === 1) {
+        assert.deepEqual(bars[b].slice(0, -1), pitches.slice(0, -1), `${name} bar ${b}`);
+        assert.notEqual(bars[b][n - 1], pitches[n - 1], `${name} bar ${b} takes the other pitch last`);
+      } else {
+        assert.deepEqual(bars[b], pitches, `${name} bar ${b}`);
+      }
+    });
+  }
+  // Series 3's eighths, seed 1: the second bar drew one pitch and now ends on the other.
+  const eighths = generateExercise(scaleParams(8, "two-varying", "C", "eighth"), 1, range);
+  assert.deepEqual(
+    eighths.bars[1].map((note) => midiNumber(note.pitch!)),
+    [65, 65, 65, 65, 65, 65, 65, 60],
+  );
+});
+
 test("paramsInWords names the scale domain's sequences, the scale's own and its random notes by their key", () => {
   assert.equal(paramsInWords(scaleParams(2, "two-fixed", "C", "half")), "tonic and fifth · 2 half notes");
   assert.equal(paramsInWords(scaleParams(8, "two-varying", "G", "eighth")), "two pitches · 8 beamed eighths");

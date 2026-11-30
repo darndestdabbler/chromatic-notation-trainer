@@ -1,16 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  barGroups,
   curriculum,
   generateExercise,
+  groupInWords,
   majorKey,
   mandolin,
   midiNumber,
+  nextGroup,
   nextRound,
+  parsePhrase,
   piano,
   roundExercise,
   roundParams,
   scalePitches,
+  seriesGroups,
   type Note,
   type Rhythm,
 } from "../../src/index.ts";
@@ -245,4 +250,101 @@ test("nextRound goes through each series' rounds, on from its last to the next s
 test("nextRound names an unknown series or round", () => {
   assert.throws(() => nextRound(4, "half"), /series: 4/);
   assert.throws(() => nextRound(2, "whole"), /series 2: whole/);
+});
+
+const C4_C6 = { lowest: 60, highest: 84 };
+
+test("series 1 is one run of 42 groups over 48 bars: 12 whole, 12 half, 6 of two quarter bars, 12 eighth", () => {
+  const groups = seriesGroups(1, 7, C4_C6);
+  assert.equal(groups.length, 42);
+  assert.deepEqual(
+    groups.map((g) => [g.round, g.bar, g.phrase.bars.length]),
+    [
+      ...Array.from({ length: 12 }, (_, i) => ["whole", 1 + i, 1]),
+      ...Array.from({ length: 12 }, (_, i) => ["half", 13 + i, 1]),
+      ...Array.from({ length: 6 }, (_, i) => ["quarter", 25 + 2 * i, 2]),
+      ...Array.from({ length: 12 }, (_, i) => ["eighth", 37 + i, 1]),
+    ],
+  );
+});
+
+test("series 1's groups name their place in words", () => {
+  const groups = seriesGroups(1, 7, C4_C6);
+  assert.equal(groupInWords(groups, 0, 1), "Series 1 · bar 1 of 48");
+  assert.equal(groupInWords(groups, 12, 1), "Series 1 · bar 13 of 48");
+  assert.equal(groupInWords(groups, 24, 1), "Series 1 · bars 25–26 of 48");
+  assert.equal(groupInWords(groups, 29, 1), "Series 1 · bars 35–36 of 48");
+  assert.equal(groupInWords(groups, 41, 1), "Series 1 · bar 48 of 48");
+});
+
+test("a series' run is its rounds' exercises' bars in order for the same seed, each group in its round's time and key", () => {
+  for (const [series, range, key] of [
+    [1, C4_C6, "C"],
+    [2, piano.start, "G"],
+    [3, mandolin.start, "D"],
+  ] as const) {
+    for (const seed of [1, 2026]) {
+      const groups = seriesGroups(series, seed, range, key);
+      const exercises = curriculum.series[series - 1].rounds.map((r) => roundExercise(series, r.id, seed, range, key));
+      assert.deepEqual(
+        groups.flatMap((g) => g.phrase.bars),
+        exercises.flatMap((e) => e.bars),
+      );
+      for (const g of groups) {
+        const exercise = roundExercise(series, g.round, seed, range, key);
+        assert.deepEqual([g.phrase.time, g.phrase.key], [exercise.time, exercise.key]);
+      }
+    }
+  }
+});
+
+test("quarters are two bars a group in every series; other rhythms one", () => {
+  for (const series of [1, 2, 3]) {
+    for (const g of seriesGroups(series, 42, series === 1 ? C4_C6 : piano.start)) {
+      assert.equal(g.phrase.bars.length, g.round === "quarter" ? 2 : 1, `series ${series} ${g.round} bar ${g.bar}`);
+    }
+  }
+});
+
+test("an à la carte exercise is one run of groups, named with no series", () => {
+  const scale = generateExercise(
+    { notesPerMeasure: 4, rhythm: "quarter", pitchDomain: "scale", sequenceType: "scale", rhythmType: "uniform", key: "G" },
+    3,
+    C4_C6,
+  );
+  const groups = barGroups(scale);
+  assert.deepEqual(
+    groups.map((g) => [g.round, g.bar, g.phrase.bars]),
+    [0, 2, 4, 6].map((b) => ["", b + 1, scale.bars.slice(b, b + 2)]),
+  );
+  assert.equal(groupInWords(groups, 1), "Bars 3–4 of 8");
+
+  const halves = barGroups(roundExercise(1, "half", 3, C4_C6));
+  assert.equal(halves.length, 12);
+  assert.equal(groupInWords(halves, 2), "Bar 3 of 12");
+});
+
+test("a lone last bar of quarters is a group of its own", () => {
+  const three = parsePhrase("\\time 4/4 \\key c \\major c'4 c'4 c'4 c'4 | d'4 d'4 d'4 d'4 | e'4 e'4 e'4 e'4");
+  assert.deepEqual(
+    barGroups(three).map((g) => [g.bar, g.phrase.bars.length]),
+    [
+      [1, 2],
+      [3, 1],
+    ],
+  );
+});
+
+test("nextGroup goes through a series' groups, on from its last to the next series' first, and ends after series 3", () => {
+  assert.deepEqual(nextGroup(1, 0, 42), { series: 1, group: 1 });
+  assert.deepEqual(nextGroup(1, 40, 42), { series: 1, group: 41 });
+  assert.deepEqual(nextGroup(1, 41, 42), { series: 2, group: 0 });
+  assert.deepEqual(nextGroup(2, 9, 10), { series: 3, group: 0 });
+  assert.equal(nextGroup(3, 9, 10), undefined);
+  assert.equal(seriesGroups(2, 1, piano.start).length, 10);
+});
+
+test("nextGroup and seriesGroups name an unknown series", () => {
+  assert.throws(() => nextGroup(4, 0, 1), (e: unknown) => e instanceof RangeError && /series: 4/.test(e.message));
+  assert.throws(() => seriesGroups(0, 1, C4_C6), (e: unknown) => e instanceof RangeError && /series: 0/.test(e.message));
 });
