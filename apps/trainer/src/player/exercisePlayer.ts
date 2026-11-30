@@ -1,64 +1,80 @@
 import {
-  clickEvents,
+  barGroups,
   curriculum,
   generateExercise,
   midiNumber,
-  nextRound,
-  phraseEvents,
+  nextGroup,
+  passEvents,
   piano,
-  roundExercise,
+  practicePass,
+  seriesGroups,
   soundingPitch,
+  type BarGroup,
   type ExerciseParams,
-  type Phrase,
+  type Instrument,
+  type Pass,
   type PitchRange,
 } from '@cnt/core';
 
 import type { Mode } from '@/settings/settingsStore';
 
-// The exercise player as a plain state machine. `reduce` is pure; the screen
-// sounds each entry of a pass's `timeline` on the audio clock and, as that
-// clock reaches it (`reached`), dispatches it back as a `tick`. Every play, loop and change of speed or loop starts a
-// new pass, so a tick from an earlier pass is ignored.
+// The exercise player as a plain state machine: it plays a bar group pass
+// after pass, each pass as the core's practice recipe gives it. `reduce` is
+// pure; the screen sounds each entry of a pass's `timeline` on the audio
+// clock and, as that clock reaches it (`reached`), dispatches it back as a
+// `tick`. Every play, move and change of speed starts a new pass, so a tick
+// from an earlier pass is ignored.
 
-export type Status = 'stopped' | 'count-in' | 'playing' | 'paused';
-/** Where play goes at the end: stop at the sequence's end (off), or loop the bar or the sequence. */
-export type Loop = 'off' | 'bar' | 'sequence';
+export type Status = 'stopped' | 'playing' | 'paused';
 export type Cursor = { bar: number; note: number };
 
-/** The speeds the learner picks from; 1 plays at `BASE_BPM`. */
+/** The pass counts the loop button steps through: null loops until Next. */
+export const PASS_COUNTS = [null, 1, 2, 5, 10] as const;
+export type PassCount = (typeof PASS_COUNTS)[number];
+
+/** The speeds the learner picks from, each scaling the recipe's: 1 plays its passes as it gives them. */
 export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-/** Quarter-note beats a minute at 1x. */
+/** Quarter-note beats a minute for a pass at full speed and 1x. */
 export const BASE_BPM = 60;
 
 export interface PlayerState {
   status: Status;
-  cursor: Cursor;
-  loop: Loop;
-  speed: Speed;
-  /** Whether the metronome clicks under the play-along; the count-in clicks either way. */
-  metronome: boolean;
-  /** The training program's round, or the learner's own parameters (à la carte). */
+  /** The training program's series, or the learner's own parameters (à la carte). */
   mode: Mode;
   /** The parameters the exercise is generated from in à la carte. */
   params: ExerciseParams;
   series: number;
-  round: string;
+  /** The group played, from 0: of the series' run in the program, of the exercise's à la carte. */
+  group: number;
   seed: number;
+  /** The passes of the group played so far: so the pass being played, from 0. */
+  played: number;
+  /** How many passes the group plays before stopping on it; null loops until Next. */
+  passes: PassCount;
+  /** Scales the recipe's speeds. */
+  speed: Speed;
+  /** Whether the recipe's half-speed passes are played; off, only its full-speed ones are. */
+  halfSpeedFirst: boolean;
+  /** The beat marker lit, numbered from 0 across the group's bars, or none. */
+  beat: number | null;
+  /** The note whose heads are lit, or none. */
+  head: Cursor | null;
   /** Counts the passes started, so the screen knows when to run a new timeline. */
   pass: number;
 }
 
 export type Sound = { kind: 'note'; midi: number } | { kind: 'click'; accent: boolean };
 
-/** One thing due in a pass: what to sound, where the cursor moves, or the pass's end. */
+/** One thing due in a pass: what to sound, the beat marker or head lit from then, or the pass's end. */
 export interface Entry {
   /** Seconds from the start of the pass. */
   at: number;
   pass: number;
   sound: Sound | null;
-  cursor: Cursor | null;
+  beat: number | null;
+  head: Cursor | null;
   end: boolean;
 }
 
@@ -70,13 +86,12 @@ export type Action =
   | { type: 'toStart' }
   | { type: 'next' }
   | { type: 'tick'; entry: Entry }
-  | { type: 'setLoop'; loop: Loop }
+  | { type: 'setPasses'; passes: PassCount }
   | { type: 'setSpeed'; speed: Speed }
-  | { type: 'setMetronome'; metronome: boolean }
+  | { type: 'setHalfSpeedFirst'; halfSpeedFirst: boolean }
   | { type: 'newSeed'; seed: number }
-  | { type: 'nextRound' }
-  /** To a round of the program: of the given series, else of the current one. */
-  | { type: 'setRound'; round: string; series?: number }
+  /** To a group of a series of the program. */
+  | { type: 'goTo'; series: number; group: number }
   | { type: 'setMode'; mode: Mode }
   | { type: 'setParams'; params: ExerciseParams };
 
@@ -86,122 +101,148 @@ export type Action =
  */
 export const RANGE: PitchRange = { lowest: 60, highest: 84 };
 
-const START: Cursor = { bar: 0, note: 0 };
-
 /** Seconds below which two times computed different ways are the same time. */
 const EPSILON = 1e-9;
 
 /**
- * Stopped, the loop off, in the given mode (the program unless given) on
- * the given series (1 unless given) and round (its first unless given), with the given à la carte
- * parameters (the first round's unless given), at the given speed (1x unless
- * given) and with the metronome on unless turned off.
+ * Stopped on the group's first pass, looping until Next, in the given mode
+ * (the program unless given) on the given series (1 unless given) and group
+ * (its first unless given), with the given à la carte parameters (series 1's
+ * first round's unless given), at the given speed (1x unless given) and with
+ * half speed first unless turned off.
  */
 export function initialState(
   seed: number,
   {
     speed = 1,
-    metronome = true,
+    halfSpeedFirst = true,
     mode = 'program',
     params,
-    series: id = 1,
-    round,
-  }: { speed?: Speed; metronome?: boolean; mode?: Mode; params?: ExerciseParams; series?: number; round?: string } = {},
+    series = 1,
+    group = 0,
+  }: {
+    speed?: Speed;
+    halfSpeedFirst?: boolean;
+    mode?: Mode;
+    params?: ExerciseParams;
+    series?: number;
+    group?: number;
+  } = {},
 ): PlayerState {
-  const series = curriculum.series.find((s) => s.id === id)!;
   return {
     status: 'stopped',
-    cursor: START,
-    loop: 'off',
-    speed,
-    metronome,
     mode,
     params: params ?? curriculum.series[0].rounds[0].params,
-    series: series.id,
-    round: round ?? series.rounds[0].id,
+    series,
+    group,
     seed,
+    played: 0,
+    passes: null,
+    speed,
+    halfSpeedFirst,
+    beat: null,
+    head: null,
     pass: 0,
   };
 }
 
-const active = (state: PlayerState) => state.status === 'count-in' || state.status === 'playing';
+const playing = (state: PlayerState) => state.status === 'playing';
 
 export function reduce(state: PlayerState, action: Action): PlayerState {
   switch (action.type) {
     case 'play':
-      return active(state) ? state : { ...state, status: 'count-in', pass: state.pass + 1 };
+      return playing(state) ? state : { ...state, status: 'playing', beat: null, head: null, pass: state.pass + 1 };
     case 'pause':
-      return active(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
+      return playing(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
     case 'replayNote':
-      return { ...state, status: 'paused', cursor: action.cursor, pass: state.pass + 1 };
+      return { ...state, status: 'paused', beat: null, head: action.cursor, pass: state.pass + 1 };
     case 'back': {
-      // To the start of the cursor's bar, or from a bar's start to the bar before.
-      const { bar, note } = state.cursor;
-      if (bar === 0 && note === 0) return state;
-      return moveTo(state, { bar: note > 0 ? bar : bar - 1, note: 0 });
+      if (state.group > 0) return moveTo(state, state.series, state.group - 1);
+      // In the program, back from a series' first group into the series before's last.
+      const before = curriculum.series[curriculum.series.findIndex((s) => s.id === state.series) - 1];
+      if (state.mode === 'a-la-carte' || !before) return state;
+      return moveTo(state, before.id, groups({ ...state, series: before.id }, RANGE).length - 1);
     }
     case 'toStart':
-      return moveTo(state, START);
+      return state.group > 0 ? moveTo(state, state.series, 0) : state;
     case 'next': {
-      // The bar count does not depend on the range, so the player's own range gives it.
-      const bar = state.cursor.bar + 1;
-      if (bar >= exercise(state, RANGE).bars.length) return state;
-      return moveTo(state, { bar, note: 0 });
+      // The group count does not depend on the range, so the player's own range gives it.
+      const count = groups(state, RANGE).length;
+      if (state.mode === 'a-la-carte') {
+        return state.group + 1 < count ? moveTo(state, state.series, state.group + 1) : state;
+      }
+      // On through the series, then into the next series' first group.
+      const next = nextGroup(state.series, state.group, count);
+      return next ? moveTo(state, next.series, next.group) : state;
     }
     case 'tick': {
       const { entry } = action;
-      if (entry.pass !== state.pass || !active(state)) return state;
+      if (entry.pass !== state.pass || !playing(state)) return state;
       if (entry.end) {
-        if (state.loop === 'off') return { ...state, status: 'stopped', cursor: START, pass: state.pass + 1 };
-        const cursor = state.loop === 'bar' ? { bar: state.cursor.bar, note: 0 } : START;
-        return { ...state, status: 'playing', cursor, pass: state.pass + 1 };
+        // On to the group's next pass, or with a count set, stopped on the group once it has played them.
+        const played = state.played + 1;
+        const done = state.passes !== null && played >= state.passes;
+        return done
+          ? { ...state, status: 'stopped', played: 0, beat: null, head: null, pass: state.pass + 1 }
+          : { ...state, played, beat: null, head: null, pass: state.pass + 1 };
       }
-      return entry.cursor ? { ...state, status: 'playing', cursor: entry.cursor } : state;
+      if (entry.beat === null && entry.head === null) return state;
+      return { ...state, beat: entry.beat ?? state.beat, head: entry.head ?? state.head };
     }
-    case 'setLoop':
-      return { ...state, loop: action.loop, pass: active(state) ? state.pass + 1 : state.pass };
+    case 'setPasses':
+      return { ...state, passes: action.passes };
     case 'setSpeed':
-      return { ...state, speed: action.speed, pass: active(state) ? state.pass + 1 : state.pass };
-    case 'setMetronome':
-      return { ...state, metronome: action.metronome, pass: active(state) ? state.pass + 1 : state.pass };
+      return { ...state, speed: action.speed, pass: playing(state) ? state.pass + 1 : state.pass };
+    case 'setHalfSpeedFirst':
+      return { ...state, halfSpeedFirst: action.halfSpeedFirst, pass: playing(state) ? state.pass + 1 : state.pass };
     case 'newSeed':
-      return { ...state, seed: action.seed, status: 'stopped', cursor: START, pass: state.pass + 1 };
-    case 'nextRound': {
-      // On through the series' rounds, then into the next series.
-      const next = nextRound(state.series, state.round);
-      return next ? restart({ ...state, ...next }) : state;
-    }
-    case 'setRound':
-      return restart({ ...state, series: action.series ?? state.series, round: action.round });
+      return restart({ ...state, seed: action.seed, group: 0 });
+    case 'goTo':
+      return restart({ ...state, series: action.series, group: action.group });
     case 'setMode':
-      return restart({ ...state, mode: action.mode });
+      return restart({ ...state, mode: action.mode, group: 0 });
     case 'setParams':
-      return restart({ ...state, params: action.params });
+      return restart({ ...state, params: action.params, group: 0 });
   }
 }
 
-/** The state stopped at the start of its (new) exercise, with a new pass. */
+/** The state stopped on its (new) group's first pass, with a new pass. */
 function restart(state: PlayerState): PlayerState {
-  return { ...state, status: 'stopped', cursor: START, pass: state.pass + 1 };
+  return { ...state, status: 'stopped', played: 0, beat: null, head: null, pass: state.pass + 1 };
 }
 
-/** The state with the cursor moved, a new pass started from there when playing. */
-function moveTo(state: PlayerState, cursor: Cursor): PlayerState {
-  return { ...state, cursor, pass: active(state) ? state.pass + 1 : state.pass };
+/** The state moved to a group, from its first pass: started there when playing. */
+function moveTo(state: PlayerState, series: number, group: number): PlayerState {
+  return { ...state, series, group, played: 0, beat: null, head: null, pass: playing(state) ? state.pass + 1 : state.pass };
 }
 
 /**
- * The exercise the state shows: the round's in the program, played in key`n * (C unless given), or à la carte the parameters', which carry their own key.
+ * The run of groups the state plays: in the program its series' (the rounds
+ * played in key, C unless given), à la carte the parameters' exercise's,
+ * which carry their own key.
  */
-export function exercise(state: PlayerState, range: PitchRange, key = 'C'): Phrase {
+export function groups(state: PlayerState, range: PitchRange, key = 'C'): BarGroup[] {
   return state.mode === 'a-la-carte'
-    ? generateExercise(state.params, state.seed, range)
-    : roundExercise(state.series, state.round, state.seed, range, key);
+    ? barGroups(generateExercise(state.params, state.seed, range))
+    : seriesGroups(state.series, state.seed, range, key);
 }
 
-/** The sounding pitch of the note at a cursor, the program's round played in key (C unless given). */
+/**
+ * The pass being played of a group on an instrument: the recipe's pass, or
+ * with half speed first off, the recipe's full-speed passes only, in order.
+ */
+export function practice(state: PlayerState, group: BarGroup, instrument: Instrument): Pass {
+  if (state.halfSpeedFirst) return practicePass(group, state.played, instrument);
+  // The recipe's passes at full speed, counted until the one played.
+  for (let k = 0, seen = -1; ; k++) {
+    const pass = practicePass(group, k, instrument);
+    if (pass.speed === 1 && ++seen === state.played) return pass;
+  }
+}
+
+/** The sounding pitch of the note at a cursor in the state's group, the program's played in key (C unless given). */
 export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor, key = 'C'): number {
-  const note = exercise(state, range, key).bars[cursor.bar][cursor.note];
+  const note = groups(state, range, key)[state.group].phrase.bars[cursor.bar][cursor.note];
   return soundingPitch(midiNumber(note.pitch!), piano.transposition);
 }
 
@@ -212,48 +253,35 @@ export function reached(entries: Entry[], position: number): number {
 }
 
 /**
- * The current pass, in time order: a bar of count-in clicks when counting
- * in, then the notes and clicks from the cursor to the end of the bar (the
- * loop on the bar) or of the sequence, then the end. Only the bpm changes with the speed. With the
- * metronome off the play-along has no clicks; the count-in keeps its own.
- * The program's round is played in key (C unless given).
+ * The current pass, in time order, as the core's `passEvents` gives it for
+ * the pass's phase: a click on every beat, each beat's marker lit, the
+ * notes sounding only while the learner listens to them, the heads lit in
+ * every phase but listening to the beats, then the end. Played at the pass's
+ * speed times the state's; the program's group in key (C unless given).
  */
-export function timeline(state: PlayerState, range: PitchRange, key = 'C'): Entry[] {
-  if (!active(state)) return [];
-  const phrase = exercise(state, range, key);
+export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange, key = 'C'): Entry[] {
+  if (!playing(state)) return [];
+  const group = groups(state, range, key)[state.group];
+  const { phase, speed } = practice(state, group, instrument);
   // The core counts beats of the time signature's beat unit; the speed is in quarters, so an eighth beat is twice as fast.
-  const bpm = BASE_BPM * state.speed * (phrase.time.beatUnit / 4);
-  const beat = 60 / bpm;
-  const barSeconds = phrase.time.beats * beat;
+  const bpm = BASE_BPM * speed * state.speed * (group.phrase.time.beatUnit / 4);
+  const events = passEvents(group.phrase, phase, instrument.transposition, bpm);
   const { pass } = state;
-  const entry = (at: number, sound: Sound | null, cursor: Cursor | null = null, end = false): Entry => ({
+  const entry = (at: number, fields: Partial<Entry>): Entry => ({
     at,
     pass,
-    sound,
-    cursor,
-    end,
+    sound: null,
+    beat: null,
+    head: null,
+    end: false,
+    ...fields,
   });
-
-  const countIn =
-    state.status === 'count-in'
-      ? clickEvents(phrase.time, 1, bpm).map((c) => entry(c.start, { kind: 'click', accent: c.accent }))
-      : [];
-  const offset = countIn.length > 0 ? barSeconds : 0;
-
-  const firstBar = state.loop === 'bar' ? state.cursor.bar : 0;
-  const lastBar = state.loop === 'bar' ? state.cursor.bar : phrase.bars.length - 1;
-  const events = phraseEvents(phrase, piano.transposition, bpm);
-  const from = events.find((e) => e.bar === state.cursor.bar && e.note === state.cursor.note)!.start;
-  const spanEnd = (lastBar + 1) * barSeconds;
-
-  const notes = events
-    .filter((e) => e.bar >= firstBar && e.bar <= lastBar && e.start >= from)
-    .map((e) => entry(offset + e.start - from, { kind: 'note', midi: e.midi }, { bar: e.bar, note: e.note }));
-  const clicks = (state.metronome ? clickEvents(phrase.time, lastBar - firstBar + 1, bpm) : [])
-    .map((c) => ({ ...c, start: c.start + firstBar * barSeconds }))
-    .filter((c) => c.start >= from - EPSILON)
-    .map((c) => entry(offset + c.start - from, { kind: 'click', accent: c.accent }));
-  const playAlong = [...notes, ...clicks].sort((a, b) => a.at - b.at);
-
-  return [...countIn, ...playAlong, entry(offset + spanEnd - from, null, null, true)];
+  return [
+    ...events.clicks.map((c) => entry(c.start, { sound: { kind: 'click', accent: c.accent } })),
+    ...events.markers.map((m) => entry(m.start, { beat: m.beat })),
+    ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
+    ...events.heads.map((h) => entry(h.start, { head: { bar: h.bar, note: h.note } })),
+  ]
+    .sort((a, b) => a.at - b.at)
+    .concat(entry(events.end, { end: true }));
 }

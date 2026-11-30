@@ -12,13 +12,13 @@ import {
 } from '@cnt/core';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
-import { initialState, reduce, timeline, type Speed } from '../src/player/exercisePlayer';
-import PracticeScreen, { COLUMN_PIXELS } from '../src/app/index';
+import { initialState, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
+import PracticeScreen, { COLUMN_PIXELS, MARKER_LIT, MARKER_UNLIT } from '../src/app/index';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
@@ -116,20 +116,28 @@ const advance = (ms: number) =>
   });
 /** Milliseconds past a time in a pass by which its entry has been ticked: the pass's lead, then a frame. */
 const LATE = LEAD * 1000 + 16;
+/** Presses Next this many times. */
+async function pressNext(times: number) {
+  for (let i = 0; i < times; i++) await press('Next');
+}
+/** Series 1's groups: twelve of whole notes, twelve of half notes, six of two bars of quarters, then twelve of eighths. */
+const HALF = 12;
+const QUARTER = 24;
+const LAST = 41;
 
 test('the screen draws the title, the banner, the strip, the measure, the keyboard and the transport', async () => {
   await render(<PracticeScreen />);
   expect(screen.getByText(appTitle)).toBeTruthy();
   expect(button('Menu')).toBeTruthy();
-  expect(screen.getByText('Series 1 · Whole notes')).toBeTruthy();
+  expect(screen.getByText('Series 1 · One pitch')).toBeTruthy();
   expect(screen.getByText('chromatic sequence · 1 whole note')).toBeTruthy();
   expect(button('Instrument: Piano')).toBeTruthy();
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
-  expect(button('Next round')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Next round' })).toBeNull();
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
   expect(screen.getByTestId('fingering')).toBeTruthy();
-  for (const name of ['Loop: off', 'Back', 'Play', 'Next', 'Speed 1x']) expect(button(name)).toBeTruthy();
-  for (const caption of ['Off', 'Back', 'Play', 'Next', 'Speed']) expect(screen.getByText(caption)).toBeTruthy();
+  for (const name of ['Passes: ∞', 'Back', 'Play', 'Next', 'Speed 1x']) expect(button(name)).toBeTruthy();
+  for (const caption of ['∞', 'Back', 'Play', 'Next', 'Speed']) expect(screen.getByText(caption)).toBeTruthy();
 });
 
 test('the screen, drawn with no native header, keeps clear of the status bar, a notch and the home indicator', async () => {
@@ -139,19 +147,179 @@ test('the screen, drawn with no native header, keeps clear of the status bar, a 
   for (const edge of ['top', 'left', 'right', 'bottom']) expect(root.props.edges[edge]).toBe('additive');
 });
 
-test('the measure draws no clef: the first bar is four Kite heads, all in the cursor band', async () => {
+test('the measure draws no clef: the first bar is four Kite heads, none lit before play', async () => {
   await render(<PracticeScreen />);
   const first = measure();
   expect(first.heads).toHaveLength(4);
-  expect(first.highlighted).toEqual(first.heads);
+  expect(first.highlighted).toEqual([]);
 });
 
-test('the banner follows next round, which is kept', async () => {
+test("the banner names the series and its bars in words, following Next from one round's bars into the next's", async () => {
   await render(<PracticeScreen />);
-  await press('Next round');
-  expect(settings.get().round).toBe('half');
-  expect(screen.getByText('Series 1 · Half notes')).toBeTruthy();
+  await pressNext(HALF);
+  expect(screen.getByText('Series 1 · bar 13 of 48')).toBeTruthy();
+  expect(screen.getByText('Series 1 · One pitch')).toBeTruthy();
   expect(screen.getByText('chromatic sequence · 2 half notes')).toBeTruthy();
+  expect(screen.queryByText(/round/i)).toBeNull();
+});
+
+/** The beat markers drawn, above the staff and below it: each `beat row`, and those lit. */
+function markers() {
+  const drawn = [...measure().xml.matchAll(/<circle id="beat-(\d+)-(above|below)"[^>]*fill="([^"]+)"/g)];
+  expect(drawn.every((m) => m[3] === MARKER_LIT || m[3] === MARKER_UNLIT)).toBe(true);
+  return {
+    all: drawn.map((m) => `${m[1]} ${m[2]}`),
+    lit: drawn.filter((m) => m[3] === MARKER_LIT).map((m) => `${m[1]} ${m[2]}`),
+  };
+}
+const row = (beats: number) => [...Array(beats).keys()].flatMap((b) => [`${b} above`, `${b} below`]);
+
+test('a whole-note group is one bar with a marker above and below for each of its four beats', async () => {
+  await render(<PracticeScreen />);
+  expect(measure().heads).toHaveLength(4);
+  expect(markers()).toEqual({ all: row(4), lit: [] });
+});
+
+test("a quarter group is two bars side by side, its eight beats marked; a tap reaches the second bar's notes", async () => {
+  await render(<PracticeScreen />);
+  await pressNext(QUARTER);
+  const drawn = measure();
+  expect(drawn.heads).toHaveLength(8);
+  expect(markers().all).toEqual(row(8));
+  expect(screen.getAllByTestId('measure')).toHaveLength(1);
+  await fireEvent.press(button(/^Series 1 · bars 25–26 of 48:/), {
+    nativeEvent: { locationX: (drawn.heads.at(-1)! - drawn.left) * drawn.scale },
+  });
+  expect(measure().highlighted).toEqual([drawn.heads.at(-1)]);
+  expect(pressedKeys()).toEqual([midiNumber(fixedExercise('quarter').bars[1][3].pitch!)]);
+});
+
+test("the markers are lit in time, each on its beat as its click is heard, through every pass", async () => {
+  await render(<PracticeScreen />);
+  await press('Play');
+  await advance(LATE);
+  expect(markers().lit).toEqual(['0 above', '0 below']);
+  // A whole-note group at 1x: a beat a second, the pass four seconds long.
+  for (const beat of [1, 2, 3]) {
+    await advance(1000);
+    expect(markers().lit).toEqual([`${beat} above`, `${beat} below`]);
+  }
+  // Into the next pass: its first beat, once the screen has rendered the pass.
+  await advance(1000);
+  await advance(LATE);
+  expect(markers().lit).toEqual(['0 above', '0 below']);
+  await press('Pause');
+  expect(markers().lit).toEqual(['0 above', '0 below']);
+});
+
+/** The instruction shown under the measure. */
+const instruction = () => screen.getByText(/^(Listen|Now you try)/);
+
+/** The instruction shown in each of the first `count` passes of a whole-note group at 1x, four seconds each. */
+async function instructions(count: number) {
+  const shown: string[] = [];
+  await press('Play');
+  for (let i = 0; i < count; i++) {
+    shown.push(instruction().props.children);
+    await advance(i === 0 ? 4000 + LATE : 4000);
+  }
+  return shown;
+}
+
+test('the instruction is in italics under the measure, and on the piano its fingering passes are playing passes', async () => {
+  await render(<PracticeScreen />);
+  expect(StyleSheet.flatten(instruction().props.style)).toMatchObject({ fontStyle: 'italic' });
+  expect(await instructions(6)).toEqual([
+    'Listen (to beats)',
+    'Listen (to notes)',
+    'Now you try (playing)',
+    'Now you try (playing)',
+    'Now you try (playing)',
+    'Listen (to beats)',
+  ]);
+});
+
+test('on the mandolin the fingering passes come before the playing pass', async () => {
+  await act(() => settings.update({ instrument: 'mandolin' }));
+  await render(<PracticeScreen />);
+  expect(await instructions(5)).toEqual([
+    'Listen (to beats)',
+    'Listen (to notes)',
+    'Now you try (fingering only)',
+    'Now you try (fingering only)',
+    'Now you try (playing)',
+  ]);
+});
+
+test('a try pass sounds only its clicks and lights its heads in time', async () => {
+  await render(<PracticeScreen />);
+  const { heads } = measure();
+  await press('Play');
+  play.mockClear();
+  // The second pass begins, listening to the note, and sets the third, a try pass, ahead: its four clicks and no note.
+  await advance(4000 + LATE);
+  expect(instruction().props.children).toBe('Listen (to notes)');
+  expect(play).toHaveBeenCalledTimes(4);
+  await advance(4000);
+  expect(instruction().props.children).toBe('Now you try (playing)');
+  await advance(LATE);
+  expect(measure().highlighted).toEqual(heads);
+});
+
+test('a pass at half speed is marked "½ speed", and the passes at 1x are not', async () => {
+  await render(<PracticeScreen />);
+  // Whole notes play at 1x only.
+  expect(screen.queryByText('½ speed')).toBeNull();
+  await pressNext(HALF);
+  expect(instruction().props.children).toBe('Listen (to beats)');
+  expect(screen.getByText('½ speed')).toBeTruthy();
+  await press('Play');
+  // Five passes of a bar of half notes at half speed, eight seconds each, then the same at 1x; the screen renders
+  // each pass before the next.
+  await advance(8000 + LATE);
+  expect(instruction().props.children).toBe('Listen (to notes)');
+  expect(screen.getByText('½ speed')).toBeTruthy();
+  for (let i = 0; i < 4; i++) await advance(8000);
+  expect(instruction().props.children).toBe('Listen (to beats)');
+  expect(screen.queryByText('½ speed')).toBeNull();
+});
+
+test('the screen starts on the kept series and bars, and keeps each move by Next and back', async () => {
+  await act(() => settings.update({ series: 2, group: 4 }));
+  await render(<PracticeScreen />);
+  expect(screen.getByText('Series 2 · bars 5–6 of 12')).toBeTruthy();
+  await press('Next');
+  expect(settings.get()).toMatchObject({ series: 2, group: 5 });
+  expect(screen.getByText('Series 2 · bars 7–8 of 12')).toBeTruthy();
+  await press('Back');
+  await press('Back');
+  expect(settings.get()).toMatchObject({ series: 2, group: 3 });
+  await fireEvent(button('Back'), 'longPress');
+  expect(settings.get()).toMatchObject({ series: 2, group: 0 });
+});
+
+test('a la carte keeps the program\'s place, and the program comes back to it', async () => {
+  await act(() => settings.update({ group: 13 }));
+  await render(<PracticeScreen />);
+  await act(() => settings.update({ mode: 'a-la-carte' }));
+  await press('Next');
+  expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 1, group: 13 });
+  await act(() => settings.update({ mode: 'program' }));
+  expect(screen.getByText('Series 1 · bar 14 of 48')).toBeTruthy();
+});
+
+test('with half speed first off in Settings, the passes play at 1x only', async () => {
+  await render(<PracticeScreen />);
+  await pressNext(HALF);
+  expect(screen.getByText('½ speed')).toBeTruthy();
+  await act(() => settings.update({ halfSpeedFirst: false }));
+  expect(screen.queryByText('½ speed')).toBeNull();
+  // A bar of half notes at 1x: four seconds a pass.
+  await press('Play');
+  await advance(4000 + LATE);
+  expect(instruction().props.children).toBe('Listen (to notes)');
+  expect(screen.queryByText('½ speed')).toBeNull();
 });
 
 test('the screen primes the audio when it opens, and again on a touch, which a browser needs to start it', async () => {
@@ -163,31 +331,73 @@ test('the screen primes the audio when it opens, and again on a touch, which a b
 
 test('with a fake audio clock and an output latency, no head is lit before its note is heard and each is lit from then', async () => {
   latency.mockReturnValue(0.1);
-  await act(() => settings.update({ round: 'quarter' }));
   await render(<PracticeScreen />);
+  await pressNext(QUARTER);
   const { heads, highlighted } = measure();
-  expect(heads).toHaveLength(4);
-  // Stopped, the cursor rests on the first head.
-  expect(highlighted).toEqual([heads[0]]);
+  expect(heads).toHaveLength(8);
+  expect(highlighted).toEqual([]);
   await press('Play');
-  // A quarter at 1x is a second, after four of count-in; a note is heard the lead and the latency after its time.
+  // Two bars of quarters at half speed: the first pass listens to sixteen seconds of beats, the second to the notes,
+  // a note every two seconds; a note is heard the lead and the latency after its time.
   const heard = (seconds: number) => (seconds + LEAD + 0.1) * 1000;
   let elapsed = 0;
   const to = async (ms: number) => {
     await advance(ms - elapsed);
     elapsed = ms;
   };
-  // Through the count-in no head is lit, the first not until its note is heard.
+  // Through the beats no head is lit, the first not until its note is heard.
+  await to(heard(8));
   expect(measure().highlighted).toEqual([]);
-  for (const note of [0, 1, 2, 3]) {
-    await to(heard(4 + note) - 10);
+  for (const note of [0, 1, 2, 3, 4, 5, 6, 7]) {
+    await to(heard(16 + 2 * note) - 10);
     expect(measure().highlighted).toEqual(note === 0 ? [] : [heads[note - 1]]);
-    await to(heard(4 + note) + 20);
+    // A pass's first head is lit in the frame after the one that ends the pass before, once the screen has rendered it.
+    await to(heard(16 + 2 * note) + 20);
+    await to(heard(16 + 2 * note) + 40);
     expect(measure().highlighted).toEqual([heads[note]]);
   }
 });
 
-test("a loop's next pass sounds from where the one before ends, and its first head is lit when its note is heard", async () => {
+/** The plays a pass of a state makes on the piano: each sound at its time in the timeline plus `shift`, at the rate that sets its pitch. */
+function passCalls(state: PlayerState, shift = 0) {
+  return timeline(state, piano, RANGE).flatMap(({ sound, at }) =>
+    sound?.kind === 'note'
+      ? [[...Object.values(bankSample('piano', sound.midi)), at + shift]]
+      : sound?.kind === 'click'
+        ? [[CLICK_SAMPLE, sound.accent ? ACCENT_RATE : 1, at + shift]]
+        : [],
+  );
+}
+/** The pass after a state's, as its end leads to. */
+const after = (state: PlayerState) => reduce(state, { type: 'tick', entry: timeline(state, piano, RANGE).at(-1)! });
+/** Rounds a play's time to the microsecond, as the fake clock's sums come back. */
+const rounded = (calls: unknown[][]) => calls.map(([sample, rate, at]) => [sample, rate, Math.round((at as number) * 1e6) / 1e6]);
+
+test('play starts the pass and the one after it on the audio clock, each sound delayed to its time at the speed', async () => {
+  await render(<PracticeScreen />);
+  await press('Play');
+  // A whole-note group at 1x: four beats listened to, then the next pass from where it ends, its note with its beats.
+  const first = reduce(initialState(SEED), { type: 'play' });
+  const atOne = [...passCalls(first), ...passCalls(after(first), 4)];
+  expect(rounded(play.mock.calls)).toEqual(atOne);
+  expect(timeline(after(first), piano, RANGE).filter((e) => e.sound?.kind === 'note')).toHaveLength(1);
+  // The heads follow the audio clock, and following them within a pass starts no sound.
+  play.mockClear();
+  await advance(3000);
+  expect(play).not.toHaveBeenCalled();
+
+  await press('Pause');
+  await act(() => settings.update({ speed: 0.5 }));
+  play.mockClear();
+  await press('Play');
+  const slow = reduce(initialState(SEED, { speed: 0.5 }), { type: 'play' });
+  const atHalf = [...passCalls(slow), ...passCalls(after(slow), 8)];
+  expect(rounded(play.mock.calls)).toEqual(atHalf);
+  // Twice as long at half the speed, each sound at the same rate.
+  expect(atHalf.map(([sample, rate, at]) => [sample, rate, (at as number) / 2])).toEqual(atOne);
+});
+
+test("each pass's next sounds from where it ends, and the next pass's head is lit when its note is heard", async () => {
   latency.mockReturnValue(0.1);
   /** The time on the fake audio clock each sound is set to sound at: the port's now, the lead and the delay. */
   const times: number[] = [];
@@ -195,35 +405,31 @@ test("a loop's next pass sounds from where the one before ends, and its first he
     times.push(Date.now() / 1000 + LEAD + delay);
     return jest.fn();
   });
-  await act(() => settings.update({ round: 'quarter', metronome: false }));
   await render(<PracticeScreen />);
   const { heads } = measure();
-  await press('Loop: off');
-  expect(button('Loop: bar')).toBeTruthy();
   const opened = Date.now() / 1000;
   // Rounded to the microsecond; adding 0 makes a rounded -0 a 0.
-  const beats = () => times.map((t) => Math.round((t - opened - LEAD) * 1e6) / 1e6 + 0);
+  const beats = () => [...new Set(times.map((t) => Math.round((t - opened - LEAD) * 1e6) / 1e6 + 0))];
   await press('Play');
-  // Four seconds of count-in, the bar's quarters from 4 to 7 and its end at 8; looped, they sound again from 8 to 11.
-  // The looped bar is set to sound as Play is pressed, before any frame, so no late frame can delay it.
-  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  // The beats from 0 to 3, then the next pass's from 4 to 7 with its note: set to sound as Play is pressed.
+  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
   const heard = (seconds: number) => (seconds + LEAD + 0.1) * 1000;
-  await advance(heard(8) - 10);
-  expect(measure().highlighted).toEqual([heads[3]]);
+  await advance(heard(4) - 10);
+  expect(measure().highlighted).toEqual([]);
+  // The frame that ends the first pass, then, once the screen has rendered it, the second pass's first.
   await advance(30);
-  expect(measure().highlighted).toEqual([heads[0]]);
-  // The looped bar, now playing, sets the one after it to sound from 12, where it ends.
-  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  await advance(20);
+  expect(measure().highlighted).toEqual(heads);
+  // The second pass, now playing, sets the third to sound from 8, where it ends.
+  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 });
 
-test("pausing a loop cancels every sound set for the pass and for the next one started ahead", async () => {
-  await act(() => settings.update({ round: 'quarter', metronome: false }));
+test('pausing cancels every sound set for the pass and for the next one started ahead', async () => {
   await render(<PracticeScreen />);
-  await press('Loop: off');
   await press('Play');
-  // The bar with its count-in, and the looped bar after it: four clicks and four notes, then four notes.
+  // The first pass's four clicks, and the next's four clicks and its note.
   const set = [...cancels];
-  expect(set).toHaveLength(12);
+  expect(set).toHaveLength(9);
   await advance(2000);
   await press('Pause');
   for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
@@ -232,57 +438,19 @@ test("pausing a loop cancels every sound set for the pass and for the next one s
   expect(play).not.toHaveBeenCalled();
 });
 
-test('play counts in, then moves the cursor bar by bar; pause stops it', async () => {
+test('play loops the group pass after pass until Next; pause stops it', async () => {
   await render(<PracticeScreen />);
-  const first = measure().xml;
   await press('Play');
   expect(button('Pause')).toBeTruthy();
   expect(screen.getByText('Pause')).toBeTruthy();
-  // The count-in takes the first four seconds and the first whole note the next four.
-  await advance(7000);
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
-  await advance(1000 + LATE);
-  expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
-  expect(measure().xml).not.toEqual(first);
+  await advance(30_000);
+  expect(button('Pause')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
   await press('Pause');
   expect(button('Play')).toBeTruthy();
   play.mockClear();
   await advance(60_000);
   expect(play).not.toHaveBeenCalled();
-});
-
-/** The plays a pass of the screen's program exercise at a speed makes: each sound at its time in the timeline, at the rate that sets its pitch. */
-function passCalls(speed: Speed) {
-  const state = reduce(initialState(SEED, { speed, metronome: settings.get().metronome }), { type: 'play' });
-  return timeline(state, RANGE).flatMap(({ sound, at }) =>
-    sound?.kind === 'note'
-      ? [[...Object.values(bankSample('piano', sound.midi)), at]]
-      : sound?.kind === 'click'
-        ? [[CLICK_SAMPLE, sound.accent ? ACCENT_RATE : 1, at]]
-        : [],
-  );
-}
-
-test('play starts every note and click of the pass at once on the audio clock, each delayed to its time at the speed', async () => {
-  await act(() => settings.update({ metronome: true }));
-  await render(<PracticeScreen />);
-  await press('Play');
-  const atOne = passCalls(1);
-  expect(play.mock.calls).toEqual(atOne);
-  // The cursor follows the audio clock, and following it starts no sound.
-  play.mockClear();
-  await advance(8000 + LATE);
-  expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
-  expect(play).not.toHaveBeenCalled();
-
-  await press('Pause');
-  await act(() => settings.update({ speed: 0.5 }));
-  await press('Back');
-  await press('Play');
-  const atHalf = passCalls(0.5);
-  expect(play.mock.calls).toEqual(atHalf);
-  // Twice as long at half the speed, each sound at the same rate.
-  expect(atHalf.map(([sample, rate, at]) => [sample, rate, at / 2])).toEqual(atOne);
 });
 
 test('leaving the screen for another pauses and cancels every sound of the pass', async () => {
@@ -308,76 +476,106 @@ test('pause cancels every sound of the pass', async () => {
   for (const cancel of pass) expect(cancel).toHaveBeenCalledTimes(1);
 });
 
-test("next moves to the next bar; back goes to the bar before from a bar's start, and stays on the first", async () => {
+test('next moves to the next group; back to the group before, and stays on the first', async () => {
   await render(<PracticeScreen />);
   const first = measure().xml;
   await press('Next');
-  expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 2 of 48')).toBeTruthy();
   expect(measure().xml).not.toEqual(first);
   await press('Back');
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
   expect(measure().xml).toEqual(first);
   await press('Back');
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
 });
 
-test('holding back goes to the start of the sequence', async () => {
+test("the strip counts a quarter group's two bars", async () => {
   await render(<PracticeScreen />);
-  await press('Next');
-  await press('Next');
-  await press('Next');
-  expect(screen.getByText('Bar 4 of 12')).toBeTruthy();
+  await pressNext(QUARTER + 1);
+  expect(screen.getByText('Series 1 · bars 27–28 of 48')).toBeTruthy();
+});
+
+test('holding back goes to the first group', async () => {
+  await render(<PracticeScreen />);
+  await pressNext(3);
+  expect(screen.getByText('Series 1 · bar 4 of 48')).toBeTruthy();
   await fireEvent(button('Back'), 'longPress');
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
 });
 
-test('back from inside a bar goes to its start', async () => {
+test("next mid-pass plays the next group from its first pass, silencing the group before", async () => {
   await render(<PracticeScreen />);
-  await press('Next round');
+  await press('Play');
+  await advance(5500); // into the second pass, which sounds the note
+  const set = [...cancels];
+  play.mockClear();
+  await press('Next');
+  expect(screen.getByText('Series 1 · bar 2 of 48')).toBeTruthy();
+  expect(button('Pause')).toBeTruthy();
+  for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
+  // Its first pass listens to the beats: the clicks alone, its note only in the pass after.
+  const first = reduce({ ...initialState(SEED), group: 1 }, { type: 'play' });
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), 4)]);
+});
+
+test('the loop button steps through ∞ and the pass counts, its caption and name following', async () => {
+  await render(<PracticeScreen />);
+  expect(button('Passes: ∞').props.accessibilityState).toMatchObject({ selected: false });
+  for (const count of ['1', '2', '5', '10']) {
+    await press(/^Passes: /);
+    expect(screen.getByText(count)).toBeTruthy();
+    expect(button(`Passes: ${count}`).props.accessibilityState).toMatchObject({ selected: true });
+  }
+  await press('Passes: 10');
+  expect(screen.getByText('∞')).toBeTruthy();
+  expect(button('Passes: ∞')).toBeTruthy();
+});
+
+test('a pass count set mid-pass that makes it the last silences the next pass, started ahead, before it sounds', async () => {
+  await render(<PracticeScreen />);
+  await press('Play');
+  // The first pass's four clicks, then the second pass's four clicks and its note, started ahead.
+  const [first, next] = [cancels.slice(0, 4), cancels.slice(4)];
+  expect(next).toHaveLength(5);
+  await advance(1000);
+  await press('Passes: ∞');
+  expect(button('Passes: 1')).toBeTruthy();
+  for (const cancel of next) expect(cancel).toHaveBeenCalledTimes(1);
+  for (const cancel of first) expect(cancel).not.toHaveBeenCalled();
+  // The first pass plays on to its end, and stops there.
+  await advance(3000 + LATE);
+  expect(button('Play')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
+});
+
+test('with a pass count set, play stops on the same group when the passes are done', async () => {
+  await render(<PracticeScreen />);
+  await pressNext(2);
+  await press('Passes: ∞');
+  await press('Passes: 1');
+  expect(button('Passes: 2')).toBeTruthy();
+  await press('Play');
+  // Two passes of a whole note at 1x.
+  await advance(4000 + LATE);
+  expect(button('Pause')).toBeTruthy();
+  await advance(4000);
+  expect(button('Play')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 3 of 48')).toBeTruthy();
+  play.mockClear();
+  await advance(20_000);
+  expect(play).not.toHaveBeenCalled();
+});
+
+test("a tap on a head lights it and plays its note once", async () => {
+  await render(<PracticeScreen />);
+  await pressNext(HALF);
+  const pitch = midiNumber(fixedExercise('half').bars[0][1].pitch!);
   const before = measure();
-  // Tap the bar's second half note, then go back to the first.
-  await fireEvent.press(button(/^Bar 1 of 12:/), {
+  play.mockClear();
+  await fireEvent.press(button(/^Series 1 · bar 13 of 48:/), {
     nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
   });
   expect(measure().highlighted).toEqual(before.heads.slice(before.heads.length / 2));
-  await press('Back');
-  expect(measure().highlighted).toEqual(before.heads.slice(0, before.heads.length / 2));
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
-});
-
-test('the loop steps through off, bar and sequence, its caption and name following', async () => {
-  await render(<PracticeScreen />);
-  expect(button('Loop: off').props.accessibilityState).toMatchObject({ selected: false });
-  await press('Loop: off');
-  expect(screen.getByText('Bar')).toBeTruthy();
-  expect(button('Loop: bar').props.accessibilityState).toMatchObject({ selected: true });
-  await press('Loop: bar');
-  expect(screen.getByText('Sequence')).toBeTruthy();
-  expect(button('Loop: sequence')).toBeTruthy();
-  await press('Loop: sequence');
-  expect(screen.getByText('Off')).toBeTruthy();
-  expect(button('Loop: off')).toBeTruthy();
-});
-
-test('with the loop off, play stops at the end of the sequence and goes back to the first bar', async () => {
-  await render(<PracticeScreen />);
-  for (let i = 0; i < 11; i++) await press('Next');
-  expect(screen.getByText('Bar 12 of 12')).toBeTruthy();
-  await press('Play');
-  // A bar of count-in and the last whole note.
-  await advance(8000 + LATE);
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
-  expect(button('Play')).toBeTruthy();
-});
-
-test("a tap on a head moves the cursor to it and plays its note once", async () => {
-  await render(<PracticeScreen />);
-  await press('Next round');
-  const pitch = midiNumber(fixedExercise('half').bars[0][1].pitch!);
-  const before = measure();
-  await fireEvent.press(button(/^Bar 1 of 12:/), {
-    nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
-  });
   const { sample, rate } = bankSample('piano', pitch);
   expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
 });
@@ -430,11 +628,11 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
 
   expect(preload.mock.calls.at(-1)![0]).toEqual([...Object.values(BANKS.mandolin), CLICK_SAMPLE]);
   await press('Play');
-  // The first note, after the count-in's four clicks at 60 bpm.
+  // The first note, in the pass after the four beats listened to at 60 bpm.
   // The banks' samples fall between each other's, so the rate tells which bank sounded.
   const { sample, rate } = bankSample('mandolin', written);
   expect(rate).not.toBeCloseTo(bankSample('piano', written).rate, 10);
-  expect(play.mock.calls.filter(([, , at]) => at === 4)).toEqual([[sample, rate, 4]]);
+  expect(rounded(play.mock.calls)).toContainEqual([sample, rate, 4]);
 });
 
 test('choosing another instrument while playing pauses, so nothing scheduled with the old one sounds', async () => {
@@ -495,20 +693,6 @@ test('on a wide window the measure is no wider than the column, its aspect kept'
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
   expect((screen.getByTestId('fingering').props as { width: number }).width).toBeLessThanOrEqual(COLUMN_PIXELS);
   await act(() => Dimensions.set(before));
-});
-
-test('with the metronome off, the count-in clicks and then only the notes sound; on, the clicks go on', async () => {
-  /** The seconds after play at which anything is set to sound, over the first eight at 1x. */
-  async function soundTimes() {
-    play.mockClear();
-    await press('Play');
-    await press('Pause');
-    return [...new Set(play.mock.calls.map(([, , at]: number[]) => at))].filter((at) => at < 8);
-  }
-  await render(<PracticeScreen />);
-  expect(await soundTimes()).toEqual([0, 1, 2, 3, 4]);
-  await act(() => settings.update({ metronome: true }));
-  expect(await soundTimes()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
 });
 
 test('the colourblind-safe setting redraws the measure in the safe colours', async () => {
@@ -616,18 +800,19 @@ test("choosing Oval-4-369 in the notation row draws the heads in the ellipse-45d
   await act(() => packs.choose(kite));
 });
 
-test('a la carte New gives another exercise of the same parameters, where the program has Next round', async () => {
+test('a la carte New gives another exercise of the same parameters', async () => {
   await renderAlaCarte();
-  expect(screen.queryByRole('button', { name: 'Next round' })).toBeNull();
   const first = (seed: number) => midiNumber(generateExercise(FOUR_EIGHTHS, seed, RANGE).bars[0][0].pitch!);
   const before = measure();
   expect(pressedKeys()).toEqual([first(SEED)]);
   // A seed that draws the same exercise (the same first pitch, so the same chromatic sequence) is passed over.
   expect(first(Math.floor(0.25 * 2 ** 31))).toBe(first(SEED));
+  await press('Next');
+  expect(screen.getByText('Bar 2 of 12')).toBeTruthy();
   random.mockReturnValueOnce(0.25).mockReturnValue(0.75);
   await press('New');
   const after = measure();
-  // The next seed's exercise, its first pitch another than the first seed's.
+  // The next seed's exercise from its first bar, its first pitch another than the first seed's.
   expect(pressedKeys()).toEqual([first(Math.floor(0.75 * 2 ** 31))]);
   expect(first(Math.floor(0.75 * 2 ** 31))).not.toBe(first(SEED));
   expect(after.heads).toHaveLength(before.heads.length);
@@ -635,14 +820,20 @@ test('a la carte New gives another exercise of the same parameters, where the pr
   expect(settings.get().alaCarte).toEqual(FOUR_EIGHTHS);
 });
 
+test('a la carte Next stays on the last bar', async () => {
+  await renderAlaCarte({ ...FOUR_EIGHTHS, sequenceType: 'one-pitch' });
+  await pressNext(5);
+  expect(screen.getByText('Bar 4 of 4')).toBeTruthy();
+});
+
 test('the mode and the parameters kept before a render are what the screen starts from', async () => {
   await renderAlaCarte(THREE_QUARTERS);
   expect(screen.getByText('one pitch · 3 quarter notes')).toBeTruthy();
-  expect(screen.getByText('Bar 1 of 4')).toBeTruthy();
+  expect(screen.getByText('Bars 1–2 of 4')).toBeTruthy();
   expect(button('New')).toBeTruthy();
-  await act(() => settings.update({ mode: 'program', round: 'quarter' }));
-  expect(screen.getByText('Series 1 · Quarter notes')).toBeTruthy();
-  expect(screen.getByText('Bar 1 of 12')).toBeTruthy();
+  await act(() => settings.update({ mode: 'program' }));
+  expect(screen.getByText('Series 1 · One pitch')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
 });
 
 /** The written MIDI numbers of a phrase's notes, in order. */
@@ -651,13 +842,14 @@ const midis = (phrase: { bars: { pitch: Parameters<typeof midiNumber>[0] | null 
 /** The play calls a run of quarter notes on the piano at 60 bpm makes: each at once, delayed to its beat. */
 const pianoCalls = (notes: number[]) => notes.map((midi, beat) => [...Object.values(bankSample('piano', midi)), beat]);
 
-test("next round from series 1's last round shows the key card: the scale drawn with its tonic marked, played, the tonic named", async () => {
-  await act(() => settings.update({ round: 'eighth' }));
+test("next from series 1's last bar shows the key card: the scale drawn with its tonic marked, played, the tonic named", async () => {
   await render(<PracticeScreen />);
+  await pressNext(LAST);
+  expect(screen.getByText('Series 1 · bar 48 of 48')).toBeTruthy();
   play.mockClear();
-  await press('Next round');
+  await press('Next');
   // The card comes first: nothing moves on until the learner starts series 2.
-  expect(settings.get()).toMatchObject({ series: 1, round: 'eighth' });
+  expect(settings.get()).toMatchObject({ series: 1, group: LAST });
   expect(screen.getByText('The key of C major')).toBeTruthy();
   expect(screen.getByText('The tonic of C major is C')).toBeTruthy();
   expect(screen.queryByTestId('measure')).toBeNull();
@@ -673,43 +865,42 @@ test("next round from series 1's last round shows the key card: the scale drawn 
   expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
 });
 
-test('starting series 2 from the key card plays its rounds in the first key inside the starting range; next round goes on to series 3', async () => {
-  await act(() => settings.update({ round: 'eighth' }));
+test('starting series 2 from the key card plays its bars in the first key inside the starting range; next goes on to series 3', async () => {
   await render(<PracticeScreen />);
-  await press('Next round');
+  await pressNext(LAST + 1);
   await press('Start series 2');
-  expect(settings.get()).toMatchObject({ series: 2, round: 'half' });
+  expect(settings.get()).toMatchObject({ series: 2, group: 0 });
   expect(screen.queryByText('The key of C major')).toBeNull();
-  expect(screen.getByText('Series 2 · Half notes')).toBeTruthy();
+  expect(screen.getByText('Series 2 · Two pitches, fixed')).toBeTruthy();
   expect(screen.getByText('tonic and fifth · 2 half notes · in C major')).toBeTruthy();
-  expect(screen.getByText('Bar 1 of 4')).toBeTruthy();
+  expect(screen.getByText('Series 2 · bar 1 of 12')).toBeTruthy();
 
   const phrase = roundExercise(2, 'half', SEED, piano.start, 'C');
   expect(new Set(midis(phrase))).toEqual(new Set([60, 67]));
   expect(pressedKeys()).toEqual([midis(phrase)[0]]);
   expect(measure().heads).toHaveLength(4); // two half notes, two Kite heads each
 
-  await press('Next round');
-  expect(settings.get()).toMatchObject({ series: 2, round: 'quarter' });
+  await pressNext(4);
+  expect(screen.getByText('tonic and fifth · 4 quarter notes · in C major')).toBeTruthy();
   expect(screen.queryByText(/^The key of/)).toBeNull();
-  await press('Next round');
-  await press('Next round');
-  expect(settings.get()).toMatchObject({ series: 3, round: 'half' });
-  expect(screen.getByText('Series 3 · Half notes')).toBeTruthy();
+  await pressNext(6);
+  expect(settings.get()).toMatchObject({ series: 3, group: 0 });
+  expect(screen.getByText('Series 3 · Two pitches, varying')).toBeTruthy();
   expect(screen.getByText('two pitches · 2 half notes · in C major')).toBeTruthy();
+  expect(screen.getByText('Series 3 · bar 1 of 12')).toBeTruthy();
 });
 
 test("on the mandolin series 2 is in G inside the mandolin's starting range, and its key card is G major's", async () => {
-  await act(() => settings.update({ instrument: 'mandolin', series: 2, round: 'quarter' }));
+  await act(() => settings.update({ instrument: 'mandolin', series: 2, group: 0 }));
   await render(<PracticeScreen />);
-  expect(screen.getByText('tonic and fifth · 4 quarter notes · in G major')).toBeTruthy();
-  const phrase = roundExercise(2, 'quarter', SEED, mandolin.start, 'G');
+  expect(screen.getByText('tonic and fifth · 2 half notes · in G major')).toBeTruthy();
+  const phrase = roundExercise(2, 'half', SEED, mandolin.start, 'G');
   expect(new Set(midis(phrase))).toEqual(new Set([67, 74]));
   const fingering = screen.getByTestId('fingering').props as { xml: string };
   expect(fingering.xml).toBe(fingeringSvg(mandolin, midis(phrase)[0]));
 
-  await act(() => settings.update({ series: 1, round: 'eighth' }));
-  await press('Next round');
+  await act(() => settings.update({ series: 1, group: LAST }));
+  await press('Next');
   expect(screen.getByText('The key of G major')).toBeTruthy();
   expect(screen.getByText('The tonic of G major is G')).toBeTruthy();
 });

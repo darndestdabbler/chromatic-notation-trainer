@@ -7,21 +7,23 @@ afterEach(async () => {
   await act(() => settings.update(DEFAULT_SETTINGS));
 });
 
-test('progress shows the series and round the learner is on, following a change', async () => {
+test('progress shows the series and bar the learner is on and what its bars are, following a change', async () => {
   await render(<ProgressScreen />);
-  expect(screen.getByText('Series 1 · Whole notes, round 1 of 4')).toBeTruthy();
-  expect(screen.getByText('chromatic sequence · 1 whole note')).toBeTruthy();
-  await act(() => settings.update({ round: 'quarter' }));
-  expect(screen.getByText('Series 1 · Quarter notes, round 3 of 4')).toBeTruthy();
-  expect(screen.getByText('chromatic sequence · 4 quarter notes')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 48')).toBeTruthy();
+  expect(screen.getByText('One pitch · chromatic sequence · 1 whole note')).toBeTruthy();
+  expect(screen.queryByText(/round/i)).toBeNull();
+  // Series 1's groups: twelve of whole notes, twelve of half notes, then six of two bars of quarters.
+  await act(() => settings.update({ group: 25 }));
+  expect(screen.getByText('Series 1 · bars 27–28 of 48')).toBeTruthy();
+  expect(screen.getByText('One pitch · chromatic sequence · 4 quarter notes')).toBeTruthy();
 });
 
-test('progress shows a round of series 2, counted in its own series', async () => {
-  await act(() => settings.update({ series: 2, round: 'quarter' }));
+test('progress counts the bars of series 2 and 3 in their own series', async () => {
+  await act(() => settings.update({ series: 2, group: 4 }));
   await render(<ProgressScreen />);
-  expect(screen.getByText('Series 2 · Quarter notes, round 2 of 3')).toBeTruthy();
-  expect(screen.getByText('tonic and fifth · 4 quarter notes')).toBeTruthy();
-  await act(() => settings.update({ series: 3, round: 'eighth' }));
-  expect(screen.getByText('Series 3 · Eighth notes, round 3 of 3')).toBeTruthy();
-  expect(screen.getByText('two pitches · 8 beamed eighths')).toBeTruthy();
+  expect(screen.getByText('Series 2 · bars 5–6 of 12')).toBeTruthy();
+  expect(screen.getByText('Two pitches, fixed · tonic and fifth · 4 quarter notes')).toBeTruthy();
+  await act(() => settings.update({ series: 3, group: 9 }));
+  expect(screen.getByText('Series 3 · bar 12 of 12')).toBeTruthy();
+  expect(screen.getByText('Two pitches, varying · two pitches · 8 beamed eighths')).toBeTruthy();
 });

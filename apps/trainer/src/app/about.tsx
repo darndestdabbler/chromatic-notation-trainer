@@ -11,12 +11,19 @@ export default function AboutScreen() {
     <View style={styles.screen}>
       <Text style={styles.text}>
         The Chromatic Notation Trainer teaches you to read music written in a chromatic notation, where each of the
-        twelve semitones has its own place on the staff. It plays each exercise, follows the note you are on with the
-        keyboard, and lets you loop a bar or the whole sequence and slow it down.
+        twelve semitones has its own place on the staff.
       </Text>
       <Text style={styles.text}>
-        Follow the training program round by round, or practise à la carte: choose the notation, the sequence, the
-        rhythm and the note count yourself. Switch between them in Settings.
+        It plays a bar, or two bars of quarter notes, over and over: first you listen to the beats, then to the notes,
+        then you try it yourself, while the beats click and each note is lit in time. On an instrument such as the
+        mandolin you try the fingering before the playing; on the piano, where fingering is playing, you play each
+        time. The bars are played at half speed first and then at full speed, except whole notes, which are played at
+        full speed only. Tap Next for the next bars whenever you are ready, or set the loop button to stop after a
+        number of passes.
+      </Text>
+      <Text style={styles.text}>
+        Follow the training program series by series, or practise à la carte: choose the notation, the sequence, the
+        rhythm and the note count yourself. Switch between them, or turn half speed first off, in Settings.
       </Text>
       <Text style={styles.text}>
         The trainer draws any notation pack. To get another notation, or to build your own, visit the chromatic music

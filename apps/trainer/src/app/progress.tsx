@@ -1,22 +1,24 @@
-import { curriculum, paramsInWords } from '@cnt/core';
+import { curriculum, groupInWords, paramsInWords, seriesGroups } from '@cnt/core';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { RANGE } from '@/player/exercisePlayer';
 import { useSettings } from '@/settings/settingsStore';
 
-/** Where the learner is in the training program: the series and the round. */
+/** Where the learner is in the training program: the series, the bars, and what the bars are in words. */
 export default function ProgressScreen() {
-  const { series: seriesId, round: id } = useSettings();
+  const { series: seriesId, group } = useSettings();
   const series = curriculum.series.find((s) => s.id === seriesId)!;
-  const index = series.rounds.findIndex((r) => r.id === id);
-  const round = series.rounds[index];
+  // The bars' places and their round do not depend on the seed or the range.
+  const groups = seriesGroups(series.id, 0, RANGE);
+  const round = series.rounds.find((r) => r.id === groups[group].round)!;
 
   return (
     <View style={styles.screen}>
       <Text style={styles.heading}>Training program</Text>
-      <Text style={styles.round}>
-        Series {series.id} · {round.name}, round {index + 1} of {series.rounds.length}
+      <Text style={styles.round}>{groupInWords(groups, group, series.id)}</Text>
+      <Text style={styles.detail}>
+        {series.name} · {paramsInWords(round.params)}
       </Text>
-      <Text style={styles.detail}>{paramsInWords(round.params)}</Text>
     </View>
   );
 }

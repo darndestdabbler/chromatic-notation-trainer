@@ -11,11 +11,11 @@ const MODES: [Mode, string][] = [
 ];
 
 /**
- * The settings this device keeps: the practice mode, the instrument, the
- * metronome, the player's speed and the palette, and the way to the pack screen.
+ * The settings this device keeps: the practice mode, the instrument, half
+ * speed first, the player's speed and the palette, and the way to the pack screen.
  */
 export default function SettingsScreen() {
-  const { mode, instrument, speed, colourblindSafe, metronome } = useSettings();
+  const { mode, instrument, speed, colourblindSafe, halfSpeedFirst } = useSettings();
 
   return (
     <View style={styles.screen}>
@@ -42,11 +42,11 @@ export default function SettingsScreen() {
         ))}
       </View>
       <View style={styles.row}>
-        <Text style={styles.label}>Metronome under the play-along</Text>
+        <Text style={styles.label}>Half speed first</Text>
         <Switch
-          accessibilityLabel="Metronome"
-          value={metronome}
-          onValueChange={(value) => void settings.update({ metronome: value })}
+          accessibilityLabel="Half speed first"
+          value={halfSpeedFirst}
+          onValueChange={(value) => void settings.update({ halfSpeedFirst: value })}
         />
       </View>
       <View style={styles.row}>

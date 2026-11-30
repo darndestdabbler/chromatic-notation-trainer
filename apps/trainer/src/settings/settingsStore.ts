@@ -1,5 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { curriculum, generateExercise, mandolin, piano, type ExerciseParams, type Instrument } from '@cnt/core';
+import {
+  curriculum,
+  generateExercise,
+  mandolin,
+  piano,
+  seriesGroups,
+  type ExerciseParams,
+  type Instrument,
+} from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
 import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
@@ -11,9 +19,18 @@ export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
 
-/** Whether the curriculum has this round in this series. */
-const hasRound = (series: unknown, round: unknown) =>
-  curriculum.series.some((s) => s.id === series && s.rounds.some((r) => r.id === round));
+/** Whether the curriculum has this series. */
+const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
+
+/**
+ * The kept group of a series: a group of its bars as kept, else (as kept before groups) a round of the series
+ * as its first group, else the series' first. The groups' places do not depend on the seed or the range.
+ */
+function keptGroup(series: number, group: unknown, round: unknown): number {
+  const groups = seriesGroups(series, 0, RANGE);
+  if (Number.isInteger(group) && (group as number) >= 0 && (group as number) < groups.length) return group as number;
+  return Math.max(0, groups.findIndex((g) => g.round === round));
+}
 
 export interface Settings {
   /** Whether the practice screen follows the training program or the learner's own parameters. */
@@ -22,31 +39,31 @@ export interface Settings {
   alaCarte: ExerciseParams;
   /** The series the learner is on in the training program. */
   series: number;
-  /** The id of the round of that series the learner is on. */
-  round: string;
+  /** The group of that series' bars the learner is on, from 0. */
+  group: number;
   /** The exercise player's speed. */
   speed: Speed;
   /** Whether noteheads are drawn in the colourblind-safe palette rather than the pack's own colours. */
   colourblindSafe: boolean;
-  /** Whether the metronome clicks under the play-along. */
-  metronome: boolean;
+  /** Whether each group's passes are played at half speed before they are played at full speed. */
+  halfSpeedFirst: boolean;
   /** The chosen instrument's id. */
   instrument: string;
 }
 
 /**
- * A new learner's settings: the training program from its first round, à la
- * carte ready with the chromatic sequence in four beamed eighths, and the
- * metronome off until they turn it on.
+ * A new learner's settings: the training program from its first bar, à la
+ * carte ready with the chromatic sequence in four beamed eighths, and half
+ * speed first.
  */
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'program',
   alaCarte: { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' },
   series: curriculum.series[0].id,
-  round: curriculum.series[0].rounds[0].id,
+  group: 0,
   speed: 1,
   colourblindSafe: false,
-  metronome: false,
+  halfSpeedFirst: true,
   instrument: piano.id,
 };
 
@@ -65,17 +82,17 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { mode, alaCarte, series, round, speed, colourblindSafe, metronome, instrument } = stored;
-  // The series and the round go together: a pair the curriculum does not have is the first round, and a
-  // round kept with no series (as before series 2) is series 1's.
+  const { mode, alaCarte, series, group, round, speed, colourblindSafe, halfSpeedFirst, instrument } = stored;
+  // A series the curriculum does not have is the first.
+  const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
   return {
     mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
     alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
-    series: hasRound(series, round) ? (series as number) : DEFAULT_SETTINGS.series,
-    round: hasRound(series ?? DEFAULT_SETTINGS.series, round) ? (round as string) : DEFAULT_SETTINGS.round,
+    series: kept,
+    group: keptGroup(kept, group, round),
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
-    metronome: typeof metronome === 'boolean' ? metronome : DEFAULT_SETTINGS.metronome,
+    halfSpeedFirst: typeof halfSpeedFirst === 'boolean' ? halfSpeedFirst : DEFAULT_SETTINGS.halfSpeedFirst,
     instrument: INSTRUMENTS.some((i) => i.id === instrument) ? (instrument as string) : DEFAULT_SETTINGS.instrument,
   };
 }

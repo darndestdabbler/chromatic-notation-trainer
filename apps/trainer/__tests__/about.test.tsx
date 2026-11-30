@@ -13,6 +13,11 @@ test('about says what the trainer does and links to the platform site', async ()
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await render(<AboutScreen />);
   expect(screen.getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
+  expect(screen.getByText(/first you listen to the beats, then to the notes,/)).toBeTruthy();
+  expect(screen.getByText(/at half speed first and then at full speed, except whole notes/)).toBeTruthy();
+  expect(screen.getByText(/on the piano, where fingering is playing, you play each\s+time/)).toBeTruthy();
+  expect(screen.getByText(/Tap Next for the next bars/)).toBeTruthy();
+  expect(screen.queryByText(/round/)).toBeNull();
   const link = screen.getByRole('link', { name: PLATFORM_URL });
   await fireEvent.press(link);
   expect(open).toHaveBeenCalledWith(PLATFORM_URL);

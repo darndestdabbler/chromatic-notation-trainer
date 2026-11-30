@@ -4,9 +4,10 @@ import {
   colourblindSafe,
   curriculum,
   fingeringSvg,
+  groupInWords,
   keyScale,
   midiNumber,
-  nextRound,
+  nextGroup,
   paramsInWords,
   phraseEvents,
   phraseScene,
@@ -34,8 +35,10 @@ import { fitMeasure } from '@/layout/fitMeasure';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
-  exercise,
+  groups as playerGroups,
   initialState,
+  PASS_COUNTS,
+  practice,
   RANGE,
   reached,
   reduce,
@@ -44,7 +47,7 @@ import {
   timeline,
   type Cursor,
   type Entry,
-  type Loop,
+  type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
 import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
@@ -57,8 +60,8 @@ const CARD_PAD = 12;
 /** The room before a bar's notes that a clef and a key signature take: none, as neither is drawn yet. */
 const LEAD = 0;
 
-const LOOPS: Loop[] = ['off', 'bar', 'sequence'];
-const LOOP_CAPTIONS: Record<Loop, string> = { off: 'Off', bar: 'Bar', sequence: 'Sequence' };
+/** The loop button's caption for a pass count: ∞ loops until Next. */
+const passesCaption = (passes: PassCount) => (passes === null ? '∞' : `${passes}`);
 const SEQUENCES: [ExerciseParams['sequenceType'], string][] = [
   ['one-pitch', 'One pitch'],
   ['chromatic', 'Chromatic sequence'],
@@ -79,8 +82,10 @@ const RHYTHMS: [Rhythm, string, number][] = [
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
- * The practice screen: the title, the round, a strip with the instrument and
- * the bar, the measure, the instrument's fingering picture following the\n * cursor, and the transport.
+ * The practice screen: the title, the banner (the series and its bars in
+ * words), a strip with the instrument and the bars, the group's measure with
+ * its beat markers, the pass's instruction, the instrument's fingering picture
+ * following the lit note, and the transport.
  */
 export default function PracticeScreen() {
   const stored = useSettings();
@@ -93,11 +98,12 @@ export default function PracticeScreen() {
   const [state, dispatch] = useReducer(reduce, undefined, () =>
     initialState(newSeed(), {
       speed: stored.speed,
-      metronome: stored.metronome,
+      halfSpeedFirst: stored.halfSpeedFirst,
       mode: stored.mode,
       params: stored.alaCarte,
       series: stored.series,
-      round: stored.round,
+      // The kept group is the program's place; à la carte starts on its exercise's first.
+      group: stored.mode === 'program' ? stored.group : 0,
     }),
   );
   const [menuOpen, setMenuOpen] = useState(false);
@@ -128,16 +134,27 @@ export default function PracticeScreen() {
   // The program's series 2 on are in the instrument's starting range and its first beginner key.
   const range = state.mode === 'program' && state.series > 1 ? instrument.start : span;
   const key = instrument.keys[0];
-  const phrase = useMemo(
-    () => exercise(state, range, key),
-    [state.mode, state.params, state.series, state.round, state.seed, range, key],
+  const groups = useMemo(
+    () => playerGroups(state, range, key),
+    [state.mode, state.params, state.series, state.seed, range, key],
   );
-  const measures = useMemo(
-    () => staffMeasures(notation, phrase, (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD)),
+  const group = groups[state.group];
+  const phrase = group.phrase;
+  const measure = useMemo(
+    () =>
+      staffMeasure(
+        notation,
+        phrase,
+        (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD),
+        phrase.time.beats,
+      ),
     [notation, phrase, column, height, above, below],
   );
-  const measure = measures[state.cursor.bar];
-  const written = midiNumber(phrase.bars[state.cursor.bar][state.cursor.note].pitch!);
+  // The pass played, or to be played: its instruction is shown under the measure.
+  const pass = practice(state, group, instrument);
+  // The note lit, else the group's first: the fingering picture shows it.
+  const cursor = state.head ?? { bar: 0, note: 0 };
+  const written = midiNumber(phrase.bars[cursor.bar][cursor.note].pitch!);
   const fingering = useMemo(() => fingeringSvg(instrument, written, span), [instrument, written, span]);
   const fingeringWidth = column - 2 * PAD;
 
@@ -153,23 +170,43 @@ export default function PracticeScreen() {
   // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
   useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
 
-  // Follow the stored speed and metronome when they change.
+  // Follow the stored speed and half speed first when they change.
   useEffect(() => {
     if (stored.speed !== state.speed) dispatch({ type: 'setSpeed', speed: stored.speed });
-    if (stored.metronome !== state.metronome) dispatch({ type: 'setMetronome', metronome: stored.metronome });
+    if (stored.halfSpeedFirst !== state.halfSpeedFirst) {
+      dispatch({ type: 'setHalfSpeedFirst', halfSpeedFirst: stored.halfSpeedFirst });
+    }
     // Only a change of the stored values is followed; the player's own changes are stored first.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.speed, stored.metronome]);
+  }, [stored.speed, stored.halfSpeedFirst]);
 
-  // Follow the stored mode, à la carte parameters, series and round: each is stored first, then followed here.
+  // Follow the stored mode, à la carte parameters and program's place: each is stored first, then followed here.
   useEffect(() => {
-    if (stored.mode !== state.mode) dispatch({ type: 'setMode', mode: stored.mode });
-    if (stored.alaCarte !== state.params) dispatch({ type: 'setParams', params: stored.alaCarte });
-    if (stored.series !== state.series || stored.round !== state.round) {
-      dispatch({ type: 'setRound', series: stored.series, round: stored.round });
+    let changed = false;
+    if (stored.mode !== state.mode) {
+      dispatch({ type: 'setMode', mode: stored.mode });
+      changed = true;
+    }
+    if (stored.alaCarte !== state.params) {
+      dispatch({ type: 'setParams', params: stored.alaCarte });
+      changed = true;
+    }
+    // Either change starts on the first group: in the program, go back to the kept one.
+    const moved = stored.series !== state.series || stored.group !== state.group;
+    if (stored.mode === 'program' && (changed || moved)) {
+      dispatch({ type: 'goTo', series: stored.series, group: stored.group });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.mode, stored.alaCarte, stored.series, stored.round]);
+  }, [stored.mode, stored.alaCarte, stored.series, stored.group]);
+
+  // Keep the program's place: each move by group is stored, so the store and the screen agree.
+  useEffect(() => {
+    if (state.mode === 'program' && (state.series !== stored.series || state.group !== stored.group)) {
+      void settings.update({ series: state.series, group: state.group });
+    }
+    // Only the player's own moves are stored; the store's changes are followed above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.mode, state.series, state.group]);
 
   /** Starts a pass's sounds on the audio clock, each at its time, shifted by `shift` seconds from the port's start for a pass. */
   const soundPass = (entries: Entry[], shift: number): Cancel[] =>
@@ -184,7 +221,7 @@ export default function PracticeScreen() {
   // Run the current pass on the audio clock: every sound is started now at its time after the pass's start, and
   // each frame ticks the entries the clock has reached, less the output latency, so a head is lit when it is heard.
   useEffect(() => {
-    const entries = timeline(state, range, key);
+    const entries = timeline(state, instrument, range, key);
     // A pass a loop started ahead is taken over when it is this one, and silenced otherwise.
     const early = ahead.current;
     ahead.current = undefined;
@@ -200,7 +237,7 @@ export default function PracticeScreen() {
     const next = reduce(state, { type: 'tick', entry: end });
     if (next.status === 'playing') {
       const nextStart = start + end.at;
-      const nextSounds = soundPass(timeline(next, range, key), nextStart - now - AUDIO_LEAD);
+      const nextSounds = soundPass(timeline(next, instrument, range, key), nextStart - now - AUDIO_LEAD);
       ahead.current = { pass: next.pass, start: nextStart, sounds: nextSounds };
     }
     let ticked = 0;
@@ -223,24 +260,41 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.pass]);
 
-  const running = state.status === 'count-in' || state.status === 'playing';
+  // A pass count set mid-pass can make this pass the last: silence the next one, started ahead, before it sounds.
+  useEffect(() => {
+    const end = timeline(state, instrument, range, key).at(-1);
+    if (!ahead.current || !end || reduce(state, { type: 'tick', entry: end }).status === 'playing') return;
+    ahead.current.sounds.forEach((cancel) => cancel());
+    ahead.current = undefined;
+    // Only a change of the count can end the loop sooner than the pass started ahead expected.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.passes]);
+
+  const running = state.status === 'playing';
   const series = curriculum.series.find((s) => s.id === state.series)!;
-  const round = series.rounds.find((r) => r.id === state.round)!;
-  const next = nextRound(series.id, round.id);
+  const round = series.rounds.find((r) => r.id === group.round);
   const alaCarte = state.mode === 'a-la-carte';
-  const bar =`Bar ${state.cursor.bar + 1} of ${measures.length}`;
+  const bar = groupInWords(groups, state.group, alaCarte ? undefined : series.id);
+  /** Next: on to the next group, except from series 1's last into series 2, which goes through the key card. */
+  const next = () => {
+    const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length);
+    if (state.series === 1 && into?.series === 2) {
+      dispatch({ type: 'pause' });
+      setKeyCard(true);
+    } else dispatch({ type: 'next' });
+  };
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
     playNote(audioApiPort, instrument.id, soundAt(state, range, cursor, key));
   };
   /** A new seed for New: two seeds can draw the same exercise, so draw again (a bounded few times) until it differs. */
   const newExercise = () => {
-    const shown = JSON.stringify(phrase);
+    const shown = JSON.stringify(groups);
     let seed = newSeed();
-    for (let i = 0; i < 20 && JSON.stringify(exercise({ ...state, seed }, range, key)) === shown; i++) seed = newSeed();
+    for (let i = 0; i < 20 && JSON.stringify(playerGroups({ ...state, seed }, range, key)) === shown; i++) seed = newSeed();
     dispatch({ type: 'newSeed', seed });
   };
-  const nextLoop = LOOPS[(LOOPS.indexOf(state.loop) + 1) % LOOPS.length];
+  const nextPasses = PASS_COUNTS[(PASS_COUNTS.indexOf(state.passes) + 1) % PASS_COUNTS.length];
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
   const open = (path: '/settings' | '/progress' | '/about') => {
     setMenuOpen(false);
@@ -278,11 +332,11 @@ export default function PracticeScreen() {
             {!alaCarte ? (
               <View style={styles.banner}>
                 <Text style={styles.bannerTitle}>
-                  Series {series.id} · {round.name}
+                  Series {series.id} · {series.name}
                 </Text>
                 <Text style={styles.bannerWords}>
-                  {paramsInWords(round.params)}
-                  {round.params.pitchDomain === 'scale' && ` · in ${key} major`}
+                  {paramsInWords(round!.params)}
+                  {round!.params.pitchDomain === 'scale' && ` · in ${key} major`}
                 </Text>
               </View>
             ) : rowsOpen ? (
@@ -310,7 +364,7 @@ export default function PracticeScreen() {
                 <Text style={styles.chipText}>{instrument.name} ▾</Text>
               </Pressable>
               <Text style={styles.bar}>{bar}</Text>
-              {alaCarte ? (
+              {alaCarte && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="New"
@@ -318,21 +372,6 @@ export default function PracticeScreen() {
                   onPress={newExercise}
                   style={styles.chip}>
                   <Text style={styles.chipText}>New</Text>
-                </Pressable>
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Next round"
-                  onPress={() => {
-                    if (!next) return;
-                    // The way into series 2 goes through the key card, which moves on when the learner is ready.
-                    if (state.series === 1 && next.series === 2) {
-                      dispatch({ type: 'pause' });
-                      setKeyCard(true);
-                    } else void settings.update(next);
-                  }}
-                  style={styles.chip}>
-                  <Text style={styles.chipText}>Next round</Text>
                 </Pressable>
               )}
             </View>
@@ -353,7 +392,7 @@ export default function PracticeScreen() {
             )}
           </View>
 
-          {keyCard && next ? (
+          {keyCard ? (
             <KeyCard
               notation={notation}
               instrument={instrument}
@@ -362,7 +401,8 @@ export default function PracticeScreen() {
               width={column - 2 * PAD}
               onStart={() => {
                 setKeyCard(false);
-                void settings.update(next);
+                // Series 2 from its first group, which the player follows.
+                void settings.update({ series: 2, group: 0 });
               }}
             />
           ) : (
@@ -373,10 +413,10 @@ export default function PracticeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`${bar}: tap a note to hear it`}
                 onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
-                {/* Through the count-in no head is lit: the first is lit when its note is heard. */}
+                {/* A head is lit when its note is heard, none while the learner listens to the beats; a marker on its beat. */}
                 <SvgXml
                   testID="measure"
-                  xml={measure.svg(state.status === 'count-in' ? null : state.cursor)}
+                  xml={measure.svg(state.head, state.beat)}
                   width={measure.width}
                   height={measure.height}
                 />
@@ -384,6 +424,10 @@ export default function PracticeScreen() {
             </View>
 
             <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
+              <View style={styles.instructionRow}>
+                <Text style={styles.instruction}>{pass.words}</Text>
+                {pass.speed === 0.5 && <Text style={styles.halfSpeed}>½ speed</Text>}
+              </View>
               <View style={styles.fingering}>
                 <SvgXml
                   testID="fingering"
@@ -400,15 +444,15 @@ export default function PracticeScreen() {
 
               <View style={styles.transport}>
                 <TransportButton
-                  label={`Loop: ${LOOP_CAPTIONS[state.loop].toLowerCase()}`}
+                  label={`Passes: ${passesCaption(state.passes)}`}
                   glyph="⟲"
-                  caption={LOOP_CAPTIONS[state.loop]}
-                  on={state.loop !== 'off'}
-                  onPress={() => dispatch({ type: 'setLoop', loop: nextLoop })}
+                  caption={passesCaption(state.passes)}
+                  on={state.passes !== null}
+                  onPress={() => dispatch({ type: 'setPasses', passes: nextPasses })}
                 />
                 <TransportButton
                   label="Back"
-                  hint="Hold to go to the start"
+                  hint="Hold to go to the first bars"
                   glyph="⏮"
                   caption="Back"
                   onPress={() => dispatch({ type: 'back' })}
@@ -421,7 +465,7 @@ export default function PracticeScreen() {
                   large
                   onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
                 />
-                <TransportButton label="Next" glyph="⏭" caption="Next" onPress={() => dispatch({ type: 'next' })} />
+                <TransportButton label="Next" glyph="⏭" caption="Next" onPress={next} />
                 <TransportButton
                   label={`Speed ${state.speed}x`}
                   glyph={`${state.speed}x`}
@@ -533,7 +577,7 @@ function KeyCard({
   const phrase = useMemo(() => keyScale(tonic, instrument), [tonic, instrument]);
   const inner = width - 2 * CARD_PAD;
   const scale = useMemo(
-    () => staffMeasures(notation, phrase, (aspect) => ({ width: inner, height: inner * aspect }))[0],
+    () => staffMeasure(notation, phrase, (aspect) => ({ width: inner, height: inner * aspect })),
     [notation, phrase, inner],
   );
   // Counts the times the scale is asked for: once when the card opens, again for each "Hear the scale".
@@ -600,41 +644,64 @@ function Chip({
 type Measure = {
   width: number;
   height: number;
-  /** The measure drawn with a band behind the cursor's heads, or with none. */
-  svg: (cursor: Cursor | null) => string;
+  /** The measure drawn with a band behind the cursor's heads, or with none, and the beat's markers lit, or none. */
+  svg: (cursor: Cursor | null, beat?: number | null) => string;
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
 };
 
+/** A lit beat marker's fill, and an unlit one's. */
+export const MARKER_LIT = '#1e88e5';
+export const MARKER_UNLIT = '#d0d0d0';
+
 /**
- * Each bar of the phrase as its own SVG, its notes centred, drawn at the size
- * `fit` gives for its aspect, with an outlined band behind the heads of the
- * note at the cursor when it is in that bar.
+ * The phrase's bars on one line, its notes centred, drawn at the size `fit`
+ * gives for its aspect, with an outlined band behind the heads of the note at
+ * the cursor; with `beats` a bar, a row of beat markers above the staff and
+ * one below, each beat's spaced evenly across its bar.
  */
-function staffMeasures(
+function staffMeasure(
   notation: Notation,
   phrase: Phrase,
   fit: (aspect: number) => { width: number; height: number },
-): Measure[] {
+  beats = 0,
+): Measure {
   const space = notation.staff.semitonesPerStaffSpace;
-  // A width of zero lays the phrase out a bar a line.
-  return phraseScene(notation, phrase, 0).lines.map((drawn) => {
-    const line = centreBar(drawn, LEAD);
-    const svg = phraseSceneToSvg({ lines: [line] }, notation);
-    const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-    const { width, height } = fit(h / w);
-    const scale = width / w;
-    return {
-      width,
-      height,
-      svg: (cursor) => withBand(svg, line, cursor, space, y, h),
-      noteAt: (px) => {
-        const x = left + px / scale;
-        const nearest = line.heads.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
-        return { bar: nearest.bar, note: nearest.note };
-      },
-    };
+  // An unbounded width lays the phrase out on one line.
+  const line = centreBar(phraseScene(notation, phrase, Infinity).lines[0], LEAD);
+  const drawn = phraseSceneToSvg({ lines: [line] }, notation);
+  const [left, y, w, h] = drawn.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  // A staff space for each row of markers, above the drawing and below it.
+  const row = beats > 0 ? space : 0;
+  const svg = drawn.replace(/viewBox="[^"]+"/, `viewBox="${left} ${y - row} ${w} ${h + 2 * row}"`);
+  const xs = line.barLines.flatMap((end, b) => {
+    const start = b === 0 ? 0 : line.barLines[b - 1];
+    return Array.from({ length: beats }, (_, j) => start + ((j + 0.5) * (end - start)) / beats);
   });
+  const { width, height } = fit((h + 2 * row) / w);
+  const scale = width / w;
+  return {
+    width,
+    height,
+    svg: (cursor, beat = null) => withMarkers(withBand(svg, line, cursor, space, y, h), xs, beat, y - row / 2, y + h + row / 2, row / 3),
+    noteAt: (px) => {
+      const x = left + px / scale;
+      const nearest = line.heads.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
+      return { bar: nearest.bar, note: nearest.note };
+    },
+  };
+}
+
+/** The SVG with a marker at each x, at `top` and at `bottom`, of radius `r`: the beat's lit, the rest not. */
+function withMarkers(svg: string, xs: number[], beat: number | null, top: number, bottom: number, r: number) {
+  const markers = xs.flatMap((x, i) =>
+    [top, bottom].map(
+      (cy, k) =>
+        `<circle id="beat-${i}-${k === 0 ? 'above' : 'below'}" cx="${x}" cy="${cy}" r="${r}" ` +
+        `fill="${i === beat ? MARKER_LIT : MARKER_UNLIT}"/>`,
+    ),
+  );
+  return svg.replace(/<\/svg>$/, `${markers.join('')}</svg>`);
 }
 
 /** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side; with no cursor, none. */
@@ -749,6 +816,9 @@ const styles = StyleSheet.create({
   rowNote: { fontSize: 15, color: '#444444' },
   bar: { fontSize: 15, fontVariant: ['tabular-nums'] },
   measure: { alignItems: 'center', padding: PAD },
+  instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
+  instruction: { fontSize: 16, fontStyle: 'italic' },
+  halfSpeed: { fontSize: 14, fontWeight: '600', color: '#8a6d00' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   transport: {
     flexDirection: 'row',

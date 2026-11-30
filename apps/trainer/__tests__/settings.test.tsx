@@ -18,7 +18,8 @@ test('the settings screen shows the defaults', async () => {
   await render(<SettingsScreen />);
   expect(screen.getByText('1x')).toBeTruthy();
   expect(screen.getByLabelText('Colourblind-safe palette').props.value).toBe(false);
-  expect(screen.getByLabelText('Metronome').props.value).toBe(false);
+  expect(screen.getByLabelText('Half speed first').props.value).toBe(true);
+  expect(screen.queryByLabelText('Metronome')).toBeNull();
   expect(button('Training program').props.accessibilityState).toMatchObject({ selected: true });
   expect(button('À la carte').props.accessibilityState).toMatchObject({ selected: false });
   expect(button('Piano').props.accessibilityState).toMatchObject({ selected: true });
@@ -60,11 +61,12 @@ test('the speed slider sets and keeps the speed', async () => {
   expect(JSON.parse((await AsyncStorage.getItem('settings'))!).speed).toBe(0.5);
 });
 
-test('the switches set and keep the palette and the metronome', async () => {
+test('the switches set and keep the palette and half speed first', async () => {
   await render(<SettingsScreen />);
+  expect(screen.getByText('Half speed first')).toBeTruthy();
   await fireEvent(screen.getByLabelText('Colourblind-safe palette'), 'valueChange', true);
-  await fireEvent(screen.getByLabelText('Metronome'), 'valueChange', true);
+  await fireEvent(screen.getByLabelText('Half speed first'), 'valueChange', false);
   expect(screen.getByLabelText('Colourblind-safe palette').props.value).toBe(true);
-  expect(screen.getByLabelText('Metronome').props.value).toBe(true);
-  expect(JSON.parse((await AsyncStorage.getItem('settings'))!)).toMatchObject({ colourblindSafe: true, metronome: true });
+  expect(screen.getByLabelText('Half speed first').props.value).toBe(false);
+  expect(JSON.parse((await AsyncStorage.getItem('settings'))!)).toMatchObject({ colourblindSafe: true, halfSpeedFirst: false });
 });
