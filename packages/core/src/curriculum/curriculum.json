@@ -1,0 +1,85 @@
+{
+  "practice": {
+    "phases": {
+      "listen-beats": "Listen (to beats)",
+      "listen-notes": "Listen (to notes)",
+      "try-fingering": "Now you try (fingering only)",
+      "try-playing": "Now you try (playing)"
+    },
+    "passes": ["listen-beats", "listen-notes", "try-fingering", "try-fingering", "try-playing"],
+    "speeds": [0.5, 1],
+    "fullSpeedOnly": ["whole"]
+  },
+  "series": [
+    {
+      "id": 1,
+      "name": "Whole notes",
+      "params": { "notesPerMeasure": 1, "rhythm": "whole", "pitchDomain": "scale", "key": "C", "sequenceType": "scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 2,
+      "name": "Two halves, one pitch",
+      "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "scale", "key": "C", "sequenceType": "scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 3,
+      "name": "Four quarters, one pitch",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 4,
+      "name": "Two halves, two pitches",
+      "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "uniform" }
+    },
+    {
+      "id": 5,
+      "name": "Quarter, quarter, half",
+      "params": { "notesPerMeasure": 3, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "quarter-quarter-half" }
+    },
+    {
+      "id": 6,
+      "name": "Four quarters, four pitches",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "uniform" }
+    },
+    {
+      "id": 7,
+      "name": "The whole scale",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "whole-scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 8,
+      "name": "Whole notes",
+      "params": { "notesPerMeasure": 1, "rhythm": "whole", "pitchDomain": "chromatic", "sequenceType": "scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 9,
+      "name": "Two halves, one pitch",
+      "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "chromatic", "sequenceType": "scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 10,
+      "name": "Four quarters, one pitch",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "chromatic", "sequenceType": "scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 11,
+      "name": "Two halves, two pitches",
+      "params": { "notesPerMeasure": 2, "rhythm": "half", "pitchDomain": "chromatic", "sequenceType": "distinct", "rhythmType": "uniform" }
+    },
+    {
+      "id": 12,
+      "name": "Quarter, quarter, half",
+      "params": { "notesPerMeasure": 3, "rhythm": "quarter", "pitchDomain": "chromatic", "sequenceType": "distinct", "rhythmType": "quarter-quarter-half" }
+    },
+    {
+      "id": 13,
+      "name": "Four quarters, four pitches",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "chromatic", "sequenceType": "distinct", "rhythmType": "uniform" }
+    },
+    {
+      "id": 14,
+      "name": "The whole scale",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "chromatic", "sequenceType": "whole-scale", "rhythmType": "uniform" }
+    }
+  ]
+}
