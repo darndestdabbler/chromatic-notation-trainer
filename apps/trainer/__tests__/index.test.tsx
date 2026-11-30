@@ -3,8 +3,10 @@ import {
   fingeringSvg,
   generateExercise,
   KEY_COLOURS,
+  keyScale,
   mandolin,
   midiNumber,
+  phraseEvents,
   piano,
   PRESSED_STROKE,
   roundExercise,
@@ -854,15 +856,159 @@ test("next from series 1's last bar shows the key card: the scale drawn with its
   expect(screen.getByText('The tonic of C major is C')).toBeTruthy();
   expect(screen.queryByTestId('measure')).toBeNull();
 
-  const scale = measure('key-scale');
-  expect(scale.heads).toHaveLength(8);
-  expect(scale.highlighted).toEqual([scale.heads[0]]);
+  expect(keyScaleBars().flatMap((bar) => bar.heads)).toHaveLength(8);
+  expect(keyLit()).toEqual([[0, 0]]);
 
   const C_MAJOR = [60, 62, 64, 65, 67, 69, 71, 72];
   expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
   play.mockClear();
   await press('Hear the scale');
   expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
+});
+
+/** The key card's scale: each bar's drawing, one above the other. */
+const keyScaleBars = () => screen.getAllByTestId(/^key-scale-/).map((_, b) => measure(`key-scale-${b + 1}`));
+/** The key card's lit note: each [bar, head] in the band. */
+const keyLit = () =>
+  keyScaleBars().flatMap((bar, b) => bar.highlighted.map((x) => [b, bar.heads.indexOf(x)]));
+/** The bar lines a drawing has: its vertical lines. */
+const barLines = (xml: string) => [...xml.matchAll(/<line x1="([-\d.]+)" y1="[^"]+" x2="\1"/g)].length;
+/** Opens the key card from series 1's last bar, and gives the practice measure's pixels per unit there. */
+async function openKeyCard() {
+  await render(<PracticeScreen />);
+  await pressNext(LAST);
+  const { scale } = measure();
+  await press('Next');
+  return scale;
+}
+
+test('the key card draws the scale no smaller than the practice measure, as two bars of four where eight do not fit', async () => {
+  const practice = await openKeyCard();
+  const bars = keyScaleBars();
+  expect(bars).toHaveLength(2);
+  for (const bar of bars) {
+    expect(bar.heads).toHaveLength(4);
+    expect(barLines(bar.xml)).toBe(1);
+    expect(bar.scale).toBeGreaterThanOrEqual(practice - 1e-9);
+  }
+});
+
+test('on a short window, where the practice measure is drawn small, the key card draws the scale as one bar of eight', async () => {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const short = { width: 480, height: 100, scale: 1, fontScale: 1 };
+  Dimensions.set({ window: short, screen: short });
+  const practice = await openKeyCard();
+  const bars = keyScaleBars();
+  expect(bars).toHaveLength(1);
+  expect(bars[0].heads).toHaveLength(8);
+  expect(barLines(bars[0].xml)).toBe(1);
+  expect(bars[0].scale).toBeCloseTo(practice);
+  await act(() => Dimensions.set(before));
+});
+
+test('a scale of eight exactly as wide as the card is one bar; a pixel wider, two', async () => {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  // The last practice bar is 70 units by 30 and the scale's one bar 134 wide: at a window 122 high the practice
+  // measure is drawn at 3 pixels a unit, the scale's bar at 402 pixels, and a column of 434 makes a card 402 wide.
+  for (const [width, bars] of [
+    [434, 1],
+    [433, 2],
+  ]) {
+    const size = { width, height: 122, scale: 1, fontScale: 1 };
+    await act(() => Dimensions.set({ window: size, screen: size }));
+    const practice = await openKeyCard();
+    expect(practice).toBe(3);
+    expect(keyScaleBars()).toHaveLength(bars);
+    if (bars === 1) expect((screen.getByTestId('key-scale-1').props as { width: number }).width).toBe(402);
+    await act(() => settings.update(DEFAULT_SETTINGS));
+  }
+  await act(() => Dimensions.set(before));
+});
+
+test("the key card's band follows each note on the audio clock as it is heard, and is back on the tonic at the end", async () => {
+  latency.mockReturnValue(0.1);
+  await openKeyCard();
+  // At 1x a note a second, each heard the lead and the latency after its time.
+  const heard = (seconds: number) => (seconds + LEAD + 0.1) * 1000;
+  let elapsed = 0;
+  const to = async (ms: number) => {
+    await advance(ms - elapsed);
+    elapsed = ms;
+  };
+  const notes = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => [Math.floor(n / 4), n % 4]);
+  expect(keyLit()).toEqual([notes[0]]);
+  for (const [n, note] of notes.entries()) {
+    await to(heard(n) - 10);
+    expect(keyLit()).toEqual([notes[Math.max(n - 1, 0)]]);
+    await to(heard(n) + 20);
+    expect(keyLit()).toEqual([note]);
+  }
+  await to(heard(8) + 20);
+  expect(keyLit()).toEqual([notes[0]]);
+});
+
+test('hearing the scale again, or leaving the card, cancels the sounds the card set', async () => {
+  await openKeyCard();
+  const first = [...cancels];
+  expect(first).toHaveLength(8);
+  await press('Hear the scale');
+  for (const cancel of first) expect(cancel).toHaveBeenCalledTimes(1);
+  const second = cancels.slice(8);
+  expect(second).toHaveLength(8);
+  await press('Start series 2');
+  for (const cancel of second) expect(cancel).toHaveBeenCalledTimes(1);
+});
+
+test("a tap on a note of the key card's scale lights it and plays it once", async () => {
+  await openKeyCard();
+  play.mockClear();
+  const second = keyScaleBars()[1];
+  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), {
+    nativeEvent: { locationX: (second.heads[2] - second.left) * second.scale },
+  });
+  expect(keyLit()).toEqual([[1, 2]]);
+  const { sample, rate } = bankSample('piano', 71);
+  expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+});
+
+test('a tap on a note while the scale plays stops the scale, and the tapped note stays lit', async () => {
+  await openKeyCard();
+  const scale = [...cancels];
+  await advance((2 + LEAD) * 1000 + 20);
+  expect(keyLit()).toEqual([[0, 2]]);
+  play.mockClear();
+  const second = keyScaleBars()[1];
+  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), {
+    nativeEvent: { locationX: (second.heads[2] - second.left) * second.scale },
+  });
+  for (const cancel of scale) expect(cancel).toHaveBeenCalledTimes(1);
+  await advance(10_000);
+  expect(keyLit()).toEqual([[1, 2]]);
+  const { sample, rate } = bankSample('piano', 71);
+  expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+});
+
+test("choosing the mandolin while the key card plays stops the piano's scale and plays G major's on the mandolin", async () => {
+  await openKeyCard();
+  const piano = [...cancels];
+  play.mockClear();
+  await press('Instrument: Piano');
+  await press('Mandolin');
+  expect(screen.getByText('The key of G major')).toBeTruthy();
+  for (const cancel of piano) expect(cancel).toHaveBeenCalledTimes(1);
+  const events = phraseEvents(keyScale('G', mandolin), mandolin.transposition, 60);
+  expect(play.mock.calls).toEqual(events.map((e) => [...Object.values(bankSample('mandolin', e.midi)), e.start]));
+  expect(keyLit()).toEqual([[0, 0]]);
+});
+
+test("while the key card is open the strip leaves out the bar count, and its Next goes into series 2", async () => {
+  await openKeyCard();
+  expect(screen.getByText('The key of C major')).toBeTruthy();
+  expect(screen.queryByText(/^Series 1 · bar/)).toBeNull();
+  await press('Next');
+  expect(settings.get()).toMatchObject({ series: 2, group: 0 });
+  expect(screen.queryByText('The key of C major')).toBeNull();
+  expect(screen.getByText('Series 2 · bar 1 of 12')).toBeTruthy();
 });
 
 test('starting series 2 from the key card plays its bars in the first key inside the starting range; next goes on to series 3', async () => {

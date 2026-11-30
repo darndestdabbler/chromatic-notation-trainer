@@ -422,3 +422,72 @@ and the key card's scale.
 - **The staves**: 3-6-9, 3-5-7-9 and Clairnote's 4-8 at these sizes.
 
 **Feedback**: not yet given.
+
+## Demo 4 (2026-11-30)
+
+The end of V3, the practice loop: sessions 24–29 together.
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 3
+  (rebuilt with `npx expo run:android --device` only if the native
+  modules changed since it was installed), then `npx expo start` and open
+  the app in the development build.
+
+**Look at and listen for.** On the phone and on the web, with the
+**piano** and then the **mandolin** (the instrument chip in the strip),
+in the training program:
+
+- **The loop's passes and their instructions.** Play, and leave the bar(s)
+  looping: the instruction in italics under the measure goes
+  *Listen (to beats)* (clicks only), *Listen (to notes)* (clicks and
+  notes), then *Now you try*: on the mandolin *(fingering only)* twice and
+  then *(playing)*, on the piano *(playing)* throughout, the notes silent
+  so your own playing is heard.
+- **The beat markers** above and below the bar: one lit on each beat as
+  its click is heard; in an eighth-note bar, one for each pair of eighths.
+  The heads are lit with their notes in every pass but *Listen (to
+  beats)*.
+- **Next** at any moment, mid-pass: on to the next bar(s) from their first
+  pass, the strip saying "Series n · bar k of m"; **Back** to the bar(s)
+  before, held to go to the first.
+- **The pass count**: the loop button steps ∞ (loop until Next), 1, 2, 5
+  and 10; with a count set, playback stops on the same bar(s) when the
+  passes are done.
+- **Half speed then full**: from the half notes on (bar 13), every pass
+  first at half speed, marked "½ speed", then all again at 1x; whole notes
+  at 1x only. **Half speed first** in Settings turns it off.
+- **Quarters as two bars** (bars 25–36): two bars of four quarters side by
+  side, eight beat markers.
+- **The overlapped heads** of half and whole notes: a half's two heads and
+  a whole's four drawn as one cluster at the note's onset, each a third
+  over the one before, as the engine engraves them.
+- **The key card**: Next from series 1's last bar (bar 48) opens it.
+  - its scale drawn at least as large as the practice measure, as two bars
+    of four one above the other where eight do not fit;
+  - the highlight following each note as the scale plays, and back on the
+    tonic at the end (again with **Hear the scale**);
+  - a tap on a note playing it;
+  - **Next** in the strip going into series 2, as **Start series 2** does,
+    with no bar count of series 1 left in the strip.
+- **The four bundled notations**, **Kite 4-369**, **Oval-4-369**,
+  **Oval-3-3579** and **Oval-3-48**, chosen on the pack screen or in the
+  à la carte notation row, in the practice measure and on the key card.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound (a slow-
+  motion video of the tap with the sound, or an app that measures it);
+- **lit before heard**: whether any head is lit before its note is heard,
+  in a pass and on the key card;
+- **drift**: over one minute at 1x (60 beats a minute), how far the
+  clicks drift from a reference metronome started with them.
+
+| | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x |
+|---|---|---|---|
+| Phone (development build) | | | |
+| Web | | | |
+
+**Feedback**: not yet given. The operator writes Demo 4's feedback here
+before session 30.

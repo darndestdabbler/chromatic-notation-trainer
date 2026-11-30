@@ -275,6 +275,11 @@ export default function PracticeScreen() {
   const round = series.rounds.find((r) => r.id === group.round);
   const alaCarte = state.mode === 'a-la-carte';
   const bar = groupInWords(groups, state.group, alaCarte ? undefined : series.id);
+  /** Out of the key card into series 2 from its first group, which the player follows. */
+  const startSeries2 = () => {
+    setKeyCard(false);
+    void settings.update({ series: 2, group: 0 });
+  };
   /** Next: on to the next group, except from series 1's last into series 2, which goes through the key card. */
   const next = () => {
     const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length);
@@ -363,7 +368,12 @@ export default function PracticeScreen() {
                 style={styles.chip}>
                 <Text style={styles.chipText}>{instrument.name} ▾</Text>
               </Pressable>
-              <Text style={styles.bar}>{bar}</Text>
+              {/* While the key card is open, Next moves on from it in place of the bars left behind. */}
+              {keyCard ? (
+                <Chip label="Next" name="Next" onPress={startSeries2} />
+              ) : (
+                <Text style={styles.bar}>{bar}</Text>
+              )}
               {alaCarte && (
                 <Pressable
                   accessibilityRole="button"
@@ -399,11 +409,8 @@ export default function PracticeScreen() {
               tonic={key}
               speed={state.speed}
               width={column - 2 * PAD}
-              onStart={() => {
-                setKeyCard(false);
-                // Series 2 from its first group, which the player follows.
-                void settings.update({ series: 2, group: 0 });
-              }}
+              unit={measure.unit}
+              onStart={startSeries2}
             />
           ) : (
             <>
@@ -553,10 +560,16 @@ function Rows({
   );
 }
 
+/** The key card's tonic, the scale's first note. */
+const TONIC: Cursor = { bar: 0, note: 0 };
+
 /**
  * The key card, on the way into series 2: the key's scale for the instrument
- * on the staff with its tonic marked by the cursor band, played when the card
- * opens and again on request, and the tonic named.
+ * drawn no smaller than the practice measure, as one bar where that fits the
+ * card's width and as two bars of four, one above the other, where it does
+ * not; played when the card opens and again on request, the band following
+ * each note as it is heard and back on the tonic at the end; a tap on a note
+ * plays it; the tonic named.
  */
 function KeyCard({
   notation,
@@ -564,39 +577,103 @@ function KeyCard({
   tonic,
   speed,
   width,
+  unit,
   onStart,
 }: {
   notation: Notation;
   instrument: Instrument;
   tonic: string;
   speed: Speed;
-  /** The card's width; the staff takes it less the card's padding. */
+  /** The card's width, which the staff takes edge to edge. */
   width: number;
+  /** The practice measure's pixels per staff unit: the scale is drawn at no less. */
+  unit: number;
   onStart: () => void;
 }) {
-  const phrase = useMemo(() => keyScale(tonic, instrument), [tonic, instrument]);
-  const inner = width - 2 * CARD_PAD;
-  const scale = useMemo(
-    () => staffMeasure(notation, phrase, (aspect) => ({ width: inner, height: inner * aspect })),
-    [notation, phrase, inner],
+  // The scale's phrase, one bar or two, and each bar's drawing, a line of its own.
+  const { phrase, lines } = useMemo(() => {
+    const eight = keyScale(tonic, instrument);
+    // At the practice measure's size, or the card's width where a bar of four is wider still.
+    const draw = (p: Phrase, b: number) =>
+      staffMeasure(notation, { ...p, bars: [p.bars[b]] }, (aspect, units) => {
+        const px = Math.min(units * unit, width);
+        return { width: px, height: px * aspect };
+      });
+    // One bar where it fits at the practice measure's size, unclamped.
+    const one = staffMeasure(notation, eight, (aspect, units) => ({ width: units * unit, height: units * unit * aspect }));
+    if (one.width <= width) return { phrase: eight, lines: [one] };
+    const [notes] = eight.bars;
+    const two: Phrase = { ...eight, time: barTime(4, 4), bars: [notes.slice(0, 4), notes.slice(4)] };
+    return { phrase: two, lines: [draw(two, 0), draw(two, 1)] };
+  }, [notation, tonic, instrument, unit, width]);
+  const events = useMemo(
+    () => phraseEvents(phrase, instrument.transposition, BASE_BPM * speed),
+    [phrase, instrument, speed],
   );
+  const [lit, setLit] = useState(TONIC);
+  const light = (cursor: Cursor) =>
+    setLit((was) => (was.bar === cursor.bar && was.note === cursor.note ? was : cursor));
   // Counts the times the scale is asked for: once when the card opens, again for each "Hear the scale".
   const [plays, setPlays] = useState(1);
+  /** Stops the scale playing: its sounds and the frames that light its notes. */
+  const stopScale = useRef<() => void>(undefined);
+  // Play the scale on the audio clock, every note started now at its time, and light each note in the frame the
+  // clock, less the output latency, reaches it, as a pass's heads are; back on the tonic when the last note ends.
   useEffect(() => {
-    const sounds = phraseEvents(phrase, instrument.transposition, BASE_BPM * speed).map((e) =>
-      playNote(audioApiPort, instrument.id, e.midi, e.start),
-    );
-    return () => sounds.forEach((cancel) => cancel());
-    // Only a new ask plays the scale again.
+    const start = audioApiPort.now() + AUDIO_LEAD;
+    const sounds = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
+    const last = events[events.length - 1];
+    light(TONIC);
+    const follow = () => {
+      const position = audioApiPort.now() - audioApiPort.latency() - start;
+      if (position >= last.start + last.duration) return light(TONIC);
+      const heard = events.filter((e) => e.start <= position).at(-1);
+      if (heard) light({ bar: heard.bar, note: heard.note });
+      frame = requestAnimationFrame(follow);
+    };
+    let frame = requestAnimationFrame(follow);
+    let stopped = false;
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      cancelAnimationFrame(frame);
+      sounds.forEach((cancel) => cancel());
+    };
+    stopScale.current = stop;
+    return stop;
+    // A new ask plays the scale again, as a new scale (another instrument's) does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plays]);
+  }, [plays, events]);
+  /** A tap on a note stops the scale playing, and lights the note and plays it. */
+  const tap = (cursor: Cursor) => {
+    stopScale.current?.();
+    light(cursor);
+    const event = events.find((e) => e.bar === cursor.bar && e.note === cursor.note)!;
+    playNote(audioApiPort, instrument.id, event.midi);
+  };
   return (
     <View style={[styles.card, { width }]}>
       <Text style={styles.bannerTitle}>{`The key of ${tonic} major`}</Text>
       <Text style={styles.bannerWords}>
         {`Series 2 is in this key. Its scale is these eight notes, from the tonic up to the tonic an octave higher.`}
       </Text>
-      <SvgXml testID="key-scale" xml={scale.svg({ bar: 0, note: 0 })} width={scale.width} height={scale.height} />
+      {/* The staff takes the card's width; only a drawn bar takes the tap, so a tap's x is from the bar's left. */}
+      <View style={styles.cardStaff}>
+        {lines.map((line, b) => (
+          <Pressable
+            key={b}
+            accessibilityRole="button"
+            accessibilityLabel={`The ${tonic} major scale${lines.length > 1 ? `, bar ${b + 1}` : ''}: tap a note to hear it`}
+            onPress={(e) => tap({ bar: b, note: line.noteAt(e.nativeEvent.locationX).note })}>
+            <SvgXml
+              testID={`key-scale-${b + 1}`}
+              xml={line.svg(lit.bar === b ? { bar: 0, note: lit.note } : null)}
+              width={line.width}
+              height={line.height}
+            />
+          </Pressable>
+        ))}
+      </View>
       <Text style={styles.cardTonic}>{`The tonic of ${tonic} major is ${tonic}`}</Text>
       <View style={styles.rowChoices}>
         <Chip label="Hear the scale" onPress={() => setPlays(plays + 1)} />
@@ -644,6 +721,8 @@ function Chip({
 type Measure = {
   width: number;
   height: number;
+  /** Pixels per unit of the drawing: the size it is drawn at. */
+  unit: number;
   /** The measure drawn with a band behind the cursor's heads, or with none, and the beat's markers lit, or none. */
   svg: (cursor: Cursor | null, beat?: number | null) => string;
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
@@ -656,14 +735,15 @@ export const MARKER_UNLIT = '#d0d0d0';
 
 /**
  * The phrase's bars on one line, its notes centred, drawn at the size `fit`
- * gives for its aspect, with an outlined band behind the heads of the note at
- * the cursor; with `beats` a bar, a row of beat markers above the staff and
+ * gives for its aspect and its width in units, with an outlined band behind
+ * the heads of the note at the cursor; with `beats` a bar, a row of beat
+ * markers above the staff and
  * one below, each beat's spaced evenly across its bar.
  */
 function staffMeasure(
   notation: Notation,
   phrase: Phrase,
-  fit: (aspect: number) => { width: number; height: number },
+  fit: (aspect: number, units: number) => { width: number; height: number },
   beats = 0,
 ): Measure {
   const space = notation.staff.semitonesPerStaffSpace;
@@ -678,11 +758,12 @@ function staffMeasure(
     const start = b === 0 ? 0 : line.barLines[b - 1];
     return Array.from({ length: beats }, (_, j) => start + ((j + 0.5) * (end - start)) / beats);
   });
-  const { width, height } = fit((h + 2 * row) / w);
+  const { width, height } = fit((h + 2 * row) / w, w);
   const scale = width / w;
   return {
     width,
     height,
+    unit: scale,
     svg: (cursor, beat = null) => withMarkers(withBand(svg, line, cursor, space, y, h), xs, beat, y - row / 2, y + h + row / 2, row / 3),
     noteAt: (px) => {
       const x = left + px / scale;
@@ -808,6 +889,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.4 },
   rows: { marginHorizontal: PAD, padding: 12, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
   card: { alignSelf: 'center', marginTop: 12, padding: CARD_PAD, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
+  cardStaff: { marginHorizontal: -CARD_PAD, alignItems: 'center', gap: 8 },
   cardTonic: { fontSize: 16, fontWeight: '600' },
   row: { gap: 6 },
   rowLabel: { fontSize: 14, fontWeight: '600', color: '#444444' },
