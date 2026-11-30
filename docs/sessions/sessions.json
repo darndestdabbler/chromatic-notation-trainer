@@ -630,23 +630,36 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "c72a66848e8befdb47ff2d51f5991d44f8d1dfc8",
-      "frameworkVersion": "3.40.0",
       "verification": {
         "rounds": 2,
         "verifierModel": "gpt-6.1-terra",
         "verifierProvider": "openai",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "c72a66848e8befdb47ff2d51f5991d44f8d1dfc8"
     },
     {
       "number": 30,
       "title": "Write V4's sessions from Demo 4's feedback",
-      "status": "not-started",
-      "startedAt": null,
+      "status": "in-progress",
+      "startedAt": "2026-11-30T07:57:13.648000-05:00",
       "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "934fce4737d1bb06da8b9de86f092e6304ee8e4a",
+      "frameworkVersion": "3.40.0",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      }
     }
   ]
 }

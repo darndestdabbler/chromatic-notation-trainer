@@ -486,8 +486,85 @@ in the training program:
 
 | | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x |
 |---|---|---|---|
-| Phone (development build) | | | |
-| Web | | | |
+| Phone (development build) | not run | not run | not run |
+| Web | not measured | not measured | not measured |
 
-**Feedback**: not yet given. The operator writes Demo 4's feedback here
-before session 30.
+None of the three was measured as a number, for the second demo running.
+
+**Feedback** (the operator, given 2026-11-30 in session 30, run on the
+web): "The UI is better, but we need some changes":
+
+1. **No anxiety at first.** "In the earliest series, we should not make
+   users anxious with the metronome or exact rhythm. We should start with
+   a single bar whole note that waits for 4 beats between each replay.
+   During both the playing and waiting, the metronome should be silent,
+   but the beat markers should show activity. We do not need to play at
+   1/2 speed. So eliminate that. The metronome should be silent by
+   default. I think that I said this already." (Said in Demo 3's
+   feedback, point 3, of the eighths; V3 nonetheless clicked the beat in
+   every pass.)
+2. **A rhythm graph in place of the beat markers.** "The beat markers
+   should evolve to be more like a continuous graph with the main beat in
+   the measure getting the largest amplitude and the other beats getting
+   slightly less amplitude. I am thinking that the graph would be like a
+   histogram whose bars are symmetric about the x axis, whose bars are
+   constant when there is off-beat sound, and whose bars are absent when
+   there is a rest. The histogram is light grey where the attack/sustain
+   has yet to be played, and it is blue where the attack and sustain for
+   the note have been played -- that is, it is an animated graph. There
+   should be four bar heights/depths -- the greatest for the main beat,
+   the next greatest for the minor beats, the next greatest for sustained
+   output, and a zero height/depth for rests. ... We may not need it at
+   the top and bottom the graph -- just the bottom should be fine."
+3. **A progression of series.** "A series of whole notes for each pitch
+   in a particular scale -- e.g., chromatic, C major) could be followed by
+   a series of two half notes of the same pitch in that same scale, and
+   then four quarter notes of the same pitch in that same scale -- all at
+   normal speed. Then, two half notes of different pitches. Then, three
+   notes of different pitches. Then, four notes of different pitches.
+   Then, the whole scale. Again, the series does not advance to the next
+   bar until the user clicks next."
+4. **Listen, then your turn.** "Each series should first play the bar (or
+   bars) (during the 'Listen' phase) and then wait for the same amount of
+   time but animate the rhythm bar during the 'Your turn' phase."
+5. **Larger notation.** "The noteheads are a little small for the demos.
+   I am wondering if we should just use the oval noteheads, rather than
+   the kite noteheads for the demos. At any rate, if you could make the
+   staff larger and the noteheads larger but a little closer together,
+   that would help."
+
+**Sol and Argon on Demo 4** (gpt-6.2-sol and gemini-4-argon, asked through
+the router at the operator's request, read only). Both: the quiet
+listen-then-your-turn loop is right, and dropping the click, the
+fingering-only passes and half speed loses nothing a beginner needs at
+first; the graph bottom only; **beat ticks on the graph's axis**, the
+first beat's stronger, and a **playhead** crossing them, so a sustained
+whole note or a silent turn still shows the four beats; grey to a darker
+blue, told apart by lightness as well as hue and kept apart from the
+heads' colours, the blue meaning time elapsed (the app does not hear the
+learner); the progression's order sound, all in 4/4, three notes as
+quarter–quarter–half, four notes as four quarters, the scale as eight
+quarters over two bars, upper tonic included; **C major before the
+chromatic scale**; eighths only after the quarters; **Oval-4-369** as the
+default notation, Kite still selectable, the semitone step taller and the
+margins tighter. They differed on how an attack shows: Sol, a thin start
+line on every attack, an off-beat attack at sustain height, a gap only
+ever meaning a rest; Argon, a small gap before every attack and a fifth
+height for off-beat attacks. On the metronome, Sol: a Click on/off toggle
+by the transport, never required; Argon: switched on by the app once
+rhythms mix.
+
+**The operator's answers** to the questions asked in session 30:
+
+- **An attack** is a thin start line (Sol's): every attack has one, so
+  two halves of one pitch read as two notes; an off-beat attack stays at
+  sustain height with its line; a gap means a rest and nothing else. The
+  four heights stand, with beat ticks on the axis and a playhead.
+- **The metronome** is off by default everywhere, with a **Click** on/off
+  toggle by the transport; the app never switches it on.
+- **C major first**, then the same progression in the chromatic scale.
+- **No fingering-only turn**: Listen, then Your turn, on every
+  instrument.
+- **V4 is these changes**, ending in Demo 5; the first song moves to V5
+  and each later slice moves back by one.
+- Demo 4 was **run on the web** only; nothing was measured.

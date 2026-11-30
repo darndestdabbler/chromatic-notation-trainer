@@ -818,6 +818,147 @@ Demo 3's points 4–6.
    of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 31: The progression, in the core (V4 S1, from Demo 4's feedback)
+
+Demo 4's point 3, with the operator's answers (`docs/planning/feedback.md`):
+a run of seven series in one scale, C major first and then the chromatic
+scale, every bar 4/4 and every note at full speed.
+
+1. Register.
+2. Core `curriculum/generator.ts`: the rhythm type `quarter-quarter-half`
+   beside `uniform` (a 4/4 bar of three notes), and the sequences the run
+   needs in both pitch domains — one pitch a bar up the scale tonic to
+   tonic (the chromatic domain's thirteen, C to the C above), each bar's
+   notes different pitches of the scale drawn by the seed, and the whole
+   scale in quarters across bars (C major's eight in two bars; the
+   chromatic thirteen in four, the upper C a whole note). Tests in
+   `packages/core/test/curriculum/generator.test.ts` (suite `core-unit`):
+   each sequence's pitches and bars, no bar of the drawn sequences
+   repeating a pitch over many seeds, every bar adding up to 4/4, and the
+   same seed giving the same phrase.
+3. Core `curriculum/curriculum.json`, `curriculum.ts` and `key.ts`: the old
+   series 1–3 replaced by series 1–7 in C major and 8–14 in the chromatic
+   scale — whole notes, two halves of one pitch, four quarters of one
+   pitch, two halves of two pitches, quarter–quarter–half of three, four
+   quarters of four, the whole scale — each series one preset of the
+   generator's parameters; a bar group is one bar, the whole scale's two
+   (V3's quarters as two bars go); Next from a series's last group to the
+   next series's first; the scale a scale card shows before series 1 (C
+   major) and series 8 (chromatic). Tests in
+   `packages/core/test/curriculum/curriculum.test.ts` and `key.test.ts`
+   (suite `core-unit`): the fourteen series and their groups, the group
+   words, the step from series 7 to 8 and the end after 14, and both
+   cards' scales.
+4. App `app/index.tsx`, `app/progress.tsx`: the training program walks the
+   fourteen series; the key card, renamed the scale card, opens before
+   series 1 and before series 8, drawn and played as session 29 made it,
+   with **Next** going into the series after it. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `progress.test.tsx` (suite
+   `app-check`).
+
+### Session 32: Listen, then your turn, with the click off (V4 S2, from Demo 4's feedback)
+
+Demo 4's points 1 and 4: no metronome and no half speed at first; the bar
+played, then the same time left silent for the learner.
+
+1. Register.
+2. Core: the phase recipe in `curriculum.json` becomes two passes,
+   **Listen** and **Your turn**, at full speed only, and
+   `curriculum/practice.ts` gives pass *k* of a group from it (the speeds,
+   `fullSpeedOnly` and the fingering-only pass go, and with them
+   `fingeringIsPlaying` in `instruments/instrument.ts`, `piano.json` and
+   `mandolin.json`); `playback/phrase.ts`'s pass events take whether the
+   click is on: the notes sounding only in Listen, a click on every beat
+   in both passes only when it is on, and the heads lit in time in both.
+   Tests in `packages/core/test/curriculum/practice.test.ts`,
+   `packages/core/test/playback/phrase.test.ts` and
+   `packages/core/test/instruments/instrument.test.ts` (suite
+   `core-unit`).
+3. App `player/exercisePlayer.ts`: the group looped as Listen then Your
+   turn; the loop button's count is of those pairs, ∞ by default, stopping
+   on the same group when a count runs out; the half-speed state goes and
+   the click's state comes in; the speed button still scales the tempo.
+   Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts` (suite
+   `app-check`): the two passes in turn, a pair count stopping on the
+   group, ∞ looping, no click with the click off and one a beat with it
+   on, Next and back mid-pass.
+4. App `app/index.tsx`, `app/settings.tsx`, `app/about.tsx`,
+   `settings/settingsStore.ts`: a **Click** on/off toggle by the
+   transport, captioned like the others, kept in the settings and off by
+   default (the app never turns it on); the instruction in italics,
+   "Listen" or "Your turn", with no "½ speed"; Settings loses "Half speed
+   first" (a kept value is ignored); About's words follow. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx`, `settings.test.tsx`,
+   `settingsStore.test.ts` and `about.test.tsx` (suite `app-check`).
+
+### Session 33: The rhythm graph (V4 S3, from Demo 4's feedback)
+
+Demo 4's point 2, with the operator's answers: the beat markers become a
+graph under the measure.
+
+1. Register.
+2. Core `notation/rhythmGraph.ts`: a bar group's rhythm graph from its
+   phrase, in beats — for each note a short column at an attack on the
+   bar's first beat (the tallest height), at an attack on another beat (a
+   little lower) or, off the beat, none, then the sustain height while it
+   sounds, and nothing where no note sounds; a thin start line at every
+   attack; a tick on every beat, the first beat's stronger — and its SVG,
+   symmetric about the axis, at a given width and colour. Pass events lose
+   their beat markers, which the graph replaces. Tests in
+   `packages/core/test/notation/rhythmGraph.test.ts` and
+   `packages/core/test/playback/phrase.test.ts` (suite `core-unit`): a
+   whole note, two halves of one pitch with two start lines,
+   quarter–quarter–half, four quarters and a two-bar scale, the heights in
+   their order, and the ticks.
+3. App `app/index.tsx` and `player/exercisePlayer.ts`: the graph drawn
+   under the measure in light grey, and over it in blue up to a playhead
+   read from the audio clock as the heads are (session 26), in Listen and
+   in Your turn, in place of the markers above and below the bar; the
+   blue told from the grey by lightness as well as hue. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `exercisePlayer.test.ts`
+   (suite `app-check`), with a fake audio clock: the graph under the
+   measure and none above it, nothing blue before the pass starts, the
+   playhead at each beat on time, and the blue reset at each pass.
+
+### Session 34: Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback)
+
+Demo 4's point 5: the heads are too small; Oval-4-369 by default.
+
+1. Register.
+2. App `pack/packStore.ts`: **Oval-4-369** the bundled default in place of
+   Kite, which stays on the pack screen; a pack the learner chose and kept
+   is still restored. Jest tests in
+   `apps/trainer/__tests__/packStore.test.ts` and `pack.test.tsx` (suite
+   `app-check`).
+3. The notation larger and closer: core `notation/scene.ts` sets the notes
+   a little closer along the staff, with no head, stem or ledger of one
+   note touching the next's; app `layout/fitMeasure.ts` draws the staff
+   and its heads larger in the room the top row of markers leaves (session
+   33), still fitting the window. Tests in
+   `packages/core/test/notation/scene.test.ts` (suite `core-unit`) and
+   `apps/trainer/__tests__/fitMeasure.test.ts` (suite `app-check`).
+4. Add a dated *Demo 5* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 4), and
+   what to look at — the fourteen series in C major and then the chromatic
+   scale, the scale card before each run, Listen then Your turn with the
+   click off and the **Click** toggle, the rhythm graph and its playhead,
+   Next and the pair count, and the larger Oval-4-369 notation, on piano
+   and mandolin. Ask the operator to measure, in a table, the delay from a
+   tap to its sound, whether a head is lit before it is heard, and, with
+   the click on, its drift over a minute at 1x, on the phone and the web.
+   The operator writes Demo 5's feedback under it before session 35.
+
+### Session 35: Write V5's sessions from Demo 5's feedback
+
+1. Register.
+2. Read Demo 5 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V5's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V5's demo and a plan session that writes V6's. Move V5 out
+   of *Later slices*.
+   This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -831,48 +972,52 @@ so the whole road is visible; none of them is a session yet.
 and each later slice adds values to its rows (the larger note counts in
 landscape; more pitch domains, sequence types and rhythm types). The
 dozenal clef and the scale column on the practice staff, left out by the
-operator's choice until V5's key lesson. A suggested pace, from how
-well the learner keeps up, kept just below frustration. For V7, longer or
+operator's choice until V6's key lesson. A suggested pace, from how
+well the learner keeps up, kept just below frustration. For V8, longer or
 looped samples for sustained instruments, so a slow pace does not cut
 them short.
 
-**V4 — The first song (about 4 sessions).** Songs of series 1–3 in
+Demo 4's feedback made V4 the quiet loop (sessions 31–35 above) and moved
+each slice below back by one: the first song is V5 and the release V10.
+
+**V5 — The first song (about 4 sessions).** Songs of the first series in
 `curriculum/songs/` and the song gate test; the song screen with parts,
 cursor and the key chooser over three beginner keys, showing more
 measures than an exercise does or scrolling them as they play (session
-11's feedback), practised in V3's loop of listen and try passes;
-`core-oracle` extended to every rhythm and both parts. *Demo 5:* *Frère
-Jacques* with the student on the root, three keys, piano and mandolin.
+11's feedback), practised in V4's loop of Listen and Your turn with the
+rhythm graph; `core-oracle` extended to every rhythm and both parts.
+*Demo 6:* *Frère Jacques* with the student on the root, three keys, piano
+and mandolin.
 
-**V5 — The whole curriculum (about 5 sessions).** Series 4–11 and their
-songs; rests, dots, sixteenths and ties; the key lesson in full; the
-curriculum map and progress on the device, with reset. *Demo 6:*
-everything, two instruments, one notation.
+**V6 — The whole curriculum (about 5 sessions).** The later series and
+their songs, cut from V4's progression of seven series; eighths, rests,
+dots, sixteenths and ties, each drawn on the rhythm graph (a rest as
+nothing); the key lesson in full; the curriculum map and progress on the
+device, with reset. *Demo 7:* everything, two instruments, one notation.
 
-**V6 — Packs and the second notation (about 3 sessions).** Creates
+**V7 — Packs and the second notation (about 3 sessions).** Creates
 `packages/packs` and adds it to `workspaces`; `build.mjs` and suite
 `packs-build`; the reference packs built from the Configurator release
 that carries them (1.2.0, proposed there) and handed to the platform site;
-Oval-4-369 under `core-oracle`. Waits for that release. *Demo 7:* the same
-exercises in Oval-4-369, switched by URL.
+Oval-4-369 under `core-oracle`. Waits for that release. *Demo 8:* the same
+exercises in Kite and Oval-4-369, each loaded from the platform site by
+URL.
 
-**V7 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
-bells, with their banks; each instrument's JSON (with whether its
-fingering is its playing, as V3 gives the piano and the mandolin), coverage
-test and a method-book check with the source noted. Needs the operator's
-answer on baritone/euphonium. *Demo 8:* one exercise on three borrowed
-instruments.
+**V8 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+bells, with their banks; each instrument's JSON, coverage test and a
+method-book check with the source noted. Needs the operator's answer on
+baritone/euphonium. *Demo 9:* one exercise on three borrowed instruments.
 
-**V8 — Teacher program files (about 2 sessions).** From Demo 3's
+**V9 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file
 — a title, named series whose steps are the generator's parameter sets,
-and the pass settings of V3's phase recipe — validated by the core, which
+and the pass settings of V4's phase recipe — validated by the core, which
 a student opens from a file or a link (fetched and cached as a pack is),
 with progress kept per program on the device. No account, no student names
-in the file, no editor in the app. *Demo 9:* a teacher's program opened on
+in the file, no editor in the app. *Demo 10:* a teacher's program opened on
 the phone and the web.
 
-**V9 — Release (about 3 sessions, then the release).** Web export and
+**V10 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and

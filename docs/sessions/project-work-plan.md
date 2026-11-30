@@ -41,7 +41,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 27 | Series, bar groups and the phase recipe, in the core (V3 S3, from Demo 3's feedback) | no | 2026-11-30 |
 | 28 | The practice loop on the screen (V3 S4, from Demo 3's feedback) | no | 2026-11-30 |
 | 29 | The key card, and Demo 4 (V3 S5, from Demo 3's feedback) | no | 2026-11-30 |
-| 30 | Write V4's sessions from Demo 4's feedback | — | not declared |
+| 30 | Write V4's sessions from Demo 4's feedback | no | 2026-11-30 |
 
 ### Session 1 — Author or import the solution plan
 
@@ -230,3 +230,9 @@ Put session 27's practice loop on the screen (Demo 3's points 7-10). The exercis
 **Releasable: no.**
 
 Finish the key card on the practice screen (apps/trainer/src/app/index.tsx) from Demo 3's points 4-6, then write Demo 4's heading. The key card draws its scale at least as large as the practice measure (the same pixels per staff unit), as one bar of eight where that fits the card's width and otherwise as two bars of four; its highlight follows each note as the scale plays, the notes started on the audio clock and the band moved by animation frames that tick the notes the clock has reached less the output latency, as session 26 does for a pass, and comes back to the tonic when the scale ends; a tap on a note of the card's scale plays that note and lights it. While the card is open the strip's Next moves on into series 2 as Start series 2 does, and the strip does not show the bar count of the round just left. Jest tests for each in apps/trainer/__tests__/index.test.tsx (suite app-check). Then a dated Demo 4 heading in docs/planning/feedback.md says how to run it (the web, and the Samsung's development build as in Demo 3) and what to look at - the loop's passes and instructions, the beat markers, Next, the pass count, half speed then full, quarters as two bars, the overlapped heads of half and whole notes, the key card, and the four bundled notations, on piano and mandolin - and asks the operator to measure again, in a table for the phone and the web, the delay from a tap to its sound, whether a head is lit before it is heard, and the click's drift over a minute at 1x; Demo 4's feedback is left for the operator to write under it before session 30.
+
+### Session 30 — Write V4's sessions from Demo 4's feedback
+
+**Releasable: no.**
+
+Write V4's sessions from Demo 4's feedback. The operator gives Demo 4's feedback and its measurements (tap to sound, a head lit before it is heard, drift over a minute at 1x, on the phone and the web) in this session; it is recorded under Demo 4 in docs/planning/feedback.md as the operator gives it. docs/planning/solution-plan.md gains a dated 'Demo 4 feedback' section saying what it changes and what was measured, and its Phases text and slice table are brought up to date. docs/sessions/session-plan.md gains V4's numbered sessions in full after session 30 (each at most three work steps, every test run named by its suite), ending with V4's demo and a plan session that writes V5's, and V4 leaves 'Later slices'.
