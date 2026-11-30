@@ -642,5 +642,44 @@ in the training program:
 | Phone (development build) | | | |
 | Web | | | |
 
-**Feedback**: the operator writes Demo 5's feedback here, under this
-heading, before session 35.
+The table is left for the operator to fill in later; nothing in it was
+measured by the time of the plan session (35).
+
+**Feedback** (the operator, given 2026-11-30 in chat after session 34
+closed, recorded by session 35). The operator wants to **see the new
+rhythm styling (point 3) before evaluating anything else in Demo 5**; the
+rest of Demo 5's list is looked at again in Demo 6.
+
+1. **Ledger lines go behind the noteheads, never in front.** Today
+   `phraseSceneToSvg` in `packages/core/src/notation/svg.ts` draws each
+   head's ledgers and then the head, one head at a time, so in a whole
+   note's cluster each head's ledger paints over the head before it. All
+   of a line's ledgers are to be drawn before all its heads.
+2. **Hollows are false hollows, not real holes.** No staff line or ledger
+   may show through a hollow head. Today the head's path is drawn with
+   `fill-rule="evenodd"`, which cuts a real hole. The operator's answer:
+   fill the hollow **white**. The only exception would be a future dark
+   mode, with light heads and lines on a dark ground, where the background
+   colour would fill it instead; the app has no dark mode today.
+3. **Restyle the rhythm graph** after the operator's reference,
+   [`rhythm-cursor-v4-waveform.html`](rhythm-cursor-v4-waveform.html)
+   (copied here unchanged). The reference draws a faint grid — a baseline,
+   a tall tick on every beat and a short one on every half beat — and,
+   only where a note sounds, a waveform of thin bars of slightly uneven
+   height that peaks at each note's start and tapers back, with a smaller
+   bump on each beat the note is held through; a rest shows the grid
+   alone. Everything is drawn as a pure function of the playhead in beats.
+   The operator's choices among its options:
+   - the cursor is the **moving window** of three lit bars under the
+     playhead, not a fill of what has been played so far;
+   - a **hollow ball** on the baseline over unsounded time;
+   - the note-start flash **light blue or green**, not yellow, which would
+     clash with the heads' yellow band;
+   - the graph **compressed vertically**;
+   - the cursor **brighter** (a brighter blue, or a bright green).
+4. **Lead-in beats, always**, or the learner cannot anticipate when to
+   play. The operator chose:
+   - **two beats**;
+   - **always heard**: a count-in click even with the **Click** toggle
+     off, which governs only the clicks during the bar;
+   - before **every pass**, both *Listen* and *Your turn*.

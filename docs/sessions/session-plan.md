@@ -959,6 +959,123 @@ Demo 4's point 5: the heads are too small; Oval-4-369 by default.
    of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 36: The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback)
+
+Demo 5's point 3, with the operator's choices (`docs/planning/feedback.md`):
+the graph drawn after the operator's reference,
+`docs/planning/rhythm-cursor-v4-waveform.html`. The operator sees this
+before judging anything else in Demo 5.
+
+1. Register.
+2. Core `notation/rhythmGraph.ts`: the graph as the reference draws it, in
+   beats, its SVG a pure function of the playhead. A grid of a baseline, a
+   tall tick on every beat and a short one on every half beat; where a note
+   sounds, thin bars at a fixed pitch along the axis, their heights from an
+   envelope that peaks at each note's start and tapers back to the sustain
+   level, with a smaller, faster bump on each beat the note is held
+   through, the peak on the bar's first beat a little the tallest (Demo
+   4's order), and a deterministic jitter so a pass looks the same every
+   time; nothing but the grid where no note sounds. `rhythmGraphSvg` takes
+   the playhead (or none): the three bars under it lit a brighter blue
+   while a note sounds, a hollow ball on the baseline at the playhead over
+   unsounded time, and a light green flash behind each note's start that
+   comes on as the playhead reaches it and fades (not yellow, which clashes
+   with the heads' yellow band, nor blue, which merges with the lit bars).
+   Session 33's columns, start lines and played-so-far colour go. Tests in
+   `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`):
+   the grid's ticks, bars only inside notes, a peak at each start taller
+   than the held beats' bumps and the downbeat's the tallest, the same bars
+   on every call, three lit bars at a playhead inside a note and the ball
+   (no lit bar) at one in a rest, and the flash on at a start and faded a
+   beat later.
+3. App `app/index.tsx`: the graph drawn once under the measure, redrawn at
+   each playhead the audio clock gives (session 26), with no playhead while
+   paused or stopped, in place of session 33's grey and blue layers; and
+   `layout/fitMeasure.ts`: the graph compressed vertically against session
+   33's height, the room it frees given to the staff. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `fitMeasure.test.ts` (suite
+   `app-check`), with a fake audio clock: the graph under the measure, lit
+   bars at the playhead inside a note, the ball over a rest, nothing lit
+   while stopped, and the graph's lower height.
+4. Add a dated heading to `docs/planning/feedback.md`, *The rhythm graph
+   restyled*: how to run it (the web, and the Samsung's development build
+   as in Demo 5), and what to look at — the grid and the waveform against
+   the reference, the three lit bars moving with the notes, the ball over
+   rests and a silent stretch, the green flash at each note's start, the
+   height, on piano and mandolin, in Listen and Your turn. The operator
+   writes feedback under it; what it asks to change goes into a session
+   inserted before session 37, or to plan session 39.
+
+### Session 37: Two beats of lead-in before every pass (V5 S2, from Demo 5's feedback)
+
+Demo 5's point 4: without a lead-in the learner cannot anticipate when to
+play. Two beats, always heard, before every pass.
+
+1. Register.
+2. Core `playback/phrase.ts`: `passEvents` puts a lead-in of two beats
+   before the bar(s) in both phases — two count-in clicks always, whether
+   the click is on or off (the click governs only the bar's own beats) —
+   and the bar's notes, heads and clicks start two beats later, the pass's
+   end two beats later too; `notation/rhythmGraph.ts` takes the lead-in
+   as beats of grid alone before the bar(s), the ball crossing them. Tests
+   in `packages/core/test/playback/phrase.test.ts` and
+   `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`):
+   the two count-in clicks with the click off and with it on, in Listen and
+   Your turn, the first note and head two beats in, the pass's length, and
+   the graph's lead-in with no bars and its ticks.
+3. App `player/exercisePlayer.ts`, `app/index.tsx` and `app/about.tsx`:
+   every pass, Listen and Your turn, starts with the count-in, its clicks
+   played whatever the **Click** toggle says; the playhead runs from the
+   pass's start, so the ball crosses the lead-in; the heads are lit only
+   from the bar's first note; the scale card, which is not a pass, has no
+   lead-in; About's words say the count-in is always heard. Jest tests in
+   `apps/trainer/__tests__/exercisePlayer.test.ts`, `index.test.tsx` and
+   `about.test.tsx` (suite `app-check`), with a fake audio clock: two
+   clicks before each pass with the click off, no head lit before the bar
+   begins, the playhead over the lead-in, a pair count still stopping on
+   the same group, and Next mid-lead-in.
+
+### Session 38: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S3, from Demo 5's feedback)
+
+Demo 5's points 1 and 2: a ledger must never cross a head, and no line may
+show through a hollow.
+
+1. Register.
+2. Core `notation/svg.ts`: `phraseSceneToSvg` draws all of a line's ledgers
+   before all its heads, so in a cluster no head's ledger paints over the
+   head before it; and a hollow head is drawn over a white fill of its
+   outline, so no staff line or ledger shows through the hollow (the
+   background colour would fill it in a future dark mode, which the app
+   does not have). The single-head drawing does the same. Tests in
+   `packages/core/test/notation/svg.test.ts` (suite `core-unit`): every
+   ledger before every head in a whole note's cluster and across a line,
+   and a white outline under each hollow head and none under a filled one;
+   the heads' places are unchanged, as suite `core-oracle` confirms.
+3. Add a dated *Demo 6* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 5), and
+   what to look at — the restyled rhythm graph with its lit bars, ball and
+   flash; the two-beat count-in before every Listen and Your turn, heard
+   with the click off; the ledgers behind the heads and the hollows filled;
+   and Demo 5's list again (the fourteen series, the scale card, Listen
+   then Your turn and the **Click** toggle, Next and the pair count, the
+   larger Oval-4-369 notation), on piano and mandolin. Ask the operator to
+   measure, in a table, the delay from a tap to its sound, whether a head
+   is lit before it is heard, and, with the click on, its drift over a
+   minute at 1x, on the phone and the web. The operator writes Demo 6's
+   feedback under it before session 39.
+
+### Session 39: Write V6's sessions from Demo 6's feedback
+
+1. Register.
+2. Read Demo 6 in `docs/planning/feedback.md` (with Demo 5's table, if the
+   operator has filled it in, and the feedback on session 36's short demo),
+   record in `docs/planning/solution-plan.md` what it changes and the
+   latency and drift measured, and append V6's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite), ending with V6's demo and a plan session that writes V7's.
+   Move V6 out of *Later slices*.
+   This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -972,52 +1089,55 @@ so the whole road is visible; none of them is a session yet.
 and each later slice adds values to its rows (the larger note counts in
 landscape; more pitch domains, sequence types and rhythm types). The
 dozenal clef and the scale column on the practice staff, left out by the
-operator's choice until V6's key lesson. A suggested pace, from how
-well the learner keeps up, kept just below frustration. For V8, longer or
+operator's choice until V7's key lesson. A suggested pace, from how
+well the learner keeps up, kept just below frustration. For V9, longer or
 looped samples for sustained instruments, so a slow pace does not cut
 them short.
 
 Demo 4's feedback made V4 the quiet loop (sessions 31–35 above) and moved
-each slice below back by one: the first song is V5 and the release V10.
+each slice below back by one. Demo 5's feedback made V5 the graph and the
+lead-in (sessions 36–39 above) and moved them back by one again: the first
+song is V6 and the release V11.
 
-**V5 — The first song (about 4 sessions).** Songs of the first series in
+**V6 — The first song (about 4 sessions).** Songs of the first series in
 `curriculum/songs/` and the song gate test; the song screen with parts,
 cursor and the key chooser over three beginner keys, showing more
 measures than an exercise does or scrolling them as they play (session
-11's feedback), practised in V4's loop of Listen and Your turn with the
-rhythm graph; `core-oracle` extended to every rhythm and both parts.
-*Demo 6:* *Frère Jacques* with the student on the root, three keys, piano
-and mandolin.
+11's feedback), practised in V4's loop of Listen and Your turn with V5's
+lead-in and rhythm graph; `core-oracle` extended to every rhythm and both
+parts. *Demo 7:* *Frère Jacques* with the student on the root, three keys,
+piano and mandolin.
 
-**V6 — The whole curriculum (about 5 sessions).** The later series and
+**V7 — The whole curriculum (about 5 sessions).** The later series and
 their songs, cut from V4's progression of seven series; eighths, rests,
 dots, sixteenths and ties, each drawn on the rhythm graph (a rest as
-nothing); the key lesson in full; the curriculum map and progress on the
-device, with reset. *Demo 7:* everything, two instruments, one notation.
+the grid alone); the key lesson in full; the curriculum map and progress
+on the device, with reset. *Demo 8:* everything, two instruments, one
+notation.
 
-**V7 — Packs and the second notation (about 3 sessions).** Creates
+**V8 — Packs and the second notation (about 3 sessions).** Creates
 `packages/packs` and adds it to `workspaces`; `build.mjs` and suite
 `packs-build`; the reference packs built from the Configurator release
 that carries them (1.2.0, proposed there) and handed to the platform site;
-Oval-4-369 under `core-oracle`. Waits for that release. *Demo 8:* the same
+Oval-4-369 under `core-oracle`. Waits for that release. *Demo 9:* the same
 exercises in Kite and Oval-4-369, each loaded from the platform site by
 URL.
 
-**V8 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+**V9 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
 method-book check with the source noted. Needs the operator's answer on
-baritone/euphonium. *Demo 9:* one exercise on three borrowed instruments.
+baritone/euphonium. *Demo 10:* one exercise on three borrowed instruments.
 
-**V9 — Teacher program files (about 2 sessions).** From Demo 3's
+**V10 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file
 — a title, named series whose steps are the generator's parameter sets,
 and the pass settings of V4's phase recipe — validated by the core, which
 a student opens from a file or a link (fetched and cached as a pack is),
 with progress kept per program on the device. No account, no student names
-in the file, no editor in the app. *Demo 10:* a teacher's program opened on
+in the file, no editor in the app. *Demo 11:* a teacher's program opened on
 the phone and the web.
 
-**V10 — Release (about 3 sessions, then the release).** Web export and
+**V11 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and

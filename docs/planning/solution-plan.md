@@ -272,10 +272,10 @@ keep the decisions most likely to change behind a seam.
   7): keep whole, half, quarter, eighth; the staff follows the pack.
 - *Sound-bank licence* — before session 6, which commits the first
   hand-cut piano samples.
-- *Baritone/euphonium as one or two instruments* — before V8's brass
-  session (V7 until Demo 4 renumbered the slices).
-- *Web build as a link rather than an iframe* — before V10's web export
-  session (V9 until Demo 4).
+- *Baritone/euphonium as one or two instruments* — before V9's brass
+  session (V7 until Demo 4 renumbered the slices, V8 until Demo 5).
+- *Web build as a link rather than an iframe* — before V11's web export
+  session (V9 until Demo 4, V10 until Demo 5).
 
 ## Phases
 
@@ -309,8 +309,13 @@ quiet loop from Demo 4's feedback, is sessions 31–34: the progression of
 series in C major and then the chromatic scale (31), listen and your turn
 with the click off (32), the rhythm graph (33), and the notation larger,
 Oval-4-369 by default, with Demo 5 (34); session 35 writes V5's sessions
-from Demo 5's feedback. Each later slice ends the same way, with a plan
-session writing the next.
+from Demo 5's feedback. V5, the graph and the lead-in from Demo 5's
+feedback, is sessions 36–38: the rhythm graph restyled after the
+operator's reference, with a short demo of it (36), a two-beat lead-in
+before every pass (37), and ledgers behind the heads with the hollows
+filled white, with Demo 6 (38); session 39 writes V6's sessions from Demo
+6's feedback. Each later slice ends the same way, with a plan session
+writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
 |---|---|---|---|
@@ -320,25 +325,26 @@ session writing the next.
 | *(between V2 and V3)* | 1 (24) | Oval-4-369 (45deg-369 renamed), Oval-3-3579 and Oval-3-48 bundled beside Kite, the shape's reference point (the pitch point) in the core | asked in `feedback.md`: the notations compared on the phone and the web |
 | V3 The practice loop | 5 (25–29), then plan session 30 | the repeated heads overlapped at the pack's setting with one stem, the oracle on their places, the keyboard's tag; the note sounding when it is shown (a primed audio clock, the highlight on it); series and bar groups with no rounds in view, the phase recipe as data in the core; the loop of listen and try passes with beat markers, the pass count and half speed first, on the screen; the key card fixed | 4: the practice loop, piano and mandolin, latency and drift measured again |
 | V4 The quiet loop | 4 (31–34), then plan session 35 | a progression of seven series in 4/4 (whole notes up the scale, two halves and four quarters of one pitch, then two, three and four pitches, then the whole scale), in C major and then the chromatic scale, with a scale card opening each; each bar group looped as Listen then Your turn at full speed, the click off by default with a **Click** toggle by the transport; a rhythm graph under the measure in place of the beat markers; the notation larger and closer, Oval-4-369 by default | 5: the quiet loop, piano and mandolin, latency and drift measured again |
-| V5 The first song | 4 | songs of the first series and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 6: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
-| V6 The whole curriculum | 5 | the later series and their songs, cut from V4's progression; eighths, rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 7: everything, two instruments, one notation |
-| V7 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 8: the same exercises in Oval-4-369, switched by URL |
-| V8 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 9: one exercise on three borrowed instruments |
-| V9 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 10: a teacher's program opened on the phone and the web |
-| V10 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| V5 The graph and the lead-in | 3 (36–38), then plan session 39 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a two-beat lead-in with a count-in click always heard, before every pass; ledgers behind the heads and the hollows filled white | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
+| V6 The first song | 4 | songs of the first series and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
+| V7 The whole curriculum | 5 | the later series and their songs, cut from V4's progression; eighths, rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 8: everything, two instruments, one notation |
+| V8 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 9: the same exercises in Oval-4-369, switched by URL |
+| V9 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 10: one exercise on three borrowed instruments |
+| V10 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 11: a teacher's program opened on the phone and the web |
+| V11 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
-**Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6, each gated by
-its demo; session 24 starts only after Configurator session 85 closes. V7
-waits for the Configurator release that carries the reference notations
-(1.2.0, proposed there) and may follow V5 if that lands early. V8 may
-interleave with V6 and V7. V9 follows V6, whose curriculum and progress it
-builds on. V10 is last. Until V6, nothing is needed from the sibling
+**Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7, each
+gated by its demo; session 24 starts only after Configurator session 85
+closes. V8 waits for the Configurator release that carries the reference
+notations (1.2.0, proposed there) and may follow V6 if that lands early. V9
+may interleave with V7 and V8. V10 follows V7, whose curriculum and
+progress it builds on. V11 is last. Until V7, nothing is needed from the sibling
 repositories beyond the Configurator's fixtures (copied by a script that
 records the pinned ref) and the engine checkout for `core-oracle`. Pins:
 the Configurator ref that carries session 85, engine `v1.2.0`, or their
 `main` commits until tagged.
 
-**Releases.** Proposed: **1.0.0** at the end of V10 (the first public
+**Releases.** Proposed: **1.0.0** at the end of V11 (the first public
 release). No release before it; demos run from the working tree.
 
 ### Demo 1 feedback (2026-11-20, session 7)
@@ -673,6 +679,55 @@ What changed:
   eighth pairs; V3 then clicked the beat in every pass and dropped the
   metronome switch. V4 restores the operator's intent: silent unless the
   learner turns the click on.
+
+### Demo 5 feedback (2026-11-30, session 35)
+
+From Demo 5 (`docs/planning/feedback.md`), given in chat after session 34
+closed. The operator wants to see the rhythm graph restyled before judging
+anything else in Demo 5, and asked for a lead-in and two fixes to the
+heads.
+
+**Measured.** Nothing yet: the operator fills in Demo 5's table (tap to
+sound, a head lit before it is heard, the drift over a minute at 1x with
+the click on) later. Demo 6 asks for all three again.
+
+What changed:
+
+- **V5 is the graph and the lead-in**, sessions 36–38, with plan session
+  39:
+  - **36** — **the rhythm graph restyled** after the operator's reference,
+    `docs/planning/rhythm-cursor-v4-waveform.html`, as a pure function of
+    the playhead in beats: a faint grid (a baseline, a tall tick on every
+    beat and a short one on every half beat); where a note sounds, a
+    waveform of thin bars of slightly uneven height, deterministic so it
+    looks the same on every pass, peaking at each note's start and tapering
+    back, with a smaller bump on each beat the note is held through, the
+    peak at the bar's first beat still a little the tallest (Demo 4's
+    order); a rest shows the grid alone. The cursor is the **moving window
+    of three lit bars** under the playhead, in a brighter blue or green
+    than the grey, and a **hollow ball** on the baseline over unsounded
+    time; a **light blue or green flash** behind each note's start as the
+    playhead reaches it, never yellow, which would clash with the heads'
+    yellow band. The graph is **compressed vertically** against the
+    reference's proportions. It replaces session 33's columns, start lines
+    and played-so-far blue. Then a **short demo** of the graph alone, under
+    its own heading in `feedback.md`, for the operator.
+  - **37** — **the lead-in**: two beats before **every pass**, Listen and
+    Your turn, with a **count-in click always heard**, even with the
+    **Click** toggle off, which governs only the clicks during the bar. The
+    bar's notes and clicks start after it; the graph shows the lead-in as
+    grid alone with the ball crossing it; the heads are lit only once the
+    bar begins. The scale card, which is not a pass, has none.
+  - **38** — **ledgers behind the heads**: all of a line's ledgers drawn
+    before all its heads, so no ledger crosses a head of the same cluster;
+    and **false hollows**: a head's hollow filled white, so no staff line
+    or ledger shows through it (in a future dark mode the background
+    colour would fill it; the app has none). Then Demo 6, which carries
+    Demo 5's list again with these changes.
+- **The first song moves to V6**, and the whole curriculum, packs,
+  instruments, teacher program files and release become V7, V8, V9, V10
+  and V11, their demos 7 to 11. Sections above written before this name
+  them by their old numbers.
 
 ## Open points for the operator
 
