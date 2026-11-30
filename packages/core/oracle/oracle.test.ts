@@ -1,5 +1,5 @@
-// The core's scene against the LilyPond engine (tools/oracle.mjs): series 1's
-// quarter round, engraved on LilyPond 2.24.2 (the lilypond on PATH) and on
+// The core's scene against the LilyPond engine (tools/oracle.mjs): the
+// chromatic sequence in quarters (V3's series 1 quarter round), engraved on LilyPond 2.24.2 (the lilypond on PATH) and on
 // 2.26.0 (CNB_LILYPOND_2_26), each head's staff position, colour and
 // hollowness compared with the scene's. A repeat-mode note the scene draws
 // as several heads is one engraved notehead, so each of its heads is
@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadNotation, midiNumber, parsePhrase, phraseScene, printPhrase, roundExercise } from "../src/index.ts";
+import { generateExercise, loadNotation, midiNumber, parsePhrase, phraseScene, printPhrase } from "../src/index.ts";
 import { oracle } from "../../../tools/oracle.mjs";
 
 interface EngravedHead {
@@ -40,7 +40,11 @@ const VERSIONS = [
   { version: "2.26.0", lilypond: process.env.CNB_LILYPOND_2_26, from: "CNB_LILYPOND_2_26" },
 ];
 
-const phrase = roundExercise(1, "quarter", SEED, RANGE);
+const phrase = generateExercise(
+  { notesPerMeasure: 4, rhythm: "quarter", pitchDomain: "chromatic", sequenceType: "chromatic", rhythmType: "uniform" },
+  SEED,
+  RANGE,
+);
 
 for (const id of PACKS) {
   const pack = join(import.meta.dirname, "..", "fixtures", "packs", id);
@@ -50,7 +54,7 @@ for (const id of PACKS) {
   const lowest = Math.min(...line.staffLines);
   const highest = Math.max(...line.staffLines);
 
-  // The quarter round's notes are all crotchets, which every duration mode
+  // The phrase's notes are all crotchets, which every duration mode
   // draws as one head each: so exactly one scene head per note.
   test(`${manifest.name}: the scene draws the phrase on one line, one head for every note and none other`, () => {
     assert.equal(more.length, 0);

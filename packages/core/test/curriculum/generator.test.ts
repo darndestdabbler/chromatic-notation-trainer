@@ -177,6 +177,8 @@ function assertScaleRules(phrase: Phrase, p: ExerciseParams, range: { lowest: nu
     assert.equal(pitches[7], pitches[0] + 12, `to the tonic an octave up: ${where}`);
     const start = scale.findIndex((s) => midiNumber(s) === pitches[0]);
     assert.deepEqual(pitches, scale.slice(start, start + 8).map(midiNumber), `a scale step a bar: ${where}`);
+    const lowest = scale.findIndex((s, i) => midiNumber(s) % 12 === tonicClass && i + 7 < scale.length);
+    assert.equal(start, lowest, `from the lowest tonic whose octave is in range: ${where}`);
   }
 }
 
@@ -217,11 +219,13 @@ test("tonic and fifth are the same two pitches for every seed: the tonic nearest
   assert.deepEqual(pair("F", C4_G4), [60, 65]);
 });
 
-test("two varying pitches, the scale's start and its random notes vary with the seed", () => {
-  for (const type of ["two-varying", "scale", "random"] as SequenceType[]) {
+test("two varying pitches and the random notes vary with the seed; the scale is the same for every seed", () => {
+  for (const type of ["two-varying", "random"] as SequenceType[]) {
     const drawn = new Set(SEEDS.map((seed) => JSON.stringify(midis(generateExercise(scaleParams(4, type, "C"), seed, RANGE)))));
     assert.ok(drawn.size > 1, type);
   }
+  const scales = new Set(SEEDS.map((seed) => JSON.stringify(midis(generateExercise(scaleParams(4, "scale", "C"), seed, RANGE)))));
+  assert.equal(scales.size, 1);
 });
 
 test("a scale-domain exercise needs the scale domain, and a range wide enough names it", () => {
@@ -233,7 +237,7 @@ test("a scale-domain exercise needs the scale domain, and a range wide enough na
     () => generateExercise({ ...params(4, "chromatic"), pitchDomain: "scale" }, 1, RANGE),
     /sequenceType for the scale pitchDomain: chromatic/,
   );
-  assert.throws(() => generateExercise(scaleParams(4, "scale", "C"), 1, { lowest: 60, highest: 71 }), /range too narrow for scale/);
+  assert.throws(() => generateExercise(scaleParams(4, "scale", "C"), 1, { lowest: 60, highest: 71 }), /range too narrow for the C major scale/);
   assert.throws(() => generateExercise(scaleParams(4, "two-fixed", "C"), 1, { lowest: 60, highest: 64 }), /range too narrow for two-fixed/);
   assert.throws(() => generateExercise(scaleParams(4, "two-varying", "C"), 1, { lowest: 60, highest: 61 }), /range too narrow for two-varying/);
   assert.throws(() => generateExercise(scaleParams(4, "random", "C"), 1, { lowest: 61, highest: 61 }), /range too narrow for random/);
@@ -309,4 +313,187 @@ test("paramsInWords names the scale domain's sequences, the scale's own and its 
   assert.equal(paramsInWords(scaleParams(4, "scale", "G")), "G major scale · 4 quarter notes");
   assert.equal(paramsInWords(scaleParams(4, "random", "Bb")), "Bb major random · 4 quarter notes");
   assert.equal(paramsInWords({ ...scaleParams(4, "random", "C"), key: undefined }), "C major random · 4 quarter notes");
+});
+
+/**
+ * The first bar's MIDI pitch of the chromatic sequence over C4 to C6 for these
+ * seeds, as the generator gave it before its pitches came from chromaticPitches
+ * (session 31).
+ */
+const CHROMATIC_BEFORE: [number, number][] = [
+  [1, 68],
+  [7, 60],
+  [42, 68],
+  [2026, 66],
+  [123456, 65],
+];
+
+test("the chromatic sequence gives the same bars as before for the same seed", () => {
+  for (const [seed, start] of CHROMATIC_BEFORE) {
+    for (const rhythm of RHYTHMS) {
+      const phrase = generateExercise(params(BASES[rhythm], "chromatic", rhythm), seed, { lowest: 60, highest: 84 });
+      assert.deepEqual(
+        phrase.bars.map((bar) => midiNumber(bar[0].pitch!)),
+        Array.from({ length: 12 }, (_, i) => start + i),
+        `${rhythm} seed ${seed}`,
+      );
+    }
+  }
+});
+
+/** A parameter set of the progression: in C major (the scale domain) or the chromatic scale. */
+const octaveParams = (
+  pitchDomain: ExerciseParams["pitchDomain"],
+  sequenceType: SequenceType,
+  notesPerMeasure: number,
+  rhythm: Rhythm,
+  rhythmType: ExerciseParams["rhythmType"] = "uniform",
+): ExerciseParams => ({ notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType, key: "C" });
+
+const DOMAIN_NAMES = ["scale", "chromatic"] as const;
+const C4_C6 = { lowest: 60, highest: 84 };
+const G3_E5 = { lowest: 55, highest: 76 };
+/** Each domain's octave from C4 as MIDI numbers: C major's eight, the chromatic thirteen. */
+const OCTAVES: Record<(typeof DOMAIN_NAMES)[number], number[]> = {
+  scale: [60, 62, 64, 65, 67, 69, 71, 72],
+  chromatic: Array.from({ length: 13 }, (_, i) => 60 + i),
+};
+const FOUR_FOUR = { beats: 4, beatUnit: 4 };
+
+/** The progression's parameters: each sequence, its notes a bar, rhythm and rhythm type. */
+const PROGRESSION: [SequenceType, number, Rhythm, ExerciseParams["rhythmType"]][] = [
+  ["scale", 1, "whole", "uniform"],
+  ["scale", 2, "half", "uniform"],
+  ["scale", 4, "quarter", "uniform"],
+  ["distinct", 2, "half", "uniform"],
+  ["distinct", 3, "quarter", "quarter-quarter-half"],
+  ["distinct", 4, "quarter", "uniform"],
+  ["whole-scale", 4, "quarter", "uniform"],
+];
+
+const barMidis = (phrase: Phrase) => phrase.bars.map((bar) => bar.map((note) => midiNumber(note.pitch!)));
+const barValues = (phrase: Phrase) => phrase.bars.map((bar) => bar.map((note) => note.base));
+
+test("scale climbs one pitch a bar up the octave from C4 in both domains, C major in eight bars and the chromatic thirteen in thirteen", () => {
+  for (const domain of DOMAIN_NAMES) {
+    for (const range of [C4_C6, G3_E5]) {
+      for (const [n, rhythm] of [[1, "whole"], [2, "half"], [4, "quarter"]] as [number, Rhythm][]) {
+        const where = `${domain} ${n} ${rhythm} ${JSON.stringify(range)}`;
+        const phrase = generateExercise(octaveParams(domain, "scale", n, rhythm), 5, range);
+        assert.deepEqual(phrase.time, FOUR_FOUR, where);
+        assert.deepEqual(barMidis(phrase), OCTAVES[domain].map((midi) => Array(n).fill(midi)), where);
+        assert.ok(phrase.bars.flat().every((note) => note.base === BASES[rhythm] && note.pitch!.alter >= 0), where);
+      }
+    }
+  }
+  // From the lowest tonic whose octave is in range: C3 where the range reaches down to it.
+  const low = generateExercise(octaveParams("chromatic", "scale", 1, "whole"), 5, { lowest: 48, highest: 72 });
+  assert.deepEqual(barMidis(low).map((bar) => bar[0]), OCTAVES.chromatic.map((midi) => midi - 12));
+});
+
+test("whole-scale is the octave in bars of four quarters: C major's eight in two bars, the chromatic thirteen in four, the upper C a whole note", () => {
+  for (const range of [C4_C6, G3_E5]) {
+    const major = generateExercise(octaveParams("scale", "whole-scale", 4, "quarter"), 5, range);
+    assert.deepEqual(barMidis(major), [
+      [60, 62, 64, 65],
+      [67, 69, 71, 72],
+    ]);
+    assert.deepEqual(barValues(major), [
+      [4, 4, 4, 4],
+      [4, 4, 4, 4],
+    ]);
+    const chromatic = generateExercise(octaveParams("chromatic", "whole-scale", 4, "quarter"), 5, range);
+    assert.deepEqual(barMidis(chromatic), [[60, 61, 62, 63], [64, 65, 66, 67], [68, 69, 70, 71], [72]]);
+    assert.deepEqual(barValues(chromatic), [[4, 4, 4, 4], [4, 4, 4, 4], [4, 4, 4, 4], [1]]);
+    assert.deepEqual(chromatic.time, FOUR_FOUR);
+  }
+});
+
+test("distinct gives four bars, each of different pitches of the octave, over many seeds, with two, three and four notes", () => {
+  const counts: [number, Rhythm, ExerciseParams["rhythmType"]][] = [
+    [2, "half", "uniform"],
+    [3, "quarter", "quarter-quarter-half"],
+    [4, "quarter", "uniform"],
+  ];
+  for (const domain of DOMAIN_NAMES) {
+    for (const range of [C4_C6, G3_E5]) {
+      for (const [n, rhythm, rhythmType] of counts) {
+        const drawn = new Set<string>();
+        for (const seed of SEEDS) {
+          const where = `${domain} ${n} ${JSON.stringify(range)} seed ${seed}`;
+          const phrase = generateExercise(octaveParams(domain, "distinct", n, rhythm, rhythmType), seed, range);
+          assert.equal(phrase.bars.length, 4, where);
+          for (const bar of barMidis(phrase)) {
+            assert.equal(bar.length, n, where);
+            assert.equal(new Set(bar).size, n, `no pitch repeated in a bar: ${where}`);
+            assert.ok(bar.every((midi) => OCTAVES[domain].includes(midi)), `of the octave: ${where}`);
+          }
+          drawn.add(JSON.stringify(barMidis(phrase)));
+        }
+        assert.ok(drawn.size > 1, `varies with the seed: ${domain} ${n}`);
+      }
+    }
+  }
+});
+
+test("quarter-quarter-half makes every bar 4/4 of a quarter, a quarter and a half", () => {
+  for (const domain of DOMAIN_NAMES) {
+    for (const type of ["scale", "distinct"] as SequenceType[]) {
+      const phrase = generateExercise(octaveParams(domain, type, 3, "quarter", "quarter-quarter-half"), 9, C4_C6);
+      assert.deepEqual(phrase.time, FOUR_FOUR, `${domain} ${type}`);
+      for (const bar of phrase.bars) assert.deepEqual(bar.map((note) => note.base), [4, 4, 2], `${domain} ${type}`);
+    }
+  }
+});
+
+test("every bar of the progression's parameters adds up to 4/4, and the same seed gives the same phrase", () => {
+  for (const domain of DOMAIN_NAMES) {
+    for (const [type, n, rhythm, rhythmType] of PROGRESSION) {
+      for (const seed of SEEDS.slice(0, 40)) {
+        const where = `${domain} ${type} ${n} ${rhythm} seed ${seed}`;
+        const p = octaveParams(domain, type, n, rhythm, rhythmType);
+        const phrase = generateExercise(p, seed, C4_C6);
+        assert.deepEqual(phrase.time, FOUR_FOUR, where);
+        for (const bar of phrase.bars) {
+          assert.deepEqual(bar.map(noteDuration).reduce(add, duration(0, 1)), barLength(phrase.time), where);
+        }
+        assert.deepEqual(generateExercise(p, seed, C4_C6), phrase, where);
+      }
+    }
+  }
+});
+
+test("the progression's parameters name what they do not take, and a range with no octave", () => {
+  const refused: [ExerciseParams, RegExp][] = [
+    [octaveParams("scale", "distinct", 4, "quarter", "quarter-quarter-half"), /quarter-quarter-half for 4 quarter notes/],
+    [octaveParams("chromatic", "scale", 3, "half", "quarter-quarter-half"), /quarter-quarter-half for 3 half notes/],
+    [octaveParams("chromatic", "whole-scale", 2, "half"), /whole-scale/],
+    [octaveParams("scale", "whole-scale", 4, "eighth"), /whole-scale/],
+    [octaveParams("scale", "whole-scale", 3, "quarter", "quarter-quarter-half"), /whole-scale/],
+  ];
+  for (const [p, name] of refused) {
+    assert.throws(() => generateExercise(p, 1, C4_C6), (e: unknown) => e instanceof RangeError && name.test(e.message), name.source);
+  }
+  for (const type of ["scale", "distinct", "whole-scale"] as SequenceType[]) {
+    assert.throws(
+      () => generateExercise(octaveParams("scale", type, 4, "quarter"), 1, { lowest: 60, highest: 71 }),
+      /range too narrow for the C major scale's octave: 60 to 71/,
+    );
+    assert.throws(
+      () => generateExercise(octaveParams("chromatic", type, 4, "quarter"), 1, { lowest: 61, highest: 72 }),
+      /range too narrow for the chromatic scale's octave: 61 to 72/,
+    );
+  }
+});
+
+test("paramsInWords names the octave's sequences by their scale, and the three-note rhythm as quarter, quarter, half", () => {
+  assert.equal(paramsInWords(octaveParams("scale", "scale", 1, "whole")), "C major scale · 1 whole note");
+  assert.equal(paramsInWords(octaveParams("chromatic", "scale", 2, "half")), "chromatic scale · 2 half notes");
+  assert.equal(paramsInWords(octaveParams("scale", "distinct", 4, "quarter")), "different pitches of the C major scale · 4 quarter notes");
+  assert.equal(
+    paramsInWords(octaveParams("chromatic", "distinct", 3, "quarter", "quarter-quarter-half")),
+    "different pitches of the chromatic scale · quarter, quarter, half",
+  );
+  assert.equal(paramsInWords(octaveParams("scale", "whole-scale", 4, "quarter")), "the whole C major scale · 4 quarter notes");
+  assert.equal(paramsInWords(octaveParams("chromatic", "whole-scale", 4, "quarter")), "the whole chromatic scale · 4 quarter notes");
 });

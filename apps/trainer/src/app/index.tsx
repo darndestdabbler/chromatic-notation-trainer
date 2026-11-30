@@ -1,11 +1,12 @@
 import {
   appTitle,
   barTime,
+  cardBefore,
   colourblindSafe,
   curriculum,
   fingeringSvg,
+  generateExercise,
   groupInWords,
-  keyScale,
   midiNumber,
   nextGroup,
   paramsInWords,
@@ -19,6 +20,7 @@ import {
   type Pack,
   type Phrase,
   type PhraseLine,
+  type PitchRange,
   type Rhythm,
 } from '@cnt/core';
 import { router, useFocusEffect } from 'expo-router';
@@ -55,7 +57,7 @@ import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
 const PAD = 16;
-/** The key card's padding. */
+/** The scale card's padding. */
 const CARD_PAD = 12;
 /** The room before a bar's notes that a clef and a key signature take: none, as neither is drawn yet. */
 const LEAD = 0;
@@ -109,8 +111,13 @@ export default function PracticeScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [rowsOpen, setRowsOpen] = useState(false);
   const [choosingInstrument, setChoosingInstrument] = useState(false);
-  /** The key card, shown on the way into series 2. */
-  const [keyCard, setKeyCard] = useState(false);
+  /**
+   * The series the scale card open leads into, else none: open on the program's opening on the first group of a
+   * series a card comes before (1 and 8), and on the way into one by Next.
+   */
+  const [card, setCard] = useState(() =>
+    stored.mode === 'program' && stored.group === 0 && cardBefore(stored.series, RANGE) ? stored.series : undefined,
+  );
   /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
   const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
 
@@ -131,12 +138,11 @@ export default function PracticeScreen() {
     }),
     [instrument],
   );
-  // The program's series 2 on are in the instrument's starting range and its first beginner key.
-  const range = state.mode === 'program' && state.series > 1 ? instrument.start : span;
-  const key = instrument.keys[0];
+  // Every exercise, the program's series and their scale cards too, is drawn from the span: each scale from C4.
+  const range = span;
   const groups = useMemo(
-    () => playerGroups(state, range, key),
-    [state.mode, state.params, state.series, state.seed, range, key],
+    () => playerGroups(state, range),
+    [state.mode, state.params, state.series, state.seed, range],
   );
   const group = groups[state.group];
   const phrase = group.phrase;
@@ -199,6 +205,11 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.mode, stored.alaCarte, stored.series, stored.group]);
 
+  // A scale card leads into a series of the program: leaving the program for à la carte closes it.
+  useEffect(() => {
+    if (state.mode !== 'program') setCard(undefined);
+  }, [state.mode]);
+
   // Keep the program's place: each move by group is stored, so the store and the screen agree.
   useEffect(() => {
     if (state.mode === 'program' && (state.series !== stored.series || state.group !== stored.group)) {
@@ -221,7 +232,7 @@ export default function PracticeScreen() {
   // Run the current pass on the audio clock: every sound is started now at its time after the pass's start, and
   // each frame ticks the entries the clock has reached, less the output latency, so a head is lit when it is heard.
   useEffect(() => {
-    const entries = timeline(state, instrument, range, key);
+    const entries = timeline(state, instrument, range);
     // A pass a loop started ahead is taken over when it is this one, and silenced otherwise.
     const early = ahead.current;
     ahead.current = undefined;
@@ -237,7 +248,7 @@ export default function PracticeScreen() {
     const next = reduce(state, { type: 'tick', entry: end });
     if (next.status === 'playing') {
       const nextStart = start + end.at;
-      const nextSounds = soundPass(timeline(next, instrument, range, key), nextStart - now - AUDIO_LEAD);
+      const nextSounds = soundPass(timeline(next, instrument, range), nextStart - now - AUDIO_LEAD);
       ahead.current = { pass: next.pass, start: nextStart, sounds: nextSounds };
     }
     let ticked = 0;
@@ -262,7 +273,7 @@ export default function PracticeScreen() {
 
   // A pass count set mid-pass can make this pass the last: silence the next one, started ahead, before it sounds.
   useEffect(() => {
-    const end = timeline(state, instrument, range, key).at(-1);
+    const end = timeline(state, instrument, range).at(-1);
     if (!ahead.current || !end || reduce(state, { type: 'tick', entry: end }).status === 'playing') return;
     ahead.current.sounds.forEach((cancel) => cancel());
     ahead.current = undefined;
@@ -272,31 +283,30 @@ export default function PracticeScreen() {
 
   const running = state.status === 'playing';
   const series = curriculum.series.find((s) => s.id === state.series)!;
-  const round = series.rounds.find((r) => r.id === group.round);
   const alaCarte = state.mode === 'a-la-carte';
   const bar = groupInWords(groups, state.group, alaCarte ? undefined : series.id);
-  /** Out of the key card into series 2 from its first group, which the player follows. */
-  const startSeries2 = () => {
-    setKeyCard(false);
-    void settings.update({ series: 2, group: 0 });
+  /** Out of the scale card into its series from its first group, which the player follows. */
+  const startSeries = () => {
+    setCard(undefined);
+    if (card !== undefined) void settings.update({ series: card, group: 0 });
   };
-  /** Next: on to the next group, except from series 1's last into series 2, which goes through the key card. */
+  /** Next: on to the next group, except into a series a scale card comes before, which goes through the card. */
   const next = () => {
     const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length);
-    if (state.series === 1 && into?.series === 2) {
+    if (into && into.series !== state.series && cardBefore(into.series, range)) {
       dispatch({ type: 'pause' });
-      setKeyCard(true);
+      setCard(into.series);
     } else dispatch({ type: 'next' });
   };
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
-    playNote(audioApiPort, instrument.id, soundAt(state, range, cursor, key));
+    playNote(audioApiPort, instrument.id, soundAt(state, range, cursor));
   };
   /** A new seed for New: two seeds can draw the same exercise, so draw again (a bounded few times) until it differs. */
   const newExercise = () => {
     const shown = JSON.stringify(groups);
     let seed = newSeed();
-    for (let i = 0; i < 20 && JSON.stringify(playerGroups({ ...state, seed }, range, key)) === shown; i++) seed = newSeed();
+    for (let i = 0; i < 20 && JSON.stringify(playerGroups({ ...state, seed }, range)) === shown; i++) seed = newSeed();
     dispatch({ type: 'newSeed', seed });
   };
   const nextPasses = PASS_COUNTS[(PASS_COUNTS.indexOf(state.passes) + 1) % PASS_COUNTS.length];
@@ -339,10 +349,7 @@ export default function PracticeScreen() {
                 <Text style={styles.bannerTitle}>
                   Series {series.id} · {series.name}
                 </Text>
-                <Text style={styles.bannerWords}>
-                  {paramsInWords(round!.params)}
-                  {round!.params.pitchDomain === 'scale' && ` · in ${key} major`}
-                </Text>
+                <Text style={styles.bannerWords}>{paramsInWords(series.params)}</Text>
               </View>
             ) : rowsOpen ? (
               <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={() => setRowsOpen(false)} />
@@ -368,9 +375,9 @@ export default function PracticeScreen() {
                 style={styles.chip}>
                 <Text style={styles.chipText}>{instrument.name} ▾</Text>
               </Pressable>
-              {/* While the key card is open, Next moves on from it in place of the bars left behind. */}
-              {keyCard ? (
-                <Chip label="Next" name="Next" onPress={startSeries2} />
+              {/* While the scale card is open, Next moves on from it in place of the bars left behind. */}
+              {card !== undefined ? (
+                <Chip label="Next" name="Next" onPress={startSeries} />
               ) : (
                 <Text style={styles.bar}>{bar}</Text>
               )}
@@ -402,15 +409,16 @@ export default function PracticeScreen() {
             )}
           </View>
 
-          {keyCard ? (
-            <KeyCard
+          {card !== undefined ? (
+            <ScaleCard
               notation={notation}
               instrument={instrument}
-              tonic={key}
+              series={card}
+              range={range}
               speed={state.speed}
               width={column - 2 * PAD}
               unit={measure.unit}
-              onStart={startSeries2}
+              onStart={startSeries}
             />
           ) : (
             <>
@@ -560,21 +568,23 @@ function Rows({
   );
 }
 
-/** The key card's tonic, the scale's first note. */
+/** The scale card's tonic, the scale's first note. */
 const TONIC: Cursor = { bar: 0, note: 0 };
 
 /**
- * The key card, on the way into series 2: the key's scale for the instrument
- * drawn no smaller than the practice measure, as one bar where that fits the
- * card's width and as two bars of four, one above the other, where it does
- * not; played when the card opens and again on request, the band following
- * each note as it is heard and back on the tonic at the end; a tap on a note
- * plays it; the tonic named.
+ * The scale card, on the way into a series a card comes before (1, C major,
+ * and 8, chromatic): the series' scale from C4, drawn no smaller than the
+ * practice measure, as one bar where that fits the card's width and else as
+ * the whole-scale series' bars of four quarters, one above the other, a lone
+ * upper C a whole note; played when the card opens and again on request, the
+ * band following each note as it is heard and back on the tonic at the end;
+ * a tap on a note plays it.
  */
-function KeyCard({
+function ScaleCard({
   notation,
   instrument,
-  tonic,
+  series,
+  range,
   speed,
   width,
   unit,
@@ -582,7 +592,9 @@ function KeyCard({
 }: {
   notation: Notation;
   instrument: Instrument;
-  tonic: string;
+  /** The series the card leads into. */
+  series: number;
+  range: PitchRange;
   speed: Speed;
   /** The card's width, which the staff takes edge to edge. */
   width: number;
@@ -590,9 +602,17 @@ function KeyCard({
   unit: number;
   onStart: () => void;
 }) {
-  // The scale's phrase, one bar or two, and each bar's drawing, a line of its own.
+  const { params } = curriculum.series.find((s) => s.id === series)!;
+  const major = params.pitchDomain === 'scale';
+  const tonic = params.key ?? 'C';
+  const name = major ? `${tonic} major scale` : 'chromatic scale';
+  // The run the card leads into: its series up to the one before the next card's, or the last.
+  const ids = curriculum.series.map((s) => s.id);
+  let last = ids.indexOf(series);
+  while (last + 1 < ids.length && !cardBefore(ids[last + 1], range)) last++;
+  // The scale's phrase, one bar or its bars of four, and each bar's drawing, a line of its own.
   const { phrase, lines } = useMemo(() => {
-    const eight = keyScale(tonic, instrument);
+    const scale = cardBefore(series, range)!;
     // At the practice measure's size, or the card's width where a bar of four is wider still.
     const draw = (p: Phrase, b: number) =>
       staffMeasure(notation, { ...p, bars: [p.bars[b]] }, (aspect, units) => {
@@ -600,12 +620,15 @@ function KeyCard({
         return { width: px, height: px * aspect };
       });
     // One bar where it fits at the practice measure's size, unclamped.
-    const one = staffMeasure(notation, eight, (aspect, units) => ({ width: units * unit, height: units * unit * aspect }));
-    if (one.width <= width) return { phrase: eight, lines: [one] };
-    const [notes] = eight.bars;
-    const two: Phrase = { ...eight, time: barTime(4, 4), bars: [notes.slice(0, 4), notes.slice(4)] };
-    return { phrase: two, lines: [draw(two, 0), draw(two, 1)] };
-  }, [notation, tonic, instrument, unit, width]);
+    const one = staffMeasure(notation, scale, (aspect, units) => ({ width: units * unit, height: units * unit * aspect }));
+    if (one.width <= width) return { phrase: scale, lines: [one] };
+    const bars = generateExercise(
+      { ...params, notesPerMeasure: 4, rhythm: 'quarter', sequenceType: 'whole-scale', rhythmType: 'uniform' },
+      0,
+      range,
+    );
+    return { phrase: bars, lines: bars.bars.map((_, b) => draw(bars, b)) };
+  }, [notation, series, params, range, unit, width]);
   const events = useMemo(
     () => phraseEvents(phrase, instrument.transposition, BASE_BPM * speed),
     [phrase, instrument, speed],
@@ -653,9 +676,10 @@ function KeyCard({
   };
   return (
     <View style={[styles.card, { width }]}>
-      <Text style={styles.bannerTitle}>{`The key of ${tonic} major`}</Text>
+      <Text style={styles.bannerTitle}>{`The ${name}`}</Text>
       <Text style={styles.bannerWords}>
-        {`Series 2 is in this key. Its scale is these eight notes, from the tonic up to the tonic an octave higher.`}
+        {`Series ${series} to ${ids[last]} are in this scale: these ${major ? 'eight' : 'thirteen'} notes, ` +
+          `${major ? 'from the tonic' : 'every semitone from C'} up to the ${tonic} an octave higher.`}
       </Text>
       {/* The staff takes the card's width; only a drawn bar takes the tap, so a tap's x is from the bar's left. */}
       <View style={styles.cardStaff}>
@@ -663,10 +687,10 @@ function KeyCard({
           <Pressable
             key={b}
             accessibilityRole="button"
-            accessibilityLabel={`The ${tonic} major scale${lines.length > 1 ? `, bar ${b + 1}` : ''}: tap a note to hear it`}
+            accessibilityLabel={`The ${name}${lines.length > 1 ? `, bar ${b + 1}` : ''}: tap a note to hear it`}
             onPress={(e) => tap({ bar: b, note: line.noteAt(e.nativeEvent.locationX).note })}>
             <SvgXml
-              testID={`key-scale-${b + 1}`}
+              testID={`scale-card-${b + 1}`}
               xml={line.svg(lit.bar === b ? { bar: 0, note: lit.note } : null)}
               width={line.width}
               height={line.height}
@@ -674,10 +698,10 @@ function KeyCard({
           </Pressable>
         ))}
       </View>
-      <Text style={styles.cardTonic}>{`The tonic of ${tonic} major is ${tonic}`}</Text>
+      {major && <Text style={styles.cardTonic}>{`The tonic of ${tonic} major is ${tonic}`}</Text>}
       <View style={styles.rowChoices}>
         <Chip label="Hear the scale" onPress={() => setPlays(plays + 1)} />
-        <Chip label="Start series 2" onPress={onStart} />
+        <Chip label={`Start series ${series}`} onPress={onStart} />
       </View>
     </View>
   );

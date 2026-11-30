@@ -1,75 +1,51 @@
-// The learning path: curriculum.json's series, each round a preset of the
+// The learning path: curriculum.json's series, each a preset of the
 // generator's parameters.
 import data from "./curriculum.json";
 import { generateExercise, type ExerciseParams, type PitchRange } from "./generator";
+import { scalePhrase } from "./key";
 import type { Phrase } from "../music/phrase";
-
-export interface Round {
-  id: string;
-  name: string;
-  params: ExerciseParams;
-}
 
 export interface Series {
   id: number;
   name: string;
-  rounds: Round[];
+  params: ExerciseParams;
 }
 
 export interface Curriculum {
   series: Series[];
 }
 
-/** The curriculum, in order: series 1 to 3 for now. */
+/** The curriculum, in order: series 1 to 7 in C major, then 8 to 14 in the chromatic scale. */
 export const curriculum = data as Curriculum;
 
-/** A round's preset parameters, throwing a RangeError naming an unknown series or round. */
-export function roundParams(series: number, round: string): ExerciseParams {
-  const preset = findSeries(series).rounds.find((r) => r.id === round);
-  if (!preset) throw new RangeError(`unknown round of series ${series}: ${round}`);
-  return preset.params;
-}
-
-/** A round's exercise for a seed in a major key (C unless given): its preset given to the generator. */
-export function roundExercise(series: number, round: string, seed: number, range: PitchRange, key = "C"): Phrase {
-  return generateExercise({ ...roundParams(series, round), key }, seed, range);
-}
-
 /**
- * The bars the learner practises at once: one bar, or two bars of quarters.
- * A series is one run of them, its rounds' bars in order; an à la carte
+ * The bars the learner practises at once: one bar, or the whole scale's two.
+ * A series is one run of them, its exercise's bars in order; an à la carte
  * exercise is one run of its own bars.
  */
 export interface BarGroup {
-  /** The round the bars are from; "" à la carte. */
-  round: string;
-  /** The group's one or two bars, in the exercise's time and key. */
+  /** The group's bars, in the exercise's time and key. */
   phrase: Phrase;
   /** Its first bar's number in the run, from 1. */
   bar: number;
 }
 
-/** An exercise as a run of groups: two bars a group when its notes are quarters (a lone last bar its own), else one. */
-export function barGroups(phrase: Phrase, round = ""): BarGroup[] {
-  const size = phrase.bars[0]?.[0]?.base === 4 ? 2 : 1;
+/** An exercise as a run of groups of `size` bars (one unless given), a short last group its own. */
+export function barGroups(phrase: Phrase, size = 1): BarGroup[] {
   const groups: BarGroup[] = [];
   for (let b = 0; b < phrase.bars.length; b += size) {
-    groups.push({ round, phrase: { ...phrase, bars: phrase.bars.slice(b, b + size) }, bar: b + 1 });
+    groups.push({ phrase: { ...phrase, bars: phrase.bars.slice(b, b + size) }, bar: b + 1 });
   }
   return groups;
 }
 
-/** A series' run of groups: each round's exercise for the seed in a major key (C unless given), in the rounds' order. */
-export function seriesGroups(series: number, seed: number, range: PitchRange, key = "C"): BarGroup[] {
-  let bars = 0;
-  return findSeries(series).rounds.flatMap((r) => {
-    const groups = barGroups(roundExercise(series, r.id, seed, range, key), r.id).map((g) => ({ ...g, bar: g.bar + bars }));
-    bars += groups.reduce((sum, g) => sum + g.phrase.bars.length, 0);
-    return groups;
-  });
+/** A series' run of groups: its exercise for the seed, a bar a group, the whole scale's two. */
+export function seriesGroups(series: number, seed: number, range: PitchRange): BarGroup[] {
+  const { params } = findSeries(series);
+  return barGroups(generateExercise(params, seed, range), params.sequenceType === "whole-scale" ? 2 : 1);
 }
 
-/** A group's place in its run, in words: "Series 1 · bars 25–26 of 48", or with no series "Bar 3 of 12". */
+/** A group's place in its run, in words: "Series 1 · bar 3 of 8", "Series 7 · bars 1–2 of 2", or with no series "Bar 3 of 12". */
 export function groupInWords(groups: BarGroup[], index: number, series?: number): string {
   const group = groups[index];
   const total = groups.reduce((sum, g) => sum + g.phrase.bars.length, 0);
@@ -91,23 +67,23 @@ export function nextGroup(series: number, group: number, count: number): { serie
   return following && { series: following.id, group: 0 };
 }
 
+/**
+ * The scale card shown before a series: its domain's scale in its key over
+ * the range, as `scalePhrase` gives it, before the curriculum's first series
+ * and each whose domain or key differs from the series before's (series 1,
+ * C major, and 8, chromatic); undefined before the others. A RangeError
+ * naming an unknown series.
+ */
+export function cardBefore(series: number, range: PitchRange): Phrase | undefined {
+  const { params } = findSeries(series);
+  const before = curriculum.series[curriculum.series.findIndex((s) => s.id === series) - 1]?.params;
+  const key = params.key ?? "C";
+  if (before && before.pitchDomain === params.pitchDomain && (before.key ?? "C") === key) return undefined;
+  return scalePhrase(params.pitchDomain, key, range);
+}
+
 function findSeries(series: number): Series {
   const found = curriculum.series.find((s) => s.id === series);
   if (!found) throw new RangeError(`unknown series: ${series}`);
   return found;
-}
-
-/**
- * The round after a round: the next of its series, or from a series' last
- * round the next series' first; undefined after the curriculum's last.
- * A RangeError naming an unknown series or round.
- */
-export function nextRound(series: number, round: string): { series: number; round: string } | undefined {
-  roundParams(series, round);
-  const s = curriculum.series.findIndex((found) => found.id === series);
-  const rounds = curriculum.series[s].rounds;
-  const next = rounds[rounds.findIndex((r) => r.id === round) + 1];
-  if (next) return { series, round: next.id };
-  const following = curriculum.series[s + 1];
-  return following && { series: following.id, round: following.rounds[0].id };
 }

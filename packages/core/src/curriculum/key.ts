@@ -1,8 +1,8 @@
 // The key in a first, plain form: a major key named by its tonic ("G", "Bb",
-// "F#"), its scale's pitches inside a range, each spelled in the key, and
-// its scale as a one-octave phrase for an instrument.
-import type { Instrument } from "../instruments/instrument";
-import { barTime, midiNumber, STEP_SEMITONES, type Key, type Phrase, type Pitch, type Step } from "../music/phrase";
+// "F#"), its scale's pitches inside a range, each spelled in the key; the
+// chromatic pitches of a range; and one octave of either domain's scale, as
+// pitches and as the phrase a scale card shows.
+import { STEP_SEMITONES, type Key, type Phrase, type Pitch, type Step } from "../music/phrase";
 import type { PitchRange } from "./generator";
 
 const STEPS: Step[] = ["c", "d", "e", "f", "g", "a", "b"];
@@ -44,28 +44,54 @@ export function scalePitches(key: string, range: PitchRange): Pitch[] {
   return pitches;
 }
 
+/** Each pitch class spelled with sharps. */
+const SHARP_SPELLING: [Step, number][] = [
+  ["c", 0], ["c", 1], ["d", 0], ["d", 1], ["e", 0], ["f", 0],
+  ["f", 1], ["g", 0], ["g", 1], ["a", 0], ["a", 1], ["b", 0],
+];
+
+/** Every semitone inside a range, low to high, spelled with sharps: 48 is `c`, 61 is `cis'`. */
+export function chromaticPitches(range: PitchRange): Pitch[] {
+  const pitches: Pitch[] = [];
+  for (let midi = range.lowest; midi <= range.highest; midi++) {
+    const [step, alter] = SHARP_SPELLING[mod(midi, 12)];
+    pitches.push({ step, alter, octave: Math.floor(midi / 12) - 4 });
+  }
+  return pitches;
+}
+
 /**
- * The key's scale for an instrument as a one-octave phrase from its tonic:
- * eight quarter notes in one bar, from the lowest tonic in the instrument's
- * starting range whose octave above lies in its range, spelled in the key.
- * A RangeError when no tonic fits.
+ * One octave of a pitch domain's scale inside a range, tonic to tonic: from
+ * the lowest tonic whose octave above is also in the range, the key's major
+ * scale spelled in the key (eight pitches), or in the chromatic domain every
+ * semitone from C spelled with sharps (thirteen). A RangeError naming the
+ * scale and the range when no tonic's octave fits.
  */
-export function keyScale(key: string, instrument: Instrument): Phrase {
-  const { tonic } = majorKey(key);
-  const scale = scalePitches(key, instrument.range);
-  const start = scale.findIndex(
-    (p, i) =>
-      p.step === tonic.step &&
-      p.alter === tonic.alter &&
-      midiNumber(p) >= instrument.start.lowest &&
-      midiNumber(p) <= instrument.start.highest &&
-      i + 7 < scale.length,
-  );
-  if (start < 0) throw new RangeError(`no tonic of ${key} major in ${instrument.name}'s starting range has its octave in range`);
+export function scaleOctave(pitchDomain: "chromatic" | "scale", key: string, range: PitchRange): Pitch[] {
+  const chromatic = pitchDomain === "chromatic";
+  const pitches = chromatic ? chromaticPitches(range) : scalePitches(key, range);
+  const tonic = chromatic ? { step: "c", alter: 0 } : majorKey(key).tonic;
+  const length = chromatic ? 13 : 8;
+  const start = pitches.findIndex((p, i) => p.step === tonic.step && p.alter === tonic.alter && i + length <= pitches.length);
+  if (start < 0) {
+    const name = chromatic ? "chromatic scale" : `${key} major scale`;
+    throw new RangeError(`range too narrow for the ${name}'s octave: ${range.lowest} to ${range.highest}`);
+  }
+  return pitches.slice(start, start + length);
+}
+
+/**
+ * The phrase a scale card shows: `scaleOctave` as one bar of quarter notes
+ * in its own time (8/4 for a major scale, 13/4 for the chromatic), in the
+ * key (C major in the chromatic domain). A RangeError as `scaleOctave`'s.
+ */
+export function scalePhrase(pitchDomain: "chromatic" | "scale", key: string, range: PitchRange): Phrase {
+  const octave = scaleOctave(pitchDomain, key, range);
   return {
-    time: barTime(8, 4),
-    key: majorKey(key),
-    bars: [scale.slice(start, start + 8).map((pitch) => ({ pitch, base: 4, dots: 0, tie: false }))],
+    // A beat a quarter: barTime counts at most eight notes.
+    time: { beats: octave.length, beatUnit: 4 },
+    key: majorKey(pitchDomain === "chromatic" ? "C" : key),
+    bars: [octave.map((pitch) => ({ pitch, base: 4, dots: 0, tie: false }))],
   };
 }
 

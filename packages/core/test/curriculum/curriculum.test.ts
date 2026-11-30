@@ -2,349 +2,156 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   barGroups,
+  cardBefore,
   curriculum,
   generateExercise,
   groupInWords,
   majorKey,
-  mandolin,
   midiNumber,
   nextGroup,
-  nextRound,
   parsePhrase,
   piano,
-  roundExercise,
-  roundParams,
-  scalePitches,
+  scalePhrase,
   seriesGroups,
-  type Note,
-  type Rhythm,
+  type ExerciseParams,
 } from "../../src/index.ts";
 
-const RANGE = { lowest: 48, highest: 72 };
-const SEEDS = Array.from({ length: 300 }, (_, i) => i * 104729 + 3);
-const ROUND_VALUES: [string, number][] = [
-  ["whole", 1],
-  ["half", 2],
-  ["quarter", 4],
-  ["eighth", 8],
-];
-/**
- * The first bar's MIDI pitch of every series 1 round's exercise over C4 to C6,
- * for these seeds, as the generator gave them before the time signature came
- * from the note count (session 18).
- */
-const BEFORE: [number, number][] = [
-  [1, 68],
-  [7, 60],
-  [42, 68],
-  [2026, 66],
-  [123456, 65],
-];
-
-test("the curriculum has series 1 to 3 in order, series 1's rounds whole, half, quarter and eighth in order", () => {
-  assert.deepEqual(
-    curriculum.series.map((s) => [s.id, s.name]),
-    [
-      [1, "One pitch"],
-      [2, "Two pitches, fixed"],
-      [3, "Two pitches, varying"],
-    ],
-  );
-  assert.deepEqual(
-    curriculum.series[0].rounds.map((r) => r.id),
-    ROUND_VALUES.map(([id]) => id),
-  );
-});
-
-test("roundParams gives each round's preset: its note count and rhythm, chromatic, the chromatic sequence, uniform", () => {
-  for (const [round, notes] of ROUND_VALUES) {
-    assert.deepEqual(roundParams(1, round), {
-      notesPerMeasure: notes,
-      rhythm: round,
-      pitchDomain: "chromatic",
-      sequenceType: "chromatic",
-      rhythmType: "uniform",
-    });
-  }
-});
-
-test("roundParams names an unknown series or round", () => {
-  assert.throws(() => roundParams(4, "half"), (e: unknown) => e instanceof RangeError && /series: 4/.test(e.message));
-  assert.throws(() => roundParams(2, "whole"), (e: unknown) => e instanceof RangeError && /series 2: whole/.test(e.message));
-  assert.throws(() => roundParams(1, "sixteenth"), (e: unknown) => e instanceof RangeError && /sixteenth/.test(e.message));
-});
-
-test("roundExercise gives the same exercise as the same parameters given directly", () => {
-  for (const [round, notes] of ROUND_VALUES) {
-    const direct = generateExercise(
-      {
-        notesPerMeasure: notes,
-        rhythm: round as Rhythm,
-        pitchDomain: "chromatic",
-        sequenceType: "chromatic",
-        rhythmType: "uniform",
-      },
-      7,
-      RANGE,
-    );
-    assert.deepEqual(roundExercise(1, round, 7, RANGE), direct);
-  }
-});
-
-test("roundExercise gives the same exercise for the same seed", () => {
-  for (const [round] of ROUND_VALUES) {
-    assert.deepEqual(roundExercise(1, round, 2026, RANGE), roundExercise(1, round, 2026, RANGE));
-  }
-});
-
-test("every round's exercise over many seeds keeps the round's rules", () => {
-  for (const [round, notes] of ROUND_VALUES) {
-    for (const seed of SEEDS) {
-      const where = `round ${round} seed ${seed}`;
-      const phrase = roundExercise(1, round, seed, RANGE);
-      const pitches = phrase.bars.map((bar) => {
-        assert.equal(bar.length, notes, where);
-        assert.ok(bar.every((note) => note.base === notes && note.dots === 0 && !note.tie), where);
-        const midis = new Set(bar.map((note) => midiNumber(note.pitch!)));
-        assert.equal(midis.size, 1, `one pitch a bar: ${where}`);
-        return [...midis][0];
-      });
-      pitches.forEach((midi, i) => {
-        assert.equal(midi, pitches[0] + i, `a semitone up a bar: ${where}`);
-        assert.ok(midi >= RANGE.lowest && midi <= RANGE.highest, `in range: ${where}`);
-      });
-    }
-  }
-});
-
-test("the same seed gives series 1's rounds the exercises they gave before", () => {
-  const C4_C6 = { lowest: 60, highest: 84 };
-  for (const [round, notes] of ROUND_VALUES) {
-    for (const [seed, start] of BEFORE) {
-      const phrase = roundExercise(1, round, seed, C4_C6);
-      assert.deepEqual(phrase.time, { beats: 4, beatUnit: 4 }, `${round} seed ${seed}`);
-      assert.equal(phrase.bars.length, 12);
-      phrase.bars.forEach((bar: Note[], i) => {
-        assert.equal(bar.length, notes);
-        for (const note of bar) {
-          assert.equal(midiNumber(note.pitch!), start + i, `${round} seed ${seed} bar ${i}`);
-          assert.deepEqual([note.base, note.dots, note.tie], [notes, 0, false]);
-        }
-      });
-    }
-  }
-});
-
-const SERIES_2_3_ROUNDS: [string, number][] = [
-  ["half", 2],
-  ["quarter", 4],
-  ["eighth", 8],
-];
-
-test("series 2 and 3 have the rounds half, quarter and eighth, in the key's scale, two pitches fixed and varying", () => {
-  for (const [series, sequenceType] of [
-    [2, "two-fixed"],
-    [3, "two-varying"],
-  ] as const) {
-    assert.deepEqual(
-      curriculum.series[series - 1].rounds.map((r) => [r.id, r.name]),
-      [
-        ["half", "Half notes"],
-        ["quarter", "Quarter notes"],
-        ["eighth", "Eighth notes"],
-      ],
-    );
-    for (const [round, notes] of SERIES_2_3_ROUNDS) {
-      assert.deepEqual(roundParams(series, round), {
-        notesPerMeasure: notes,
-        rhythm: round,
-        pitchDomain: "scale",
-        sequenceType,
-        rhythmType: "uniform",
-      });
-    }
-  }
-});
-
-test("roundExercise plays a round in the key given, as the generator does with that key", () => {
-  const range = mandolin.start;
-  for (const series of [1, 2, 3]) {
-    const round = curriculum.series[series - 1].rounds[1].id;
-    const inG = roundExercise(series, round, 7, series === 1 ? RANGE : range, "G");
-    assert.deepEqual(inG, generateExercise({ ...roundParams(series, round), key: "G" }, 7, series === 1 ? RANGE : range));
-    assert.deepEqual(inG.key, majorKey("G"));
-  }
-  assert.deepEqual(roundExercise(2, "half", 7, range), roundExercise(2, "half", 7, range, "C"));
-});
-
-test("the same seed and key give series 2 and 3 the same exercise", () => {
-  for (const series of [2, 3]) {
-    for (const [round] of SERIES_2_3_ROUNDS) {
-      assert.deepEqual(roundExercise(series, round, 2026, piano.start, "F"), roundExercise(series, round, 2026, piano.start, "F"));
-    }
-  }
-});
-
-test("every series 2-3 exercise over many seeds, in each beginner key of the piano and the mandolin, keeps its round's rules inside the key's scale and the starting range", () => {
-  for (const instrument of [piano, mandolin]) {
-    const range = instrument.start;
-    for (const key of instrument.keys) {
-      const scale = scalePitches(key, range).map((p) => JSON.stringify(p));
-      const tonicClass = midiNumber({ ...majorKey(key).tonic, octave: 0 }) % 12;
-      for (const series of [2, 3]) {
-        for (const [round, notes] of SERIES_2_3_ROUNDS) {
-          const pairs = new Set<string>();
-          for (const seed of SEEDS.slice(0, 100)) {
-            const where = `${instrument.id} ${key} series ${series} ${round} seed ${seed}`;
-            const phrase = roundExercise(series, round, seed, range, key);
-            assert.deepEqual(phrase.key, majorKey(key), where);
-            assert.equal(phrase.bars.length, 4, where);
-            const heard = new Set<number>();
-            for (const bar of phrase.bars) {
-              assert.equal(bar.length, notes, where);
-              for (const note of bar) {
-                assert.deepEqual([note.base, note.dots, note.tie], [notes, 0, false], where);
-                assert.ok(scale.includes(JSON.stringify(note.pitch)), `in the key's scale and the starting range: ${where}`);
-                heard.add(midiNumber(note.pitch!));
-              }
-            }
-            assert.equal(heard.size, 2, `two pitches: ${where}`);
-            const [low, high] = [...heard].sort((a, b) => a - b);
-            pairs.add(`${low} ${high}`);
-            if (series === 2) {
-              // The tonic and its fifth: the fifth above the tonic, or below it.
-              const fifthAbove = low % 12 === tonicClass && high - low === 7;
-              const fifthBelow = high % 12 === tonicClass && high - low === 5;
-              assert.ok(fifthAbove || fifthBelow, `the tonic and its fifth: ${where}`);
-            }
-          }
-          if (series === 2) assert.equal(pairs.size, 1, `fixed: ${instrument.id} ${key} ${round}`);
-          else assert.ok(pairs.size > 1, `varying: ${instrument.id} ${key} ${round}`);
-        }
-      }
-    }
-  }
-});
-
-test("nextRound goes through each series' rounds, on from its last to the next series' first, and ends after series 3", () => {
-  const order: string[] = [];
-  let at: { series: number; round: string } | undefined = { series: 1, round: "whole" };
-  while (at) {
-    order.push(`${at.series} ${at.round}`);
-    at = nextRound(at.series, at.round);
-  }
-  assert.deepEqual(order, [
-    "1 whole",
-    "1 half",
-    "1 quarter",
-    "1 eighth",
-    "2 half",
-    "2 quarter",
-    "2 eighth",
-    "3 half",
-    "3 quarter",
-    "3 eighth",
-  ]);
-});
-
-test("nextRound names an unknown series or round", () => {
-  assert.throws(() => nextRound(4, "half"), /series: 4/);
-  assert.throws(() => nextRound(2, "whole"), /series 2: whole/);
-});
-
 const C4_C6 = { lowest: 60, highest: 84 };
+/** The mandolin's span as the app gives it: C4 to C6 within its range. */
+const MANDOLIN_SPAN = { lowest: 60, highest: 83 };
+const SEEDS = [1, 7, 42, 2026, 123456];
 
-test("series 1 is one run of 42 groups over 48 bars: 12 whole, 12 half, 6 of two quarter bars, 12 eighth", () => {
-  const groups = seriesGroups(1, 7, C4_C6);
-  assert.equal(groups.length, 42);
+/** Each run of seven: its name, sequence, notes a bar, rhythm and rhythm type. */
+const RUN: [string, ExerciseParams["sequenceType"], number, ExerciseParams["rhythm"], ExerciseParams["rhythmType"]][] = [
+  ["Whole notes", "scale", 1, "whole", "uniform"],
+  ["Two halves, one pitch", "scale", 2, "half", "uniform"],
+  ["Four quarters, one pitch", "scale", 4, "quarter", "uniform"],
+  ["Two halves, two pitches", "distinct", 2, "half", "uniform"],
+  ["Quarter, quarter, half", "distinct", 3, "quarter", "quarter-quarter-half"],
+  ["Four quarters, four pitches", "distinct", 4, "quarter", "uniform"],
+  ["The whole scale", "whole-scale", 4, "quarter", "uniform"],
+];
+
+test("the curriculum has series 1 to 14: the run of seven in C major, then again in the chromatic scale, each one preset", () => {
   assert.deepEqual(
-    groups.map((g) => [g.round, g.bar, g.phrase.bars.length]),
-    [
-      ...Array.from({ length: 12 }, (_, i) => ["whole", 1 + i, 1]),
-      ...Array.from({ length: 12 }, (_, i) => ["half", 13 + i, 1]),
-      ...Array.from({ length: 6 }, (_, i) => ["quarter", 25 + 2 * i, 2]),
-      ...Array.from({ length: 12 }, (_, i) => ["eighth", 37 + i, 1]),
-    ],
+    curriculum.series.map((s) => s.id),
+    Array.from({ length: 14 }, (_, i) => i + 1),
+  );
+  curriculum.series.forEach((series, i) => {
+    const [name, sequenceType, notesPerMeasure, rhythm, rhythmType] = RUN[i % 7];
+    const domain: Partial<ExerciseParams> = i < 7 ? { pitchDomain: "scale", key: "C" } : { pitchDomain: "chromatic" };
+    assert.equal(series.name, name, `series ${series.id}`);
+    assert.deepEqual(series.params, { notesPerMeasure, rhythm, sequenceType, rhythmType, ...domain }, `series ${series.id}`);
+  });
+});
+
+/** Each run's groups, as the bars in each: C major's, then the chromatic scale's. */
+const C_MAJOR_GROUPS = [Array(8).fill(1), Array(8).fill(1), Array(8).fill(1), [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [2]];
+const CHROMATIC_GROUPS = [Array(13).fill(1), Array(13).fill(1), Array(13).fill(1), [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [2, 2]];
+
+test("each series is a run of one-bar groups, the whole scale's two bars a group: C major 8, 8, 8, 4, 4, 4 and 2 bars, chromatic 13, 13, 13, 4, 4, 4 and 4", () => {
+  for (const range of [C4_C6, MANDOLIN_SPAN]) {
+    for (const seed of SEEDS) {
+      const groups = curriculum.series.map((s) => seriesGroups(s.id, seed, range).map((g) => g.phrase.bars.length));
+      assert.deepEqual(groups, [...C_MAJOR_GROUPS, ...CHROMATIC_GROUPS], `${JSON.stringify(range)} seed ${seed}`);
+    }
+  }
+  assert.deepEqual(
+    seriesGroups(14, 7, C4_C6).map((g) => g.bar),
+    [1, 3],
   );
 });
 
-test("series 1's groups name their place in words", () => {
-  const groups = seriesGroups(1, 7, C4_C6);
-  assert.equal(groupInWords(groups, 0, 1), "Series 1 · bar 1 of 48");
-  assert.equal(groupInWords(groups, 12, 1), "Series 1 · bar 13 of 48");
-  assert.equal(groupInWords(groups, 24, 1), "Series 1 · bars 25–26 of 48");
-  assert.equal(groupInWords(groups, 29, 1), "Series 1 · bars 35–36 of 48");
-  assert.equal(groupInWords(groups, 41, 1), "Series 1 · bar 48 of 48");
-});
-
-test("a series' run is its rounds' exercises' bars in order for the same seed, each group in its round's time and key", () => {
-  for (const [series, range, key] of [
-    [1, C4_C6, "C"],
-    [2, piano.start, "G"],
-    [3, mandolin.start, "D"],
-  ] as const) {
-    for (const seed of [1, 2026]) {
-      const groups = seriesGroups(series, seed, range, key);
-      const exercises = curriculum.series[series - 1].rounds.map((r) => roundExercise(series, r.id, seed, range, key));
-      assert.deepEqual(
-        groups.flatMap((g) => g.phrase.bars),
-        exercises.flatMap((e) => e.bars),
-      );
+test("a series' run is its preset's exercise's bars in order for the same seed, each group in its time and key", () => {
+  for (const series of curriculum.series) {
+    for (const seed of SEEDS) {
+      const exercise = generateExercise(series.params, seed, C4_C6);
+      const groups = seriesGroups(series.id, seed, C4_C6);
+      assert.deepEqual(groups.flatMap((g) => g.phrase.bars), exercise.bars, `series ${series.id} seed ${seed}`);
       for (const g of groups) {
-        const exercise = roundExercise(series, g.round, seed, range, key);
-        assert.deepEqual([g.phrase.time, g.phrase.key], [exercise.time, exercise.key]);
+        assert.deepEqual([g.phrase.time, g.phrase.key], [{ beats: 4, beatUnit: 4 }, majorKey("C")], `series ${series.id}`);
       }
+      assert.deepEqual(seriesGroups(series.id, seed, C4_C6), groups, `the same seed, the same run: series ${series.id}`);
     }
   }
 });
 
-test("quarters are two bars a group in every series; other rhythms one", () => {
-  for (const series of [1, 2, 3]) {
-    for (const g of seriesGroups(series, 42, series === 1 ? C4_C6 : piano.start)) {
-      assert.equal(g.phrase.bars.length, g.round === "quarter" ? 2 : 1, `series ${series} ${g.round} bar ${g.bar}`);
-    }
+test("C major's series are in C major from C4 to C5, and the chromatic series in the thirteen from C4 to C5", () => {
+  for (const series of curriculum.series) {
+    const heard = new Set(seriesGroups(series.id, 3, C4_C6).flatMap((g) => g.phrase.bars.flat().map((n) => midiNumber(n.pitch!))));
+    const octave = series.id <= 7 ? [60, 62, 64, 65, 67, 69, 71, 72] : Array.from({ length: 13 }, (_, i) => 60 + i);
+    assert.ok([...heard].every((midi) => octave.includes(midi)), `series ${series.id}`);
   }
 });
 
-test("an à la carte exercise is one run of groups, named with no series", () => {
+test("the series' groups name their place in words", () => {
+  const words = (series: number, index: number) => groupInWords(seriesGroups(series, 7, C4_C6), index, series);
+  assert.equal(words(1, 0), "Series 1 · bar 1 of 8");
+  assert.equal(words(1, 7), "Series 1 · bar 8 of 8");
+  assert.equal(words(4, 2), "Series 4 · bar 3 of 4");
+  assert.equal(words(7, 0), "Series 7 · bars 1–2 of 2");
+  assert.equal(words(8, 12), "Series 8 · bar 13 of 13");
+  assert.equal(words(14, 0), "Series 14 · bars 1–2 of 4");
+  assert.equal(words(14, 1), "Series 14 · bars 3–4 of 4");
+});
+
+test("nextGroup goes through each series' groups, on from its last to the next series' first, from series 7 to 8, and ends after series 14", () => {
+  const order: string[] = [];
+  let at: { series: number; group: number } | undefined = { series: 1, group: 0 };
+  while (at) {
+    order.push(`${at.series}.${at.group}`);
+    at = nextGroup(at.series, at.group, seriesGroups(at.series, 1, C4_C6).length);
+  }
+  assert.equal(order.length, 8 * 3 + 4 * 3 + 1 + 13 * 3 + 4 * 3 + 2);
+  assert.deepEqual(order.slice(36, 38), ["7.0", "8.0"]);
+  assert.equal(order.at(-1), "14.1");
+  assert.deepEqual(nextGroup(7, 0, 1), { series: 8, group: 0 });
+  assert.deepEqual(nextGroup(8, 11, 13), { series: 8, group: 12 });
+  assert.equal(nextGroup(14, 1, 2), undefined);
+});
+
+test("cardBefore gives the scale card before series 1 (C major) and series 8 (chromatic), and none before the others", () => {
+  for (const range of [C4_C6, MANDOLIN_SPAN]) {
+    assert.deepEqual(cardBefore(1, range), scalePhrase("scale", "C", range));
+    assert.deepEqual(cardBefore(8, range), scalePhrase("chromatic", "C", range));
+    for (const series of curriculum.series.filter((s) => s.id !== 1 && s.id !== 8)) {
+      assert.equal(cardBefore(series.id, range), undefined, `series ${series.id}`);
+    }
+  }
+  assert.equal(cardBefore(1, C4_C6)!.bars[0].length, 8);
+  assert.equal(cardBefore(8, C4_C6)!.bars[0].length, 13);
+});
+
+test("seriesGroups, nextGroup and cardBefore name an unknown series", () => {
+  const named = (n: number) => (e: unknown) => e instanceof RangeError && new RegExp(`series: ${n}$`).test(e.message);
+  assert.throws(() => seriesGroups(0, 1, C4_C6), named(0));
+  assert.throws(() => seriesGroups(15, 1, C4_C6), named(15));
+  assert.throws(() => nextGroup(15, 0, 1), named(15));
+  assert.throws(() => cardBefore(15, C4_C6), named(15));
+});
+
+test("an à la carte exercise is one run of one-bar groups, quarters too, named with no series", () => {
   const scale = generateExercise(
-    { notesPerMeasure: 4, rhythm: "quarter", pitchDomain: "scale", sequenceType: "scale", rhythmType: "uniform", key: "G" },
+    { notesPerMeasure: 4, rhythm: "quarter", pitchDomain: "scale", sequenceType: "random", rhythmType: "uniform", key: "G" },
     3,
-    C4_C6,
+    piano.start,
   );
   const groups = barGroups(scale);
   assert.deepEqual(
-    groups.map((g) => [g.round, g.bar, g.phrase.bars]),
-    [0, 2, 4, 6].map((b) => ["", b + 1, scale.bars.slice(b, b + 2)]),
+    groups.map((g) => [g.bar, g.phrase.bars]),
+    [0, 1, 2, 3].map((b) => [b + 1, [scale.bars[b]]]),
   );
-  assert.equal(groupInWords(groups, 1), "Bars 3–4 of 8");
-
-  const halves = barGroups(roundExercise(1, "half", 3, C4_C6));
-  assert.equal(halves.length, 12);
-  assert.equal(groupInWords(halves, 2), "Bar 3 of 12");
+  assert.equal(groupInWords(groups, 1), "Bar 2 of 4");
+  assert.equal(groupInWords(barGroups(scale, 2), 1), "Bars 3–4 of 4");
 });
 
-test("a lone last bar of quarters is a group of its own", () => {
+test("barGroups of two leaves a lone last bar a group of its own", () => {
   const three = parsePhrase("\\time 4/4 \\key c \\major c'4 c'4 c'4 c'4 | d'4 d'4 d'4 d'4 | e'4 e'4 e'4 e'4");
   assert.deepEqual(
-    barGroups(three).map((g) => [g.bar, g.phrase.bars.length]),
+    barGroups(three, 2).map((g) => [g.bar, g.phrase.bars.length]),
     [
       [1, 2],
       [3, 1],
     ],
   );
-});
-
-test("nextGroup goes through a series' groups, on from its last to the next series' first, and ends after series 3", () => {
-  assert.deepEqual(nextGroup(1, 0, 42), { series: 1, group: 1 });
-  assert.deepEqual(nextGroup(1, 40, 42), { series: 1, group: 41 });
-  assert.deepEqual(nextGroup(1, 41, 42), { series: 2, group: 0 });
-  assert.deepEqual(nextGroup(2, 9, 10), { series: 3, group: 0 });
-  assert.equal(nextGroup(3, 9, 10), undefined);
-  assert.equal(seriesGroups(2, 1, piano.start).length, 10);
-});
-
-test("nextGroup and seriesGroups name an unknown series", () => {
-  assert.throws(() => nextGroup(4, 0, 1), (e: unknown) => e instanceof RangeError && /series: 4/.test(e.message));
-  assert.throws(() => seriesGroups(0, 1, C4_C6), (e: unknown) => e instanceof RangeError && /series: 0/.test(e.message));
 });

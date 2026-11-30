@@ -1,8 +1,8 @@
 // The seeded exercise generator. One parameter set serves both a
 // learning-path round (a preset of it in curriculum.json) and, later, the
 // learner's own choice of each parameter.
-import { barTime, midiNumber, type Phrase, type Pitch, type Step } from "../music/phrase";
-import { majorKey, scalePitches } from "./key";
+import { barTime, midiNumber, type Phrase, type Pitch } from "../music/phrase";
+import { chromaticPitches, majorKey, scaleOctave, scalePitches } from "./key";
 
 /** The note value every note of a bar takes. */
 export type Rhythm = "whole" | "half" | "quarter" | "eighth";
@@ -14,17 +14,31 @@ const RHYTHM_BASES: Record<Rhythm, number> = { whole: 1, half: 2, quarter: 4, ei
  * How the pitches follow one another. In the chromatic domain, `one-pitch`:
  * one pitch throughout; `chromatic`: one pitch a bar, a semitone up each bar.
  * In the key's scale, `two-fixed`: each note the tonic or its fifth;
- * `two-varying`: each note one of two scale pitches the seed draws; `scale`:
- * one pitch a bar, a scale step up each bar, tonic to tonic; `random`: each
- * note a scale pitch the seed draws.
+ * `two-varying`: each note one of two scale pitches the seed draws; `random`:
+ * each note a scale pitch the seed draws. In both, over one octave of the
+ * domain's scale (`scaleOctave`): `scale`: one pitch a bar, a step up each
+ * bar, tonic to tonic; `distinct`: each bar's notes different pitches the
+ * seed draws; `whole-scale`: the octave in bars of four quarters, a lone
+ * last pitch a whole note.
  */
-export type SequenceType = "one-pitch" | "chromatic" | "two-fixed" | "two-varying" | "scale" | "random";
+export type SequenceType =
+  | "one-pitch"
+  | "chromatic"
+  | "two-fixed"
+  | "two-varying"
+  | "scale"
+  | "random"
+  | "distinct"
+  | "whole-scale";
 
 /** The sequence types of each pitch domain. */
 const DOMAINS: Record<ExerciseParams["pitchDomain"], SequenceType[]> = {
-  chromatic: ["one-pitch", "chromatic"],
-  scale: ["two-fixed", "two-varying", "scale", "random"],
+  chromatic: ["one-pitch", "chromatic", "scale", "distinct", "whole-scale"],
+  scale: ["two-fixed", "two-varying", "scale", "random", "distinct", "whole-scale"],
 };
+
+/** A bar of the `quarter-quarter-half` rhythm type: its notes' values. */
+const QUARTER_QUARTER_HALF = [4, 4, 2];
 
 export interface ExerciseParams {
   /** Notes in each bar: 1 to 8; the bar's time signature follows from them and the rhythm. */
@@ -34,8 +48,12 @@ export interface ExerciseParams {
   /** Where pitches come from: every semitone spelled with sharps, or the key's scale spelled in the key. */
   pitchDomain: "chromatic" | "scale";
   sequenceType: SequenceType;
-  /** How the notes of a bar divide it: only `uniform` for now. */
-  rhythmType: "uniform";
+  /**
+   * How the notes of a bar divide it: `uniform`, every note the rhythm's
+   * value; `quarter-quarter-half`, a 4/4 bar of three notes (three notes
+   * with the quarter rhythm).
+   */
+  rhythmType: "uniform" | "quarter-quarter-half";
   /** The major key, by its tonic ("G", "Bb"): C unless given. */
   key?: string;
 }
@@ -48,16 +66,8 @@ export interface PitchRange {
 
 const ONE_PITCH_BARS = 4;
 const CHROMATIC_BARS = 12;
-/** Bars of the two-pitch and random sequences. */
+/** Bars of the two-pitch, random and distinct sequences. */
 const SCALE_BARS = 4;
-/** A scale's eight pitches, tonic to tonic. */
-const OCTAVE_BARS = 8;
-
-/** Each pitch class spelled with sharps. */
-const SHARP_SPELLING: [Step, number][] = [
-  ["c", 0], ["c", 1], ["d", 0], ["d", 1], ["e", 0], ["f", 0],
-  ["f", 1], ["g", 0], ["g", 1], ["a", 0], ["a", 1], ["b", 0],
-];
 
 /** The exercise for these parameters and this seed: the same seed, the same phrase. */
 export function generateExercise(params: ExerciseParams, seed: number, range: PitchRange): Phrase {
@@ -66,33 +76,52 @@ export function generateExercise(params: ExerciseParams, seed: number, range: Pi
   const random = mulberry32(seed);
   const n = params.notesPerMeasure;
   const base = RHYTHM_BASES[params.rhythm];
+  const threeNotes = params.rhythmType === "quarter-quarter-half";
+  const pitches = barPitches(params, random, range, key);
   return {
-    time: barTime(n, base),
+    time: threeNotes ? barTime(4, 4) : barTime(n, base),
     key: majorKey(key),
-    bars: barPitches(params.sequenceType, random, range, key, n, params.rhythm).map((bar) =>
-      bar.map((pitch) => ({ pitch, base, dots: 0, tie: false })),
+    bars: pitches.map((bar) =>
+      bar.map((pitch, i) => ({
+        pitch,
+        // A bar of one note where the bar has more (the whole scale's lone upper tonic) holds the 4/4 bar.
+        base: threeNotes ? QUARTER_QUARTER_HALF[i] : bar.length < n ? 1 : base,
+        dots: 0,
+        tie: false,
+      })),
     ),
   };
 }
 
-/** Each bar's pitches, a pitch a note, for a sequence type. */
-function barPitches(
-  type: SequenceType,
-  random: () => number,
-  range: PitchRange,
-  key: string,
-  n: number,
-  rhythm: Rhythm,
-): Pitch[][] {
+/** Each bar's pitches, a pitch a note, for the parameters' sequence type. */
+function barPitches(params: ExerciseParams, random: () => number, range: PitchRange, key: string): Pitch[][] {
+  const { sequenceType: type, notesPerMeasure: n, rhythm } = params;
   const bars = (count: number, pitchAt: (bar: number, note: number) => Pitch) =>
     Array.from({ length: count }, (_, bar) => Array.from({ length: n }, (_, note) => pitchAt(bar, note)));
-  if (type === "one-pitch") {
-    const pitch = spell(pick(random, range.lowest, range.highest, "range"));
-    return bars(ONE_PITCH_BARS, () => pitch);
+  if (type === "scale" || type === "distinct" || type === "whole-scale") {
+    const octave = scaleOctave(params.pitchDomain, key, range);
+    if (type === "scale") return bars(octave.length, (bar) => octave[bar]);
+    if (type === "whole-scale") {
+      return Array.from({ length: Math.ceil(octave.length / n) }, (_, bar) => octave.slice(bar * n, (bar + 1) * n));
+    }
+    // n different pitches a bar: the first n of a partial shuffle of the octave.
+    return Array.from({ length: SCALE_BARS }, () => {
+      const drawn = [...octave];
+      for (let i = 0; i < n; i++) {
+        const j = pick(random, i, drawn.length - 1, "range");
+        [drawn[i], drawn[j]] = [drawn[j], drawn[i]];
+      }
+      return drawn.slice(0, n);
+    });
   }
-  if (type === "chromatic") {
-    const start = pick(random, range.lowest, range.highest - (CHROMATIC_BARS - 1), "range");
-    return bars(CHROMATIC_BARS, (bar) => spell(start + bar));
+  if (type === "one-pitch" || type === "chromatic") {
+    const semitones = chromaticPitches(range);
+    if (type === "one-pitch") {
+      const pitch = semitones[pick(random, 0, semitones.length - 1, "range")];
+      return bars(ONE_PITCH_BARS, () => pitch);
+    }
+    const start = pick(random, 0, semitones.length - CHROMATIC_BARS, "range");
+    return bars(CHROMATIC_BARS, (bar) => semitones[start + bar]);
   }
 
   const scale = scalePitches(key, range);
@@ -103,13 +132,6 @@ function barPitches(
   }
   const { tonic } = majorKey(key);
   const tonics = scale.flatMap((p, i) => (p.step === tonic.step && p.alter === tonic.alter ? [i] : []));
-  if (type === "scale") {
-    // A tonic whose octave above is in range: the scale's seven steps above it are too.
-    const starts = tonics.filter((i) => i + 7 < scale.length);
-    if (starts.length === 0) throw tooNarrow();
-    const start = starts[pick(random, 0, starts.length - 1, "range")];
-    return bars(OCTAVE_BARS, (bar) => scale[start + bar]);
-  }
 
   let pair: [Pitch, Pitch];
   if (type === "two-fixed") {
@@ -146,9 +168,10 @@ const RHYTHM_WORDS: Record<Rhythm, [string, string]> = {
   eighth: ["eighth note", "beamed eighths"],
 };
 
-/** A sequence type in words; the scale's own and its random notes name their key. */
+/** A sequence type in words; the scale's own and its random notes name their key, the octave's sequences their scale. */
 function sequenceInWords(params: ExerciseParams): string {
   const key = params.key ?? "C";
+  const scale = params.pitchDomain === "chromatic" ? "chromatic scale" : `${key} major scale`;
   switch (params.sequenceType) {
     case "one-pitch":
       return "one pitch";
@@ -159,15 +182,24 @@ function sequenceInWords(params: ExerciseParams): string {
     case "two-varying":
       return "two pitches";
     case "scale":
-      return `${key} major scale`;
+      return scale;
     case "random":
       return `${key} major random`;
+    case "distinct":
+      return `different pitches of the ${scale}`;
+    case "whole-scale":
+      return `the whole ${scale}`;
   }
 }
 
-/** A parameter set in words, as the banner and the folded rows show it: "chromatic sequence · 4 beamed eighths". */
+/**
+ * A parameter set in words, as the banner and the folded rows show it:
+ * "chromatic sequence · 4 beamed eighths", "different pitches of the C major
+ * scale · quarter, quarter, half".
+ */
 export function paramsInWords(params: ExerciseParams): string {
   const sequence = sequenceInWords(params);
+  if (params.rhythmType === "quarter-quarter-half") return `${sequence} · quarter, quarter, half`;
   const n = params.notesPerMeasure;
   return `${sequence} · ${n} ${RHYTHM_WORDS[params.rhythm][n === 1 ? 0 : 1]}`;
 }
@@ -182,14 +214,15 @@ function check(params: ExerciseParams): void {
   if (!DOMAINS[params.pitchDomain].includes(params.sequenceType)) {
     throw new RangeError(`unsupported sequenceType for the ${params.pitchDomain} pitchDomain: ${params.sequenceType}`);
   }
-  if (params.rhythmType !== "uniform") throw new RangeError(`unsupported rhythmType: ${params.rhythmType}`);
+  if (params.rhythmType === "quarter-quarter-half") {
+    if (n !== 3 || params.rhythm !== "quarter") {
+      throw new RangeError(`unsupported rhythmType quarter-quarter-half for ${n} ${params.rhythm} notes: it takes 3 with the quarter rhythm`);
+    }
+  } else if (params.rhythmType !== "uniform") throw new RangeError(`unsupported rhythmType: ${params.rhythmType}`);
+  if (params.sequenceType === "whole-scale" && (n !== 4 || params.rhythm !== "quarter" || params.rhythmType !== "uniform")) {
+    throw new RangeError(`unsupported parameters for whole-scale: it takes 4 uniform quarter notes a bar`);
+  }
   if (params.key !== undefined) majorKey(params.key);
-}
-
-/** A MIDI number as a pitch spelled with sharps: 48 is `c`, 60 is `c'`. */
-function spell(midi: number): Pitch {
-  const [step, alter] = SHARP_SPELLING[((midi % 12) + 12) % 12];
-  return { step, alter, octave: Math.floor(midi / 12) - 4 };
 }
 
 /** A whole number from low to high inclusive. */

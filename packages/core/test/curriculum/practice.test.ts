@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mandolin, piano, practicePass, seriesGroups } from "../../src/index.ts";
+import { curriculum, mandolin, piano, practicePass, seriesGroups } from "../../src/index.ts";
 
 const C4_C6 = { lowest: 60, highest: 84 };
-const series1 = seriesGroups(1, 7, C4_C6);
-const whole = series1.find((g) => g.round === "whole")!;
-const quarter = series1.find((g) => g.round === "quarter")!;
+/** A group's first note's value: 1 whole, 2 half, 4 quarter. */
+const value = (group: { phrase: { bars: { base: number }[][] } }) => group.phrase.bars[0][0].base;
+const all = curriculum.series.flatMap((s) => seriesGroups(s.id, 7, C4_C6));
+const whole = all.find((g) => value(g) === 1)!;
+const quarter = all.find((g) => value(g) === 4)!;
 
 const LISTEN_BEATS = ["listen-beats", "Listen (to beats)"];
 const LISTEN_NOTES = ["listen-notes", "Listen (to notes)"];
@@ -46,10 +48,10 @@ test("practicePass goes round again after the recipe's last pass", () => {
   assert.deepEqual(practicePass(whole, 1000, mandolin), practicePass(whole, 0, mandolin));
 });
 
-test("practicePass gives every series' half and eighth groups half speed first, like quarters", () => {
-  for (const series of [1, 2, 3]) {
-    for (const group of seriesGroups(series, 3, series === 1 ? C4_C6 : piano.start).filter((g) => g.round !== "whole")) {
-      assert.deepEqual(passes(group, 10), passes(quarter, 10), `series ${series} ${group.round}`);
+test("practicePass gives every series' groups but whole notes' half speed first, like quarters", () => {
+  for (const series of curriculum.series) {
+    for (const group of seriesGroups(series.id, 3, C4_C6).filter((g) => value(g) !== 1)) {
+      assert.deepEqual(passes(group, 10), passes(quarter, 10), `series ${series.id} bar ${group.bar}`);
     }
   }
 });

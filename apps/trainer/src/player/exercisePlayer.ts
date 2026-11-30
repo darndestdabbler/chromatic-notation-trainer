@@ -108,7 +108,7 @@ const EPSILON = 1e-9;
  * Stopped on the group's first pass, looping until Next, in the given mode
  * (the program unless given) on the given series (1 unless given) and group
  * (its first unless given), with the given à la carte parameters (series 1's
- * first round's unless given), at the given speed (1x unless given) and with
+ * preset unless given), at the given speed (1x unless given) and with
  * half speed first unless turned off.
  */
 export function initialState(
@@ -132,7 +132,7 @@ export function initialState(
   return {
     status: 'stopped',
     mode,
-    params: params ?? curriculum.series[0].rounds[0].params,
+    params: params ?? curriculum.series[0].params,
     series,
     group,
     seed,
@@ -217,14 +217,13 @@ function moveTo(state: PlayerState, series: number, group: number): PlayerState 
 }
 
 /**
- * The run of groups the state plays: in the program its series' (the rounds
- * played in key, C unless given), à la carte the parameters' exercise's,
- * which carry their own key.
+ * The run of groups the state plays: in the program its series', à la carte
+ * the parameters' exercise's, a bar a group; each carries its own key.
  */
-export function groups(state: PlayerState, range: PitchRange, key = 'C'): BarGroup[] {
+export function groups(state: PlayerState, range: PitchRange): BarGroup[] {
   return state.mode === 'a-la-carte'
     ? barGroups(generateExercise(state.params, state.seed, range))
-    : seriesGroups(state.series, state.seed, range, key);
+    : seriesGroups(state.series, state.seed, range);
 }
 
 /**
@@ -240,9 +239,9 @@ export function practice(state: PlayerState, group: BarGroup, instrument: Instru
   }
 }
 
-/** The sounding pitch of the note at a cursor in the state's group, the program's played in key (C unless given). */
-export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor, key = 'C'): number {
-  const note = groups(state, range, key)[state.group].phrase.bars[cursor.bar][cursor.note];
+/** The sounding pitch of the note at a cursor in the state's group. */
+export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): number {
+  const note = groups(state, range)[state.group].phrase.bars[cursor.bar][cursor.note];
   return soundingPitch(midiNumber(note.pitch!), piano.transposition);
 }
 
@@ -257,11 +256,11 @@ export function reached(entries: Entry[], position: number): number {
  * the pass's phase: a click on every beat, each beat's marker lit, the
  * notes sounding only while the learner listens to them, the heads lit in
  * every phase but listening to the beats, then the end. Played at the pass's
- * speed times the state's; the program's group in key (C unless given).
+ * speed times the state's.
  */
-export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange, key = 'C'): Entry[] {
+export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange): Entry[] {
   if (!playing(state)) return [];
-  const group = groups(state, range, key)[state.group];
+  const group = groups(state, range)[state.group];
   const { phase, speed } = practice(state, group, instrument);
   // The core counts beats of the time signature's beat unit; the speed is in quarters, so an eighth beat is twice as fast.
   const bpm = BASE_BPM * speed * state.speed * (group.phrase.time.beatUnit / 4);

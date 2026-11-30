@@ -3,15 +3,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  keyScale,
+  chromaticPitches,
   loadNotation,
   majorKey,
   mandolin,
   midiNumber,
   phraseScene,
   piano,
+  scaleOctave,
+  scalePhrase,
   scalePitches,
-  type Instrument,
   type Pitch,
 } from "../../src/index.ts";
 
@@ -68,60 +69,80 @@ test("scalePitches names an unknown tonic", () => {
   assert.throws(() => scalePitches("H", { lowest: 60, highest: 72 }), /unknown key: "H"/);
 });
 
+test("chromaticPitches gives every semitone in a range, both ends included, spelled with sharps", () => {
+  assert.deepEqual(names(chromaticPitches({ lowest: 59, highest: 66 })), ["b", "c'", "cis'", "d'", "dis'", "e'", "f'", "fis'"]);
+  assert.deepEqual(names(chromaticPitches({ lowest: 47, highest: 48 })), ["b,", "c"]);
+  assert.deepEqual(chromaticPitches({ lowest: 61, highest: 60 }), []);
+  const midis = chromaticPitches({ lowest: 48, highest: 84 }).map(midiNumber);
+  assert.deepEqual(midis, Array.from({ length: 37 }, (_, i) => 48 + i));
+});
 
-/** Each beginner key's scale for the piano and the mandolin, tonic to tonic, as names. */
-const KEY_SCALES: [Instrument, string, string[]][] = [
-  [piano, "C", ["c'", "d'", "e'", "f'", "g'", "a'", "b'", "c''"]],
-  [piano, "G", ["g'", "a'", "b'", "c''", "d''", "e''", "fis''", "g''"]],
-  [piano, "F", ["f'", "g'", "a'", "bes'", "c''", "d''", "e''", "f''"]],
-  [mandolin, "G", ["g'", "a'", "b'", "c''", "d''", "e''", "fis''", "g''"]],
-  [mandolin, "D", ["d'", "e'", "fis'", "g'", "a'", "b'", "cis''", "d''"]],
-  [mandolin, "A", ["a'", "b'", "cis''", "d''", "e''", "fis''", "gis''", "a''"]],
-];
+const C_MAJOR_OCTAVE = ["c'", "d'", "e'", "f'", "g'", "a'", "b'", "c''"];
+const CHROMATIC_OCTAVE = ["c'", "cis'", "d'", "dis'", "e'", "f'", "fis'", "g'", "gis'", "a'", "ais'", "b'", "c''"];
 
-test("keyScale gives each beginner key of the piano and the mandolin, tonic to tonic, from the starting range and inside the range", () => {
-  for (const [instrument, key, expected] of KEY_SCALES) {
-    const where = `${instrument.id} ${key}`;
-    assert.ok(instrument.keys.includes(key), where);
-    const phrase = keyScale(key, instrument);
-    assert.deepEqual(phrase.key, majorKey(key), where);
-    assert.deepEqual(phrase.time, { beats: 8, beatUnit: 4 }, where);
-    assert.equal(phrase.bars.length, 1, where);
-    const bar = phrase.bars[0];
-    assert.ok(bar.every((note) => note.base === 4 && note.dots === 0 && !note.tie), where);
-    assert.deepEqual(names(bar.map((note) => note.pitch!)), expected, where);
-    const midis = bar.map((note) => midiNumber(note.pitch!));
-    assert.equal(midis[7], midis[0] + 12, `an octave: ${where}`);
-    assert.ok(midis[0] >= instrument.start.lowest && midis[0] <= instrument.start.highest, `from the starting range: ${where}`);
-    assert.ok(midis.every((m) => m >= instrument.range.lowest && m <= instrument.range.highest), `inside the range: ${where}`);
+test("scaleOctave gives C major's eight and the chromatic thirteen from C4 over C4 to C6 and the mandolin's C4 to B5", () => {
+  for (const range of [{ lowest: 60, highest: 84 }, { lowest: 60, highest: 83 }, { lowest: 55, highest: 76 }]) {
+    assert.deepEqual(names(scaleOctave("scale", "C", range)), C_MAJOR_OCTAVE, JSON.stringify(range));
+    assert.deepEqual(names(scaleOctave("chromatic", "C", range)), CHROMATIC_OCTAVE, JSON.stringify(range));
   }
 });
 
-test("keyScale starts from the lowest tonic in the starting range whose octave is in range", () => {
-  const wide = { ...piano, start: { lowest: 48, highest: 84 } } as Instrument;
-  assert.equal(midiNumber(keyScale("C", wide).bars[0][0].pitch!), 48);
-  const high = { ...piano, start: { lowest: 72, highest: 84 } } as Instrument;
-  assert.equal(midiNumber(keyScale("C", high).bars[0][0].pitch!), 72);
+test("scaleOctave starts from the lowest tonic whose octave is in range, spells the scale in its key, and the chromatic from C whatever the key", () => {
+  assert.deepEqual(names(scaleOctave("scale", "C", { lowest: 48, highest: 84 })).slice(0, 2), ["c", "d"]);
+  assert.deepEqual(names(scaleOctave("scale", "G", { lowest: 60, highest: 84 })), ["g'", "a'", "b'", "c''", "d''", "e''", "fis''", "g''"]);
+  assert.deepEqual(names(scaleOctave("scale", "F", { lowest: 60, highest: 84 })), ["f'", "g'", "a'", "bes'", "c''", "d''", "e''", "f''"]);
+  assert.deepEqual(names(scaleOctave("chromatic", "G", { lowest: 60, highest: 84 })), CHROMATIC_OCTAVE);
 });
 
-test("keyScale names a key with no tonic in the starting range whose octave fits", () => {
-  const narrow = { ...piano, start: { lowest: 61, highest: 61 } } as Instrument;
-  assert.throws(() => keyScale("C", narrow), (e: unknown) => e instanceof RangeError && /C major/.test(e.message));
-  const top = { ...piano, start: { lowest: 84, highest: 84 } } as Instrument;
-  assert.throws(() => keyScale("C", top), RangeError);
+test("scaleOctave names a range with no tonic's octave in it", () => {
+  assert.throws(
+    () => scaleOctave("scale", "C", { lowest: 62, highest: 80 }),
+    (e: unknown) => e instanceof RangeError && /the C major scale's octave: 62 to 80/.test(e.message),
+  );
+  assert.throws(
+    () => scaleOctave("chromatic", "C", { lowest: 61, highest: 72 }),
+    (e: unknown) => e instanceof RangeError && /the chromatic scale's octave: 61 to 72/.test(e.message),
+  );
+  assert.throws(() => scaleOctave("scale", "H", { lowest: 60, highest: 72 }), /unknown key: "H"/);
 });
 
-test("keyScale's phrase draws with the existing renderer, a head for each of its eight notes", () => {
+
+/** The piano's and the mandolin's span as the app gives it: C4 to C6 within each instrument's range. */
+const SPANS = [piano, mandolin].map((i) => ({ lowest: Math.max(60, i.range.lowest), highest: Math.min(84, i.range.highest) }));
+
+test("scalePhrase gives C major's eight quarters from C4 to C5 in one 8/4 bar, and the chromatic thirteen in one 13/4 bar in C major", () => {
+  for (const range of SPANS) {
+    const where = JSON.stringify(range);
+    const major = scalePhrase("scale", "C", range);
+    assert.deepEqual([major.time, major.key], [{ beats: 8, beatUnit: 4 }, majorKey("C")], where);
+    assert.equal(major.bars.length, 1, where);
+    assert.deepEqual(names(major.bars[0].map((note) => note.pitch!)), C_MAJOR_OCTAVE, where);
+    const chromatic = scalePhrase("chromatic", "G", range);
+    assert.deepEqual([chromatic.time, chromatic.key], [{ beats: 13, beatUnit: 4 }, majorKey("C")], where);
+    assert.equal(chromatic.bars.length, 1, where);
+    assert.deepEqual(names(chromatic.bars[0].map((note) => note.pitch!)), CHROMATIC_OCTAVE, where);
+    for (const note of [...major.bars[0], ...chromatic.bars[0]]) {
+      assert.deepEqual([note.base, note.dots, note.tie], [4, 0, false], where);
+    }
+  }
+  assert.deepEqual(scalePhrase("scale", "G", SPANS[0]).key, majorKey("G"));
+});
+
+test("scalePhrase names a range with no octave", () => {
+  assert.throws(() => scalePhrase("chromatic", "C", { lowest: 61, highest: 72 }), /the chromatic scale's octave/);
+});
+
+test("scalePhrase's phrase draws with the existing renderer, a head for each of its notes", () => {
   const kite = loadNotation(
     JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8")),
   );
-  for (const [instrument, key] of KEY_SCALES) {
-    const scene = phraseScene(kite, keyScale(key, instrument), Infinity);
-    assert.equal(scene.lines.length, 1);
+  for (const [domain, count] of [["scale", 8], ["chromatic", 13]] as const) {
+    const scene = phraseScene(kite, scalePhrase(domain, "C", SPANS[1]), Infinity);
+    assert.equal(scene.lines.length, 1, domain);
     assert.deepEqual(
       [...new Set(scene.lines[0].heads.map((h) => h.note))],
-      [0, 1, 2, 3, 4, 5, 6, 7],
-      `${instrument.id} ${key}`,
+      Array.from({ length: count }, (_, i) => i),
+      domain,
     );
   }
 });

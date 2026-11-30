@@ -15,21 +15,17 @@ import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
 /** The instruments the picker offers. */
 export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
 
-/** Follow the training program's rounds, or set the exercise's parameters directly. */
+/** Follow the training program's series, or set the exercise's parameters directly. */
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
 
 /** Whether the curriculum has this series. */
 const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
 
-/**
- * The kept group of a series: a group of its bars as kept, else (as kept before groups) a round of the series
- * as its first group, else the series' first. The groups' places do not depend on the seed or the range.
- */
-function keptGroup(series: number, group: unknown, round: unknown): number {
-  const groups = seriesGroups(series, 0, RANGE);
-  if (Number.isInteger(group) && (group as number) >= 0 && (group as number) < groups.length) return group as number;
-  return Math.max(0, groups.findIndex((g) => g.round === round));
+/** The kept group of a series: a group of its bars as kept, else its first. The groups' places do not depend on the seed or the range. */
+function keptGroup(series: number, group: unknown): number {
+  const count = seriesGroups(series, 0, RANGE).length;
+  return Number.isInteger(group) && (group as number) >= 0 && (group as number) < count ? (group as number) : 0;
 }
 
 export interface Settings {
@@ -82,14 +78,14 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { mode, alaCarte, series, group, round, speed, colourblindSafe, halfSpeedFirst, instrument } = stored;
+  const { mode, alaCarte, series, group, speed, colourblindSafe, halfSpeedFirst, instrument } = stored;
   // A series the curriculum does not have is the first.
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
   return {
     mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
     alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
     series: kept,
-    group: keptGroup(kept, group, round),
+    group: keptGroup(kept, group),
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     halfSpeedFirst: typeof halfSpeedFirst === 'boolean' ? halfSpeedFirst : DEFAULT_SETTINGS.halfSpeedFirst,

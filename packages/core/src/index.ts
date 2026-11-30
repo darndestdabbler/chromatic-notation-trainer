@@ -26,18 +26,16 @@ export { generateExercise, paramsInWords } from "./curriculum/generator";
 export type { ExerciseParams, PitchRange, Rhythm, SequenceType } from "./curriculum/generator";
 export {
   barGroups,
+  cardBefore,
   curriculum,
   groupInWords,
   nextGroup,
-  nextRound,
-  roundExercise,
-  roundParams,
   seriesGroups,
 } from "./curriculum/curriculum";
-export { keyScale, majorKey, scalePitches } from "./curriculum/key";
+export { chromaticPitches, majorKey, scaleOctave, scalePhrase, scalePitches } from "./curriculum/key";
 export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
-export type { BarGroup, Curriculum, Round, Series } from "./curriculum/curriculum";
+export type { BarGroup, Curriculum, Series } from "./curriculum/curriculum";
 
 export { phraseScene, quarterNoteScene, repeatedHeadOffsets, resolveHead } from "./notation/scene";
 export type {

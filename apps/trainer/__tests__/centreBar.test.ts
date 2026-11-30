@@ -1,14 +1,17 @@
-import { phraseScene, roundExercise, type PhraseLine } from '@cnt/core';
+import { generateExercise, phraseScene, type PhraseLine, type Rhythm } from '@cnt/core';
 
 import { centreBar } from '../src/layout/centreBar';
 import { BUNDLED_PACK } from '../src/pack/packStore';
 
 /**
- * The first bar of a series 1 round on the Kite staff, a bar a line: the quarter round's four
- * heads, or the eighth round's eight, beamed in pairs.
+ * The first bar of the chromatic sequence (V3's series 1) on the Kite staff, a bar a line: four
+ * quarters' heads, or eight eighths', beamed in pairs.
  */
-const bar = (round = 'quarter'): PhraseLine =>
-  phraseScene(BUNDLED_PACK.notation, roundExercise(1, round, 5, { lowest: 60, highest: 84 }), 0).lines[0];
+const bar = (rhythm: Rhythm = 'quarter'): PhraseLine => {
+  const notesPerMeasure = rhythm === 'eighth' ? 8 : 4;
+  const params = { notesPerMeasure, rhythm, pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' } as const;
+  return phraseScene(BUNDLED_PACK.notation, generateExercise(params, 5, { lowest: 60, highest: 84 }), 0).lines[0];
+};
 
 const span = (line: PhraseLine) => {
   const xs = line.heads.map((head) => head.x);

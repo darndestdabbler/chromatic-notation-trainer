@@ -80,32 +80,27 @@ test('readSettings takes the default for a bad mode and parameters the generator
 test("readSettings keeps a series the curriculum has and a group of its bars, else the series' first group or series 1", () => {
   const read = (kept: object) => readSettings(JSON.stringify(kept));
   const place = (s: { series: number; group: number }) => [s.series, s.group];
-  // Series 1 has 42 groups, series 2 and 3 ten each.
-  expect(place(read({ series: 1, group: 41 }))).toEqual([1, 41]);
-  expect(place(read({ series: 2, group: 9 }))).toEqual([2, 9]);
+  // Series 1 to 3 have eight groups, 4 to 6 four, 7 one; 8 to 10 thirteen, 11 to 13 four, 14 two.
+  expect(place(read({ series: 1, group: 7 }))).toEqual([1, 7]);
+  expect(place(read({ series: 8, group: 12 }))).toEqual([8, 12]);
+  expect(place(read({ series: 14, group: 1 }))).toEqual([14, 1]);
   expect(place(read({ group: 7 }))).toEqual([1, 7]);
-  expect(place(read({ series: 2, group: 10 }))).toEqual([2, 0]);
+  expect(place(read({ series: 1, group: 8 }))).toEqual([1, 0]);
+  expect(place(read({ series: 4, group: 4 }))).toEqual([4, 0]);
+  expect(place(read({ series: 7, group: 1 }))).toEqual([7, 0]);
   expect(place(read({ series: 3, group: -1 }))).toEqual([3, 0]);
   expect(place(read({ series: 3, group: 1.5 }))).toEqual([3, 0]);
   expect(place(read({ series: 3, group: '2' }))).toEqual([3, 0]);
-  expect(place(read({ series: 4, group: 2 }))).toEqual([1, 2]);
+  expect(place(read({ series: 15, group: 2 }))).toEqual([1, 2]);
   expect(place(read({ series: '2', group: 2 }))).toEqual([1, 2]);
 });
 
-test('a round kept before groups is read as its first group, so an upgrade keeps the learner\'s place', () => {
+test('a round kept by an older version is not read: the kept series and group stand, else the first', () => {
   const read = (kept: object) => readSettings(JSON.stringify(kept));
-  // Series 1: twelve groups of whole notes, twelve of half notes, six of quarters, twelve of eighths.
-  expect(read({ series: 1, round: 'whole' })).toEqual(DEFAULT_SETTINGS);
-  expect(read({ series: 1, round: 'quarter' })).toMatchObject({ series: 1, group: 24 });
-  expect(read({ series: 1, round: 'eighth', metronome: true })).toEqual({ ...DEFAULT_SETTINGS, group: 30 });
-  // Series 2: four groups of half notes, two of quarters, four of eighths.
-  expect(read({ series: 2, round: 'quarter' })).toEqual({ ...DEFAULT_SETTINGS, series: 2, group: 4 });
-  expect(read({ series: 3, round: 'eighth' })).toMatchObject({ series: 3, group: 6 });
-  // A round kept with no series was series 1's.
-  expect(read({ round: 'half' })).toMatchObject({ series: 1, group: 12 });
-  // A round the series does not have is read as its first group; a kept group comes before a kept round.
-  expect(read({ series: 2, round: 'whole' })).toMatchObject({ series: 2, group: 0 });
-  expect(read({ series: 2, round: 'quarter', group: 7 })).toMatchObject({ series: 2, group: 7 });
+  expect(read({ series: 1, round: 'quarter' })).toEqual(DEFAULT_SETTINGS);
+  expect(read({ series: 2, round: 'eighth', metronome: true })).toEqual({ ...DEFAULT_SETTINGS, series: 2 });
+  expect(read({ series: 2, round: 'quarter', group: 5 })).toMatchObject({ series: 2, group: 5 });
+  expect(read({ round: 'half' })).toEqual(DEFAULT_SETTINGS);
 });
 
 test('an unsubscribed listener is not told', async () => {
