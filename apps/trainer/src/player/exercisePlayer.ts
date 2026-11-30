@@ -57,8 +57,6 @@ export interface PlayerState {
   speed: Speed;
   /** Whether the metronome clicks each beat, in both passes. */
   click: boolean;
-  /** The beat marker lit, numbered from 0 across the group's bars, or none. */
-  beat: number | null;
   /** The note whose heads are lit, or none. */
   head: Cursor | null;
   /** Counts the passes started, so the screen knows when to run a new timeline. */
@@ -67,13 +65,12 @@ export interface PlayerState {
 
 export type Sound = { kind: 'note'; midi: number } | { kind: 'click'; accent: boolean };
 
-/** One thing due in a pass: what to sound, the beat marker or head lit from then, or the pass's end. */
+/** One thing due in a pass: what to sound, the head lit from then, or the pass's end. */
 export interface Entry {
   /** Seconds from the start of the pass. */
   at: number;
   pass: number;
   sound: Sound | null;
-  beat: number | null;
   head: Cursor | null;
   end: boolean;
 }
@@ -140,7 +137,6 @@ export function initialState(
     passes: null,
     speed,
     click,
-    beat: null,
     head: null,
     pass: 0,
   };
@@ -151,11 +147,11 @@ const playing = (state: PlayerState) => state.status === 'playing';
 export function reduce(state: PlayerState, action: Action): PlayerState {
   switch (action.type) {
     case 'play':
-      return playing(state) ? state : { ...state, status: 'playing', beat: null, head: null, pass: state.pass + 1 };
+      return playing(state) ? state : { ...state, status: 'playing', head: null, pass: state.pass + 1 };
     case 'pause':
       return playing(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
     case 'replayNote':
-      return { ...state, status: 'paused', beat: null, head: action.cursor, pass: state.pass + 1 };
+      return { ...state, status: 'paused', head: action.cursor, pass: state.pass + 1 };
     case 'back': {
       if (state.group > 0) return moveTo(state, state.series, state.group - 1);
       // In the program, back from a series' first group into the series before's last.
@@ -183,11 +179,10 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
         const played = state.played + 1;
         const done = state.passes !== null && played >= 2 * state.passes;
         return done
-          ? { ...state, status: 'stopped', played: 0, beat: null, head: null, pass: state.pass + 1 }
-          : { ...state, played, beat: null, head: null, pass: state.pass + 1 };
+          ? { ...state, status: 'stopped', played: 0, head: null, pass: state.pass + 1 }
+          : { ...state, played, head: null, pass: state.pass + 1 };
       }
-      if (entry.beat === null && entry.head === null) return state;
-      return { ...state, beat: entry.beat ?? state.beat, head: entry.head ?? state.head };
+      return entry.head === null ? state : { ...state, head: entry.head };
     }
     case 'setPasses':
       return { ...state, passes: action.passes };
@@ -208,12 +203,12 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
 
 /** The state stopped on its (new) group's first pass, with a new pass. */
 function restart(state: PlayerState): PlayerState {
-  return { ...state, status: 'stopped', played: 0, beat: null, head: null, pass: state.pass + 1 };
+  return { ...state, status: 'stopped', played: 0, head: null, pass: state.pass + 1 };
 }
 
 /** The state moved to a group, from its first pass: started there when playing. */
 function moveTo(state: PlayerState, series: number, group: number): PlayerState {
-  return { ...state, series, group, played: 0, beat: null, head: null, pass: playing(state) ? state.pass + 1 : state.pass };
+  return { ...state, series, group, played: 0, head: null, pass: playing(state) ? state.pass + 1 : state.pass };
 }
 
 /**
@@ -243,32 +238,46 @@ export function reached(entries: Entry[], position: number): number {
   return next === -1 ? entries.length : next;
 }
 
+/** The beats a minute of a group's time signature's beat unit at the state's speed. */
+function bpm(state: PlayerState, group: BarGroup): number {
+  // The core counts beats of the time signature's beat unit; the speed is in quarters, so an eighth beat is twice as fast.
+  return BASE_BPM * state.speed * (group.phrase.time.beatUnit / 4);
+}
+
+/**
+ * The beats of the current pass elapsed `position` seconds into it, up to the
+ * group's beats: where the rhythm graph is played to. None when not playing,
+ * or before the pass is heard.
+ */
+export function playhead(state: PlayerState, range: PitchRange, position: number): number | null {
+  if (!playing(state) || position < 0) return null;
+  const group = groups(state, range)[state.group];
+  const { time, bars } = group.phrase;
+  return Math.min((position * bpm(state, group)) / 60, bars.length * time.beats);
+}
+
 /**
  * The current pass, in time order, as the core's `passEvents` gives it for
- * the pass's phase: a click on every beat only with the click on, each beat's
- * marker lit, the notes sounding only in Listen, the heads lit in both
- * passes, then the end. Played at the state's speed.
+ * the pass's phase: a click on every beat only with the click on, the notes
+ * sounding only in Listen, the heads lit in both passes, then the end.
+ * Played at the state's speed.
  */
 export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange): Entry[] {
   if (!playing(state)) return [];
   const group = groups(state, range)[state.group];
   const { phase } = practice(state);
-  // The core counts beats of the time signature's beat unit; the speed is in quarters, so an eighth beat is twice as fast.
-  const bpm = BASE_BPM * state.speed * (group.phrase.time.beatUnit / 4);
-  const events = passEvents(group.phrase, phase, state.click, instrument.transposition, bpm);
+  const events = passEvents(group.phrase, phase, state.click, instrument.transposition, bpm(state, group));
   const { pass } = state;
   const entry = (at: number, fields: Partial<Entry>): Entry => ({
     at,
     pass,
     sound: null,
-    beat: null,
     head: null,
     end: false,
     ...fields,
   });
   return [
     ...events.clicks.map((c) => entry(c.start, { sound: { kind: 'click', accent: c.accent } })),
-    ...events.markers.map((m) => entry(m.start, { beat: m.beat })),
     ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
     ...events.heads.map((h) => entry(h.start, { head: { bar: h.bar, note: h.note } })),
   ]

@@ -50,6 +50,15 @@ export type {
 } from "./notation/scene";
 export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";
 export { colourblindSafe, OKABE_ITO } from "./notation/palette";
+export {
+  ATTACK_BEATS,
+  BEAT_HEIGHT,
+  DOWNBEAT_HEIGHT,
+  rhythmGraph,
+  rhythmGraphSvg,
+  SUSTAIN_HEIGHT,
+} from "./notation/rhythmGraph";
+export type { RhythmGraph } from "./notation/rhythmGraph";
 
 export { frequency, noteEvents, soundingPitch } from "./playback/note";
 export type { NoteEvent } from "./playback/note";

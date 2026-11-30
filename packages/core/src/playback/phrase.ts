@@ -56,8 +56,6 @@ export interface PassEvents {
   clicks: ClickEvent[];
   /** The notes, sounding only while the learner listens. */
   notes: PhraseEvent[];
-  /** When each beat's marker is lit, numbered from 0 across the bars, in both phases. */
-  markers: { beat: number; start: number }[];
   /** When each note's head is lit, in both phases. */
   heads: { bar: number; note: number; start: number }[];
   /** The pass's length. */
@@ -67,7 +65,8 @@ export interface PassEvents {
 /**
  * One practice pass of a phrase (a group's bars) in a phase, clicking each
  * beat when `click` is on, at `bpm` beats of the time signature's beat unit,
- * at sounding pitch.
+ * at sounding pitch. The beats are shown by the rhythm graph
+ * (notation/rhythmGraph.ts), which replaces the beat markers.
  */
 export function passEvents(phrase: Phrase, phase: Phase, click: boolean, transposition: number, bpm: number): PassEvents {
   const beats = clickEvents(phrase.time, phrase.bars.length, bpm);
@@ -75,7 +74,6 @@ export function passEvents(phrase: Phrase, phase: Phase, click: boolean, transpo
   return {
     clicks: click ? beats : [],
     notes: phase === "listen" ? events : [],
-    markers: beats.map((c, beat) => ({ beat, start: c.start })),
     heads: events.map(({ bar, note, start }) => ({ bar, note, start })),
     end: (phrase.bars.length * phrase.time.beats * 60) / bpm,
   };

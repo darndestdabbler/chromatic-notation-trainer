@@ -20,7 +20,7 @@ import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
-import PracticeScreen, { COLUMN_PIXELS, MARKER_LIT, MARKER_UNLIT } from '../src/app/index';
+import PracticeScreen, { COLUMN_PIXELS, GRAPH_GREY, GRAPH_PLAYED } from '../src/app/index';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
@@ -191,28 +191,59 @@ test("the banner names the series and its bars in words, following Next from one
   expect(screen.getByText('different pitches of the chromatic scale · quarter, quarter, half')).toBeTruthy();
 });
 
-/** The beat markers drawn, above the staff and below it: each `beat row`, and those lit. */
-function markers() {
-  const drawn = [...measure().xml.matchAll(/<circle id="beat-(\d+)-(above|below)"[^>]*fill="([^"]+)"/g)];
-  expect(drawn.every((m) => m[3] === MARKER_LIT || m[3] === MARKER_UNLIT)).toBe(true);
-  return {
-    all: drawn.map((m) => `${m[1]} ${m[2]}`),
-    lit: drawn.filter((m) => m[3] === MARKER_LIT).map((m) => `${m[1]} ${m[2]}`),
-  };
-}
-const row = (beats: number) => [...Array(beats).keys()].flatMap((b) => [`${b} above`, `${b} below`]);
+type Drawn = { xml: string; width: number; height: number; style: object };
+/** The SVG drawn with a test ID, or none. */
+const drawnSvg = (testID: string) => screen.queryByTestId(testID)?.props as Drawn | undefined;
+/** The colours an SVG fills and strokes with. */
+const colours = (xml: string) => new Set([...xml.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map((m) => m[1]));
 
-test('a whole-note group is one bar with a marker above and below for each of its four beats', async () => {
+/**
+ * The rhythm graph under the measure: its grey drawing's box in pixels, its ticks' count, and how far the blue
+ * reaches over it in beats of its `beats`, or none where no blue is drawn.
+ */
+function rhythmGraph(beats: number) {
+  const grey = drawnSvg('rhythm-graph')!;
+  expect(colours(grey.xml)).toEqual(new Set([GRAPH_GREY]));
+  const { left } = StyleSheet.flatten(grey.style) as { left: number };
+  const ticks = [...grey.xml.matchAll(/class="tick"/g)].length;
+  const played = drawnSvg('rhythm-graph-played');
+  if (!played) return { left, width: grey.width, height: grey.height, ticks, blue: null };
+  expect(colours(played.xml)).toEqual(new Set([GRAPH_PLAYED]));
+  expect([played.width, played.height]).toEqual([grey.width, grey.height]);
+  // The axis is drawn up to the playhead.
+  const axis = played.xml.match(/class="axis" x1="0" y1="[^"]+" x2="([^"]+)"/);
+  return { left, width: grey.width, height: grey.height, ticks, blue: axis ? (Number(axis[1]) / grey.width) * beats : 0 };
+}
+
+/** Milliseconds from Play to when the beat is heard: the pass's lead, then a second a beat at 1x. */
+const heard = (beat: number) => LEAD * 1000 + beat * 1000;
+
+test('a whole-note group is one bar, its rhythm graph under it across the bar with a tick on each of its four beats', async () => {
   await renderPractice();
-  expect(measure().heads).toHaveLength(4);
-  expect(markers()).toEqual({ all: row(4), lit: [] });
+  const drawn = measure();
+  expect(drawn.heads).toHaveLength(4);
+  // No beat markers above the staff or below it: the measure's drawing is the staff's alone.
+  expect(drawn.xml).not.toMatch(/<circle/);
+  const { width, height } = drawnSvg('measure')!;
+  const [, , boxWidth, boxHeight] = drawn.xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  expect(height / width).toBeCloseTo(boxHeight / boxWidth);
+  const graph = rhythmGraph(4);
+  expect(graph).toMatchObject({ ticks: 4, blue: null });
+  expect(graph.height).toBeGreaterThan(0);
+  // Across the bar: every head over it, the graph within the measure's width.
+  for (const x of drawn.heads) {
+    const px = (x - drawn.left) * drawn.scale;
+    expect(px).toBeGreaterThan(graph.left);
+    expect(px).toBeLessThan(graph.left + graph.width);
+  }
+  expect(graph.left + graph.width).toBeLessThanOrEqual(width + 1e-6);
 });
 
-test("the whole scale's group is two bars of quarters side by side, its eight beats marked; a tap reaches the second bar's notes", async () => {
+test("the whole scale's group is two bars of quarters side by side, its eight beats ticked; a tap reaches the second bar's notes", async () => {
   await renderQuarters();
   const drawn = measure();
   expect(drawn.heads).toHaveLength(8);
-  expect(markers().all).toEqual(row(8));
+  expect(rhythmGraph(8).ticks).toBe(8);
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
   await fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), {
     nativeEvent: { locationX: (drawn.heads.at(-1)! - drawn.left) * drawn.scale },
@@ -230,22 +261,46 @@ test('a group of four quarters of one pitch is one bar', async () => {
   expect(pressedKeys()).toEqual([64]);
 });
 
-test("the markers are lit in time, each on its beat, through every pass, with the click off", async () => {
+test('with a fake audio clock, nothing is blue before the pass is heard, and the blue reaches each beat on time', async () => {
+  await renderPractice();
+  expect(rhythmGraph(4).blue).toBeNull();
+  await press('Play');
+  expect(rhythmGraph(4).blue).toBeNull();
+  // Within the pass's lead nothing is heard yet, so nothing is blue.
+  await advance(heard(0) - 20);
+  expect(rhythmGraph(4).blue).toBeNull();
+  // A whole-note group at 1x: a beat a second, the blue at each beat within a frame of its time.
+  let elapsed = heard(0) - 20;
+  for (const beat of [0, 1, 2, 3]) {
+    await advance(heard(beat) + 20 - elapsed);
+    elapsed = heard(beat) + 20;
+    const { blue } = rhythmGraph(4);
+    expect(blue).toBeGreaterThanOrEqual(beat);
+    expect(blue).toBeLessThan(beat + 0.05);
+  }
+});
+
+test('the blue starts again from the left at each pass, in Listen and in Your turn, and is gone when paused', async () => {
   await renderPractice();
   await press('Play');
+  await advance(heard(3.5));
+  expect(rhythmGraph(4).blue).toBeGreaterThan(3);
+  expect(instruction().props.children).toBe('Listen');
+  // Into Your turn: once the screen has rendered the pass, the blue is back at its start.
+  await advance(500);
   await advance(LATE);
-  expect(markers().lit).toEqual(['0 above', '0 below']);
-  // A whole-note group at 1x: a beat a second, the pass four seconds long.
-  for (const beat of [1, 2, 3]) {
-    await advance(1000);
-    expect(markers().lit).toEqual([`${beat} above`, `${beat} below`]);
-  }
-  // Into the next pass: its first beat, once the screen has rendered the pass.
-  await advance(1000);
+  expect(instruction().props.children).toBe('Your turn');
+  expect(rhythmGraph(4).blue).toBeLessThan(0.1);
+  await advance(2000);
+  expect(rhythmGraph(4).blue).toBeGreaterThan(1.9);
+  expect(rhythmGraph(4).blue).toBeLessThan(2.2);
+  // And again into the next Listen, four seconds after Your turn began.
+  await advance(2000 - LATE);
   await advance(LATE);
-  expect(markers().lit).toEqual(['0 above', '0 below']);
+  expect(instruction().props.children).toBe('Listen');
+  expect(rhythmGraph(4).blue).toBeLessThan(0.1);
   await press('Pause');
-  expect(markers().lit).toEqual(['0 above', '0 below']);
+  expect(rhythmGraph(4).blue).toBeNull();
 });
 
 /** The instruction shown under the measure. */

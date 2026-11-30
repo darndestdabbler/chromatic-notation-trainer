@@ -89,15 +89,9 @@ test("passEvents clicks every beat in both phases with the click on, and none wi
   }
 });
 
-test("passEvents lights a marker on every beat in both phases, the click on or off", () => {
+test("passEvents gives no beat markers: the rhythm graph shows the beats", () => {
   for (const phase of PHASES) {
-    for (const click of [true, false]) {
-      assert.deepEqual(
-        passEvents(quarters, phase, click, 0, 120).markers,
-        clickEvents(quarters.time, 2, 120).map((c, beat) => ({ beat, start: c.start })),
-        `${phase} click ${click}`,
-      );
-    }
+    assert.deepEqual(Object.keys(passEvents(quarters, phase, true, 0, 60)).sort(), ["clicks", "end", "heads", "notes"]);
   }
 });
 

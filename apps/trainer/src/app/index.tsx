@@ -14,6 +14,8 @@ import {
   phraseScene,
   phraseSceneToSvg,
   piano,
+  rhythmGraph,
+  rhythmGraphSvg,
   type ExerciseParams,
   type Instrument,
   type Notation,
@@ -40,6 +42,7 @@ import {
   groups as playerGroups,
   initialState,
   PASS_COUNTS,
+  playhead as playheadAt,
   practice,
   RANGE,
   reached,
@@ -86,7 +89,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 /**
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument and the bars, the group's measure with
- * its beat markers, the pass's instruction, the instrument's fingering picture
+ * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
  * following the lit note, and the transport.
  */
 export default function PracticeScreen() {
@@ -118,6 +121,8 @@ export default function PracticeScreen() {
   const [card, setCard] = useState(() =>
     stored.mode === 'program' && stored.group === 0 && cardBefore(stored.series, RANGE) ? stored.series : undefined,
   );
+  /** The beats of the pass heard so far, where the rhythm graph is blue to; none before a pass is heard or out of one. */
+  const [playhead, setPlayhead] = useState<number | null>(null);
   /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
   const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
 
@@ -152,10 +157,11 @@ export default function PracticeScreen() {
         notation,
         phrase,
         (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD),
-        phrase.time.beats,
+        true,
       ),
     [notation, phrase, column, height, above, below],
   );
+  const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
   // The pass played, or to be played: its instruction is shown under the measure.
   const pass = practice(state);
   // The note lit, else the group's first: the fingering picture shows it.
@@ -228,8 +234,10 @@ export default function PracticeScreen() {
     );
 
   // Run the current pass on the audio clock: every sound is started now at its time after the pass's start, and
-  // each frame ticks the entries the clock has reached, less the output latency, so a head is lit when it is heard.
+  // each frame ticks the entries the clock has reached, less the output latency, so a head is lit when it is heard,
+  // and moves the rhythm graph's playhead to the same time.
   useEffect(() => {
+    setPlayhead(null);
     const entries = timeline(state, instrument, range);
     // A pass a loop started ahead is taken over when it is this one, and silenced otherwise.
     const early = ahead.current;
@@ -251,13 +259,16 @@ export default function PracticeScreen() {
     }
     let ticked = 0;
     const follow = () => {
-      const due = reached(entries, audioApiPort.now() - audioApiPort.latency() - start);
+      const position = audioApiPort.now() - audioApiPort.latency() - start;
+      const due = reached(entries, position);
+      setPlayhead(playheadAt(state, range, position));
       for (; ticked < due; ticked++) dispatch({ type: 'tick', entry: entries[ticked] });
       if (ticked < entries.length) frame = requestAnimationFrame(follow);
     };
     let frame = requestAnimationFrame(follow);
     return () => {
       cancelAnimationFrame(frame);
+      setPlayhead(null);
       sounds.forEach((cancel) => cancel());
       // A pass left before its end silences the pass it started ahead; one that ended hands it on.
       if (ticked < entries.length && ahead.current) {
@@ -426,14 +437,33 @@ export default function PracticeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`${bar}: tap a note to hear it`}
                 onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
-                {/* A head is lit in its note's time, in Listen and in Your turn; a marker on its beat. */}
+                {/* A head is lit in its note's time, in Listen and in Your turn. */}
                 <SvgXml
                   testID="measure"
-                  xml={measure.svg(state.head, state.beat)}
+                  xml={measure.svg(state.head)}
                   width={measure.width}
                   height={measure.height}
                 />
               </Pressable>
+              {/* The rhythm graph under the bars: grey, and blue over it up to the playhead as the pass is heard. */}
+              <View style={{ width: measure.width, height: measure.graph.height }}>
+                <SvgXml
+                  testID="rhythm-graph"
+                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, GRAPH_GREY)}
+                  width={measure.graph.width}
+                  height={measure.graph.height}
+                  style={[styles.graph, { left: measure.graph.left }]}
+                />
+                {playhead !== null && (
+                  <SvgXml
+                    testID="rhythm-graph-played"
+                    xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, GRAPH_PLAYED, playhead)}
+                    width={measure.graph.width}
+                    height={measure.graph.height}
+                    style={[styles.graph, { left: measure.graph.left }]}
+                  />
+                )}
+              </View>
             </View>
 
             <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
@@ -751,66 +781,53 @@ type Measure = {
   height: number;
   /** Pixels per unit of the drawing: the size it is drawn at. */
   unit: number;
-  /** The measure drawn with a band behind the cursor's heads, or with none, and the beat's markers lit, or none. */
-  svg: (cursor: Cursor | null, beat?: number | null) => string;
+  /** The measure drawn with a band behind the cursor's heads, or with none. */
+  svg: (cursor: Cursor | null) => string;
+  /** The rhythm graph's box under the measure, in pixels: from its first bar's start to its last bar line. */
+  graph: { left: number; width: number; height: number };
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
 };
 
-/** A lit beat marker's fill, and an unlit one's. */
-export const MARKER_LIT = '#1e88e5';
-export const MARKER_UNLIT = '#d0d0d0';
+/** The rhythm graph's colours: light grey, and a darker blue up to the playhead, told apart by lightness as well as hue. */
+export const GRAPH_GREY = '#d0d0d0';
+export const GRAPH_PLAYED = '#1565c0';
+/** The rhythm graph's height under the measure, in staff spaces: the room the two rows of beat markers took. */
+const GRAPH_SPACES = 2;
 
 /**
  * The phrase's bars on one line, its notes centred, drawn at the size `fit`
  * gives for its aspect and its width in units, with an outlined band behind
- * the heads of the note at the cursor; with `beats` a bar, a row of beat
- * markers above the staff and
- * one below, each beat's spaced evenly across its bar.
+ * the heads of the note at the cursor; `withGraph`, fitted with room for the
+ * rhythm graph under it.
  */
 function staffMeasure(
   notation: Notation,
   phrase: Phrase,
   fit: (aspect: number, units: number) => { width: number; height: number },
-  beats = 0,
+  withGraph = false,
 ): Measure {
   const space = notation.staff.semitonesPerStaffSpace;
   // An unbounded width lays the phrase out on one line.
   const line = centreBar(phraseScene(notation, phrase, Infinity).lines[0], LEAD);
-  const drawn = phraseSceneToSvg({ lines: [line] }, notation);
-  const [left, y, w, h] = drawn.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  // A staff space for each row of markers, above the drawing and below it.
-  const row = beats > 0 ? space : 0;
-  const svg = drawn.replace(/viewBox="[^"]+"/, `viewBox="${left} ${y - row} ${w} ${h + 2 * row}"`);
-  const xs = line.barLines.flatMap((end, b) => {
-    const start = b === 0 ? 0 : line.barLines[b - 1];
-    return Array.from({ length: beats }, (_, j) => start + ((j + 0.5) * (end - start)) / beats);
-  });
-  const { width, height } = fit((h + 2 * row) / w, w);
-  const scale = width / w;
+  const svg = phraseSceneToSvg({ lines: [line] }, notation);
+  const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  const room = withGraph ? GRAPH_SPACES * space : 0;
+  const fitted = fit((h + room) / w, w);
+  const scale = fitted.width / w;
   return {
-    width,
-    height,
+    width: fitted.width,
+    height: h * scale,
     unit: scale,
-    svg: (cursor, beat = null) => withMarkers(withBand(svg, line, cursor, space, y, h), xs, beat, y - row / 2, y + h + row / 2, row / 3),
+    // The first bar starts at 0; the last bar line ends the bars.
+    graph: { left: -left * scale, width: line.barLines.at(-1)! * scale, height: room * scale },
+    svg: (cursor) => withBand(svg, line, cursor, space, y, h),
     noteAt: (px) => {
       const x = left + px / scale;
       const nearest = line.heads.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
       return { bar: nearest.bar, note: nearest.note };
     },
   };
-}
-
-/** The SVG with a marker at each x, at `top` and at `bottom`, of radius `r`: the beat's lit, the rest not. */
-function withMarkers(svg: string, xs: number[], beat: number | null, top: number, bottom: number, r: number) {
-  const markers = xs.flatMap((x, i) =>
-    [top, bottom].map(
-      (cy, k) =>
-        `<circle id="beat-${i}-${k === 0 ? 'above' : 'below'}" cx="${x}" cy="${cy}" r="${r}" ` +
-        `fill="${i === beat ? MARKER_LIT : MARKER_UNLIT}"/>`,
-    ),
-  );
-  return svg.replace(/<\/svg>$/, `${markers.join('')}</svg>`);
 }
 
 /** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side; with no cursor, none. */
@@ -929,6 +946,7 @@ const styles = StyleSheet.create({
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
   instruction: { fontSize: 16, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
+  graph: { position: 'absolute', top: 0 },
   transport: {
     flexDirection: 'row',
     alignItems: 'flex-start',
