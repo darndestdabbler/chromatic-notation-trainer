@@ -904,9 +904,9 @@
     {
       "number": 42,
       "title": "Write V6's sessions from Demo 6's feedback",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-01T06:11:12.892000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-01T06:20:26.702000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
