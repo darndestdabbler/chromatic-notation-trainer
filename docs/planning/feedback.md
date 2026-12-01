@@ -742,3 +742,29 @@ Open the reference beside it in a browser for comparison.
 **Feedback.** The operator writes it under this heading. What it asks to
 change goes into a session inserted before session 37, or to plan session
 39.
+
+## After session 37 (2026-12-01)
+
+**Feedback** (the operator, after trying session 37's count-in): the graph
+is a bit too small, the beat numbers especially. To make room: the piano's
+keys need not be proportional and can be compressed vertically by up to
+half; the mandolin's fretboard a little, with its strings much closer
+together; the staff by about a quarter, and it is still large.
+
+**The mockup.** https://claude.ai/artifact/BXMeBeMZbbvMgbEwNkvp9C draws
+the practice screen at several compressions from the app's own drawings.
+The operator chose, on a 360 by 640 phone:
+
+1. **The staff shrunk whole to 70%** of the width, its shapes true: room
+   for a clef and key and time signatures later. (Staff 229.6 by 107.4 dp,
+   a staff space 11.1 dp.)
+2. **The graph** 46 dp in all: its waveform 2½ staff spaces, and the beat
+   numbers at **14 dp** in a row under it. **The keyboard** 70 dp, its keys
+   at 60% of their height.
+3. **The count-in digit** as an overlay centred on the graph, to save
+   room, keeping its pulse on each beat.
+4. **The transport is too crowded**: the **Click** toggle moves up beside
+   the instrument, named **Metronome**, struck through with a slash while
+   off, as it is by default.
+
+Session 38 builds it, inserted before Demo 6, which becomes session 39.

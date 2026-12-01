@@ -1067,7 +1067,64 @@ count follows the meter (in 3/4, 1 2 3, or 2 3).
    choice kept across a restart and an unknown value read as the default,
    and two counted clicks (3, 4) before a pass when Two beats is chosen.
 
-### Session 38: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S3, from Demo 5's feedback)
+### Session 38: A larger graph, a compact screen, and the Metronome beside the instrument (V5 S3, from the feedback after session 37)
+
+The operator's feedback after session 37 (`docs/planning/feedback.md`,
+*After session 37*, and the mockup at
+https://claude.ai/artifact/BXMeBeMZbbvMgbEwNkvp9C): the rhythm graph, and
+above all its beat numbers, are too small, and the transport is crowded.
+As the operator chose from the mockup, on a 360 by 640 phone: the staff
+shrunk whole to **70% of the column's width**, its shapes true, which
+leaves room for a clef and key and time signatures later; the graph's
+waveform **2½ staff spaces** high (11 dp a space there), with the beat
+numbers at **14 dp** in a row of their own under it; the piano's keys at
+**60% of their height**; the mandolin's strings much closer together. The
+count-in digit becomes a **centred overlay** on the graph, still pulsing
+on each count. The **Click** toggle moves up beside the instrument as the
+**Metronome**, struck through while off.
+
+1. Register.
+2. Core `notation/rhythmGraph.ts`, `instruments/keyboard.ts` and
+   `instruments/fretboard.ts`: `rhythmGraphSvg` takes the beat numbers'
+   size in pixels and draws them that size in a row of their own under
+   the waveform (the row a little taller than the numbers), the waveform
+   taking the height above it; the keyboard's keys drawn at 60% of their
+   height, white and black alike, the C labels their size as now; the
+   fretboard's strings 9 apart, down from 16, its marks, string names and
+   margins made to fit them. Tests in
+   `packages/core/test/notation/rhythmGraph.test.ts`,
+   `packages/core/test/instruments/keyboard.test.ts` and
+   `packages/core/test/instruments/fretboard.test.ts` (suite `core-unit`):
+   the numbers at the size given and below the waveform, the waveform's
+   baseline at the middle of the height above them; the keys' heights, a
+   black key still shorter than a white one and the labels under them;
+   the strings' gap, every mark inside its string's gap, the picture
+   lower than before.
+3. App `layout/fitMeasure.ts` and `app/index.tsx`: the measure drawn at no
+   more than 70% of the column's inner width (and no taller than now), its
+   shapes true; the graph's box the waveform's 2½ staff spaces at the
+   measure's scale plus the numbers' row at 14 dp, fitted with the
+   measure; the **count-in digit** drawn centred over the graph, its
+   height the graph's, popping on each count as now and fading as the bar
+   begins, while the ball waits at the graph's start. Jest tests in
+   `apps/trainer/__tests__/fitMeasure.test.ts` and `index.test.tsx` (suite
+   `app-check`): the staff's width at 70% of the column's on a phone and
+   held there on a wide window, the graph's box, the numbers' size, and
+   the digit centred over the graph through the count-in, gone once the
+   bar is under way.
+4. App `app/index.tsx` and `app/about.tsx`: the **Metronome** toggle beside
+   the instrument chip in the strip, in place of the transport's **Click**
+   button: a small drawn metronome, struck through with a slash while off
+   (the default), named Metronome on and Metronome off; it keeps the
+   setting the Click toggle kept, so a learner's choice carries over. The
+   transport keeps the loop count, Back, Play, Next and Speed. About's
+   words name the Metronome beside the instrument. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `about.test.tsx` (suite
+   `app-check`): the Metronome in the strip, struck through and off by
+   default, turning it on clicking the bars' beats and keeping it, no
+   Click button in the transport, and About's words.
+
+### Session 39: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S4, from Demo 5's feedback)
 
 Demo 5's points 1 and 2: a ledger must never cross a head, and no line may
 show through a hollow.
@@ -1087,19 +1144,22 @@ show through a hollow.
    it (the web, and the Samsung's development build as in Demo 5), and
    what to look at — the restyled rhythm graph with its lit bars, ball and
    flash; the count-in before every Listen and Your turn, heard with the
-   click off — its count-in digit counting with the clicks before the
-   graph while the ball waits, the graph's beat numbers carrying the count
-   on, a full bar by default and two beats when chosen in Settings; the
-   ledgers behind the heads and the hollows filled;
+   **Metronome** off — its count-in digit counting with the clicks over
+   the graph while the ball waits, the graph's beat numbers carrying the
+   count on, a full bar by default and two beats when chosen in Settings;
+   session 38's compact screen (the staff at 70% of the width, the larger
+   graph and its numbers, the shorter keyboard and the closer strings) and
+   the **Metronome** beside the instrument; the ledgers behind the heads
+   and the hollows filled;
    and Demo 5's list again (the fourteen series, the scale card, Listen
-   then Your turn and the **Click** toggle, Next and the pair count, the
-   larger Oval-4-369 notation), on piano and mandolin. Ask the operator to
+   then Your turn, Next and the pair count, the larger Oval-4-369
+   notation), on piano and mandolin. Ask the operator to
    measure, in a table, the delay from a tap to its sound, whether a head
    is lit before it is heard, and, with the click on, its drift over a
    minute at 1x, on the phone and the web. The operator writes Demo 6's
-   feedback under it before session 39.
+   feedback under it before session 40.
 
-### Session 39: Write V6's sessions from Demo 6's feedback
+### Session 40: Write V6's sessions from Demo 6's feedback
 
 1. Register.
 2. Read Demo 6 in `docs/planning/feedback.md` (with Demo 5's table, if the
@@ -1131,7 +1191,7 @@ them short.
 
 Demo 4's feedback made V4 the quiet loop (sessions 31–35 above) and moved
 each slice below back by one. Demo 5's feedback made V5 the graph and the
-lead-in (sessions 36–39 above) and moved them back by one again: the first
+lead-in (sessions 36–40 above) and moved them back by one again: the first
 song is V6 and the release V11.
 
 **V6 — The first song (about 4 sessions).** Songs of the first series in
