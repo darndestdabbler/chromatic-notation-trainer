@@ -992,9 +992,9 @@
     {
       "number": 46,
       "title": "The song screen (V6 S4)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-01T11:38:07.994000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-01T11:51:54.010000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
