@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 016 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 016 transcript</h1>
+<p class="stamp">Rendered 2026-11-21T20:35:33.764Z by dabbler-ai-router 3.40.0 at 6335f63914e5d3c1fa87adb4dfc5b5eba98d8ffe.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-21T15:21:08.589-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 16: The 45deg-369 pack beside Kite (V2, from the operator's request)</h3>
+<p>The operator asked, after session 15, to see the 45deg noteheads in the trainer as well as Kite, to judge the sizing; both use 4-semitone heads on the 3-6-9 staff. Configurator v1.1.0 (the ref the Kite fixtures come from) already has the 45deg-369 fixture, but its durations name default shapes the pack does not define (<code>crotchet-minim</code>, <code>semibreve</code>, <code>breve</code>); a rule gives every note <code>ellipse-45deg</code>, so they are never drawn. The operator chose that the core judge the shape a note ends up with after the rules, not a duration's default alone, and that the fixture be taken unchanged.</p>
+<ol><li>Register.</li><li>Core <code>pack/</code> and <code>notation/</code>: the loader no longer refuses a duration whose default shape names no shape in the pack; the scene resolves each head's shape after the notehead rules, and throws the typed error, naming the duration and the shape, only when the shape a head ends up with is not in the pack. Tests in <code>packages/core/test/pack/notation.test.ts</code> and <code>packages/core/test/notation/scene.test.ts</code> (suite <code>core-unit</code>): the 45deg-369 config loads; a phrase in it draws every head as <code>ellipse-45deg</code>; a default shape that no rule overrides and the pack does not define throws when a head of that duration is drawn.</li><li>Core fixtures: <code>tools/copy-fixtures.mjs</code> also copies the 45deg-369 config and its .ly export from Configurator v1.1.0 into <code>packages/core/fixtures/packs/45deg-369/</code>, beside a hand-written <code>manifest.json</code>, and records them in <code>SOURCES.json</code>; <code>node tools/copy-fixtures.mjs --check</code> passes. Tests in <code>packages/core/test/pack/pack.test.ts</code> (suite <code>core-unit</code>): both bundled packs load, each with the 3-6-9 staff and 4-semitone heads.</li><li>App: the pack screen offers the two packs bundled with the app, Kite 4-369 and 45deg-369, to switch between with no network, the choice kept like a pack loaded from a URL; the home and exercise screens draw the chosen one. Jest tests (suite <code>app-check</code>): choosing 45deg-369 on the pack screen draws the exercise measure's heads in the 45deg shape, and the choice is restored on the next start.</li></ol>
+<h2>Work Plan</h2>
+<p>Bring the 45deg-369 pack into the trainer beside Kite, taking Configurator v1.1.0's fixture unchanged. tools/copy-fixtures.mjs also copies the 45deg-369 config and its .ly export into packages/core/fixtures/packs/45deg-369/, beside a hand-written manifest.json, and records them in SOURCES.json. In the core, loadNotation no longer refuses a duration whose defaultShape names no shape in the pack; resolveHead throws a NotationError naming the duration and the shape only when the shape a head ends up with after the notehead rules is not in the pack, and phraseScene takes its spacing unit from the crotchet head as resolved (pitch class 0) rather than the duration's default shape, so a 45deg-369 phrase draws every head as ellipse-45deg. Core tests show the 45deg-369 config loads, its phrase heads are all ellipse-45deg, an unoverridden missing default shape throws when drawn, and both fixture packs load through packLoader with the 3-6-9 staff and 4-semitone heads. In the app, the pack store bundles both packs (BUNDLED_PACKS) and gains choose(pack), which makes a bundled pack current and keeps it exactly as a loaded pack is kept; the pack screen offers a 'Use &lt;name&gt;' button for each bundled pack, needing no network, and the home and exercise screens, which already draw the current pack, draw the chosen one. Jest tests show choosing 45deg-369 on the pack screen draws the exercise measure's heads with the 45deg shape, and the choice is restored on the next start.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/68505ede21f9d868da10f7efea3e0e376dfd0726"><code>68505ede21f9d868da10f7efea3e0e376dfd0726</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Fixtures 45deg</td><td><p>In tools/copy-fixtures.mjs add to FILES &quot;packs/45deg-369/45deg-369-config.json&quot;: &quot;cnb/fixtures/45deg-369-config.json&quot; and &quot;packs/45deg-369/45deg-369-from-configurator.ly&quot;: &quot;cnb/fixtures/45deg-369-export-baseline.ly&quot;, and update its header comment to name the 45deg-369 pack directory too. Run <code>node tools/copy-fixtures.mjs</code> to write the two files and SOURCES.json. Hand-write packages/core/fixtures/packs/45deg-369/manifest.json in the form of the Kite manifest: packVersion 1, id &quot;45deg-369&quot;, name &quot;45deg-369&quot;, a description of the pack (4-semitone ellipses tilted 45 degrees, a three-colour cycle, alternating solid and hollow heads, staff lines at +/-3, 6 and 9 semitones), author &quot;&quot;, licence &quot;CC0-1.0&quot;, homepage the platform site's packs/45deg-369/ URL, config &quot;45deg-369-config.json&quot;, configSchema &quot;1.0&quot;, lilypondInclude &quot;45deg-369-from-configurator.ly&quot;, built { configurator &quot;1.1.0&quot;, date &quot;2026-11-21&quot; }.</p></td><td><span class="mono">tools/copy-fixtures.mjs</span><br><span class="mono">packages/core/fixtures/SOURCES.json</span><br><span class="mono">packages/core/fixtures/packs/45deg-369/45deg-369-config.json</span><br><span class="mono">packages/core/fixtures/packs/45deg-369/45deg-369-from-configurator.ly</span><br><span class="mono">packages/core/fixtures/packs/45deg-369/manifest.json</span></td><td><code>node tools/copy-fixtures.mjs --check</code></td><td>yes</td></tr>
+<tr><td>Shape after rules</td><td><p>In packages/core/src/pack/notation.ts, read a duration's defaultShape as a plain string (no longer checked against the pack's shapes); notehead rules' apply.shape is still checked. In packages/core/src/notation/scene.ts, resolveHead throws a NotationError with field <code>durations.&lt;duration&gt;.defaultShape</code> and a message naming the shape when the shape a head ends up with after the rules is not in notation.shapes; phraseScene's spacing unit is the width of resolveHead(notation, 0, &quot;crotchet&quot;).shape instead of the crotchet's defaultShape (the same width for Kite). Tests: in packages/core/test/pack/notation.test.ts, the 45deg-369 config (packs/45deg-369/45deg-369-config.json) loads, with its one ellipse-45deg shape and its default shapes kept as written; in packages/core/test/notation/scene.test.ts, a phrase of quarters, halves and wholes in 45deg-369 draws every head as ellipse-45deg, and a Kite config whose minim defaultShape names a missing shape and whose rules are restricted so none sets a minim's shape throws that NotationError when a minim is drawn, naming the duration and the shape, while a crotchet still draws.</p></td><td><span class="mono">packages/core/src/pack/notation.ts</span><br><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/test/pack/notation.test.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span></td><td><code>npm test -w packages/core</code></td><td>yes</td></tr>
+<tr><td>Bundled packs load</td><td><p>In packages/core/test/pack/pack.test.ts add a test that each fixture pack directory (kite-4-369 and 45deg-369) loads through packLoader with a fake fetch serving its manifest.json and config, and that each has the staff pattern [3, 6, 9] and every shape 4 semitones high.</p></td><td><span class="mono">packages/core/test/pack/pack.test.ts</span></td><td><code>npm test -w packages/core</code></td><td>yes</td></tr>
+<tr><td>Store bundled packs</td><td><p>In apps/trainer/src/pack/packStore.ts, import the 45deg-369 config and manifest from @cnt/core/fixtures/packs/45deg-369/ and export BUNDLED_PACKS: the Kite and 45deg-369 packs, each built with loadManifest and loadNotation and given the platform site's URL for it (PACK_URLS[0] and PACK_URLS[1]); BUNDLED_PACK stays the Kite one (BUNDLED_PACKS[0]). Add choose(pack: Pack) to packStore: it makes the pack current, clears the error and keeps it in storage the same way a successful load does (sharing that code), and counts as a load so a slower restore does not undo it. In apps/trainer/__tests__/packStore.test.ts: BUNDLED_PACKS names Kite 4-369 and 45deg-369; choose makes 45deg-369 current with no fetch; a new store on the same storage restores 45deg-369 after restore().</p></td><td><span class="mono">apps/trainer/src/pack/packStore.ts</span><br><span class="mono">apps/trainer/__tests__/packStore.test.ts</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Pack screen bundled</td><td><p>In apps/trainer/src/app/pack.tsx add a 'Bundled packs' heading with a 'Use &lt;name&gt;' button for each of BUNDLED_PACKS that calls packs.choose(pack) and sets the URL field to its URL, styled like the screen's other buttons; the URL field and Load stay as they are. In apps/trainer/__tests__/pack.test.tsx, pressing 'Use 45deg-369' makes the current pack 45deg-369 with no fetch, and 'Use Kite 4-369' brings Kite back. In apps/trainer/__tests__/exercise.test.tsx, as its last test: render the pack screen, press 'Use 45deg-369', then render the exercise screen and see that the measure's head paths are the 45deg shape's svgPath and none is a Kite shape's; put Kite back afterwards.</p></td><td><span class="mono">apps/trainer/src/app/pack.tsx</span><br><span class="mono">apps/trainer/__tests__/pack.test.tsx</span><br><span class="mono">apps/trainer/__tests__/exercise.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>The 45deg-369 config and .ly export are taken unchanged from Configurator v1.1.0: no hand edit of either, and no change to the Kite fixtures.</li><li>No change to the oracle (packages/core/oracle, tools/oracle.mjs): it keeps checking the Kite pack only.</li><li>No new pack format, pack registry or pack-discovery machinery: the two bundled packs are a fixed list in the app's pack store, and loading a pack by URL works as before.</li><li>The one-screen redesign, the transport and the clef/key-signature room are sessions 17-18's work, not this session's.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[20:21:08]</span> <span class="muted">run-started</span> session=016 mode=pull</div>
+<div class="line"><span class="at">[20:21:09]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[20:23:49]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[20:23:49]</span> <span class="muted">answer-taken</span> steps=5</div>
+<div class="line"><span class="at">[20:23:49]</span> <span class="muted">plan-accepted</span> steps=[&quot;fixtures-45deg&quot;,&quot;shape-after-rules&quot;,&quot;bundled-packs-load&quot;,&quot;store-bundled-packs&quot;,&quot;pack-screen-bundled&quot;] non_goals=4</div>
+<div class="line"><span class="at">[20:24:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[20:24:00]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=fixtures-45deg</div>
+<div class="line"><span class="at">[20:24:45]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:24:45]</span> <span class="muted">answer-taken</span> seq=2 step=fixtures-45deg status=done notes=copy-fixtures.mjs copies the 45deg-369 config and .ly from Configurator v1.1.0; hand-written manifest; --check passes</div>
+<div class="line"><span class="at">[20:24:50]</span> <span class="muted">check-started</span> step=fixtures-45deg argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;]</div>
+<div class="line"><span class="at">[20:24:59]</span> <span class="muted">check-ended</span> step=fixtures-45deg argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] outcome=<span class="good">passed</span> seconds=9</div>
+<div class="line"><span class="at">[20:25:02]</span> <span class="muted">report-accepted</span> seq=2 step=fixtures-45deg files=[&quot;tools/copy-fixtures.mjs&quot;,&quot;packages/core/fixtures/SOURCES.json&quot;,&quot;packages/core/fixtures/packs/45deg-369/45deg-369-config.json&quot;,&quot;packages/core/fixtures/packs/45deg-369/45deg-369-from-configurator.ly&quot;,&quot;packages/core/fixtures/packs/45deg-369/manifest.json&quot;] notes=copy-fixtures.mjs copies the 45deg-369 config and .ly from Configurator v1.1.0; hand-written manifest; --check passes</div>
+<div class="line"><span class="at">[20:25:02]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=shape-after-rules</div>
+<div class="line"><span class="at">[20:26:18]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:26:18]</span> <span class="muted">answer-taken</span> seq=3 step=shape-after-rules status=done notes=loader keeps defaultShape unchecked; resolveHead throws NotationError for the shape a head ends up with when the pack lacks it; phraseScene unit from the resolved crotchet; tests added</div>
+<div class="line"><span class="at">[20:26:23]</span> <span class="muted">check-started</span> step=shape-after-rules argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[20:26:42]</span> <span class="muted">check-ended</span> step=shape-after-rules argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=19</div>
+<div class="line"><span class="at">[20:26:46]</span> <span class="muted">report-accepted</span> seq=3 step=shape-after-rules files=[&quot;packages/core/src/pack/notation.ts&quot;,&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;] notes=loader keeps defaultShape unchecked; resolveHead throws NotationError for the shape a head ends up with when the pack lacks it; phraseScene unit from the resolved crotchet; tests added</div>
+<div class="line"><span class="at">[20:26:46]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=bundled-packs-load</div>
+<div class="line"><span class="at">[20:27:33]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:27:33]</span> <span class="muted">answer-taken</span> seq=4 step=bundled-packs-load status=done notes=test loads kite-4-369 and 45deg-369 through packLoader and checks the 3-6-9 staff and 4-semitone shapes</div>
+<div class="line"><span class="at">[20:27:37]</span> <span class="muted">check-started</span> step=bundled-packs-load argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[20:27:55]</span> <span class="muted">check-ended</span> step=bundled-packs-load argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=18</div>
+<div class="line"><span class="at">[20:27:58]</span> <span class="muted">report-accepted</span> seq=4 step=bundled-packs-load files=[&quot;packages/core/test/pack/pack.test.ts&quot;] notes=test loads kite-4-369 and 45deg-369 through packLoader and checks the 3-6-9 staff and 4-semitone shapes</div>
+<div class="line"><span class="at">[20:27:58]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=store-bundled-packs</div>
+<div class="line"><span class="at">[20:29:16]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:29:16]</span> <span class="muted">answer-taken</span> seq=5 step=store-bundled-packs status=done notes=BUNDLED_PACKS (Kite, 45deg-369) and packStore.choose sharing the keep code with load; tests for choose, restore after restart and a choice overtaking a restore</div>
+<div class="line"><span class="at">[20:29:18]</span> <span class="muted">check-started</span> step=store-bundled-packs argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[20:29:57]</span> <span class="muted">check-ended</span> step=store-bundled-packs argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=39</div>
+<div class="line"><span class="at">[20:30:00]</span> <span class="muted">report-accepted</span> seq=5 step=store-bundled-packs files=[&quot;apps/trainer/src/pack/packStore.ts&quot;,&quot;apps/trainer/__tests__/packStore.test.ts&quot;] notes=BUNDLED_PACKS (Kite, 45deg-369) and packStore.choose sharing the keep code with load; tests for choose, restore after restart and a choice overtaking a restore</div>
+<div class="line"><span class="at">[20:30:00]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=pack-screen-bundled</div>
+<div class="line"><span class="at">[20:31:19]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:31:19]</span> <span class="muted">answer-taken</span> seq=6 step=pack-screen-bundled status=done notes=pack screen offers Use &lt;name&gt; for each bundled pack via packs.choose; tests: choosing with no fetch and back, and 45deg-369 heads on the exercise measure</div>
+<div class="line"><span class="at">[20:31:22]</span> <span class="muted">check-started</span> step=pack-screen-bundled argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[20:32:00]</span> <span class="muted">check-ended</span> step=pack-screen-bundled argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=37</div>
+<div class="line"><span class="at">[20:32:02]</span> <span class="muted">report-accepted</span> seq=6 step=pack-screen-bundled files=[&quot;apps/trainer/src/app/pack.tsx&quot;,&quot;apps/trainer/__tests__/pack.test.tsx&quot;,&quot;apps/trainer/__tests__/exercise.test.tsx&quot;] notes=pack screen offers Use &lt;name&gt; for each bundled pack via packs.choose; tests: choosing with no fetch and back, and 45deg-369 heads on the exercise measure</div>
+<div class="line"><span class="at">[20:32:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[20:32:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[20:32:06]</span> <span class="muted">job-started</span> name=verification pid=62700 log=.dabbler/runs/s16/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:33:13]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:33:13]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[20:33:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[20:33:15]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[20:33:16]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=58624 log=.dabbler/runs/s16/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:33:33]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:33:35]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[20:33:36]</span> <span class="muted">job-started</span> name=run of record: app-check pid=52348 log=.dabbler/runs/s16/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:34:01]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:34:04]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[20:34:05]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=34940 log=.dabbler/runs/s16/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:34:19]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:34:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[20:34:30]</span> <span class="muted">committing</span> subject=Session 16: The 45deg-369 pack beside Kite (V2, from the operator's req…</div>
+<div class="line"><span class="at">[20:34:38]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[20:34:44]</span> <span class="muted">landed</span> commit=68505ede21f9d868da10f7efea3e0e376dfd0726</div>
+<div class="line"><span class="at">[20:34:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[20:34:46]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[20:34:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[20:34:49]</span> <span class="muted">job-started</span> name=close pid=44044 log=.dabbler/runs/s16/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:35:33]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:35:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[20:35:33]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Issue →** A pending URL load can overwrite a later bundled-pack choice.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Issue →** Phrase spacing can reject a synthetic pitch-class-0 crotchet even when every actual head resolves to a defined shape.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Issue →** The shape membership check accepts inherited object properties as shapes.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>13s</td><td>107</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>19s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>6s</td><td>9</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

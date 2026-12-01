@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 033 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 033 transcript</h1>
+<p class="stamp">Rendered 2026-11-30T19:57:55.636Z by dabbler-ai-router 3.41.0 at de4cc6640ee122ad270b8334cb98b0b9f11fe512.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-30T14:47:45.061-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 33: The rhythm graph (V4 S3, from Demo 4's feedback)</h3>
+<p>Demo 4's point 2, with the operator's answers: the beat markers become a graph under the measure.</p>
+<ol><li>Register.</li><li>Core <code>notation/rhythmGraph.ts</code>: a bar group's rhythm graph from its phrase, in beats — for each note a short column at an attack on the bar's first beat (the tallest height), at an attack on another beat (a little lower) or, off the beat, none, then the sustain height while it sounds, and nothing where no note sounds; a thin start line at every attack; a tick on every beat, the first beat's stronger — and its SVG, symmetric about the axis, at a given width and colour. Pass events lose their beat markers, which the graph replaces. Tests in <code>packages/core/test/notation/rhythmGraph.test.ts</code> and <code>packages/core/test/playback/phrase.test.ts</code> (suite <code>core-unit</code>): a whole note, two halves of one pitch with two start lines, quarter–quarter–half, four quarters and a two-bar scale, the heights in their order, and the ticks.</li><li>App <code>app/index.tsx</code> and <code>player/exercisePlayer.ts</code>: the graph drawn under the measure in light grey, and over it in blue up to a playhead read from the audio clock as the heads are (session 26), in Listen and in Your turn, in place of the markers above and below the bar; the blue told from the grey by lightness as well as hue. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> and <code>exercisePlayer.test.ts</code> (suite <code>app-check</code>), with a fake audio clock: the graph under the measure and none above it, nothing blue before the pass starts, the playhead at each beat on time, and the blue reset at each pass.</li></ol>
+<h2>Work Plan</h2>
+<p>Replace the beat markers with a rhythm graph under the measure (Demo 4's point 2, with the operator's answers). In the core, a new notation/rhythmGraph.ts gives a bar group's rhythm graph from its phrase, in beats of the time signature's beat unit: for each sounding note (a tie lengthening the note before it) a short attack column where it starts on a beat -- the tallest height on a bar's first beat, a little lower on another beat, none off the beat -- then the sustain height while it sounds, and nothing where no note sounds; a thin start line at every attack; a tick on every beat, each bar's first beat's stronger; and rhythmGraphSvg draws it symmetric about a thin axis at a given width, height and colour, up to a given beat (the whole graph unless given). playback/phrase.ts's passEvents loses its beat markers, which the graph replaces. In the app, the exercise player loses its lit beat and its marker entries and gains playhead(state, range, position): the beats of the pass elapsed at a position in seconds, from the same bpm its timeline uses, null when not playing or before the pass is heard. The play screen draws the graph under the measure across its bars, in light grey, and over it in a darker blue -- told from the grey by lightness as well as hue -- up to the playhead, which each frame reads from the audio clock less the output latency as the heads are (session 26), in Listen and in Your turn; the blue is gone before a pass is heard, while paused or stopped, and starts again from the left at each pass; the marker rows above and below the staff go.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/4d6ff7e14830a06277e7cd7b31a31d10a5e3d56d"><code>4d6ff7e14830a06277e7cd7b31a31d10a5e3d56d</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Graph</td><td><p>Create packages/core/src/notation/rhythmGraph.ts. Exported heights, as fractions of the graph's half-height, in strictly decreasing order: DOWNBEAT_HEIGHT (an attack on a bar's first beat, the tallest, below 1 so the ticks reach beyond it), BEAT_HEIGHT (an attack on another beat, a little lower) and SUSTAIN_HEIGHT; and ATTACK_BEATS, the attack column's width in beats (a quarter of a beat), cut to the note's length when that is shorter. rhythmGraph(phrase): RhythmGraph = { beats: the phrase's bars times the time signature's beats; columns: {start, end, height}[] in beats, in time order -- for each sounding note an attack column when it starts on a beat (exact, by the music/duration rationals), then a sustain column to its end (a tie lengthening the note before it, a rest giving nothing); attacks: the beat of every note's start; ticks: {beat, strong}[] on every beat, strong on each bar's first }. rhythmGraphSvg(graph, width, height, colour, upTo = graph.beats): a self-contained &lt;svg&gt; of that width and height, the axis at mid-height, every part drawn in the colour and only up to upTo beats (columns cut at it, attack lines and ticks before or at it, the axis to it): each column a rect symmetric about the axis, height times the half-height either side; each attack a thin vertical line reaching a little beyond its column, so an off-beat attack shows inside a sustain; each tick a short line across the axis reaching beyond the tallest column, a strong one longer and thicker; parts marked by class (column, attack, tick, axis) so a test can find them. Export both, the heights and the RhythmGraph type from packages/core/src/index.ts. Tests in packages/core/test/notation/rhythmGraph.test.ts: a whole note (an attack column at the tallest height, then sustain to beat 4, one start line), two halves of one pitch (two start lines at 0 and 2, attack heights downbeat then beat), quarter-quarter-half, four quarters, the two-bar C major scale (eight beats, the downbeat height at 0 and 4), a pair of eighths (the off-beat one with a start line and no attack column), a rest giving nothing and a tie one note; the heights in their order; the ticks on every beat with each bar's first strong; and the SVG's size, colour, symmetry about the axis and its cut at upTo (nothing past it, no column at upTo 0).</p></td><td><span class="mono">packages/core/src/notation/rhythmGraph.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/notation/rhythmGraph.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test packages/core/test/notation/rhythmGraph.test.ts</code></td><td>yes</td></tr>
+<tr><td>Screen</td><td><p>In packages/core/src/playback/phrase.ts the markers member leaves PassEvents and passEvents (its doc comment saying the graph replaces them); packages/core/test/playback/phrase.test.ts drops the markers test and its other tests no longer mention markers. In apps/trainer/src/player/exercisePlayer.ts: the state's beat, the Entry's beat and the marker entries go; the bpm the timeline computes comes from one helper both use; playhead(state, range, position) gives the beats of the current pass elapsed <code>position</code> seconds into it, clamped to the group's beats, or null when not playing or for a negative position. In apps/trainer/src/app/index.tsx: the marker rows, withMarkers, MARKER_LIT and MARKER_UNLIT go and the measure's viewBox loses its rows; the measure gives the graph's box in pixels -- left and width spanning its bars from the first bar's start to the last bar line, and a height of the two staff spaces the marker rows took, fitted with the measure as they were -- and under the measure the screen draws rhythmGraphSvg of the group's rhythmGraph in GRAPH_GREY (light grey) and, over it in that box, in GRAPH_PLAYED (a darker blue, far from the grey in lightness and from the heads' yellow band) up to the playhead; the pass effect's frame loop sets the playhead from playhead(state, range, now - latency - start) as it ticks the heads, sets it to none at each new pass and on leaving the pass, and the blue graph is not drawn while it is none. Jest tests: apps/trainer/__tests__/exercisePlayer.test.ts (no beat entries; the playhead at each beat's time at 1x and at another speed, none stopped and before the pass, clamped at the end), apps/trainer/__tests__/index.test.tsx with the fake audio clock (the graph under the measure across its bars and no markers in the measure above it or below; nothing blue before the pass starts; the blue reaching each beat on time; the blue reset to the start at the next pass; none when paused; the marker tests replaced).</p></td><td><span class="mono">packages/core/src/playback/phrase.ts</span><br><span class="mono">packages/core/test/playback/phrase.test.ts</span><br><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test packages/core/test/playback/phrase.test.ts</code><br><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to the notation's size, the notes' spacing, the default pack or fitMeasure's sizing beyond giving the graph the room the two marker rows took, so the staff is drawn at the size it is now; growing it into the freed room is session 34's, as is Demo 5.</li><li>No rests, dots, eighths-and-sixteenths series or ties added to the curriculum: the graph handles what phraseEvents handles (a rest as nothing, a tie lengthening its note), and V6 adds those rhythms.</li><li>The app does not hear the learner: the blue means time elapsed, never what was played, and nothing is scored.</li><li>No graph on the scale card, and no change to the click, the passes, the speeds, the loop count or the heads' lighting.</li><li>No theming or colour setting: the graph's two colours are constants of the play screen.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[19:47:45]</span> <span class="muted">run-started</span> session=033 mode=pull</div>
+<div class="line"><span class="at">[19:47:45]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[19:50:16]</span> <span class="muted">run-resumed</span> session=033 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[19:50:16]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[19:50:16]</span> <span class="muted">plan-accepted</span> steps=[&quot;graph&quot;,&quot;screen&quot;] non_goals=5</div>
+<div class="line"><span class="at">[19:50:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[19:50:17]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=graph</div>
+<div class="line"><span class="at">[19:51:33]</span> <span class="muted">run-resumed</span> session=033 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:51:33]</span> <span class="muted">answer-taken</span> seq=2 step=graph status=done notes=rhythmGraph and rhythmGraphSvg in the core, with the heights and attack width exported; 11 tests</div>
+<div class="line"><span class="at">[19:51:33]</span> <span class="muted">check-started</span> step=graph argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[19:51:34]</span> <span class="muted">check-ended</span> step=graph argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[19:51:34]</span> <span class="muted">check-started</span> step=graph argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/rhythmGraph.test.ts&quot;]</div>
+<div class="line"><span class="at">[19:51:35]</span> <span class="muted">check-ended</span> step=graph argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/rhythmGraph.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[19:51:35]</span> <span class="muted">report-accepted</span> seq=2 step=graph files=[&quot;packages/core/src/notation/rhythmGraph.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/notation/rhythmGraph.test.ts&quot;] notes=rhythmGraph and rhythmGraphSvg in the core, with the heights and attack width exported; 11 tests</div>
+<div class="line"><span class="at">[19:51:35]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=screen</div>
+<div class="line"><span class="at">[19:55:24]</span> <span class="muted">run-resumed</span> session=033 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:55:24]</span> <span class="muted">answer-taken</span> seq=3 step=screen status=done notes=Markers gone from pass events, player and screen; playhead() in the player; the graph under the measure in grey with blue to the playhead read each frame from the audio clock</div>
+<div class="line"><span class="at">[19:55:24]</span> <span class="muted">check-started</span> step=screen argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[19:55:25]</span> <span class="muted">check-ended</span> step=screen argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[19:55:25]</span> <span class="muted">check-started</span> step=screen argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/playback/phrase.test.ts&quot;]</div>
+<div class="line"><span class="at">[19:55:25]</span> <span class="muted">check-ended</span> step=screen argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/playback/phrase.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[19:55:25]</span> <span class="muted">check-started</span> step=screen argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[19:55:38]</span> <span class="muted">check-ended</span> step=screen argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=13</div>
+<div class="line"><span class="at">[19:55:38]</span> <span class="muted">report-accepted</span> seq=3 step=screen files=[&quot;packages/core/src/playback/phrase.ts&quot;,&quot;packages/core/test/playback/phrase.test.ts&quot;,&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Markers gone from pass events, player and screen; playhead() in the player; the graph under the measure in grey with blue to the playhead read each frame from the audio clock</div>
+<div class="line"><span class="at">[19:55:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[19:55:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[19:55:39]</span> <span class="muted">job-started</span> name=verification pid=18920 log=.dabbler/runs/s33/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[19:57:31]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s33/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[19:57:31]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[19:57:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[19:57:31]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[19:57:31]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=50504 log=.dabbler/runs/s33/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[19:57:33]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s33/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[19:57:33]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[19:57:33]</span> <span class="muted">job-started</span> name=run of record: app-check pid=33144 log=.dabbler/runs/s33/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[19:57:41]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s33/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[19:57:41]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[19:57:41]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=43432 log=.dabbler/runs/s33/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[19:57:46]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s33/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[19:57:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[19:57:47]</span> <span class="muted">committing</span> subject=Session 33: The rhythm graph (V4 S3, from Demo 4's feedback)</div>
+<div class="line"><span class="at">[19:57:48]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[19:57:50]</span> <span class="muted">landed</span> commit=4d6ff7e14830a06277e7cd7b31a31d10a5e3d56d</div>
+<div class="line"><span class="at">[19:57:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[19:57:50]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[19:57:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[19:57:50]</span> <span class="muted">job-started</span> name=close pid=45728 log=.dabbler/runs/s33/driver/jobs/close.log</div>
+<div class="line"><span class="at">[19:57:55]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s33/driver/jobs/close.log</div>
+<div class="line"><span class="at">[19:57:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[19:57:55]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>On-beat attack lines are visually obscured by beat ticks.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>The screen test does not establish that the graph is below the measure.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>The screen’s latency adjustment is not independently pinned.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>198</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>7s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
