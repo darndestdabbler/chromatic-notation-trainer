@@ -1,0 +1,151 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  curriculum,
+  generateExercise,
+  mandolin,
+  piano,
+  seriesGroups,
+  type ExerciseParams,
+  type Instrument,
+} from '@cnt/core';
+import { useSyncExternalStore } from 'react';
+
+import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
+
+/** The instruments the picker offers. */
+export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
+
+/** Follow the training program's series, or set the exercise's parameters directly. */
+export type Mode = 'program' | 'a-la-carte';
+const MODES: readonly Mode[] = ['program', 'a-la-carte'];
+
+/** Whether the curriculum has this series. */
+const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
+
+/** The kept group of a series: a group of its bars as kept, else its first. The groups' places do not depend on the seed or the range. */
+function keptGroup(series: number, group: unknown): number {
+  const count = seriesGroups(series, 0, RANGE).length;
+  return Number.isInteger(group) && (group as number) >= 0 && (group as number) < count ? (group as number) : 0;
+}
+
+export interface Settings {
+  /** Whether the practice screen follows the training program or the learner's own parameters. */
+  mode: Mode;
+  /** The parameters the exercise is generated from in à la carte. */
+  alaCarte: ExerciseParams;
+  /** The series the learner is on in the training program. */
+  series: number;
+  /** The group of that series' bars the learner is on, from 0. */
+  group: number;
+  /** The exercise player's speed. */
+  speed: Speed;
+  /** Whether noteheads are drawn in the colourblind-safe palette rather than the pack's own colours. */
+  colourblindSafe: boolean;
+  /** Whether the metronome clicks each beat as the bars are played; off unless the learner turns it on. */
+  click: boolean;
+  /** The chosen instrument's id. */
+  instrument: string;
+}
+
+/**
+ * A new learner's settings: the training program from its first bar, à la
+ * carte ready with the chromatic sequence in four beamed eighths, and the
+ * click off.
+ */
+export const DEFAULT_SETTINGS: Settings = {
+  mode: 'program',
+  alaCarte: { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' },
+  series: curriculum.series[0].id,
+  group: 0,
+  speed: 1,
+  colourblindSafe: false,
+  click: false,
+  instrument: piano.id,
+};
+
+/** The part of AsyncStorage the stores use, so a test can hand them a fake. */
+export interface KeyValueStorage {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+}
+
+const KEY = 'settings';
+
+/** Settings from their stored JSON: each value that is missing, unreadable or out of range is the default; a value no longer kept, such as half speed first, is ignored. */
+export function readSettings(text: string | null): Settings {
+  let stored: Record<string, unknown> = {};
+  try {
+    const parsed = JSON.parse(text ?? '{}');
+    if (typeof parsed === 'object' && parsed !== null) stored = parsed;
+  } catch {}
+  const { mode, alaCarte, series, group, speed, colourblindSafe, click, instrument } = stored;
+  // A series the curriculum does not have is the first.
+  const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
+  return {
+    mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
+    alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
+    series: kept,
+    group: keptGroup(kept, group),
+    speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
+    colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
+    click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,
+    instrument: INSTRUMENTS.some((i) => i.id === instrument) ? (instrument as string) : DEFAULT_SETTINGS.instrument,
+  };
+}
+
+/** Kept à la carte parameters, or undefined unless the generator accepts them. */
+function readParams(value: unknown): ExerciseParams | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType, key } = value as ExerciseParams;
+  const params: ExerciseParams = { notesPerMeasure, rhythm, pitchDomain, sequenceType, rhythmType };
+  if (key !== undefined) params.key = key;
+  try {
+    generateExercise(params, 0, RANGE);
+    return params;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The settings, kept in `storage`: the defaults until `restore` reads what was kept. */
+export function settingsStore(storage: KeyValueStorage) {
+  let current = DEFAULT_SETTINGS;
+  /** Counts the updates, so a restore that an update overtook does not undo it. */
+  let updates = 0;
+  const listeners = new Set<() => void>();
+  const set = (next: Settings) => {
+    current = next;
+    listeners.forEach((listener) => listener());
+  };
+  return {
+    get: () => current,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    /** Reads the kept settings; if storage fails, or an update came first, the current ones stay. */
+    async restore() {
+      const before = updates;
+      try {
+        const kept = readSettings(await storage.getItem(KEY));
+        if (updates === before) set(kept);
+      } catch {}
+    },
+    /** Changes some settings now and keeps them; a storage failure loses only the keeping. */
+    async update(change: Partial<Settings>) {
+      updates++;
+      set({ ...current, ...change });
+      try {
+        await storage.setItem(KEY, JSON.stringify(current));
+      } catch {}
+    },
+  };
+}
+
+/** The app's settings, kept on the device. */
+export const settings = settingsStore(AsyncStorage);
+
+/** The current settings, re-rendering when they change. */
+export function useSettings(): Settings {
+  return useSyncExternalStore(settings.subscribe, settings.get, settings.get);
+}
