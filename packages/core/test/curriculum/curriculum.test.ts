@@ -7,12 +7,15 @@ import {
   generateExercise,
   groupInWords,
   majorKey,
+  mandolin,
   midiNumber,
   nextGroup,
   parsePhrase,
   piano,
   scalePhrase,
   seriesGroups,
+  songGroups,
+  songIn,
   type ExerciseParams,
 } from "../../src/index.ts";
 
@@ -95,19 +98,60 @@ test("the series' groups name their place in words", () => {
   assert.equal(words(14, 1), "Series 14 · bars 3–4 of 4");
 });
 
-test("nextGroup goes through each series' groups, on from its last to the next series' first, from series 7 to 8, and ends after series 14", () => {
+test("nextGroup goes through each series' groups, on from its last to the next series' first, through Frère Jacques after series 3, from series 7 to 8, and ends after series 14", () => {
   const order: string[] = [];
-  let at: { series: number; group: number } | undefined = { series: 1, group: 0 };
+  let at: { series: number; group: number; song?: string } | undefined = { series: 1, group: 0 };
   while (at) {
-    order.push(`${at.series}.${at.group}`);
-    at = nextGroup(at.series, at.group, seriesGroups(at.series, 1, C4_C6).length);
+    order.push(at.song ? `${at.song}.${at.group}` : `${at.series}.${at.group}`);
+    const count = at.song
+      ? songGroups(at.song, "C", "root", piano).length
+      : seriesGroups(at.series, 1, C4_C6).length;
+    at = nextGroup(at.series, at.group, count, at.song);
   }
-  assert.equal(order.length, 8 * 3 + 4 * 3 + 1 + 13 * 3 + 4 * 3 + 2);
-  assert.deepEqual(order.slice(36, 38), ["7.0", "8.0"]);
+  assert.equal(order.length, 8 * 3 + 4 + 4 * 3 + 1 + 13 * 3 + 4 * 3 + 2);
+  assert.deepEqual(order.slice(23, 29), [
+    "3.7",
+    "frere-jacques.0",
+    "frere-jacques.1",
+    "frere-jacques.2",
+    "frere-jacques.3",
+    "4.0",
+  ]);
+  assert.deepEqual(order.slice(40, 42), ["7.0", "8.0"]);
   assert.equal(order.at(-1), "14.1");
+  assert.deepEqual(nextGroup(3, 7, 8), { series: 3, group: 0, song: "frere-jacques" });
+  assert.deepEqual(nextGroup(3, 0, 4, "frere-jacques"), { series: 3, group: 1, song: "frere-jacques" });
+  assert.deepEqual(nextGroup(3, 3, 4, "frere-jacques"), { series: 4, group: 0 });
+  assert.deepEqual(nextGroup(2, 7, 8), { series: 3, group: 0 });
   assert.deepEqual(nextGroup(7, 0, 1), { series: 8, group: 0 });
   assert.deepEqual(nextGroup(8, 11, 13), { series: 8, group: 12 });
   assert.equal(nextGroup(14, 1, 2), undefined);
+});
+
+test("songGroups gives Frère Jacques as four two-bar groups of the part, the melody's bars alongside", () => {
+  for (const instrument of [piano, mandolin]) {
+    for (const key of instrument.keys) {
+      for (const part of ["root", "root-and-fifth"] as const) {
+        const moved = songIn("frere-jacques", key, part, instrument);
+        const groups = songGroups("frere-jacques", key, part, instrument);
+        assert.deepEqual(
+          groups.map((g) => g.bar),
+          [1, 3, 5, 7],
+          `${key} on ${instrument.name}, ${part}`,
+        );
+        groups.forEach((g, i) => {
+          assert.deepEqual(g.phrase, { ...moved.part, bars: moved.part.bars.slice(2 * i, 2 * i + 2) });
+          assert.deepEqual(g.melody, { ...moved.melody, bars: moved.melody.bars.slice(2 * i, 2 * i + 2) });
+          assert.equal(g.phrase.bars.length, 2);
+        });
+      }
+    }
+  }
+});
+
+test("nextGroup and songGroups name an unknown song", () => {
+  assert.throws(() => nextGroup(3, 0, 4, "greensleeves"), { name: "RangeError", message: /greensleeves/ });
+  assert.throws(() => songGroups("greensleeves", "C", "root", piano), { name: "RangeError", message: /greensleeves/ });
 });
 
 test("cardBefore gives the scale card before series 1 (C major) and series 8 (chromatic), and none before the others", () => {

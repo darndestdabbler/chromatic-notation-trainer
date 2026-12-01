@@ -3,6 +3,8 @@
 import data from "./curriculum.json";
 import { generateExercise, type ExerciseParams, type PitchRange } from "./generator";
 import { scalePhrase } from "./key";
+import { song as findSong, songIn, songs, type Part } from "./songs";
+import type { Instrument } from "../instruments/instrument";
 import type { Phrase } from "../music/phrase";
 
 export interface Series {
@@ -45,6 +47,18 @@ export function seriesGroups(series: number, seed: number, range: PitchRange): B
   return barGroups(generateExercise(params, seed, range), params.sequenceType === "whole-scale" ? 2 : 1);
 }
 
+/** A group of a song: the student's part's bars, with the melody's same bars alongside. */
+export interface SongGroup extends BarGroup {
+  melody: Phrase;
+}
+
+/** A song in one of the instrument's keys, as `songIn` gives it, as a run of two-bar groups of the part with the melody's. */
+export function songGroups(id: string, key: string, part: Part, instrument: Instrument): SongGroup[] {
+  const moved = songIn(id, key, part, instrument);
+  const melodies = barGroups(moved.melody, 2);
+  return barGroups(moved.part, 2).map((group, i) => ({ ...group, melody: melodies[i].phrase }));
+}
+
 /** A group's place in its run, in words: "Series 1 · bar 3 of 8", "Series 7 · bars 1–2 of 2", or with no series "Bar 3 of 12". */
 export function groupInWords(groups: BarGroup[], index: number, series?: number): string {
   const group = groups[index];
@@ -56,15 +70,26 @@ export function groupInWords(groups: BarGroup[], index: number, series?: number)
 }
 
 /**
- * The group after group `group` (from 0) of a series of `count` groups: the
- * next of the series, or from its last the next series' first; undefined
- * after the curriculum's last. A RangeError naming an unknown series.
+ * The group after group `group` (from 0) of a run of `count` groups: of
+ * series `series`, or with `song` of that song, which follows the series.
+ * The next of the run; from a series' last, the first of the song that
+ * follows it if one does; else, and from a song's last, the next series'
+ * first; undefined after the curriculum's last. A RangeError naming an
+ * unknown series or song.
  */
-export function nextGroup(series: number, group: number, count: number): { series: number; group: number } | undefined {
+export function nextGroup(
+  series: number,
+  group: number,
+  count: number,
+  song?: string,
+): { series: number; group: number; song?: string } | undefined {
   findSeries(series);
-  if (group + 1 < count) return { series, group: group + 1 };
-  const following = curriculum.series[curriculum.series.findIndex((s) => s.id === series) + 1];
-  return following && { series: following.id, group: 0 };
+  if (song !== undefined) findSong(song);
+  if (group + 1 < count) return song === undefined ? { series, group: group + 1 } : { series, group: group + 1, song };
+  const following = song === undefined && songs.find((s) => s.after === series);
+  if (following) return { series, group: 0, song: following.id };
+  const next = curriculum.series[curriculum.series.findIndex((s) => s.id === series) + 1];
+  return next && { series: next.id, group: 0 };
 }
 
 /**

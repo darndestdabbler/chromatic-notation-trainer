@@ -8,7 +8,9 @@ import {
   parsePhrase,
   piano,
   printPhrase,
+  scalePitches,
   song,
+  songIn,
   songs,
   STEP_SEMITONES,
   type Note,
@@ -139,4 +141,82 @@ test("song gate: every voice lies inside the range in each of an instrument's ke
       }
     }
   }
+});
+
+test("songIn moves Frère Jacques into each of piano's and mandolin's keys, inside the range, with each part", () => {
+  const written = song("frere-jacques");
+  for (const instrument of [piano, mandolin]) {
+    const { lowest, highest } = instrument.range;
+    for (const key of instrument.keys) {
+      const interval = (tonicSemitones(key) - tonicSemitones("C") + 12) % 12;
+      const spellings = new Set(scalePitches(key, { lowest: 0, highest: 127 }).map((p) => `${p.step}${p.alter}`));
+      const shifts = new Set<number>();
+      for (const part of ["root", "root-and-fifth"] as const) {
+        const moved = songIn("frere-jacques", key, part, instrument);
+        const where = `${key} on ${instrument.name}, ${part}`;
+        for (const [name, phrase, from] of [
+          ["melody", moved.melody, written.melody],
+          ["part", moved.part, written.parts[part]],
+        ] as const) {
+          assert.deepEqual(phrase.key, majorKey(key), `${where} ${name}`);
+          assert.deepEqual(phrase.time, from.time, `${where} ${name}`);
+          const before = notes(from);
+          const after = notes(phrase);
+          assert.deepEqual(
+            after.map((n) => [n.base, n.dots, n.tie]),
+            before.map((n) => [n.base, n.dots, n.tie]),
+            `${where} ${name}: rhythm`,
+          );
+          after.forEach((n, i) => {
+            const midi = midiNumber(n.pitch!);
+            shifts.add(midi - midiNumber(before[i].pitch!));
+            assert.ok(spellings.has(`${n.pitch!.step}${n.pitch!.alter}`), `${where} ${name}: ${JSON.stringify(n.pitch)} not in ${key}`);
+            assert.ok(midi >= lowest && midi <= highest, `${where} ${name}: ${midi} outside ${lowest} to ${highest}`);
+          });
+        }
+        const classes = new Set(notes(moved.part).map((n) => midiNumber(n.pitch!) % 12));
+        const root = tonicSemitones(key);
+        assert.deepEqual(
+          [...classes].sort((a, b) => a - b),
+          (part === "root" ? [root] : [root, (root + 7) % 12]).sort((a, b) => a - b),
+          `${where}: part pitch classes`,
+        );
+      }
+      assert.equal(shifts.size, 1, `${key} on ${instrument.name}: one shift, got ${[...shifts].join(", ")}`);
+      const [shift] = shifts;
+      assert.equal(((shift % 12) + 12) % 12, interval, `${key} on ${instrument.name}: shift ${shift}`);
+    }
+  }
+});
+
+test("songIn moves the song least: unmoved in its own key when it fits, and as many octaves as the range needs", () => {
+  const written = song("frere-jacques");
+  const midis = (phrase: Phrase) => notes(phrase).map((n) => midiNumber(n.pitch!));
+  const wide = { ...piano, range: { lowest: 0, highest: 127 } };
+  const unmoved = songIn("frere-jacques", "C", "root", wide);
+  assert.deepEqual(midis(unmoved.melody), midis(written.melody));
+  assert.deepEqual(midis(unmoved.part), midis(written.parts.root));
+  // G is a fifth up or a fourth down: the fourth down is the smaller movement.
+  const inG = songIn("frere-jacques", "G", "root", wide);
+  assert.deepEqual(midis(inG.melody), midis(written.melody).map((m) => m - 5));
+  const high = { ...piano, range: { lowest: 96, highest: 117 } };
+  const up = songIn("frere-jacques", "C", "root", high);
+  assert.deepEqual(midis(up.melody), midis(written.melody).map((m) => m + 48));
+  assert.throws(() => songIn("frere-jacques", "C", "root", { ...piano, range: { lowest: 60, highest: 70 } }), {
+    name: "RangeError",
+    message: /fits no octave/,
+  });
+});
+
+test("songIn spells F major's fourth as b-flat", () => {
+  const { melody } = songIn("frere-jacques", "F", "root", piano);
+  const pitches = notes(melody).map((n) => n.pitch!);
+  assert.ok(pitches.some((p) => p.step === "b" && p.alter === -1));
+  assert.ok(!pitches.some((p) => p.alter === 1));
+});
+
+test("songIn of a key the instrument does not offer is a RangeError naming it", () => {
+  assert.throws(() => songIn("frere-jacques", "Eb", "root", piano), { name: "RangeError", message: /"Eb"/ });
+  assert.throws(() => songIn("frere-jacques", "C", "root", mandolin), { name: "RangeError", message: /"C"/ });
+  assert.throws(() => songIn("greensleeves", "C", "root", piano), { name: "RangeError", message: /greensleeves/ });
 });

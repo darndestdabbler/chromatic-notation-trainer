@@ -31,12 +31,13 @@ export {
   groupInWords,
   nextGroup,
   seriesGroups,
+  songGroups,
 } from "./curriculum/curriculum";
 export { chromaticPitches, majorKey, scaleOctave, scalePhrase, scalePitches } from "./curriculum/key";
 export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
-export type { BarGroup, Curriculum, Series } from "./curriculum/curriculum";
-export { song, songs } from "./curriculum/songs";
+export type { BarGroup, Curriculum, Series, SongGroup } from "./curriculum/curriculum";
+export { song, songIn, songs } from "./curriculum/songs";
 export type { ParsedSong, Part, Song } from "./curriculum/songs";
 
 export { phraseScene, quarterNoteScene, repeatedHeadOffsets, resolveHead } from "./notation/scene";
