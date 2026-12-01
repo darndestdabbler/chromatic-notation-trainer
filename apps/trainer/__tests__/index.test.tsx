@@ -21,7 +21,8 @@ import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
 import PracticeScreen, { COLUMN_PIXELS } from '../src/app/index';
-import { GRAPH_SPACES } from '../src/layout/fitMeasure';
+import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
+import { BEAT_NUMBER_PIXELS, GRAPH_SPACES, NUMBERS_ROW_PIXELS, STAFF_SHARE } from '../src/layout/fitMeasure';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
@@ -156,8 +157,27 @@ test('the screen draws the title, the banner, the strip, the measure, the keyboa
   expect(screen.queryByRole('button', { name: 'Next round' })).toBeNull();
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
   expect(screen.getByTestId('fingering')).toBeTruthy();
-  for (const name of ['Passes: ∞', 'Back', 'Play', 'Next', 'Speed 1x', 'Click off']) expect(button(name)).toBeTruthy();
-  for (const caption of ['∞', 'Back', 'Play', 'Next', 'Speed', 'Click']) expect(screen.getByText(caption)).toBeTruthy();
+  for (const name of ['Passes: ∞', 'Back', 'Play', 'Next', 'Speed 1x']) expect(button(name)).toBeTruthy();
+  for (const caption of ['∞', 'Back', 'Play', 'Next', 'Speed']) expect(screen.getByText(caption)).toBeTruthy();
+  // The transport keeps the loop count, Back, Play, Next and Speed, and no Click button.
+  expect(screen.queryByRole('button', { name: /^Click/ })).toBeNull();
+  expect(screen.queryByText('Click')).toBeNull();
+});
+
+test('the Metronome sits beside the instrument in the strip, light grey and struck through, off by default', async () => {
+  await renderPractice();
+  const metronome = button('Metronome off');
+  expect(metronome.props.accessibilityState).toMatchObject({ selected: false });
+  // The button straight after the instrument's.
+  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+  expect(names.indexOf('Metronome off')).toBe(names.indexOf('Instrument: Piano') + 1);
+  const { xml } = drawnSvg('metronome')!;
+  expect(xml).toContain(`fill="${METRONOME_OFF}"`);
+  expect(xml).toContain('class="slash"');
+  await press('Metronome off');
+  const on = drawnSvg('metronome')!.xml;
+  expect(on).toContain(`fill="${METRONOME_ON}"`);
+  expect(on).not.toContain('class="slash"');
 });
 
 test('the screen, drawn with no native header, keeps clear of the status bar, a notch and the home indicator', async () => {
@@ -229,12 +249,18 @@ const PASS = IN + 4;
 /** Milliseconds from Play to when a beat of the bar is heard: the pass's lead, the count-in, then a second a beat at 1x. */
 const heard = (beat: number) => LEAD * 1000 + (IN + beat) * 1000;
 
-/** The count-in digit drawn before the rhythm graph, or none: its numeral and its opacity. */
+/** The count-in digit drawn over the rhythm graph, or none: its numeral, its opacity, and its box and alignment. */
 function digit() {
   const drawn = screen.queryByTestId('count-in');
   if (!drawn) return null;
-  const { opacity } = StyleSheet.flatten(drawn.props.style) as { opacity: number };
-  return { count: drawn.props.children as number, opacity };
+  const { opacity, left, width, fontSize, textAlign } = StyleSheet.flatten(drawn.props.style) as {
+    opacity: number;
+    left: number;
+    width: number;
+    fontSize: number;
+    textAlign: string;
+  };
+  return { count: drawn.props.children as number, opacity, left, width, fontSize, textAlign };
 }
 
 /** The rhythm graph's dark beat number, from 1, or none. */
@@ -257,9 +283,16 @@ test('a whole-note group is one bar, its rhythm graph under it across the bar wi
   // Stopped: the grid and the waveform, nothing lit, no ball and no flash.
   expect(graph).toMatchObject({ ticks: 5, lit: 0, ball: false, flash: false, playhead: null });
   expect(drawnSvg('rhythm-graph')!.xml).toMatch(/class="bar"/);
-  // GRAPH_SPACES staff spaces under a staff of more: the graph lower than the measure.
-  expect(graph.height).toBeGreaterThan(0);
+  // The graph's box: GRAPH_SPACES staff spaces of waveform at the measure's scale over the beat numbers' row, the
+  // numbers BEAT_NUMBER_PIXELS high whatever the scale; lower than the measure.
+  const space = BUNDLED_PACKS[1].notation.staff.semitonesPerStaffSpace * drawn.scale;
+  expect(graph.height).toBeCloseTo(GRAPH_SPACES * space + NUMBERS_ROW_PIXELS);
   expect(graph.height).toBeLessThan(height / 2);
+  const sizes = [...drawnSvg('rhythm-graph')!.xml.matchAll(/<text [^>]*font-size="([^"]+)"/g)].map((m) => Number(m[1]));
+  expect(sizes).toEqual([1, 2, 3, 4].map(() => BEAT_NUMBER_PIXELS));
+  // The waveform's baseline at the middle of the height above the numbers' row.
+  const baseline = Number(drawnSvg('rhythm-graph')!.xml.match(/<line class="baseline" [^>]*y1="([^"]+)"/)![1]);
+  expect(2 * baseline).toBeCloseTo(graph.height - NUMBERS_ROW_PIXELS, 2);
   // Across the bar: every head over it, the graph within the measure's width.
   for (const x of drawn.heads) {
     const px = (x - drawn.left) * drawn.scale;
@@ -373,6 +406,9 @@ test('the count-in digit counts 1 to 4 with the clicks before each pass, the cli
       await to(shift + heard(count - 1 - IN) + 40);
       expect(instruction().props.children).toBe(phase);
       expect(digit()).toMatchObject({ count, opacity: 1 });
+      // Centred over the rhythm graph, as high as it is.
+      const graph = rhythmGraph(4);
+      expect(digit()).toMatchObject({ left: graph.left, width: graph.width, fontSize: graph.height, textAlign: 'center' });
       expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, playhead: 0 });
       expect(darkNumber()).toBeNull();
       expect(measure().highlighted).toEqual([]);
@@ -468,17 +504,17 @@ test('no pass is marked "½ speed": every pass plays at full speed', async () =>
   expect(screen.queryByText('½ speed')).toBeNull();
 });
 
-test('the Click toggle is off by default, and turning it on keeps it and clicks every beat of both passes', async () => {
+test('the Metronome is off by default, and turning it on keeps it and clicks every beat of both passes', async () => {
   await renderPractice();
-  expect(button('Click off').props.accessibilityState).toMatchObject({ selected: false });
+  expect(button('Metronome off').props.accessibilityState).toMatchObject({ selected: false });
   await press('Play');
   // With the click off, Listen sounds its count-in and its note, and Your turn its count-in alone.
   const silent = reduce(initialState(SEED), { type: 'play' });
   expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
   expect(play).toHaveBeenCalledTimes(IN + 1 + IN);
   play.mockClear();
-  await press('Click off');
-  expect(button('Click on').props.accessibilityState).toMatchObject({ selected: true });
+  await press('Metronome off');
+  expect(button('Metronome on').props.accessibilityState).toMatchObject({ selected: true });
   expect(settings.get().click).toBe(true);
   // The pass starts again with the click: Listen's count-in, four beats and its note, then Your turn's, ahead.
   const clicked = reduce(initialState(SEED, { click: true }), { type: 'play' });
@@ -491,8 +527,8 @@ test('the Click toggle is off by default, and turning it on keeps it and clicks 
   expect(clicks).toEqual(Array.from({ length: 2 * PASS }, (_, beat) => [beat % 4 === 0, beat]));
   expect(calls).toContainEqual([CLICK_SAMPLE, ACCENT_RATE, IN]);
   play.mockClear();
-  await press('Click on');
-  expect(button('Click off')).toBeTruthy();
+  await press('Metronome on');
+  expect(button('Metronome off')).toBeTruthy();
   expect(settings.get().click).toBe(false);
   expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
 });
@@ -521,7 +557,7 @@ test('a lead-in of two beats kept is where the screen starts: each pass counts i
 test('a click kept on is where the screen starts', async () => {
   await act(() => settings.update({ click: true }));
   await renderPractice();
-  expect(button('Click on').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Metronome on').props.accessibilityState).toMatchObject({ selected: true });
   await press('Play');
   // Listen's count-in, its four clicks and its note, and Your turn's count-in and four clicks.
   expect(play).toHaveBeenCalledTimes(IN + 4 + 1 + IN + 4);
@@ -957,9 +993,22 @@ test('on a wide window the measure is no wider than the column, its aspect kept'
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(width).toBeGreaterThan(0);
-  expect(width).toBeLessThanOrEqual(COLUMN_PIXELS);
+  // Held at 70% of the column's inner width.
+  expect(width).toBeCloseTo(STAFF_SHARE * (COLUMN_PIXELS - 2 * 16));
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
   expect((screen.getByTestId('fingering').props as { width: number }).width).toBeLessThanOrEqual(COLUMN_PIXELS);
+  await act(() => Dimensions.set(before));
+});
+
+test("on a 360 by 640 phone the measure spans 70% of the column's inner width, its shapes true", async () => {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
+  Dimensions.set({ window: phone, screen: phone });
+  await renderPractice();
+  const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
+  const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  expect(width).toBeCloseTo(0.7 * (360 - 2 * 16));
+  expect(height / width).toBeCloseTo(boxHeight / boxWidth);
   await act(() => Dimensions.set(before));
 });
 
@@ -1276,15 +1325,17 @@ test('a scale of eight exactly as wide as the card is one bar; a pixel wider, tw
   const [kite, oval4] = BUNDLED_PACKS;
   await act(() => packs.choose(kite));
   // On the Kite staff, whose units are whole and whose staff space is 3: the practice bar, C4's whole note, is 29
-  // units high with its ledger line, 32.75 with the rhythm graph's GRAPH_SPACES (1.25) under it, and the scale's one
-  // bar 118 wide: at a window 130.25 high the practice measure is drawn at 3 pixels a unit, the scale's bar at 354
-  // pixels, and a column of 386 makes a card 354 wide.
-  expect(GRAPH_SPACES).toBe(1.25);
+  // units high with its ledger line, 36.5 with the rhythm graph's waveform of GRAPH_SPACES (2.5) under it, and the
+  // scale's one bar 118 wide: at a window 159 high (the waveform's 109.5 pixels, the beat numbers' row and the
+  // padding) the practice measure is drawn at 3 pixels a unit, the scale's bar at 354 pixels, and a column of 386
+  // makes a card 354 wide.
+  expect(GRAPH_SPACES).toBe(2.5);
+  expect(NUMBERS_ROW_PIXELS).toBe(17.5);
   for (const [width, bars] of [
     [386, 1],
     [385, 2],
   ]) {
-    const size = { width, height: 130.25, scale: 1, fontScale: 1 };
+    const size = { width, height: 159, scale: 1, fontScale: 1 };
     await act(() => Dimensions.set({ window: size, screen: size }));
     await openScaleCard();
     expect(cardBars()).toHaveLength(bars);

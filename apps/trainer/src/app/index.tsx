@@ -35,7 +35,8 @@ import { LEAD as AUDIO_LEAD, type Cancel } from '@/audio/AudioPort';
 import { audioApiPort } from '@/audio/audioApiPort';
 import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
-import { fitMeasure, GRAPH_SPACES } from '@/layout/fitMeasure';
+import { metronomeSvg } from '@/icons/metronome';
+import { BEAT_NUMBER_PIXELS, fitMeasure, GRAPH_SPACES, NUMBERS_ROW_PIXELS } from '@/layout/fitMeasure';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
@@ -62,6 +63,8 @@ import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
 const PAD = 16;
+/** The metronome icon's size in the strip, in a touch target a little larger. */
+const METRONOME_PIXELS = 32;
 /** The scale card's padding. */
 const CARD_PAD = 12;
 /** The room before a bar's notes that a clef and a key signature take: none, as neither is drawn yet. */
@@ -90,7 +93,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
  * The practice screen: the title, the banner (the series and its bars in
- * words), a strip with the instrument and the bars, the group's measure with
+ * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
  * following the lit note, and the transport.
  */
@@ -161,7 +164,8 @@ export default function PracticeScreen() {
       staffMeasure(
         notation,
         phrase,
-        (aspect) => fitMeasure({ width: column, height }, aspect, above + below, PAD),
+        // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it.
+        (aspect) => fitMeasure({ width: column, height }, aspect, above + below + NUMBERS_ROW_PIXELS, PAD),
         true,
       ),
     [notation, phrase, column, height, above, below],
@@ -385,14 +389,25 @@ export default function PracticeScreen() {
             )}
 
             <View style={styles.strip}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Instrument: ${instrument.name}`}
-                accessibilityState={{ expanded: choosingInstrument }}
-                onPress={() => setChoosingInstrument(!choosingInstrument)}
-                style={styles.chip}>
-                <Text style={styles.chipText}>{instrument.name} ▾</Text>
-              </Pressable>
+              <View style={styles.instrumentGroup}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Instrument: ${instrument.name}`}
+                  accessibilityState={{ expanded: choosingInstrument }}
+                  onPress={() => setChoosingInstrument(!choosingInstrument)}
+                  style={styles.chip}>
+                  <Text style={styles.chipText}>{instrument.name} ▾</Text>
+                </Pressable>
+                {/* The metronome beside the instrument: it clicks the bars' beats while on; the count-in is always heard. */}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={state.click ? 'Metronome on' : 'Metronome off'}
+                  accessibilityState={{ selected: state.click }}
+                  onPress={() => void settings.update({ click: !state.click })}
+                  style={styles.metronome}>
+                  <SvgXml testID="metronome" xml={metronomeSvg(state.click)} width={METRONOME_PIXELS} height={METRONOME_PIXELS} />
+                </Pressable>
+              </View>
               {/* While the scale card is open, Next moves on from it in place of the bars left behind. */}
               {card !== undefined ? (
                 <Chip label="Next" name="Next" onPress={startSeries} />
@@ -455,16 +470,16 @@ export default function PracticeScreen() {
                 />
               </Pressable>
               {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
-                  and the beat numbers carrying on the count-in digit's count before it. */}
+                  and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
               <View style={{ width: measure.width, height: measure.graph.height }}>
-                {digit && <CountInDigit {...digit} right={measure.width - measure.graph.left} height={measure.graph.height} />}
                 <SvgXml
                   testID="rhythm-graph"
-                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, playhead)}
+                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead)}
                   width={measure.graph.width}
                   height={measure.graph.height}
                   style={[styles.graph, { left: measure.graph.left }]}
                 />
+                {digit && <CountInDigit {...digit} {...measure.graph} />}
               </View>
             </View>
 
@@ -515,13 +530,6 @@ export default function PracticeScreen() {
                   glyph={`${state.speed}x`}
                   caption="Speed"
                   onPress={() => void settings.update({ speed: nextSpeed })}
-                />
-                <TransportButton
-                  label={state.click ? 'Click on' : 'Click off'}
-                  glyph="♩"
-                  caption="Click"
-                  on={state.click}
-                  onPress={() => void settings.update({ click: !state.click })}
                 />
               </View>
             </View>
@@ -785,7 +793,10 @@ type Measure = {
   unit: number;
   /** The measure drawn with a band behind the cursor's heads, or with none. */
   svg: (cursor: Cursor | null) => string;
-  /** The rhythm graph's box under the measure, in pixels: from its first bar's start to its last bar line. */
+  /**
+   * The rhythm graph's box under the measure, in pixels: from its first bar's start to its last bar line, its
+   * waveform GRAPH_SPACES staff spaces high and its beat numbers' row under it.
+   */
   graph: { left: number; width: number; height: number };
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
@@ -795,7 +806,7 @@ type Measure = {
  * The phrase's bars on one line, its notes centred, drawn at the size `fit`
  * gives for its aspect and its width in units, with an outlined band behind
  * the heads of the note at the cursor; `withGraph`, fitted with room for the
- * rhythm graph under it.
+ * rhythm graph's waveform under it (`fit` leaving room for its numbers' row).
  */
 function staffMeasure(
   notation: Notation,
@@ -816,7 +827,11 @@ function staffMeasure(
     height: h * scale,
     unit: scale,
     // The first bar starts at 0; the last bar line ends the bars.
-    graph: { left: -left * scale, width: line.barLines.at(-1)! * scale, height: room * scale },
+    graph: {
+      left: -left * scale,
+      width: line.barLines.at(-1)! * scale,
+      height: withGraph ? room * scale + NUMBERS_ROW_PIXELS : 0,
+    },
     svg: (cursor) => withBand(svg, line, cursor, space, y, h),
     noteAt: (px) => {
       const x = left + px / scale;
@@ -888,11 +903,23 @@ const DIGIT_NARROW = 0.7;
 const DIGIT_SETTLE = 0.12;
 
 /**
- * The count-in digit: a single large, narrow numeral in the room before the
- * rhythm graph's start, ending `right` pixels from the graph's box's right,
+ * The count-in digit: a single large, narrow numeral centred over the rhythm
+ * graph's box (`left`, `width`, `height` in pixels), as high as the graph,
  * popping on each count as its click is heard and fading as the bars begin.
  */
-function CountInDigit({ count, since, right, height }: { count: number; since: number; right: number; height: number }) {
+function CountInDigit({
+  count,
+  since,
+  left,
+  width,
+  height,
+}: {
+  count: number;
+  since: number;
+  left: number;
+  width: number;
+  height: number;
+}) {
   const pop = 1 + DIGIT_POP * Math.exp(-Math.min(since, 1) / DIGIT_SETTLE);
   const opacity = Math.max(0, Math.min(1, (1 + DIGIT_FADE - since) / DIGIT_FADE));
   return (
@@ -900,7 +927,14 @@ function CountInDigit({ count, since, right, height }: { count: number; since: n
       testID="count-in"
       style={[
         styles.digit,
-        { right, fontSize: height, lineHeight: height, opacity, transform: [{ scaleX: DIGIT_NARROW * pop }, { scaleY: pop }] },
+        {
+          left,
+          width,
+          fontSize: height,
+          lineHeight: height,
+          opacity,
+          transform: [{ scaleX: DIGIT_NARROW * pop }, { scaleY: pop }],
+        },
       ]}>
       {count}
     </Text>
@@ -949,6 +983,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: PAD,
     paddingTop: 12,
   },
+  instrumentGroup: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  metronome: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#e8e8e8' },
   chipText: { fontSize: 15, fontWeight: '600' },
   chipSelected: { backgroundColor: '#1e88e5' },
@@ -969,7 +1005,14 @@ const styles = StyleSheet.create({
   instruction: { fontSize: 16, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   graph: { position: 'absolute', top: 0 },
-  digit: { position: 'absolute', top: 0, paddingRight: 6, fontWeight: '600', color: '#1d1f22', fontVariant: ['tabular-nums'] },
+  digit: {
+    position: 'absolute',
+    top: 0,
+    textAlign: 'center',
+    fontWeight: '600',
+    color: '#1d1f22',
+    fontVariant: ['tabular-nums'],
+  },
   transport: {
     flexDirection: 'row',
     alignItems: 'flex-start',

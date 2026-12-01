@@ -5,15 +5,18 @@
 // open strings' written MIDI numbers, low to high; a string is its index in
 // it. Each mark carries its string and fret as `data-string` and `data-fret`.
 
+// Since session 38 the strings 13 apart (from 16) and their names 12 high (from 10), after the operator's mockup:
+// the picture lower, the names larger, the marks and margins fitted to them.
 const FRET_WIDTH = 24;
-const STRING_GAP = 16;
-/** The column of the strings' names, then the column of the open marks, before the nut. */
-const NAME_WIDTH = 14;
+const STRING_GAP = 13;
+/** The column of the strings' names, wide enough for a sharp's, then the column of the open marks, before the nut. */
+const NAME_WIDTH = 16;
 const OPEN_WIDTH = 16;
 const NUT = NAME_WIDTH + OPEN_WIDTH;
-const MARGIN = 10;
-const MARK_RADIUS = 6;
-const NAME_SIZE = 10;
+const MARGIN = 8;
+/** A mark's radius: with its outline, no wider than its string's gap. */
+const MARK_RADIUS = 5.5;
+const NAME_SIZE = 12;
 
 /** The mark's colour, the keyboard's pressed blue. */
 export const MARK_COLOUR = "#1e88e5";

@@ -57,6 +57,7 @@ export {
   GRAPH_GREY,
   GRAPH_LIT,
   HELD_PEAK,
+  NUMBER_ROW,
   rhythmGraph,
   rhythmGraphSvg,
   START_PEAK,

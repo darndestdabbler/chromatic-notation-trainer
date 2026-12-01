@@ -5,10 +5,12 @@
 // attribute, which React on the web renames and warns about).
 import type { PitchRange } from "../curriculum/generator";
 
+// The keys 60% of the 80 and 50 they were until session 38, after the operator's mockup: the picture lower, the
+// keys as wide, the Cs' names as large.
 const WHITE_WIDTH = 20;
-const WHITE_HEIGHT = 80;
+const WHITE_HEIGHT = 48;
 const BLACK_WIDTH = 12;
-const BLACK_HEIGHT = 50;
+const BLACK_HEIGHT = 30;
 const STROKE = 1;
 /** The pressed key's outline, heavier than the others' so the mark does not rest on colour alone. */
 export const PRESSED_STROKE = 3;

@@ -71,6 +71,31 @@ test("fretboardSvg marks each open string hollow, on its own string, before the 
   }
 });
 
+test("fretboardSvg draws the strings 13 apart and names them 12 high, the picture lower than the 68 it was", () => {
+  const svg = fretboardSvg(GDAE, FRETS, 62);
+  const strings = lines(svg).strings.sort((a, b) => a - b);
+  assert.deepEqual(strings.slice(1).map((y, i) => y - strings[i]), [13, 13, 13]);
+  const sizes = [...svg.matchAll(/<text [^>]*font-size="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(sizes, [12, 12, 12, 12]);
+  const [, top, , height] = svg.match(/viewBox="([^"]+)"/)![1].split(" ").map(Number);
+  assert.ok(height < 68, `${height} high`);
+  // The names fit inside the picture: the top one's cap above its string, the bottom one's baseline below.
+  assert.ok(Math.min(...strings) - 12 / 2 >= top);
+  assert.ok(Math.max(...strings) + 12 / 2 <= top + height);
+});
+
+test("fretboardSvg draws every mark, open or stopped, outline and all, inside its string's gap", () => {
+  for (let written = GDAE[0]; written <= GDAE[3] + FRETS; written++) {
+    const svg = fretboardSvg(GDAE, FRETS, written);
+    const circle = svg.match(/<circle [^>]* r="([\d.]+)"[^>]* stroke-width="([\d.]+)"/)!;
+    const reach = Number(circle[1]) + Number(circle[2]) / 2;
+    assert.ok(reach <= 13 / 2, `written ${written}: a mark ${2 * reach} across`);
+    const [, , , height] = svg.match(/viewBox="([^"]+)"/)![1].split(" ").map(Number);
+    const [mark] = marks(svg);
+    assert.ok(mark.y - reach >= 0 && mark.y + reach <= height, `written ${written} inside the picture`);
+  }
+});
+
 test("fretboardSvg marks a stopped note on each string, filled, between its fret and the one before", () => {
   for (const [string, fret, written] of [
     [0, 4, 59], // B3 on the G string

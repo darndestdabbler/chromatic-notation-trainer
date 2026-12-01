@@ -6,7 +6,7 @@
 // note's start (a bar's first beat a little the tallest) and tapers back to
 // the sustain level, with a smaller, faster bump on each beat the note is held
 // through, under a jitter that is the same on every drawing. Where no note
-// sounds, the grid alone. Under it, each beat's number in its bar. At a
+// sounds, the grid alone. Under it, in a row of its own, each beat's number in its bar. At a
 // playhead: the three bars under it lit while a note sounds, a hollow ball on
 // the baseline while none does, a flash behind each note's start that comes on
 // as the playhead reaches it and fades, and the number of its beat dark. Before
@@ -37,9 +37,8 @@ const NUMBER_DARK = "#1d1f22";
 const NUMBER_LIGHT = "#6b6a65";
 const SURFACE = "#ffffff";
 
-/** The beat numbers' row under the waveform, as a fraction of the graph's height, and their size within it. */
-const NUMBER_ROW = 0.2;
-const NUMBER_SIZE = 0.8;
+/** The beat numbers' row under the waveform, as a multiple of their size: a little taller than they are. */
+export const NUMBER_ROW = 1.25;
 
 /** The envelope's decays, in beats: a start's taper, a held beat's bump, and the bump's rise before its beat. */
 const START_TAU = 0.2;
@@ -128,16 +127,23 @@ function barsOf(note: { start: number; end: number }, barsPerBeat: number): [num
 const n =(value: number) => String(Math.round(value * 1000) / 1000);
 
 /**
- * The graph as a self-contained SVG `width` by `height` pixels: the waveform
- * over the top of it, its baseline at that part's mid-height, and the beat
- * numbers in a row under it. At `playhead` beats or, with none, with no
+ * The graph as a self-contained SVG `width` by `height` pixels: the beat
+ * numbers `numberSize` pixels high in a row of their own along the bottom,
+ * NUMBER_ROW times their size, and the waveform in the height above it, its
+ * baseline at that part's mid-height. At `playhead` beats or, with none, with no
  * cursor, no flash and no number dark; a negative playhead is the count-in
  * before the graph's start. Back to front: the grid, a white knockout behind
  * the bars so the grid does not show between them, the flashes, the bars, the
  * ball, the numbers.
  */
-export function rhythmGraphSvg(graph: RhythmGraph, width: number, height: number, playhead: number | null = null): string {
-  const row = NUMBER_ROW * height;
+export function rhythmGraphSvg(
+  graph: RhythmGraph,
+  width: number,
+  height: number,
+  numberSize: number,
+  playhead: number | null = null,
+): string {
+  const row = NUMBER_ROW * numberSize;
   const half = (height - row) / 2;
   const beatWidth = width / graph.beats;
   const x = (beat: number) => beat * beatWidth;
@@ -207,12 +213,11 @@ export function rhythmGraphSvg(graph: RhythmGraph, width: number, height: number
 
   // Each beat's number in its bar, just after its tick: the one the playhead is in dark.
   const now = playhead !== null && playhead >= 0 && playhead < graph.beats ? Math.floor(playhead) : -1;
-  const size = NUMBER_SIZE * row;
   for (let beat = 0; beat < graph.beats; beat++) {
     const dark = beat === now;
     parts.push(
-      `<text class="${dark ? "number-now" : "number"}" x="${n(x(beat) + size / 6)}" y="${n(height - (row - size) / 2)}" ` +
-        `font-family="sans-serif" font-size="${n(size)}" font-weight="${dark ? 700 : 500}" ` +
+      `<text class="${dark ? "number-now" : "number"}" x="${n(x(beat) + numberSize / 6)}" y="${n(height - (row - numberSize) / 2)}" ` +
+        `font-family="sans-serif" font-size="${n(numberSize)}" font-weight="${dark ? 700 : 500}" ` +
         `fill="${dark ? NUMBER_DARK : NUMBER_LIGHT}">${(beat % graph.beatsPerBar) + 1}</text>`,
     );
   }

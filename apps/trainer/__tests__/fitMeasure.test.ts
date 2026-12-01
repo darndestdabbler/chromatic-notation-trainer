@@ -1,4 +1,11 @@
-import { fitMeasure, GRAPH_SPACES, STAFF_PIXELS } from '../src/layout/fitMeasure';
+import {
+  BEAT_NUMBER_PIXELS,
+  fitMeasure,
+  GRAPH_SPACES,
+  NUMBERS_ROW_PIXELS,
+  STAFF_PIXELS,
+  STAFF_SHARE,
+} from '../src/layout/fitMeasure';
 
 const PAD = 16;
 /** A measure a little wider than tall, as a bar of the staff draws. */
@@ -8,7 +15,7 @@ const ABOVE = 300;
 
 function expectInside(size: { width: number; height: number }, window: { width: number; height: number }) {
   expect(size.width).toBeGreaterThan(0);
-  expect(size.width).toBeLessThanOrEqual(window.width - 2 * PAD);
+  expect(size.width).toBeLessThanOrEqual(0.7 * (window.width - 2 * PAD));
   expect(size.height).toBeLessThanOrEqual(window.height - ABOVE - 2 * PAD);
   expect(size.height).toBeLessThanOrEqual(STAFF_PIXELS);
   expect(size.height).toBeCloseTo(size.width * ASPECT);
@@ -27,11 +34,23 @@ test('the staff cap is larger than the 320 pixels it was before session 34', () 
   expect(size.height).toBeGreaterThan(320);
 });
 
-test('a phone in portrait fills the measure across the window', () => {
-  const window = { width: 390, height: 844 };
+test("a phone in portrait draws the measure across 70% of the column's inner width", () => {
+  expect(STAFF_SHARE).toBe(0.7);
+  for (const window of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
+    const size = fitMeasure(window, ASPECT, 200, PAD);
+    expect(size.width).toBeCloseTo(0.7 * (window.width - 2 * PAD));
+    expect(size.height).toBeCloseTo(size.width * ASPECT);
+  }
+});
+
+test("a wide window holds the measure at 70% of the column's inner width, no taller than the staff cap", () => {
+  // The home screen's column is 480 pixels at most: on a wide, tall window the measure is 70% of its inner width.
+  const window = { width: 480, height: 2000 };
   const size = fitMeasure(window, ASPECT, ABOVE, PAD);
-  expectInside(size, window);
-  expect(size.width).toBeCloseTo(window.width - 2 * PAD);
+  expect(size.width).toBeCloseTo(0.7 * (480 - 2 * PAD));
+  expect(size.height).toBeLessThanOrEqual(STAFF_PIXELS);
+  // A short measure on a tall window is held at the cap's height, never taller.
+  expect(fitMeasure(window, 2, ABOVE, PAD).height).toBeCloseTo(STAFF_PIXELS);
 });
 
 test('a phone in landscape fits the measure in the height left below the content', () => {
@@ -41,19 +60,23 @@ test('a phone in landscape fits the measure in the height left below the content
   expect(size.height).toBeCloseTo(window.height - ABOVE - 2 * PAD);
 });
 
-test("the rhythm graph is compressed from session 33's two staff spaces, and the room it frees goes to the staff", () => {
-  expect(GRAPH_SPACES).toBeGreaterThan(0);
-  expect(GRAPH_SPACES).toBeLessThan(2);
-  // A staff six spaces tall and ten wide, fitted with the graph under it as the home screen fits it: in landscape,
-  // held by the height left, so the staff's share of that height is what the graph does not take.
-  const STAFF = 6;
-  const WIDE = 10;
-  const window = { width: 844, height: 390 };
-  const staffHeight = (graph: number) => {
-    const size = fitMeasure(window, (STAFF + graph) / WIDE, ABOVE, PAD);
-    return (size.height * STAFF) / (STAFF + graph);
-  };
-  expect(staffHeight(GRAPH_SPACES)).toBeGreaterThan(staffHeight(2));
+test('the rhythm graph is 2½ staff spaces of waveform over a row of 14-pixel beat numbers', () => {
+  expect(GRAPH_SPACES).toBe(2.5);
+  expect(BEAT_NUMBER_PIXELS).toBe(14);
+  // The numbers' row a little taller than the numbers.
+  expect(NUMBERS_ROW_PIXELS).toBeGreaterThan(14);
+  expect(NUMBERS_ROW_PIXELS).toBeLessThan(1.5 * 14);
+  // A staff 20 spaces high and 21 wide, fitted with the waveform
+  // under it and the numbers' row left as content around it, as the home screen fits it: on a 360 by 640 phone the
+  // staff spans 70% of the column's 328 inner pixels, about 11 a space, and the waveform 2½ of them.
+  const SPACES_HIGH = 20;
+  const SPACES_WIDE = 21;
+  const size = fitMeasure({ width: 360, height: 640 }, (SPACES_HIGH + GRAPH_SPACES) / SPACES_WIDE, 150 + NUMBERS_ROW_PIXELS, PAD);
+  const space = size.width / SPACES_WIDE;
+  expect(space).toBeCloseTo(11, 0);
+  const graph = GRAPH_SPACES * space + NUMBERS_ROW_PIXELS;
+  expect(graph).toBeGreaterThan(40);
+  expect(graph).toBeLessThan(50);
 });
 
 test('a window with no room left draws nothing rather than a negative size', () => {

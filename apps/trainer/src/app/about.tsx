@@ -17,10 +17,10 @@ export default function AboutScreen() {
         It plays a bar, or two bars of quarter notes, over and over at full speed: first you listen while the notes
         are played and each is lit in time, then it is your turn, for the same time, with the notes silent and each
         still lit in time, so you hear your own playing. Every pass starts with a count-in, always heard, so you know
-        when to come in: a full bar of clicks, counted by the large digit before the rhythm graph, or, if you choose
+        when to come in: a full bar of clicks, counted by the large digit over the rhythm graph, or, if you choose
         it in Settings, the bar&apos;s last two beats. The metronome is off for the bars themselves unless you turn it
-        on with the Click button beside Speed. Tap Next for the next bars whenever you are ready, or set the loop button to stop after a number of
-        listen-and-your-turn pairs.
+        on with the Metronome beside the instrument, which is struck through while it is off. Tap Next for the next
+        bars whenever you are ready, or set the loop button to stop after a number of listen-and-your-turn pairs.
       </Text>
       <Text style={styles.text}>
         Follow the training program series by series, or practise à la carte: choose the notation, the sequence, the

@@ -68,7 +68,23 @@ test("keyboardSvg names each C under its key, in order: C3, C4, C5", () => {
   }
   const [, y, , height] = svg.match(/viewBox="([^"]+)"/)![1].split(" ").map(Number);
   const nameY = Number(svg.match(/<text x="[^"]+" y="([\d.]+)"/)![1]);
-  assert.ok(nameY > 80 && nameY <= y + height, "the names sit under the keys, inside the picture");
+  assert.ok(nameY > 48 && nameY <= y + height, "the names sit under the keys, inside the picture");
+});
+
+test("keyboardSvg draws the keys at 60% of their old height, a black key shorter than a white, the names their size", () => {
+  const svg = keyboardSvg(C3_C5, 60);
+  const heights = [...svg.matchAll(/<rect id="key-(\d+)"[^>]* height="([\d.]+)"/g)].map((m) => ({
+    black: isBlackKey(Number(m[1])),
+    height: Number(m[2]),
+  }));
+  // 80 and 50 until session 38.
+  assert.ok(heights.filter((k) => !k.black).every((k) => k.height === 48));
+  assert.ok(heights.filter((k) => k.black).every((k) => k.height === 30));
+  const sizes = [...svg.matchAll(/<text [^>]*font-size="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(sizes, [10, 10, 10]);
+  // The picture: the white keys, the names' row under them and the margins.
+  const height = Number(svg.match(/viewBox="([^"]+)"/)![1].split(" ")[3]);
+  assert.ok(height > 48 + 10 && height < 80, `${height} high`);
 });
 
 test("keyboardSvg is one self-contained SVG with the black keys drawn over the white", () => {

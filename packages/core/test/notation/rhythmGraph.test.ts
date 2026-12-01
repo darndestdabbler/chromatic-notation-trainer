@@ -17,10 +17,13 @@ const graphOf = (bars: string) => rhythmGraph(parsePhrase(`\\time 4/4 \\key c \\
 /** The notes' spans as [start, end] rows. */
 const spans = (bars: string) => graphOf(bars).notes.map((note) => [note.start, note.end]);
 
-/** A bar's graph 400 by 50 pixels: 100 pixels a beat, the waveform 40 high with its baseline at 20, the numbers under it. */
+/**
+ * A bar's graph 400 by 50 pixels: 100 pixels a beat, the numbers 8 high in a row 10 high along the bottom, the
+ * waveform the 40 above it with its baseline at 20.
+ */
 const svgOf = (bars: string, playhead: number | null = null) => {
   const graph = graphOf(bars);
-  return rhythmGraphSvg(graph, graph.beats * 100, 50, playhead);
+  return rhythmGraphSvg(graph, graph.beats * 100, 50, 8, playhead);
 };
 
 /** Every element of an SVG of the given class, with its attributes. */
@@ -170,7 +173,7 @@ test("rhythmGraphSvg draws each bar at a beat inside its note, where a note's st
   // five bars a beat, at 0, 0.2, 0.4 ...: only the one at 0.4 is inside the note.
   const graph = rhythmGraph(parsePhrase("\\time 2/2 \\key c \\major r8 c'8 r4 r2"));
   assert.deepEqual(graph.notes, [{ start: 0.25, end: 0.5 }]);
-  const svg = rhythmGraphSvg(graph, graph.beats * 20, 40);
+  const svg = rhythmGraphSvg(graph, graph.beats * 20, 40, 8);
   const centres = parts(svg, "bar").map((r) => (Number(r.x) + Number(r.width) / 2) / 20);
   assert.ok(centres.length > 0);
   for (const beat of centres) assert.ok(beat >= 0.25 && beat < 0.5, `a bar at ${beat} beats`);
@@ -221,7 +224,29 @@ test("rhythmGraphSvg numbers each beat in its bar just after its tick, under the
   // Under the waveform: the numbers' baseline in the row below the 40 pixels of waveform.
   for (const [, y] of svg.matchAll(/<text [^>]* y="([^"]*)"/g)) assert.ok(Number(y) > 40 && Number(y) <= 50);
   const waltz = rhythmGraph(parsePhrase("\\time 3/4 \\key c \\major c'4 d'4 e'4 | f'2."));
-  assert.deepEqual(numbers(rhythmGraphSvg(waltz, 600, 50)).map((d) => d.text), ["1", "2", "3", "1", "2", "3"]);
+  assert.deepEqual(numbers(rhythmGraphSvg(waltz, 600, 50, 8)).map((d) => d.text), ["1", "2", "3", "1", "2", "3"]);
+});
+
+test("rhythmGraphSvg draws the numbers at the size given, in a row of their own under the waveform, which takes the height above", () => {
+  // 14-pixel numbers in a 60-pixel graph: a row a little taller than them along the bottom, the waveform above it.
+  const graph = graphOf("c'1");
+  const svg = rhythmGraphSvg(graph, 400, 60, 14, 0.5);
+  const sizes = [...svg.matchAll(/<text [^>]* font-size="([^"]*)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(sizes, [14, 14, 14, 14]);
+  const ys = [...svg.matchAll(/<text [^>]* y="([^"]*)"/g)].map((m) => Number(m[1]));
+  const [baseline] = parts(svg, "baseline");
+  const above = 2 * Number(baseline.y1);
+  // The row is taller than the numbers but not by much, and each number sits wholly inside it, below the waveform.
+  const row = 60 - above;
+  assert.ok(row > 14 && row < 1.5 * 14, `a row ${row} high`);
+  for (const y of ys) assert.ok(y - 14 >= above && y <= 60, `a number's baseline at ${y}`);
+  // The waveform's baseline at the middle of the height above the row: its ticks and bars reach no lower than the row.
+  assert.equal(Number(baseline.y1), Number(baseline.y2));
+  for (const tick of parts(svg, "tick")) assert.ok(Number(tick.y2) <= above && Number(tick.y1) >= 0);
+  for (const bar of bars(svg)) assert.ok(bar.y + 2 * bar.reach <= above);
+  // Larger numbers take a taller row and leave the waveform less.
+  const larger = parts(rhythmGraphSvg(graph, 400, 60, 20), "baseline")[0];
+  assert.ok(Number(larger.y1) < Number(baseline.y1));
 });
 
 test("rhythmGraphSvg darkens the number of the beat the playhead is in, and only that one", () => {

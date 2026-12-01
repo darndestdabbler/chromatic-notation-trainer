@@ -49,8 +49,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 35 | Write V5's sessions from Demo 5's feedback | no | 2026-11-30 |
 | 36 | The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback) | no | 2026-11-30 |
 | 37 | A counted lead-in before every pass (V5 S2, from Demo 5's feedback) | no | 2026-12-01 |
-| 38 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S3, from Demo 5's feedback) | — | not declared |
-| 39 | Write V6's sessions from Demo 6's feedback | — | not declared |
+| 38 | A larger graph, a compact screen, and the Metronome beside the instrument (V5 S3, from the feedback after session 37) | no | 2026-12-01 |
+| 39 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S4, from Demo 5's feedback) | — | not declared |
+| 40 | Write V6's sessions from Demo 6's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -295,3 +296,13 @@ Restyle the rhythm graph after the operator's reference (docs/planning/rhythm-cu
 **Releasable: no.**
 
 Put a counted lead-in before every practice pass, as Demo 5's point 4 and the operator's 2026-11-30 choice ask. The core's playback/phrase.ts gains leadInBeats(time, length), a full bar's beats or the bar's last two for the time signature, and passEvents takes the lead-in's length in beats and puts that many count-in clicks before the bar(s) in Listen and Your turn alike, always, whatever the click setting (which keeps governing only the bar's own beats), each click carrying its count (4/4: 1 2 3 4 or 3 4; 3/4: 1 2 3 or 2 3), the first beat of a bar accented as the bar's clicks are, the notes, heads, the bar's clicks and the pass's end moved that many beats later. The core's notation/rhythmGraph.ts takes no lead-in beats: rhythmGraphSvg draws each beat tick's number within its bar (1 to the bar's beats), the playhead's beat dark and the others light, and a negative playhead (the lead-in) draws the ball waiting at the graph's start with nothing lit and no number dark. In the app, the exercise player runs every pass from its count-in, the home screen shows a single large narrow count-in digit just before the graph's start that pops with each count on the audio clock less the output latency and is gone once the bar begins, the ball waits at the graph's start meanwhile, the beat numbers carry the count on from the bar's first beat, no head is lit before the bar's first note, and the scale card has no lead-in; About says the count-in is always heard and how long it is. Finally a Lead-in setting, Full bar (the default) or Two beats, is kept in settings/settingsStore.ts like the others, chosen on the Settings screen, and read by the player for every pass. Core tests run under core-unit and the app's Jest tests under app-check.
+
+### Session 38 — A larger graph, a compact screen, and the Metronome beside the instrument (V5 S3, from the feedback after session 37)
+
+**Releasable: no.**
+
+Act on the operator's feedback after session 37 and the mockup they chose from: give the rhythm graph and its beat numbers more room and uncrowd the transport, on a 360 by 640 phone. In the core, rhythmGraphSvg takes the beat numbers' size in pixels and draws them that size in a row of their own under the waveform (the row a little taller than the numbers), the waveform taking the height above it; the keyboard's keys, white and black alike, are drawn at 60% of their height with the C labels the size they are now; the fretboard's strings come closer (13 apart, down from 16) and their pitch-class names grow (12, up from 10), its marks and margins fitted to them, so the picture is a little lower. In the app, fitMeasure draws the measure at no more than 70% of the column's inner width (and no taller than now), its shapes true; the graph's box is the waveform's 2½ staff spaces at the measure's scale plus the numbers' row at 14 dp, fitted with the measure; and the count-in digit is drawn centred over the graph, its height the graph's, popping on each count and fading as the bar begins while the ball waits at the graph's start. Finally the transport's Click button moves up beside the instrument chip as the Metronome toggle, drawn in the operator's icon (kept as src/icons/metronome.ts from docs/planning/mockups/metronome-icon.svg, stripped of Inkscape's metadata, millimetre size and layer offset, its viewBox fitted to the drawing): dark while on, light grey with a slash through it while off (the default), named Metronome on and Metronome off, keeping the same stored click setting; the transport keeps the loop count, Back, Play, Next and Speed, and About names the Metronome beside the instrument. Core tests run under core-unit and the app's Jest tests under app-check.
+
+**Amended after acceptance:**
+
+- 2026-12-01 — step 'app-measure-and-graph': its files: The graph's box is the waveform plus the beat numbers' row, whose height the core decides (NUMBER_ROW times the numbers' size): the core exports NUMBER_ROW so the app reserves exactly that row rather than restating it (claude-code (anthropic, claude-opus-5-5))
