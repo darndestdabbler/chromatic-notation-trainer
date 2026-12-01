@@ -54,6 +54,12 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 40 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback) | no | 2026-12-01 |
 | 41 | Manual Touch mode (V5 S6, from the operator's request before Demo 6's feedback) | no | 2026-12-01 |
 | 42 | Write V6's sessions from Demo 6's feedback | no | 2026-12-01 |
+| 43 | A tap chooses the note under it, so Manual Touch works (V6 S1, from Demo 6's feedback) | no | 2026-12-01 |
+| 44 | The first song and the song gate (V6 S2) | — | not declared |
+| 45 | The song's keys, parts and passes in the core (V6 S3) | — | not declared |
+| 46 | The song screen (V6 S4) | — | not declared |
+| 47 | The oracle over every rhythm and both parts, and Demo 7 (V6 S5) | — | not declared |
+| 48 | Write V7's sessions from Demo 7's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -332,3 +338,9 @@ Add Manual Touch mode to the practice screen, the operator's request before Demo
 **Releasable: no.**
 
 Write V6's sessions from Demo 6's feedback. Demo 6 in docs/planning/feedback.md holds only the Manual Touch request (built by session 41), and the measurement tables of Demo 5 and Demo 6 and the feedback on session 36's short demo are empty, so the operator gave Demo 6's feedback in chat (2026-12-01) and this session first records it under Demo 6: Manual Touch does not work as asked, because the whole staff acts as a single button: a tap does enter Manual Touch, but only the first note can be chosen and played, whichever note is tapped (the tap's x seems not to reach noteAt as the distance from the measure's left, so the nearest head is always the first). It then records in docs/planning/solution-plan.md what the feedback changes (V6 opens with a session making a tap choose the note under it, on the measure and on the scale card, then builds the first song as already outlined) and that nothing was measured, brings the Phases paragraph and the slice table up to date, and appends V6's numbered sessions to docs/sessions/session-plan.md in full from session 43 (the tap fix first, then the first song's sessions: the songs of the first series and the song gate, the song screen with parts, cursor and key chooser over three keys showing or scrolling more measures, practised in the Listen and Your turn loop with the count-in and rhythm graph, core-oracle extended to every rhythm and both parts, and Demo 7), each at most three work steps with every test run named by its suite, ending with V6's demo and a plan session that writes V7's; V6 moves out of Later slices.
+
+### Session 43 — A tap chooses the note under it, so Manual Touch works (V6 S1, from Demo 6's feedback)
+
+**Releasable: no.**
+
+Make a tap choose the note under it, so Manual Touch works (V6 S1, Demo 6's item 2). In apps/trainer/src/app/index.tsx the measure's Pressable and each of the scale card's bar Pressables stop handing noteAt the press event's nativeEvent.locationX; instead each reads its drawn measure's (or bar's) left on the page when the tap lands and hands noteAt the tap's nativeEvent.pageX less that left, so a tap on any note chooses that note on the web and the phone alike. The cause is confirmed in the web build first and what locationX was is said in the step's notes. Jest tests in apps/trainer/__tests__/index.test.tsx (suite app-check) carry the page x on their press events: a tap on the second, the third and the last note of the measure each enters Manual Touch on that note, sounds it and lights its heads; a tap on the scale card's last note lights and sounds it; the tests that build locationX today are brought to the same event. A short dated heading 'Manual Touch's taps (after session 43)' is added to docs/planning/feedback.md after Demo 6, saying how to run it and what to try, with room for the operator's word.

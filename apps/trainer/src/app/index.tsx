@@ -27,7 +27,16 @@ import {
 } from '@cnt/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type GestureResponderEvent,
+  type HostInstance,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 
@@ -461,7 +470,7 @@ export default function PracticeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${bar}: tap a note to hear it`}
-                onPress={(e) => replayNote(measure.noteAt(e.nativeEvent.locationX))}>
+                onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
                 {/* A head is lit in its note's time, in Listen and in Your turn. */}
                 <SvgXml
                   testID="measure"
@@ -733,7 +742,7 @@ function ScaleCard({
             key={b}
             accessibilityRole="button"
             accessibilityLabel={`The ${name}${lines.length > 1 ? `, bar ${b + 1}` : ''}: tap a note to hear it`}
-            onPress={(e) => tap({ bar: b, note: line.noteAt(e.nativeEvent.locationX).note })}>
+            onPress={(e) => tapX(e, (x) => tap({ bar: b, note: line.noteAt(x).note }))}>
             <SvgXml
               testID={`scale-card-${b + 1}`}
               xml={line.svg(lit.bar === b ? { bar: 0, note: lit.note } : null)}
@@ -853,6 +862,16 @@ function withBand(svg: string, line: PhraseLine, cursor: Cursor | null, pad: num
     `<rect x="${left}" y="${y}" width="${width}" height="${h}" fill="#ffd54f" fill-opacity="0.45" ` +
     `stroke="#8a6d00" stroke-width="${pad / 6}"/>`;
   return svg.replace(/^(<svg[^>]*>)/, `$1${rect}`);
+}
+
+/**
+ * A tap's x from the left of what took it, handed to `use`: its page x less that left on the page, read as the tap
+ * lands. Not the event's own location x, which the web's click carries none of and the phone takes from the shape
+ * under the tap.
+ */
+function tapX(e: GestureResponderEvent, use: (x: number) => void) {
+  const { pageX } = e.nativeEvent;
+  (e.currentTarget as HostInstance).measure((_x, _y, _width, _height, left) => use(pageX - left));
 }
 
 /** An SVG's height over its width, from its viewBox. */

@@ -904,3 +904,27 @@ the table above is left for the operator to fill in later.
    the same pattern. Session 41's tests passed a tap's x themselves, so
    they did not catch it. Session 43, V6's first, fixes it: a tap chooses
    the note under it, on the measure and on the scale card.
+
+## Manual Touch's taps (2026-12-01, after session 43)
+
+Session 43 fixes Demo 6's item 2. On the web a tap's press event carried
+no `locationX` at all, and on the phone it was measured from the shape
+under the finger, so every tap found the first note. A tap's x is now its
+page x less the left of the measure (or the scale card's bar), read as the
+tap lands.
+
+**Run it** as in Demo 6, from `apps/trainer`: `npx expo start --web` in a
+browser; on the Samsung, the installed development build (no native module
+has changed) and `npx expo start`.
+
+**Try**, on the web and on the phone:
+
+- **The measure**: tap each note, in any order — the last, the first, one
+  in the middle — stopped and mid-pass. Each tap goes into Manual Touch and
+  that note is heard and its heads lit, not the first note's. On a bar of
+  several notes (series 7 has eight quarters) tap them all.
+- **The scale card** (before series 1 and series 8): tap each note of the
+  scale, in any order, on each of its bars. Each is heard and lit, and a
+  tap while the scale plays stops it.
+
+**Feedback.** The operator writes it under this heading.

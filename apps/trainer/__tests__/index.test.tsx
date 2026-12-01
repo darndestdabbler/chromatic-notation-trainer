@@ -103,6 +103,19 @@ function measure(testID = 'measure') {
   return { xml, heads, highlighted, left, scale: width / boxWidth };
 }
 
+/** Where a test puts the left of what a tap lands on, on the page. */
+const TAP_LEFT = 37;
+/**
+ * A tap's press event this many pixels from the left of what it lands on, as the platform gives it: the page x, and
+ * what it landed on, which measures its left on the page at TAP_LEFT.
+ */
+function tapAt(x: number) {
+  return {
+    nativeEvent: { pageX: TAP_LEFT + x },
+    currentTarget: { measure: (done: (...at: number[]) => void) => done(0, 0, 0, 0, TAP_LEFT, 0) },
+  };
+}
+
 /** The keys the keyboard draws pressed: the pressed fill and the heavier outline. */
 function pressedKeys() {
   const { xml } = screen.getByTestId('fingering').props as { xml: string };
@@ -309,9 +322,7 @@ test("the whole scale's group is two bars of quarters side by side, its eight be
   expect(drawn.heads).toHaveLength(8);
   expect(rhythmGraph(8).ticks).toBe(9);
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
-  await fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), {
-    nativeEvent: { locationX: (drawn.heads.at(-1)! - drawn.left) * drawn.scale },
-  });
+  await fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), tapAt((drawn.heads.at(-1)! - drawn.left) * drawn.scale));
   expect(measure().highlighted).toEqual([drawn.heads.at(-1)]);
   expect(pressedKeys()).toEqual([midiNumber(fixedExercise(7).bars[1][3].pitch!)]);
   expect(pressedKeys()).toEqual([72]);
@@ -893,9 +904,7 @@ test("a tap on a head lights it and plays its note once", async () => {
   const pitch = midiNumber(fixedExercise(2).bars[0][1].pitch!);
   const before = measure();
   play.mockClear();
-  await fireEvent.press(button(/^Series 2 · bar 1 of 8:/), {
-    nativeEvent: { locationX: (before.heads.at(-1)! - before.left) * before.scale },
-  });
+  await fireEvent.press(button(/^Series 2 · bar 1 of 8:/), tapAt((before.heads.at(-1)! - before.left) * before.scale));
   expect(measure().highlighted).toEqual(before.heads.slice(before.heads.length / 2));
   const { sample, rate } = bankSample('piano', pitch);
   expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
@@ -905,9 +914,7 @@ test('a tap on a note mid-pass goes into Manual Touch: the pass stops, the note 
   await renderQuarters();
   const drawn = measure();
   const tap = (head: number) =>
-    fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), {
-      nativeEvent: { locationX: (drawn.heads[head] - drawn.left) * drawn.scale },
-    });
+    fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), tapAt((drawn.heads[head] - drawn.left) * drawn.scale));
   const scale = fixedExercise(7).bars.flat().map((n) => midiNumber(n.pitch!));
   await press('Play');
   const set = [...cancels];
@@ -939,6 +946,20 @@ test('a tap on a note mid-pass goes into Manual Touch: the pass stops, the note 
   await advance(LATE + 500);
   expect(digit()).toMatchObject({ count: 1 });
   expect(button('Pause')).toBeTruthy();
+});
+
+test('a tap on the second, the third and the last note each goes into Manual Touch on that note, sounding it and lighting it', async () => {
+  await renderQuarters();
+  const drawn = measure();
+  const scale = fixedExercise(7).bars.flat().map((n) => midiNumber(n.pitch!));
+  expect(screen.queryByText(MANUAL_TOUCH)).toBeNull();
+  for (const head of [1, 2, 7]) {
+    play.mockClear();
+    await fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), tapAt((drawn.heads[head] - drawn.left) * drawn.scale));
+    expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
+    expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', scale[head])), undefined]]);
+    expect(measure().highlighted).toEqual([drawn.heads[head]]);
+  }
 });
 
 test('a tap on the speed steps it to the next speed and keeps it, wrapping at the fastest', async () => {
@@ -1357,9 +1378,7 @@ test("the chromatic card draws the thirteen as the whole scale's four bars where
   // The fourth bar is the upper C alone, held through the bar: any tap on it plays C5.
   expect(bars[3].heads.length).toBeGreaterThan(0);
   play.mockClear();
-  await fireEvent.press(button('The chromatic scale, bar 4: tap a note to hear it'), {
-    nativeEvent: { locationX: 0 },
-  });
+  await fireEvent.press(button('The chromatic scale, bar 4: tap a note to hear it'), tapAt(0));
   expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', 72)), undefined]]);
 });
 
@@ -1442,11 +1461,19 @@ test("a tap on a note of the scale card's scale lights it and plays it once", as
   await openScaleCard();
   play.mockClear();
   const second = cardBars()[1];
-  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), {
-    nativeEvent: { locationX: (second.heads[2] - second.left) * second.scale },
-  });
+  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), tapAt((second.heads[2] - second.left) * second.scale));
   expect(cardLit()).toEqual([[1, 2]]);
   const { sample, rate } = bankSample('piano', 71);
+  expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+});
+
+test("a tap on the scale card's last note lights it and plays it", async () => {
+  await openScaleCard();
+  play.mockClear();
+  const second = cardBars()[1];
+  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), tapAt((second.heads[3] - second.left) * second.scale));
+  expect(cardLit()).toEqual([[1, 3]]);
+  const { sample, rate } = bankSample('piano', 72);
   expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
 });
 
@@ -1457,9 +1484,7 @@ test('a tap on a note while the scale plays stops the scale, and the tapped note
   expect(cardLit()).toEqual([[0, 2]]);
   play.mockClear();
   const second = cardBars()[1];
-  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), {
-    nativeEvent: { locationX: (second.heads[2] - second.left) * second.scale },
-  });
+  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), tapAt((second.heads[2] - second.left) * second.scale));
   for (const cancel of scale) expect(cancel).toHaveBeenCalledTimes(1);
   await advance(10_000);
   expect(cardLit()).toEqual([[1, 2]]);
