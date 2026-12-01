@@ -3,7 +3,10 @@
 // Line sizes are LilyPond's defaults in staff spaces, as the engine and the
 // Configurator's preview draw them: staff lines 0.1 thick, ledgers 0.2 thick
 // and 1.5 head widths long, stems 0.13 thick; for a phrase, bar lines 0.19
-// and beams 0.48.
+// and beams 0.48. Ledgers are drawn before heads, so none crosses a head;
+// a hollow head is drawn over a white fill of its outline, so no line shows
+// through the hollow (a dark mode, which the app does not have, would fill it
+// with its background instead).
 import type { Notation } from "../pack/notation";
 import type { PhraseScene, Scene, SceneHead, SceneStem } from "./scene";
 
@@ -22,12 +25,21 @@ const n = (value: number) => String(Math.round(value * 1000) / 1000);
 const hLine = (x1: number, x2: number, y: number, thickness: number, space: number) =>
   `<line x1="${n(x1)}" y1="${n(-y)}" x2="${n(x2)}" y2="${n(-y)}" stroke="#000000" stroke-width="${n(thickness * space)}"/>`;
 
-/** A head centred at x, scene height y. */
+/** The white fill under a hollow head, so nothing shows through its hollow. */
+const HOLLOW_FILL = "#ffffff";
+
+/** A head centred at x, scene height y; a hollow head over a white fill of its outline. */
 function headPath(head: SceneHead, x: number, notation: Notation): string {
   const shape = notation.shapes[head.shape];
   const scale = shape.semitoneHeight / shape.naturalHeight;
-  const d = head.hollow && shape.svgHollowPath ? `${shape.svgPath} ${shape.svgHollowPath}` : shape.svgPath;
-  return `<path d="${d}" fill="${head.color}" fill-rule="evenodd" transform="translate(${n(x)} ${n(-head.y)}) scale(${n(scale)})"/>`;
+  const transform = `transform="translate(${n(x)} ${n(-head.y)}) scale(${n(scale)})"`;
+  if (!(head.hollow && shape.svgHollowPath)) {
+    return `<path d="${shape.svgPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`;
+  }
+  return (
+    `<path d="${shape.svgPath}" fill="${HOLLOW_FILL}" ${transform}/>` +
+    `<path d="${shape.svgPath} ${shape.svgHollowPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`
+  );
 }
 
 /** A stem of a head centred at headX; returns the rect and the SVG ys it spans. */
@@ -111,11 +123,14 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
         `<line x1="${n(x)}" y1="${n(top)}" x2="${n(x)}" y2="${n(bottom)}" stroke="#000000" stroke-width="${n(BAR_LINE_SPACES * space)}"/>`,
       );
     }
+    // Every ledger before any head, so no head's ledger crosses the head before it.
     for (const head of line.heads) {
       const shape = notation.shapes[head.shape];
-      const scale = shape.semitoneHeight / shape.naturalHeight;
-      const ledgerHalf = (shape.naturalWidth * scale * LEDGER_LENGTH_HEADS) / 2;
+      const ledgerHalf = (shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight) * LEDGER_LENGTH_HEADS) / 2;
       parts.push(...head.ledgers.map((y) => hLine(head.x - ledgerHalf, head.x + ledgerHalf, y, LEDGER_SPACES, space)));
+    }
+    for (const head of line.heads) {
+      const shape = notation.shapes[head.shape];
       parts.push(headPath(head, head.x, notation));
       ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
       if (head.stem) {

@@ -96,7 +96,8 @@ const fixedExercise = (series = 1) => generateExercise(curriculum.series[series 
 function measure(testID = 'measure') {
   const { xml, width } = screen.getByTestId(testID).props as { xml: string; width: number };
   const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  const heads = [...xml.matchAll(/<path [^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
+  // A hollow head is drawn over a white path of its outline: that path is no head.
+  const heads = [...xml.matchAll(/<path (?![^>]*fill="#ffffff")[^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
   const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"[^>]*stroke="[^"]+"/);
   const highlighted = band ? heads.filter((x) => x >= Number(band[1]) && x <= Number(band[1]) + Number(band[2])) : [];
   return { xml, heads, highlighted, left, scale: width / boxWidth };

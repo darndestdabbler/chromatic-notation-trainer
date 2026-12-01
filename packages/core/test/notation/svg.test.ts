@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadNotation, parsePhrase, phraseScene, phraseSceneToSvg, quarterNoteScene, sceneToSvg } from "../../src/index.ts";
 import { phrases } from "../music/phrases.ts";
+import type { SceneHead } from "../../src/notation/scene.ts";
 
 const notation = loadNotation(
   JSON.parse(
@@ -18,12 +19,42 @@ function viewBox(svg: string) {
   return { x, y, width, height };
 }
 
+/** Whether a head is drawn hollow: hollow, in a shape that has a hollow. */
+const isHollow = (head: SceneHead) => head.hollow && notation.shapes[head.shape].svgHollowPath !== undefined;
+
+/** The paths of an SVG in order: their d, fill and transform. */
+const paths = (svg: string) =>
+  [...svg.matchAll(/<path d="([^"]+)" fill="([^"]+)"[^>]*transform="([^"]+)"/g)].map((m) => ({
+    d: m[1],
+    fill: m[2],
+    transform: m[3],
+  }));
+
+/** The heads' paths, each hollow one's white outline right before it at its transform, and no other. */
+function assertHeadPaths(svg: string, heads: SceneHead[], at: string) {
+  const drawn = paths(svg);
+  let i = 0;
+  for (const head of heads) {
+    const shape = notation.shapes[head.shape];
+    if (isHollow(head)) {
+      const fill = drawn[i++];
+      assert.deepEqual([fill.d, fill.fill], [shape.svgPath, "#ffffff"], `${at}: the white outline under a hollow head`);
+      assert.equal(fill.transform, drawn[i].transform, `${at}: the white outline where its head is`);
+    }
+    const drawnHead = drawn[i++];
+    assert.equal(drawnHead.fill, head.color, `${at}: the head's colour`);
+    const cut = shape.svgHollowPath !== undefined && drawnHead.d.includes(shape.svgHollowPath);
+    assert.equal(cut, isHollow(head), `${at}: the hollow cut out`);
+  }
+  assert.equal(i, drawn.length, `${at}: a path that is no head's`);
+}
+
 test("sceneToSvg draws one head path in the resolved colour", () => {
   for (let midi = 60; midi < 72; midi++) {
     const scene = quarterNoteScene(notation, midi);
     const svg = sceneToSvg(scene, notation);
     assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
-    assert.equal(count(svg, "path"), 1, `MIDI ${midi}`);
+    assert.equal(count(svg, "path"), isHollow(scene.head) ? 2 : 1, `MIDI ${midi}`);
     assert.match(svg, new RegExp(`<path [^>]*fill="${scene.head.color}"`));
   }
 });
@@ -32,6 +63,25 @@ test("sceneToSvg cuts the hollow path out of a hollow head only", () => {
   const hollow = notation.shapes["kite-up"].svgHollowPath!;
   assert.ok(sceneToSvg(quarterNoteScene(notation, 61), notation).includes(hollow));
   assert.ok(!sceneToSvg(quarterNoteScene(notation, 62), notation).includes(hollow));
+});
+
+test("sceneToSvg draws a hollow head over a white outline, and a filled head over none", () => {
+  const hollow = quarterNoteScene(notation, 61);
+  const filled = quarterNoteScene(notation, 62);
+  assert.ok(isHollow(hollow.head) && !isHollow(filled.head));
+  for (const [midi, scene] of [[61, hollow], [62, filled]] as const) {
+    const svg = sceneToSvg(scene, notation);
+    assertHeadPaths(svg, [scene.head], `MIDI ${midi}`);
+    assert.equal(svg.includes('fill="#ffffff"'), isHollow(scene.head));
+  }
+});
+
+test("sceneToSvg draws the ledgers before the head", () => {
+  for (const midi of [36, 48, 84]) {
+    const svg = sceneToSvg(quarterNoteScene(notation, midi), notation);
+    assert.ok(count(svg, "line") > 5, `MIDI ${midi} has ledgers`);
+    assert.ok(svg.lastIndexOf("<line ") < svg.indexOf("<path "), `MIDI ${midi}`);
+  }
 });
 
 test("sceneToSvg draws one line per staff line and ledger, and a stem", () => {
@@ -81,7 +131,7 @@ test("phraseSceneToSvg draws a head path per head, a stem rect per stem, a polyg
       assert.equal(parts.length, scene.lines.length, name);
       scene.lines.forEach((line, i) => {
         const g = parts[i].svg;
-        assert.equal(count(g, "path"), line.heads.length, name);
+        assert.equal(count(g, "path"), line.heads.length + line.heads.filter(isHollow).length, name);
         assert.equal(count(g, "rect"), line.heads.filter((h) => h.stem).length, name);
         assert.equal(count(g, "polygon"), line.beams.length + line.heads.filter((h) => h.flagged).length, name);
         const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length, 0);
@@ -112,4 +162,47 @@ test("phraseSceneToSvg stacks the lines without overlap inside a viewBox that ho
       below = bottom;
     });
   }
+});
+
+test("phraseSceneToSvg draws all of a line's ledgers before any of its heads", () => {
+  for (const { name, text } of phrases) {
+    for (const width of [Infinity, 150]) {
+      const scene = phraseScene(notation, parsePhrase(text), width);
+      groups(phraseSceneToSvg(scene, notation)).forEach(({ svg }, i) => {
+        if (scene.lines[i].heads.length === 0) return;
+        assert.ok(svg.lastIndexOf("<line ") < svg.indexOf("<path "), `${name}: line ${i + 1}`);
+      });
+    }
+  }
+});
+
+test("phraseSceneToSvg draws a whole note's cluster with every ledger before every head", () => {
+  // Kite draws a whole note as four overlapping heads, each with the ledgers
+  // of its pitch: a filled cluster below the staff and a hollow one above.
+  const scene = phraseScene(notation, parsePhrase("\\time 4/4 \\key c \\major c1 | cis'''1"), Infinity);
+  const [line] = scene.lines;
+  assert.equal(line.heads.length, 8);
+  assert.ok(line.heads.every((h) => h.ledgers.length > 0));
+  assert.deepEqual(line.heads.map(isHollow), [false, false, false, false, true, true, true, true]);
+  const svg = groups(phraseSceneToSvg(scene, notation))[0].svg;
+  const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length, 0);
+  const lines = [...svg.matchAll(/<line /g)].map((m) => m.index!);
+  const heads = [...svg.matchAll(/<path /g)].map((m) => m.index!);
+  assert.equal(lines.length, line.staffLines.length + line.barLines.length + ledgers);
+  assert.ok(Math.max(...lines) < Math.min(...heads));
+});
+
+test("phraseSceneToSvg draws each hollow head over a white outline, and no filled head over one", () => {
+  let hollow = 0;
+  let filled = 0;
+  for (const { name, text } of phrases) {
+    const scene = phraseScene(notation, parsePhrase(text), 150);
+    groups(phraseSceneToSvg(scene, notation)).forEach(({ svg }, i) => {
+      const { heads } = scene.lines[i];
+      assertHeadPaths(svg, heads, `${name}: line ${i + 1}`);
+      hollow += heads.filter(isHollow).length;
+      filled += heads.length - heads.filter(isHollow).length;
+    });
+  }
+  assert.ok(hollow > 0 && filled > 0);
 });

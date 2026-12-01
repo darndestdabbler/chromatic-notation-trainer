@@ -793,3 +793,85 @@ kept.)
 
 Session 39 builds it, inserted before Demo 6, which becomes session 40; V6's
 plan session becomes 41.
+
+## Demo 6 (2026-12-01)
+
+The end of V5, Demo 5's feedback put in: sessions 36–40 together — the
+restyled rhythm graph (36), the count-in with its digit and beat numbers
+(37), the compact screen and the **Metronome** (38), the Metronome
+governing every click (39), and the ledgers behind the heads with the
+hollows filled (40). Demo 5's own list, set aside while the graph was
+restyled, is looked at again here.
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 5
+  (no native module has changed since session 22, so the installed build
+  serves; rebuild with `npx expo run:android --device` only if one has),
+  then `npx expo start` and open the app in the development build.
+
+**Look at and listen for.** On the phone and on the web, with the
+**piano** and then the **mandolin** (the instrument chip in the strip),
+in the training program:
+
+- **The rhythm graph**, restyled after the operator's reference: a faint
+  baseline with a tall tick on every beat and a short one on every half
+  beat; where a note sounds, thin grey bars peaking at its start and
+  tapering back, with a smaller bump on each beat it is held through. The
+  **three lit bars** under the playhead, a brighter blue, moving in time
+  with what is heard and nothing lit while stopped or paused; the
+  **hollow ball** on the baseline over unsounded time; the **light green
+  flash** behind each note's start, fading within a beat.
+- **The count-in** before every *Listen* and every *Your turn*: the large
+  **count-in digit** counting over the graph while the ball waits at its
+  start, popping on each beat and fading as the bar begins; **silent**
+  with the Metronome off (the default) and **clicked** with it on, the
+  bar starting as many beats later either way (session 39). The graph's
+  **beat numbers** carry the count on through the bar (1 2 3 4 | 1 2 3 4),
+  the current beat's dark. A **full bar** (1, 2, 3, 4) by default; **two
+  beats** (3, 4) when *Two beats* is chosen under **Lead-in** in Settings.
+- **The compact screen** (session 38): the staff at 70% of the width, its
+  shapes true; the larger graph and its beat numbers; the shorter keyboard;
+  the fretboard's strings closer, their names larger. The **Metronome**
+  beside the instrument, struck through and light grey while off, as it is
+  by default: with it on, the count-in and every beat of both passes click.
+- **The ledgers and the hollows**: no ledger line crosses a head — in a
+  whole note's cluster of heads above or below the staff, each head sits
+  over every ledger — and no staff line or ledger shows through a hollow
+  head, which is filled white. Look at both in Oval-4-369 and in Kite 4-369
+  on the pack screen.
+- **Demo 5's list again**:
+  - **the fourteen series**: 1–7 in C major, 8–14 the same progression in
+    the chromatic scale, every bar 4/4 at full speed;
+  - **the scale card** before series 1 and series 8: the scale played with
+    its highlight following, **Hear the scale**, a tap on a note to hear
+    it, and **Start series 1** (or 8);
+  - **Listen, then Your turn**: each bar played once, then left silent for
+    you to play, the heads lit in time in both; a tap on a note in the
+    measure pauses the pass, lights that head and plays it;
+  - **Next and the pair count**: **Next** at any moment into the next
+    bar(s) and from a series' last bar into the next series, the strip
+    saying "Series n · bar k of m"; **Back**, held to go to the first; the
+    passes button (∞, 1, 2, 5, 10) counting Listen–Your turn pairs;
+    **Speed** scaling the tempo;
+  - **the larger notation**: **Oval-4-369** the notation the app opens in,
+    and no head, stem or ledger of one note touching the next's.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound (a slow-
+  motion video of the tap with the sound, or an app that measures it);
+- **lit before heard**: whether any head is lit before its note is heard,
+  in a pass and on the scale card;
+- **drift**: with the **Metronome** on, over one minute at 1x (60 beats a
+  minute), how far the clicks drift from a reference metronome started
+  with them.
+
+| | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x (Metronome on) |
+|---|---|---|---|
+| Phone (development build) | | | |
+| Web | | | |
+
+**Feedback.** The operator writes it under this heading before session 41,
+which plans V6's sessions from it.
