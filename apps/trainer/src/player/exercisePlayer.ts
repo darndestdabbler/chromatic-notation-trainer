@@ -57,7 +57,7 @@ export interface PlayerState {
   passes: PassCount;
   /** Scales the tempo. */
   speed: Speed;
-  /** Whether the metronome clicks each beat of the bars, in both passes; the count-in clicks whatever it says. */
+  /** Whether the metronome clicks, in both passes: every beat of the count-in and the bars while on, nothing while off. */
   click: boolean;
   /** How long the count-in before every pass is: a full bar, or the bar's last two beats. */
   leadIn: LeadIn;
@@ -303,9 +303,10 @@ export function countIn(
 
 /**
  * The current pass, in time order, as the core's `passEvents` gives it for
- * the pass's phase: the count-in's clicks, always, then a click on every beat
- * of the bars only with the click on, the notes sounding only in Listen, the
- * heads lit in both passes, then the end. Played at the state's speed.
+ * the pass's phase: only with the click on, the count-in's clicks and a click
+ * on every beat of the bars, the count-in otherwise silent; the notes sounding
+ * only in Listen, the heads lit in both passes, then the end. Played at the
+ * state's speed.
  */
 export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange): Entry[] {
   if (!playing(state)) return [];

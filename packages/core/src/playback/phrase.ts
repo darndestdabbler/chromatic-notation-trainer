@@ -60,7 +60,7 @@ export function phraseEvents(phrase: Phrase, transposition: number, bpm: number)
 
 /** What a practice pass sounds and lights, timed in seconds from its start. */
 export interface PassEvents {
-  /** The count-in's clicks, always, then a click on every beat of the bars only with the click on, in both phases. */
+  /** Only with the click on, in both phases: the count-in's clicks, then a click on every beat of the bars. */
   clicks: ClickEvent[];
   /** The notes, sounding only while the learner listens. */
   notes: PhraseEvent[];
@@ -72,10 +72,11 @@ export interface PassEvents {
 
 /**
  * One practice pass of a phrase (a group's bars) in a phase, at `bpm` beats
- * of the time signature's beat unit, at sounding pitch. It opens with
- * `leadIn` count-in clicks, heard whether or not the click is on and counted
- * as the bar's last beats (in 4/4, 1 2 3 4 or 3 4), then the bars, clicking
- * each beat when `click` is on. The beats are shown by the rhythm graph
+ * of the time signature's beat unit, at sounding pitch. It opens with a
+ * count-in of `leadIn` beats, counted as the bar's last beats (in 4/4,
+ * 1 2 3 4 or 3 4), then the bars. With `click` on, every beat clicks, the
+ * count-in's and the bars'; with it off nothing clicks, and the count-in's
+ * beats still come before the bars. The beats are shown by the rhythm graph
  * (notation/rhythmGraph.ts), which replaces the beat markers.
  */
 export function passEvents(
@@ -92,10 +93,10 @@ export function passEvents(
     const count = beats - leadIn + 1 + i;
     return { start: (i * 60) / bpm, accent: count === 1, count };
   });
-  const bars = click ? clickEvents(phrase.time, phrase.bars.length, bpm).map((c) => ({ ...c, start: offset + c.start })) : [];
+  const bars = clickEvents(phrase.time, phrase.bars.length, bpm).map((c) => ({ ...c, start: offset + c.start }));
   const events = phraseEvents(phrase, transposition, bpm).map((e) => ({ ...e, start: offset + e.start }));
   return {
-    clicks: [...countIn, ...bars],
+    clicks: click ? [...countIn, ...bars] : [],
     notes: phase === "listen" ? events : [],
     heads: events.map(({ bar, note, start }) => ({ bar, note, start })),
     end: offset + (phrase.bars.length * beats * 60) / bpm,

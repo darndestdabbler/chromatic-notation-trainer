@@ -79,39 +79,54 @@ test("leadInBeats gives a full bar's beats, or the bar's last two", () => {
   assert.equal(leadInBeats({ beats: 3, beatUnit: 8 }, "two"), 2);
 });
 
-test("passEvents counts a 4/4 bar's full lead-in 1 2 3 4 and the short one 3 4, in both phases, the click off or on", () => {
+test("passEvents clicks a 4/4 bar's full lead-in 1 2 3 4 and the short one 3 4 with the click on, in both phases", () => {
   for (const phase of PHASES) {
-    for (const click of [false, true]) {
-      const full = passEvents(quarters, phase, click, 0, 60, 4).clicks.slice(0, 4);
-      assert.deepEqual(full, [
-        { start: 0, accent: true, count: 1 },
-        { start: 1, accent: false, count: 2 },
-        { start: 2, accent: false, count: 3 },
-        { start: 3, accent: false, count: 4 },
-      ], `${phase} click ${click}`);
-      const short = passEvents(quarters, phase, click, 0, 60, 2).clicks.slice(0, 2);
-      assert.deepEqual(short, [
-        { start: 0, accent: false, count: 3 },
-        { start: 1, accent: false, count: 4 },
-      ], `${phase} click ${click}`);
+    const full = passEvents(quarters, phase, true, 0, 60, 4).clicks.slice(0, 4);
+    assert.deepEqual(full, [
+      { start: 0, accent: true, count: 1 },
+      { start: 1, accent: false, count: 2 },
+      { start: 2, accent: false, count: 3 },
+      { start: 3, accent: false, count: 4 },
+    ], phase);
+    const short = passEvents(quarters, phase, true, 0, 60, 2).clicks.slice(0, 2);
+    assert.deepEqual(short, [
+      { start: 0, accent: false, count: 3 },
+      { start: 1, accent: false, count: 4 },
+    ], phase);
+  }
+});
+
+test("passEvents clicks a 3/4 bar's full lead-in 1 2 3 and the short one 2 3 with the click on, in both phases", () => {
+  for (const phase of PHASES) {
+    const counts = (leadIn: number) =>
+      passEvents(waltz, phase, true, 0, 60, leadIn).clicks.slice(0, leadIn).map((c) => [c.start, c.accent, c.count]);
+    assert.deepEqual(counts(3), [[0, true, 1], [1, false, 2], [2, false, 3]], phase);
+    assert.deepEqual(counts(2), [[0, false, 2], [1, false, 3]], phase);
+  }
+});
+
+test("passEvents gives no clicks at all with the click off, the count-in silent, in 4/4 and 3/4, either lead-in, in both phases", () => {
+  for (const phase of PHASES) {
+    for (const [phrase, leadIns] of [[quarters, [4, 2]], [waltz, [3, 2]]] as const) {
+      for (const leadIn of leadIns) {
+        const pass = passEvents(phrase, phase, false, 0, 60, leadIn);
+        assert.deepEqual(pass.clicks, [], `${phase} ${phrase.time.beats}/4 lead-in ${leadIn}`);
+        // The silent count-in still comes before the bar: the first head and the end are where they are with the click on.
+        const on = passEvents(phrase, phase, true, 0, 60, leadIn);
+        assert.equal(pass.heads[0].start, leadIn, `${phase} lead-in ${leadIn}`);
+        assert.deepEqual(pass.heads, on.heads);
+        assert.equal(pass.end, on.end);
+        assert.equal(pass.end, leadIn + phrase.bars.length * phrase.time.beats);
+        assert.deepEqual(pass.notes, on.notes);
+        assert.equal(pass.notes[0]?.start, phase === "listen" ? leadIn : undefined);
+      }
     }
   }
 });
 
-test("passEvents counts a 3/4 bar's full lead-in 1 2 3 and the short one 2 3, in both phases, the click off or on", () => {
+test("passEvents clicks the count-in and every beat of the bars after it with the click on", () => {
   for (const phase of PHASES) {
-    for (const click of [false, true]) {
-      const counts = (leadIn: number) =>
-        passEvents(waltz, phase, click, 0, 60, leadIn).clicks.slice(0, leadIn).map((c) => [c.start, c.accent, c.count]);
-      assert.deepEqual(counts(3), [[0, true, 1], [1, false, 2], [2, false, 3]], `${phase} click ${click}`);
-      assert.deepEqual(counts(2), [[0, false, 2], [1, false, 3]], `${phase} click ${click}`);
-    }
-  }
-});
-
-test("passEvents gives only the count-in's clicks with the click off, and every beat of the bars after it with it on", () => {
-  for (const phase of PHASES) {
-    assert.deepEqual(passEvents(quarters, phase, false, 0, 120, 4).clicks.length, 4, phase);
+    assert.deepEqual(passEvents(quarters, phase, true, 0, 120, 4).clicks.length, 4 + 8, phase);
     assert.deepEqual(
       passEvents(quarters, phase, true, 0, 120, 4).clicks.slice(4),
       clickEvents(quarters.time, 2, 120).map((c) => ({ ...c, start: c.start + 2 })),

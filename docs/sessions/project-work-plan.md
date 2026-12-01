@@ -50,8 +50,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 36 | The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback) | no | 2026-11-30 |
 | 37 | A counted lead-in before every pass (V5 S2, from Demo 5's feedback) | no | 2026-12-01 |
 | 38 | A larger graph, a compact screen, and the Metronome beside the instrument (V5 S3, from the feedback after session 37) | no | 2026-12-01 |
-| 39 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S4, from Demo 5's feedback) | — | not declared |
-| 40 | Write V6's sessions from Demo 6's feedback | — | not declared |
+| 39 | The Metronome governs every click, the count-in's too (V5 S4, from the feedback after session 38) | no | 2026-12-01 |
+| 40 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback) | — | not declared |
+| 41 | Write V6's sessions from Demo 6's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -306,3 +307,9 @@ Act on the operator's feedback after session 37 and the mockup they chose from: 
 **Amended after acceptance:**
 
 - 2026-12-01 — step 'app-measure-and-graph': its files: The graph's box is the waveform plus the beat numbers' row, whose height the core decides (NUMBER_ROW times the numbers' size): the core exports NUMBER_ROW so the app reserves exactly that row rather than restating it (claude-code (anthropic, claude-opus-5-5))
+
+### Session 39 — The Metronome governs every click, the count-in's too (V5 S4, from the feedback after session 38)
+
+**Releasable: no.**
+
+Act on the operator's feedback after session 38: the Metronome governs every click, the count-in's included, superseding session 37's count-in always heard. In the core, passEvents puts the count-in's clicks before the bars only with the click on, as it already does the bars' own clicks; with it off the pass has no clicks at all, its lead-in's beats still coming before the bars, so the notes, the heads and the pass's end start as many beats later as now. In the app, the player's and the screen's words say the Metronome governs every click, and About says the count-in is counted by the large digit over the rhythm graph and clicked too with the Metronome on. With the Metronome off (the default) a pass is silent through its count-in, the digit still counting over the graph while the ball waits at its start; with it on the count-in and every beat of the bars click as now. Core tests run under core-unit and the app's Jest tests under app-check.

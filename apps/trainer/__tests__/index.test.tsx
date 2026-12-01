@@ -379,19 +379,17 @@ test('the lit bars start again from the left at each pass, in Listen and in Your
   expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: false, flash: false, playhead: null });
 });
 
-test('the count-in digit counts 1 to 4 with the clicks before each pass, the click off, the ball waiting, then the beat numbers count on', async () => {
+test('the count-in digit counts 1 to 4 before each pass, silent with the Metronome off, the ball waiting, then the beat numbers count on', async () => {
   await renderPractice();
   const { heads } = measure();
   expect(digit()).toBeNull();
   await press('Play');
-  // Each pass's count-in is heard with the click off: its four clicks, the first accented, before the bar.
+  // With the Metronome off no click is played in either pass: only Listen's note, after its count-in.
   const listen = reduce(initialState(SEED), { type: 'play' });
   expect(practice(listen).phase).toBe('listen');
   expect(rounded(play.mock.calls)).toEqual([...passCalls(listen), ...passCalls(after(listen), PASS)]);
-  const clicks = [listen, after(listen)].flatMap((state, p) =>
-    timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + PASS * p]] : [])),
-  );
-  expect(clicks).toEqual([0, 1, 2, 3, 8, 9, 10, 11].map((t) => [t % PASS === 0, t]));
+  expect([listen, after(listen)].flatMap((state) => timeline(state, piano, RANGE).filter((e) => e.sound?.kind === 'click'))).toEqual([]);
+  expect(rounded(play.mock.calls).map(([, , at]) => at)).toEqual([IN]);
   let elapsed = 0;
   const to = async (ms: number) => {
     await advance(ms - elapsed);
@@ -399,7 +397,7 @@ test('the count-in digit counts 1 to 4 with the clicks before each pass, the cli
   };
   for (const [pass, phase] of ['Listen', 'Your turn'].entries()) {
     const shift = pass * PASS * 1000;
-    // Each count as its click is heard, popping, the ball at the graph's start, no head lit and no beat number dark.
+    // Each count on its beat, popping, the ball at the graph's start, no head lit and no beat number dark.
     for (const count of [1, 2, 3, 4]) {
       // A pass begins in the frame after the one that ends the pass before, once the screen has rendered it.
       await to(shift + heard(count - 1 - IN) + 20);
@@ -477,13 +475,13 @@ test('Your turn sounds nothing for the same time as Listen and lights its heads 
   await renderPractice();
   const { heads } = measure();
   await press('Play');
-  // Listen sounds its count-in and the whole note; Your turn, started ahead, its count-in alone.
-  expect(play).toHaveBeenCalledTimes(IN + 1 + IN);
+  // With the Metronome off, Listen sounds the whole note after its silent count-in; Your turn, started ahead, nothing.
+  expect(play).toHaveBeenCalledTimes(1);
   play.mockClear();
-  // Your turn begins after Listen's pass and sets the next Listen ahead: its count-in and its note.
+  // Your turn begins after Listen's pass and sets the next Listen ahead: its note.
   await advance(PASS * 1000 + LATE);
   expect(instruction().props.children).toBe('Your turn');
-  expect(play).toHaveBeenCalledTimes(IN + 1);
+  expect(play).toHaveBeenCalledTimes(1);
   // No head lit through its count-in; its head lit in time, once the screen has rendered the pass.
   expect(measure().highlighted).toEqual([]);
   await advance(IN * 1000);
@@ -508,10 +506,11 @@ test('the Metronome is off by default, and turning it on keeps it and clicks eve
   await renderPractice();
   expect(button('Metronome off').props.accessibilityState).toMatchObject({ selected: false });
   await press('Play');
-  // With the click off, Listen sounds its count-in and its note, and Your turn its count-in alone.
+  // With the Metronome off nothing clicks: Listen sounds only its note, after the count-in, and Your turn nothing.
   const silent = reduce(initialState(SEED), { type: 'play' });
   expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
-  expect(play).toHaveBeenCalledTimes(IN + 1 + IN);
+  expect([silent, after(silent)].flatMap((state) => timeline(state, piano, RANGE).filter((e) => e.sound?.kind === 'click'))).toEqual([]);
+  expect(rounded(play.mock.calls).map(([, , at]) => at)).toEqual([IN]);
   play.mockClear();
   await press('Metronome off');
   expect(button('Metronome on').props.accessibilityState).toMatchObject({ selected: true });
@@ -533,7 +532,7 @@ test('the Metronome is off by default, and turning it on keeps it and clicks eve
   expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
 });
 
-test('a lead-in of two beats kept is where the screen starts: each pass counts in 3 and 4, the click off, then its bar', async () => {
+test('a lead-in of two beats kept is where the screen starts: each pass counts in 3 and 4, silent with the Metronome off, then its bar', async () => {
   await act(() => settings.update({ leadIn: 'two' }));
   await renderPractice();
   await press('Play');
@@ -541,17 +540,34 @@ test('a lead-in of two beats kept is where the screen starts: each pass counts i
   // A whole-note group at 1x: two beats of count-in and four of bar a pass.
   const pass = 2 + 4;
   expect(rounded(play.mock.calls)).toEqual([...passCalls(two), ...passCalls(after(two), pass)]);
+  // No click in either pass: only Listen's note, two beats in.
+  expect([two, after(two)].flatMap((state) => timeline(state, piano, RANGE).filter((e) => e.sound?.kind === 'click'))).toEqual([]);
+  expect(rounded(play.mock.calls).map(([, , at]) => at)).toEqual([2]);
+  // The digit counts 3, then 4, the ball waiting, and is gone once the bar is under way.
+  await advance(LEAD * 1000 + 40);
+  expect(digit()!.count).toBe(3);
+  expect(rhythmGraph(4)).toMatchObject({ ball: true, playhead: 0 });
+  await advance(1000);
+  expect(digit()!.count).toBe(4);
+  await advance(2000);
+  expect(digit()).toBeNull();
+});
+
+test('turning the Metronome on with two beats kept clicks the count-in, 3 and 4, and every beat of both passes', async () => {
+  await act(() => settings.update({ leadIn: 'two' }));
+  await renderPractice();
+  await press('Play');
+  play.mockClear();
+  await press('Metronome off');
+  const two = reduce(initialState(SEED, { leadIn: 'two', click: true }), { type: 'play' });
+  const pass = 2 + 4;
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(two), ...passCalls(after(two), pass)]);
+  // The count-in's two clicks, neither a downbeat, then the bar's four, its first accented, in both passes.
   const clicks = [two, after(two)].flatMap((state, p) =>
     timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + pass * p]] : [])),
   );
-  // Only the count-in's two clicks before each bar, neither a downbeat.
-  expect(clicks).toEqual([[false, 0], [false, 1], [false, pass], [false, pass + 1]]);
-  expect(timeline(two, piano, RANGE).find((e) => e.sound?.kind === 'note')!.at).toBe(2);
-  // The digit counts 3, then 4.
-  await advance(LEAD * 1000 + 40);
-  expect(digit()!.count).toBe(3);
-  await advance(1000);
-  expect(digit()!.count).toBe(4);
+  expect(clicks).toEqual(Array.from({ length: 2 * pass }, (_, beat) => [beat % pass === 2, beat]));
+  expect(play).toHaveBeenCalledTimes(2 * pass + 1);
 });
 
 test('a click kept on is where the screen starts', async () => {
@@ -641,14 +657,14 @@ const rounded = (calls: unknown[][]) => calls.map(([sample, rate, at]) => [sampl
 test('play starts the pass and the one after it on the audio clock, each sound delayed to its time at the speed', async () => {
   await renderPractice();
   await press('Play');
-  // A whole-note group at 1x: Listen's count-in and note, then Your turn from where it ends, its count-in alone, with
-  // the click off.
+  // A whole-note group at 1x: Listen's note after its count-in, then Your turn from where it ends, silent, with
+  // the Metronome off.
   const first = reduce(initialState(SEED), { type: 'play' });
   const atOne = [...passCalls(first), ...passCalls(after(first), PASS)];
   expect(rounded(play.mock.calls)).toEqual(atOne);
   expect(timeline(first, piano, RANGE).filter((e) => e.sound?.kind === 'note')).toHaveLength(1);
   expect(timeline(after(first), piano, RANGE).filter((e) => e.sound?.kind === 'note')).toHaveLength(0);
-  expect(timeline(after(first), piano, RANGE).filter((e) => e.sound?.kind === 'click')).toHaveLength(IN);
+  expect(timeline(after(first), piano, RANGE).filter((e) => e.sound?.kind === 'click')).toHaveLength(0);
   // The heads follow the audio clock, and following them within a pass starts no sound.
   play.mockClear();
   await advance(3000);

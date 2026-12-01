@@ -398,7 +398,7 @@ export default function PracticeScreen() {
                   style={styles.chip}>
                   <Text style={styles.chipText}>{instrument.name} ▾</Text>
                 </Pressable>
-                {/* The metronome beside the instrument: it clicks the bars' beats while on; the count-in is always heard. */}
+                {/* The metronome beside the instrument: it governs every click, clicking the count-in and the bars' beats while on, nothing while off. */}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={state.click ? 'Metronome on' : 'Metronome off'}

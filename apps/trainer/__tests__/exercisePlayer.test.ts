@@ -142,12 +142,14 @@ test('Your turn leaves the notes silent for the same time and lights the heads i
 const accents = (entries: Entry[]) => entries.flatMap((e) => (e.sound?.kind === 'click' ? [e.sound.accent] : []));
 const BAR_ACCENTS = [true, false, false, false];
 
-test('with the click off both passes click only their count-in; with it on, every beat of the bars after it too, the downbeats accented', () => {
+test('with the click off neither pass clicks at all; with it on, both click the count-in and every beat of the bars, the downbeats accented', () => {
   const off = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   for (const state of [off, tickPass(off)]) {
-    const entries = timeline(state, mandolin, RANGE);
-    expect(kinds(entries).clicks).toEqual([0, 1, 2, 3]);
-    expect(accents(entries)).toEqual(BAR_ACCENTS);
+    const { clicks, notes, heads, end } = kinds(timeline(state, mandolin, RANGE));
+    expect(clicks).toEqual([]);
+    // The silent count-in still comes before the bars.
+    expect(Math.min(...heads.map(([at]) => at as number), ...notes)).toBe(IN);
+    expect(end).toMatchObject({ at: 8 + IN, end: true });
   }
   const on = run(initialState(5, { ...QUARTERS, click: true }), { type: 'play' });
   for (const state of [on, tickPass(on)]) {
@@ -157,14 +159,14 @@ test('with the click off both passes click only their count-in; with it on, ever
   }
 });
 
-test('every pass, Listen and Your turn, opens with four counted clicks before the bars, the click off, and no head lit until the bars begin', () => {
+test('every pass, Listen and Your turn, opens with a silent count-in of four beats the digit counts, the click off, and no head lit until the bars begin', () => {
   let state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   for (const phase of ['listen', 'your-turn', 'listen']) {
     expect(practice(state).phase).toBe(phase);
     const { clicks, notes, heads } = kinds(timeline(state, mandolin, RANGE));
-    expect(clicks).toEqual([0, 1, 2, 3]);
+    expect(clicks).toEqual([]);
     expect(Math.min(...heads.map(([at]) => at as number), ...notes)).toBe(IN);
-    // The digit counts 1 to 4 with the clicks.
+    // The digit counts 1 to 4 on the beats, with no click heard.
     expect([0, 1, 2, 3].map((t) => countIn(state, RANGE, t)?.count)).toEqual([1, 2, 3, 4]);
     expect(tickUntil(state, IN).head).toBeNull();
     expect(tickUntil(state, IN + 0.001).head).toEqual({ bar: 0, note: 0 });
@@ -190,25 +192,32 @@ test('the count-in digit is the count heard, timed from its click, kept fading i
   expect([0, 0.5, 1, 1.5].map((t) => countIn(fast, RANGE, t)?.count)).toEqual([1, 2, 3, 4]);
 });
 
-test('with Two beats chosen every pass opens with two counted clicks, 3 and 4, and the bars two beats in', () => {
-  let state = run(initialState(5, { ...QUARTERS, leadIn: 'two' }), { type: 'play' });
-  expect(state.leadIn).toBe('two');
-  for (const phase of ['listen', 'your-turn']) {
-    expect(practice(state).phase).toBe(phase);
-    const entries = timeline(state, mandolin, RANGE);
-    const { clicks, heads, end } = kinds(entries);
-    expect(clicks).toEqual([0, 1]);
-    // The bar's last two beats: neither a downbeat.
-    expect(accents(entries)).toEqual([false, false]);
-    expect([0, 1].map((t) => countIn(state, RANGE, t)?.count)).toEqual([3, 4]);
-    expect(heads[0][0]).toBe(2);
-    expect(end).toMatchObject({ at: 2 + 8, end: true });
-    state = tickPass(state);
+test('with Two beats chosen every pass opens with two counted beats, 3 and 4, clicked only with the click on, and the bars two beats in', () => {
+  for (const click of [false, true]) {
+    let state = run(initialState(5, { ...QUARTERS, leadIn: 'two', click }), { type: 'play' });
+    expect(state.leadIn).toBe('two');
+    for (const phase of ['listen', 'your-turn']) {
+      expect(practice(state).phase).toBe(phase);
+      const entries = timeline(state, mandolin, RANGE);
+      const { clicks, heads, end } = kinds(entries);
+      if (click) {
+        expect(clicks.slice(0, 2)).toEqual([0, 1]);
+        // The bar's last two beats: neither a downbeat.
+        expect(accents(entries).slice(0, 2)).toEqual([false, false]);
+      } else {
+        expect(clicks).toEqual([]);
+      }
+      expect([0, 1].map((t) => countIn(state, RANGE, t)?.count)).toEqual([3, 4]);
+      expect(heads[0][0]).toBe(2);
+      expect(end).toMatchObject({ at: 2 + 8, end: true });
+      state = tickPass(state);
+    }
   }
-  // In 3/4, two beats count 2 and 3.
+  // In 3/4, two beats count 2 and 3, clicked only with the click on.
   const waltz = run(initialState(5, { mode: 'a-la-carte', params: THREE_QUARTERS, leadIn: 'two' }), { type: 'play' });
   expect([0, 1].map((t) => countIn(waltz, RANGE, t)?.count)).toEqual([2, 3]);
-  expect(kinds(timeline(waltz, mandolin, RANGE)).clicks).toEqual([0, 1]);
+  expect(kinds(timeline(waltz, mandolin, RANGE)).clicks).toEqual([]);
+  expect(kinds(timeline(reduce(waltz, { type: 'setClick', click: true }), mandolin, RANGE)).clicks.slice(0, 2)).toEqual([0, 1]);
 });
 
 test('a change of speed, click or lead-in while playing starts the pass again with nothing lit through its count-in', () => {
@@ -234,7 +243,7 @@ test('setLeadIn while playing starts a new pass with its count-in, and while sto
   const playing = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   const two = reduce(playing, { type: 'setLeadIn', leadIn: 'two' });
   expect(two).toMatchObject({ leadIn: 'two', pass: playing.pass + 1, played: 0 });
-  expect(kinds(timeline(two, mandolin, RANGE)).clicks).toEqual([0, 1]);
+  expect(kinds(timeline(two, mandolin, RANGE)).heads[0][0]).toBe(2);
   expect(reduce(initialState(5), { type: 'setLeadIn', leadIn: 'two' })).toMatchObject({ leadIn: 'two', pass: 0 });
 });
 
@@ -243,7 +252,7 @@ test("next mid-count-in goes to the next group's Listen, from its own count-in",
   expect(counting.head).toBeNull();
   const next = reduce(counting, { type: 'next' });
   expect(next).toMatchObject({ status: 'playing', group: 1, played: 0, head: null, pass: counting.pass + 1 });
-  expect(kinds(timeline(next, mandolin, RANGE)).clicks).toEqual([0, 1, 2, 3]);
+  expect(kinds(timeline(next, mandolin, RANGE)).heads[0][0]).toBe(IN);
   expect(reduce(next, { type: 'tick', entry: timeline(counting, mandolin, RANGE)[3] })).toBe(next);
 });
 
@@ -252,7 +261,7 @@ test('turning the click while playing starts a new pass with or without clicks, 
   const on = reduce(playing, { type: 'setClick', click: true });
   expect(on).toMatchObject({ click: true, pass: playing.pass + 1, played: 0 });
   expect(kinds(timeline(on, mandolin, RANGE)).clicks).toHaveLength(IN + 8);
-  expect(kinds(timeline(reduce(on, { type: 'setClick', click: false }), mandolin, RANGE)).clicks).toEqual([0, 1, 2, 3]);
+  expect(kinds(timeline(reduce(on, { type: 'setClick', click: false }), mandolin, RANGE)).clicks).toEqual([]);
   expect(reduce(initialState(5), { type: 'setClick', click: true })).toMatchObject({ click: true, pass: 0 });
 });
 
@@ -312,7 +321,8 @@ test("next mid-pass goes to the next group's Listen, starting a new pass", () =>
   const next = reduce(mid, { type: 'next' });
   expect(next).toMatchObject({ status: 'playing', series: 14, group: 1, played: 0, head: null, pass: mid.pass + 1 });
   expect(practice(next).phase).toBe('listen');
-  expect(timeline(next, mandolin, RANGE)[0]).toMatchObject({ at: 0, pass: next.pass });
+  // Its first entry is its first note, after the silent count-in.
+  expect(timeline(next, mandolin, RANGE)[0]).toMatchObject({ at: IN, pass: next.pass });
   // A tick of the pass before is ignored.
   expect(reduce(next, { type: 'tick', entry: timeline(mid, mandolin, RANGE).at(-1)! })).toBe(next);
 });
