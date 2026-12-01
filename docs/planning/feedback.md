@@ -767,4 +767,11 @@ The operator chose, on a 360 by 640 phone:
    the instrument, named **Metronome**, struck through with a slash while
    off, as it is by default.
 
+**Then** (the operator, the same day): the fretboard need not be
+compressed much, being already smaller than the keyboard, but its strings
+can be a little closer so that their pitch-class names can be larger. The
+operator drew the Metronome's icon, now
+[`mockups/metronome-icon.svg`](mockups/metronome-icon.svg) (drawn at 50 mm
+in Inkscape, so the app resizes it), light grey while off.
+
 Session 38 builds it, inserted before Demo 6, which becomes session 39.

@@ -1078,10 +1078,13 @@ shrunk whole to **70% of the column's width**, its shapes true, which
 leaves room for a clef and key and time signatures later; the graph's
 waveform **2½ staff spaces** high (11 dp a space there), with the beat
 numbers at **14 dp** in a row of their own under it; the piano's keys at
-**60% of their height**; the mandolin's strings much closer together. The
-count-in digit becomes a **centred overlay** on the graph, still pulsing
-on each count. The **Click** toggle moves up beside the instrument as the
-**Metronome**, struck through while off.
+**60% of their height**; the mandolin's fretboard, already smaller than
+the keyboard, barely lower, its strings a little closer so that their
+pitch-class names can be **larger**. The count-in digit becomes a
+**centred overlay** on the graph, still pulsing on each count. The
+**Click** toggle moves up beside the instrument as the **Metronome**, in
+the operator's icon (`docs/planning/mockups/metronome-icon.svg`), light
+grey with a slash through it while off.
 
 1. Register.
 2. Core `notation/rhythmGraph.ts`, `instruments/keyboard.ts` and
@@ -1090,16 +1093,17 @@ on each count. The **Click** toggle moves up beside the instrument as the
    the waveform (the row a little taller than the numbers), the waveform
    taking the height above it; the keyboard's keys drawn at 60% of their
    height, white and black alike, the C labels their size as now; the
-   fretboard's strings 9 apart, down from 16, its marks, string names and
-   margins made to fit them. Tests in
+   fretboard's strings a little closer (13 apart, down from 16) and its
+   strings' pitch-class names larger (12, up from 10), its marks and
+   margins fitted to them, the picture a little lower than now. Tests in
    `packages/core/test/notation/rhythmGraph.test.ts`,
    `packages/core/test/instruments/keyboard.test.ts` and
    `packages/core/test/instruments/fretboard.test.ts` (suite `core-unit`):
    the numbers at the size given and below the waveform, the waveform's
    baseline at the middle of the height above them; the keys' heights, a
    black key still shorter than a white one and the labels under them;
-   the strings' gap, every mark inside its string's gap, the picture
-   lower than before.
+   the strings' gap, the names' larger size, every mark inside its
+   string's gap, the picture a little lower than before.
 3. App `layout/fitMeasure.ts` and `app/index.tsx`: the measure drawn at no
    more than 70% of the column's inner width (and no taller than now), its
    shapes true; the graph's box the waveform's 2½ staff spaces at the
@@ -1114,14 +1118,18 @@ on each count. The **Click** toggle moves up beside the instrument as the
    bar is under way.
 4. App `app/index.tsx` and `app/about.tsx`: the **Metronome** toggle beside
    the instrument chip in the strip, in place of the transport's **Click**
-   button: a small drawn metronome, struck through with a slash while off
-   (the default), named Metronome on and Metronome off; it keeps the
+   button: the operator's metronome icon, kept in the app as
+   `src/icons/metronome.ts` from `docs/planning/mockups/metronome-icon.svg`
+   with Inkscape's metadata, millimetre size and layer offset taken out and
+   its viewBox fitted to the drawing, so it scales to the toggle's size;
+   dark while on, and light grey with a slash through it while off (the
+   default); named Metronome on and Metronome off; it keeps the
    setting the Click toggle kept, so a learner's choice carries over. The
    transport keeps the loop count, Back, Play, Next and Speed. About's
    words name the Metronome beside the instrument. Jest tests in
    `apps/trainer/__tests__/index.test.tsx` and `about.test.tsx` (suite
-   `app-check`): the Metronome in the strip, struck through and off by
-   default, turning it on clicking the bars' beats and keeping it, no
+   `app-check`): the Metronome in the strip, grey and struck through and
+   off by default, turning it on clicking the bars' beats and keeping it, no
    Click button in the transport, and About's words.
 
 ### Session 39: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S4, from Demo 5's feedback)
@@ -1148,7 +1156,8 @@ show through a hollow.
    the graph while the ball waits, the graph's beat numbers carrying the
    count on, a full bar by default and two beats when chosen in Settings;
    session 38's compact screen (the staff at 70% of the width, the larger
-   graph and its numbers, the shorter keyboard and the closer strings) and
+   graph and its numbers, the shorter keyboard and the fretboard's larger
+   string names) and
    the **Metronome** beside the instrument; the ledgers behind the heads
    and the hollows filled;
    and Demo 5's list again (the fourteen series, the scale card, Listen
