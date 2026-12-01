@@ -7,6 +7,7 @@ import {
   seriesGroups,
   type ExerciseParams,
   type Instrument,
+  type LeadIn,
 } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
@@ -18,6 +19,7 @@ export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
 /** Follow the training program's series, or set the exercise's parameters directly. */
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
+const LEAD_INS: readonly LeadIn[] = ['full', 'two'];
 
 /** Whether the curriculum has this series. */
 const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
@@ -43,14 +45,16 @@ export interface Settings {
   colourblindSafe: boolean;
   /** Whether the metronome clicks each beat as the bars are played; off unless the learner turns it on. */
   click: boolean;
+  /** The count-in before every pass: a full bar, unless the learner chooses the bar's last two beats. */
+  leadIn: LeadIn;
   /** The chosen instrument's id. */
   instrument: string;
 }
 
 /**
  * A new learner's settings: the training program from its first bar, à la
- * carte ready with the chromatic sequence in four beamed eighths, and the
- * click off.
+ * carte ready with the chromatic sequence in four beamed eighths, the click
+ * off and a full bar's count-in.
  */
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'program',
@@ -60,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   speed: 1,
   colourblindSafe: false,
   click: false,
+  leadIn: 'full',
   instrument: piano.id,
 };
 
@@ -78,7 +83,7 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { mode, alaCarte, series, group, speed, colourblindSafe, click, instrument } = stored;
+  const { mode, alaCarte, series, group, speed, colourblindSafe, click, leadIn, instrument } = stored;
   // A series the curriculum does not have is the first.
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
   return {
@@ -89,6 +94,7 @@ export function readSettings(text: string | null): Settings {
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,
+    leadIn: LEAD_INS.includes(leadIn as LeadIn) ? (leadIn as LeadIn) : DEFAULT_SETTINGS.leadIn,
     instrument: INSTRUMENTS.some((i) => i.id === instrument) ? (instrument as string) : DEFAULT_SETTINGS.instrument,
   };
 }

@@ -24,6 +24,21 @@ test('the settings screen shows the defaults', async () => {
   expect(button('Training program').props.accessibilityState).toMatchObject({ selected: true });
   expect(button('À la carte').props.accessibilityState).toMatchObject({ selected: false });
   expect(button('Piano').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Full bar').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Two beats').props.accessibilityState).toMatchObject({ selected: false });
+});
+
+test('the lead-in is chosen and kept: Two beats, then Full bar', async () => {
+  await render(<SettingsScreen />);
+  expect(screen.getByText('Lead-in')).toBeTruthy();
+  await fireEvent.press(button('Two beats'));
+  expect(button('Two beats').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Full bar').props.accessibilityState).toMatchObject({ selected: false });
+  expect(settings.get().leadIn).toBe('two');
+  expect((await kept()).leadIn).toBe('two');
+  await fireEvent.press(button('Full bar'));
+  expect(settings.get().leadIn).toBe('full');
+  expect((await kept()).leadIn).toBe('full');
 });
 
 test('the practice mode is set and kept', async () => {

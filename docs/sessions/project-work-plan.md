@@ -48,7 +48,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 34 | Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback) | no | 2026-11-30 |
 | 35 | Write V5's sessions from Demo 5's feedback | no | 2026-11-30 |
 | 36 | The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback) | no | 2026-11-30 |
-| 37 | Two beats of lead-in before every pass (V5 S2, from Demo 5's feedback) | — | not declared |
+| 37 | A counted lead-in before every pass (V5 S2, from Demo 5's feedback) | no | 2026-12-01 |
 | 38 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S3, from Demo 5's feedback) | — | not declared |
 | 39 | Write V6's sessions from Demo 6's feedback | — | not declared |
 
@@ -289,3 +289,9 @@ Restyle the rhythm graph after the operator's reference (docs/planning/rhythm-cu
 **Rolled back:**
 
 - 2026-11-30 — session 36 — Rollback to Start of This Session from the Work Explorer (operator)
+
+### Session 37 — A counted lead-in before every pass (V5 S2, from Demo 5's feedback)
+
+**Releasable: no.**
+
+Put a counted lead-in before every practice pass, as Demo 5's point 4 and the operator's 2026-11-30 choice ask. The core's playback/phrase.ts gains leadInBeats(time, length), a full bar's beats or the bar's last two for the time signature, and passEvents takes the lead-in's length in beats and puts that many count-in clicks before the bar(s) in Listen and Your turn alike, always, whatever the click setting (which keeps governing only the bar's own beats), each click carrying its count (4/4: 1 2 3 4 or 3 4; 3/4: 1 2 3 or 2 3), the first beat of a bar accented as the bar's clicks are, the notes, heads, the bar's clicks and the pass's end moved that many beats later. The core's notation/rhythmGraph.ts takes no lead-in beats: rhythmGraphSvg draws each beat tick's number within its bar (1 to the bar's beats), the playhead's beat dark and the others light, and a negative playhead (the lead-in) draws the ball waiting at the graph's start with nothing lit and no number dark. In the app, the exercise player runs every pass from its count-in, the home screen shows a single large narrow count-in digit just before the graph's start that pops with each count on the audio clock less the output latency and is gone once the bar begins, the ball waits at the graph's start meanwhile, the beat numbers carry the count on from the bar's first beat, no head is lit before the bar's first note, and the scale card has no lead-in; About says the count-in is always heard and how long it is. Finally a Lead-in setting, Full bar (the default) or Two beats, is kept in settings/settingsStore.ts like the others, chosen on the Settings screen, and read by the player for every pass. Core tests run under core-unit and the app's Jest tests under app-check.

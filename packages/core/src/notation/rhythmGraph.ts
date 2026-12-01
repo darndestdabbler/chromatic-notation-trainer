@@ -6,9 +6,11 @@
 // note's start (a bar's first beat a little the tallest) and tapers back to
 // the sustain level, with a smaller, faster bump on each beat the note is held
 // through, under a jitter that is the same on every drawing. Where no note
-// sounds, the grid alone. At a playhead: the three bars under it lit while a
-// note sounds, a hollow ball on the baseline while none does, and a flash
-// behind each note's start that comes on as the playhead reaches it and fades.
+// sounds, the grid alone. Under it, each beat's number in its bar. At a
+// playhead: the three bars under it lit while a note sounds, a hollow ball on
+// the baseline while none does, a flash behind each note's start that comes on
+// as the playhead reaches it and fades, and the number of its beat dark. Before
+// the graph's start (the count-in), the ball waits at the start.
 import { add, duration, type Duration } from "../music/duration";
 import { noteDuration, type Phrase } from "../music/phrase";
 
@@ -30,7 +32,14 @@ export const BAR_PITCH = 4;
 export const GRAPH_GREY = "#b4b2a9";
 export const GRAPH_LIT = "#0a84ff";
 export const GRAPH_FLASH = "#4cc764";
+/** The beat numbers' colours, after the operator's count-in mockup: the playhead's beat dark, the others light. */
+const NUMBER_DARK = "#1d1f22";
+const NUMBER_LIGHT = "#6b6a65";
 const SURFACE = "#ffffff";
+
+/** The beat numbers' row under the waveform, as a fraction of the graph's height, and their size within it. */
+const NUMBER_ROW = 0.2;
+const NUMBER_SIZE = 0.8;
 
 /** The envelope's decays, in beats: a start's taper, a held beat's bump, and the bump's rise before its beat. */
 const START_TAU = 0.2;
@@ -119,13 +128,17 @@ function barsOf(note: { start: number; end: number }, barsPerBeat: number): [num
 const n =(value: number) => String(Math.round(value * 1000) / 1000);
 
 /**
- * The graph as a self-contained SVG `width` by `height` pixels, its baseline
- * at mid-height, at `playhead` beats or, with none, with no cursor and no
- * flash. Back to front: the grid, a white knockout behind the bars so the grid
- * does not show between them, the flashes, the bars, the ball.
+ * The graph as a self-contained SVG `width` by `height` pixels: the waveform
+ * over the top of it, its baseline at that part's mid-height, and the beat
+ * numbers in a row under it. At `playhead` beats or, with none, with no
+ * cursor, no flash and no number dark; a negative playhead is the count-in
+ * before the graph's start. Back to front: the grid, a white knockout behind
+ * the bars so the grid does not show between them, the flashes, the bars, the
+ * ball, the numbers.
  */
 export function rhythmGraphSvg(graph: RhythmGraph, width: number, height: number, playhead: number | null = null): string {
-  const half = height / 2;
+  const row = NUMBER_ROW * height;
+  const half = (height - row) / 2;
   const beatWidth = width / graph.beats;
   const x = (beat: number) => beat * beatWidth;
   const barsPerBeat = Math.max(1, Math.round(beatWidth / BAR_PITCH));
@@ -184,11 +197,23 @@ export function rhythmGraphSvg(graph: RhythmGraph, width: number, height: number
   }
   parts.push(...bars);
 
-  // The ball over unsounded time, until the graph's end.
+  // The ball over unsounded time, until the graph's end, waiting at the start through the count-in.
   if (playhead !== null && sounding === undefined && playhead < graph.beats) {
     parts.push(
-      `<circle class="ball" cx="${n(x(playhead))}" cy="${n(half)}" r="${n(BALL_RADIUS * half)}" ` +
+      `<circle class="ball" cx="${n(x(Math.max(0, playhead)))}" cy="${n(half)}" r="${n(BALL_RADIUS * half)}" ` +
         `fill="${SURFACE}" stroke="${GRAPH_LIT}" stroke-width="${n(BALL_STROKE * half)}"/>`,
+    );
+  }
+
+  // Each beat's number in its bar, just after its tick: the one the playhead is in dark.
+  const now = playhead !== null && playhead >= 0 && playhead < graph.beats ? Math.floor(playhead) : -1;
+  const size = NUMBER_SIZE * row;
+  for (let beat = 0; beat < graph.beats; beat++) {
+    const dark = beat === now;
+    parts.push(
+      `<text class="${dark ? "number-now" : "number"}" x="${n(x(beat) + size / 6)}" y="${n(height - (row - size) / 2)}" ` +
+        `font-family="sans-serif" font-size="${n(size)}" font-weight="${dark ? 700 : 500}" ` +
+        `fill="${dark ? NUMBER_DARK : NUMBER_LIGHT}">${(beat % graph.beatsPerBar) + 1}</text>`,
     );
   }
   return (

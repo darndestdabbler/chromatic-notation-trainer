@@ -2,6 +2,7 @@ import {
   barGroups,
   curriculum,
   generateExercise,
+  leadInBeats,
   midiNumber,
   nextGroup,
   passEvents,
@@ -12,6 +13,7 @@ import {
   type BarGroup,
   type ExerciseParams,
   type Instrument,
+  type LeadIn,
   type Pass,
   type PitchRange,
 } from '@cnt/core';
@@ -55,8 +57,10 @@ export interface PlayerState {
   passes: PassCount;
   /** Scales the tempo. */
   speed: Speed;
-  /** Whether the metronome clicks each beat, in both passes. */
+  /** Whether the metronome clicks each beat of the bars, in both passes; the count-in clicks whatever it says. */
   click: boolean;
+  /** How long the count-in before every pass is: a full bar, or the bar's last two beats. */
+  leadIn: LeadIn;
   /** The note whose heads are lit, or none. */
   head: Cursor | null;
   /** Counts the passes started, so the screen knows when to run a new timeline. */
@@ -86,6 +90,7 @@ export type Action =
   | { type: 'setPasses'; passes: PassCount }
   | { type: 'setSpeed'; speed: Speed }
   | { type: 'setClick'; click: boolean }
+  | { type: 'setLeadIn'; leadIn: LeadIn }
   | { type: 'newSeed'; seed: number }
   /** To a group of a series of the program. */
   | { type: 'goTo'; series: number; group: number }
@@ -105,14 +110,15 @@ const EPSILON = 1e-9;
  * Stopped on the group's first pass, looping until Next, in the given mode
  * (the program unless given) on the given series (1 unless given) and group
  * (its first unless given), with the given à la carte parameters (series 1's
- * preset unless given), at the given speed (1x unless given) and with the
- * click off unless turned on.
+ * preset unless given), at the given speed (1x unless given), with the
+ * click off unless turned on and a full bar's count-in unless given.
  */
 export function initialState(
   seed: number,
   {
     speed = 1,
     click = false,
+    leadIn = 'full',
     mode = 'program',
     params,
     series = 1,
@@ -120,6 +126,7 @@ export function initialState(
   }: {
     speed?: Speed;
     click?: boolean;
+    leadIn?: LeadIn;
     mode?: Mode;
     params?: ExerciseParams;
     series?: number;
@@ -137,6 +144,7 @@ export function initialState(
     passes: null,
     speed,
     click,
+    leadIn,
     head: null,
     pass: 0,
   };
@@ -187,9 +195,11 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
     case 'setPasses':
       return { ...state, passes: action.passes };
     case 'setSpeed':
-      return { ...state, speed: action.speed, pass: playing(state) ? state.pass + 1 : state.pass };
+      return { ...state, speed: action.speed, ...again(state) };
     case 'setClick':
-      return { ...state, click: action.click, pass: playing(state) ? state.pass + 1 : state.pass };
+      return { ...state, click: action.click, ...again(state) };
+    case 'setLeadIn':
+      return { ...state, leadIn: action.leadIn, ...again(state) };
     case 'newSeed':
       return restart({ ...state, seed: action.seed, group: 0 });
     case 'goTo':
@@ -199,6 +209,14 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
     case 'setParams':
       return restart({ ...state, params: action.params, group: 0 });
   }
+}
+
+/**
+ * While playing, the current pass started again: a new pass, lit nothing
+ * until its first note is heard after its count-in. Otherwise no change.
+ */
+function again(state: PlayerState): Partial<PlayerState> {
+  return playing(state) ? { head: null, pass: state.pass + 1 } : {};
 }
 
 /** The state stopped on its (new) group's first pass, with a new pass. */
@@ -244,29 +262,56 @@ function bpm(state: PlayerState, group: BarGroup): number {
   return BASE_BPM * state.speed * (group.phrase.time.beatUnit / 4);
 }
 
+/** The beats of the count-in before each pass of a group, for the state's lead-in. */
+function leadIn(state: PlayerState, group: BarGroup): number {
+  return leadInBeats(group.phrase.time, state.leadIn);
+}
+
 /**
- * The beats of the current pass elapsed `position` seconds into it, up to the
- * group's beats: where the rhythm graph is played to. None when not playing,
- * or before the pass is heard.
+ * The beats of the group's bars elapsed `position` seconds into the current
+ * pass, up to the group's beats: where the rhythm graph is played to. Negative
+ * through the count-in, which comes before the bars. None when not playing, or
+ * before the pass is heard.
  */
 export function playhead(state: PlayerState, range: PitchRange, position: number): number | null {
   if (!playing(state) || position < 0) return null;
   const group = groups(state, range)[state.group];
   const { time, bars } = group.phrase;
-  return Math.min((position * bpm(state, group)) / 60, bars.length * time.beats);
+  return Math.min((position * bpm(state, group)) / 60 - leadIn(state, group), bars.length * time.beats);
+}
+
+/** Beats into the bars the count-in digit takes to fade, once the bars begin. */
+export const DIGIT_FADE = 0.35;
+
+/**
+ * The count-in digit `position` seconds into the current pass: the count whose
+ * click has been heard (in 4/4, 1 2 3 4, or 3 4) and the beats `since` it,
+ * the last count kept DIGIT_FADE beats into the bars as it fades. None outside
+ * the count-in.
+ */
+export function countIn(
+  state: PlayerState,
+  range: PitchRange,
+  position: number,
+): { count: number; since: number } | null {
+  const beat = playhead(state, range, position);
+  if (beat === null || beat >= DIGIT_FADE) return null;
+  const { beats } = groups(state, range)[state.group].phrase.time;
+  const heard = Math.min(Math.floor(beat), -1);
+  return { count: beats + 1 + heard, since: beat - heard };
 }
 
 /**
  * The current pass, in time order, as the core's `passEvents` gives it for
- * the pass's phase: a click on every beat only with the click on, the notes
- * sounding only in Listen, the heads lit in both passes, then the end.
- * Played at the state's speed.
+ * the pass's phase: the count-in's clicks, always, then a click on every beat
+ * of the bars only with the click on, the notes sounding only in Listen, the
+ * heads lit in both passes, then the end. Played at the state's speed.
  */
 export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange): Entry[] {
   if (!playing(state)) return [];
   const group = groups(state, range)[state.group];
   const { phase } = practice(state);
-  const events = passEvents(group.phrase, phase, state.click, instrument.transposition, bpm(state, group));
+  const events = passEvents(group.phrase, phase, state.click, instrument.transposition, bpm(state, group), leadIn(state, group));
   const { pass } = state;
   const entry = (at: number, fields: Partial<Entry>): Entry => ({
     at,

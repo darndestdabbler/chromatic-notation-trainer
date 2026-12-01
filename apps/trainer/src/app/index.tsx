@@ -39,6 +39,8 @@ import { fitMeasure, GRAPH_SPACES } from '@/layout/fitMeasure';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
+  countIn,
+  DIGIT_FADE,
   groups as playerGroups,
   initialState,
   PASS_COUNTS,
@@ -104,6 +106,7 @@ export default function PracticeScreen() {
     initialState(newSeed(), {
       speed: stored.speed,
       click: stored.click,
+      leadIn: stored.leadIn,
       mode: stored.mode,
       params: stored.alaCarte,
       series: stored.series,
@@ -123,6 +126,8 @@ export default function PracticeScreen() {
   );
   /** The beats of the pass heard so far, the rhythm graph's playhead; none before a pass is heard or out of one. */
   const [playhead, setPlayhead] = useState<number | null>(null);
+  /** The count-in digit at the playhead: the count heard and the beats since its click; none outside the count-in. */
+  const [digit, setDigit] = useState<{ count: number; since: number } | null>(null);
   /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
   const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
 
@@ -182,13 +187,14 @@ export default function PracticeScreen() {
   // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
   useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
 
-  // Follow the stored speed and click when they change.
+  // Follow the stored speed, click and lead-in when they change.
   useEffect(() => {
     if (stored.speed !== state.speed) dispatch({ type: 'setSpeed', speed: stored.speed });
     if (stored.click !== state.click) dispatch({ type: 'setClick', click: stored.click });
+    if (stored.leadIn !== state.leadIn) dispatch({ type: 'setLeadIn', leadIn: stored.leadIn });
     // Only a change of the stored values is followed; the player's own changes are stored first.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.speed, stored.click]);
+  }, [stored.speed, stored.click, stored.leadIn]);
 
   // Follow the stored mode, à la carte parameters and program's place: each is stored first, then followed here.
   useEffect(() => {
@@ -238,6 +244,7 @@ export default function PracticeScreen() {
   // and moves the rhythm graph's playhead to the same time.
   useEffect(() => {
     setPlayhead(null);
+    setDigit(null);
     const entries = timeline(state, instrument, range);
     // A pass a loop started ahead is taken over when it is this one, and silenced otherwise.
     const early = ahead.current;
@@ -262,6 +269,7 @@ export default function PracticeScreen() {
       const position = audioApiPort.now() - audioApiPort.latency() - start;
       const due = reached(entries, position);
       setPlayhead(playheadAt(state, range, position));
+      setDigit(countIn(state, range, position));
       for (; ticked < due; ticked++) dispatch({ type: 'tick', entry: entries[ticked] });
       if (ticked < entries.length) frame = requestAnimationFrame(follow);
     };
@@ -269,6 +277,7 @@ export default function PracticeScreen() {
     return () => {
       cancelAnimationFrame(frame);
       setPlayhead(null);
+      setDigit(null);
       sounds.forEach((cancel) => cancel());
       // A pass left before its end silences the pass it started ahead; one that ended hands it on.
       if (ticked < entries.length && ahead.current) {
@@ -445,8 +454,10 @@ export default function PracticeScreen() {
                   height={measure.height}
                 />
               </Pressable>
-              {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash. */}
+              {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
+                  and the beat numbers carrying on the count-in digit's count before it. */}
               <View style={{ width: measure.width, height: measure.graph.height }}>
+                {digit && <CountInDigit {...digit} right={measure.width - measure.graph.left} height={measure.graph.height} />}
                 <SvgXml
                   testID="rhythm-graph"
                   xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, playhead)}
@@ -870,6 +881,32 @@ function TransportButton({
   );
 }
 
+/** How much larger the count-in digit is drawn as its click is heard, and the beats it takes to settle. */
+const DIGIT_POP = 0.28;
+/** The digit's width against its height's, so it is narrow. */
+const DIGIT_NARROW = 0.7;
+const DIGIT_SETTLE = 0.12;
+
+/**
+ * The count-in digit: a single large, narrow numeral in the room before the
+ * rhythm graph's start, ending `right` pixels from the graph's box's right,
+ * popping on each count as its click is heard and fading as the bars begin.
+ */
+function CountInDigit({ count, since, right, height }: { count: number; since: number; right: number; height: number }) {
+  const pop = 1 + DIGIT_POP * Math.exp(-Math.min(since, 1) / DIGIT_SETTLE);
+  const opacity = Math.max(0, Math.min(1, (1 + DIGIT_FADE - since) / DIGIT_FADE));
+  return (
+    <Text
+      testID="count-in"
+      style={[
+        styles.digit,
+        { right, fontSize: height, lineHeight: height, opacity, transform: [{ scaleX: DIGIT_NARROW * pop }, { scaleY: pop }] },
+      ]}>
+      {count}
+    </Text>
+  );
+}
+
 function ListItem({ label, selected = false, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
   return (
     <Pressable
@@ -932,6 +969,7 @@ const styles = StyleSheet.create({
   instruction: { fontSize: 16, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   graph: { position: 'absolute', top: 0 },
+  digit: { position: 'absolute', top: 0, paddingRight: 6, fontWeight: '600', color: '#1d1f22', fontVariant: ['tabular-nums'] },
   transport: {
     flexDirection: 'row',
     alignItems: 'flex-start',

@@ -1,5 +1,6 @@
 import Slider from '@react-native-community/slider';
 import { router } from 'expo-router';
+import type { LeadIn } from '@cnt/core';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { SPEEDS } from '@/player/exercisePlayer';
@@ -9,13 +10,18 @@ const MODES: [Mode, string][] = [
   ['program', 'Training program'],
   ['a-la-carte', 'À la carte'],
 ];
+const LEAD_INS: [LeadIn, string][] = [
+  ['full', 'Full bar'],
+  ['two', 'Two beats'],
+];
 
 /**
  * The settings this device keeps: the practice mode, the instrument, the
- * player's speed and the palette, and the way to the pack screen.
+ * player's speed, the count-in's length and the palette, and the way to the
+ * pack screen.
  */
 export default function SettingsScreen() {
-  const { mode, instrument, speed, colourblindSafe } = useSettings();
+  const { mode, instrument, speed, leadIn, colourblindSafe } = useSettings();
 
   return (
     <View style={styles.screen}>
@@ -53,6 +59,17 @@ export default function SettingsScreen() {
           onValueChange={(i: number) => void settings.update({ speed: SPEEDS[Math.round(i)] })}
         />
         <Text style={styles.speed}>{speed}x</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Lead-in</Text>
+        {LEAD_INS.map(([value, label]) => (
+          <Choice
+            key={value}
+            label={label}
+            selected={leadIn === value}
+            onPress={() => void settings.update({ leadIn: value })}
+          />
+        ))}
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Colourblind-safe palette</Text>

@@ -66,8 +66,8 @@ export type { RhythmGraph } from "./notation/rhythmGraph";
 
 export { frequency, noteEvents, soundingPitch } from "./playback/note";
 export type { NoteEvent } from "./playback/note";
-export { clickEvents, passEvents, phraseEvents } from "./playback/phrase";
-export type { ClickEvent, PassEvents, PhraseEvent } from "./playback/phrase";
+export { clickEvents, leadInBeats, passEvents, phraseEvents } from "./playback/phrase";
+export type { ClickEvent, LeadIn, PassEvents, PhraseEvent } from "./playback/phrase";
 
 export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano } from "./instruments/instrument";
 export type { Instrument, Template } from "./instruments/instrument";

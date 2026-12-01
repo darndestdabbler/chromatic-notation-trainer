@@ -16,7 +16,7 @@ function fakeStorage(items: Record<string, string> = {}) {
 
 const EIGHTHS = { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' } as const;
 
-test("the defaults are the program from its first bar, 1x, the pack's own colours, the click off and the piano", () => {
+test("the defaults are the program from its first bar, 1x, the pack's own colours, the click off, a full bar's lead-in and the piano", () => {
   expect(DEFAULT_SETTINGS).toEqual({
     mode: 'program',
     alaCarte: EIGHTHS,
@@ -25,6 +25,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     speed: 1,
     colourblindSafe: false,
     click: false,
+    leadIn: 'full',
     instrument: 'piano',
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
@@ -51,6 +52,21 @@ test('update changes the settings at once, tells subscribers and keeps them for 
   const restarted = settingsStore(storage);
   await restarted.restore();
   expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, click: true, colourblindSafe: true });
+});
+
+test('the lead-in is a full bar by default; Two beats is kept across a restart, and an unknown value is read as a full bar', async () => {
+  const { storage, items } = fakeStorage();
+  const store = settingsStore(storage);
+  expect(store.get().leadIn).toBe('full');
+  await store.update({ leadIn: 'two' });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, leadIn: 'two' });
+  items.settings = JSON.stringify({ leadIn: 'three' });
+  const unknown = settingsStore(storage);
+  await unknown.restore();
+  expect(unknown.get().leadIn).toBe('full');
+  expect(readSettings(JSON.stringify({ leadIn: 2 })).leadIn).toBe('full');
 });
 
 test('update keeps the mode, the à la carte parameters and its key, the series and the group, and a restart restores them', async () => {

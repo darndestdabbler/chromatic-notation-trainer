@@ -222,8 +222,27 @@ function rhythmGraph(beats: number) {
   };
 }
 
-/** Milliseconds from Play to when the beat is heard: the pass's lead, then a second a beat at 1x. */
-const heard = (beat: number) => LEAD * 1000 + beat * 1000;
+/** The count-in before every pass of a 4/4 group at 1x, in seconds: a full bar, a beat a second. */
+const IN = 4;
+/** A whole-note group's pass at 1x, in seconds: its count-in, then its bar. */
+const PASS = IN + 4;
+/** Milliseconds from Play to when a beat of the bar is heard: the pass's lead, the count-in, then a second a beat at 1x. */
+const heard = (beat: number) => LEAD * 1000 + (IN + beat) * 1000;
+
+/** The count-in digit drawn before the rhythm graph, or none: its numeral and its opacity. */
+function digit() {
+  const drawn = screen.queryByTestId('count-in');
+  if (!drawn) return null;
+  const { opacity } = StyleSheet.flatten(drawn.props.style) as { opacity: number };
+  return { count: drawn.props.children as number, opacity };
+}
+
+/** The rhythm graph's dark beat number, from 1, or none. */
+function darkNumber() {
+  const { xml } = drawnSvg('rhythm-graph')!;
+  const now = xml.match(/<text class="number-now"[^>]*>(\d+)<\/text>/);
+  return now ? Number(now[1]) : null;
+}
 
 test('a whole-note group is one bar, its rhythm graph under it across the bar with a tick on each of its four beats and its end', async () => {
   await renderPractice();
@@ -278,10 +297,13 @@ test('with a fake audio clock, nothing is lit before the pass is heard, and the 
   await press('Play');
   expect(rhythmGraph(4).playhead).toBeNull();
   // Within the pass's lead nothing is heard yet, so nothing is lit.
-  await advance(heard(0) - 20);
+  await advance(LEAD * 1000 - 20);
   expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: false, flash: false, playhead: null });
+  // Through the count-in the ball waits at the graph's start, nothing lit.
+  await advance(heard(-1) - (LEAD * 1000 - 20));
+  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, flash: false, playhead: 0 });
   // A whole-note group at 1x: a beat a second, the lit bars at each beat within a frame and a bar of its time.
-  let elapsed = heard(0) - 20;
+  let elapsed = heard(-1);
   for (const beat of [0, 1, 2, 3]) {
     await advance(heard(beat) + 20 - elapsed);
     elapsed = heard(beat) + 20;
@@ -302,35 +324,102 @@ test('the lit bars start again from the left at each pass, in Listen and in Your
   await advance(heard(3.5));
   expect(rhythmGraph(4).playhead).toBeGreaterThan(3);
   expect(instruction().props.children).toBe('Listen');
-  // Into Your turn: once the screen has rendered the pass, the lit bars are back at its start, the note's start flashing.
+  // Into Your turn: once the screen has rendered the pass, the ball waits at the start through its count-in.
   await advance(500);
   await advance(LATE);
   expect(instruction().props.children).toBe('Your turn');
+  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, playhead: 0 });
+  // Then the lit bars from the bar's start, the note's start flashing.
+  await advance(IN * 1000);
   expect(rhythmGraph(4).playhead).toBeLessThan(0.1);
   expect(rhythmGraph(4).flash).toBe(true);
   await advance(2000);
   expect(rhythmGraph(4).playhead).toBeGreaterThan(1.9);
   expect(rhythmGraph(4).playhead).toBeLessThan(2.2);
   expect(rhythmGraph(4).lit).toBe(3);
-  // And again into the next Listen, four seconds after Your turn began.
+  // And again into the next Listen, a pass after Your turn began.
   await advance(2000 - LATE);
   await advance(LATE);
   expect(instruction().props.children).toBe('Listen');
-  expect(rhythmGraph(4).playhead).toBeLessThan(0.1);
+  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, playhead: 0 });
   await press('Pause');
   expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: false, flash: false, playhead: null });
+});
+
+test('the count-in digit counts 1 to 4 with the clicks before each pass, the click off, the ball waiting, then the beat numbers count on', async () => {
+  await renderPractice();
+  const { heads } = measure();
+  expect(digit()).toBeNull();
+  await press('Play');
+  // Each pass's count-in is heard with the click off: its four clicks, the first accented, before the bar.
+  const listen = reduce(initialState(SEED), { type: 'play' });
+  expect(practice(listen).phase).toBe('listen');
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(listen), ...passCalls(after(listen), PASS)]);
+  const clicks = [listen, after(listen)].flatMap((state, p) =>
+    timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + PASS * p]] : [])),
+  );
+  expect(clicks).toEqual([0, 1, 2, 3, 8, 9, 10, 11].map((t) => [t % PASS === 0, t]));
+  let elapsed = 0;
+  const to = async (ms: number) => {
+    await advance(ms - elapsed);
+    elapsed = ms;
+  };
+  for (const [pass, phase] of ['Listen', 'Your turn'].entries()) {
+    const shift = pass * PASS * 1000;
+    // Each count as its click is heard, popping, the ball at the graph's start, no head lit and no beat number dark.
+    for (const count of [1, 2, 3, 4]) {
+      // A pass begins in the frame after the one that ends the pass before, once the screen has rendered it.
+      await to(shift + heard(count - 1 - IN) + 20);
+      await to(shift + heard(count - 1 - IN) + 40);
+      expect(instruction().props.children).toBe(phase);
+      expect(digit()).toMatchObject({ count, opacity: 1 });
+      expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, playhead: 0 });
+      expect(darkNumber()).toBeNull();
+      expect(measure().highlighted).toEqual([]);
+    }
+    // As the bar begins the digit fades, and the beat numbers take up the count from the bar's first beat.
+    await to(shift + heard(0) + 100);
+    expect(digit()!.count).toBe(4);
+    expect(digit()!.opacity).toBeLessThan(1);
+    expect(darkNumber()).toBe(1);
+    expect(measure().highlighted).toEqual(heads);
+    await to(shift + heard(1) + 40);
+    expect(digit()).toBeNull();
+    expect(darkNumber()).toBe(2);
+    await to(shift + heard(3) + 20);
+    expect(darkNumber()).toBe(4);
+  }
+});
+
+test('Next mid-count-in moves to the next group, silencing the count-in, and counts in again', async () => {
+  await renderPractice();
+  await press('Play');
+  await advance(heard(-2) + 20);
+  expect(digit()!.count).toBe(3);
+  const set = [...cancels];
+  play.mockClear();
+  await press('Next');
+  expect(screen.getByText('Series 1 · bar 2 of 8')).toBeTruthy();
+  for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
+  // The next group's pass starts from its own count-in.
+  expect(digit()).toBeNull();
+  const first = reduce({ ...initialState(SEED), group: 1 }, { type: 'play' });
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), PASS)]);
+  await advance(heard(-IN) + 20);
+  expect(digit()).toMatchObject({ count: 1 });
+  expect(rhythmGraph(4)).toMatchObject({ ball: true, playhead: 0 });
 });
 
 /** The instruction shown under the measure. */
 const instruction = () => screen.getByText(/^(Listen|Your turn)$/);
 
-/** The instruction shown in each of the first `count` passes of a whole-note group at 1x, four seconds each. */
+/** The instruction shown in each of the first `count` passes of a whole-note group at 1x, its count-in and its bar each. */
 async function instructions(count: number) {
   const shown: string[] = [];
   await press('Play');
   for (let i = 0; i < count; i++) {
     shown.push(instruction().props.children);
-    await advance(i === 0 ? 4000 + LATE : 4000);
+    await advance(i === 0 ? PASS * 1000 + LATE : PASS * 1000);
   }
   return shown;
 }
@@ -352,15 +441,16 @@ test('Your turn sounds nothing for the same time as Listen and lights its heads 
   await renderPractice();
   const { heads } = measure();
   await press('Play');
-  // Listen sounds the whole note; Your turn, started ahead, sounds nothing.
-  expect(play).toHaveBeenCalledTimes(1);
+  // Listen sounds its count-in and the whole note; Your turn, started ahead, its count-in alone.
+  expect(play).toHaveBeenCalledTimes(IN + 1 + IN);
   play.mockClear();
-  // Your turn begins after Listen's four seconds and sets the next Listen ahead: its note alone.
-  await advance(4000 + LATE);
+  // Your turn begins after Listen's pass and sets the next Listen ahead: its count-in and its note.
+  await advance(PASS * 1000 + LATE);
   expect(instruction().props.children).toBe('Your turn');
-  expect(play).toHaveBeenCalledTimes(1);
-  // Its head is lit in time, once the screen has rendered the pass.
-  await advance(LATE);
+  expect(play).toHaveBeenCalledTimes(IN + 1);
+  // No head lit through its count-in; its head lit in time, once the screen has rendered the pass.
+  expect(measure().highlighted).toEqual([]);
+  await advance(IN * 1000);
   expect(measure().highlighted).toEqual(heads);
   await advance(4000);
   expect(instruction().props.children).toBe('Listen');
@@ -372,8 +462,8 @@ test('no pass is marked "½ speed": every pass plays at full speed', async () =>
   expect(instruction().props.children).toBe('Listen');
   expect(screen.queryByText('½ speed')).toBeNull();
   await press('Play');
-  // A bar of half notes at 1x: four seconds a pass.
-  await advance(4000 + LATE);
+  // A bar of half notes at 1x: its count-in and its bar, eight seconds a pass.
+  await advance(PASS * 1000 + LATE);
   expect(instruction().props.children).toBe('Your turn');
   expect(screen.queryByText('½ speed')).toBeNull();
 });
@@ -382,29 +472,50 @@ test('the Click toggle is off by default, and turning it on keeps it and clicks 
   await renderPractice();
   expect(button('Click off').props.accessibilityState).toMatchObject({ selected: false });
   await press('Play');
-  // With the click off, Listen sounds its note alone and Your turn nothing.
+  // With the click off, Listen sounds its count-in and its note, and Your turn its count-in alone.
   const silent = reduce(initialState(SEED), { type: 'play' });
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), 4)]);
-  expect(play).toHaveBeenCalledTimes(1);
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
+  expect(play).toHaveBeenCalledTimes(IN + 1 + IN);
   play.mockClear();
   await press('Click off');
   expect(button('Click on').props.accessibilityState).toMatchObject({ selected: true });
   expect(settings.get().click).toBe(true);
-  // The pass starts again with the click: Listen's four beats and its note, then Your turn's four beats, ahead.
+  // The pass starts again with the click: Listen's count-in, four beats and its note, then Your turn's, ahead.
   const clicked = reduce(initialState(SEED, { click: true }), { type: 'play' });
-  const calls = [...passCalls(clicked), ...passCalls(after(clicked), 4)];
+  const calls = [...passCalls(clicked), ...passCalls(after(clicked), PASS)];
   expect(rounded(play.mock.calls)).toEqual(calls);
-  // A click on every beat of both passes, each downbeat accented.
+  // A click on every beat of both passes, their count-ins and bars, each downbeat accented.
   const clicks = [clicked, after(clicked)].flatMap((state, p) =>
-    timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + 4 * p]] : [])),
+    timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + PASS * p]] : [])),
   );
-  expect(clicks).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((beat) => [beat % 4 === 0, beat]));
-  expect(calls).toContainEqual([CLICK_SAMPLE, ACCENT_RATE, 4]);
+  expect(clicks).toEqual(Array.from({ length: 2 * PASS }, (_, beat) => [beat % 4 === 0, beat]));
+  expect(calls).toContainEqual([CLICK_SAMPLE, ACCENT_RATE, IN]);
   play.mockClear();
   await press('Click on');
   expect(button('Click off')).toBeTruthy();
   expect(settings.get().click).toBe(false);
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), 4)]);
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
+});
+
+test('a lead-in of two beats kept is where the screen starts: each pass counts in 3 and 4, the click off, then its bar', async () => {
+  await act(() => settings.update({ leadIn: 'two' }));
+  await renderPractice();
+  await press('Play');
+  const two = reduce(initialState(SEED, { leadIn: 'two' }), { type: 'play' });
+  // A whole-note group at 1x: two beats of count-in and four of bar a pass.
+  const pass = 2 + 4;
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(two), ...passCalls(after(two), pass)]);
+  const clicks = [two, after(two)].flatMap((state, p) =>
+    timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + pass * p]] : [])),
+  );
+  // Only the count-in's two clicks before each bar, neither a downbeat.
+  expect(clicks).toEqual([[false, 0], [false, 1], [false, pass], [false, pass + 1]]);
+  expect(timeline(two, piano, RANGE).find((e) => e.sound?.kind === 'note')!.at).toBe(2);
+  // The digit counts 3, then 4.
+  await advance(LEAD * 1000 + 40);
+  expect(digit()!.count).toBe(3);
+  await advance(1000);
+  expect(digit()!.count).toBe(4);
 });
 
 test('a click kept on is where the screen starts', async () => {
@@ -412,8 +523,8 @@ test('a click kept on is where the screen starts', async () => {
   await renderPractice();
   expect(button('Click on').props.accessibilityState).toMatchObject({ selected: true });
   await press('Play');
-  // Listen's four clicks and its note, and Your turn's four clicks.
-  expect(play).toHaveBeenCalledTimes(9);
+  // Listen's count-in, its four clicks and its note, and Your turn's count-in and four clicks.
+  expect(play).toHaveBeenCalledTimes(IN + 4 + 1 + IN + 4);
 });
 
 test('the screen starts on the kept series and bars, and keeps each move by Next and back', async () => {
@@ -455,9 +566,11 @@ test('with a fake audio clock and an output latency, no head is lit before its n
   expect(heads).toHaveLength(8);
   expect(highlighted).toEqual([]);
   await press('Play');
-  // Two bars of quarters at 1x: Listen sounds a note a second for eight seconds, then Your turn lights each head in
-  // the same time; a note is heard the lead and the latency after its time.
+  // Two bars of quarters at 1x: after its count-in Listen sounds a note a second for eight seconds, then Your turn,
+  // after its own, lights each head in the same time; a note is heard the lead and the latency after its time.
   const heard = (seconds: number) => (seconds + LEAD + 0.1) * 1000;
+  /** The time in seconds of the note `beat` of the two passes: each pass its count-in, then its eight beats. */
+  const time = (beat: number) => Math.floor(beat / 8) * (IN + 8) + IN + (beat % 8);
   let elapsed = 0;
   const to = async (ms: number) => {
     await advance(ms - elapsed);
@@ -465,11 +578,11 @@ test('with a fake audio clock and an output latency, no head is lit before its n
   };
   for (let beat = 0; beat < 16; beat++) {
     const note = beat % 8;
-    await to(heard(beat) - 10);
-    expect(measure().highlighted).toEqual(beat === 0 ? [] : [heads[(beat - 1) % 8]]);
-    // A pass's first head is lit in the frame after the one that ends the pass before, once the screen has rendered it.
-    await to(heard(beat) + 20);
-    await to(heard(beat) + 40);
+    await to(heard(time(beat)) - 10);
+    // No head lit through a pass's count-in.
+    expect(measure().highlighted).toEqual(note === 0 ? [] : [heads[note - 1]]);
+    await to(heard(time(beat)) + 20);
+    await to(heard(time(beat)) + 40);
     expect(measure().highlighted).toEqual([heads[note]]);
   }
 });
@@ -492,12 +605,14 @@ const rounded = (calls: unknown[][]) => calls.map(([sample, rate, at]) => [sampl
 test('play starts the pass and the one after it on the audio clock, each sound delayed to its time at the speed', async () => {
   await renderPractice();
   await press('Play');
-  // A whole-note group at 1x: Listen's note, then Your turn from where it ends, silent, with the click off.
+  // A whole-note group at 1x: Listen's count-in and note, then Your turn from where it ends, its count-in alone, with
+  // the click off.
   const first = reduce(initialState(SEED), { type: 'play' });
-  const atOne = [...passCalls(first), ...passCalls(after(first), 4)];
+  const atOne = [...passCalls(first), ...passCalls(after(first), PASS)];
   expect(rounded(play.mock.calls)).toEqual(atOne);
   expect(timeline(first, piano, RANGE).filter((e) => e.sound?.kind === 'note')).toHaveLength(1);
-  expect(timeline(after(first), piano, RANGE).filter((e) => e.sound)).toHaveLength(0);
+  expect(timeline(after(first), piano, RANGE).filter((e) => e.sound?.kind === 'note')).toHaveLength(0);
+  expect(timeline(after(first), piano, RANGE).filter((e) => e.sound?.kind === 'click')).toHaveLength(IN);
   // The heads follow the audio clock, and following them within a pass starts no sound.
   play.mockClear();
   await advance(3000);
@@ -508,7 +623,7 @@ test('play starts the pass and the one after it on the audio clock, each sound d
   play.mockClear();
   await press('Play');
   const slow = reduce(initialState(SEED, { speed: 0.5 }), { type: 'play' });
-  const atHalf = [...passCalls(slow), ...passCalls(after(slow), 8)];
+  const atHalf = [...passCalls(slow), ...passCalls(after(slow), 2 * PASS)];
   expect(rounded(play.mock.calls)).toEqual(atHalf);
   // Twice as long at half the speed, each sound at the same rate.
   expect(atHalf.map(([sample, rate, at]) => [sample, rate, (at as number) / 2])).toEqual(atOne);
@@ -530,32 +645,35 @@ test("each pass's next sounds from where it ends, and the next pass's head is li
   // Rounded to the microsecond; adding 0 makes a rounded -0 a 0.
   const beats = () => [...new Set(times.map((t) => Math.round((t - opened - LEAD) * 1e6) / 1e6 + 0))];
   await press('Play');
-  // Listen's beats from 0 to 3 with its note, then Your turn's from 4 to 7: set to sound as Play is pressed.
-  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  // Listen's count-in from 0 to 3 and its beats from 4 to 7 with its note, then Your turn's from 8 to 15: set to
+  // sound as Play is pressed.
+  expect(beats()).toEqual(Array.from({ length: 2 * PASS }, (_, beat) => beat));
   const heard = (seconds: number) => (seconds + LEAD + 0.1) * 1000;
-  // Listen's head is lit when its note is heard, and stays lit to the pass's end.
-  await advance(heard(0) - 10);
+  // Listen's head is lit when its note is heard, after the count-in, and stays lit to the pass's end.
+  await advance(heard(IN) - 10);
   expect(measure().highlighted).toEqual([]);
   await advance(20);
   expect(measure().highlighted).toEqual(heads);
-  await advance(heard(4) - 10 - heard(0) - 10);
+  await advance(heard(PASS) - 10 - heard(IN) - 10);
   expect(measure().highlighted).toEqual(heads);
-  // The frame that ends Listen lights nothing, then, once the screen has rendered it, Your turn lights its head.
+  // The frame that ends Listen lights nothing, nor does Your turn's count-in; its head is lit when its bar begins.
   await advance(30);
   expect(measure().highlighted).toEqual([]);
-  await advance(20);
+  await advance(IN * 1000 - 30);
+  expect(measure().highlighted).toEqual([]);
+  await advance(40);
   expect(measure().highlighted).toEqual(heads);
-  // Your turn, now playing, sets the next Listen to sound from 8, where it ends.
-  expect(beats()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  // Your turn, now playing, sets the next Listen to sound from 16, where it ends.
+  expect(beats()).toEqual(Array.from({ length: 3 * PASS }, (_, beat) => beat));
 });
 
 test('pausing cancels every sound set for the pass and for the next one started ahead', async () => {
   await act(() => settings.update({ click: true }));
   await renderPractice();
   await press('Play');
-  // With the click on, Listen's four clicks and its note, and Your turn's four clicks.
+  // With the click on, Listen's count-in, four clicks and note, and Your turn's count-in and four clicks.
   const set = [...cancels];
-  expect(set).toHaveLength(9);
+  expect(set).toHaveLength(IN + 4 + 1 + IN + 4);
   await advance(2000);
   await press('Pause');
   for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
@@ -635,7 +753,7 @@ test('holding back goes to the first group', async () => {
 test("next mid-pass plays the next group from its first pass, silencing the group before", async () => {
   await renderPractice();
   await press('Play');
-  await advance(5500); // into Your turn
+  await advance(PASS * 1000 + 1500); // into Your turn
   const set = [...cancels];
   play.mockClear();
   await press('Next');
@@ -645,7 +763,7 @@ test("next mid-pass plays the next group from its first pass, silencing the grou
   // Its Listen sounds its note, and its Your turn, started ahead, nothing.
   const first = reduce({ ...initialState(SEED), group: 1 }, { type: 'play' });
   expect(practice(first).phase).toBe('listen');
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), 4)]);
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), PASS)]);
 });
 
 test('the loop button steps through ∞ and the counts of pairs, its caption and name following', async () => {
@@ -665,18 +783,18 @@ test('a count set in Your turn that makes it the last silences the next Listen, 
   await act(() => settings.update({ click: true }));
   await renderPractice();
   await press('Play');
-  // Into Your turn, which sets the next Listen ahead: its four clicks and its note.
-  await advance(4000 + LATE);
+  // Into Your turn, which sets the next Listen ahead: its count-in, its four clicks and its note.
+  await advance(PASS * 1000 + LATE);
   expect(instruction().props.children).toBe('Your turn');
-  const next = cancels.slice(-5);
-  expect(cancels).toHaveLength(14);
+  const next = cancels.slice(-(IN + 4 + 1));
+  expect(cancels).toHaveLength(3 * (IN + 4) + 2);
   await press('Passes: ∞');
   expect(button('Passes: 1')).toBeTruthy();
   for (const cancel of next) expect(cancel).toHaveBeenCalledTimes(1);
   // Your turn plays on to its end, and the pair stops there.
   await advance(1000);
   expect(button('Pause')).toBeTruthy();
-  await advance(3000);
+  await advance(PASS * 1000 - 1000);
   expect(button('Play')).toBeTruthy();
   expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
 });
@@ -686,10 +804,10 @@ test('a count set in Listen lets Your turn play, then stops', async () => {
   await press('Play');
   await press('Passes: ∞');
   expect(button('Passes: 1')).toBeTruthy();
-  await advance(4000 + LATE);
+  await advance(PASS * 1000 + LATE);
   expect(instruction().props.children).toBe('Your turn');
   expect(button('Pause')).toBeTruthy();
-  await advance(4000);
+  await advance(PASS * 1000);
   expect(button('Play')).toBeTruthy();
 });
 
@@ -700,14 +818,14 @@ test('with a count of pairs set, play stops on the same group when the pairs are
   await press('Passes: 1');
   expect(button('Passes: 2')).toBeTruthy();
   await press('Play');
-  // Two pairs of a whole note at 1x: four passes of four seconds.
-  await advance(4000 + LATE);
+  // Two pairs of a whole note at 1x: four passes, each its count-in and its bar.
+  await advance(PASS * 1000 + LATE);
   expect(button('Pause')).toBeTruthy();
   // The screen renders each pass before the next.
   for (const phase of ['Your turn', 'Listen', 'Your turn']) {
     expect(instruction().props.children).toBe(phase);
     expect(button('Pause')).toBeTruthy();
-    await advance(4000);
+    await advance(PASS * 1000);
   }
   expect(button('Play')).toBeTruthy();
   expect(screen.getByText('Series 1 · bar 3 of 8')).toBeTruthy();
@@ -778,17 +896,17 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
 
   expect(preload.mock.calls.at(-1)![0]).toEqual([...Object.values(BANKS.mandolin), CLICK_SAMPLE]);
   await press('Play');
-  // The first note, at the start of Listen.
+  // The first note, at the start of Listen's bar, after its count-in.
   // The banks' samples fall between each other's, so the rate tells which bank sounded.
   const { sample, rate } = bankSample('mandolin', written);
   expect(rate).not.toBeCloseTo(bankSample('piano', written).rate, 10);
-  expect(rounded(play.mock.calls)).toContainEqual([sample, rate, 0]);
+  expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
 });
 
 test('choosing another instrument while playing pauses, so nothing scheduled with the old one sounds', async () => {
   await renderPractice();
   await press('Play');
-  await advance(4500); // through Listen and into Your turn
+  await advance(PASS * 1000 + 500); // through Listen and into Your turn
   expect(button('Pause')).toBeTruthy();
   const pass = [...cancels];
   await press('Instrument: Piano');
@@ -1017,6 +1135,7 @@ test("the program opens on series 1's first bar with the C major scale card: dra
 
   expect(cardBars().flatMap((bar) => bar.heads)).toHaveLength(8);
   expect(cardLit()).toEqual([[0, 0]]);
+  // The card is not a pass: no count-in, its first note at once.
   expect(play.mock.calls).toEqual(pianoCalls(C_MAJOR));
   play.mockClear();
   await press('Hear the scale');

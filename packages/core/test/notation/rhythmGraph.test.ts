@@ -17,10 +17,10 @@ const graphOf = (bars: string) => rhythmGraph(parsePhrase(`\\time 4/4 \\key c \\
 /** The notes' spans as [start, end] rows. */
 const spans = (bars: string) => graphOf(bars).notes.map((note) => [note.start, note.end]);
 
-/** A bar's graph 400 by 40 pixels: 100 pixels a beat, the baseline at 20. */
+/** A bar's graph 400 by 50 pixels: 100 pixels a beat, the waveform 40 high with its baseline at 20, the numbers under it. */
 const svgOf = (bars: string, playhead: number | null = null) => {
   const graph = graphOf(bars);
-  return rhythmGraphSvg(graph, graph.beats * 100, 40, playhead);
+  return rhythmGraphSvg(graph, graph.beats * 100, 50, playhead);
 };
 
 /** Every element of an SVG of the given class, with its attributes. */
@@ -29,6 +29,15 @@ function parts(svg: string, kind: string): Record<string, string>[] {
     Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1], a[2]])),
   );
 }
+
+/** The beat numbers of an SVG, in order, each with its x, its text and whether it is dark. */
+const numbers = (svg: string) =>
+  [...svg.matchAll(/<text class="(number|number-now)" x="([^"]*)"[^>]* fill="([^"]*)">(\d+)<\/text>/g)].map((m) => ({
+    x: Number(m[2]),
+    text: m[4],
+    dark: m[1] === "number-now",
+    fill: m[3],
+  }));
 
 /** The waveform's bars, lit or not, as their centre in beats (at 100 pixels a beat) and their half-height in pixels. */
 const bars = (svg: string) =>
@@ -66,7 +75,7 @@ test("rhythmGraph gives a rest nothing, and a tie lengthens the note before it",
 
 test("rhythmGraphSvg draws the grid: a baseline, a tall tick on every beat and a short one on every half beat", () => {
   const svg = svgOf("c'1");
-  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 400 40" width="400" height="40">/);
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 400 50" width="400" height="50">/);
   assert.deepEqual(parts(svg, "baseline").map((l) => [l.x1, l.x2, l.y1, l.y2]), [["0", "400", "20", "20"]]);
   const ticks = parts(svg, "tick");
   const halves = parts(svg, "half-tick");
@@ -191,7 +200,8 @@ test("rhythmGraphSvg flashes behind a note's start as the playhead reaches it, f
   assert.ok(Number(fading.opacity) < peak && Number(fading.opacity) > 0);
   // A beat later the flash at beat 1 is gone, and beat 2's is on.
   assert.deepEqual(at(2).map((f) => Number(f.x)), [190]);
-  // Before a start, even just before it, nothing.
+  // Before a start, even just before it, nothing; nor in the count-in.
+  assert.deepEqual(at(-0.5), []);
   assert.deepEqual(parts(svgOf("r4 c'2.", 0.5), "flash"), []);
   assert.deepEqual(parts(svgOf("r4 c'2.", 0.97), "flash"), []);
   assert.deepEqual(parts(svgOf("r4 c'2.", 0.9999), "flash"), []);
@@ -200,4 +210,41 @@ test("rhythmGraphSvg flashes behind a note's start as the playhead reaches it, f
   // The flash is behind the bars.
   const svg = svgOf("c'4 d'4 e'2", 1);
   assert.ok(svg.indexOf('class="flash"') < svg.indexOf('class="bar"'));
+});
+
+test("rhythmGraphSvg numbers each beat in its bar just after its tick, under the waveform, all light with no playhead", () => {
+  const svg = svgOf("c'4 d'4 e'4 f'4 | g'4 a'4 b'4 c''4");
+  const drawn = numbers(svg);
+  assert.deepEqual(drawn.map((d) => d.text), ["1", "2", "3", "4", "1", "2", "3", "4"]);
+  drawn.forEach((d, beat) => assert.ok(d.x > beat * 100 && d.x < beat * 100 + 10, `beat ${beat + 1} at its tick`));
+  assert.ok(drawn.every((d) => !d.dark && d.fill === "#6b6a65"));
+  // Under the waveform: the numbers' baseline in the row below the 40 pixels of waveform.
+  for (const [, y] of svg.matchAll(/<text [^>]* y="([^"]*)"/g)) assert.ok(Number(y) > 40 && Number(y) <= 50);
+  const waltz = rhythmGraph(parsePhrase("\\time 3/4 \\key c \\major c'4 d'4 e'4 | f'2."));
+  assert.deepEqual(numbers(rhythmGraphSvg(waltz, 600, 50)).map((d) => d.text), ["1", "2", "3", "1", "2", "3"]);
+});
+
+test("rhythmGraphSvg darkens the number of the beat the playhead is in, and only that one", () => {
+  const phrase = "c'4 d'4 e'4 f'4 | g'1";
+  for (const [playhead, beat] of [[0, 0], [1.5, 1], [4, 4], [7.99, 7]]) {
+    const drawn = numbers(svgOf(phrase, playhead));
+    assert.deepEqual(drawn.filter((d) => d.dark).map((d) => drawn.indexOf(d)), [beat], `at ${playhead}`);
+    assert.equal(drawn[beat].fill, "#1d1f22");
+  }
+  // At the graph's end, none.
+  assert.ok(numbers(svgOf(phrase, 8)).every((d) => !d.dark));
+});
+
+test("rhythmGraphSvg at a negative playhead, the count-in, has the ball waiting at the start, nothing lit and no number dark", () => {
+  for (const playhead of [-4, -2.5, -0.01]) {
+    for (const phrase of ["c'1", "r4 c'2."]) {
+      const svg = svgOf(phrase, playhead);
+      const [ball] = parts(svg, "ball");
+      assert.equal(Number(ball.cx), 0, `${phrase} at ${playhead}`);
+      assert.equal(Number(ball.cy), 20);
+      assert.deepEqual(parts(svg, "lit"), []);
+      assert.deepEqual(parts(svg, "flash"), []);
+      assert.ok(numbers(svg).every((d) => !d.dark));
+    }
+  }
 });

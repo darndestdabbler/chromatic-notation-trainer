@@ -10,6 +10,8 @@ import {
 } from '@cnt/core';
 
 import {
+  countIn,
+  DIGIT_FADE,
   groups,
   initialState,
   PASS_COUNTS,
@@ -55,6 +57,8 @@ const WHOLE = 0;
 const QUARTERS = { series: 14, group: 0 };
 
 const PAIR = ['listen', 'your-turn'];
+/** The count-in before every pass of a 4/4 group at 1x: a full bar, four beats of a second. */
+const IN = 4;
 
 const kinds = (entries: Entry[]) => ({
   clicks: entries.filter((e) => e.sound?.kind === 'click').map((e) => e.at),
@@ -74,6 +78,7 @@ test('the player starts stopped on series 1, its first group, looping until Next
     passes: null,
     speed: 1,
     click: false,
+    leadIn: 'full',
     head: null,
   });
   expect(state).not.toHaveProperty('halfSpeedFirst');
@@ -110,16 +115,16 @@ test('Listen sounds the notes and lights their heads in time, at full speed, wit
   let state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   const entries = timeline(state, mandolin, RANGE);
   const { notes, heads, end } = kinds(entries);
-  const times = [0, 1, 2, 3, 4, 5, 6, 7];
+  const times = [0, 1, 2, 3, 4, 5, 6, 7].map((t) => t + IN);
   // The rhythm graph shows the beats: no entry is a beat marker's.
   expect(entries.every((e) => !('beat' in e))).toBe(true);
   expect(notes).toEqual(times);
   expect(heads.map(([, head]) => head)).toEqual([0, 1].flatMap((bar) => [0, 1, 2, 3].map((note) => ({ bar, note }))));
-  expect(end).toMatchObject({ at: 8, end: true });
+  expect(end).toMatchObject({ at: 8 + IN, end: true });
   const group = groups(state, RANGE)[0];
   const midis = entries.flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : []));
   expect(midis).toEqual(group.phrase.bars.flat().map((n) => midiNumber(n.pitch!)));
-  state = tickUntil(state, 2.5);
+  state = tickUntil(state, 2.5 + IN);
   expect(state).toMatchObject({ head: { bar: 0, note: 2 } });
   expect(state).not.toHaveProperty('beat');
 });
@@ -129,29 +134,125 @@ test('Your turn leaves the notes silent for the same time and lights the heads i
   expect(state.played).toBe(1);
   const { notes, heads, end } = kinds(timeline(state, mandolin, RANGE));
   expect(notes).toEqual([]);
-  expect(heads.map(([at]) => at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-  expect(end).toMatchObject({ at: 8, end: true });
+  expect(heads.map(([at]) => at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((t) => t + IN));
+  expect(end).toMatchObject({ at: 8 + IN, end: true });
 });
 
-test('with the click off no pass clicks; with it on both passes click every beat, the downbeats accented', () => {
+/** The accents of a pass's clicks, in order. */
+const accents = (entries: Entry[]) => entries.flatMap((e) => (e.sound?.kind === 'click' ? [e.sound.accent] : []));
+const BAR_ACCENTS = [true, false, false, false];
+
+test('with the click off both passes click only their count-in; with it on, every beat of the bars after it too, the downbeats accented', () => {
   const off = run(initialState(5, { ...QUARTERS }), { type: 'play' });
-  expect(kinds(timeline(off, mandolin, RANGE)).clicks).toEqual([]);
-  expect(kinds(timeline(tickPass(off), mandolin, RANGE)).clicks).toEqual([]);
+  for (const state of [off, tickPass(off)]) {
+    const entries = timeline(state, mandolin, RANGE);
+    expect(kinds(entries).clicks).toEqual([0, 1, 2, 3]);
+    expect(accents(entries)).toEqual(BAR_ACCENTS);
+  }
   const on = run(initialState(5, { ...QUARTERS, click: true }), { type: 'play' });
   for (const state of [on, tickPass(on)]) {
     const entries = timeline(state, mandolin, RANGE);
-    expect(kinds(entries).clicks).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    const accents = entries.flatMap((e) => (e.sound?.kind === 'click' ? [e.sound.accent] : []));
-    expect(accents).toEqual([true, false, false, false, true, false, false, false]);
+    expect(kinds(entries).clicks).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(accents(entries)).toEqual([...BAR_ACCENTS, ...BAR_ACCENTS, ...BAR_ACCENTS]);
   }
+});
+
+test('every pass, Listen and Your turn, opens with four counted clicks before the bars, the click off, and no head lit until the bars begin', () => {
+  let state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
+  for (const phase of ['listen', 'your-turn', 'listen']) {
+    expect(practice(state).phase).toBe(phase);
+    const { clicks, notes, heads } = kinds(timeline(state, mandolin, RANGE));
+    expect(clicks).toEqual([0, 1, 2, 3]);
+    expect(Math.min(...heads.map(([at]) => at as number), ...notes)).toBe(IN);
+    // The digit counts 1 to 4 with the clicks.
+    expect([0, 1, 2, 3].map((t) => countIn(state, RANGE, t)?.count)).toEqual([1, 2, 3, 4]);
+    expect(tickUntil(state, IN).head).toBeNull();
+    expect(tickUntil(state, IN + 0.001).head).toEqual({ bar: 0, note: 0 });
+    state = tickPass(state);
+  }
+});
+
+test('the count-in digit is the count heard, timed from its click, kept fading into the bars, and none outside the count-in', () => {
+  const state = run(initialState(5, { ...QUARTERS }), { type: 'play' });
+  expect(countIn(state, RANGE, 0)).toEqual({ count: 1, since: 0 });
+  expect(countIn(state, RANGE, 2.5)).toEqual({ count: 3, since: 0.5 });
+  expect(countIn(state, RANGE, 3.999)!.count).toBe(4);
+  // Into the bars, the last count fades for DIGIT_FADE beats, then is gone.
+  expect(countIn(state, RANGE, IN)).toEqual({ count: 4, since: 1 });
+  expect(countIn(state, RANGE, IN + DIGIT_FADE - 0.01)).toEqual({ count: 4, since: expect.closeTo(1 + DIGIT_FADE - 0.01) });
+  expect(countIn(state, RANGE, IN + DIGIT_FADE + 0.01)).toBeNull();
+  expect(countIn(state, RANGE, IN + 2)).toBeNull();
+  expect(countIn(state, RANGE, -0.01)).toBeNull();
+  expect(countIn(initialState(5, { ...QUARTERS }), RANGE, 1)).toBeNull();
+  expect(countIn(run(state, { type: 'pause' }), RANGE, 1)).toBeNull();
+  // At 2x the count-in takes half the time.
+  const fast = run(initialState(5, { ...QUARTERS, speed: 2 }), { type: 'play' });
+  expect([0, 0.5, 1, 1.5].map((t) => countIn(fast, RANGE, t)?.count)).toEqual([1, 2, 3, 4]);
+});
+
+test('with Two beats chosen every pass opens with two counted clicks, 3 and 4, and the bars two beats in', () => {
+  let state = run(initialState(5, { ...QUARTERS, leadIn: 'two' }), { type: 'play' });
+  expect(state.leadIn).toBe('two');
+  for (const phase of ['listen', 'your-turn']) {
+    expect(practice(state).phase).toBe(phase);
+    const entries = timeline(state, mandolin, RANGE);
+    const { clicks, heads, end } = kinds(entries);
+    expect(clicks).toEqual([0, 1]);
+    // The bar's last two beats: neither a downbeat.
+    expect(accents(entries)).toEqual([false, false]);
+    expect([0, 1].map((t) => countIn(state, RANGE, t)?.count)).toEqual([3, 4]);
+    expect(heads[0][0]).toBe(2);
+    expect(end).toMatchObject({ at: 2 + 8, end: true });
+    state = tickPass(state);
+  }
+  // In 3/4, two beats count 2 and 3.
+  const waltz = run(initialState(5, { mode: 'a-la-carte', params: THREE_QUARTERS, leadIn: 'two' }), { type: 'play' });
+  expect([0, 1].map((t) => countIn(waltz, RANGE, t)?.count)).toEqual([2, 3]);
+  expect(kinds(timeline(waltz, mandolin, RANGE)).clicks).toEqual([0, 1]);
+});
+
+test('a change of speed, click or lead-in while playing starts the pass again with nothing lit through its count-in', () => {
+  const lit = tickUntil(run(initialState(5, { ...QUARTERS }), { type: 'play' }), IN + 2.5);
+  expect(lit.head).toEqual({ bar: 0, note: 2 });
+  const changes: Action[] = [
+    { type: 'setSpeed', speed: 2 },
+    { type: 'setClick', click: true },
+    { type: 'setLeadIn', leadIn: 'two' },
+  ];
+  for (const change of changes) {
+    const again = reduce(lit, change);
+    expect(again).toMatchObject({ status: 'playing', head: null, pass: lit.pass + 1 });
+    const { heads } = kinds(timeline(again, mandolin, RANGE));
+    expect(tickUntil(again, heads[0][0] as number).head).toBeNull();
+  }
+  // Paused, a replayed note stays lit through a change.
+  const replayed = reduce(lit, { type: 'replayNote', cursor: { bar: 1, note: 0 } });
+  for (const change of changes) expect(reduce(replayed, change).head).toEqual({ bar: 1, note: 0 });
+});
+
+test('setLeadIn while playing starts a new pass with its count-in, and while stopped does not', () => {
+  const playing = run(initialState(5, { ...QUARTERS }), { type: 'play' });
+  const two = reduce(playing, { type: 'setLeadIn', leadIn: 'two' });
+  expect(two).toMatchObject({ leadIn: 'two', pass: playing.pass + 1, played: 0 });
+  expect(kinds(timeline(two, mandolin, RANGE)).clicks).toEqual([0, 1]);
+  expect(reduce(initialState(5), { type: 'setLeadIn', leadIn: 'two' })).toMatchObject({ leadIn: 'two', pass: 0 });
+});
+
+test("next mid-count-in goes to the next group's Listen, from its own count-in", () => {
+  const counting = tickUntil(run(initialState(5, { ...QUARTERS }), { type: 'play' }), 2.5);
+  expect(counting.head).toBeNull();
+  const next = reduce(counting, { type: 'next' });
+  expect(next).toMatchObject({ status: 'playing', group: 1, played: 0, head: null, pass: counting.pass + 1 });
+  expect(kinds(timeline(next, mandolin, RANGE)).clicks).toEqual([0, 1, 2, 3]);
+  expect(reduce(next, { type: 'tick', entry: timeline(counting, mandolin, RANGE)[3] })).toBe(next);
 });
 
 test('turning the click while playing starts a new pass with or without clicks, and while stopped does not', () => {
   const playing = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   const on = reduce(playing, { type: 'setClick', click: true });
   expect(on).toMatchObject({ click: true, pass: playing.pass + 1, played: 0 });
-  expect(kinds(timeline(on, mandolin, RANGE)).clicks).toHaveLength(8);
-  expect(kinds(timeline(reduce(on, { type: 'setClick', click: false }), mandolin, RANGE)).clicks).toEqual([]);
+  expect(kinds(timeline(on, mandolin, RANGE)).clicks).toHaveLength(IN + 8);
+  expect(kinds(timeline(reduce(on, { type: 'setClick', click: false }), mandolin, RANGE)).clicks).toEqual([0, 1, 2, 3]);
   expect(reduce(initialState(5), { type: 'setClick', click: true })).toMatchObject({ click: true, pass: 0 });
 });
 
@@ -199,7 +300,7 @@ test('looping until Next plays the pairs over and over and never stops', () => {
 
 test("a pass's end lights nothing until the next pass lights its own", () => {
   let state = tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' }));
-  state = tickUntil(state, 3);
+  state = tickUntil(state, 3 + IN);
   expect(state.head).not.toBeNull();
   state = tickPass(state);
   expect(state).toMatchObject({ head: null });
@@ -332,39 +433,46 @@ test("an eighth group a la carte clicks the quarter beat with the click on, a pa
   const eighths: ExerciseParams = { ...THREE_QUARTERS, notesPerMeasure: 8, rhythm: 'eighth', sequenceType: 'chromatic' };
   const state = run(initialState(5, { mode: 'a-la-carte', params: eighths, click: true }), { type: 'play' });
   const { clicks, notes } = kinds(timeline(state, mandolin, RANGE));
-  expect(clicks).toEqual([0, 1, 2, 3]);
-  expect(notes).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]);
+  // A 4/4 bar: its count-in's four clicks, then the bar's.
+  expect(clicks).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  expect(notes).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map((t) => t + IN));
 });
 
-test('a 3/8 bar a la carte clicks three eighth beats in 1.5 seconds with the click on', () => {
+test('a 3/8 bar a la carte counts in three eighth beats, then clicks its three in 1.5 seconds with the click on', () => {
   const threeEighths: ExerciseParams = { ...THREE_QUARTERS, rhythm: 'eighth' };
   const state = run(initialState(5, { mode: 'a-la-carte', params: threeEighths, click: true }), { type: 'play' });
-  const { clicks, end } = kinds(timeline(state, mandolin, RANGE));
-  expect(clicks).toEqual([0, 0.5, 1]);
-  expect(end!.at).toBe(1.5);
+  const entries = timeline(state, mandolin, RANGE);
+  const { clicks, end } = kinds(entries);
+  expect(clicks).toEqual([0, 0.5, 1, 1.5, 2, 2.5]);
+  expect(accents(entries)).toEqual([true, false, false, true, false, false]);
+  expect(end!.at).toBe(3);
+  expect([0, 0.5, 1].map((t) => countIn(state, RANGE, t)?.count)).toEqual([1, 2, 3]);
 });
 
 test('the playhead is at each beat on its time at 1x, in both passes, and at a beat a half second at 2x', () => {
   // Two bars of quarters: eight beats.
   const listen = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   for (const state of [listen, tickPass(listen)]) {
-    for (const beat of [0, 1, 2, 3, 4, 5, 6, 7, 8]) expect(playhead(state, RANGE, beat)).toBe(beat);
-    expect(playhead(state, RANGE, 2.5)).toBe(2.5);
+    for (const beat of [0, 1, 2, 3, 4, 5, 6, 7, 8]) expect(playhead(state, RANGE, beat + IN)).toBe(beat);
+    expect(playhead(state, RANGE, 2.5 + IN)).toBe(2.5);
   }
   const fast = run(initialState(5, { ...QUARTERS, speed: 2 }), { type: 'play' });
-  for (const beat of [0, 1, 2, 3, 4, 5, 6, 7, 8]) expect(playhead(fast, RANGE, beat / 2)).toBe(beat);
+  for (const beat of [0, 1, 2, 3, 4, 5, 6, 7, 8]) expect(playhead(fast, RANGE, (beat + IN) / 2)).toBe(beat);
 });
 
-test('the playhead is none stopped, paused or before the pass is heard, and stops at the end of the bars', () => {
+test('the playhead is none stopped, paused or before the pass is heard, negative through the count-in, and stops at the end of the bars', () => {
   const stopped = initialState(5, { group: WHOLE });
   expect(playhead(stopped, RANGE, 1)).toBeNull();
   const state = run(stopped, { type: 'play' });
   expect(playhead(run(state, { type: 'pause' }), RANGE, 1)).toBeNull();
   expect(playhead(state, RANGE, -0.01)).toBeNull();
-  expect(playhead(state, RANGE, 0)).toBe(0);
+  // The count-in: the beats before the bar's start.
+  expect(playhead(state, RANGE, 0)).toBe(-IN);
+  expect(playhead(state, RANGE, 2.5)).toBe(2.5 - IN);
+  expect(playhead(state, RANGE, IN)).toBe(0);
   // A whole-note group is one bar of four beats.
-  expect(playhead(state, RANGE, 4)).toBe(4);
-  expect(playhead(state, RANGE, 4.5)).toBe(4);
+  expect(playhead(state, RANGE, IN + 4)).toBe(4);
+  expect(playhead(state, RANGE, IN + 4.5)).toBe(4);
 });
 
 test('reached counts the entries a fake audio clock has come to: none before its time, each from it', () => {
@@ -385,9 +493,10 @@ test('reached counts the entries a fake audio clock has come to: none before its
   expect(reached(entries, position(1000))).toBe(entries.length);
   // The head lit at a moment is the last reached by then.
   const lit = (clock: number) => entries.slice(0, reached(entries, position(clock))).filter((e) => e.head).at(-1)?.head;
-  expect(lit(start + latency - 0.001)).toBeUndefined();
-  expect(lit(start + latency)).toEqual({ bar: 0, note: 0 });
-  expect(lit(start + latency + 0.999)).toEqual({ bar: 0, note: 0 });
-  expect(lit(start + latency + 1)).toEqual({ bar: 0, note: 1 });
-  expect(lit(start + latency + 4)).toEqual({ bar: 1, note: 0 });
+  // Nothing through the count-in; then each head from its note.
+  expect(lit(start + latency + IN - 0.001)).toBeUndefined();
+  expect(lit(start + latency + IN)).toEqual({ bar: 0, note: 0 });
+  expect(lit(start + latency + IN + 0.999)).toEqual({ bar: 0, note: 0 });
+  expect(lit(start + latency + IN + 1)).toEqual({ bar: 0, note: 1 });
+  expect(lit(start + latency + IN + 4)).toEqual({ bar: 1, note: 0 });
 });
