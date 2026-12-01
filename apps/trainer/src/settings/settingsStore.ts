@@ -5,9 +5,12 @@ import {
   mandolin,
   piano,
   seriesGroups,
+  songGroups,
+  songs,
   type ExerciseParams,
   type Instrument,
   type LeadIn,
+  type Part,
 } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
@@ -20,13 +23,17 @@ export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
 const LEAD_INS: readonly LeadIn[] = ['full', 'two'];
+const PARTS: readonly Part[] = ['root', 'root-and-fifth'];
 
 /** Whether the curriculum has this series. */
 const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
 
-/** The kept group of a series: a group of its bars as kept, else its first. The groups' places do not depend on the seed or the range. */
-function keptGroup(series: number, group: unknown): number {
-  const count = seriesGroups(series, 0, RANGE).length;
+/**
+ * The kept group of a series, or of its song: a group of its run as kept, else its first. The groups' places do
+ * not depend on the seed, the range, the key or the part.
+ */
+function keptGroup(series: number, song: string | null, group: unknown): number {
+  const count = song ? songGroups(song, piano.keys[0], 'root', piano).length : seriesGroups(series, 0, RANGE).length;
   return Number.isInteger(group) && (group as number) >= 0 && (group as number) < count ? (group as number) : 0;
 }
 
@@ -37,8 +44,14 @@ export interface Settings {
   alaCarte: ExerciseParams;
   /** The series the learner is on in the training program. */
   series: number;
-  /** The group of that series' bars the learner is on, from 0. */
+  /** The song after that series the learner is on, or none. */
+  song: string | null;
+  /** The group of that series' (or song's) bars the learner is on, from 0. */
   group: number;
+  /** The song's key, by tonic: one of the instrument's beginner keys. */
+  songKey: string;
+  /** The student's part of the song. */
+  songPart: Part;
   /** The exercise player's speed. */
   speed: Speed;
   /** Whether noteheads are drawn in the colourblind-safe palette rather than the pack's own colours. */
@@ -54,13 +67,16 @@ export interface Settings {
 /**
  * A new learner's settings: the training program from its first bar, à la
  * carte ready with the chromatic sequence in four beamed eighths, the click
- * off and a full bar's count-in.
+ * off and a full bar's count-in; a song in the piano's first key, on its root.
  */
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'program',
   alaCarte: { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' },
   series: curriculum.series[0].id,
+  song: null,
   group: 0,
+  songKey: piano.keys[0],
+  songPart: 'root',
   speed: 1,
   colourblindSafe: false,
   click: false,
@@ -83,19 +99,26 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { mode, alaCarte, series, group, speed, colourblindSafe, click, leadIn, instrument } = stored;
-  // A series the curriculum does not have is the first.
+  const { mode, alaCarte, series, song, group, songKey, songPart, speed, colourblindSafe, click, leadIn, instrument } =
+    stored;
+  // A series the curriculum does not have is the first; a song is kept only after its own series.
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
+  const keptSong = songs.find((s) => s.id === song && s.after === kept)?.id ?? null;
+  const played = INSTRUMENTS.find((i) => i.id === instrument) ?? piano;
   return {
     mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
     alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
     series: kept,
-    group: keptGroup(kept, group),
+    song: keptSong,
+    group: keptGroup(kept, keptSong, group),
+    // A key the instrument does not offer is its first.
+    songKey: played.keys.includes(songKey as string) ? (songKey as string) : played.keys[0],
+    songPart: PARTS.includes(songPart as Part) ? (songPart as Part) : DEFAULT_SETTINGS.songPart,
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,
     leadIn: LEAD_INS.includes(leadIn as LeadIn) ? (leadIn as LeadIn) : DEFAULT_SETTINGS.leadIn,
-    instrument: INSTRUMENTS.some((i) => i.id === instrument) ? (instrument as string) : DEFAULT_SETTINGS.instrument,
+    instrument: played.id,
   };
 }
 

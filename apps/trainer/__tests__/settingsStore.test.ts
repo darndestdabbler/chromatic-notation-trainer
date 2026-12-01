@@ -21,7 +21,10 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     mode: 'program',
     alaCarte: EIGHTHS,
     series: 1,
+    song: null,
     group: 0,
+    songKey: 'C',
+    songPart: 'root',
     speed: 1,
     colourblindSafe: false,
     click: false,
@@ -29,6 +32,41 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     instrument: 'piano',
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
+});
+
+test("update keeps the song after series 3, its group, key and part, and a restart restores them", async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  await store.update({ series: 3, song: 'frere-jacques', group: 3, songKey: 'F', songPart: 'root-and-fifth' });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({
+    ...DEFAULT_SETTINGS,
+    series: 3,
+    song: 'frere-jacques',
+    group: 3,
+    songKey: 'F',
+    songPart: 'root-and-fifth',
+  });
+});
+
+test("readSettings keeps a song after its own series and a group of its run, a key the instrument offers and a known part, else the defaults", () => {
+  const read = (kept: object) => readSettings(JSON.stringify(kept));
+  const place = (s: { series: number; song: string | null; group: number }) => [s.series, s.song, s.group];
+  // Frère Jacques follows series 3, in four groups of two bars.
+  expect(place(read({ series: 3, song: 'frere-jacques', group: 3 }))).toEqual([3, 'frere-jacques', 3]);
+  expect(place(read({ series: 3, song: 'frere-jacques', group: 4 }))).toEqual([3, 'frere-jacques', 0]);
+  expect(place(read({ series: 3, song: 'au-clair', group: 2 }))).toEqual([3, null, 2]);
+  expect(place(read({ series: 2, song: 'frere-jacques', group: 2 }))).toEqual([2, null, 2]);
+  expect(place(read({ series: 3, song: 7, group: 2 }))).toEqual([3, null, 2]);
+  // The key is one of the kept instrument's: the piano's C, G and F, the mandolin's G, D and A.
+  expect(read({ songKey: 'G' }).songKey).toBe('G');
+  expect(read({ songKey: 'D' }).songKey).toBe('C');
+  expect(read({ songKey: 'D', instrument: 'mandolin' }).songKey).toBe('D');
+  expect(read({ instrument: 'mandolin' }).songKey).toBe('G');
+  expect(read({ songKey: 'F', instrument: 'mandolin' }).songKey).toBe('G');
+  expect(read({ songPart: 'root-and-fifth' }).songPart).toBe('root-and-fifth');
+  expect(read({ songPart: 'fifth' }).songPart).toBe('root');
 });
 
 test('a new store holds the defaults, and restores them when nothing is kept', async () => {

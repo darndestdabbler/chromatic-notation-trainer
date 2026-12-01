@@ -9,12 +9,16 @@ import {
   piano,
   practicePass,
   seriesGroups,
+  songGroups,
+  songs,
   soundingPitch,
   type BarGroup,
   type ExerciseParams,
   type Instrument,
   type LeadIn,
+  type Part,
   type Pass,
+  type Phrase,
   type PitchRange,
 } from '@cnt/core';
 
@@ -26,11 +30,17 @@ import type { Mode } from '@/settings/settingsStore';
 // clock and, as that clock reaches it (`reached`), dispatches it back as a
 // `tick`. Every play, move and change of speed starts a new pass, so a tick
 // from an earlier pass is ignored. A touched note leaves playing for Manual
-// Touch, where any note is touched in any order, until Play.
+// Touch, where any note is touched in any order, until Play. The program's
+// place may be a song after its series: the student's part over the melody,
+// Listen sounding both and Your turn the melody alone.
 
 /** Stopped, playing (Play mode), paused, or in Manual Touch (`touch`): no pass played, the touched note lit. */
 export type Status = 'stopped' | 'playing' | 'paused' | 'touch';
-export type Cursor = { bar: number; note: number };
+/** A note of the group: of its bars, or with `melody` of a song's melody. */
+export type Cursor = { bar: number; note: number; melody?: boolean };
+
+/** A group the player plays: an exercise's bars, or a song's part with its melody's same bars. */
+export type Group = BarGroup & { melody?: Phrase };
 
 /** The counts of Listen-and-Your-turn pairs the loop button steps through: null loops until Next. */
 export const PASS_COUNTS = [null, 1, 2, 5, 10] as const;
@@ -50,8 +60,16 @@ export interface PlayerState {
   /** The parameters the exercise is generated from in à la carte. */
   params: ExerciseParams;
   series: number;
-  /** The group played, from 0: of the series' run in the program, of the exercise's à la carte. */
+  /** In the program, the song played after the series, or none. */
+  song: string | null;
+  /** The group played, from 0: of the series' (or its song's) run in the program, of the exercise's à la carte. */
   group: number;
+  /** The song's key, by tonic: the instrument's first beginner key when the instrument does not offer it. */
+  songKey: string;
+  /** The student's part of the song. */
+  songPart: Part;
+  /** The instrument a song is moved for: its range and keys decide the song's octave and keys. */
+  instrument: Instrument;
   seed: number;
   /** The passes of the group played so far: so the pass being played, from 0. */
   played: number;
@@ -63,8 +81,10 @@ export interface PlayerState {
   click: boolean;
   /** How long the count-in before every pass is: a full bar, or the bar's last two beats. */
   leadIn: LeadIn;
-  /** The note whose heads are lit, or none. */
+  /** The note whose heads are lit, or none: of the group's bars (a song's part), or the touched melody note. */
   head: Cursor | null;
+  /** A song's melody note whose heads are lit in a pass, or none. */
+  melodyHead: Cursor | null;
   /** Counts the passes started, so the screen knows when to run a new timeline. */
   pass: number;
 }
@@ -95,10 +115,13 @@ export type Action =
   | { type: 'setClick'; click: boolean }
   | { type: 'setLeadIn'; leadIn: LeadIn }
   | { type: 'newSeed'; seed: number }
-  /** To a group of a series of the program. */
-  | { type: 'goTo'; series: number; group: number }
+  /** To a group of a series of the program, or with `song` of the song after it. */
+  | { type: 'goTo'; series: number; group: number; song?: string | null }
   | { type: 'setMode'; mode: Mode }
-  | { type: 'setParams'; params: ExerciseParams };
+  | { type: 'setParams'; params: ExerciseParams }
+  | { type: 'setSongKey'; key: string }
+  | { type: 'setSongPart'; part: Part }
+  | { type: 'setInstrument'; instrument: Instrument };
 
 /**
  * The written range exercises are drawn from: C4 to C6, two octaves centred
@@ -112,9 +135,12 @@ const EPSILON = 1e-9;
 /**
  * Stopped on the group's first pass, looping until Next, in the given mode
  * (the program unless given) on the given series (1 unless given) and group
- * (its first unless given), with the given à la carte parameters (series 1's
- * preset unless given), at the given speed (1x unless given), with the
- * click off unless turned on and a full bar's count-in unless given.
+ * (its first unless given), or the given song after it, with the given à la
+ * carte parameters (series 1's preset unless given), at the given speed (1x
+ * unless given), with the click off unless turned on and a full bar's
+ * count-in unless given; a song in the given key and part (the instrument's
+ * first key and the root unless given) on the given instrument (the piano
+ * unless given).
  */
 export function initialState(
   seed: number,
@@ -125,7 +151,11 @@ export function initialState(
     mode = 'program',
     params,
     series = 1,
+    song = null,
     group = 0,
+    instrument = piano,
+    songKey = instrument.keys[0],
+    songPart = 'root',
   }: {
     speed?: Speed;
     click?: boolean;
@@ -133,7 +163,11 @@ export function initialState(
     mode?: Mode;
     params?: ExerciseParams;
     series?: number;
+    song?: string | null;
     group?: number;
+    instrument?: Instrument;
+    songKey?: string;
+    songPart?: Part;
   } = {},
 ): PlayerState {
   return {
@@ -141,7 +175,11 @@ export function initialState(
     mode,
     params: params ?? curriculum.series[0].params,
     series,
+    song,
     group,
+    songKey,
+    songPart,
+    instrument,
     seed,
     played: 0,
     passes: null,
@@ -149,8 +187,18 @@ export function initialState(
     click,
     leadIn,
     head: null,
+    melodyHead: null,
     pass: 0,
   };
+}
+
+/** Nothing lit. */
+const UNLIT = { head: null, melodyHead: null };
+
+/** The song's key on the state's instrument: the kept key if the instrument offers it, else its first. */
+export function songKeyOf(state: PlayerState): string {
+  const { keys } = state.instrument;
+  return keys.includes(state.songKey) ? state.songKey : keys[0];
 }
 
 const playing = (state: PlayerState) => state.status === 'playing';
@@ -158,30 +206,35 @@ const playing = (state: PlayerState) => state.status === 'playing';
 export function reduce(state: PlayerState, action: Action): PlayerState {
   switch (action.type) {
     case 'play':
-      return playing(state) ? state : { ...state, status: 'playing', head: null, pass: state.pass + 1 };
+      return playing(state) ? state : { ...state, status: 'playing', ...UNLIT, pass: state.pass + 1 };
     case 'pause':
       return playing(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
-    case 'replayNote':
+    case 'replayNote': {
       // A new pass, so nothing more of the one playing is heard or lit; Play plays it again from its count-in.
-      return { ...state, status: 'touch', head: action.cursor, pass: state.pass + 1 };
+      const { melody, ...cursor } = action.cursor;
+      const lit = melody ? { head: null, melodyHead: cursor } : { head: cursor, melodyHead: null };
+      return { ...state, status: 'touch', ...lit, pass: state.pass + 1 };
+    }
     case 'back': {
-      if (state.group > 0) return moveTo(state, state.series, state.group - 1);
-      // In the program, back from a series' first group into the series before's last.
+      if (state.group > 0) return moveTo(state, state.series, state.group - 1, state.song);
+      if (state.mode === 'a-la-carte') return state;
+      // Back from a song's first group into its series' last.
+      if (state.song) return moveTo(state, state.series, count({ ...state, song: null }) - 1, null);
+      // Back from a series' first group into the song after the series before, else that series' last.
       const before = curriculum.series[curriculum.series.findIndex((s) => s.id === state.series) - 1];
-      if (state.mode === 'a-la-carte' || !before) return state;
-      return moveTo(state, before.id, groups({ ...state, series: before.id }, RANGE).length - 1);
+      if (!before) return state;
+      const song = songs.find((s) => s.after === before.id)?.id ?? null;
+      return moveTo(state, before.id, count({ ...state, series: before.id, song }) - 1, song);
     }
     case 'toStart':
-      return state.group > 0 ? moveTo(state, state.series, 0) : state;
+      return state.group > 0 ? moveTo(state, state.series, 0, state.song) : state;
     case 'next': {
-      // The group count does not depend on the range, so the player's own range gives it.
-      const count = groups(state, RANGE).length;
       if (state.mode === 'a-la-carte') {
-        return state.group + 1 < count ? moveTo(state, state.series, state.group + 1) : state;
+        return state.group + 1 < count(state) ? moveTo(state, state.series, state.group + 1, state.song) : state;
       }
-      // On through the series, then into the next series' first group.
-      const next = nextGroup(state.series, state.group, count);
-      return next ? moveTo(state, next.series, next.group) : state;
+      // On through the series, into the song after it if one is, then into the next series' first group.
+      const next = nextGroup(state.series, state.group, count(state), state.song ?? undefined);
+      return next ? moveTo(state, next.series, next.group, next.song ?? null) : state;
     }
     case 'tick': {
       const { entry } = action;
@@ -191,10 +244,12 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
         const played = state.played + 1;
         const done = state.passes !== null && played >= 2 * state.passes;
         return done
-          ? { ...state, status: 'stopped', played: 0, head: null, pass: state.pass + 1 }
-          : { ...state, played, head: null, pass: state.pass + 1 };
+          ? { ...state, status: 'stopped', played: 0, ...UNLIT, pass: state.pass + 1 }
+          : { ...state, played, ...UNLIT, pass: state.pass + 1 };
       }
-      return entry.head === null ? state : { ...state, head: entry.head };
+      if (entry.head === null) return state;
+      const { melody, ...head } = entry.head;
+      return melody ? { ...state, melodyHead: head } : { ...state, head };
     }
     case 'setPasses':
       return { ...state, passes: action.passes };
@@ -207,11 +262,17 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
     case 'newSeed':
       return restart({ ...state, seed: action.seed, group: 0 });
     case 'goTo':
-      return restart({ ...state, series: action.series, group: action.group });
+      return restart({ ...state, series: action.series, song: action.song ?? null, group: action.group });
     case 'setMode':
       return restart({ ...state, mode: action.mode, group: 0 });
     case 'setParams':
       return restart({ ...state, params: action.params, group: 0 });
+    case 'setSongKey':
+      return { ...state, songKey: action.key, ...again(state) };
+    case 'setSongPart':
+      return { ...state, songPart: action.part, ...again(state) };
+    case 'setInstrument':
+      return { ...state, instrument: action.instrument, ...again(state) };
   }
 }
 
@@ -220,26 +281,34 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
  * until its first note is heard after its count-in. Otherwise no change.
  */
 function again(state: PlayerState): Partial<PlayerState> {
-  return playing(state) ? { head: null, pass: state.pass + 1 } : {};
+  return playing(state) ? { ...UNLIT, pass: state.pass + 1 } : {};
 }
 
 /** The state stopped on its (new) group's first pass, with a new pass. */
 function restart(state: PlayerState): PlayerState {
-  return { ...state, status: 'stopped', played: 0, head: null, pass: state.pass + 1 };
+  return { ...state, status: 'stopped', played: 0, ...UNLIT, pass: state.pass + 1 };
 }
 
-/** The state moved to a group, from its first pass: started there when playing. */
-function moveTo(state: PlayerState, series: number, group: number): PlayerState {
-  return { ...state, series, group, played: 0, head: null, pass: playing(state) ? state.pass + 1 : state.pass };
+/** The state moved to a group of a series or its song, from its first pass: started there when playing. */
+function moveTo(state: PlayerState, series: number, group: number, song: string | null): PlayerState {
+  return { ...state, series, song, group, played: 0, ...UNLIT, pass: playing(state) ? state.pass + 1 : state.pass };
+}
+
+/** How many groups the state's run has: it does not depend on the range, so the player's own range gives it. */
+function count(state: PlayerState): number {
+  return groups(state, RANGE).length;
 }
 
 /**
- * The run of groups the state plays: in the program its series', à la carte
- * the parameters' exercise's, a bar a group; each carries its own key.
+ * The run of groups the state plays: in the program its series', a bar a
+ * group, or its song's, two bars of the part a group with the melody's in
+ * the song's key for the instrument; à la carte the parameters' exercise's,
+ * a bar a group. Each carries its own key.
  */
-export function groups(state: PlayerState, range: PitchRange): BarGroup[] {
-  return state.mode === 'a-la-carte'
-    ? barGroups(generateExercise(state.params, state.seed, range))
+export function groups(state: PlayerState, range: PitchRange): Group[] {
+  if (state.mode === 'a-la-carte') return barGroups(generateExercise(state.params, state.seed, range));
+  return state.song
+    ? songGroups(state.song, songKeyOf(state), state.songPart, state.instrument)
     : seriesGroups(state.series, state.seed, range);
 }
 
@@ -248,9 +317,10 @@ export function practice(state: PlayerState): Pass {
   return practicePass(state.played);
 }
 
-/** The sounding pitch of the note at a cursor in the state's group. */
+/** The sounding pitch of the note at a cursor in the state's group: of its bars, or of a song's melody. */
 export function soundAt(state: PlayerState, range: PitchRange, cursor: Cursor): number {
-  const note = groups(state, range)[state.group].phrase.bars[cursor.bar][cursor.note];
+  const group = groups(state, range)[state.group];
+  const note = (cursor.melody ? group.melody! : group.phrase).bars[cursor.bar][cursor.note];
   return soundingPitch(midiNumber(note.pitch!), piano.transposition);
 }
 
@@ -309,14 +379,17 @@ export function countIn(
  * The current pass, in time order, as the core's `passEvents` gives it for
  * the pass's phase: only with the click on, the count-in's clicks and a click
  * on every beat of the bars, the count-in otherwise silent; the notes sounding
- * only in Listen, the heads lit in both passes, then the end. Played at the
+ * only in Listen, the heads lit in both passes, then the end. A song's melody
+ * sounds in both passes, its heads lit in its own notes' time. Played at the
  * state's speed.
  */
 export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange): Entry[] {
   if (!playing(state)) return [];
   const group = groups(state, range)[state.group];
   const { phase } = practice(state);
-  const events = passEvents(group.phrase, phase, state.click, instrument.transposition, bpm(state, group), leadIn(state, group));
+  const pace = [instrument.transposition, bpm(state, group), leadIn(state, group)] as const;
+  const events = passEvents(group.phrase, phase, state.click, ...pace);
+  const melody = group.melody ? passEvents(group.melody, 'listen', false, ...pace) : undefined;
   const { pass } = state;
   const entry = (at: number, fields: Partial<Entry>): Entry => ({
     at,
@@ -330,6 +403,8 @@ export function timeline(state: PlayerState, instrument: Instrument, range: Pitc
     ...events.clicks.map((c) => entry(c.start, { sound: { kind: 'click', accent: c.accent } })),
     ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
     ...events.heads.map((h) => entry(h.start, { head: { bar: h.bar, note: h.note } })),
+    ...(melody?.notes ?? []).map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
+    ...(melody?.heads ?? []).map((h) => entry(h.start, { head: { bar: h.bar, note: h.note, melody: true } })),
   ]
     .sort((a, b) => a.at - b.at)
     .concat(entry(events.end, { end: true }));

@@ -16,10 +16,12 @@ import {
   piano,
   rhythmGraph,
   rhythmGraphSvg,
+  songs,
   type ExerciseParams,
   type Instrument,
   type Notation,
   type Pack,
+  type Part,
   type Phrase,
   type PhraseLine,
   type PitchRange,
@@ -59,6 +61,7 @@ import {
   RANGE,
   reached,
   reduce,
+  songKeyOf,
   soundAt,
   SPEEDS,
   timeline,
@@ -97,6 +100,11 @@ const RHYTHMS: [Rhythm, string, number][] = [
   ['quarter', 'Quarter', 4],
   ['eighth', 'Beamed eighths', 8],
 ];
+/** The song's parts, each with its caption. */
+const PARTS: [Part, string][] = [
+  ['root', 'Root'],
+  ['root-and-fifth', 'Root and fifth'],
+];
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
@@ -104,7 +112,9 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
- * following the lit note, and the transport.
+ * following the lit note, and the transport. A song after its series shows
+ * its part over its melody, two bars a group, with chips for the part and
+ * the key.
  */
 export default function PracticeScreen() {
   const stored = useSettings();
@@ -122,8 +132,12 @@ export default function PracticeScreen() {
       mode: stored.mode,
       params: stored.alaCarte,
       series: stored.series,
+      song: stored.song,
       // The kept group is the program's place; à la carte starts on its exercise's first.
       group: stored.mode === 'program' ? stored.group : 0,
+      instrument,
+      songKey: stored.songKey,
+      songPart: stored.songPart,
     }),
   );
   const [menuOpen, setMenuOpen] = useState(false);
@@ -134,7 +148,9 @@ export default function PracticeScreen() {
    * series a card comes before (1 and 8), and on the way into one by Next.
    */
   const [card, setCard] = useState(() =>
-    stored.mode === 'program' && stored.group === 0 && cardBefore(stored.series, RANGE) ? stored.series : undefined,
+    stored.mode === 'program' && !stored.song && stored.group === 0 && cardBefore(stored.series, RANGE)
+      ? stored.series
+      : undefined,
   );
   /** The beats of the pass heard so far, the rhythm graph's playhead; none before a pass is heard or out of one. */
   const [playhead, setPlayhead] = useState<number | null>(null);
@@ -164,29 +180,57 @@ export default function PracticeScreen() {
   const range = span;
   const groups = useMemo(
     () => playerGroups(state, range),
-    [state.mode, state.params, state.series, state.seed, range],
+    [state.mode, state.params, state.series, state.song, state.songKey, state.songPart, state.instrument, state.seed, range],
   );
   const group = groups[state.group];
   const phrase = group.phrase;
+  /** The song played, in the program: its part is drawn over its melody. */
+  const song = state.mode === 'program' && state.song ? songs.find((s) => s.id === state.song) : undefined;
+  const tune = song ? group.melody : undefined;
+  // A song's melody's height over its width, drawn at a unit a staff unit, so the part leaves room for it.
+  const tuneAspect = useMemo(
+    () => (tune ? staffMeasure(notation, tune, (a, units) => ({ width: units, height: units * a }), false, false) : undefined),
+    [notation, tune],
+  );
   const measure = useMemo(
     () =>
       staffMeasure(
         notation,
         phrase,
         // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it.
-        (aspect) => fitMeasure({ width: column, height }, aspect, above + below + NUMBERS_ROW_PIXELS, PAD),
+        (aspect) =>
+          fitMeasure(
+            { width: column, height },
+            aspect + (tuneAspect ? tuneAspect.height / tuneAspect.width : 0),
+            above + below + NUMBERS_ROW_PIXELS,
+            PAD,
+          ),
         true,
+        // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
+        !tune,
       ),
-    [notation, phrase, column, height, above, below],
+    [notation, phrase, column, height, above, below, tune, tuneAspect],
+  );
+  // The melody's staff at the part's width: both are its bars' width in units, so one scale.
+  const melody = useMemo(
+    () =>
+      tune && staffMeasure(notation, tune, (a) => ({ width: measure.width, height: measure.width * a }), false, false),
+    [notation, tune, measure.width],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
   const pass = practice(state);
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
-  // The note lit, else the group's first: the fingering picture shows it.
+  // The note lit, else the group's first: the fingering picture shows it, of the song's part.
   const cursor = state.head ?? { bar: 0, note: 0 };
   const written = midiNumber(phrase.bars[cursor.bar][cursor.note].pitch!);
-  const fingering = useMemo(() => fingeringSvg(instrument, written, span), [instrument, written, span]);
+  // A song's keyboard spans the whole song, whose octave the instrument's range decides.
+  const keys = useMemo(() => {
+    if (!song) return span;
+    const midis = groups.flatMap((g) => [...g.phrase.bars, ...g.melody!.bars].flat().map((n) => midiNumber(n.pitch!)));
+    return { lowest: Math.min(...midis), highest: Math.max(...midis) };
+  }, [song, groups, span]);
+  const fingering = useMemo(() => fingeringSvg(instrument, written, keys), [instrument, written, keys]);
   const fingeringWidth = column - 2 * PAD;
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
@@ -195,8 +239,13 @@ export default function PracticeScreen() {
   // Start and prime the audio output on opening, so the first tap and the first pass pay no start-up.
   useEffect(() => audioApiPort.prime(), []);
 
-  // A new instrument can mean a new exercise and always a new bank: pause, which ends the pass scheduled with the old one.
-  useEffect(() => dispatch({ type: 'pause' }), [instrument.id]);
+  // A new instrument can mean a new exercise (a song moved to its range and keys) and always a new bank: pause,
+  // which ends the pass scheduled with the old one.
+  useEffect(() => {
+    dispatch({ type: 'pause' });
+    if (instrument !== state.instrument) dispatch({ type: 'setInstrument', instrument });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instrument.id]);
 
   // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
   useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
@@ -206,9 +255,11 @@ export default function PracticeScreen() {
     if (stored.speed !== state.speed) dispatch({ type: 'setSpeed', speed: stored.speed });
     if (stored.click !== state.click) dispatch({ type: 'setClick', click: stored.click });
     if (stored.leadIn !== state.leadIn) dispatch({ type: 'setLeadIn', leadIn: stored.leadIn });
+    if (stored.songKey !== state.songKey) dispatch({ type: 'setSongKey', key: stored.songKey });
+    if (stored.songPart !== state.songPart) dispatch({ type: 'setSongPart', part: stored.songPart });
     // Only a change of the stored values is followed; the player's own changes are stored first.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.speed, stored.click, stored.leadIn]);
+  }, [stored.speed, stored.click, stored.leadIn, stored.songKey, stored.songPart]);
 
   // Follow the stored mode, à la carte parameters and program's place: each is stored first, then followed here.
   useEffect(() => {
@@ -222,12 +273,12 @@ export default function PracticeScreen() {
       changed = true;
     }
     // Either change starts on the first group: in the program, go back to the kept one.
-    const moved = stored.series !== state.series || stored.group !== state.group;
+    const moved = stored.series !== state.series || stored.song !== state.song || stored.group !== state.group;
     if (stored.mode === 'program' && (changed || moved)) {
-      dispatch({ type: 'goTo', series: stored.series, group: stored.group });
+      dispatch({ type: 'goTo', series: stored.series, group: stored.group, song: stored.song });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.mode, stored.alaCarte, stored.series, stored.group]);
+  }, [stored.mode, stored.alaCarte, stored.series, stored.song, stored.group]);
 
   // A scale card leads into a series of the program: leaving the program for à la carte closes it.
   useEffect(() => {
@@ -236,12 +287,15 @@ export default function PracticeScreen() {
 
   // Keep the program's place: each move by group is stored, so the store and the screen agree.
   useEffect(() => {
-    if (state.mode === 'program' && (state.series !== stored.series || state.group !== stored.group)) {
-      void settings.update({ series: state.series, group: state.group });
+    if (
+      state.mode === 'program' &&
+      (state.series !== stored.series || state.song !== stored.song || state.group !== stored.group)
+    ) {
+      void settings.update({ series: state.series, song: state.song, group: state.group });
     }
     // Only the player's own moves are stored; the store's changes are followed above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.mode, state.series, state.group]);
+  }, [state.mode, state.series, state.song, state.group]);
 
   /** Starts a pass's sounds on the audio clock, each at its time, shifted by `shift` seconds from the port's start for a pass. */
   const soundPass = (entries: Entry[], shift: number): Cancel[] =>
@@ -316,7 +370,14 @@ export default function PracticeScreen() {
   const running = state.status === 'playing';
   const series = curriculum.series.find((s) => s.id === state.series)!;
   const alaCarte = state.mode === 'a-la-carte';
-  const bar = groupInWords(groups, state.group, alaCarte ? undefined : series.id);
+  /** The group's place in words: a song's after its title, "Frère Jacques · bars 1–2 of 8". */
+  const bar = song
+    ? `${song.title} · ${groupInWords(groups, state.group).replace(/^B/, 'b')}`
+    : groupInWords(groups, state.group, alaCarte ? undefined : series.id);
+  const songKey = songKeyOf(state);
+  const nextKey = instrument.keys[(instrument.keys.indexOf(songKey) + 1) % instrument.keys.length];
+  const partIndex = PARTS.findIndex(([p]) => p === state.songPart);
+  const [nextPart] = PARTS[(partIndex + 1) % PARTS.length];
   /** Out of the scale card into its series from its first group, which the player follows. */
   const startSeries = () => {
     setCard(undefined);
@@ -324,7 +385,7 @@ export default function PracticeScreen() {
   };
   /** Next: on to the next group, except into a series a scale card comes before, which goes through the card. */
   const next = () => {
-    const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length);
+    const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length, state.song ?? undefined);
     if (into && into.series !== state.series && cardBefore(into.series, range)) {
       dispatch({ type: 'pause' });
       setCard(into.series);
@@ -376,7 +437,14 @@ export default function PracticeScreen() {
               </View>
             )}
 
-            {!alaCarte ? (
+            {song ? (
+              <View style={styles.banner}>
+                <Text style={styles.bannerTitle}>{song.title}</Text>
+                <Text style={styles.bannerWords}>
+                  {`The song after series ${series.id}: play your part over the melody, in ${songKey} major`}
+                </Text>
+              </View>
+            ) : !alaCarte ? (
               <View style={styles.banner}>
                 <Text style={styles.bannerTitle}>
                   Series {series.id} · {series.name}
@@ -435,6 +503,16 @@ export default function PracticeScreen() {
                 </Pressable>
               )}
             </View>
+            {/* A song's part and key, each stepping on with a tap and kept. */}
+            {song && (
+              <View style={styles.strip}>
+                <Chip
+                  label={`Part: ${PARTS[partIndex][1]}`}
+                  onPress={() => void settings.update({ songPart: nextPart })}
+                />
+                <Chip label={`Key: ${songKey}`} onPress={() => void settings.update({ songKey: nextKey })} />
+              </View>
+            )}
             {choosingInstrument && (
               <View style={styles.list}>
                 {INSTRUMENTS.map((i) => (
@@ -469,7 +547,7 @@ export default function PracticeScreen() {
               {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${bar}: tap a note to hear it`}
+                accessibilityLabel={`${bar}${song ? ', your part' : ''}: tap a note to hear it`}
                 onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
                 {/* A head is lit in its note's time, in Listen and in Your turn. */}
                 <SvgXml
@@ -479,6 +557,20 @@ export default function PracticeScreen() {
                   height={measure.height}
                 />
               </Pressable>
+              {/* A song's melody under the part, its heads lit in their own time; a tap plays one of its notes. */}
+              {melody && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${bar}, the melody: tap a note to hear it`}
+                  onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
+                  <SvgXml
+                    testID="melody"
+                    xml={melody.svg(state.melodyHead)}
+                    width={melody.width}
+                    height={melody.height}
+                  />
+                </Pressable>
+              )}
               {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
                   and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
               <View style={{ width: measure.width, height: measure.graph.height }}>
@@ -813,20 +905,23 @@ type Measure = {
 };
 
 /**
- * The phrase's bars on one line, its notes centred, drawn at the size `fit`
- * gives for its aspect and its width in units, with an outlined band behind
- * the heads of the note at the cursor; `withGraph`, fitted with room for the
- * rhythm graph's waveform under it (`fit` leaving room for its numbers' row).
+ * The phrase's bars on one line, its notes centred unless not `centred`,
+ * drawn at the size `fit` gives for its aspect and its width in units, with
+ * an outlined band behind the heads of the note at the cursor; `withGraph`,
+ * fitted with room for the rhythm graph's waveform under it (`fit` leaving
+ * room for its numbers' row).
  */
 function staffMeasure(
   notation: Notation,
   phrase: Phrase,
   fit: (aspect: number, units: number) => { width: number; height: number },
   withGraph = false,
+  centred = true,
 ): Measure {
   const space = notation.staff.semitonesPerStaffSpace;
-  // An unbounded width lays the phrase out on one line.
-  const line = centreBar(phraseScene(notation, phrase, Infinity).lines[0], LEAD);
+  // An unbounded width lays the phrase out on one line, its notes where their time puts them.
+  const laid = phraseScene(notation, phrase, Infinity).lines[0];
+  const line = centred ? centreBar(laid, LEAD) : laid;
   const svg = phraseSceneToSvg({ lines: [line] }, notation);
   const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const room = withGraph ? GRAPH_SPACES * space : 0;
