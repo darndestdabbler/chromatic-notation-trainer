@@ -51,11 +51,15 @@ export type {
 export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";
 export { colourblindSafe, OKABE_ITO } from "./notation/palette";
 export {
-  ATTACK_BEATS,
-  BEAT_HEIGHT,
-  DOWNBEAT_HEIGHT,
+  BAR_PITCH,
+  DOWNBEAT_PEAK,
+  GRAPH_FLASH,
+  GRAPH_GREY,
+  GRAPH_LIT,
+  HELD_PEAK,
   rhythmGraph,
   rhythmGraphSvg,
+  START_PEAK,
   SUSTAIN_HEIGHT,
 } from "./notation/rhythmGraph";
 export type { RhythmGraph } from "./notation/rhythmGraph";

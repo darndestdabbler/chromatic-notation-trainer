@@ -313,6 +313,13 @@
       "dateTime": "2026-11-30T19:16:13.210000-05:00",
       "reason": "Rollback to Start of This Session from the Work Explorer",
       "by": "operator"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 36,
+      "dateTime": "2026-11-30T19:18:29.216000-05:00",
+      "task": "Restyle the rhythm graph after the operator's reference (docs/planning/rhythm-cursor-v4-waveform.html), as Demo 5's point 3 chose. The core's notation/rhythmGraph.ts becomes the reference's model in beats: a faint grid (a baseline, a tall tick on every beat, a short one on every half beat), and, only where a note sounds, thin waveform bars at a fixed pitch whose heights come from an envelope peaking at each note's start (the bar's first beat a little the tallest) and tapering to the sustain level, with a smaller, faster bump on each held beat, under a deterministic jitter. rhythmGraphSvg becomes a pure function of the playhead (or none): the three bars under it lit a brighter blue while a note sounds, a hollow ball on the baseline over unsounded time, and a light green flash behind each note's start that comes on as the playhead reaches it and fades. Session 33's columns, start lines and played-so-far colour are removed. The app's home screen draws this one graph under the measure, redrawn at each playhead from the audio clock and with none while paused or stopped, in place of the grey and blue layers; the graph's height moves into layout/fitMeasure.ts, compressed against session 33's two staff spaces, the room freed going to the staff. A dated feedback.md heading, The rhythm graph restyled, says how to run it and what to look at. And, as the operator approved on 2026-11-30 after session 35 closed, the session plan's session 37 (and session 38's Demo 6 text), solution-plan.md and Demo 5's point 4 in feedback.md are amended for the redesigned count-in: a single large count-in digit just before the graph counting with the count-in clicks, beat numbers at the graph's beat ticks with the current one dark, and a learner setting for the lead-in's length (a full bar by default, the bar's last two beats as the short choice, following the meter), the clicks always heard before every pass.",
+      "releasable": false
     }
   ]
 }

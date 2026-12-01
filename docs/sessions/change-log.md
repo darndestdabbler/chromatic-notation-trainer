@@ -242,3 +242,8 @@
 - Orchestrator provider (excluded): anthropic
 - Verifier's read surface: agency: none — this round's verifier could not look at the tree
 - Raw round output: `.dabbler/runs/s35/`
+
+## Session 36 judgment before the cap — VERIFIED (every disputed finding OVERRULED)
+
+- Judged by: darndestdabbler
+- Round 2 finding 0: OVERRULED — rests deferred until later

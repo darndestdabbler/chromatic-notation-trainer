@@ -1006,34 +1006,66 @@ before judging anything else in Demo 5.
    writes feedback under it; what it asks to change goes into a session
    inserted before session 37, or to plan session 39.
 
-### Session 37: Two beats of lead-in before every pass (V5 S2, from Demo 5's feedback)
+### Session 37: A counted lead-in before every pass (V5 S2, from Demo 5's feedback)
 
 Demo 5's point 4: without a lead-in the learner cannot anticipate when to
-play. Two beats, always heard, before every pass.
+play. A count-in, always heard, before every pass. As the operator chose on
+2026-11-30, after session 35 (`docs/planning/feedback.md`, Demo 5's point
+4, and the mockup at https://claude.ai/artifact/Fkk82PTVj7wuEMhKQz8goQ):
+the lead-in is not drawn as beats of graph, so the bar keeps the graph's
+whole width. A single large, narrow **count-in digit** just before the
+graph counts up with the count-in clicks, and the graph's **beat numbers**
+carry the count on into the bar (1 2 3 4 | 1 2 3 4). Its length is the
+learner's: a **full bar** by default, or the bar's **last two beats**; the
+count follows the meter (in 3/4, 1 2 3, or 2 3).
 
 1. Register.
-2. Core `playback/phrase.ts`: `passEvents` puts a lead-in of two beats
-   before the bar(s) in both phases — two count-in clicks always, whether
-   the click is on or off (the click governs only the bar's own beats) —
-   and the bar's notes, heads and clicks start two beats later, the pass's
-   end two beats later too; `notation/rhythmGraph.ts` takes the lead-in
-   as beats of grid alone before the bar(s), the ball crossing them. Tests
-   in `packages/core/test/playback/phrase.test.ts` and
+2. Core `playback/phrase.ts`: `passEvents` takes the lead-in's length in
+   beats and puts that many count-in clicks before the bar(s) in both
+   phases, always, whether the click is on or off (the click governs only
+   the bar's own beats), each carrying its count (a full bar in 4/4: 1, 2,
+   3, 4; the short lead-in: 3, 4; in 3/4: 1, 2, 3, or 2, 3), the bar's
+   first beat accented as the bar's clicks are; the bar's notes, heads and
+   clicks start that many beats later, the pass's end too; and
+   `leadInBeats(time, length)` gives a full bar's or the last two beats'
+   count for the time signature. `notation/rhythmGraph.ts` takes no
+   lead-in beats: `rhythmGraphSvg` draws each beat tick's number in its
+   bar (1 to the bar's beats), the number of the beat the playhead is in
+   dark and the others light, and a playhead before the graph's start (the
+   lead-in, given as a negative playhead) draws the ball waiting at the
+   graph's start with nothing lit and no beat number dark. Tests in
+   `packages/core/test/playback/phrase.test.ts` and
    `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`):
-   the two count-in clicks with the click off and with it on, in Listen and
-   Your turn, the first note and head two beats in, the pass's length, and
-   the graph's lead-in with no bars and its ticks.
+   four counted clicks for a 4/4 bar's full lead-in and two (3, 4) for the
+   short one, three (1, 2, 3) and two (2, 3) in 3/4, all with the click
+   off and with it on, in Listen and Your turn; the first note and head
+   the lead-in's beats in, the pass's length; the beat numbers 1–4 under
+   each bar, the playhead's dark, and the ball at the start with none dark
+   at a negative playhead.
 3. App `player/exercisePlayer.ts`, `app/index.tsx` and `app/about.tsx`:
    every pass, Listen and Your turn, starts with the count-in, its clicks
-   played whatever the **Click** toggle says; the playhead runs from the
-   pass's start, so the ball crosses the lead-in; the heads are lit only
-   from the bar's first note; the scale card, which is not a pass, has no
-   lead-in; About's words say the count-in is always heard. Jest tests in
-   `apps/trainer/__tests__/exercisePlayer.test.ts`, `index.test.tsx` and
-   `about.test.tsx` (suite `app-check`), with a fake audio clock: two
-   clicks before each pass with the click off, no head lit before the bar
-   begins, the playhead over the lead-in, a pair count still stopping on
-   the same group, and Next mid-lead-in.
+   played whatever the **Click** toggle says; the **count-in digit**, a
+   single large narrow numeral in the room before the graph's start, shows
+   each count as its click is heard (popping on each, on the audio clock
+   less the output latency, as a head is lit) and fades as the bar begins;
+   meanwhile the ball waits at the graph's start, and the graph's beat
+   numbers take up the count from the bar's first beat; the heads are lit
+   only from the bar's first note; the scale card, which is not a pass, has
+   no lead-in; About's words say the count-in is always heard and how long
+   it is. Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts`,
+   `index.test.tsx` and `about.test.tsx` (suite `app-check`), with a fake
+   audio clock: four counted clicks before each pass with the click off,
+   the digit showing 1 to 4 with them and gone once the bar begins, the
+   ball at the graph's start meanwhile, the beat number dark from the bar's
+   first beat, no head lit before the bar begins, a pair count still
+   stopping on the same group, and Next mid-lead-in.
+4. App `settings/settingsStore.ts` and `app/settings.tsx`: a **Lead-in**
+   setting, **Full bar** (the default) or **Two beats**, kept like the
+   others, and read by the player for every pass. Jest tests in
+   `apps/trainer/__tests__/settingsStore.test.ts`, `settings.test.tsx` and
+   `exercisePlayer.test.ts` (suite `app-check`): the default a full bar, the
+   choice kept across a restart and an unknown value read as the default,
+   and two counted clicks (3, 4) before a pass when Two beats is chosen.
 
 ### Session 38: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S3, from Demo 5's feedback)
 
@@ -1054,8 +1086,11 @@ show through a hollow.
 3. Add a dated *Demo 6* heading to `docs/planning/feedback.md`: how to run
    it (the web, and the Samsung's development build as in Demo 5), and
    what to look at — the restyled rhythm graph with its lit bars, ball and
-   flash; the two-beat count-in before every Listen and Your turn, heard
-   with the click off; the ledgers behind the heads and the hollows filled;
+   flash; the count-in before every Listen and Your turn, heard with the
+   click off — its count-in digit counting with the clicks before the
+   graph while the ball waits, the graph's beat numbers carrying the count
+   on, a full bar by default and two beats when chosen in Settings; the
+   ledgers behind the heads and the hollows filled;
    and Demo 5's list again (the fourteen series, the scale card, Listen
    then Your turn and the **Click** toggle, Next and the pair count, the
    larger Oval-4-369 notation), on piano and mandolin. Ask the operator to

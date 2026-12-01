@@ -35,7 +35,7 @@ import { LEAD as AUDIO_LEAD, type Cancel } from '@/audio/AudioPort';
 import { audioApiPort } from '@/audio/audioApiPort';
 import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
-import { fitMeasure } from '@/layout/fitMeasure';
+import { fitMeasure, GRAPH_SPACES } from '@/layout/fitMeasure';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
@@ -121,7 +121,7 @@ export default function PracticeScreen() {
   const [card, setCard] = useState(() =>
     stored.mode === 'program' && stored.group === 0 && cardBefore(stored.series, RANGE) ? stored.series : undefined,
   );
-  /** The beats of the pass heard so far, where the rhythm graph is blue to; none before a pass is heard or out of one. */
+  /** The beats of the pass heard so far, the rhythm graph's playhead; none before a pass is heard or out of one. */
   const [playhead, setPlayhead] = useState<number | null>(null);
   /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
   const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
@@ -445,24 +445,15 @@ export default function PracticeScreen() {
                   height={measure.height}
                 />
               </Pressable>
-              {/* The rhythm graph under the bars: grey, and blue over it up to the playhead as the pass is heard. */}
+              {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash. */}
               <View style={{ width: measure.width, height: measure.graph.height }}>
                 <SvgXml
                   testID="rhythm-graph"
-                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, GRAPH_GREY)}
+                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, playhead)}
                   width={measure.graph.width}
                   height={measure.graph.height}
                   style={[styles.graph, { left: measure.graph.left }]}
                 />
-                {playhead !== null && (
-                  <SvgXml
-                    testID="rhythm-graph-played"
-                    xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, GRAPH_PLAYED, playhead)}
-                    width={measure.graph.width}
-                    height={measure.graph.height}
-                    style={[styles.graph, { left: measure.graph.left }]}
-                  />
-                )}
               </View>
             </View>
 
@@ -788,12 +779,6 @@ type Measure = {
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
 };
-
-/** The rhythm graph's colours: light grey, and a darker blue up to the playhead, told apart by lightness as well as hue. */
-export const GRAPH_GREY = '#d0d0d0';
-export const GRAPH_PLAYED = '#1565c0';
-/** The rhythm graph's height under the measure, in staff spaces: the room the two rows of beat markers took. */
-const GRAPH_SPACES = 2;
 
 /**
  * The phrase's bars on one line, its notes centred, drawn at the size `fit`

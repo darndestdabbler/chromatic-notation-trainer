@@ -6,6 +6,14 @@
 export const STAFF_PIXELS = 400;
 
 /**
+ * The rhythm graph's height under the measure, in staff spaces: compressed
+ * (Demo 5's point 3) from the 2 that session 33 gave it, the room the two rows
+ * of beat markers took; the measure is fitted with the graph under it, so the
+ * room this frees goes to the staff.
+ */
+export const GRAPH_SPACES = 1.25;
+
+/**
  * The size to draw a measure of `aspect` (height over width) at: as wide as
  * it can be within the window less `pad` either side, the height the content
  * `above` it leaves less `pad` above and below, and STAFF_PIXELS of height.

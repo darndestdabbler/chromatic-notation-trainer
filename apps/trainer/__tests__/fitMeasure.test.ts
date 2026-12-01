@@ -1,4 +1,4 @@
-import { fitMeasure, STAFF_PIXELS } from '../src/layout/fitMeasure';
+import { fitMeasure, GRAPH_SPACES, STAFF_PIXELS } from '../src/layout/fitMeasure';
 
 const PAD = 16;
 /** A measure a little wider than tall, as a bar of the staff draws. */
@@ -39,6 +39,21 @@ test('a phone in landscape fits the measure in the height left below the content
   const size = fitMeasure(window, ASPECT, ABOVE, PAD);
   expectInside(size, window);
   expect(size.height).toBeCloseTo(window.height - ABOVE - 2 * PAD);
+});
+
+test("the rhythm graph is compressed from session 33's two staff spaces, and the room it frees goes to the staff", () => {
+  expect(GRAPH_SPACES).toBeGreaterThan(0);
+  expect(GRAPH_SPACES).toBeLessThan(2);
+  // A staff six spaces tall and ten wide, fitted with the graph under it as the home screen fits it: in landscape,
+  // held by the height left, so the staff's share of that height is what the graph does not take.
+  const STAFF = 6;
+  const WIDE = 10;
+  const window = { width: 844, height: 390 };
+  const staffHeight = (graph: number) => {
+    const size = fitMeasure(window, (STAFF + graph) / WIDE, ABOVE, PAD);
+    return (size.height * STAFF) / (STAFF + graph);
+  };
+  expect(staffHeight(GRAPH_SPACES)).toBeGreaterThan(staffHeight(2));
 });
 
 test('a window with no room left draws nothing rather than a negative size', () => {

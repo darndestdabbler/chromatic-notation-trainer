@@ -311,8 +311,8 @@ with the click off (32), the rhythm graph (33), and the notation larger,
 Oval-4-369 by default, with Demo 5 (34); session 35 writes V5's sessions
 from Demo 5's feedback. V5, the graph and the lead-in from Demo 5's
 feedback, is sessions 36–38: the rhythm graph restyled after the
-operator's reference, with a short demo of it (36), a two-beat lead-in
-before every pass (37), and ledgers behind the heads with the hollows
+operator's reference, with a short demo of it (36), a counted lead-in
+before every pass, a full bar by default (37), and ledgers behind the heads with the hollows
 filled white, with Demo 6 (38); session 39 writes V6's sessions from Demo
 6's feedback. Each later slice ends the same way, with a plan session
 writing the next.
@@ -325,7 +325,7 @@ writing the next.
 | *(between V2 and V3)* | 1 (24) | Oval-4-369 (45deg-369 renamed), Oval-3-3579 and Oval-3-48 bundled beside Kite, the shape's reference point (the pitch point) in the core | asked in `feedback.md`: the notations compared on the phone and the web |
 | V3 The practice loop | 5 (25–29), then plan session 30 | the repeated heads overlapped at the pack's setting with one stem, the oracle on their places, the keyboard's tag; the note sounding when it is shown (a primed audio clock, the highlight on it); series and bar groups with no rounds in view, the phase recipe as data in the core; the loop of listen and try passes with beat markers, the pass count and half speed first, on the screen; the key card fixed | 4: the practice loop, piano and mandolin, latency and drift measured again |
 | V4 The quiet loop | 4 (31–34), then plan session 35 | a progression of seven series in 4/4 (whole notes up the scale, two halves and four quarters of one pitch, then two, three and four pitches, then the whole scale), in C major and then the chromatic scale, with a scale card opening each; each bar group looped as Listen then Your turn at full speed, the click off by default with a **Click** toggle by the transport; a rhythm graph under the measure in place of the beat markers; the notation larger and closer, Oval-4-369 by default | 5: the quiet loop, piano and mandolin, latency and drift measured again |
-| V5 The graph and the lead-in | 3 (36–38), then plan session 39 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a two-beat lead-in with a count-in click always heard, before every pass; ledgers behind the heads and the hollows filled white | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
+| V5 The graph and the lead-in | 3 (36–38), then plan session 39 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a lead-in before every pass, its count-in clicks always heard, counted by a count-in digit before the graph and carried on by the graph's beat numbers, a full bar by default or the bar's last two beats as the learner chooses; ledgers behind the heads and the hollows filled white | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
 | V6 The first song | 4 | songs of the first series and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V7 The whole curriculum | 5 | the later series and their songs, cut from V4's progression; eighths, rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 8: everything, two instruments, one notation |
 | V8 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 9: the same exercises in Oval-4-369, switched by URL |
@@ -718,6 +718,18 @@ What changed:
     bar's notes and clicks start after it; the graph shows the lead-in as
     grid alone with the ball crossing it; the heads are lit only once the
     bar begins. The scale card, which is not a pass, has none.
+    **Amended 2026-11-30 (session 36), as the operator chose after session
+    35** (mocked up at
+    https://claude.ai/artifact/Fkk82PTVj7wuEMhKQz8goQ): the lead-in is not
+    drawn as beats of graph, which would cost the bar width. A single
+    large, narrow **count-in digit** just before the graph counts up with
+    the count-in clicks, popping on each and fading as the bar starts,
+    while the ball waits at the graph's start; the graph shows **beat
+    numbers** at its beat ticks, the current beat's dark, so the count runs
+    on (1 2 3 4 | 1 2 3 4). The lead-in's length is a **setting**: a full
+    bar by default, or the bar's last two beats, superseding Demo 5's "two
+    beats"; the count follows the meter (in 3/4, 1 2 3, or 2 3). The
+    clicks are still always heard, before every pass.
   - **38** — **ledgers behind the heads**: all of a line's ledgers drawn
     before all its heads, so no ledger crosses a head of the same cluster;
     and **false hollows**: a head's hollow filled white, so no staff line

@@ -47,7 +47,10 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 33 | The rhythm graph (V4 S3, from Demo 4's feedback) | no | 2026-11-30 |
 | 34 | Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback) | no | 2026-11-30 |
 | 35 | Write V5's sessions from Demo 5's feedback | no | 2026-11-30 |
-| 36 | Session 36 | — | not declared |
+| 36 | The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback) | no | 2026-11-30 |
+| 37 | Two beats of lead-in before every pass (V5 S2, from Demo 5's feedback) | — | not declared |
+| 38 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S3, from Demo 5's feedback) | — | not declared |
+| 39 | Write V6's sessions from Demo 6's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -277,7 +280,11 @@ Make the notation larger and Oval-4-369 the default, from Demo 4's point 5, and 
 
 Write V5's sessions from Demo 5's feedback. The operator gave Demo 5's feedback in chat (2026-11-30) and it is not yet in the repository, so this session first records it under the Demo 5 heading of docs/planning/feedback.md: ledger lines behind the noteheads, hollows filled white so no line shows through, the rhythm graph restyled after the operator's reference waveform (copied into docs/planning/), and a two-beat lead-in always heard before every pass, with the measurement table left for the operator to fill. It then records in docs/planning/solution-plan.md what the feedback changes (V5 becomes these fixes; the first song moves to V6 and each later slice back by one) and that nothing was yet measured, and appends V5's numbered sessions to docs/sessions/session-plan.md in full: 36 the rhythm graph's new styling with a short demo for the operator, 37 the lead-in, 38 ledger order and filled hollows with Demo 6 (the rest of Demo 5 evaluated there), and 39 the plan session that writes V6's, each at most three work steps with every test run named by its suite; V5 moves out of Later slices and the later slices are renumbered.
 
-### Session 36 — Session 36
+### Session 36 — The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback)
+
+**Releasable: no.**
+
+Restyle the rhythm graph after the operator's reference (docs/planning/rhythm-cursor-v4-waveform.html), as Demo 5's point 3 chose. The core's notation/rhythmGraph.ts becomes the reference's model in beats: a faint grid (a baseline, a tall tick on every beat, a short one on every half beat), and, only where a note sounds, thin waveform bars at a fixed pitch whose heights come from an envelope peaking at each note's start (the bar's first beat a little the tallest) and tapering to the sustain level, with a smaller, faster bump on each held beat, under a deterministic jitter. rhythmGraphSvg becomes a pure function of the playhead (or none): the three bars under it lit a brighter blue while a note sounds, a hollow ball on the baseline over unsounded time, and a light green flash behind each note's start that comes on as the playhead reaches it and fades. Session 33's columns, start lines and played-so-far colour are removed. The app's home screen draws this one graph under the measure, redrawn at each playhead from the audio clock and with none while paused or stopped, in place of the grey and blue layers; the graph's height moves into layout/fitMeasure.ts, compressed against session 33's two staff spaces, the room freed going to the staff. A dated feedback.md heading, The rhythm graph restyled, says how to run it and what to look at. And, as the operator approved on 2026-11-30 after session 35 closed, the session plan's session 37 (and session 38's Demo 6 text), solution-plan.md and Demo 5's point 4 in feedback.md are amended for the redesigned count-in: a single large count-in digit just before the graph counting with the count-in clicks, beat numbers at the graph's beat ticks with the current one dark, and a learner setting for the lead-in's length (a full bar by default, the bar's last two beats as the short choice, following the meter), the clicks always heard before every pass.
 
 **Rolled back:**
 

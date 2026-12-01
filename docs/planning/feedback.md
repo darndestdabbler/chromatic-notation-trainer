@@ -683,3 +683,62 @@ rest of Demo 5's list is looked at again in Demo 6.
    - **always heard**: a count-in click even with the **Click** toggle
      off, which governs only the clicks during the bar;
    - before **every pass**, both *Listen* and *Your turn*.
+
+   **Later choice (2026-11-30, after session 35 closed; recorded by session
+   36).** The operator approved a different lead-in, mocked up at
+   https://claude.ai/artifact/Fkk82PTVj7wuEMhKQz8goQ, to save the bar its
+   width: no beats of graph before the bar, but a single large, narrow
+   **count-in digit** just before the graph that counts up with the
+   count-in clicks (popping on each, fading as the bar starts) while the
+   ball waits at the graph's start, and **beat numbers** at the graph's
+   beat ticks, the current beat's dark, so the count runs on (1 2 3 4 |
+   1 2 3 4). The length is **configurable**: in 4/4 a **full bar** (1, 2,
+   3, 4) by default, or **two beats** (3, 4), which supersedes "two beats"
+   above; in other meters the count follows the meter (3/4: 1, 2, 3, or 2,
+   3). The clicks are still always heard, before every pass. Session 37
+   builds it.
+
+## The rhythm graph restyled (2026-11-30, after session 36)
+
+A short demo of Demo 5's point 3 alone, before anything else in Demo 5 is
+judged: the rhythm graph under the measure redrawn after the operator's
+reference, [`rhythm-cursor-v4-waveform.html`](rhythm-cursor-v4-waveform.html),
+with the operator's choices among its options.
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 5
+  (no native module changed, so the installed build serves), then
+  `npx expo start` and open the app in the development build.
+
+Open the reference beside it in a browser for comparison.
+
+**Look at.** On the phone and on the web, with the **piano** and then the
+**mandolin**, in **Listen** and in **Your turn**:
+
+- **The grid and the waveform** against the reference: a faint baseline, a
+  tall tick on every beat and a short one on every half beat; where a note
+  sounds, thin grey bars of slightly uneven height, peaking at each note's
+  start and tapering back to the sustain level, with a smaller bump on
+  each beat a note is held through (a whole note's beats 2, 3 and 4), the
+  bar's first beat a little the tallest. The bars look the same on every
+  pass.
+- **The three lit bars**: while a note sounds, the three bars under the
+  playhead lit a brighter blue, moving with the notes and in time with
+  what is heard; nothing lit while stopped or paused, and back at the left
+  at each pass.
+- **The ball**: a hollow blue ball on the baseline over unsounded time.
+  Nothing in the program sounds less than its whole bar yet — there are no
+  rests before V7, and the lead-in is session 37's — so the ball is not
+  seen in the app until session 37's lead-in, where it waits at the
+  graph's start; the reference shows it over rests and the lead-in.
+- **The green flash**: a light green flash behind each note's start as the
+  playhead reaches it, fading within a beat — clear of the heads' yellow
+  band and of the lit blue bars.
+- **The height**: the graph lower than before (1¼ staff spaces under the
+  bars, down from 2), the staff given the room it frees.
+
+**Feedback.** The operator writes it under this heading. What it asks to
+change goes into a session inserted before session 37, or to plan session
+39.

@@ -1,123 +1,195 @@
-// A bar group's rhythm graph, which replaces the beat markers (Demo 4's
-// point 2): columns symmetric about an axis, in beats of the time
-// signature's beat unit. A note starting on a beat has a short attack column,
-// the tallest on a bar's first beat and a little lower on another; then the
-// sustain height while it sounds; nothing where no note sounds. Every attack
-// has a thin start line, so two notes of one pitch read as two and an
-// off-beat attack shows inside a sustain; every beat has a tick on the axis.
+// A bar group's rhythm graph (Demo 5's point 3), drawn after the operator's
+// reference, docs/planning/rhythm-cursor-v4-waveform.html, in beats of the
+// time signature's beat unit. A faint grid: a baseline, a tall tick on every
+// beat and a short one on every half beat. Where a note sounds, a waveform of
+// thin bars at a fixed pitch, their heights from an envelope that peaks at the
+// note's start (a bar's first beat a little the tallest) and tapers back to
+// the sustain level, with a smaller, faster bump on each beat the note is held
+// through, under a jitter that is the same on every drawing. Where no note
+// sounds, the grid alone. At a playhead: the three bars under it lit while a
+// note sounds, a hollow ball on the baseline while none does, and a flash
+// behind each note's start that comes on as the playhead reaches it and fades.
 import { add, duration, type Duration } from "../music/duration";
 import { noteDuration, type Phrase } from "../music/phrase";
 
-/** An attack on a bar's first beat, as a fraction of the graph's half-height: the tallest, short of the ticks. */
-export const DOWNBEAT_HEIGHT = 0.8;
-/** An attack on another beat: a little lower. */
-export const BEAT_HEIGHT = 0.65;
-/** A note while it sounds. */
-export const SUSTAIN_HEIGHT = 0.4;
-/** An attack column's width in beats, cut to its note's length when that is shorter. */
-export const ATTACK_BEATS = 0.25;
+/** A bar's height while a note is held, as a fraction of the graph's half-height. */
+export const SUSTAIN_HEIGHT = 0.15;
+/** The envelope's peak at a note's start on a bar's first beat: the tallest. */
+export const DOWNBEAT_PEAK = 0.85;
+/** The envelope's peak at a note's start anywhere else: a little lower. */
+export const START_PEAK = 0.65;
+/** The bump on each beat a note is held through: smaller, and gone faster. */
+export const HELD_PEAK = 0.35;
+/**
+ * The bars' pitch aimed at, in pixels: a whole number of bars to a beat, so a
+ * bar sits on each beat.
+ */
+export const BAR_PITCH = 4;
 
-/** How far a start line reaches beyond its column, as a fraction of the half-height. */
-const ATTACK_OVERHANG = 0.1;
-/** How far a tick reaches either side of the axis: a strong one to the edge. */
-const TICK_HEIGHT = 0.9;
-const STRONG_TICK_HEIGHT = 1;
-/** Line widths in pixels. */
-const THIN = 1;
-const STRONG = 2;
+/** The colours, for a light background: the grid and the bars, the lit bars and the ball, the flash. */
+export const GRAPH_GREY = "#b4b2a9";
+export const GRAPH_LIT = "#0a84ff";
+export const GRAPH_FLASH = "#4cc764";
+const SURFACE = "#ffffff";
+
+/** The envelope's decays, in beats: a start's taper, a held beat's bump, and the bump's rise before its beat. */
+const START_TAU = 0.2;
+const HELD_TAU = 0.11;
+const RISE_SIGMA = 0.05;
+/** The jitter, ± a fraction of the sustain part and, kept small so the beats stay legible, of the peak part. */
+const JITTER_SUSTAIN = 0.32;
+const JITTER_PEAK = 0.07;
+/** A bar's width, as a fraction of the pitch. */
+const BAR_WIDTH = 0.6;
+/** The ticks' reach either side of the baseline, as fractions of the half-height. */
+const BEAT_TICK = 0.9;
+const HALF_TICK = 0.25;
+/** The flash: from this far before a start, in beats, this wide, this tall, fading from the start, at most this opaque. */
+const FLASH_LEFT = 0.1;
+const FLASH_WIDTH = 0.34;
+const FLASH_HEIGHT = 0.95;
+const FLASH_TAU = 0.3;
+const FLASH_OPACITY = 0.5;
+/** A flash fainter than this fraction of its peak is not drawn. */
+const FLASH_GONE = 0.05;
+/** The ball's radius and stroke, as fractions of the half-height. */
+const BALL_RADIUS = 0.3;
+const BALL_STROKE = 0.1;
 
 export interface RhythmGraph {
   /** The phrase's length in beats. */
   beats: number;
-  /** In time order, each from `start` to `end` beats, `height` a fraction of the half-height. */
-  columns: { start: number; end: number; height: number }[];
-  /** The beat each note starts at. */
-  attacks: number[];
-  /** A tick on every beat, strong on each bar's first. */
-  ticks: { beat: number; strong: boolean }[];
+  /** The beats in a bar: a note starting on a multiple of it starts on a bar's first beat. */
+  beatsPerBar: number;
+  /** Where a note sounds, in time order, from `start` to `end` beats; a tie lengthens the note before it. */
+  notes: { start: number; end: number }[];
 }
 
 /** A duration in whole notes as beats of `beatUnit`. */
 const inBeats = (d: Duration, beatUnit: number) => (d.num * beatUnit) / d.den;
 
-/** The phrase's rhythm graph. A rest gives nothing; a tie lengthens the note before it. */
+/** The phrase's rhythm graph. A rest gives nothing. */
 export function rhythmGraph(phrase: Phrase): RhythmGraph {
   const { beats, beatUnit } = phrase.time;
-  const columns: RhythmGraph["columns"] = [];
-  const attacks: number[] = [];
+  const notes: RhythmGraph["notes"] = [];
   let elapsed = duration(0, 1);
   let tied = false;
   for (const bar of phrase.bars) {
     for (const note of bar) {
-      const length = noteDuration(note);
       const start = inBeats(elapsed, beatUnit);
-      const end = inBeats(add(elapsed, length), beatUnit);
-      if (note.pitch && tied && columns.length > 0) {
-        const last = columns[columns.length - 1];
-        if (last.height === SUSTAIN_HEIGHT && last.end === start) last.end = end;
-        else columns.push({ start, end, height: SUSTAIN_HEIGHT });
-      } else if (note.pitch) {
-        attacks.push(start);
-        // On a beat exactly when the elapsed time is a whole number of beats.
-        if ((elapsed.num * beatUnit) % elapsed.den === 0) {
-          const attackEnd = Math.min(start + ATTACK_BEATS, end);
-          columns.push({ start, end: attackEnd, height: start % beats === 0 ? DOWNBEAT_HEIGHT : BEAT_HEIGHT });
-          if (attackEnd < end) columns.push({ start: attackEnd, end, height: SUSTAIN_HEIGHT });
-        } else {
-          columns.push({ start, end, height: SUSTAIN_HEIGHT });
-        }
-      }
+      elapsed = add(elapsed, noteDuration(note));
+      const end = inBeats(elapsed, beatUnit);
+      const last = notes.at(-1);
+      if (note.pitch && tied && last?.end === start) last.end = end;
+      else if (note.pitch) notes.push({ start, end });
       tied = note.pitch !== null && note.tie;
-      elapsed = add(elapsed, length);
     }
   }
-  const total = phrase.bars.length * beats;
-  return {
-    beats: total,
-    columns,
-    attacks,
-    ticks: Array.from({ length: total }, (_, beat) => ({ beat, strong: beat % beats === 0 })),
-  };
+  return { beats: phrase.bars.length * beats, beatsPerBar: beats, notes };
 }
 
-const n = (value: number) => String(Math.round(value * 1000) / 1000);
+/** A value in [-1, 1] for bar `j`, the same on every call: the bars look the same on every pass. */
+function noise(j: number): number {
+  const v = Math.sin((j + 11) * 12.9898) * 43758.5453;
+  return (v - Math.floor(v)) * 2 - 1;
+}
+
+/** A bar's height at `beat`, inside `note`, as a fraction of the half-height. */
+function barHeight(graph: RhythmGraph, note: { start: number; end: number }, beat: number, j: number): number {
+  const peak = note.start % graph.beatsPerBar === 0 ? DOWNBEAT_PEAK : START_PEAK;
+  // The start's peak, abrupt and tapering; then each held beat's bump, rising just before it.
+  let rise = (peak - SUSTAIN_HEIGHT) * Math.exp(-(beat - note.start) / START_TAU);
+  for (let held = Math.floor(note.start) + 1; held < note.end; held++) {
+    const d = beat - held;
+    const shape = d < 0 ? Math.exp(-((d / RISE_SIGMA) ** 2)) : Math.exp(-d / HELD_TAU);
+    rise = Math.max(rise, (HELD_PEAK - SUSTAIN_HEIGHT) * shape);
+  }
+  const jitter = noise(j);
+  return SUSTAIN_HEIGHT * (1 + JITTER_SUSTAIN * jitter) + rise * (1 + JITTER_PEAK * jitter);
+}
+
+/** A tolerance for a beat that is a whole number of bars in exact arithmetic but not in floating point. */
+const EPSILON = 1e-9;
+
+/** The first and last of a note's bars, `barsPerBeat` to a beat: every one at a beat inside the note. */
+function barsOf(note: { start: number; end: number }, barsPerBeat: number): [number, number] {
+  return [Math.ceil(note.start * barsPerBeat - EPSILON), Math.ceil(note.end * barsPerBeat - EPSILON) - 1];
+}
+
+const n =(value: number) => String(Math.round(value * 1000) / 1000);
 
 /**
- * The graph as a self-contained SVG `width` by `height` pixels, symmetric
- * about an axis at mid-height, in `colour`, drawn only up to `upTo` beats:
- * columns cut there, the start lines and ticks at or before it.
+ * The graph as a self-contained SVG `width` by `height` pixels, its baseline
+ * at mid-height, at `playhead` beats or, with none, with no cursor and no
+ * flash. Back to front: the grid, a white knockout behind the bars so the grid
+ * does not show between them, the flashes, the bars, the ball.
  */
-export function rhythmGraphSvg(graph: RhythmGraph, width: number, height: number, colour: string, upTo = graph.beats): string {
+export function rhythmGraphSvg(graph: RhythmGraph, width: number, height: number, playhead: number | null = null): string {
   const half = height / 2;
-  const x = (beat: number) => (beat * width) / graph.beats;
-  /** A vertical line at a beat, reaching `reach` of the half-height either side of the axis. */
-  const vLine = (kind: string, beat: number, reach: number, thickness: number) =>
-    `<line class="${kind}" x1="${n(x(beat))}" y1="${n(half - reach * half)}" x2="${n(x(beat))}" y2="${n(half + reach * half)}" ` +
-    `stroke="${colour}" stroke-width="${thickness}"/>`;
-  const parts: string[] = [];
-  if (upTo > 0) {
+  const beatWidth = width / graph.beats;
+  const x = (beat: number) => beat * beatWidth;
+  const barsPerBeat = Math.max(1, Math.round(beatWidth / BAR_PITCH));
+  const barWidth = (BAR_WIDTH * beatWidth) / barsPerBeat;
+  const sounding =
+    playhead === null ? undefined : graph.notes.find((note) => playhead >= note.start && playhead < note.end);
+  // The bar nearest the playhead, kept one bar inside the sounding note's ends, so three are lit there too.
+  let centre = 0;
+  if (sounding) {
+    const [first, last] = barsOf(sounding, barsPerBeat);
+    centre = Math.max(first + 1, Math.min(last - 1, Math.round(playhead! * barsPerBeat)));
+  }
+
+  const parts: string[] = [
+    `<line class="baseline" x1="0" y1="${n(half)}" x2="${n(width)}" y2="${n(half)}" stroke="${GRAPH_GREY}" stroke-width="1" opacity="0.45"/>`,
+  ];
+  for (let h = 0; h <= 2 * graph.beats; h++) {
+    const onBeat = h % 2 === 0;
+    const reach = (onBeat ? BEAT_TICK : HALF_TICK) * half;
     parts.push(
-      `<line class="axis" x1="0" y1="${n(half)}" x2="${n(x(Math.min(upTo, graph.beats)))}" y2="${n(half)}" ` +
-        `stroke="${colour}" stroke-width="${THIN}"/>`,
+      `<line class="${onBeat ? "tick" : "half-tick"}" x1="${n(x(h / 2))}" y1="${n(half - reach)}" x2="${n(x(h / 2))}" ` +
+        `y2="${n(half + reach)}" stroke="${GRAPH_GREY}" stroke-width="1" opacity="${onBeat ? 0.5 : 0.4}"/>`,
     );
   }
-  for (const c of graph.columns) {
-    const end = Math.min(c.end, upTo);
-    if (end <= c.start) continue;
+
+  const knockout: string[] = [];
+  const bars: string[] = [];
+  for (const note of graph.notes) {
+    const [first, last] = barsOf(note, barsPerBeat);
+    for (let j = first; j <= last; j++) {
+      const beat = j / barsPerBeat;
+      const reach = barHeight(graph, note, beat, j) * half;
+      const left = x(beat) - barWidth / 2;
+      knockout.push(`M${n(left - 1)} ${n(half - reach - 1)}h${n(barWidth + 2)}v${n(2 * reach + 2)}h${n(-barWidth - 2)}z`);
+      const lit = note === sounding && Math.abs(j - centre) <= 1;
+      bars.push(
+        `<rect class="${lit ? "lit" : "bar"}" x="${n(left)}" y="${n(half - reach)}" width="${n(barWidth)}" ` +
+          `height="${n(2 * reach)}" rx="${n(barWidth / 2)}" fill="${lit ? GRAPH_LIT : GRAPH_GREY}"/>`,
+      );
+    }
+  }
+  if (knockout.length > 0) parts.push(`<path class="knockout" d="${knockout.join("")}" fill="${SURFACE}"/>`);
+
+  // A flash at each note's start: none before the playhead reaches it, on as it does, fading after.
+  if (playhead !== null && playhead < graph.beats) {
+    for (const { start } of graph.notes) {
+      const d = playhead - start;
+      const v = d < 0 ? 0 : Math.exp(-d / FLASH_TAU);
+      if (v < FLASH_GONE) continue;
+      const flashWidth = FLASH_WIDTH * beatWidth;
+      parts.push(
+        `<rect class="flash" x="${n(x(start - FLASH_LEFT))}" y="${n(half - FLASH_HEIGHT * half)}" width="${n(flashWidth)}" ` +
+          `height="${n(2 * FLASH_HEIGHT * half)}" rx="${n(flashWidth / 2)}" fill="${GRAPH_FLASH}" opacity="${n(FLASH_OPACITY * v)}"/>`,
+      );
+    }
+  }
+  parts.push(...bars);
+
+  // The ball over unsounded time, until the graph's end.
+  if (playhead !== null && sounding === undefined && playhead < graph.beats) {
     parts.push(
-      `<rect class="column" x="${n(x(c.start))}" y="${n(half - c.height * half)}" width="${n(x(end) - x(c.start))}" ` +
-        `height="${n(2 * c.height * half)}" fill="${colour}"/>`,
+      `<circle class="ball" cx="${n(x(playhead))}" cy="${n(half)}" r="${n(BALL_RADIUS * half)}" ` +
+        `fill="${SURFACE}" stroke="${GRAPH_LIT}" stroke-width="${n(BALL_STROKE * half)}"/>`,
     );
-  }
-  for (const beat of graph.attacks) {
-    if (beat > upTo) continue;
-    // The column starting at the attack: its attack column on a beat, else its sustain.
-    const column = graph.columns.find((c) => c.start === beat)!;
-    parts.push(vLine("attack", beat, column.height + ATTACK_OVERHANG, THIN));
-  }
-  for (const tick of graph.ticks) {
-    if (tick.beat > upTo) continue;
-    parts.push(vLine("tick", tick.beat, tick.strong ? STRONG_TICK_HEIGHT : TICK_HEIGHT, tick.strong ? STRONG : THIN));
   }
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(width)} ${n(height)}" width="${n(width)}" height="${n(height)}">` +
