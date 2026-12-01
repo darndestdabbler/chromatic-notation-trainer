@@ -53,7 +53,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 39 | The Metronome governs every click, the count-in's too (V5 S4, from the feedback after session 38) | no | 2026-12-01 |
 | 40 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback) | no | 2026-12-01 |
 | 41 | Manual Touch mode (V5 S6, from the operator's request before Demo 6's feedback) | no | 2026-12-01 |
-| 42 | Write V6's sessions from Demo 6's feedback | — | not declared |
+| 42 | Write V6's sessions from Demo 6's feedback | no | 2026-12-01 |
 
 ### Session 1 — Author or import the solution plan
 
@@ -326,3 +326,9 @@ Act on Demo 5's points 1 and 2 and set out Demo 6. In packages/core/src/notation
 **Releasable: no.**
 
 Add Manual Touch mode to the practice screen, the operator's request before Demo 6's feedback. In apps/trainer/src/player/exercisePlayer.ts the player gains a `touch` status: a touched note (replayNote) enters it from playing, paused or stopped, lighting the touched note's heads and starting a new pass so nothing of the old pass is heard or lit; further touches light each note in any order; Play leaves it for playing, starting the pass it left again from its count-in as Play after a pause does; Pause leaves it as it is; Next, Back and held Back keep it, nothing lit. In apps/trainer/src/app/index.tsx the instruction line reads 'Manual Touch: tap any note to hear it, or Play' in place of Listen or Your turn while in it, the rhythm graph shows no playhead and no count-in digit, and the Play button shows Play; apps/trainer/src/app/about.tsx says a tap on a note goes into Manual Touch and Play comes back out. Demo 6 in docs/planning/feedback.md names session 41 among the sessions it gathers and lists Manual Touch to look at. Jest tests (suite app-check) in exercisePlayer.test.ts, index.test.tsx and about.test.tsx, with the fake audio clock.
+
+### Session 42 — Write V6's sessions from Demo 6's feedback
+
+**Releasable: no.**
+
+Write V6's sessions from Demo 6's feedback. Demo 6 in docs/planning/feedback.md holds only the Manual Touch request (built by session 41), and the measurement tables of Demo 5 and Demo 6 and the feedback on session 36's short demo are empty, so the operator gave Demo 6's feedback in chat (2026-12-01) and this session first records it under Demo 6: Manual Touch does not work as asked, because the whole staff acts as a single button: a tap does enter Manual Touch, but only the first note can be chosen and played, whichever note is tapped (the tap's x seems not to reach noteAt as the distance from the measure's left, so the nearest head is always the first). It then records in docs/planning/solution-plan.md what the feedback changes (V6 opens with a session making a tap choose the note under it, on the measure and on the scale card, then builds the first song as already outlined) and that nothing was measured, brings the Phases paragraph and the slice table up to date, and appends V6's numbered sessions to docs/sessions/session-plan.md in full from session 43 (the tap fix first, then the first song's sessions: the songs of the first series and the song gate, the song screen with parts, cursor and key chooser over three keys showing or scrolling more measures, practised in the Listen and Your turn loop with the count-in and rhythm graph, core-oracle extended to every rhythm and both parts, and Demo 7), each at most three work steps with every test run named by its suite, ending with V6's demo and a plan session that writes V7's; V6 moves out of Later slices.

@@ -1253,6 +1253,144 @@ scale card is unchanged.
    Move V6 out of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 43: A tap chooses the note under it, so Manual Touch works (V6 S1, from Demo 6's feedback)
+
+Demo 6's item 2 (`docs/planning/feedback.md`): the whole staff acts as a
+single button; a tap enters Manual Touch but only ever chooses and plays
+the first note, whichever note is tapped. The measure's `Pressable` in
+`apps/trainer/src/app/index.tsx` hands `measure.noteAt` the press event's
+`nativeEvent.locationX`, which is evidently not the distance from the drawn
+measure's left (on the web it may be absent, or taken from the SVG element
+under the pointer), so the nearest head is always the first; the scale
+card's bars take their x the same way. The tests passed only because they
+build the event's `locationX` themselves.
+
+1. Register.
+2. App `src/app/index.tsx`: the measure's and the scale card's taps reach
+   `noteAt` as the distance from the drawn measure's (or bar's) left, on
+   the web and the phone alike — the tap's page x less that left, read
+   when the tap lands, rather than `locationX` — so a tap on any note
+   chooses that note. Confirm the cause in the web build first, and say in
+   the step's notes what `locationX` was. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`), their press
+   events carrying the page x as the platform gives it: a tap on the
+   second, the third and the last note of the measure each enters Manual
+   Touch on that note, sounds it and lights its heads, and a tap on the
+   scale card's last note lights and sounds that note; the tests that
+   build `locationX` today are brought to the same event.
+3. Add a short dated heading *Manual Touch's taps (after session 43)* to
+   `docs/planning/feedback.md`, after Demo 6: how to run it as in Demo 6,
+   and what to try on the web and the phone — a tap on each note of the
+   measure, in any order, each heard and lit; the scale card's notes the
+   same — with room for the operator's word under it.
+
+### Session 44: The first song and the song gate (V6 S2)
+
+The brief's songs (§1, §3): a public domain song after a series, typed by
+hand in the LilyPond subset the core's parser and LilyPond both accept,
+the app playing the melody while the student plays a part of the harmony
+in the melody's time. V6's song is *Frère Jacques*, offered after series 3
+(four quarters of one pitch), the last series in which the student plays
+one pitch; the later series' songs are V7's.
+
+1. Register.
+2. Core `curriculum/songs.ts` (exported from `src/index.ts`): the songs as
+   data — each a title, its source and licence (traditional, released CC0
+   with the repository), the series it follows, its key and time, its
+   melody and its student parts as LilyPond-subset text — *Frère Jacques*
+   in C major after series 3, with two parts: **the root** held in whole,
+   half and quarter notes, and **root and fifth**; and `song(id)`, the song
+   with each voice parsed by `parsePhrase`. Tests in
+   `packages/core/test/curriculum/songs.test.ts` (suite `core-unit`): every
+   voice parses and prints back as it was written, and all voices of a
+   song have the same bars in the same time.
+3. The **song gate**, in the same test file (suite `core-unit`), for every
+   song: the root part has one pitch and root and fifth two; the student's
+   parts use only the rhythms of the series they follow and the series
+   before (whole, half and quarter for series 3); the melody only rhythms
+   the renderer draws (whole to eighth); and every voice, in each of an
+   instrument's three beginner keys (piano C, G, F; mandolin G, D, A),
+   lies inside that instrument's range.
+
+### Session 45: The song's keys, parts and passes in the core (V6 S3)
+
+1. Register.
+2. Core `curriculum/songs.ts`: `songIn(id, key, part)`, the song moved to
+   one of an instrument's beginner keys (the nearest octave that keeps it
+   in the instrument's range) with the student's part chosen, `root` or
+   `root-and-fifth`, as a melody phrase and a part phrase in that key; a
+   key it is not offered in is a RangeError naming it. Tests in
+   `packages/core/test/curriculum/songs.test.ts` (suite `core-unit`):
+   *Frère Jacques* in each of piano's and mandolin's keys, its pitches
+   moved by the key's interval and inside the range, and each part's
+   pitches the key's root, or root and fifth.
+3. Core `curriculum/curriculum.ts`: `songGroups(id, key, part)`, the song
+   as a run of bar groups of two bars each, the part's bars with the
+   melody's alongside, so the screen can practise it as Listen then Your
+   turn; and `nextGroup` going from the last group of the series a song
+   follows into that song, and from the song's last group into the next
+   series. Tests in `packages/core/test/curriculum/curriculum.test.ts`
+   (suite `core-unit`).
+
+### Session 46: The song screen (V6 S4)
+
+The song practised as an exercise is, on the practice screen: Listen plays
+the melody and the student's part, Your turn the melody alone while the
+student plays their part with it, each pass counted in as now and its
+heads lit in time; the song shows two bars at a time, more than an
+exercise does (session 11's feedback).
+
+1. Register.
+2. App `src/player/exercisePlayer.ts` and `src/settings/settingsStore.ts`:
+   the player's place may be a song (Next from series 3's last bar goes
+   into *Frère Jacques*, and on from its last into series 4; Back the
+   other way), its key and part kept in the settings; the timeline of a
+   song's pass — Listen the melody and the part, Your turn the melody
+   alone — with the count-in, the Metronome, the pair count, Speed and
+   Manual Touch as in an exercise. Jest tests in
+   `apps/trainer/__tests__/exercisePlayer.test.ts` and
+   `settingsStore.test.ts` (suite `app-check`).
+3. App `src/app/index.tsx`: a song shown as its part over the melody on two
+   staves, two bars a group, the lit heads in both, the rhythm graph of
+   the part; the strip saying "*Frère Jacques* · bars 1–2 of 8", with a
+   **Part** chip (*Root*, *Root and fifth*) and a **Key** chip stepping
+   through the instrument's three beginner keys; a tap on a note of either
+   staff entering Manual Touch on it. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`), with the
+   fake audio clock.
+
+### Session 47: The oracle over every rhythm and both parts, and Demo 7 (V6 S5)
+
+1. Register.
+2. `packages/core/oracle/oracle.test.ts` (suite `core-oracle`): beside the
+   chromatic sequence in quarters, a phrase in every rhythm the renderer
+   draws (whole, half, quarter, and eighths with their beams) and both
+   voices of *Frère Jacques* — the melody and each part — in each of
+   piano's keys, compared with the engine on LilyPond 2.24.2 and 2.26.0 for
+   Kite 4-369 and Oval-3-3579. Suite `core-unit` runs unchanged.
+3. Add a dated *Demo 7* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 6), and
+   what to look at — *Frère Jacques* after series 3 with the student on the
+   root, in each of the three keys, on piano and mandolin, then with root
+   and fifth; Listen then Your turn on the song with its count-in and
+   graph; Manual Touch's taps on any note (session 43) — and the table for
+   the operator to measure the delay from a tap to its sound, whether a
+   head is lit before it is heard, and, with the Metronome on, the drift
+   over a minute at 1x, on the phone and the web. The operator writes
+   Demo 7's feedback under it before session 48.
+
+### Session 48: Write V7's sessions from Demo 7's feedback
+
+1. Register.
+2. Read Demo 7 in `docs/planning/feedback.md` (with Demo 5's and Demo 6's
+   tables, if the operator has filled them in, and the word on session
+   43's taps), record in `docs/planning/solution-plan.md` what it changes
+   and the latency and drift measured, and append V7's numbered sessions
+   to this file in full (each at most three work steps, every test run
+   named by its suite), ending with V7's demo and a plan session that
+   writes V8's. Move V7 out of *Later slices*.
+   This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -1274,16 +1412,9 @@ them short.
 Demo 4's feedback made V4 the quiet loop (sessions 31–35 above) and moved
 each slice below back by one. Demo 5's feedback made V5 the graph and the
 lead-in (sessions 36–42 above) and moved them back by one again: the first
-song is V6 and the release V11.
-
-**V6 — The first song (about 4 sessions).** Songs of the first series in
-`curriculum/songs/` and the song gate test; the song screen with parts,
-cursor and the key chooser over three beginner keys, showing more
-measures than an exercise does or scrolling them as they play (session
-11's feedback), practised in V4's loop of Listen and Your turn with V5's
-lead-in and rhythm graph; `core-oracle` extended to every rhythm and both
-parts. *Demo 7:* *Frère Jacques* with the student on the root, three keys,
-piano and mandolin.
+song is V6 and the release V11. Demo 6's feedback opened V6 with the tap
+fix (session 43) and left the slices their numbers; V6 is sessions 43–48
+above.
 
 **V7 — The whole curriculum (about 5 sessions).** The later series and
 their songs, cut from V4's progression of seven series; eighths, rests,

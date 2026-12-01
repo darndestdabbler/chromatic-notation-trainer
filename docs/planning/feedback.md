@@ -881,8 +881,10 @@ in the training program:
 | Phone (development build) | | | |
 | Web | | | |
 
-**Feedback.** The operator writes it under this heading before session 42,
-which plans V6's sessions from it.
+**Feedback** (the operator, item 1 during session 40 and item 2 given
+2026-12-01 in chat during session 42, recorded by session 42, which plans
+V6's sessions from it). Nothing else in Demo 6's list was remarked on, and
+the table above is left for the operator to fill in later.
 
 1. **Manual Touch mode** (the operator, 2026-12-01, during session 40,
    before the demo was run). Clicking on a note to play it is liked. A
@@ -891,3 +893,14 @@ which plans V6's sessions from it.
    lit as it is heard; pressing **Play** goes back to Play mode. Session
    41 builds it, inserted before Demo 6's feedback is written; V6's plan
    session becomes 42.
+2. **Manual Touch is not working as asked** (the operator, 2026-12-01,
+   during session 42). The whole staff seems to be treated as a
+   single button: a tap does enter Manual Touch, but only the first note
+   can be selected and played, whichever note is tapped. A reading of the code
+   suggests why: the measure's `Pressable` in `apps/trainer/src/app/index.tsx`
+   hands `measure.noteAt` the press event's `nativeEvent.locationX`, which
+   is evidently not the distance from the measure's left, so the head
+   `noteAt` finds nearest is always the first. The scale card's taps use
+   the same pattern. Session 41's tests passed a tap's x themselves, so
+   they did not catch it. Session 43, V6's first, fixes it: a tap chooses
+   the note under it, on the measure and on the scale card.
