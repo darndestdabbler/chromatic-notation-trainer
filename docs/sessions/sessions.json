@@ -970,9 +970,9 @@
     {
       "number": 45,
       "title": "The song's keys, parts and passes in the core (V6 S3)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-01T10:20:07.644000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-01T10:27:33.287000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
