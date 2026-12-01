@@ -794,9 +794,9 @@
     {
       "number": 37,
       "title": "A counted lead-in before every pass (V5 S2, from Demo 5's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-01T01:30:01.922000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-01T01:47:48.296000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
