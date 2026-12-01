@@ -36,6 +36,8 @@ export { chromaticPitches, majorKey, scaleOctave, scalePhrase, scalePitches } fr
 export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
 export type { BarGroup, Curriculum, Series } from "./curriculum/curriculum";
+export { song, songs } from "./curriculum/songs";
+export type { ParsedSong, Part, Song } from "./curriculum/songs";
 
 export { phraseScene, quarterNoteScene, repeatedHeadOffsets, resolveHead } from "./notation/scene";
 export type {
