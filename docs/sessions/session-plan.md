@@ -1,0 +1,1455 @@
+# Session plan
+
+> **Purpose:** the numbered sessions this repository runs, in order. The
+> first two set the project up; everything after them is the work.
+> **Workflow:** Full
+
+---
+
+## Sessions
+
+### Session 1: Author or import the solution plan
+
+1. Register.
+2. The brief is the prompt this session was started with, or
+   `docs/planning/brief.md`: what the solution is — its purpose, who uses
+   it, what it must do and what is out of scope, what success looks like,
+   and whether a plan or notes already exist. With neither, ask the person
+   who started the session for it and write their answer to that path
+   before any work. The plan's substance is theirs: do not search
+   neighbouring directories for one, and do not draft one from the folder
+   name. Before any module is proposed, ask them how production is split:
+   what runs separately in production, and which part may talk to the
+   database? Offer the default -- an application tier that calls an API
+   tier, and only the API tier talks to the database. Then create — or
+   import — `docs/planning/solution-plan.md`: the
+   objective a reader can act on; the *Production split* they answered;
+   the *Handoff artifacts*, what each separately running part is handed
+   over as, with the standard command for its form -- for .NET an IIS site
+   package (`dotnet publish`) or a Windows Service (a Worker Service
+   published for a service host), for Java a runnable jar or a war (`mvn
+   package` writing into `{output}`, which `packaging.pack` requires --
+   say through a property the POM's jar or war plugin takes as its
+   output directory, `-Dhandoff.dir={output}`) or an image (Spring
+   Boot's `build-image`), for the database a
+   SQL migration script (`dotnet ef migrations script --idempotent`); the
+   real form is produced later, and a tutorial produces the easiest one to
+   test; the modules, with what each is
+   responsible for, the contract each exposes (what must be true going
+   in, what is guaranteed coming out, how it fails), the dependency
+   direction, the reason for each cut and the cuts deferred — one module
+   is a fine answer, and most small solutions are one; and the phases or
+   feature areas with their key deliverables, each scoped to a handful of
+   focused AI sessions. A repository that already has
+   `docs/planning/project-plan.md` amends that file instead.
+3. Where the plan has several modules, say in it how each is a project:
+   a `.csproj` listed in the root solution file for .NET, or a Maven module
+   listed in the parent `pom.xml`, each reaching a sibling by project
+   reference -- a `<ProjectReference>`, or a dependency at
+   `${project.version}`. The first numbered session, the skeleton, writes
+   the projects.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** `docs/planning/solution-plan.md`. A later revision is just
+another plan session that amends the same file.
+
+### Session 2: Challenge the plan, then break it into numbered sessions
+
+1. Register.
+2. Read `docs/planning/solution-plan.md` (or `docs/planning/project-plan.md`
+   where that is the file this repository keeps its plan in) and challenge
+   its cuts: for each
+   module, whether it should exist, whether its contract is a promise
+   something can prove, and whether the dependency direction hides the
+   decisions most likely to change; decide each deferred cut or say why it
+   stays deferred. Record the answers in the plan's rationale.
+3. Break the plan into numbered sessions appended to this file. Each
+   session is a focused unit of
+   work one AI coding session can complete: one
+   `### Session <N>: <title>` heading, and its steps as a top-level
+   ordered list. Step 1 registers the session and the rest are the
+   work: cross-provider verification, the run of record and the close
+   are the framework's, never steps to plan. Never
+   write a step that says "run the tests" without saying which run it
+   means. Order sessions so earlier ones unblock later ones — a module
+   before the modules that depend on it — and keep at most ~3 work steps
+   per session.
+
+   The first numbered session is the skeleton. For .NET it writes the
+   solution file and every project the plan names, with their
+   references; for Maven or Gradle, the parent build and every module.
+   Either way it declares the test suite in `dabbler.yaml` under
+   `testing.suites`, even before any tests exist, with `expensive: true`
+   where its run is the run of record and a hang limit in its command --
+   `dotnet test --blame-hang-timeout 5m`, or Surefire's
+   `forkedProcessTimeoutInSeconds` -- so every later run inherits it,
+   and adds the architecture test the plan requires -- where only the
+   API tier may reach the database, that rule. Later sessions fill the
+   modules in and never re-create what the skeleton made.
+
+   Packaging and releases are sessions of their own. Where the plan
+   names *Handoff artifacts*, plan one packaging session -- early, with
+   project files only, or later -- that writes the `packaging:` block in
+   `dabbler.yaml` and does nothing else; its check is `dabbler packaging
+   --rehearse`, which runs the pack and pushes nothing. A release is a
+   session with no steps, headed `### Session <N>: Release <version> (release:
+   <version>)`; propose its version -- patch, minor or major by what the
+   sessions it releases change -- for the person to approve with the plan.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** the numbered session list the rest of this repository runs,
+starting with the skeleton session.
+
+> Do NOT hand-author `sessions.json`. The first `session start`
+> bootstraps it from this plan — state files are the writers' job.
+
+### Session 3: Skeleton — the workspace, the core and the app
+
+1. Register.
+2. Write the root `package.json` (private, `workspaces: ["packages/core",
+   "apps/trainer"]`; `packages/packs` joins in V5) and `packages/core`:
+   `package.json` with no `dependencies`, `exports` pointing at
+   `src/index.ts`, `tsx` as its one devDependency and a `test` script
+   `node --import tsx --test --test-timeout=300000 "test/**/*.test.ts"`;
+   `tsconfig.json`; `src/index.ts`; and the architecture test
+   `test/architecture.test.ts` — the core's `package.json` has no
+   `dependencies`, and every import under `src/` is relative (no bare
+   specifier, no `node:` module).
+3. Create `apps/trainer` with `create-expo-app` (TypeScript, Expo Router,
+   the current SDK pinned exactly), depending on the core's package name
+   at `"*"`; add `react-native-svg`, `jest-expo` and a `check` script
+   (`tsc --noEmit` then `jest --ci --testTimeout=60000`); one jest test
+   that renders the index screen showing a string exported by the core.
+4. Declare the suites in `dabbler.yaml` under `testing.suites`, `command:`
+   form: `core-unit` (`npm test -w packages/core`, `expensive: true`,
+   `whole_at_close: true`, `runs_whole: true`, covering `packages/core/`,
+   test roots `packages/core/test`, glob `*.test.ts`) and `app-check`
+   (`npm run check -w apps/trainer`, `expensive: true`, covering
+   `apps/trainer/` and `packages/core/src/`); write `README.md` with the
+   handoff artifacts and how to run it (`npx expo start`, `--web` and
+   Expo Go).
+
+### Session 4: Packaging — the source archive
+
+1. Register.
+2. Add the `packaging:` block to `dabbler.yaml`, as the siblings do: a
+   `pack` of `git archive --format=zip --worktree-attributes
+   --output={output}/chromatic-notation-trainer-{version}.zip HEAD` and no
+   `push` (it publishes to no feed); `.gitattributes` with `export-ignore`
+   for `.vscode`, `AGENTS.md`, `CLAUDE.md`, `docs/sessions`,
+   `docs/transcripts` and `docs/planning`; and `version.json` at
+   `{ "version": "0.0.0" }` until V7 sets 1.0.0. Its check is `dabbler
+   packaging --rehearse`, which packs and pushes nothing. Nothing else
+   changes in this session.
+
+### Session 5: One note on the Kite staff (V0 S2, Demo 1a)
+
+1. Register.
+2. Core `pack/`: `tools/copy-fixtures.mjs` copies
+   `cnb/fixtures/kite-4-369-config.json` from the pinned Configurator
+   checkout into `packages/core/fixtures/` and records the commit in
+   `packages/core/fixtures/SOURCES.json`; load and validate a config into
+   a typed `Notation`, throwing a typed error that names the field at
+   fault. Tests in `packages/core/test/pack/` (suite `core-unit`): the
+   Kite fixture loads; each missing or unsupported field is named.
+3. Core `notation/`: one written pitch at a quarter → a scene (staff lines
+   from `semitonePattern`, the head by `noteheadRules` and `palette`, the
+   stem from the shape's anchor, ledgers when needed) → an SVG string.
+   Tests in `packages/core/test/notation/` (suite `core-unit`): head
+   positions in semitone units and rule resolution for all twelve pitch
+   classes.
+4. App: one screen drawing that SVG with `react-native-svg` (`SvgXml`) and
+   a pitch stepper, with a jest test of the stepper (suite `app-check`).
+   Add to `docs/planning/feedback.md` a dated *Demo 1a* heading saying
+   how to run it (`npx expo start --web`, Expo Go by QR) and what to look
+   at: a Kite quarter note through the twelve pitch classes.
+
+### Session 6: It makes a sound (V0 S3, Demo 1b and feedback)
+
+1. Register.
+2. Core `playback/`: written pitch plus the instrument's transposition →
+   sounding MIDI number and frequency, and a timed event list for one
+   note. Tests in `packages/core/test/playback/` (suite `core-unit`):
+   concert, B♭ and E♭ transpositions, and the event list's timing.
+3. App: the `AudioPort` interface and its `expo-audio` implementation
+   playing a piano sample for the shown note, from a provisional bank of
+   about a dozen samples (one every three semitones) cut by hand this once
+   and committed with the soundfont's MIT notice; a jest test of the
+   sample choice and playback rate with `AudioPort` faked (suite
+   `app-check`). Needs the operator's answer on the sound-bank licence.
+4. Add a dated *Demo 1b* heading to `docs/planning/feedback.md`: tap the
+   note and hear it, on the phone and on the web. The operator writes
+   Demo 1's feedback under it before session 7.
+
+### Session 7: Revise V1 from Demo 1's feedback
+
+1. Register.
+2. Read Demo 1a and 1b in `docs/planning/feedback.md` and the operator's
+   answer on D12, and amend sessions 8–12 of this file to match; record
+   in `docs/planning/solution-plan.md` a *Demo 1 feedback* note saying
+   what changed, or that nothing did. This session writes the plan and
+   nothing else.
+
+### Session 8: Phrases and durations (V1 S4)
+
+1. Register.
+2. Core `music/`: pitch, key, rational duration, time signature,
+   `Phrase`, and the LilyPond-subset parser and printer, with a typed
+   error naming the token at fault. Tests in `packages/core/test/music/`
+   (suite `core-unit`) from a table of phrases: `print(parse(s))` is
+   stable, durations add up per bar, bad tokens are named.
+3. Core `notation/`: the renderer extended to a four-bar phrase — whole,
+   half, quarter and eighth notes, stems up and down, beams on eighth
+   pairs, bar lines, the `repeat` duration mode (two and four heads), and
+   line breaks at bar boundaries for a width. Tests in
+   `packages/core/test/notation/` (suite `core-unit`) over the same
+   table.
+
+### Session 9: Series 1 generator and the exercise screen (V1 S5)
+
+1. Register.
+2. Core `curriculum/`: the seeded generator, taking one parameter set —
+   notes per measure, pitch domain (chromatic for now), sequence type
+   (one pitch, and the chromatic sequence) and rhythm type (uniform for
+   now) — and `curriculum.json` with series 1 only, its rounds whole,
+   half, quarter and eighth (the order D12 settled: the staff follows the
+   pack, so Kite opens on four-head whole notes), each round a
+   learning-path preset of those parameters. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the same seed
+   gives the same exercise, a preset and the same parameters given
+   directly give the same exercise, and property tests over many seeds
+   keep every exercise inside its round's rules.
+3. App: the exercise player as a plain state machine: play, pause, replay
+   the measure or a given note, auto-advance with the cursor following the
+   timeline, a cycle choice (the measure, or the measure sequence such as
+   the chromatic sequence), a speed choice of 0.25x, 0.5x, 0.75x, 1x,
+   1.25x, 1.5x and 2x defaulting to 1x — scaling the tempo of the core's
+   event list and never the samples' playback rate, which sets the pitch —
+   count-in then play-along with metronome clicks, new seed and next
+   round. Jest tests of its transitions (suite `app-check`).
+4. App: the exercise screen wiring the staff, the cursor and that player
+   to `AudioPort`, with the player's controls (play/pause, replay, the
+   cycle dropdown and the speed slider), and creating the bank's players
+   when the screen opens so the first tap sounds at once; a jest render
+   test (suite `app-check`).
+
+### Session 10: Keyboard fingering and the piano (V1 S6)
+
+1. Register.
+2. Core `instruments/`: the instrument JSON schema and loader, the
+   keyboard template (SVG from a highlighted key) and `piano.json`. Tests
+   in `packages/core/test/instruments/` (suite `core-unit`): every
+   written pitch in the piano's range has a fingering; a pitch outside it
+   throws the typed error.
+3. App: the fingering picture beside the staff, following the cursor,
+   with a jest test (suite `app-check`).
+
+### Session 11: Pack from a URL and the bank builder (V1 S7)
+
+1. Register.
+2. Core `pack/`: fetch `manifest.json` and the config from a URL with a
+   given `fetch`, validate, and cache; the first Kite `manifest.json`
+   written by hand into `packages/core/fixtures/packs/kite-4-369/`, and
+   `tools/serve-packs.mjs` serving that directory locally with CORS.
+   Tests in `packages/core/test/pack/` (suite `core-unit`) with a fake
+   `fetch`: a good pack loads, a bad manifest or a failed fetch throws the
+   typed error.
+3. App: the pack URL screen with the two platform-site defaults and the
+   local one, keeping the last good pack and showing the core's error for
+   a bad one; the instrument picker (piano only); settings (the player's
+   speed, colourblind-safe palette, metronome) kept on the device. Jest tests
+   (suite `app-check`) for keep-last-good and the settings store.
+4. `tools/build-bank.mjs`: soundfont preset → one sample every three
+   semitones via `fluidsynth`, the MIT notice carried along; the piano
+   bank rebuilt with it, replacing session 6's provisional bank.
+
+### Session 12: One measure at a time (V1, from session 11's feedback)
+
+1. Register.
+2. App: the exercise player steps by measure: previous- and next-measure
+   actions move the cursor to the start of the measure before or after
+   it, staying put at the first and the last, and starting a new pass
+   when playing. Auto-advance (cycling the sequence) and looping the
+   measure stay as they are. Jest tests of the new transitions (suite
+   `app-check`).
+3. App: the exercise screen shows one measure at a time, drawn large like
+   the home screen's quarter note and filling the screen's width; the
+   shown measure follows the cursor, so playback turns to the next
+   measure as it reaches it, and previous- and next-measure buttons sit
+   with the player's controls. The fingering picture and tapping a note
+   to hear it stay. A jest render test (suite `app-check`): one measure
+   is drawn, and it changes as the cursor moves on and with the buttons.
+
+### Session 13: First oracle check and Demo 2 (V1 S8)
+
+1. Register.
+2. `tools/oracle.mjs` wraps one series-1 phrase in a LilyPond score with
+   the pack's include and runs the engine's harvest; the oracle test in
+   `packages/core/oracle/` compares head staff positions, colours and
+   hollowness with the core's scene. Declare suite `core-oracle` in
+   `dabbler.yaml` (`expensive: true`, run once on LilyPond 2.24.2 on
+   `PATH` and once on 2.26.0 via `CNB_LILYPOND_2_26`, with a timeout in
+   its command), kept apart from `core-unit` so the run of record needs
+   only Node.
+3. Add a dated *Demo 2* heading to `docs/planning/feedback.md`: series 1 on
+   piano, Kite loaded from a URL, on the phone and on the web; check the
+   player's controls (play, pause, replay, auto-advance, cycle), that the
+   speed changes the tempo and not the pitch, and that the first tap
+   sounds without delay, and that the exercise shows one measure at a
+   time and turns to the next as it plays. The operator writes Demo 2's
+   feedback under it before session 14.
+
+### Session 14: Write V2's sessions from Demo 2's feedback
+
+1. Register.
+2. Read Demo 2 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes, and append V2's
+   numbered sessions to this file in full (each at most three work
+   steps, every test run named by its suite), ending with V2's demo and a
+   plan session that writes V3's. Move V2 out of *Later slices*. This
+   session writes the plan and nothing else.
+
+### Session 15: The exercise measure fits the window (V2, from Demo 2's feedback)
+
+1. Register.
+2. App: size the exercise screen's measure to fit the window rather than
+   its full width, in a small function of the window's size and the
+   measure's aspect: no wider than the window less its padding, no taller
+   than the height the title, the player's controls and the fingering
+   picture leave, and no larger than the home screen's 320-pixel staff, so
+   a wide browser window shows the whole screen without scrolling and a
+   phone in portrait is still filled across. Jest tests of that function
+   (suite `app-check`): a wide desktop window, a phone in portrait and a
+   phone in landscape each give a measure inside the window and the cap,
+   with the measure's aspect kept.
+3. App: the exercise screen draws the measure at that size, centred, with
+   tapping a note still finding the note under the finger. The exercise
+   render test (suite `app-check`) is updated: at a wide window the
+   measure is drawn at the cap, and a tap on a head plays that head's note.
+
+### Session 16: The 45deg-369 pack beside Kite (V2, from the operator's request)
+
+The operator asked, after session 15, to see the 45deg noteheads in the
+trainer as well as Kite, to judge the sizing; both use 4-semitone heads
+on the 3-6-9 staff. Configurator v1.1.0 (the ref the Kite fixtures come
+from) already has the 45deg-369 fixture, but its durations name default
+shapes the pack does not define (`crotchet-minim`, `semibreve`, `breve`);
+a rule gives every note `ellipse-45deg`, so they are never drawn. The
+operator chose that the core judge the shape a note ends up with after the
+rules, not a duration's default alone, and that the fixture be taken
+unchanged.
+
+1. Register.
+2. Core `pack/` and `notation/`: the loader no longer refuses a duration
+   whose default shape names no shape in the pack; the scene resolves each
+   head's shape after the notehead rules, and throws the typed error,
+   naming the duration and the shape, only when the shape a head ends up
+   with is not in the pack. Tests in `packages/core/test/pack/notation.test.ts`
+   and `packages/core/test/notation/scene.test.ts` (suite `core-unit`): the
+   45deg-369 config loads; a phrase in it draws every head as
+   `ellipse-45deg`; a default shape that no rule overrides and the pack
+   does not define throws when a head of that duration is drawn.
+3. Core fixtures: `tools/copy-fixtures.mjs` also copies the 45deg-369
+   config and its .ly export from Configurator v1.1.0 into
+   `packages/core/fixtures/packs/45deg-369/`, beside a hand-written
+   `manifest.json`, and records them in `SOURCES.json`; `node
+   tools/copy-fixtures.mjs --check` passes. Tests in
+   `packages/core/test/pack/pack.test.ts` (suite `core-unit`): both
+   bundled packs load, each with the 3-6-9 staff and 4-semitone heads.
+4. App: the pack screen offers the two packs bundled with the app, Kite
+   4-369 and 45deg-369, to switch between with no network, the choice kept
+   like a pack loaded from a URL; the home and exercise screens draw the
+   chosen one. Jest tests (suite `app-check`): choosing 45deg-369 on the
+   pack screen draws the exercise measure's heads in the 45deg shape, and
+   the choice is restored on the next start.
+
+### Session 17: One screen — the practice shell (V2, from the operator's mockup)
+
+The operator drew the screen they had in mind, Sol and Argon reviewed it,
+and the operator approved the revised mockup
+`docs/planning/mockups/one-screen.svg` (`one-screen.png` is the same
+picture; its four frames are named in *The one-screen redesign* in
+`docs/planning/feedback.md`). This session builds frames 1 and 3 without
+the rows: the home and exercise screens become one, top to bottom the
+title, the round, a strip, the measure, the keyboard and the transport.
+
+1. Register.
+2. Core `instruments/`: the keyboard template draws whole octaves from a C
+   to a C covering a given span of written pitches (two octaves and the
+   top C for series 1's range), names each C under its key (C4, C5, C6),
+   and marks the key to press with a fill and a heavier outline, so the
+   mark does not rest on colour alone. Tests in
+   `packages/core/test/instruments/` (suite `core-unit`): the octaves
+   drawn for a span, the C names, and the pressed key's fill and outline
+   for a white and a black key.
+3. App: the exercise player's cycle choice becomes **loop**, with three
+   values — off (the default: play to the end of the sequence, stop, and
+   put the cursor back on the first bar), this bar, and the whole
+   sequence; **back** goes to the start of the bar the cursor is in, or
+   to the bar before when the cursor is already at a bar's start, and a
+   new action goes to the start of the sequence; the replay-the-measure
+   action goes, back and the loop doing its work. The settings store's
+   metronome is off for a new learner. Jest tests (suite `app-check`):
+   each loop value stops or loops where it says; back from inside a bar,
+   from a bar's start and from the first bar; the start-of-sequence
+   action; and a fresh settings store has the metronome off.
+4. App: one screen at `/`, as the mockup's frame 3 — the title; the round
+   in a read-only banner (series and round, and its sequence, note count
+   and rhythm in words); a strip with the instrument (opening the
+   instrument choice), "bar n of m" and **next round**; the measure with
+   no clef and no key signature, its notes centred across it (when a
+   later slice draws a clef and a key signature, the notes move to the
+   right of them and close up, so the layout takes the room they need as
+   a parameter, zero here); the note at the cursor in an outlined band; the keyboard of
+   step 2 following the cursor; and the transport, left to right the loop
+   (a tap stepping it through off, this bar and the sequence, filled when
+   on), back (a hold going to the start of the sequence), play or pause
+   in the middle, next and the speed (a tap stepping it through the
+   player's speeds), each with a one-word caption under it, the loop's
+   saying its value. The column is no wider than a phone on a wide window, the measure
+   sized by `fitMeasure`. The quarter-note home screen, its pitch stepper
+   and the `/exercise` route go, with their tests; the pack and settings
+   screens stay, reached from the title's menu button, which session 18
+   fills in. Every button has an accessible name. Jest render tests
+   (suite `app-check`): the screen draws the banner, the strip, the
+   measure, the keyboard and the transport with its captions; play, back
+   and next move the cursor; the loop steps through its three values and
+   its caption follows; a tap on a head plays its note; the speed steps.
+
+### Session 18: The rows, the two modes and the menu (V2, from the operator's mockup)
+
+The mockup's frames 1, 2 and 4: the learner sets the exercise directly
+(*à la carte*, deferred at Demo 2 and placed here by the operator), or
+follows the training program, chosen in Settings.
+
+1. Register.
+2. Core `curriculum/` and `music/`: a bar's time signature comes from its
+   note count and rhythm, so every bar still adds up — four eighths are
+   one 2/4 bar, three quarters one 3/4 bar; the generator takes a note
+   count of 1 to 8 with the rhythms whole, half, quarter and beamed
+   eighths, and the sequence types it has (one pitch, the chromatic
+   sequence); a function puts a parameter set in words, for the banner
+   and the folded rows ("chromatic sequence · 4 beamed eighths"). Series
+   1's presets generate what they did. Tests in
+   `packages/core/test/curriculum/` and `packages/core/test/music/` (suite
+   `core-unit`): each count from 1 to 8 with each rhythm gives bars that
+   add up to the time signature derived; the same seed gives series 1's
+   rounds the exercises it gave before; the words for a parameter set.
+3. App: the settings store keeps the practice mode (the training program,
+   the default, or à la carte) and the à la carte parameters; in à la
+   carte the player generates from them, and the strip's **new** makes a
+   new exercise where the program has **next round**. The top of the
+   screen in à la carte is the parameters folded to two lines (the
+   notation, then the words of step 2), opening on a tap to the rows of
+   frame 2 — notation (the bundled packs and a pack loaded from a URL),
+   sequence, rhythm, and note count with its bar beside it ("= one 2/4
+   bar") — and folding again; the program keeps session 17's banner. Jest
+   tests (suite `app-check`): changing a row changes the measure drawn;
+   **new** gives another exercise of the same parameters; the mode and
+   the parameters are restored on the next start.
+4. App: the title's menu, as frame 4 — **Settings** (the practice mode,
+   the instrument, the metronome, the speed, the colour-blind palette and
+   the way to the pack screen), **Progress** (the series and round the
+   learner is on in the training program; the curriculum map is V4's) and
+   **About** (what the trainer does, and where to get or build a custom
+   notation — the platform site the pack screen's defaults name). Jest
+   tests (suite `app-check`): the menu opens each of the three, and
+   choosing à la carte in Settings shows the rows on the practice screen.
+
+### Session 19: The mandolin (V2 S1)
+
+1. Register.
+2. Core `instruments/`: the fretboard template (SVG of the strings and
+   the frets, the stopped fret marked on its string and an open string
+   shown as open, the lowest fret for a pitch chosen) and `mandolin.json`
+   (four courses G3 D4 A4 E5, at concert pitch, its starting range, range
+   and beginner keys from the operator's plan §3.1, the source noted),
+   accepted by the instrument loader. Tests in
+   `packages/core/test/instruments/` (suite `core-unit`): every written
+   pitch in the mandolin's range has a fingering, a pitch outside it
+   throws the typed error, and the fretboard marks the right string and
+   fret for the open strings and a stopped note on each.
+3. `tools/build-bank.mjs` takes the instrument (`--instrument piano` or
+   `mandolin`), each with its soundfont preset and its own range of
+   samples one every three semitones; the mandolin bank built into
+   `apps/trainer/assets/sounds/mandolin/` from the soundfont's mandolin
+   preset, or the nearest plucked-string one where it has none, the
+   preset named in the bank's `LICENSE.md` with the MIT notice. The
+   piano bank is unchanged, and `node tools/build-bank.mjs --check
+   --instrument <id>` passes for both.
+4. App: the mandolin in the instrument choice, on the strip and in
+   Settings; the fingering picture draws the fretboard for it in the
+   keyboard's place; notes sound from the chosen instrument's bank. Jest
+   tests (suite `app-check`): choosing the mandolin draws the fretboard
+   and plays from the mandolin bank, with `AudioPort` faked.
+
+### Session 20: Series 2–3 and the key (V2 S2)
+
+1. Register.
+2. Core `curriculum/`: the generator takes a key, with a pitch domain of
+   the key's scale, the two-pitch sequence types, and for à la carte the
+   scale's own sequence and random notes from it; `curriculum.json`
+   gains series 2 (two pitches, fixed) and series 3 (two pitches,
+   varying), as the operator's plan §4 defines them, each round a
+   learning-path preset in the instrument's first beginner key. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the same seed
+   and key give the same exercise, and property tests over many seeds keep
+   every series 2–3 exercise to its round's rules, inside the key's scale
+   and the instrument's starting range.
+3. Core: the key in a first, plain form — a function giving the key's
+   scale as a one-octave phrase from its tonic for an instrument, drawn by
+   the existing renderer with the tonic marked. Tests in
+   `packages/core/test/curriculum/` (suite `core-unit`): the scale's
+   pitches for each beginner key of the piano and the mandolin, inside
+   their ranges.
+4. App: **next round** goes on from series 1's last round into series 2
+   and 3; before series 2 a key card shows that scale on the staff, plays
+   it, and names the tonic; in à la carte the sequence row offers, for
+   each beginner key of the instrument, the scale's sequence and random
+   notes from it ("G major random"). The practice staff still draws no
+   clef and no scale column; those wait for V4's key lesson. Jest tests
+   (suite `app-check`) of the player's move into series 2, of the key
+   card, and of a key's sequence chosen in the rows.
+
+### Session 21: Real audio and Demo 3 (V2 S3)
+
+1. Register.
+2. App: the `react-native-audio-api` implementation of `AudioPort`
+   (Web Audio on iOS, Android and the web), its samples decoded when the
+   exercise screen opens, and the player's pass scheduled on the audio
+   clock — every note and click of the timeline started at its own time,
+   the cursor still following by timers — replacing the `expo-audio`
+   implementation, which goes with its tests. Jest tests (suite
+   `app-check`) with the library mocked: each entry of a pass is started
+   at its time, scaled by the speed, on the audio clock, at the rate that
+   sets its pitch.
+3. The development build: `expo-dev-client`, `eas.json` with a
+   `development` profile, and the README saying how the operator builds
+   and installs it (`eas build --profile development`, the operator's
+   Expo account) and that the web still runs with `npx expo start --web`;
+   Expo Go no longer runs the app. The `app-check` suite (`tsc --noEmit`
+   and jest) passes with the new packages.
+4. Add a dated *Demo 3* heading to `docs/planning/feedback.md`: the one
+   screen against the mockup, in the training program and à la carte; the
+   mandolin and the piano, series 1–3 with the key card, on the phone in
+   the development build and on the web; the metronome, switched on in
+   Settings, tight. Ask the
+   operator to measure and write down the delay from a tap to its sound,
+   and the drift of the metronome over a minute at 1x against a reference
+   metronome, on both. The operator writes Demo 3's feedback under it
+   before session 23.
+
+### Session 22: The Android development build on this machine (V2 S4)
+
+Inserted after session 21 by the operator's choice (2026-11-22): the
+phone is the operator's old Samsung, built here on Windows with no Expo
+and no Apple account; an iPhone waits for a rented cloud Mac.
+
+1. Register.
+2. Give the app its Android package name in `apps/trainer/app.json`
+   (`android.package`): `org.darndestdabbler.notationtrainer`, the
+   operator's choice — it is permanent once the app is in the Play
+   Store; the display name is
+   separate and is chosen with the store listing in V7. Rewrite the
+   README's phone instructions around a local Android build: Android
+   Studio (the Android SDK and its JDK); Developer options and USB
+   debugging on the phone; from `apps/trainer`, `npx expo run:android
+   --device`, which builds the development build and installs it over USB;
+   then `npx expo start` and the app opened in it. Say that Android 7.0
+   (API 24) or later is needed. Keep `eas.json`, and say that the cloud
+   build and the iPhone wait for a rented Mac. The generated `android/`
+   folder stays ignored by git. The `app-check` suite passes.
+3. Rewrite Demo 3's *Run it* in `docs/planning/feedback.md` for the
+   operator's Samsung in the Android development build, the web as it is.
+
+### Session 23: Write V3's sessions from Demo 3's feedback
+
+1. Register.
+2. Read Demo 3 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V3's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V3's demo and a plan session that writes V4's. Move V3 out
+   of *Later slices*.
+   This session writes the plan and nothing else.
+
+### Session 24: Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request)
+
+Planned 2026-11-23 as a placeholder at the operator's request, and
+rewritten in full in session 23 (2026-11-29) from Configurator sessions
+83–85; its registered title keeps the placeholder's name. It does not
+start before Configurator session 85 closes: it needs the Configurator ref
+that carries the renamed fixture and both new ones — the 1.2.0 tag if it
+is released by then, else that session's commit on `main`
+(`tools/copy-fixtures.mjs` pins `v1.1.0` today).
+
+What the Configurator settled (its `docs/planning/oval-4-3579-investigation.md`):
+45deg-369 is renamed **Oval-4-369**, its shape keeping the name
+`ellipse-45deg`. The operator's third notation is **Oval-3-3579**, not
+Oval-4-3579: 3-semitone ovals turned 45° (axes 1.42 : 1), solid and hollow
+by turns, black, on a staff with lines at 3, 5, 7 and 9 semitones, ledgers
+as drawn (C takes B's ledger, C♯ its own, B and D none), and the dozenal
+clef. A head an odd number of semitones tall takes its **pitch point** —
+where it aligns to its semitone — 2/3 of the way up the head, not at its
+centre, which the config gives as the shape's reference point
+(`shapes[name].reference`, LY spec §4.1e; for this oval half a semitone
+above its centre). The fourth, **Oval-3-48**, is 3-semitone ovals on
+Clairnote's 4-8 staff with the same pitch point; its angle, ledgers and
+clef are Configurator session 85's decisions, taken here as its fixture
+has them. The core already reads ledger templates; it does not read a
+shape's reference point, so today it would centre every head on its
+pitch. The dozenal clef stays undrawn, as on every practice staff until
+the key lesson.
+
+What the trainer is for here: a notehead's proportions are a trade. A
+wider head is easier to see when the music is drawn small, as on a phone,
+and takes more room along the staff; a non-circular head held to a fixed
+height and turned changes its width with the angle. The trainer is where
+the operator judges it at the size music is really read.
+
+1. Register.
+2. Core `pack/` and `notation/`: the loader reads a shape's reference
+   point, and the scene places each head so that point, not its centre,
+   sits on the pitch, as the Configurator's preview and the engine do;
+   a shape with no reference point is centred as today. Tests in
+   `packages/core/test/pack/notation.test.ts` and
+   `packages/core/test/notation/scene.test.ts` (suite `core-unit`): an
+   Oval-3-3579 head's centre half a semitone below its pitch; Kite and
+   Oval-4-369 heads where they were; Oval-3-3579's ledgers as drawn (C at
+   B's, C♯ on its own, B and D none); the 3-5-7-9 and 4-8 staves' lines.
+3. Fixtures: `tools/copy-fixtures.mjs` at that ref copies the renamed
+   `oval-4-369` config and export (the bundled directory
+   `packages/core/fixtures/packs/45deg-369/` becoming `oval-4-369/`), and
+   `oval-3-3579` and `oval-3-48` with their exports, each beside a
+   hand-written `manifest.json`, recorded in `SOURCES.json`; `node
+   tools/copy-fixtures.mjs --check` passes. Tests in
+   `packages/core/test/pack/pack.test.ts` (suite `core-unit`): the four
+   bundled packs load, each with its staff and head height; the oracle in
+   `packages/core/oracle/oracle.test.ts` compares an Oval-3-3579 phrase's
+   head heights with the engine's (suite `core-oracle`).
+4. App: the pack screen offers the four bundled packs, Kite 4-369,
+   Oval-4-369, Oval-3-3579 and Oval-3-48, with no network; a choice kept
+   under the old name 45deg-369 restores as Oval-4-369. Jest tests in
+   `apps/trainer/__tests__/pack.test.tsx` and `packStore.test.ts` (suite
+   `app-check`). Record the width-against-room trade and the pitch point
+   in `docs/planning/solution-plan.md`, and add a dated heading to
+   `docs/planning/feedback.md` asking the operator to compare the four on
+   the phone and on the web at the sizes the practice screen draws.
+
+### Session 25: The repeated heads overlap (V3 S1, from Demo 3's feedback)
+
+Demo 3's points 1 and 2 (`docs/planning/feedback.md`): a Kite whole note's
+four heads are spread over the bar, so they read as four quarters, where
+the engine draws a repeat-mode note's heads as one overlapping cluster;
+and the web console warns about the keyboard's `data-midi`.
+
+1. Register.
+2. Core `notation/`: a repeat-mode note's heads (two for a half, four for
+   a whole, eight for a breve) drawn as one cluster at the note's onset,
+   each overlapping the one before by the amount the engine draws for the
+   pack's `engine.multinotePadding` (Kite and Oval-4-369: −0.5), with one
+   stem on the head the engine puts it on (`cnb:multinote-stem-on-head`,
+   which their exports set), and the bar wide enough for the cluster. Tests
+   in `packages/core/test/notation/scene.test.ts` (suite `core-unit`): a
+   Kite half, whole and breve give their two, four and eight heads at that
+   overlap, one stem on the half, and no head of a cluster past the next
+   note's.
+3. The oracle: `tools/oracle.mjs` harvests each head's horizontal place
+   as well as its height, and `packages/core/oracle/oracle.test.ts`
+   compares the offsets of a repeat-mode note's heads from its first head,
+   in head widths, with the engine's for a Kite half and whole note (suite
+   `core-oracle`, both LilyPond versions).
+4. Core `instruments/`: the keyboard's keys carry their pitch as
+   `id="key-<midi>"` in place of `data-midi`, which React on the web
+   renames and warns about. Tests in
+   `packages/core/test/instruments/keyboard.test.ts` and
+   `instrument.test.ts` (suite `core-unit`) and
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`) find keys by
+   it.
+
+**The breve, decided in planning** (the operator, 2026-11-30, asked while
+this session was planned): the engine and the Configurator's preview draw
+a repeat-mode breve not as one cluster of eight but as two semibreve
+groups of four, one staff space apart, joined by a tie below. The breve
+follows the engine: its eight heads are two such groups, each overlapping
+as a whole note's does, the second starting a staff space after the
+first's right edge, tested through the scene's `repeatedHeadOffsets`. The
+core's music model has no breve (note values 1 to 16), so no phrase holds
+one yet: `phraseScene` does not draw a breve, nor the tie between its
+groups, until a later session adds breves to the music.
+
+### Session 26: The note sounds when it is shown (V3 S2, from Demo 3's feedback)
+
+Demo 3's point 12: a delay is still heard, and the highlight comes before
+the note. The operator's idea, a hidden lead-in note or two at very low
+volume, is taken in its cheapest form: a silent primer through the same
+path.
+
+1. Register.
+2. App `audio/audioApiPort.ts`: when the practice screen opens, the audio
+   context is started (on the web, on the first touch, which the browser
+   requires) and primed by playing a silent buffer through the same output,
+   so the first tap and the first pass pay no start-up; a tap's note is
+   started at once on the audio clock; a pass is scheduled a short fixed
+   lead (about 50 ms) ahead of now; and the port reports the audio clock's
+   time and its output latency. Jest tests in
+   `apps/trainer/__tests__/audioApiPort.test.ts` (suite `app-check`), the
+   library mocked: the primer plays once on open, a tap starts at the
+   clock's current time, a pass's entries start at the lead plus their
+   times.
+3. App: the cursor and the highlight follow the audio clock, not timers
+   started beside it — the position is the audio clock's time less the
+   output latency, against the pass's start — so a head is lit when its
+   note is heard. Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts`
+   and `index.test.tsx` (suite `app-check`), with a fake audio clock: no
+   head is lit before its start on that clock, and each is lit from it.
+
+### Session 27: Series, bar groups and the phase recipe, in the core (V3 S3, from Demo 3's feedback)
+
+Demo 3's points 3 and 7–10: the learner sees a series and one or two
+bars, never rounds; the bar(s) loop until Next; each pass has a phase, at
+half speed then full. All of it is data in the core, read by the screen,
+so a teacher's program file (V8) can later set it with no rewrite.
+
+1. Register.
+2. Core `curriculum/`: a series is one run of **bar groups** — its rounds'
+   bars in order, a group being one bar, or two bars for quarters (drawn
+   at the width an eighth bar takes now) — with a position in words
+   ("Series 1 · bar 13 of 48"); the group after the last is the next
+   series's first. Series 2–3 eighth bars carry both pitches in every bar.
+   An à la carte exercise is one run of groups the same way. Tests in
+   `packages/core/test/curriculum/curriculum.test.ts` and
+   `generator.test.ts` (suite `core-unit`): series 1's groups and their
+   words, quarters two bars a group, the step from a series's last group
+   to the next series, both pitches in every series 2–3 eighth bar over
+   many seeds, and the same seed giving the same bars as before.
+3. Core `curriculum/practice.ts`, with the phase recipe in
+   `curriculum.json`: passes "Listen (to beats)", "Listen (to notes)",
+   "Now you try (fingering only)" twice and "Now you try (playing)"; all of
+   them at half speed and then again at 1x, except for whole notes, at
+   1x only; and a function giving pass *k* of a group — its phase, its
+   speed, its instruction in words — for an instrument, the fingering
+   passes folded into playing where the instrument's JSON says fingering
+   is playing (`piano.json` yes, `mandolin.json` no). The pass's events
+   from `playback/`: a click on every quarter-note beat in every pass
+   (the beat of an eighth bar is a pair), the notes sounding only in
+   "Listen (to notes)", and when each beat marker and each head is lit.
+   Tests in `packages/core/test/curriculum/practice.test.ts`,
+   `packages/core/test/instruments/instrument.test.ts` and
+   `packages/core/test/playback/phrase.test.ts` (suite `core-unit`).
+
+### Session 28: The practice loop on the screen (V3 S4, from Demo 3's feedback)
+
+1. Register.
+2. App `player/exercisePlayer.ts`: the player loops the bar group pass
+   after pass by the core's recipe (session 27); the loop button sets the
+   pass count, ∞ by default (loop until **Next**) and stepping through
+   set counts, and with a count set the player stops on the same group
+   when it is done; **Next** and **back** move by group at any moment,
+   starting again at the first pass; the speed button scales the
+   recipe's speeds; à la carte loops its groups the same way, **New**
+   making a new exercise. Jest tests in
+   `apps/trainer/__tests__/exercisePlayer.test.ts` (suite `app-check`):
+   the passes in order with their phases and speeds, the piano's merged
+   passes, a set count stopping on the group, ∞ looping, and Next and back
+   mid-pass.
+3. App `app/index.tsx`: the group drawn as one bar or two, with beat
+   markers above and below it lit in time; the instruction in italics
+   under the measure, with "½ speed" while a pass is at half speed; heads
+   lit as the core says, notes silent in the try passes; the strip as
+   "Series n · bar k of m" with no round, and the banner naming the series
+   and what its bars are in words. Jest render tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`): two bars
+   for quarters, the markers, each phase's instruction, the half-speed
+   mark, and the strip's words.
+4. App settings, Progress and About: Settings gains "Half speed first" (on
+   by default) and loses the metronome switch, since every pass clicks the
+   beat; Progress shows the series and bar the learner is on; About's
+   words follow the loop. Jest tests in
+   `apps/trainer/__tests__/settings.test.tsx`, `settingsStore.test.ts` and
+   `progress.test.tsx` (suite `app-check`).
+
+### Session 29: The key card, and Demo 4 (V3 S5, from Demo 3's feedback)
+
+Demo 3's points 4–6.
+
+1. Register.
+2. App `app/index.tsx`: the key card's scale drawn at least as large as
+   the practice measure, as two bars of four where eight notes do not fit
+   at that size; the highlight following each note as the scale plays, on
+   the audio clock as in session 26, and back on the tonic at the end; a
+   tap on a note plays it; while the card is open the strip's **Next**
+   moves on into series 2 as **Start series 2** does, and the bar count of
+   the round just left is not shown. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`).
+3. Add a dated *Demo 4* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 3), and
+   what to look at — the loop's passes and instructions, the beat markers,
+   **Next**, the pass count, half speed then full, quarters as two bars,
+   the overlapped heads of half and whole notes, the key card, and the
+   four bundled notations, on piano and mandolin. Ask the operator to
+   measure again the delay from a tap to its sound, whether a head is lit
+   before it is heard, and the click's drift over a minute at 1x, on the
+   phone and the web, in a table. The operator writes Demo 4's feedback
+   under it before session 30.
+
+### Session 30: Write V4's sessions from Demo 4's feedback
+
+1. Register.
+2. Read Demo 4 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V4's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V4's demo and a plan session that writes V5's. Move V4 out
+   of *Later slices*.
+   This session writes the plan and nothing else.
+
+### Session 31: The progression, in the core (V4 S1, from Demo 4's feedback)
+
+Demo 4's point 3, with the operator's answers (`docs/planning/feedback.md`):
+a run of seven series in one scale, C major first and then the chromatic
+scale, every bar 4/4 and every note at full speed.
+
+1. Register.
+2. Core `curriculum/generator.ts`: the rhythm type `quarter-quarter-half`
+   beside `uniform` (a 4/4 bar of three notes), and the sequences the run
+   needs in both pitch domains — one pitch a bar up the scale tonic to
+   tonic (the chromatic domain's thirteen, C to the C above), each bar's
+   notes different pitches of the scale drawn by the seed, and the whole
+   scale in quarters across bars (C major's eight in two bars; the
+   chromatic thirteen in four, the upper C a whole note). Tests in
+   `packages/core/test/curriculum/generator.test.ts` (suite `core-unit`):
+   each sequence's pitches and bars, no bar of the drawn sequences
+   repeating a pitch over many seeds, every bar adding up to 4/4, and the
+   same seed giving the same phrase.
+3. Core `curriculum/curriculum.json`, `curriculum.ts` and `key.ts`: the old
+   series 1–3 replaced by series 1–7 in C major and 8–14 in the chromatic
+   scale — whole notes, two halves of one pitch, four quarters of one
+   pitch, two halves of two pitches, quarter–quarter–half of three, four
+   quarters of four, the whole scale — each series one preset of the
+   generator's parameters; a bar group is one bar, the whole scale's two
+   (V3's quarters as two bars go); Next from a series's last group to the
+   next series's first; the scale a scale card shows before series 1 (C
+   major) and series 8 (chromatic). Tests in
+   `packages/core/test/curriculum/curriculum.test.ts` and `key.test.ts`
+   (suite `core-unit`): the fourteen series and their groups, the group
+   words, the step from series 7 to 8 and the end after 14, and both
+   cards' scales.
+4. App `app/index.tsx`, `app/progress.tsx`: the training program walks the
+   fourteen series; the key card, renamed the scale card, opens before
+   series 1 and before series 8, drawn and played as session 29 made it,
+   with **Next** going into the series after it. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `progress.test.tsx` (suite
+   `app-check`).
+
+### Session 32: Listen, then your turn, with the click off (V4 S2, from Demo 4's feedback)
+
+Demo 4's points 1 and 4: no metronome and no half speed at first; the bar
+played, then the same time left silent for the learner.
+
+1. Register.
+2. Core: the phase recipe in `curriculum.json` becomes two passes,
+   **Listen** and **Your turn**, at full speed only, and
+   `curriculum/practice.ts` gives pass *k* of a group from it (the speeds,
+   `fullSpeedOnly` and the fingering-only pass go, and with them
+   `fingeringIsPlaying` in `instruments/instrument.ts`, `piano.json` and
+   `mandolin.json`); `playback/phrase.ts`'s pass events take whether the
+   click is on: the notes sounding only in Listen, a click on every beat
+   in both passes only when it is on, and the heads lit in time in both.
+   Tests in `packages/core/test/curriculum/practice.test.ts`,
+   `packages/core/test/playback/phrase.test.ts` and
+   `packages/core/test/instruments/instrument.test.ts` (suite
+   `core-unit`).
+3. App `player/exercisePlayer.ts`: the group looped as Listen then Your
+   turn; the loop button's count is of those pairs, ∞ by default, stopping
+   on the same group when a count runs out; the half-speed state goes and
+   the click's state comes in; the speed button still scales the tempo.
+   Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts` (suite
+   `app-check`): the two passes in turn, a pair count stopping on the
+   group, ∞ looping, no click with the click off and one a beat with it
+   on, Next and back mid-pass.
+4. App `app/index.tsx`, `app/settings.tsx`, `app/about.tsx`,
+   `settings/settingsStore.ts`: a **Click** on/off toggle by the
+   transport, captioned like the others, kept in the settings and off by
+   default (the app never turns it on); the instruction in italics,
+   "Listen" or "Your turn", with no "½ speed"; Settings loses "Half speed
+   first" (a kept value is ignored); About's words follow. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx`, `settings.test.tsx`,
+   `settingsStore.test.ts` and `about.test.tsx` (suite `app-check`).
+
+### Session 33: The rhythm graph (V4 S3, from Demo 4's feedback)
+
+Demo 4's point 2, with the operator's answers: the beat markers become a
+graph under the measure.
+
+1. Register.
+2. Core `notation/rhythmGraph.ts`: a bar group's rhythm graph from its
+   phrase, in beats — for each note a short column at an attack on the
+   bar's first beat (the tallest height), at an attack on another beat (a
+   little lower) or, off the beat, none, then the sustain height while it
+   sounds, and nothing where no note sounds; a thin start line at every
+   attack; a tick on every beat, the first beat's stronger — and its SVG,
+   symmetric about the axis, at a given width and colour. Pass events lose
+   their beat markers, which the graph replaces. Tests in
+   `packages/core/test/notation/rhythmGraph.test.ts` and
+   `packages/core/test/playback/phrase.test.ts` (suite `core-unit`): a
+   whole note, two halves of one pitch with two start lines,
+   quarter–quarter–half, four quarters and a two-bar scale, the heights in
+   their order, and the ticks.
+3. App `app/index.tsx` and `player/exercisePlayer.ts`: the graph drawn
+   under the measure in light grey, and over it in blue up to a playhead
+   read from the audio clock as the heads are (session 26), in Listen and
+   in Your turn, in place of the markers above and below the bar; the
+   blue told from the grey by lightness as well as hue. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `exercisePlayer.test.ts`
+   (suite `app-check`), with a fake audio clock: the graph under the
+   measure and none above it, nothing blue before the pass starts, the
+   playhead at each beat on time, and the blue reset at each pass.
+
+### Session 34: Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback)
+
+Demo 4's point 5: the heads are too small; Oval-4-369 by default.
+
+1. Register.
+2. App `pack/packStore.ts`: **Oval-4-369** the bundled default in place of
+   Kite, which stays on the pack screen; a pack the learner chose and kept
+   is still restored. Jest tests in
+   `apps/trainer/__tests__/packStore.test.ts` and `pack.test.tsx` (suite
+   `app-check`).
+3. The notation larger and closer: core `notation/scene.ts` sets the notes
+   a little closer along the staff, with no head, stem or ledger of one
+   note touching the next's; app `layout/fitMeasure.ts` draws the staff
+   and its heads larger in the room the top row of markers leaves (session
+   33), still fitting the window. Tests in
+   `packages/core/test/notation/scene.test.ts` (suite `core-unit`) and
+   `apps/trainer/__tests__/fitMeasure.test.ts` (suite `app-check`).
+4. Add a dated *Demo 5* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 4), and
+   what to look at — the fourteen series in C major and then the chromatic
+   scale, the scale card before each run, Listen then Your turn with the
+   click off and the **Click** toggle, the rhythm graph and its playhead,
+   Next and the pair count, and the larger Oval-4-369 notation, on piano
+   and mandolin. Ask the operator to measure, in a table, the delay from a
+   tap to its sound, whether a head is lit before it is heard, and, with
+   the click on, its drift over a minute at 1x, on the phone and the web.
+   The operator writes Demo 5's feedback under it before session 35.
+
+### Session 35: Write V5's sessions from Demo 5's feedback
+
+1. Register.
+2. Read Demo 5 in `docs/planning/feedback.md`, record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V5's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V5's demo and a plan session that writes V6's. Move V5 out
+   of *Later slices*.
+   This session writes the plan and nothing else.
+
+### Session 36: The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback)
+
+Demo 5's point 3, with the operator's choices (`docs/planning/feedback.md`):
+the graph drawn after the operator's reference,
+`docs/planning/rhythm-cursor-v4-waveform.html`. The operator sees this
+before judging anything else in Demo 5.
+
+1. Register.
+2. Core `notation/rhythmGraph.ts`: the graph as the reference draws it, in
+   beats, its SVG a pure function of the playhead. A grid of a baseline, a
+   tall tick on every beat and a short one on every half beat; where a note
+   sounds, thin bars at a fixed pitch along the axis, their heights from an
+   envelope that peaks at each note's start and tapers back to the sustain
+   level, with a smaller, faster bump on each beat the note is held
+   through, the peak on the bar's first beat a little the tallest (Demo
+   4's order), and a deterministic jitter so a pass looks the same every
+   time; nothing but the grid where no note sounds. `rhythmGraphSvg` takes
+   the playhead (or none): the three bars under it lit a brighter blue
+   while a note sounds, a hollow ball on the baseline at the playhead over
+   unsounded time, and a light green flash behind each note's start that
+   comes on as the playhead reaches it and fades (not yellow, which clashes
+   with the heads' yellow band, nor blue, which merges with the lit bars).
+   Session 33's columns, start lines and played-so-far colour go. Tests in
+   `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`):
+   the grid's ticks, bars only inside notes, a peak at each start taller
+   than the held beats' bumps and the downbeat's the tallest, the same bars
+   on every call, three lit bars at a playhead inside a note and the ball
+   (no lit bar) at one in a rest, and the flash on at a start and faded a
+   beat later.
+3. App `app/index.tsx`: the graph drawn once under the measure, redrawn at
+   each playhead the audio clock gives (session 26), with no playhead while
+   paused or stopped, in place of session 33's grey and blue layers; and
+   `layout/fitMeasure.ts`: the graph compressed vertically against session
+   33's height, the room it frees given to the staff. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `fitMeasure.test.ts` (suite
+   `app-check`), with a fake audio clock: the graph under the measure, lit
+   bars at the playhead inside a note, the ball over a rest, nothing lit
+   while stopped, and the graph's lower height.
+4. Add a dated heading to `docs/planning/feedback.md`, *The rhythm graph
+   restyled*: how to run it (the web, and the Samsung's development build
+   as in Demo 5), and what to look at — the grid and the waveform against
+   the reference, the three lit bars moving with the notes, the ball over
+   rests and a silent stretch, the green flash at each note's start, the
+   height, on piano and mandolin, in Listen and Your turn. The operator
+   writes feedback under it; what it asks to change goes into a session
+   inserted before session 37, or to plan session 39.
+
+### Session 37: A counted lead-in before every pass (V5 S2, from Demo 5's feedback)
+
+Demo 5's point 4: without a lead-in the learner cannot anticipate when to
+play. A count-in, always heard, before every pass. As the operator chose on
+2026-11-30, after session 35 (`docs/planning/feedback.md`, Demo 5's point
+4, and the mockup at https://claude.ai/artifact/Fkk82PTVj7wuEMhKQz8goQ):
+the lead-in is not drawn as beats of graph, so the bar keeps the graph's
+whole width. A single large, narrow **count-in digit** just before the
+graph counts up with the count-in clicks, and the graph's **beat numbers**
+carry the count on into the bar (1 2 3 4 | 1 2 3 4). Its length is the
+learner's: a **full bar** by default, or the bar's **last two beats**; the
+count follows the meter (in 3/4, 1 2 3, or 2 3).
+
+1. Register.
+2. Core `playback/phrase.ts`: `passEvents` takes the lead-in's length in
+   beats and puts that many count-in clicks before the bar(s) in both
+   phases, always, whether the click is on or off (the click governs only
+   the bar's own beats), each carrying its count (a full bar in 4/4: 1, 2,
+   3, 4; the short lead-in: 3, 4; in 3/4: 1, 2, 3, or 2, 3), the bar's
+   first beat accented as the bar's clicks are; the bar's notes, heads and
+   clicks start that many beats later, the pass's end too; and
+   `leadInBeats(time, length)` gives a full bar's or the last two beats'
+   count for the time signature. `notation/rhythmGraph.ts` takes no
+   lead-in beats: `rhythmGraphSvg` draws each beat tick's number in its
+   bar (1 to the bar's beats), the number of the beat the playhead is in
+   dark and the others light, and a playhead before the graph's start (the
+   lead-in, given as a negative playhead) draws the ball waiting at the
+   graph's start with nothing lit and no beat number dark. Tests in
+   `packages/core/test/playback/phrase.test.ts` and
+   `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`):
+   four counted clicks for a 4/4 bar's full lead-in and two (3, 4) for the
+   short one, three (1, 2, 3) and two (2, 3) in 3/4, all with the click
+   off and with it on, in Listen and Your turn; the first note and head
+   the lead-in's beats in, the pass's length; the beat numbers 1–4 under
+   each bar, the playhead's dark, and the ball at the start with none dark
+   at a negative playhead.
+3. App `player/exercisePlayer.ts`, `app/index.tsx` and `app/about.tsx`:
+   every pass, Listen and Your turn, starts with the count-in, its clicks
+   played whatever the **Click** toggle says; the **count-in digit**, a
+   single large narrow numeral in the room before the graph's start, shows
+   each count as its click is heard (popping on each, on the audio clock
+   less the output latency, as a head is lit) and fades as the bar begins;
+   meanwhile the ball waits at the graph's start, and the graph's beat
+   numbers take up the count from the bar's first beat; the heads are lit
+   only from the bar's first note; the scale card, which is not a pass, has
+   no lead-in; About's words say the count-in is always heard and how long
+   it is. Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts`,
+   `index.test.tsx` and `about.test.tsx` (suite `app-check`), with a fake
+   audio clock: four counted clicks before each pass with the click off,
+   the digit showing 1 to 4 with them and gone once the bar begins, the
+   ball at the graph's start meanwhile, the beat number dark from the bar's
+   first beat, no head lit before the bar begins, a pair count still
+   stopping on the same group, and Next mid-lead-in.
+4. App `settings/settingsStore.ts` and `app/settings.tsx`: a **Lead-in**
+   setting, **Full bar** (the default) or **Two beats**, kept like the
+   others, and read by the player for every pass. Jest tests in
+   `apps/trainer/__tests__/settingsStore.test.ts`, `settings.test.tsx` and
+   `exercisePlayer.test.ts` (suite `app-check`): the default a full bar, the
+   choice kept across a restart and an unknown value read as the default,
+   and two counted clicks (3, 4) before a pass when Two beats is chosen.
+
+### Session 38: A larger graph, a compact screen, and the Metronome beside the instrument (V5 S3, from the feedback after session 37)
+
+The operator's feedback after session 37 (`docs/planning/feedback.md`,
+*After session 37*, and the mockup at
+https://claude.ai/artifact/BXMeBeMZbbvMgbEwNkvp9C): the rhythm graph, and
+above all its beat numbers, are too small, and the transport is crowded.
+As the operator chose from the mockup, on a 360 by 640 phone: the staff
+shrunk whole to **70% of the column's width**, its shapes true, which
+leaves room for a clef and key and time signatures later; the graph's
+waveform **2½ staff spaces** high (11 dp a space there), with the beat
+numbers at **14 dp** in a row of their own under it; the piano's keys at
+**60% of their height**; the mandolin's fretboard, already smaller than
+the keyboard, barely lower, its strings a little closer so that their
+pitch-class names can be **larger**. The count-in digit becomes a
+**centred overlay** on the graph, still pulsing on each count. The
+**Click** toggle moves up beside the instrument as the **Metronome**, in
+the operator's icon (`docs/planning/mockups/metronome-icon.svg`), light
+grey with a slash through it while off.
+
+1. Register.
+2. Core `notation/rhythmGraph.ts`, `instruments/keyboard.ts` and
+   `instruments/fretboard.ts`: `rhythmGraphSvg` takes the beat numbers'
+   size in pixels and draws them that size in a row of their own under
+   the waveform (the row a little taller than the numbers), the waveform
+   taking the height above it; the keyboard's keys drawn at 60% of their
+   height, white and black alike, the C labels their size as now; the
+   fretboard's strings a little closer (13 apart, down from 16) and its
+   strings' pitch-class names larger (12, up from 10), its marks and
+   margins fitted to them, the picture a little lower than now. Tests in
+   `packages/core/test/notation/rhythmGraph.test.ts`,
+   `packages/core/test/instruments/keyboard.test.ts` and
+   `packages/core/test/instruments/fretboard.test.ts` (suite `core-unit`):
+   the numbers at the size given and below the waveform, the waveform's
+   baseline at the middle of the height above them; the keys' heights, a
+   black key still shorter than a white one and the labels under them;
+   the strings' gap, the names' larger size, every mark inside its
+   string's gap, the picture a little lower than before.
+3. App `layout/fitMeasure.ts` and `app/index.tsx`: the measure drawn at no
+   more than 70% of the column's inner width (and no taller than now), its
+   shapes true; the graph's box the waveform's 2½ staff spaces at the
+   measure's scale plus the numbers' row at 14 dp, fitted with the
+   measure; the **count-in digit** drawn centred over the graph, its
+   height the graph's, popping on each count as now and fading as the bar
+   begins, while the ball waits at the graph's start. Jest tests in
+   `apps/trainer/__tests__/fitMeasure.test.ts` and `index.test.tsx` (suite
+   `app-check`): the staff's width at 70% of the column's on a phone and
+   held there on a wide window, the graph's box, the numbers' size, and
+   the digit centred over the graph through the count-in, gone once the
+   bar is under way.
+4. App `app/index.tsx` and `app/about.tsx`: the **Metronome** toggle beside
+   the instrument chip in the strip, in place of the transport's **Click**
+   button: the operator's metronome icon, kept in the app as
+   `src/icons/metronome.ts` from `docs/planning/mockups/metronome-icon.svg`
+   with Inkscape's metadata, millimetre size and layer offset taken out and
+   its viewBox fitted to the drawing, so it scales to the toggle's size;
+   dark while on, and light grey with a slash through it while off (the
+   default); named Metronome on and Metronome off; it keeps the
+   setting the Click toggle kept, so a learner's choice carries over. The
+   transport keeps the loop count, Back, Play, Next and Speed. About's
+   words name the Metronome beside the instrument. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `about.test.tsx` (suite
+   `app-check`): the Metronome in the strip, grey and struck through and
+   off by default, turning it on clicking the bars' beats and keeping it, no
+   Click button in the transport, and About's words.
+
+### Session 39: The Metronome governs every click, the count-in's too (V5 S4, from the feedback after session 38)
+
+The operator's feedback after session 38 (`docs/planning/feedback.md`,
+*After session 38*): the Metronome should control **all** the clicks. As
+the operator chose on 2026-12-01, superseding session 37's count-in clicks
+always heard: with the Metronome **off** (the default) nothing clicks at
+all, and the count-in is **silent**, its digit still counting over the
+graph while the ball waits at its start, the bar starting the same beats
+later as now; with it **on**, the count-in clicks and every beat of the
+bars click as now. The lead-in's length, the Lead-in setting, the
+digit and the timing are unchanged.
+
+1. Register.
+2. Core `playback/phrase.ts`: `passEvents` puts the count-in's clicks
+   before the bar(s) only with the click on, as it does the bars' own
+   clicks; with it off the pass has no clicks at all, its lead-in's beats
+   still before the bar, so the notes, heads and the pass's end start as
+   many beats later as now. Tests in
+   `packages/core/test/playback/phrase.test.ts` (suite `core-unit`): with
+   the click off, no clicks in Listen or Your turn, for a full bar's
+   lead-in and two beats', in 4/4 and 3/4, and the first note, head and the
+   pass's end where they are now; with it on, the counted count-in clicks
+   and a click on every beat of the bars, as now.
+3. App `player/exercisePlayer.ts`, `app/index.tsx` and `app/about.tsx`: the
+   player's and the screen's words say the Metronome governs every click,
+   the count-in's included; About says the count-in is counted by the
+   large digit over the rhythm graph, and clicked too with the Metronome
+   on. Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts`,
+   `index.test.tsx` and `about.test.tsx` (suite `app-check`), with the fake
+   audio clock: with the Metronome off no click is played in either pass,
+   the digit still counting 1 to 4 (or 3 and 4 with Two beats) as the ball
+   waits and gone once the bar begins, and the bar's note heard after the
+   lead-in as now; turning the Metronome on clicks the count-in and every
+   beat of both passes, and keeps it; and About's words.
+
+### Session 40: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback)
+
+Demo 5's points 1 and 2: a ledger must never cross a head, and no line may
+show through a hollow.
+
+1. Register.
+2. Core `notation/svg.ts`: `phraseSceneToSvg` draws all of a line's ledgers
+   before all its heads, so in a cluster no head's ledger paints over the
+   head before it; and a hollow head is drawn over a white fill of its
+   outline, so no staff line or ledger shows through the hollow (the
+   background colour would fill it in a future dark mode, which the app
+   does not have). The single-head drawing does the same. Tests in
+   `packages/core/test/notation/svg.test.ts` (suite `core-unit`): every
+   ledger before every head in a whole note's cluster and across a line,
+   and a white outline under each hollow head and none under a filled one;
+   the heads' places are unchanged, as suite `core-oracle` confirms.
+3. Add a dated *Demo 6* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 5), and
+   what to look at — the restyled rhythm graph with its lit bars, ball and
+   flash; the count-in before every Listen and Your turn — its count-in
+   digit counting over the graph while the ball waits, silent with the
+   **Metronome** off and clicked with it on (session 39), the graph's beat
+   numbers carrying the count on, a full bar by default and two beats when
+   chosen in Settings;
+   session 38's compact screen (the staff at 70% of the width, the larger
+   graph and its numbers, the shorter keyboard and the fretboard's larger
+   string names) and
+   the **Metronome** beside the instrument; the ledgers behind the heads
+   and the hollows filled;
+   and Demo 5's list again (the fourteen series, the scale card, Listen
+   then Your turn, Next and the pair count, the larger Oval-4-369
+   notation), on piano and mandolin. Ask the operator to
+   measure, in a table, the delay from a tap to its sound, whether a head
+   is lit before it is heard, and, with the click on, its drift over a
+   minute at 1x, on the phone and the web. The operator writes Demo 6's
+   feedback under it before session 41.
+
+### Session 41: Manual Touch mode (V5 S6, from the operator's request before Demo 6's feedback)
+
+The operator's request (`docs/planning/feedback.md`, *Demo 6*, given
+2026-12-01 during session 40): a touch or click on a note takes the
+practice screen from **Play** mode into **Manual Touch** mode, where any
+note may be touched in any order, each heard and its heads lit; pressing
+**Play** goes back to Play mode. Today a tap already pauses the pass,
+lights the note and sounds it, and Play starts the pass again; what is
+new is the mode itself, named and shown. Play from it starts the pass it
+left again from its count-in, as Play after a pause does now; Next, Back
+and the other moves keep it, so the next bars can be touched too. The
+scale card is unchanged.
+
+1. Register.
+2. App `player/exercisePlayer.ts`: a `touch` status, Manual Touch, which a
+   touched note (`replayNote`) enters from any status, the touched note's
+   heads lit; Play leaves it for playing, as from a pause; Pause leaves it
+   as it is; a move (Next, Back, held Back) keeps it, nothing lit. Jest
+   tests in `apps/trainer/__tests__/exercisePlayer.test.ts` (suite
+   `app-check`): a touch while playing, paused or stopped enters Manual
+   Touch on that note; touches in any order light each; Play from it plays
+   the pass it left from its count-in; Pause does nothing in it; a move
+   keeps it.
+3. App `app/index.tsx` and `app/about.tsx`: in Manual Touch the
+   instruction line reads *Manual Touch: tap any note to hear it, or Play*
+   in place of *Listen* or *Your turn*, the rhythm graph shows no playhead
+   and no count-in digit, and the Play button shows Play; About says a tap
+   on a note goes into Manual Touch and Play comes back out. In Demo 6 in
+   `docs/planning/feedback.md`, name session 41 among the sessions it
+   gathers and add a **Manual Touch** bullet to its list.
+   Jest tests in `apps/trainer/__tests__/index.test.tsx` and
+   `about.test.tsx` (suite `app-check`), with the fake audio clock: a tap
+   mid-pass stops the pass, sounds the note, lights its heads and shows
+   the Manual Touch line; a second tap on another note sounds and lights
+   it; Play shows the pass's words again and its count-in; and About's
+   words.
+
+### Session 42: Write V6's sessions from Demo 6's feedback
+
+1. Register.
+2. Read Demo 6 in `docs/planning/feedback.md` (with Demo 5's table, if the
+   operator has filled it in, and the feedback on session 36's short demo),
+   record in `docs/planning/solution-plan.md` what it changes and the
+   latency and drift measured, and append V6's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite), ending with V6's demo and a plan session that writes V7's.
+   Move V6 out of *Later slices*.
+   This session writes the plan and nothing else.
+
+### Session 43: A tap chooses the note under it, so Manual Touch works (V6 S1, from Demo 6's feedback)
+
+Demo 6's item 2 (`docs/planning/feedback.md`): the whole staff acts as a
+single button; a tap enters Manual Touch but only ever chooses and plays
+the first note, whichever note is tapped. The measure's `Pressable` in
+`apps/trainer/src/app/index.tsx` hands `measure.noteAt` the press event's
+`nativeEvent.locationX`, which is evidently not the distance from the drawn
+measure's left (on the web it may be absent, or taken from the SVG element
+under the pointer), so the nearest head is always the first; the scale
+card's bars take their x the same way. The tests passed only because they
+build the event's `locationX` themselves.
+
+1. Register.
+2. App `src/app/index.tsx`: the measure's and the scale card's taps reach
+   `noteAt` as the distance from the drawn measure's (or bar's) left, on
+   the web and the phone alike — the tap's page x less that left, read
+   when the tap lands, rather than `locationX` — so a tap on any note
+   chooses that note. Confirm the cause in the web build first, and say in
+   the step's notes what `locationX` was. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`), their press
+   events carrying the page x as the platform gives it: a tap on the
+   second, the third and the last note of the measure each enters Manual
+   Touch on that note, sounds it and lights its heads, and a tap on the
+   scale card's last note lights and sounds that note; the tests that
+   build `locationX` today are brought to the same event.
+3. Add a short dated heading *Manual Touch's taps (after session 43)* to
+   `docs/planning/feedback.md`, after Demo 6: how to run it as in Demo 6,
+   and what to try on the web and the phone — a tap on each note of the
+   measure, in any order, each heard and lit; the scale card's notes the
+   same — with room for the operator's word under it.
+
+### Session 44: The first song and the song gate (V6 S2)
+
+The brief's songs (§1, §3): a public domain song after a series, typed by
+hand in the LilyPond subset the core's parser and LilyPond both accept,
+the app playing the melody while the student plays a part of the harmony
+in the melody's time. V6's song is *Frère Jacques*, offered after series 3
+(four quarters of one pitch), the last series in which the student plays
+one pitch; the later series' songs are V7's.
+
+1. Register.
+2. Core `curriculum/songs.ts` (exported from `src/index.ts`): the songs as
+   data — each a title, its source and licence (traditional, released CC0
+   with the repository), the series it follows, its key and time, its
+   melody and its student parts as LilyPond-subset text — *Frère Jacques*
+   in C major after series 3, with two parts: **the root** held in whole,
+   half and quarter notes, and **root and fifth**; and `song(id)`, the song
+   with each voice parsed by `parsePhrase`. Tests in
+   `packages/core/test/curriculum/songs.test.ts` (suite `core-unit`): every
+   voice parses and prints back as it was written, and all voices of a
+   song have the same bars in the same time.
+3. The **song gate**, in the same test file (suite `core-unit`), for every
+   song: the root part has one pitch and root and fifth two; the student's
+   parts use only the rhythms of the series they follow and the series
+   before (whole, half and quarter for series 3); the melody only rhythms
+   the renderer draws (whole to eighth); and every voice, in each of an
+   instrument's three beginner keys (piano C, G, F; mandolin G, D, A),
+   lies inside that instrument's range.
+
+### Session 45: The song's keys, parts and passes in the core (V6 S3)
+
+1. Register.
+2. Core `curriculum/songs.ts`: `songIn(id, key, part)`, the song moved to
+   one of an instrument's beginner keys (the nearest octave that keeps it
+   in the instrument's range) with the student's part chosen, `root` or
+   `root-and-fifth`, as a melody phrase and a part phrase in that key; a
+   key it is not offered in is a RangeError naming it. Tests in
+   `packages/core/test/curriculum/songs.test.ts` (suite `core-unit`):
+   *Frère Jacques* in each of piano's and mandolin's keys, its pitches
+   moved by the key's interval and inside the range, and each part's
+   pitches the key's root, or root and fifth.
+3. Core `curriculum/curriculum.ts`: `songGroups(id, key, part)`, the song
+   as a run of bar groups of two bars each, the part's bars with the
+   melody's alongside, so the screen can practise it as Listen then Your
+   turn; and `nextGroup` going from the last group of the series a song
+   follows into that song, and from the song's last group into the next
+   series. Tests in `packages/core/test/curriculum/curriculum.test.ts`
+   (suite `core-unit`).
+
+### Session 46: The song screen (V6 S4)
+
+The song practised as an exercise is, on the practice screen: Listen plays
+the melody and the student's part, Your turn the melody alone while the
+student plays their part with it, each pass counted in as now and its
+heads lit in time; the song shows two bars at a time, more than an
+exercise does (session 11's feedback).
+
+1. Register.
+2. App `src/player/exercisePlayer.ts` and `src/settings/settingsStore.ts`:
+   the player's place may be a song (Next from series 3's last bar goes
+   into *Frère Jacques*, and on from its last into series 4; Back the
+   other way), its key and part kept in the settings; the timeline of a
+   song's pass — Listen the melody and the part, Your turn the melody
+   alone — with the count-in, the Metronome, the pair count, Speed and
+   Manual Touch as in an exercise. Jest tests in
+   `apps/trainer/__tests__/exercisePlayer.test.ts` and
+   `settingsStore.test.ts` (suite `app-check`).
+3. App `src/app/index.tsx`: a song shown as its part over the melody on two
+   staves, two bars a group, the lit heads in both, the rhythm graph of
+   the part; the strip saying "*Frère Jacques* · bars 1–2 of 8", with a
+   **Part** chip (*Root*, *Root and fifth*) and a **Key** chip stepping
+   through the instrument's three beginner keys; a tap on a note of either
+   staff entering Manual Touch on it. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`), with the
+   fake audio clock.
+
+### Session 47: The oracle over every rhythm and both parts, and Demo 7 (V6 S5)
+
+1. Register.
+2. `packages/core/oracle/oracle.test.ts` (suite `core-oracle`): beside the
+   chromatic sequence in quarters, a phrase in every rhythm the renderer
+   draws (whole, half, quarter, and eighths with their beams) and both
+   voices of *Frère Jacques* — the melody and each part — in each of
+   piano's keys, compared with the engine on LilyPond 2.24.2 and 2.26.0 for
+   Kite 4-369 and Oval-3-3579. Suite `core-unit` runs unchanged.
+3. Add a dated *Demo 7* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 6), and
+   what to look at — *Frère Jacques* after series 3 with the student on the
+   root, in each of the three keys, on piano and mandolin, then with root
+   and fifth; Listen then Your turn on the song with its count-in and
+   graph; Manual Touch's taps on any note (session 43) — and the table for
+   the operator to measure the delay from a tap to its sound, whether a
+   head is lit before it is heard, and, with the Metronome on, the drift
+   over a minute at 1x, on the phone and the web. The operator writes
+   Demo 7's feedback under it before session 48.
+
+### Session 48: Write V7's sessions from Demo 7's feedback
+
+1. Register.
+2. Read Demo 7 in `docs/planning/feedback.md` (with Demo 5's and Demo 6's
+   tables, if the operator has filled them in, and the word on session
+   43's taps), record in `docs/planning/solution-plan.md` what it changes
+   and the latency and drift measured, and append V7's numbered sessions
+   to this file in full (each at most three work steps, every test run
+   named by its suite), ending with V7's demo and a plan session that
+   writes V8's. Move V7 out of *Later slices*.
+   This session writes the plan and nothing else.
+
+---
+
+## Later slices (not yet numbered)
+
+Each slice is broken into numbered sessions by the plan session that ends
+the slice before it, from that slice's demo feedback. They are listed here
+so the whole road is visible; none of them is a session yet.
+
+**Deferred from Demo 1's feedback, for a plan session to place.** The
+*à la carte* menu is placed: sessions 17–18 build it into the one screen,
+and each later slice adds values to its rows (the larger note counts in
+landscape; more pitch domains, sequence types and rhythm types). The
+dozenal clef and the scale column on the practice staff, left out by the
+operator's choice until V7's key lesson. A suggested pace, from how
+well the learner keeps up, kept just below frustration. For V9, longer or
+looped samples for sustained instruments, so a slow pace does not cut
+them short.
+
+Demo 4's feedback made V4 the quiet loop (sessions 31–35 above) and moved
+each slice below back by one. Demo 5's feedback made V5 the graph and the
+lead-in (sessions 36–42 above) and moved them back by one again: the first
+song is V6 and the release V11. Demo 6's feedback opened V6 with the tap
+fix (session 43) and left the slices their numbers; V6 is sessions 43–48
+above.
+
+**V7 — The whole curriculum (about 5 sessions).** The later series and
+their songs, cut from V4's progression of seven series; eighths, rests,
+dots, sixteenths and ties, each drawn on the rhythm graph (a rest as
+the grid alone); the key lesson in full; the curriculum map and progress
+on the device, with reset. *Demo 8:* everything, two instruments, one
+notation.
+
+**V8 — Packs and the second notation (about 3 sessions).** Creates
+`packages/packs` and adds it to `workspaces`; `build.mjs` and suite
+`packs-build`; the reference packs built from the Configurator release
+that carries them (1.2.0, proposed there) and handed to the platform site;
+Oval-4-369 under `core-oracle`. Waits for that release. *Demo 9:* the same
+exercises in Kite and Oval-4-369, each loaded from the platform site by
+URL.
+
+**V9 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+bells, with their banks; each instrument's JSON, coverage test and a
+method-book check with the source noted. Needs the operator's answer on
+baritone/euphonium. *Demo 10:* one exercise on three borrowed instruments.
+
+**V10 — Teacher program files (about 2 sessions).** From Demo 3's
+feedback, as Sol and Argon advised and the operator chose: a program file
+— a title, named series whose steps are the generator's parameter sets,
+and the pass settings of V4's phase recipe — validated by the core, which
+a student opens from a file or a link (fetched and cached as a pack is),
+with progress kept per program on the device. No account, no student names
+in the file, no editor in the app. *Demo 11:* a teacher's program opened on
+the phone and the web.
+
+**V11 — Release (about 3 sessions, then the release).** Web export and
+suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
+store text, TestFlight and Play internal builds (the session prepares, the
+operator submits); README, a guide page per screen, CHANGELOG and
+`version.json` set to 1.0.0. Needs the operator's answer on the web link.
+Then the release session, headed `Release 1.0.0 (release: 1.0.0)` with no
+steps. **Proposed version: 1.0.0, major** — the first public release; no
+release comes before it.
