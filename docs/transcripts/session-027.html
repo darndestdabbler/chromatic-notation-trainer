@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 027 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 027 transcript</h1>
+<p class="stamp">Rendered 2026-11-30T10:59:46.804Z by dabbler-ai-router 3.40.0 at 99a0c0760e141014f25cb6b399d7a8c81fbe3eb4.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-30T05:52:24.309-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 27: Series, bar groups and the phase recipe, in the core (V3 S3, from Demo 3's feedback)</h3>
+<p>Demo 3's points 3 and 7–10: the learner sees a series and one or two bars, never rounds; the bar(s) loop until Next; each pass has a phase, at half speed then full. All of it is data in the core, read by the screen, so a teacher's program file (V8) can later set it with no rewrite.</p>
+<ol><li>Register.</li><li>Core <code>curriculum/</code>: a series is one run of <strong>bar groups</strong> — its rounds' bars in order, a group being one bar, or two bars for quarters (drawn at the width an eighth bar takes now) — with a position in words (&quot;Series 1 · bar 13 of 48&quot;); the group after the last is the next series's first. Series 2–3 eighth bars carry both pitches in every bar. An à la carte exercise is one run of groups the same way. Tests in <code>packages/core/test/curriculum/curriculum.test.ts</code> and <code>generator.test.ts</code> (suite <code>core-unit</code>): series 1's groups and their words, quarters two bars a group, the step from a series's last group to the next series, both pitches in every series 2–3 eighth bar over many seeds, and the same seed giving the same bars as before.</li><li>Core <code>curriculum/practice.ts</code>, with the phase recipe in <code>curriculum.json</code>: passes &quot;Listen (to beats)&quot;, &quot;Listen (to notes)&quot;, &quot;Now you try (fingering only)&quot; twice and &quot;Now you try (playing)&quot;; all of them at half speed and then again at 1x, except for whole notes, at 1x only; and a function giving pass *k* of a group — its phase, its speed, its instruction in words — for an instrument, the fingering passes folded into playing where the instrument's JSON says fingering is playing (<code>piano.json</code> yes, <code>mandolin.json</code> no). The pass's events from <code>playback/</code>: a click on every quarter-note beat in every pass (the beat of an eighth bar is a pair), the notes sounding only in &quot;Listen (to notes)&quot;, and when each beat marker and each head is lit. Tests in <code>packages/core/test/curriculum/practice.test.ts</code>, <code>packages/core/test/instruments/instrument.test.ts</code> and <code>packages/core/test/playback/phrase.test.ts</code> (suite <code>core-unit</code>).</li></ol>
+<h2>Work Plan</h2>
+<p>Put the practice loop's data in the core (Demo 3's points 3 and 7-10), for the screen to read in session 28 and a teacher's program file to set later. In curriculum/: a series becomes one run of bar groups, its rounds' bars in order (each round's exercise from the series' seed, as roundExercise gives it), a group being one bar, or two bars when its notes are quarters; each group carries its round, its bars as a phrase (the round's time and key) and its first bar's number in the run. seriesGroups(series, seed, range, key) gives a series' run and barGroups(phrase) an a la carte exercise's run the same way; groupInWords gives a group's place (&quot;Series 1 · bar 13 of 48&quot;, &quot;Series 1 · bars 25–26 of 48&quot;, and &quot;Bar 3 of 12&quot; a la carte); nextGroup gives the group after one, from a series' last group the next series' first, undefined after the curriculum's last. The generator gives every bar of two or more eighths in the two-pitch sequences (series 2-3's eighth rounds) both pitches, the last note taking the other pitch where a bar's draw gave one, with the draws unchanged so the same seed gives the same bars elsewhere. New curriculum/practice.ts reads a phase recipe added to curriculum.json: the passes Listen (to beats), Listen (to notes), Now you try (fingering only) twice and Now you try (playing), all at half speed and then again at 1x, whole notes at 1x only; practicePass(group, k, instrument) gives pass k (wrapping round the recipe, since the loop runs until Next) as its phase, speed and instruction in words, each fingering pass becoming a playing pass where the instrument's JSON says fingering is playing (a new required boolean fingeringIsPlaying, true in piano.json and false in mandolin.json, validated by loadInstrument). playback/phrase.ts gains passEvents(phrase, phase, transposition, bpm): a click on every beat of the time signature (the quarter note in every series bar, so a pair of eighths in an eighth bar), accented on each downbeat, in every pass; the notes sounding only in Listen (to notes); the time each beat marker is lit, in every pass; the time each head is lit, in every pass but Listen (to beats); and the pass's length. All exported from the core's index, with tests in the core-unit suite.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/992bf0bd32455c964cb178685b01300ac57a5af7"><code>992bf0bd32455c964cb178685b01300ac57a5af7</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Bar groups</td><td><p>In packages/core/src/curriculum/generator.ts, for the two-fixed and two-varying sequences with the eighth rhythm, give every bar of two or more notes both pitches: where a bar's draw gave one pitch, its last note takes the other; the draws stay as they are, so no other bar changes, and the existing whole-exercise rule stays for the other rhythms. In packages/core/src/curriculum/curriculum.ts add a BarGroup (round: the round id, '' a la carte; phrase: the group's one or two bars with the exercise's time and key; bar: its first bar's number in the run, from 1), barGroups(phrase, round?) splitting an exercise into groups (two bars a group when its notes are quarters, a lone last bar its own group, else one bar a group), seriesGroups(series, seed, range, key = 'C') giving the series' rounds' groups in order, each round's exercise being roundExercise(series, round, seed, range, key), groupInWords(groups, index, series?) giving 'Series 1 · bar 13 of 48' or 'Series 1 · bars 25–26 of 48', and 'Bar 3 of 12' or 'Bars 1–2 of 12' with no series, and nextGroup(series, group, count) giving { series, group } after group <code>group</code> of a series of <code>count</code> groups: the next group, from the last the next series' group 0, undefined after the curriculum's last series; a RangeError for an unknown series. Export them (and the BarGroup type) from packages/core/src/index.ts. Tests: in packages/core/test/curriculum/curriculum.test.ts, series 1's run over C4 to C6 (48 bars: 12 whole, 12 half, 6 groups of two quarter bars, 12 eighth; 42 groups), each group's round and bar numbers, its words, quarters two bars a group, the run's bars equal to the rounds' exercises' bars for the same seed, an a la carte exercise's groups and words, nextGroup within a series, from series 1's last group to series 2's first and undefined after series 3's last; in packages/core/test/curriculum/generator.test.ts, both pitches in every series 2 and 3 eighth bar over many seeds, and the same seed giving the same bars as before for the other rounds.</p></td><td><span class="mono">packages/core/src/curriculum/generator.ts</span><br><span class="mono">packages/core/src/curriculum/curriculum.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/curriculum/curriculum.test.ts</span><br><span class="mono">packages/core/test/curriculum/generator.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test packages/core/test/curriculum/curriculum.test.ts packages/core/test/curriculum/generator.test.ts</code></td><td>yes</td></tr>
+<tr><td>Phase recipe</td><td><p>Add the phase recipe to packages/core/src/curriculum/curriculum.json as a 'practice' member: the phases' words by id (listen-beats 'Listen (to beats)', listen-notes 'Listen (to notes)', try-fingering 'Now you try (fingering only)', try-playing 'Now you try (playing)'), the passes in order (listen-beats, listen-notes, try-fingering, try-fingering, try-playing), the speeds in order (0.5 then 1) and the rhythms played at 1x only (whole). In packages/core/src/instruments/instrument.ts add a required boolean fingeringIsPlaying to every instrument, validated by loadInstrument (an InstrumentError naming it when missing or not a boolean); set it true in piano.json and false in mandolin.json. New packages/core/src/curriculum/practice.ts: the Phase type and the recipe read from curriculum.json, and practicePass(group, k, instrument) giving pass k of a group's loop (k from 0, wrapping round the recipe's passes) as { phase, speed, words }: every pass at each speed in turn (10 passes), a group of whole notes at 1x only (5 passes), each try-fingering pass a try-playing pass where the instrument's fingeringIsPlaying is true. In packages/core/src/playback/phrase.ts add passEvents(phrase, phase, transposition, bpm), bpm in beats of the time signature's beat unit as the module's other functions: { clicks (clickEvents for the phrase's bars, every pass), notes (phraseEvents in listen-notes, else none), markers ({ beat, start } for every beat of every bar, lit in every pass), heads ({ bar, note, start } for every note, lit in every pass but listen-beats), end (the phrase's length in seconds) }. Export practicePass, passEvents and their types from packages/core/src/index.ts. Tests: packages/core/test/curriculum/practice.test.ts (the ten passes of a quarter group on the mandolin in order with their phases, speeds and words, the five 1x passes of a whole group, the piano's fingering passes as playing, k wrapping); packages/core/test/instruments/instrument.test.ts (the piano's and mandolin's fingeringIsPlaying, a missing or non-boolean one refused); packages/core/test/playback/phrase.test.ts (four clicks a bar on the quarter beats of an eighth bar, a click and marker per beat in every phase, notes only in listen-notes, no heads in listen-beats, each head's time its note's start, and the end).</p></td><td><span class="mono">packages/core/src/curriculum/curriculum.json</span><br><span class="mono">packages/core/src/curriculum/practice.ts</span><br><span class="mono">packages/core/src/instruments/instrument.ts</span><br><span class="mono">packages/core/src/instruments/piano.json</span><br><span class="mono">packages/core/src/instruments/mandolin.json</span><br><span class="mono">packages/core/src/playback/phrase.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/curriculum/practice.test.ts</span><br><span class="mono">packages/core/test/instruments/instrument.test.ts</span><br><span class="mono">packages/core/test/playback/phrase.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test packages/core/test/curriculum/practice.test.ts packages/core/test/instruments/instrument.test.ts packages/core/test/playback/phrase.test.ts</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to the app: the screen, the player, the loop button, half-speed marking, the beat markers drawn, Settings, Progress and About are session 28's; the app keeps compiling and its tests keep passing against the core as it stands, so nextRound and roundExercise stay.</li><li>No teacher program file: no file format, schema version, importer or editor for programs or the recipe (a later slice before the release); the recipe is data in curriculum.json only.</li><li>No rests and no new rhythms or sequence types: Demo 3's point 3 withdrew the rests; only series 2-3's eighth bars change.</li><li>No key card change (session 29) and no change to notation, scenes or the oracle: drawing two bars of quarters at an eighth bar's width is the screen's, in session 28.</li><li>No pass-count or half-speed setting: the count and the 'Half speed first' switch are session 28's app settings.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[10:52:24]</span> <span class="muted">run-started</span> session=027 mode=pull</div>
+<div class="line"><span class="at">[10:52:24]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[10:54:49]</span> <span class="muted">run-resumed</span> session=027 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[10:54:49]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[10:54:49]</span> <span class="muted">plan-accepted</span> steps=[&quot;bar-groups&quot;,&quot;phase-recipe&quot;] non_goals=5</div>
+<div class="line"><span class="at">[10:54:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[10:54:50]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=bar-groups</div>
+<div class="line"><span class="at">[10:56:18]</span> <span class="muted">run-resumed</span> session=027 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:56:18]</span> <span class="muted">answer-taken</span> seq=2 step=bar-groups status=done notes=Bar groups (barGroups, seriesGroups, groupInWords, nextGroup) in curriculum.ts; two-pitch eighth bars carry both pitches with the draws unchanged</div>
+<div class="line"><span class="at">[10:56:19]</span> <span class="muted">check-started</span> step=bar-groups argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[10:56:20]</span> <span class="muted">check-ended</span> step=bar-groups argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[10:56:20]</span> <span class="muted">check-started</span> step=bar-groups argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/curriculum/curriculum.test.ts&quot;,&quot;packages/core/test/curriculum/generator.test.ts&quot;]</div>
+<div class="line"><span class="at">[10:56:21]</span> <span class="muted">check-ended</span> step=bar-groups argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/curriculum/curriculum.test.ts&quot;,&quot;packages/core/test/curriculum/generator.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[10:56:21]</span> <span class="muted">report-accepted</span> seq=2 step=bar-groups files=[&quot;packages/core/src/curriculum/generator.ts&quot;,&quot;packages/core/src/curriculum/curriculum.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/curriculum/curriculum.test.ts&quot;,&quot;packages/core/test/curriculum/generator.test.ts&quot;] notes=Bar groups (barGroups, seriesGroups, groupInWords, nextGroup) in curriculum.ts; two-pitch eighth bars carry both pitches with the draws unchanged</div>
+<div class="line"><span class="at">[10:56:21]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=phase-recipe</div>
+<div class="line"><span class="at">[10:57:50]</span> <span class="muted">run-resumed</span> session=027 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:57:50]</span> <span class="muted">answer-taken</span> seq=3 step=phase-recipe status=done notes=Phase recipe in curriculum.json read by practicePass; fingeringIsPlaying on instruments; passEvents for clicks, notes, markers, heads and end</div>
+<div class="line"><span class="at">[10:57:50]</span> <span class="muted">check-started</span> step=phase-recipe argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[10:57:51]</span> <span class="muted">check-ended</span> step=phase-recipe argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[10:57:51]</span> <span class="muted">check-started</span> step=phase-recipe argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/curriculum/practice.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;,&quot;packages/core/test/playback/phrase.test.ts&quot;]</div>
+<div class="line"><span class="at">[10:57:52]</span> <span class="muted">check-ended</span> step=phase-recipe argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/curriculum/practice.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;,&quot;packages/core/test/playback/phrase.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[10:57:52]</span> <span class="muted">report-accepted</span> seq=3 step=phase-recipe files=[&quot;packages/core/src/curriculum/curriculum.json&quot;,&quot;packages/core/src/curriculum/practice.ts&quot;,&quot;packages/core/src/instruments/instrument.ts&quot;,&quot;packages/core/src/instruments/piano.json&quot;,&quot;packages/core/src/instruments/mandolin.json&quot;,&quot;packages/core/src/playback/phrase.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/curriculum/practice.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;,&quot;packages/core/test/playback/phrase.test.ts&quot;] notes=Phase recipe in curriculum.json read by practicePass; fingeringIsPlaying on instruments; passEvents for clicks, notes, markers, heads and end</div>
+<div class="line"><span class="at">[10:57:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:57:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:57:52]</span> <span class="muted">job-started</span> name=verification pid=35008 log=.dabbler/runs/s27/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:59:24]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s27/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:59:24]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:59:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:59:24]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[10:59:24]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=49040 log=.dabbler/runs/s27/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:59:27]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s27/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:59:27]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[10:59:27]</span> <span class="muted">job-started</span> name=run of record: app-check pid=50056 log=.dabbler/runs/s27/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:59:33]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s27/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:59:33]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[10:59:33]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=50984 log=.dabbler/runs/s27/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:59:38]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s27/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:59:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:59:38]</span> <span class="muted">committing</span> subject=Session 27: Series, bar groups and the phase recipe, in the core (V3 S3…</div>
+<div class="line"><span class="at">[10:59:39]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:59:41]</span> <span class="muted">landed</span> commit=992bf0bd32455c964cb178685b01300ac57a5af7</div>
+<div class="line"><span class="at">[10:59:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:59:41]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:59:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:59:41]</span> <span class="muted">job-started</span> name=close pid=4276 log=.dabbler/runs/s27/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:59:46]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s27/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:59:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:59:46]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Tied heads:** In `packages/core/src/playback/phrase.ts`, test `passEvents` with `c'2 ~ c'4 d'4` in `listen-notes`. It should light the tied head at beat 2; currently `phraseEvents` merges it into the preceding sounding event, so no head event is emitted.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Mixed-duration phrases:** In `packages/core/src/curriculum/curriculum.ts`, test `barGroups` with a quarter-note bar followed by a whole-note bar. It should return two single-bar groups; currently the first note’s base causes both bars to be grouped together.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>189</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
