@@ -873,5 +873,13 @@ in the training program:
 | Phone (development build) | | | |
 | Web | | | |
 
-**Feedback.** The operator writes it under this heading before session 41,
+**Feedback.** The operator writes it under this heading before session 42,
 which plans V6's sessions from it.
+
+1. **Manual Touch mode** (the operator, 2026-12-01, during session 40,
+   before the demo was run). Clicking on a note to play it is liked. A
+   touch or click on a note takes the screen from **Play** mode into
+   **Manual Touch** mode, where any note can be played in any order, each
+   lit as it is heard; pressing **Play** goes back to Play mode. Session
+   41 builds it, inserted before Demo 6's feedback is written; V6's plan
+   session becomes 42.

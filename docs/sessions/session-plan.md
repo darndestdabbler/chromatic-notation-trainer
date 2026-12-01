@@ -1204,7 +1204,44 @@ show through a hollow.
    minute at 1x, on the phone and the web. The operator writes Demo 6's
    feedback under it before session 41.
 
-### Session 41: Write V6's sessions from Demo 6's feedback
+### Session 41: Manual Touch mode (V5 S6, from the operator's request before Demo 6's feedback)
+
+The operator's request (`docs/planning/feedback.md`, *Demo 6*, given
+2026-12-01 during session 40): a touch or click on a note takes the
+practice screen from **Play** mode into **Manual Touch** mode, where any
+note may be touched in any order, each heard and its heads lit; pressing
+**Play** goes back to Play mode. Today a tap already pauses the pass,
+lights the note and sounds it, and Play starts the pass again; what is
+new is the mode itself, named and shown. Play from it starts the pass it
+left again from its count-in, as Play after a pause does now; Next, Back
+and the other moves keep it, so the next bars can be touched too. The
+scale card is unchanged.
+
+1. Register.
+2. App `player/exercisePlayer.ts`: a `touch` status, Manual Touch, which a
+   touched note (`replayNote`) enters from any status, the touched note's
+   heads lit; Play leaves it for playing, as from a pause; Pause leaves it
+   as it is; a move (Next, Back, held Back) keeps it, nothing lit. Jest
+   tests in `apps/trainer/__tests__/exercisePlayer.test.ts` (suite
+   `app-check`): a touch while playing, paused or stopped enters Manual
+   Touch on that note; touches in any order light each; Play from it plays
+   the pass it left from its count-in; Pause does nothing in it; a move
+   keeps it.
+3. App `app/index.tsx` and `app/about.tsx`: in Manual Touch the
+   instruction line reads *Manual Touch: tap any note to hear it, or Play*
+   in place of *Listen* or *Your turn*, the rhythm graph shows no playhead
+   and no count-in digit, and the Play button shows Play; About says a tap
+   on a note goes into Manual Touch and Play comes back out. In Demo 6 in
+   `docs/planning/feedback.md`, name session 41 among the sessions it
+   gathers and add a **Manual Touch** bullet to its list.
+   Jest tests in `apps/trainer/__tests__/index.test.tsx` and
+   `about.test.tsx` (suite `app-check`), with the fake audio clock: a tap
+   mid-pass stops the pass, sounds the note, lights its heads and shows
+   the Manual Touch line; a second tap on another note sounds and lights
+   it; Play shows the pass's words again and its count-in; and About's
+   words.
+
+### Session 42: Write V6's sessions from Demo 6's feedback
 
 1. Register.
 2. Read Demo 6 in `docs/planning/feedback.md` (with Demo 5's table, if the
@@ -1236,7 +1273,7 @@ them short.
 
 Demo 4's feedback made V4 the quiet loop (sessions 31–35 above) and moved
 each slice below back by one. Demo 5's feedback made V5 the graph and the
-lead-in (sessions 36–40 above) and moved them back by one again: the first
+lead-in (sessions 36–42 above) and moved them back by one again: the first
 song is V6 and the release V11.
 
 **V6 — The first song (about 4 sessions).** Songs of the first series in
