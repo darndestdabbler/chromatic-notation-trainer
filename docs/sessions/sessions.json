@@ -1014,9 +1014,9 @@
     {
       "number": 47,
       "title": "The oracle over every rhythm and both parts, and Demo 7 (V6 S5)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-01T16:16:24.416000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-01T16:21:45.541000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
