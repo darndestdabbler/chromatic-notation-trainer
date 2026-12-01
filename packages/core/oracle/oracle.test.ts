@@ -1,7 +1,11 @@
 // The core's scene against the LilyPond engine (tools/oracle.mjs): the
-// chromatic sequence in quarters (V3's series 1 quarter round), engraved on LilyPond 2.24.2 (the lilypond on PATH) and on
-// 2.26.0 (CNB_LILYPOND_2_26), each head's staff position, colour and
-// hollowness compared with the scene's. A repeat-mode note the scene draws
+// chromatic sequence in quarters (V3's series 1 quarter round), a phrase in
+// every rhythm the renderer draws (a whole note, halves, quarters and beamed
+// eighths), and Frère Jacques' melody and both its parts in each of piano's
+// keys, each engraved on LilyPond 2.24.2 (the lilypond on PATH) and on
+// 2.26.0 (CNB_LILYPOND_2_26), each head's pitch, staff position, colour and
+// hollowness compared with the scene's. Only noteheads are harvested, so the
+// eighths' beams are engraved but not compared. A repeat-mode note the scene draws
 // as several heads is one engraved notehead, so each of its heads is
 // compared with that one. It runs for Kite 4-369 and for Oval-3-3579, whose
 // heads the engine places by their pitch point, not their centre. A Kite half
@@ -14,7 +18,18 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generateExercise, loadNotation, midiNumber, parsePhrase, phraseScene, printPhrase } from "../src/index.ts";
+import {
+  generateExercise,
+  loadNotation,
+  midiNumber,
+  parsePhrase,
+  phraseScene,
+  piano,
+  printPhrase,
+  songIn,
+  type Notation,
+  type Phrase,
+} from "../src/index.ts";
 import { oracle } from "../../../tools/oracle.mjs";
 
 interface EngravedHead {
@@ -40,27 +55,51 @@ const VERSIONS = [
   { version: "2.26.0", lilypond: process.env.CNB_LILYPOND_2_26, from: "CNB_LILYPOND_2_26" },
 ];
 
-const phrase = generateExercise(
-  { notesPerMeasure: 4, rhythm: "quarter", pitchDomain: "chromatic", sequenceType: "chromatic", rhythmType: "uniform" },
-  SEED,
-  RANGE,
-);
+/** The phrases compared, each by name. */
+const PHRASES: { name: string; phrase: Phrase }[] = [
+  {
+    name: "the chromatic sequence in quarters",
+    phrase: generateExercise(
+      { notesPerMeasure: 4, rhythm: "quarter", pitchDomain: "chromatic", sequenceType: "chromatic", rhythmType: "uniform" },
+      SEED,
+      RANGE,
+    ),
+  },
+  {
+    // Every rhythm the renderer draws, the eighths beamed, over the staff.
+    name: "a whole, two halves, four quarters and eight eighths",
+    phrase: parsePhrase("\\time 4/4 c'1 | g2 e''2 | b4 d''4 f'4 a'4 | c'8 d'8 e'8 f'8 g'8 a'8 b'8 c''8"),
+  },
+  ...piano.keys.flatMap((key) => {
+    const root = songIn("frere-jacques", key, "root", piano);
+    return [
+      { name: `Frère Jacques' melody in ${key}`, phrase: root.melody },
+      { name: `Frère Jacques' root part in ${key}`, phrase: root.part },
+      { name: `Frère Jacques' root-and-fifth part in ${key}`, phrase: songIn("frere-jacques", key, "root-and-fifth", piano).part },
+    ];
+  }),
+];
 
 for (const id of PACKS) {
   const pack = join(import.meta.dirname, "..", "fixtures", "packs", id);
   const manifest = JSON.parse(readFileSync(join(pack, "manifest.json"), "utf8"));
   const notation = loadNotation(JSON.parse(readFileSync(join(pack, manifest.config), "utf8")));
+  for (const { name, phrase } of PHRASES) comparePhrase(pack, manifest.name, notation, name, phrase);
+}
+
+/** The phrase's scene for this pack against the engine on each LilyPond version. */
+function comparePhrase(pack: string, packName: string, notation: Notation, name: string, phrase: Phrase): void {
   const [line, ...more] = phraseScene(notation, phrase, Number.MAX_SAFE_INTEGER).lines;
   const lowest = Math.min(...line.staffLines);
   const highest = Math.max(...line.staffLines);
 
-  // The phrase's notes are all crotchets, which every duration mode
-  // draws as one head each: so exactly one scene head per note.
-  test(`${manifest.name}: the scene draws the phrase on one line, one head for every note and none other`, () => {
+  // A note may be drawn as several heads (a repeat-mode half or whole note),
+  // but every note has at least one, and no head is of anything else.
+  test(`${packName}, ${name}: the scene draws the phrase on one line, heads for every note and none other`, () => {
     assert.equal(more.length, 0);
     const notes = phrase.bars.flatMap((bar, b) => bar.map((_, n) => `${b}:${n}`));
     assert.ok(notes.length > 0, "the phrase has no notes");
-    assert.deepEqual(line.heads.map((h) => `${h.bar}:${h.note}`).sort(), [...notes].sort());
+    assert.deepEqual([...new Set(line.heads.map((h) => `${h.bar}:${h.note}`))].sort(), [...notes].sort());
   });
 
   /** The phrase engraved with this lilypond, each bar's notes in order. */
@@ -78,7 +117,7 @@ for (const id of PACKS) {
   }
 
   for (const { version, lilypond, from } of VERSIONS) {
-    describe(`${manifest.name} on the engine on LilyPond ${version}`, () => {
+    describe(`${packName}, ${name}, on the engine on LilyPond ${version}`, () => {
       let bars: EngravedHead[][] | undefined;
       const engraved = () => (bars ??= engrave(lilypond, version, from));
       const each = (check: (scene: (typeof line.heads)[number], engine: EngravedHead, at: string) => void) => {

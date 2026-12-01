@@ -928,3 +928,75 @@ has changed) and `npx expo start`.
   tap while the scale plays stops it.
 
 **Feedback.** The operator writes it under this heading.
+
+## Demo 7 (2026-12-01)
+
+The end of V6, Demo 6's feedback put in: sessions 43–47 together —
+Manual Touch's taps choosing the note under them (43), the first song,
+*Frère Jacques*, in the core with its two parts for the student (44), the
+song moved into each instrument's three beginner keys and walked after
+series 3 (45), the song on the practice screen (46), and the oracle
+widened to every rhythm the renderer draws and to the song's voices in
+piano's keys (47, nothing to look at on the screen).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 6
+  (no native module has changed since session 22, so the installed build
+  serves; rebuild with `npx expo run:android --device` only if one has),
+  then `npx expo start` and open the app in the development build.
+
+**Look at and listen for.** On the phone and on the web, in the training
+program:
+
+- **The song after series 3**: **Next** from series 3's last bar goes into
+  *Frère Jacques*. The banner names the song; the strip says
+  "Frère Jacques · bars 1–2 of 8", with a **Part** chip and a **Key**
+  chip. Two staves, two bars a group: the student's part under the
+  melody, the rhythm graph of the part under them. **Next** steps through
+  its four groups and from its last into series 4; **Back** from series
+  4's first comes back into the song's last, and from the song's first
+  into series 3's last.
+- **The root**: with the **Part** chip on **Root**, the part is the key's
+  root alone, in whole, half and quarter notes. Step the **Key** chip
+  through the instrument's three keys — on the **piano** C, G and F, then
+  on the **mandolin** (the instrument chip) G, D and A — and look at the
+  song moved into each, both staves in the key, the melody and the part
+  read and heard together. The part and the key are kept: leave the app
+  and come back to find them as you left them.
+- **Root and fifth**: the **Part** chip on **Root and fifth**, the part
+  now moving between the root and the fifth, in each of the three keys on
+  both instruments.
+- **Listen, then Your turn on the song**: the **count-in** before each
+  (silent, or clicked with the **Metronome** on); *Listen* sounding the
+  melody and the part together, *Your turn* the melody alone for you to
+  play the part; the heads of **both staves** lit in their own notes'
+  time, the melody's eighths lit one by one over the part's held notes,
+  and the graph's lit bars moving with the part. **Speed**, the pair
+  count and the Metronome as on an exercise.
+- **Manual Touch's taps** (session 43): a tap on any note goes into Manual
+  Touch and sounds that note and lights its heads — not the first note's.
+  On the song, tap notes of **either staff**, the melody's and the
+  part's, in any order; on a series' measure (series 7 has eight
+  quarters) tap each note; on the scale card before series 1 and 8, each
+  note of each bar. **Play** goes back to Play mode.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound (a slow-
+  motion video of the tap with the sound, or an app that measures it);
+- **lit before heard**: whether any head is lit before its note is heard,
+  in a pass of the song and on a series' measure;
+- **drift**: with the **Metronome** on, over one minute at 1x (60 beats a
+  minute), how far the clicks drift from a reference metronome started
+  with them.
+
+| | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x (Metronome on) |
+|---|---|---|---|
+| Phone (development build) | | | |
+| Web | | | |
+
+**Feedback.** The operator writes Demo 7's feedback under this heading,
+and fills in the table above, before session 48, which plans from it.
+
