@@ -47,6 +47,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 33 | The rhythm graph (V4 S3, from Demo 4's feedback) | no | 2026-11-30 |
 | 34 | Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback) | no | 2026-11-30 |
 | 35 | Write V5's sessions from Demo 5's feedback | no | 2026-11-30 |
+| 36 | Session 36 | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -275,3 +276,9 @@ Make the notation larger and Oval-4-369 the default, from Demo 4's point 5, and 
 **Releasable: no.**
 
 Write V5's sessions from Demo 5's feedback. The operator gave Demo 5's feedback in chat (2026-11-30) and it is not yet in the repository, so this session first records it under the Demo 5 heading of docs/planning/feedback.md: ledger lines behind the noteheads, hollows filled white so no line shows through, the rhythm graph restyled after the operator's reference waveform (copied into docs/planning/), and a two-beat lead-in always heard before every pass, with the measurement table left for the operator to fill. It then records in docs/planning/solution-plan.md what the feedback changes (V5 becomes these fixes; the first song moves to V6 and each later slice back by one) and that nothing was yet measured, and appends V5's numbered sessions to docs/sessions/session-plan.md in full: 36 the rhythm graph's new styling with a short demo for the operator, 37 the lead-in, 38 ledger order and filled hollows with Demo 6 (the rest of Demo 5 evaluated there), and 39 the plan session that writes V6's, each at most three work steps with every test run named by its suite; V5 moves out of Later slices and the later slices are renumbered.
+
+### Session 36 — Session 36
+
+**Rolled back:**
+
+- 2026-11-30 — session 36 — Rollback to Start of This Session from the Work Explorer (operator)
