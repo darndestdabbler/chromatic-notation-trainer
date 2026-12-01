@@ -310,13 +310,14 @@ series in C major and then the chromatic scale (31), listen and your turn
 with the click off (32), the rhythm graph (33), and the notation larger,
 Oval-4-369 by default, with Demo 5 (34); session 35 writes V5's sessions
 from Demo 5's feedback. V5, the graph and the lead-in from Demo 5's
-feedback, is sessions 36–39: the rhythm graph restyled after the
+feedback, is sessions 36–40: the rhythm graph restyled after the
 operator's reference, with a short demo of it (36), a counted lead-in
 before every pass, a full bar by default (37), a larger graph on a more
 compact screen with the Metronome beside the instrument (38, from the
-feedback after session 37), and ledgers behind the heads with the hollows
-filled white, with Demo 6 (39); session 40 writes V6's sessions from Demo
-6's feedback. Each later slice ends the same way, with a plan session
+feedback after session 37), the Metronome governing every click, the
+count-in silent while it is off (39, from the feedback after session 38),
+and ledgers behind the heads with the hollows filled white, with Demo 6
+(40); session 41 writes V6's sessions from Demo 6's feedback. Each later slice ends the same way, with a plan session
 writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
@@ -327,7 +328,7 @@ writing the next.
 | *(between V2 and V3)* | 1 (24) | Oval-4-369 (45deg-369 renamed), Oval-3-3579 and Oval-3-48 bundled beside Kite, the shape's reference point (the pitch point) in the core | asked in `feedback.md`: the notations compared on the phone and the web |
 | V3 The practice loop | 5 (25–29), then plan session 30 | the repeated heads overlapped at the pack's setting with one stem, the oracle on their places, the keyboard's tag; the note sounding when it is shown (a primed audio clock, the highlight on it); series and bar groups with no rounds in view, the phase recipe as data in the core; the loop of listen and try passes with beat markers, the pass count and half speed first, on the screen; the key card fixed | 4: the practice loop, piano and mandolin, latency and drift measured again |
 | V4 The quiet loop | 4 (31–34), then plan session 35 | a progression of seven series in 4/4 (whole notes up the scale, two halves and four quarters of one pitch, then two, three and four pitches, then the whole scale), in C major and then the chromatic scale, with a scale card opening each; each bar group looped as Listen then Your turn at full speed, the click off by default with a **Click** toggle by the transport; a rhythm graph under the measure in place of the beat markers; the notation larger and closer, Oval-4-369 by default | 5: the quiet loop, piano and mandolin, latency and drift measured again |
-| V5 The graph and the lead-in | 4 (36–39), then plan session 40 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a lead-in before every pass, its count-in clicks always heard, counted by a count-in digit over the graph and carried on by the graph's beat numbers, a full bar by default or the bar's last two beats as the learner chooses; a compact screen (the staff at 70% of the width, the graph 2½ staff spaces with 14 dp numbers, shorter keys, larger string names on the fretboard) and the Metronome beside the instrument; ledgers behind the heads and the hollows filled white | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
+| V5 The graph and the lead-in | 5 (36–40), then plan session 41 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a lead-in before every pass, counted by a count-in digit over the graph, its clicks heard only with the Metronome on, which governs every click and carried on by the graph's beat numbers, a full bar by default or the bar's last two beats as the learner chooses; a compact screen (the staff at 70% of the width, the graph 2½ staff spaces with 14 dp numbers, shorter keys, larger string names on the fretboard) and the Metronome beside the instrument; ledgers behind the heads and the hollows filled white | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
 | V6 The first song | 4 | songs of the first series and the song gate; song screen with parts, cursor, key chooser; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V7 The whole curriculum | 5 | the later series and their songs, cut from V4's progression; eighths, rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 8: everything, two instruments, one notation |
 | V8 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 9: the same exercises in Oval-4-369, switched by URL |
@@ -695,9 +696,9 @@ the click on) later. Demo 6 asks for all three again.
 
 What changed:
 
-- **V5 is the graph and the lead-in**, sessions 36–39, with plan session
-  40 (session 38 inserted after session 37, from the operator's feedback
-  on it):
+- **V5 is the graph and the lead-in**, sessions 36–40, with plan session
+  41 (session 38 inserted after session 37, and session 39 after session
+  38, each from the operator's feedback on the one before):
   - **36** — **the rhythm graph restyled** after the operator's reference,
     `docs/planning/rhythm-cursor-v4-waveform.html`, as a pure function of
     the playhead in beats: a faint grid (a baseline, a tall tick on every
@@ -744,7 +745,13 @@ What changed:
     centred overlay on the graph, still pulsing on each count; and the
     **Click** toggle moved beside the instrument as the **Metronome**, in
     the operator's icon, light grey with a slash through it while off.
-  - **39** — **ledgers behind the heads**: all of a line's ledgers drawn
+  - **39** — **the Metronome governs every click** (inserted 2026-12-01,
+    from the feedback after session 38), superseding 37's count-in clicks
+    always heard: with it off, as by default, nothing clicks, and the
+    count-in is silent, its digit still counting over the graph and the
+    bar starting as many beats later; with it on, the count-in and every
+    beat of the bars click.
+  - **40** — **ledgers behind the heads**: all of a line's ledgers drawn
     before all its heads, so no ledger crosses a head of the same cluster;
     and **false hollows**: a head's hollow filled white, so no staff line
     or ledger shows through it (in a future dark mode the background

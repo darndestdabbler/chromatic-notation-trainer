@@ -775,3 +775,21 @@ operator drew the Metronome's icon, now
 in Inkscape, so the app resizes it), light grey while off.
 
 Session 38 builds it, inserted before Demo 6, which becomes session 39.
+
+## After session 38 (2026-12-01)
+
+**Feedback** (the operator, after session 38): the Metronome should control
+all the clicks, not just some of them. Since session 37 it governed only
+the clicks on the bars' own beats, in Listen and Your turn alike; the
+count-in's clicks were heard before every pass whatever it said.
+
+**Chosen** (the operator, the same day): a **silent count-in** with the
+Metronome off. Nothing clicks at all while it is off, as it is by default;
+the count-in digit still counts over the graph while the ball waits, and
+the bar starts as many beats later as now. With it on, the count-in and
+every beat of the bars click as now. (The other choice, no count-in at all
+with the Metronome off, was not taken: the counted time to come in on is
+kept.)
+
+Session 39 builds it, inserted before Demo 6, which becomes session 40; V6's
+plan session becomes 41.

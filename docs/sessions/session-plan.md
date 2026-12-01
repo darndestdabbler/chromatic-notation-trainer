@@ -1132,7 +1132,42 @@ grey with a slash through it while off.
    off by default, turning it on clicking the bars' beats and keeping it, no
    Click button in the transport, and About's words.
 
-### Session 39: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S4, from Demo 5's feedback)
+### Session 39: The Metronome governs every click, the count-in's too (V5 S4, from the feedback after session 38)
+
+The operator's feedback after session 38 (`docs/planning/feedback.md`,
+*After session 38*): the Metronome should control **all** the clicks. As
+the operator chose on 2026-12-01, superseding session 37's count-in clicks
+always heard: with the Metronome **off** (the default) nothing clicks at
+all, and the count-in is **silent**, its digit still counting over the
+graph while the ball waits at its start, the bar starting the same beats
+later as now; with it **on**, the count-in clicks and every beat of the
+bars click as now. The lead-in's length, the Lead-in setting, the
+digit and the timing are unchanged.
+
+1. Register.
+2. Core `playback/phrase.ts`: `passEvents` puts the count-in's clicks
+   before the bar(s) only with the click on, as it does the bars' own
+   clicks; with it off the pass has no clicks at all, its lead-in's beats
+   still before the bar, so the notes, heads and the pass's end start as
+   many beats later as now. Tests in
+   `packages/core/test/playback/phrase.test.ts` (suite `core-unit`): with
+   the click off, no clicks in Listen or Your turn, for a full bar's
+   lead-in and two beats', in 4/4 and 3/4, and the first note, head and the
+   pass's end where they are now; with it on, the counted count-in clicks
+   and a click on every beat of the bars, as now.
+3. App `player/exercisePlayer.ts`, `app/index.tsx` and `app/about.tsx`: the
+   player's and the screen's words say the Metronome governs every click,
+   the count-in's included; About says the count-in is counted by the
+   large digit over the rhythm graph, and clicked too with the Metronome
+   on. Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts`,
+   `index.test.tsx` and `about.test.tsx` (suite `app-check`), with the fake
+   audio clock: with the Metronome off no click is played in either pass,
+   the digit still counting 1 to 4 (or 3 and 4 with Two beats) as the ball
+   waits and gone once the bar begins, and the bar's note heard after the
+   lead-in as now; turning the Metronome on clicks the count-in and every
+   beat of both passes, and keeps it; and About's words.
+
+### Session 40: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback)
 
 Demo 5's points 1 and 2: a ledger must never cross a head, and no line may
 show through a hollow.
@@ -1151,10 +1186,11 @@ show through a hollow.
 3. Add a dated *Demo 6* heading to `docs/planning/feedback.md`: how to run
    it (the web, and the Samsung's development build as in Demo 5), and
    what to look at — the restyled rhythm graph with its lit bars, ball and
-   flash; the count-in before every Listen and Your turn, heard with the
-   **Metronome** off — its count-in digit counting with the clicks over
-   the graph while the ball waits, the graph's beat numbers carrying the
-   count on, a full bar by default and two beats when chosen in Settings;
+   flash; the count-in before every Listen and Your turn — its count-in
+   digit counting over the graph while the ball waits, silent with the
+   **Metronome** off and clicked with it on (session 39), the graph's beat
+   numbers carrying the count on, a full bar by default and two beats when
+   chosen in Settings;
    session 38's compact screen (the staff at 70% of the width, the larger
    graph and its numbers, the shorter keyboard and the fretboard's larger
    string names) and
@@ -1166,9 +1202,9 @@ show through a hollow.
    measure, in a table, the delay from a tap to its sound, whether a head
    is lit before it is heard, and, with the click on, its drift over a
    minute at 1x, on the phone and the web. The operator writes Demo 6's
-   feedback under it before session 40.
+   feedback under it before session 41.
 
-### Session 40: Write V6's sessions from Demo 6's feedback
+### Session 41: Write V6's sessions from Demo 6's feedback
 
 1. Register.
 2. Read Demo 6 in `docs/planning/feedback.md` (with Demo 5's table, if the
