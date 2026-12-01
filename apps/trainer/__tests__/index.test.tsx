@@ -20,7 +20,7 @@ import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
-import PracticeScreen, { COLUMN_PIXELS } from '../src/app/index';
+import PracticeScreen, { COLUMN_PIXELS, MANUAL_TOUCH } from '../src/app/index';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
 import { BEAT_NUMBER_PIXELS, GRAPH_SPACES, NUMBERS_ROW_PIXELS, STAFF_SHARE } from '../src/layout/fitMeasure';
 import PackScreen from '../src/app/pack';
@@ -899,6 +899,46 @@ test("a tap on a head lights it and plays its note once", async () => {
   expect(measure().highlighted).toEqual(before.heads.slice(before.heads.length / 2));
   const { sample, rate } = bankSample('piano', pitch);
   expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+});
+
+test('a tap on a note mid-pass goes into Manual Touch: the pass stops, the note sounds and is lit, and Play goes back', async () => {
+  await renderQuarters();
+  const drawn = measure();
+  const tap = (head: number) =>
+    fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), {
+      nativeEvent: { locationX: (drawn.heads[head] - drawn.left) * drawn.scale },
+    });
+  const scale = fixedExercise(7).bars.flat().map((n) => midiNumber(n.pitch!));
+  await press('Play');
+  const set = [...cancels];
+  await advance(heard(2) + 20);
+  expect(instruction().props.children).toBe('Listen');
+  play.mockClear();
+  await tap(5);
+  // Every sound set for the pass is cancelled; only the tapped note is heard.
+  for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
+  expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', scale[5])), undefined]]);
+  expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
+  expect(screen.queryByText(/^(Listen|Your turn)$/)).toBeNull();
+  expect(measure().highlighted).toEqual([drawn.heads[5]]);
+  expect(digit()).toBeNull();
+  expect(rhythmGraph(8)).toMatchObject({ lit: 0, ball: false, playhead: null });
+  expect(button('Play')).toBeTruthy();
+  // Another note, before it in the bars: it sounds and is lit, and nothing else plays.
+  play.mockClear();
+  await tap(1);
+  await advance(20_000);
+  expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', scale[1])), undefined]]);
+  expect(measure().highlighted).toEqual([drawn.heads[1]]);
+  expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
+  // Play goes back: the pass's words again, its count-in counted, nothing lit until its bars.
+  await press('Play');
+  expect(screen.queryByText(MANUAL_TOUCH)).toBeNull();
+  expect(instruction().props.children).toBe('Listen');
+  expect(measure().highlighted).toEqual([]);
+  await advance(LATE + 500);
+  expect(digit()).toMatchObject({ count: 1 });
+  expect(button('Pause')).toBeTruthy();
 });
 
 test('a tap on the speed steps it to the next speed and keeps it, wrapping at the fastest', async () => {

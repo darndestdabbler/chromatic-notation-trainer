@@ -22,6 +22,8 @@ export default function AboutScreen() {
         click: off by default, and struck through while it is off, it clicks nothing; turned on, it clicks the
         count-in and every beat of the bars. Tap Next for the next
         bars whenever you are ready, or set the loop button to stop after a number of listen-and-your-turn pairs.
+        Tap a note to hear it: that goes into Manual Touch, where you tap any note, in any order, to hear it and
+        see it lit; Play goes back to playing the bars.
       </Text>
       <Text style={styles.text}>
         Follow the training program series by series, or practise à la carte: choose the notation, the sequence, the

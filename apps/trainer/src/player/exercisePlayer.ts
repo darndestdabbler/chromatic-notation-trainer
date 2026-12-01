@@ -25,9 +25,11 @@ import type { Mode } from '@/settings/settingsStore';
 // pure; the screen sounds each entry of a pass's `timeline` on the audio
 // clock and, as that clock reaches it (`reached`), dispatches it back as a
 // `tick`. Every play, move and change of speed starts a new pass, so a tick
-// from an earlier pass is ignored.
+// from an earlier pass is ignored. A touched note leaves playing for Manual
+// Touch, where any note is touched in any order, until Play.
 
-export type Status = 'stopped' | 'playing' | 'paused';
+/** Stopped, playing (Play mode), paused, or in Manual Touch (`touch`): no pass played, the touched note lit. */
+export type Status = 'stopped' | 'playing' | 'paused' | 'touch';
 export type Cursor = { bar: number; note: number };
 
 /** The counts of Listen-and-Your-turn pairs the loop button steps through: null loops until Next. */
@@ -82,6 +84,7 @@ export interface Entry {
 export type Action =
   | { type: 'play' }
   | { type: 'pause' }
+  /** A note touched: into Manual Touch, from any status, the note lit. */
   | { type: 'replayNote'; cursor: Cursor }
   | { type: 'back' }
   | { type: 'toStart' }
@@ -159,7 +162,8 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
     case 'pause':
       return playing(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
     case 'replayNote':
-      return { ...state, status: 'paused', head: action.cursor, pass: state.pass + 1 };
+      // A new pass, so nothing more of the one playing is heard or lit; Play plays it again from its count-in.
+      return { ...state, status: 'touch', head: action.cursor, pass: state.pass + 1 };
     case 'back': {
       if (state.group > 0) return moveTo(state, state.series, state.group - 1);
       // In the program, back from a series' first group into the series before's last.

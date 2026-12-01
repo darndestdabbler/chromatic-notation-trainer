@@ -29,6 +29,8 @@ test('about says what the trainer does and links to the platform site', async ()
   expect(screen.queryByText(/half speed/i)).toBeNull();
   expect(screen.queryByText(/fingering/)).toBeNull();
   expect(screen.getByText(/Tap Next for the next bars/)).toBeTruthy();
+  expect(screen.getByText(/Tap a note to hear it: that goes into Manual Touch, where you tap any note, in any order/)).toBeTruthy();
+  expect(screen.getByText(/Play goes back to playing the bars/)).toBeTruthy();
   expect(screen.queryByText(/round/)).toBeNull();
   const link = screen.getByRole('link', { name: PLATFORM_URL });
   await fireEvent.press(link);

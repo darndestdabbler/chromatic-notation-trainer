@@ -234,7 +234,7 @@ test('a change of speed, click or lead-in while playing starts the pass again wi
     const { heads } = kinds(timeline(again, mandolin, RANGE));
     expect(tickUntil(again, heads[0][0] as number).head).toBeNull();
   }
-  // Paused, a replayed note stays lit through a change.
+  // In Manual Touch, a touched note stays lit through a change.
   const replayed = reduce(lit, { type: 'replayNote', cursor: { bar: 1, note: 0 } });
   for (const change of changes) expect(reduce(replayed, change).head).toEqual({ bar: 1, note: 0 });
 });
@@ -371,13 +371,53 @@ test('pause ends the pass, and play plays the same pass again from its start', (
   expect(passesOf(state, 1)).toEqual(['your-turn']);
 });
 
-test('replaying a note lights it and pauses the pass; its sound is the note in the group', () => {
+test('touching a note lights it and goes into Manual Touch; its sound is the note in the group', () => {
   const playing = run(initialState(5, { ...QUARTERS }), { type: 'play' });
   const state = reduce(playing, { type: 'replayNote', cursor: { bar: 1, note: 2 } });
-  expect(state).toMatchObject({ status: 'paused', head: { bar: 1, note: 2 } });
+  expect(state).toMatchObject({ status: 'touch', head: { bar: 1, note: 2 } });
   expect(state.pass).toBeGreaterThan(playing.pass);
   const note = groups(state, RANGE)[0].phrase.bars[1][2];
   expect(soundAt(state, RANGE, { bar: 1, note: 2 })).toBe(midiNumber(note.pitch!));
+});
+
+test('a touch while playing, paused or stopped goes into Manual Touch on that note, and nothing of the pass is heard', () => {
+  const stopped = initialState(5, { ...QUARTERS });
+  const playing = tickUntil(run(stopped, { type: 'play' }), IN + 1);
+  const stale = timeline(playing, mandolin, RANGE).at(-1)!;
+  const paused = reduce(playing, { type: 'pause' });
+  for (const from of [playing, paused, stopped]) {
+    const touched = reduce(from, { type: 'replayNote', cursor: { bar: 0, note: 3 } });
+    expect(touched).toMatchObject({ status: 'touch', head: { bar: 0, note: 3 } });
+    expect(timeline(touched, mandolin, RANGE)).toEqual([]);
+    expect(playhead(touched, RANGE, IN + 1)).toBeNull();
+    expect(reduce(touched, { type: 'tick', entry: stale })).toBe(touched);
+  }
+});
+
+test('in Manual Touch any note may be touched in any order, each lit', () => {
+  let state = reduce(initialState(5, { ...QUARTERS }), { type: 'replayNote', cursor: { bar: 1, note: 3 } });
+  for (const cursor of [{ bar: 0, note: 0 }, { bar: 1, note: 1 }, { bar: 0, note: 2 }, { bar: 0, note: 2 }]) {
+    state = reduce(state, { type: 'replayNote', cursor });
+    expect(state).toMatchObject({ status: 'touch', head: cursor });
+  }
+});
+
+test('Play from Manual Touch plays the pass it left again from its count-in, nothing lit', () => {
+  let state = tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' }));
+  state = reduce(tickUntil(state, IN + 1), { type: 'replayNote', cursor: { bar: 1, note: 0 } });
+  state = reduce(state, { type: 'play' });
+  expect(state).toMatchObject({ status: 'playing', played: 1, head: null });
+  const { heads } = kinds(timeline(state, mandolin, RANGE));
+  expect(heads[0][0]).toBe(IN);
+  expect(passesOf(state, 1)).toEqual(['your-turn']);
+});
+
+test('Pause does nothing in Manual Touch, and Next, Back and held Back keep it with nothing lit', () => {
+  const touched = reduce(initialState(5, { group: 3 }), { type: 'replayNote', cursor: { bar: 0, note: 0 } });
+  expect(reduce(touched, { type: 'pause' })).toBe(touched);
+  expect(reduce(touched, { type: 'next' })).toMatchObject({ status: 'touch', group: 4, head: null });
+  expect(reduce(touched, { type: 'back' })).toMatchObject({ status: 'touch', group: 2, head: null });
+  expect(reduce(touched, { type: 'toStart' })).toMatchObject({ status: 'touch', group: 0, head: null });
 });
 
 test('the player draws from C4 to C6', () => {

@@ -171,8 +171,9 @@ export default function PracticeScreen() {
     [notation, phrase, column, height, above, below],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
-  // The pass played, or to be played: its instruction is shown under the measure.
+  // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
   const pass = practice(state);
+  const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
   // The note lit, else the group's first: the fingering picture shows it.
   const cursor = state.head ?? { bar: 0, note: 0 };
   const written = midiNumber(phrase.bars[cursor.bar][cursor.note].pitch!);
@@ -485,7 +486,7 @@ export default function PracticeScreen() {
 
             <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
               <View style={styles.instructionRow}>
-                <Text style={styles.instruction}>{pass.words}</Text>
+                <Text style={styles.instruction}>{words}</Text>
               </View>
               <View style={styles.fingering}>
                 <SvgXml
@@ -895,6 +896,9 @@ function TransportButton({
     </View>
   );
 }
+
+/** The instruction line in Manual Touch, a tap on a note's mode: no pass is played, and Play goes back to Play mode. */
+export const MANUAL_TOUCH = 'Manual Touch: tap any note to hear it, or Play';
 
 /** How much larger the count-in digit is drawn as its click is heard, and the beats it takes to settle. */
 const DIGIT_POP = 0.28;

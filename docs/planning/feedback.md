@@ -796,11 +796,12 @@ plan session becomes 41.
 
 ## Demo 6 (2026-12-01)
 
-The end of V5, Demo 5's feedback put in: sessions 36–40 together — the
+The end of V5, Demo 5's feedback put in: sessions 36–41 together — the
 restyled rhythm graph (36), the count-in with its digit and beat numbers
 (37), the compact screen and the **Metronome** (38), the Metronome
-governing every click (39), and the ledgers behind the heads with the
-hollows filled (40). Demo 5's own list, set aside while the graph was
+governing every click (39), the ledgers behind the heads with the
+hollows filled (40), and Manual Touch mode (41, the operator's request
+below). Demo 5's own list, set aside while the graph was
 restyled, is looked at again here.
 
 **Run it.** From `apps/trainer`:
@@ -841,6 +842,13 @@ in the training program:
   over every ledger — and no staff line or ledger shows through a hollow
   head, which is filled white. Look at both in Oval-4-369 and in Kite 4-369
   on the pack screen.
+- **Manual Touch** (session 41): a tap on a note, in a pass or stopped,
+  stops the pass and goes into Manual Touch — the line under the measure
+  reads *Manual Touch: tap any note to hear it, or Play*, the graph shows
+  no playhead and no count-in digit — and sounds the note and lights its
+  heads; tap any other note, in any order, to hear it and see it lit;
+  **Next** and **Back** keep Manual Touch on the next bars; **Play** goes
+  back to Play mode, the pass it left starting again from its count-in.
 - **Demo 5's list again**:
   - **the fourteen series**: 1–7 in C major, 8–14 the same progression in
     the chromatic scale, every bar 4/4 at full speed;

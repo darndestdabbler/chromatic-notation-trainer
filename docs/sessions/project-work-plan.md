@@ -52,7 +52,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 38 | A larger graph, a compact screen, and the Metronome beside the instrument (V5 S3, from the feedback after session 37) | no | 2026-12-01 |
 | 39 | The Metronome governs every click, the count-in's too (V5 S4, from the feedback after session 38) | no | 2026-12-01 |
 | 40 | Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback) | no | 2026-12-01 |
-| 41 | Write V6's sessions from Demo 6's feedback | — | not declared |
+| 41 | Manual Touch mode (V5 S6, from the operator's request before Demo 6's feedback) | no | 2026-12-01 |
+| 42 | Write V6's sessions from Demo 6's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -319,3 +320,9 @@ Act on the operator's feedback after session 38: the Metronome governs every cli
 **Releasable: no.**
 
 Act on Demo 5's points 1 and 2 and set out Demo 6. In packages/core/src/notation/svg.ts, phraseSceneToSvg draws all of a line's ledgers before all of its heads, so in a whole note's cluster no head's ledger paints over the head before it; and every hollow head, in phraseSceneToSvg and in the single-head sceneToSvg, is drawn over a white fill of its shape's outline (a path of the shape's svgPath under the same transform, filled #ffffff), so no staff line or ledger shows through the hollow while the head itself is drawn as now. Filled heads get no underlay. Tests in packages/core/test/notation/svg.test.ts (suite core-unit) prove every ledger comes before every head in a whole note's cluster and across a line, and a white outline lies under each hollow head and none under a filled one; the heads' places are unchanged, as core-oracle confirms. The app's measure helper in apps/trainer/__tests__/index.test.tsx reads heads from the measure's SVG by their paths, so it skips the white underlays, keeping its counts and highlights to the heads. Then docs/planning/feedback.md gets a dated Demo 6 heading: how to run it on the web and on the Samsung's development build, what to look at (the restyled rhythm graph, the count-in and the Metronome after session 39, session 38's compact screen, the ledgers behind the heads and the hollows filled, and Demo 5's list again on piano and mandolin), and a table for the operator's measurements of tap to sound, a head lit before it is heard, and drift over a minute at 1x with the click on, on the phone and the web; the operator writes Demo 6's feedback under it before session 41.
+
+### Session 41 — Manual Touch mode (V5 S6, from the operator's request before Demo 6's feedback)
+
+**Releasable: no.**
+
+Add Manual Touch mode to the practice screen, the operator's request before Demo 6's feedback. In apps/trainer/src/player/exercisePlayer.ts the player gains a `touch` status: a touched note (replayNote) enters it from playing, paused or stopped, lighting the touched note's heads and starting a new pass so nothing of the old pass is heard or lit; further touches light each note in any order; Play leaves it for playing, starting the pass it left again from its count-in as Play after a pause does; Pause leaves it as it is; Next, Back and held Back keep it, nothing lit. In apps/trainer/src/app/index.tsx the instruction line reads 'Manual Touch: tap any note to hear it, or Play' in place of Listen or Your turn while in it, the rhythm graph shows no playhead and no count-in digit, and the Play button shows Play; apps/trainer/src/app/about.tsx says a tap on a note goes into Manual Touch and Play comes back out. Demo 6 in docs/planning/feedback.md names session 41 among the sessions it gathers and lists Manual Touch to look at. Jest tests (suite app-check) in exercisePlayer.test.ts, index.test.tsx and about.test.tsx, with the fake audio clock.
