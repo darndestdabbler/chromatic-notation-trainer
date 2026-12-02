@@ -1,0 +1,184 @@
+// A scene drawn as a self-contained SVG string, in semitone units (one SVG
+// unit is one semitone; SVG's y grows downwards, so a scene's y is negated).
+// Line sizes are LilyPond's defaults in staff spaces, as the engine and the
+// Configurator's preview draw them: staff lines 0.1 thick, ledgers 0.2 thick
+// and 1.5 head widths long, stems 0.13 thick; for a phrase, bar lines 0.19
+// and beams 0.48. Ledgers are drawn before heads, so none crosses a head;
+// a hollow head is drawn over a white fill of its outline, so no line shows
+// through the hollow (a dark mode, which the app does not have, would fill it
+// with its background instead).
+import type { Notation } from "../pack/notation";
+import type { PhraseScene, Scene, SceneHead, SceneStem } from "./scene";
+
+const STAFF_LINE_SPACES = 0.1;
+const LEDGER_SPACES = 0.2;
+const LEDGER_LENGTH_HEADS = 1.5;
+const STEM_SPACES = 0.13;
+/** The staff drawn either side of the head, in head widths. */
+const STAFF_HALF_WIDTH_HEADS = 2;
+/** Room around the drawing, in staff spaces. */
+const MARGIN_SPACES = 1;
+
+const n = (value: number) => String(Math.round(value * 1000) / 1000);
+
+/** A horizontal line from x1 to x2 at scene height y, thickness in staff spaces. */
+const hLine = (x1: number, x2: number, y: number, thickness: number, space: number) =>
+  `<line x1="${n(x1)}" y1="${n(-y)}" x2="${n(x2)}" y2="${n(-y)}" stroke="#000000" stroke-width="${n(thickness * space)}"/>`;
+
+/** The white fill under a hollow head, so nothing shows through its hollow. */
+const HOLLOW_FILL = "#ffffff";
+
+/** A head centred at x, scene height y; a hollow head over a white fill of its outline. */
+function headPath(head: SceneHead, x: number, notation: Notation): string {
+  const shape = notation.shapes[head.shape];
+  const scale = shape.semitoneHeight / shape.naturalHeight;
+  const transform = `transform="translate(${n(x)} ${n(-head.y)}) scale(${n(scale)})"`;
+  if (!(head.hollow && shape.svgHollowPath)) {
+    return `<path d="${shape.svgPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`;
+  }
+  return (
+    `<path d="${shape.svgPath}" fill="${HOLLOW_FILL}" ${transform}/>` +
+    `<path d="${shape.svgPath} ${shape.svgHollowPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`
+  );
+}
+
+/** A stem of a head centred at headX; returns the rect and the SVG ys it spans. */
+function stemRect(stem: SceneStem, headX: number, space: number): { svg: string; ys: number[] } {
+  const width = STEM_SPACES * space;
+  const top = Math.min(-stem.y1, -stem.y2);
+  const height = Math.abs(stem.y2 - stem.y1);
+  return {
+    svg: `<rect x="${n(headX + stem.x - width / 2)}" y="${n(top)}" width="${n(width)}" height="${n(height)}" fill="#000000"/>`,
+    ys: [top, top + height],
+  };
+}
+
+export function sceneToSvg(scene: Scene, notation: Notation): string {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const shape = notation.shapes[scene.head.shape];
+  const scale = shape.semitoneHeight / shape.naturalHeight;
+  const headWidth = shape.naturalWidth * scale;
+  const headY = -scene.head.y;
+
+  const staffHalf = headWidth * STAFF_HALF_WIDTH_HEADS;
+  const ledgerHalf = (headWidth * LEDGER_LENGTH_HEADS) / 2;
+
+  const parts = [
+    ...scene.staffLines.map((y) => hLine(-staffHalf, staffHalf, y, STAFF_LINE_SPACES, space)),
+    ...scene.ledgers.map((y) => hLine(-ledgerHalf, ledgerHalf, y, LEDGER_SPACES, space)),
+    headPath(scene.head, 0, notation),
+  ];
+
+  const ys = [
+    ...scene.staffLines.map((y) => -y),
+    ...scene.ledgers.map((y) => -y),
+    headY - shape.semitoneHeight / 2,
+    headY + shape.semitoneHeight / 2,
+  ];
+  if (scene.stem) {
+    const stem = stemRect(scene.stem, 0, space);
+    parts.push(stem.svg);
+    ys.push(...stem.ys);
+  }
+
+  const margin = MARGIN_SPACES * space;
+  const minY = Math.min(...ys) - margin;
+  const height = Math.max(...ys) + margin - minY;
+  const minX = -staffHalf - margin;
+  const width = 2 * (staffHalf + margin);
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(minX)} ${n(minY)} ${n(width)} ${n(height)}">` +
+    parts.join("") +
+    `</svg>`
+  );
+}
+
+/** The lines of a phrase stacked top to bottom, this far apart at their closest. */
+const LINE_GAP_SPACES = 2;
+const BAR_LINE_SPACES = 0.19;
+const BEAM_SPACES = 0.48;
+/** A lone eighth's flag, in staff spaces from the stem's tip: its reach right, its length back, its root. */
+const FLAG_SPACES = [1, 2, 1];
+
+/**
+ * A phrase scene as one SVG: its lines stacked, each in a `<g>` moved down
+ * by the lines above it, so a line's own coordinates are as the scene gives
+ * them. Bar lines span the staff, 0.19 thick (LilyPond's hair thickness);
+ * beams are 0.48 thick, lying from the stem tips towards the heads; a lone
+ * eighth's flag is a polygon from its stem's tip.
+ */
+export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const groups: string[] = [];
+  let cursor = 0;
+  let maxWidth = 0;
+
+  for (const line of scene.lines) {
+    const parts = line.staffLines.map((y) => hLine(0, line.width, y, STAFF_LINE_SPACES, space));
+    const ys = line.staffLines.map((y) => -y);
+    const top = -Math.max(...line.staffLines);
+    const bottom = -Math.min(...line.staffLines);
+    for (const x of line.barLines) {
+      parts.push(
+        `<line x1="${n(x)}" y1="${n(top)}" x2="${n(x)}" y2="${n(bottom)}" stroke="#000000" stroke-width="${n(BAR_LINE_SPACES * space)}"/>`,
+      );
+    }
+    // Every ledger before any head, so no head's ledger crosses the head before it.
+    for (const head of line.heads) {
+      const shape = notation.shapes[head.shape];
+      const ledgerHalf = (shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight) * LEDGER_LENGTH_HEADS) / 2;
+      parts.push(...head.ledgers.map((y) => hLine(head.x - ledgerHalf, head.x + ledgerHalf, y, LEDGER_SPACES, space)));
+    }
+    for (const head of line.heads) {
+      const shape = notation.shapes[head.shape];
+      parts.push(headPath(head, head.x, notation));
+      ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
+      if (head.stem) {
+        const stem = stemRect(head.stem, head.x, space);
+        parts.push(stem.svg);
+        ys.push(...stem.ys);
+        if (head.flagged) {
+          // A flag from the stem's tip, to its right and back towards the head.
+          const x = head.x + head.stem.x;
+          const tip = -head.stem.y2;
+          const back = head.stem.direction === "up" ? space : -space;
+          const points = [
+            [x, tip],
+            [x + FLAG_SPACES[0] * space, tip + FLAG_SPACES[1] * back],
+            [x, tip + FLAG_SPACES[2] * back],
+          ];
+          parts.push(`<polygon points="${points.map(([px, py]) => `${n(px)},${n(py)}`).join(" ")}" fill="#000000"/>`);
+        }
+      }
+    }
+    const stemHalf = (STEM_SPACES * space) / 2;
+    const thickness = BEAM_SPACES * space;
+    for (const beam of line.beams) {
+      // SVG y of the beam's outer edge, and its inner edge towards the heads.
+      const inward = beam.direction === "up" ? thickness : -thickness;
+      const [x1, x2] = [beam.x1 - stemHalf, beam.x2 + stemHalf];
+      const [y1, y2] = [-beam.y1, -beam.y2];
+      const points = [
+        [x1, y1],
+        [x2, y2],
+        [x2, y2 + inward],
+        [x1, y1 + inward],
+      ];
+      parts.push(`<polygon points="${points.map(([x, y]) => `${n(x)},${n(y)}`).join(" ")}" fill="#000000"/>`);
+    }
+
+    const minY = Math.min(...ys);
+    const offset = cursor - minY;
+    groups.push(`<g transform="translate(0 ${n(offset)})">${parts.join("")}</g>`);
+    cursor = offset + Math.max(...ys) + LINE_GAP_SPACES * space;
+    maxWidth = Math.max(maxWidth, line.width);
+  }
+
+  const margin = MARGIN_SPACES * space;
+  const height = Math.max(0, cursor - LINE_GAP_SPACES * space) + 2 * margin;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(-margin)} ${n(maxWidth + 2 * margin)} ${n(height)}">` +
+    groups.join("") +
+    `</svg>`
+  );
+}
