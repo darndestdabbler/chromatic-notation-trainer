@@ -1000,3 +1000,38 @@ program:
 **Feedback.** The operator writes Demo 7's feedback under this heading,
 and fills in the table above, before session 48, which plans from it.
 
+1. **The end of the program is not shown** (the operator, 2026-12-01,
+   after session 47). Everything else looked good. On series 14's last
+   group, "Series 14 · bars 3–4 of 4", **Next** does nothing: it is the
+   program's last group, so there is nowhere to go, but nothing says so
+   and the button looks as it always does. **Next** should be greyed out
+   (disabled) on the program's last group.
+2. **À la carte's choices are hidden** (the operator, 2026-12-01, after
+   session 47). À la carte looked as if it only plays four eighth notes:
+   nothing shows that the banner must be tapped to open its rows
+   (notation, sequence, rhythm, note count). Something visible, such as a
+   **Change** button beside the exercise's words, should open them.
+3. **Jump to any series** (the operator, 2026-12-01, after session 47).
+   Reaching a series means pressing Next through every one before it. The
+   series indicator ("Series 14 · bars 3–4 of 4", on the right of the
+   strip) could instead be a dropdown, there or at the top, listing every
+   series and the song after series 3, Frère Jacques, so the student can
+   jump to any of them, and back to Frère Jacques in particular.
+4. **The two-bar measures are too small** (the operator, 2026-12-01, after
+   session 47). On a whole-scale series' two-bar group (series 14 · bars
+   3–4, and series 7) the heads are too small to read: the two bars are
+   fitted to the width, so they are drawn at half a bar's size. Draw the
+   measures larger and put less space between the notes.
+5. **A note drawn in the wrong bar** (the operator, 2026-12-01, after
+   session 47, with a screenshot). On series 14 · bars 3–4, bar 3's last
+   quarter is drawn after the bar line, in bar 4 beside the whole note. A
+   reading of the code suggests why: `apps/trainer/src/app/index.tsx`
+   centres every series group's notes with `centreBar`
+   (`apps/trainer/src/layout/centreBar.ts`), which is written for a
+   one-bar line: it moves all the heads by one amount and leaves the bar
+   lines where they are. On a two-bar group whose notes are not balanced
+   about its middle (bar 3's four quarters, then bar 4's one whole note)
+   the heads move right past bar 3's bar line. A two-bar group should be
+   drawn in time, as the song's staves are, or each bar centred within its
+   own bar lines.
+
