@@ -1058,9 +1058,9 @@
     {
       "number": 49,
       "title": "A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-01T20:40:35.838000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-01T20:49:52.295000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
