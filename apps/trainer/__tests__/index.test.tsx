@@ -7,11 +7,14 @@ import {
   mandolin,
   midiNumber,
   phraseEvents,
+  phraseScene,
+  phraseSceneToSvg,
   piano,
   PRESSED_STROKE,
   scalePhrase,
   songGroups,
   type ExerciseParams,
+  type Phrase,
 } from '@cnt/core';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -1088,6 +1091,44 @@ test("on a 360 by 640 phone the measure spans 70% of the column's inner width, i
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(width).toBeCloseTo(0.7 * (360 - 2 * 16));
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
+  await act(() => Dimensions.set(before));
+});
+
+test("on a 360 by 640 phone a series' two-bar group is drawn larger than at a bar's spacing and share, each head in its own bar", async () => {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
+  Dimensions.set({ window: phone, screen: phone });
+  const { notation } = BUNDLED_PACKS[1];
+  const inner = 360 - 2 * 16;
+  /** The group's drawing's width in units at a one-bar group's spacing, and its first bar's heads there. */
+  const laidAsABar = (phrase: Phrase) => {
+    const scene = phraseScene(notation, phrase, Infinity);
+    const [, , boxWidth] = phraseSceneToSvg(scene, notation).match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+    return { boxWidth, firstBar: scene.lines[0].heads.filter((head) => head.bar === 0).length };
+  };
+  // Series 7's group, the C major scale's two bars of quarters; series 14's second, four quarters then a whole note.
+  for (const [series, group] of [
+    [7, 0],
+    [14, 1],
+  ]) {
+    await act(() => settings.update({ series, group }));
+    await renderPractice();
+    const bars = fixedExercise(series).bars.slice(2 * group, 2 * group + 2);
+    const old = laidAsABar({ ...fixedExercise(series), bars });
+    const drawn = measure();
+    // At a one-bar group's spacing and share it was drawn at no more than STAFF_SHARE of the inner width: now half as large again, at least.
+    expect(drawn.scale).toBeGreaterThan((1.5 * (STAFF_SHARE * inner)) / old.boxWidth);
+    expect(drawnSvg('measure')!.width).toBeLessThanOrEqual(inner);
+    const [line1, line2] = [...drawn.xml.matchAll(/<line x1="([-\d.]+)" y1="[^"]+" x2="\1"/g)].map((m) => Number(m[1]));
+    expect(drawn.heads.filter((x) => x > 0 && x < line1)).toHaveLength(old.firstBar);
+    expect(drawn.heads.filter((x) => x > line1 && x < line2)).toHaveLength(drawn.heads.length - old.firstBar);
+  }
+  // A one-bar group as before: series 3's four quarters of one pitch, at STAFF_SHARE and a bar's spacing.
+  await act(() => settings.update({ series: 3, group: 2 }));
+  await renderPractice();
+  const one = measure();
+  expect(drawnSvg('measure')!.width).toBeCloseTo(STAFF_SHARE * inner);
+  expect(one.scale).toBeCloseTo((STAFF_SHARE * inner) / laidAsABar({ ...fixedExercise(3), bars: [fixedExercise(3).bars[2]] }).boxWidth);
   await act(() => Dimensions.set(before));
 });
 

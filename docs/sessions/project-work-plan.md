@@ -60,6 +60,14 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 46 | The song screen (V6 S4) | no | 2026-12-01 |
 | 47 | The oracle over every rhythm and both parts, and Demo 7 (V6 S5) | no | 2026-12-01 |
 | 48 | Write V7's sessions from Demo 7's feedback | no | 2026-12-01 |
+| 49 | A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback) | no | 2026-12-01 |
+| 50 | Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback) | — | not declared |
+| 51 | A jump to any series (V7 S3, from Demo 7's feedback) | — | not declared |
+| 52 | Rests and dots, drawn, heard and graphed (V7 S4) | — | not declared |
+| 53 | Ties and sixteenths, drawn, heard and graphed (V7 S5) | — | not declared |
+| 54 | The later series, in the core (V7 S6) | — | not declared |
+| 55 | The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7) | — | not declared |
+| 56 | Write V8's sessions from Demo 8's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -374,3 +382,9 @@ Widen the core's oracle (V6 S5) and write Demo 7's heading. packages/core/oracle
 **Releasable: no.**
 
 Write V7's sessions from Demo 7's feedback. Demo 7 in docs/planning/feedback.md carries five items from the operator, given after session 47: Next does nothing and looks as always on the program's last group (series 14, bars 3-4) and should be greyed out there; a la carte's rows are hidden behind a tap on the banner, so a visible Change button should open them; the series indicator on the strip could be a dropdown listing every series and Frere Jacques after series 3, to jump to any of them; the two-bar measures (series 7 and 14's whole-scale groups) are drawn too small and should be larger with less space between notes; and on series 14 bars 3-4 bar 3's last quarter is drawn past its bar line, because centreBar centres a two-bar group as if it were one bar. Demo 5's, Demo 6's and Demo 7's measurement tables are still empty and the word on session 43's taps was not written, so nothing was measured. This session records in docs/planning/solution-plan.md what the feedback changes and that nothing was measured, and brings the Phases paragraph, the slice table and the ordering up to date: V7 opens with Demo 7's fixes (the two-bar group drawn in time and larger; Next greyed at the program's end and a la carte's Change button; the jump to any series) and goes on to the later rhythms of the whole curriculum (rests and dots, then ties and sixteenths, drawn, heard and graphed; the later series that use them in the generator and the curriculum; the oracle over them, with Demo 8), while the rest of the whole curriculum (the later series' songs, the key lesson in full, the curriculum map with progress and reset) becomes V8 and the later slices move back by one (packs V9, instruments V10, teacher program files V11, release V12). It then appends V7's numbered sessions to docs/sessions/session-plan.md in full from session 49, each at most three work steps after Register with every test run named by its suite (core-unit, app-check, core-oracle), ending with V7's demo (Demo 8) and a plan session that writes V8's; V7 moves out of Later slices, V8 is outlined there, and the slices after it are renumbered.
+
+### Session 49 — A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback)
+
+**Releasable: no.**
+
+Draw a series' two-bar group in time and larger (V7 S1, Demo 7's items 5 and 4). centreBar (apps/trainer/src/layout/centreBar.ts) centres each bar's heads, and the beams with them, between that bar's own bar lines -- the first bar's from `lead`, each later bar's from the bar line before it -- so no head crosses a bar line (series 14 bars 3-4's last quarter of bar 3 stays in bar 3, the whole note centred in bar 4), a one-bar line centred as now. The core's phraseScene (packages/core/src/notation/scene.ts) takes an optional spacing, a fraction of the distance it sets notes apart by now, held no smaller than keeps one note's head, stem and ledgers clear of the next's (session 34's rule: no closer than an eighth is set from an eighth now, past the earlier note's last head); omitted, nothing moves. The app's staffMeasure lays out a series' two-bar group (series 7, series 14's groups) at a closer spacing and fitMeasure lets it take a larger share of the column's width than a one-bar group's 70%, so on a 360 by 640 window it is drawn at a larger scale than before with every head between its own bar lines; a one-bar group and the song's staves are drawn as before. Tests: centreBar.test.ts, scene.test.ts, fitMeasure.test.ts and index.test.tsx.

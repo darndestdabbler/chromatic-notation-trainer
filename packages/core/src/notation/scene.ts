@@ -274,22 +274,25 @@ const DURATION_NAMES: Record<number, string> = { 1: "semibreve", 2: "minim", 4: 
  * on a quarter beat followed by another eighth is beamed to it; any other
  * eighth is flagged. Throws a RangeError naming the bar and note of anything
  * it does not draw yet: a rest, a dot, a tie or a sixteenth.
+ *
+ * `spacing` sets the notes closer (under 1) or further apart: the fraction of
+ * the distance their time sets them apart by at 1. It is held no smaller than
+ * the phrase allows, so a note's last head stands at least the distance an
+ * eighth is set from an eighth at 1 before the next note, and no head, stem
+ * or ledger of one note touches the next's.
  */
-export function phraseScene(notation: Notation, phrase: Phrase, width: number): PhraseScene {
+export function phraseScene(notation: Notation, phrase: Phrase, width: number, spacing = 1): PhraseScene {
   const { midpoint } = notation.staff;
   const unitShape = notation.shapes[resolveHead(notation, 0, "crotchet").shape];
   const unit = unitShape.naturalWidth * (unitShape.semitoneHeight / unitShape.naturalHeight);
-  const wholeWidth = 8 * EIGHTH_HEADS * unit;
   const bar = barLength(phrase.time);
   const offsetsOf = (midi: number, name: string) =>
     repeatedHeadOffsets(notation, resolveHead(notation, pitchClassOf(midi), name).shape, name);
 
-  // Every note is one the scene draws, and every bar is wide enough for its
-  // clusters: a head width from the last head of each to the bar line, as
-  // the first head stands a head width from the bar's start.
-  let barWidth = (bar.num / bar.den) * wholeWidth;
+  // Every note is one the scene draws, and the spacing no closer than any two
+  // following notes of a bar allow (and than 1, today's spacing, asks).
+  let floor = 0;
   phrase.bars.forEach((notes, b) => {
-    let onset = duration(0, 1);
     notes.forEach((note, n) => {
       const what =
         note.pitch === null ? "a rest"
@@ -298,6 +301,21 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number): 
         : !(note.base in DURATION_NAMES) ? `a 1/${note.base} note`
         : null;
       if (what) throw new RangeError(`bar ${b + 1}, note ${n + 1}: ${what} is not drawn yet`);
+      if (n === notes.length - 1) return;
+      const last = offsetsOf(midiNumber(note.pitch!), DURATION_NAMES[note.base]).at(-1)!;
+      const value = noteDuration(note);
+      floor = Math.max(floor, (last + EIGHTH_HEADS * unit) / ((value.num / value.den) * 8 * EIGHTH_HEADS * unit));
+    });
+  });
+  const wholeWidth = Math.max(spacing, Math.min(floor, 1)) * 8 * EIGHTH_HEADS * unit;
+
+  // Every bar is wide enough for its clusters: a head width from the last head
+  // of each to the bar line, as the first head stands a head width from the
+  // bar's start.
+  let barWidth = (bar.num / bar.den) * wholeWidth;
+  phrase.bars.forEach((notes) => {
+    let onset = duration(0, 1);
+    notes.forEach((note) => {
       const last = offsetsOf(midiNumber(note.pitch!), DURATION_NAMES[note.base]).at(-1)!;
       barWidth = Math.max(barWidth, unit + (onset.num / onset.den) * wholeWidth + last + unit);
       onset = add(onset, noteDuration(note));

@@ -5,6 +5,7 @@ import {
   NUMBERS_ROW_PIXELS,
   STAFF_PIXELS,
   STAFF_SHARE,
+  TWO_BAR_SHARE,
 } from '../src/layout/fitMeasure';
 
 const PAD = 16;
@@ -81,4 +82,19 @@ test('the rhythm graph is 2½ staff spaces of waveform over a row of 14-pixel be
 
 test('a window with no room left draws nothing rather than a negative size', () => {
   expect(fitMeasure({ width: 400, height: 200 }, ASPECT, ABOVE, PAD)).toEqual({ width: 0, height: 0 });
+});
+
+test("a two-bar group's larger share draws it wider where the width binds; the default share is unchanged", () => {
+  expect(TWO_BAR_SHARE).toBeGreaterThan(STAFF_SHARE);
+  expect(TWO_BAR_SHARE).toBeLessThan(1);
+  const window = { width: 360, height: 640 };
+  const one = fitMeasure(window, ASPECT, 200, PAD);
+  expect(fitMeasure(window, ASPECT, 200, PAD, STAFF_SHARE)).toEqual(one);
+  const two = fitMeasure(window, ASPECT, 200, PAD, TWO_BAR_SHARE);
+  expect(two.width).toBeCloseTo(TWO_BAR_SHARE * (window.width - 2 * PAD));
+  expect(two.width).toBeGreaterThan(one.width);
+  expect(two.height).toBeCloseTo(two.width * ASPECT);
+  // Where the height binds, the share changes nothing.
+  const landscape = { width: 844, height: 390 };
+  expect(fitMeasure(landscape, ASPECT, ABOVE, PAD, TWO_BAR_SHARE)).toEqual(fitMeasure(landscape, ASPECT, ABOVE, PAD));
 });

@@ -47,7 +47,14 @@ import { audioApiPort } from '@/audio/audioApiPort';
 import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
 import { metronomeSvg } from '@/icons/metronome';
-import { BEAT_NUMBER_PIXELS, fitMeasure, GRAPH_SPACES, NUMBERS_ROW_PIXELS } from '@/layout/fitMeasure';
+import {
+  BEAT_NUMBER_PIXELS,
+  fitMeasure,
+  GRAPH_SPACES,
+  NUMBERS_ROW_PIXELS,
+  STAFF_SHARE,
+  TWO_BAR_SHARE,
+} from '@/layout/fitMeasure';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
@@ -81,6 +88,11 @@ const METRONOME_PIXELS = 32;
 const CARD_PAD = 12;
 /** The room before a bar's notes that a clef and a key signature take: none, as neither is drawn yet. */
 const LEAD = 0;
+/**
+ * The spacing a series' two-bar group's notes are set at, a fraction of a one-bar group's (Demo 7): closer, so its
+ * two bars are drawn larger in the room. The core holds it no closer than keeps the notes clear of each other.
+ */
+const TWO_BAR_SPACING = 0.6;
 
 /** The loop button's caption for a pass count: ∞ loops until Next. */
 const passesCaption = (passes: PassCount) => (passes === null ? '∞' : `${passes}`);
@@ -192,25 +204,27 @@ export default function PracticeScreen() {
     () => (tune ? staffMeasure(notation, tune, (a, units) => ({ width: units, height: units * a }), false, false) : undefined),
     [notation, tune],
   );
-  const measure = useMemo(
-    () =>
-      staffMeasure(
-        notation,
-        phrase,
-        // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it.
-        (aspect) =>
-          fitMeasure(
-            { width: column, height },
-            aspect + (tuneAspect ? tuneAspect.height / tuneAspect.width : 0),
-            above + below + NUMBERS_ROW_PIXELS,
-            PAD,
-          ),
-        true,
-        // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
-        !tune,
-      ),
-    [notation, phrase, column, height, above, below, tune, tuneAspect],
-  );
+  const measure = useMemo(() => {
+    // A series' group of two bars is set closer and drawn wider than a bar, so it is drawn larger.
+    const twoBars = !tune && phrase.bars.length > 1;
+    return staffMeasure(
+      notation,
+      phrase,
+      // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it.
+      (aspect) =>
+        fitMeasure(
+          { width: column, height },
+          aspect + (tuneAspect ? tuneAspect.height / tuneAspect.width : 0),
+          above + below + NUMBERS_ROW_PIXELS,
+          PAD,
+          twoBars ? TWO_BAR_SHARE : STAFF_SHARE,
+        ),
+      true,
+      // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
+      !tune,
+      twoBars ? TWO_BAR_SPACING : 1,
+    );
+  }, [notation, phrase, column, height, above, below, tune, tuneAspect]);
   // The melody's staff at the part's width: both are its bars' width in units, so one scale.
   const melody = useMemo(
     () =>
@@ -905,7 +919,8 @@ type Measure = {
 };
 
 /**
- * The phrase's bars on one line, its notes centred unless not `centred`,
+ * The phrase's bars on one line, its notes centred in each bar unless not
+ * `centred` and set apart at `spacing` (phraseScene's, 1 unless given),
  * drawn at the size `fit` gives for its aspect and its width in units, with
  * an outlined band behind the heads of the note at the cursor; `withGraph`,
  * fitted with room for the rhythm graph's waveform under it (`fit` leaving
@@ -917,10 +932,11 @@ function staffMeasure(
   fit: (aspect: number, units: number) => { width: number; height: number },
   withGraph = false,
   centred = true,
+  spacing = 1,
 ): Measure {
   const space = notation.staff.semitonesPerStaffSpace;
   // An unbounded width lays the phrase out on one line, its notes where their time puts them.
-  const laid = phraseScene(notation, phrase, Infinity).lines[0];
+  const laid = phraseScene(notation, phrase, Infinity, spacing).lines[0];
   const line = centred ? centreBar(laid, LEAD) : laid;
   const svg = phraseSceneToSvg({ lines: [line] }, notation);
   const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);

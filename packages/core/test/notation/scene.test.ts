@@ -478,3 +478,48 @@ test("phraseScene sets an eighth under two head widths after the one before", ()
     }
   }
 });
+
+test("phraseScene at a smaller spacing sets the onsets closer by that fraction, the bar narrower", () => {
+  for (const id of BUNDLED) {
+    const notation = packNotation(id);
+    const phrase = octavePhrase("chromatic", 4, 60);
+    const onsets = (scene: PhraseScene) => phrase.bars[0].map((_, n) => heads(scene).find((h) => h.note === n)!.x);
+    const [wide] = phraseScene(notation, phrase, Infinity).lines;
+    const [close] = phraseScene(notation, phrase, Infinity, 0.6).lines;
+    const [a, b] = [onsets({ lines: [wide] }), onsets({ lines: [close] })];
+    for (let i = 1; i < a.length; i++) {
+      assert.ok(Math.abs((b[i] - b[i - 1]) - 0.6 * (a[i] - a[i - 1])) < 1e-9, `${id}: note ${i + 1}`);
+    }
+    assert.ok(close.width < wide.width, id);
+  }
+});
+
+test("phraseScene keeps the gap between notes at any spacing, holding a spacing too small to the closest allowed", () => {
+  const notation = kite();
+  const phrase = parsePhrase("c'4 d'4 e'4 f'4 | g'2 a'2 | b'1 | c''8 d''8 e''8 f''8 g''8 a''8 b''8 c'''8");
+  for (const spacing of [0.6, 0.3, 0.1]) {
+    const extents = noteExtents(notation, phraseScene(notation, phrase, Infinity, spacing));
+    for (let i = 1; i < extents.length; i++) {
+      assert.ok(extents[i].left - extents[i - 1].right > 0, `spacing ${spacing}: note ${i} touches note ${i + 1}`);
+    }
+  }
+  for (const id of BUNDLED) {
+    const notation = packNotation(id);
+    for (const base of [4, 8] as const) {
+      const extents = noteExtents(notation, phraseScene(notation, octavePhrase("chromatic", base, 60), Infinity, 0.1));
+      for (let i = 1; i < extents.length; i++) {
+        assert.ok(extents[i].left - extents[i - 1].right > 0, `${id}, base ${base}: note ${i} touches note ${i + 1}`);
+      }
+    }
+  }
+});
+
+test("phraseScene at spacing 1, or with none given, draws the scene as before", () => {
+  const notation = kite();
+  for (const { name, phrase } of table) {
+    assert.deepEqual(phraseScene(notation, phrase, Infinity, 1), phraseScene(notation, phrase, Infinity), name);
+  }
+  // Eighths are already as close as they may be: a smaller spacing leaves them where they were.
+  const eighths = octavePhrase("chromatic", 8, 60);
+  assert.deepEqual(phraseScene(notation, eighths, Infinity, 0.5), phraseScene(notation, eighths, Infinity));
+});
