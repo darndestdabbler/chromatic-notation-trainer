@@ -324,8 +324,15 @@ tap choosing the note under it, so Manual Touch works as asked (43, from
 Demo 6's feedback), the songs of the first series and the song gate (44),
 the song's parts, keys and passes in the core (45), the song screen (46),
 and the oracle over every rhythm and both parts with Demo 7 (47); session
-48 writes V7's sessions from Demo 7's feedback. Each later slice ends the
-same way, with a plan session writing the next.
+48 writes V7's sessions from Demo 7's feedback. V7, Demo 7's fixes and the
+later rhythms, is sessions 49–55: a two-bar group drawn in time and larger
+(49), Next greyed at the program's end and à la carte's **Change** button
+(50), a jump to any series from the strip (51), all three from Demo 7's
+feedback; rests and dots drawn, heard and graphed (52), ties and
+sixteenths the same (53), the later series that use them in the core (54),
+and the later series on the screen with the oracle over the new rhythms
+and Demo 8 (55); session 56 writes V8's sessions from Demo 8's feedback.
+Each later slice ends the same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
 |---|---|---|---|
@@ -337,24 +344,25 @@ same way, with a plan session writing the next.
 | V4 The quiet loop | 4 (31–34), then plan session 35 | a progression of seven series in 4/4 (whole notes up the scale, two halves and four quarters of one pitch, then two, three and four pitches, then the whole scale), in C major and then the chromatic scale, with a scale card opening each; each bar group looped as Listen then Your turn at full speed, the click off by default with a **Click** toggle by the transport; a rhythm graph under the measure in place of the beat markers; the notation larger and closer, Oval-4-369 by default | 5: the quiet loop, piano and mandolin, latency and drift measured again |
 | V5 The graph and the lead-in | 6 (36–41), then plan session 42 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a lead-in before every pass, counted by a count-in digit over the graph, its clicks heard only with the Metronome on, which governs every click and carried on by the graph's beat numbers, a full bar by default or the bar's last two beats as the learner chooses; a compact screen (the staff at 70% of the width, the graph 2½ staff spaces with 14 dp numbers, shorter keys, larger string names on the fretboard) and the Metronome beside the instrument; ledgers behind the heads and the hollows filled white; Manual Touch mode, entered by a tap on a note and left by Play | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
 | V6 The first song | 5 (43–47), then plan session 48 | a tap choosing the note under it, on the measure and the scale card, so Manual Touch works as asked (from Demo 6's feedback); songs of the first series and the song gate; the song's parts, keys and passes in the core; song screen with parts, cursor, key chooser, practised as Listen then Your turn with the count-in and the rhythm graph; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
-| V7 The whole curriculum | 5 | the later series and their songs, cut from V4's progression; eighths, rests, dots, sixteenths, ties; the key lesson in full; curriculum map and progress | 8: everything, two instruments, one notation |
-| V8 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 9: the same exercises in Oval-4-369, switched by URL |
-| V9 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 10: one exercise on three borrowed instruments |
-| V10 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 11: a teacher's program opened on the phone and the web |
-| V11 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| V7 Demo 7's fixes and the later rhythms | 7 (49–55), then plan session 56 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
+| V8 The rest of the whole curriculum | about 4 | the later series' songs; the key lesson in full; the curriculum map with "got it" progress on the device, and reset | 9: everything, two instruments, one notation |
+| V9 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 10: the same exercises in Oval-4-369, switched by URL |
+| V10 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 11: one exercise on three borrowed instruments |
+| V11 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 12: a teacher's program opened on the phone and the web |
+| V12 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
-**Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7, each
-gated by its demo; session 24 starts only after Configurator session 85
-closes. V8 waits for the Configurator release that carries the reference
-notations (1.2.0, proposed there) and may follow V6 if that lands early. V9
-may interleave with V7 and V8. V10 follows V7, whose curriculum and
-progress it builds on. V11 is last. Until V7, nothing is needed from the sibling
+**Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
+each gated by its demo; session 24 starts only after Configurator session
+85 closes. V9 waits for the Configurator release that carries the reference
+notations (1.2.0, proposed there) and may follow V7 if that lands early.
+V10 may interleave with V8 and V9. V11 follows V8, whose curriculum and
+progress it builds on. V12 is last. Until V9, nothing is needed from the sibling
 repositories beyond the Configurator's fixtures (copied by a script that
 records the pinned ref) and the engine checkout for `core-oracle`. Pins:
 the Configurator ref that carries session 85, engine `v1.2.0`, or their
 `main` commits until tagged.
 
-**Releases.** Proposed: **1.0.0** at the end of V11 (the first public
+**Releases.** Proposed: **1.0.0** at the end of V12 (the first public
 release). No release before it; demos run from the working tree.
 
 ### Demo 1 feedback (2026-11-20, session 7)
@@ -807,6 +815,68 @@ What changed:
   sessions from Demo 7's feedback.
 - **The later slices keep their numbers**: V7 the whole curriculum to V11
   the release, their demos 8 to 11.
+
+### Demo 7 feedback (2026-12-01, session 48)
+
+From Demo 7 (`docs/planning/feedback.md`), written by the operator after
+session 47. *Frère Jacques*, its parts and keys, and the passes on it
+looked good; the operator asked for five changes, all to the practice
+screen:
+
+1. **The program's end shown**: on its last group, series 14 bars 3–4,
+   **Next** does nothing and looks as it always does; it is to be greyed
+   out (disabled) there.
+2. **À la carte's choices shown**: nothing says the banner must be tapped
+   to open the rows (notation, sequence, rhythm, note count), so à la
+   carte looks as if it only plays four eighths; a visible **Change**
+   button beside the exercise's words is to open them.
+3. **A jump to any series**: reaching a series means pressing Next through
+   every one before it; the strip's place ("Series 14 · bars 3–4 of 4")
+   is to become a dropdown listing every series, with *Frère Jacques*
+   after series 3, to jump to any of them.
+4. **The two-bar measures larger**: a whole-scale group (series 7, and 14's
+   bars 1–2 and 3–4) is fitted to the width as two bars, so its heads are
+   drawn at half a bar's size and are too small to read; it is to be drawn
+   larger, with less space between the notes.
+5. **A note in the wrong bar**: on series 14 bars 3–4, bar 3's last
+   quarter is drawn past the bar line, beside bar 4's whole note. The
+   screen centres every series group with `centreBar`
+   (`apps/trainer/src/layout/centreBar.ts`), written for a one-bar line:
+   it moves all the heads by one amount and leaves the bar lines where
+   they are, so on a two-bar group whose notes are not balanced about its
+   middle the heads cross a bar line. A two-bar group is to be drawn in
+   time, as the song's staves are, or each bar's notes centred within its
+   own bar lines; either way no note crosses its bar line.
+
+**Measured.** Nothing yet: Demo 5's, Demo 6's and Demo 7's tables (tap to
+sound, a head lit before it is heard, the drift over a minute at 1x with
+the Metronome on) are empty, and no word was written under session 43's
+taps. Demo 8 asks for all three again.
+
+What changed:
+
+- **V7 opens with Demo 7's fixes**, in three sessions: a two-bar group
+  drawn in time and larger, so no note crosses its bar line and the heads
+  are read at a bar's size or near it (session 49, items 4 and 5); **Next** greyed
+  on the program's last group, and à la carte's **Change** button (50,
+  items 1 and 2); and the strip's place a dropdown of the program's places
+  — every series, with *Frère Jacques* after series 3 — jumping to the
+  first group of the one chosen (51, item 3).
+- **V7 then brings the later rhythms**, which V4's progression left out
+  and the parser already reads: rests and dots drawn, heard and graphed,
+  a rest the graph's grid alone with the ball crossing it (52); ties and
+  sixteenths the same, a tied note heard and graphed as one held note
+  (53); the later series that use them, five after series 14 in four
+  pitches of C major, each bringing one new rhythm — eighths, rests,
+  dotted notes, sixteenths, then ties and syncopation (54); and those
+  series on the screen, `core-oracle` over the new rhythms, and Demo 8
+  (55). Session 56 writes V8's sessions from Demo 8's feedback.
+- **The whole curriculum is cut in two.** Its later series' songs, the key
+  lesson in full and the curriculum map with progress and reset become
+  **V8**, and packs, instruments, teacher program files and the release
+  become V9, V10, V11 and V12, their demos 10 to 12. Sections above
+  written before this name them by their old numbers. Session 51's
+  dropdown is the first form of V8's map.
 
 ## Open points for the operator
 

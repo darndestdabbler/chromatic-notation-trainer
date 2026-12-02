@@ -1391,6 +1391,208 @@ exercise does (session 11's feedback).
    writes V8's. Move V7 out of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 49: A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback)
+
+Demo 7's items 5 and 4 (`docs/planning/feedback.md`). On series 14 bars
+3–4, bar 3's last quarter is drawn past its bar line, beside bar 4's whole
+note: `staffMeasure` in `apps/trainer/src/app/index.tsx` centres every
+series group with `centreBar` (`apps/trainer/src/layout/centreBar.ts`),
+written for a one-bar line, which moves all the heads by one amount and
+leaves the bar lines where they are. And a two-bar group (series 7, series
+14's two) is fitted to the width as two bars, so its heads are drawn at
+half a bar's size, too small to read.
+
+1. Register.
+2. App `src/layout/centreBar.ts`: each bar's heads, and the beams with
+   them, centred between that bar's own bar lines — the first bar's from
+   `lead`, each later bar's from the bar line before it — so no head
+   crosses a bar line; a one-bar line is centred as now. Jest tests in
+   `apps/trainer/__tests__/centreBar.test.ts` (suite `app-check`): a
+   two-bar line of four quarters then a whole note keeps every head between
+   its own bar lines, the whole note centred in bar 2; a one-bar line moves
+   as before.
+3. Core `notation/scene.ts`: `phraseScene` takes an optional spacing, a
+   fraction of the distance its notes are set apart by now, never so small
+   that a head, stem or ledger of one note touches the next's (session
+   34's rule). Tests in `packages/core/test/notation/scene.test.ts` (suite
+   `core-unit`): at a smaller spacing the onsets are closer by that
+   fraction and no two notes' boxes overlap, at the default nothing moves.
+4. App `src/app/index.tsx` (and `src/layout/fitMeasure.ts` if the fit
+   needs it): a two-bar group of a series laid out at the closer spacing,
+   so it is drawn larger in the same room; it may take more of the
+   column's width than a one-bar group's 70%, the room for signatures being
+   needed only before its first bar. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `fitMeasure.test.ts` (suite
+   `app-check`): on a 360 by 640 window series 7's and series 14's groups
+   are drawn at a larger scale than before, every head between its own bar
+   lines, and a one-bar group as before.
+
+### Session 50: Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback)
+
+Demo 7's items 1 and 2. On series 14's last group, the program's last,
+**Next** does nothing and looks as it always does: `nextGroup` gives
+`undefined` there and the screen dispatches `next` anyway. And à la
+carte's rows open only on a tap of the banner, which nothing shows.
+
+1. Register.
+2. App `src/app/index.tsx`: in the training program, **Next** greyed out
+   and disabled (its `accessibilityState` saying so) on the group
+   `nextGroup` has nothing after — today series 14's last — and only
+   there; **Back** from it works as before. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`): Next is
+   disabled on series 14's last group and a press leaves the place as it
+   was; it is enabled on series 14's first group, on the song's last
+   group and on series 3's last; in à la carte it is enabled.
+3. App `src/app/index.tsx`: a **Change** button on à la carte's banner,
+   beside the exercise's words, opening its rows (notation, sequence,
+   rhythm, note count); the banner's own tap still opens them, and the
+   button is there again when the rows fold. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`): in à la
+   carte the Change button is shown, a press opens the rows, folding them
+   shows it again; the training program shows none.
+
+### Session 51: A jump to any series (V7 S3, from Demo 7's feedback)
+
+Demo 7's item 3: reaching a series means pressing Next through every one
+before it. The strip's place ("Series 14 · bars 3–4 of 4") becomes a
+dropdown of the program's places.
+
+1. Register.
+2. Core `curriculum/curriculum.ts` (exported from `src/index.ts`):
+   `programPlaces()`, the training program's places in their order — each
+   series by id and name, and each song after the series it follows
+   (*Frère Jacques* after series 3) — the order `nextGroup` walks. Tests
+   in `packages/core/test/curriculum/curriculum.test.ts` (suite
+   `core-unit`): fifteen places, the song fourth, and walking `nextGroup`
+   from series 1's first group meets them in this order.
+3. App `src/app/index.tsx`: in the training program the strip's place a
+   dropdown: a press opens the list of `programPlaces()`, the current one
+   marked; choosing one goes to its first group — through the scale card
+   where one comes before it (series 1 and 8), as Next does — keeping the
+   song's key and part, and pausing the pass as Next does; a press outside
+   it closes it. Jest tests in `apps/trainer/__tests__/index.test.tsx`
+   (suite `app-check`): from series 1, choosing series 12 shows its first
+   group; from series 14, choosing *Frère Jacques* shows the song's bars
+   1–2 in the kept key and part; choosing series 8 opens its scale card;
+   à la carte shows no dropdown.
+
+### Session 52: Rests and dots, drawn, heard and graphed (V7 S4)
+
+The rhythms V4's progression left out, which the core's LilyPond subset
+already reads (`music/lilypond.ts`) and `phraseScene` still refuses with a
+RangeError. The renderer draws them itself from the pack's staff, as it
+does stems, beams and flags.
+
+1. Register.
+2. Core `notation/scene.ts` and `notation/svg.ts`: **rests** drawn —
+   whole, half, quarter and eighth, each at its usual staff place, a whole
+   bar's rest centred in its bar — taking their time as a note of their
+   value does, never lit, and no beam carried across one. Tests in
+   `packages/core/test/notation/scene.test.ts` and `svg.test.ts` (suite
+   `core-unit`).
+3. Core `notation/scene.ts` and `notation/svg.ts`: **dotted notes** drawn —
+   the dot right of the head's cluster, in a space (moved up off a line),
+   the note set apart by its dotted length; a dotted quarter and eighth
+   beamed on the beat as the eighths are. Tests in
+   `packages/core/test/notation/scene.test.ts` and `svg.test.ts` (suite
+   `core-unit`).
+4. Core `notation/rhythmGraph.ts` and `playback/phrase.ts`, changed only
+   where their tests fall short: a rest the grid alone, the ball crossing
+   it at the playhead; a dotted note heard and graphed for its dotted
+   length, a bump on each beat it is held through. Tests in
+   `packages/core/test/notation/rhythmGraph.test.ts` and
+   `packages/core/test/playback/phrase.test.ts` (suite `core-unit`).
+
+### Session 53: Ties and sixteenths, drawn, heard and graphed (V7 S5)
+
+1. Register.
+2. Core `notation/scene.ts` and `notation/svg.ts`: **ties** drawn — a
+   curve from each head of the tied note's cluster to the next note's,
+   on the side away from the stems, across a bar line too. Tests in
+   `packages/core/test/notation/scene.test.ts` and `svg.test.ts` (suite
+   `core-unit`).
+3. Core `notation/scene.ts` and `notation/svg.ts`: **sixteenths** drawn — a
+   lone sixteenth with a double flag, a beat's sixteenths under two beams,
+   and an eighth with two sixteenths (or a dotted eighth with one) under
+   one beam with the second beam's stub — and their rests. Tests in
+   `packages/core/test/notation/scene.test.ts` and `svg.test.ts` (suite
+   `core-unit`).
+4. Core `playback/phrase.ts` and `notation/rhythmGraph.ts`, changed only
+   where their tests fall short: a tied note heard as one note held for
+   both lengths, and graphed as one — no attack and no flash at the tie's
+   end, a bump on each beat it is held through, across a bar line; a
+   sixteenth's attack seen apart from the next's. Tests in
+   `packages/core/test/playback/phrase.test.ts` and
+   `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`).
+
+### Session 54: The later series, in the core (V7 S6)
+
+The brief's later series (§1: dotted rhythms, sixteenths, rests and
+syncopation), with the eighths V4 took out of the program, after the
+fourteen series: five series in **C major**, four different pitches a bar
+as series 6, each bringing one new rhythm. The scale card of C major comes
+before series 15, as `cardBefore` gives it after the chromatic series 14.
+
+1. Register.
+2. Core `curriculum/generator.ts`: five rhythm types past
+   `quarter-quarter-half` — `eighths`, `rests`, `dotted`, `sixteenths`
+   and `syncopated` (ties across the beat) — each a short list of one-bar
+   4/4 patterns, the seed choosing one per bar, its notes taking four
+   different pitches of the domain (a pitch coming back where a bar has
+   more than four notes); `paramsInWords` naming each; the parameter
+   checks taking them with four notes and the quarter rhythm. Tests in
+   `packages/core/test/curriculum/generator.test.ts` (suite `core-unit`):
+   every pattern fills its 4/4 bar, a seed gives the same bars every time,
+   the pitches lie in the domain and the range, and the words.
+3. Core `curriculum/curriculum.json`: series 15–19 after series 14, one
+   for each new rhythm type, in that order. Tests in
+   `packages/core/test/curriculum/curriculum.test.ts` (suite `core-unit`):
+   nineteen series; the scale card before series 15 and none before 16–19;
+   `nextGroup` from series 14's last group into series 15, and nothing
+   after series 19's last; every later series' exercise, for a run of
+   seeds on piano and mandolin, laid out by `phraseScene` in Kite 4-369
+   and Oval-4-369 without a RangeError.
+
+### Session 55: The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7)
+
+1. Register.
+2. App `src/player/exercisePlayer.ts` and `src/app/index.tsx`: the later
+   series practised as the others are — a rest lights no head and the
+   graph's ball crosses it, a tied note's heads lit once for its whole
+   length, Manual Touch's taps choosing notes and never a rest; Next greyed
+   on series 19's last group, the program's new end; the dropdown listing
+   series 15–19; à la carte's rhythm row offering the new rhythm types.
+   Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts` and
+   `index.test.tsx` (suite `app-check`), with the fake audio clock.
+3. `packages/core/oracle/oracle.test.ts` (suite `core-oracle`): beside
+   session 47's phrases, a phrase of rests, dotted notes, ties across the
+   beat and the bar line, and sixteenths, beamed and flagged, compared with
+   the engine on LilyPond 2.24.2 and 2.26.0 for Kite 4-369 and
+   Oval-3-3579. Suite `core-unit` runs unchanged.
+4. Add a dated *Demo 8* heading to `docs/planning/feedback.md`: how to run
+   it (the web, and the Samsung's development build as in Demo 7), and
+   what to look at — the two-bar groups of series 7 and 14 larger, no note
+   past its bar line; Next greyed on the program's last group; à la carte's
+   Change; the jump to any series and to *Frère Jacques* from the strip;
+   series 15–19 with their eighths, rests, dotted notes, sixteenths and
+   ties, seen, heard and graphed, on piano and mandolin — and the table for
+   the operator to measure the delay from a tap to its sound, whether a
+   head is lit before it is heard, and, with the Metronome on, the drift
+   over a minute at 1x, on the phone and the web. The operator writes
+   Demo 8's feedback under it before session 56.
+
+### Session 56: Write V8's sessions from Demo 8's feedback
+
+1. Register.
+2. Read Demo 8 in `docs/planning/feedback.md` (with Demo 5's, 6's and 7's
+   tables, if the operator has filled them in), record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V8's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V8's demo and a plan session that writes V9's. Move V8 out
+   of *Later slices*.
+   This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -1404,8 +1606,8 @@ so the whole road is visible; none of them is a session yet.
 and each later slice adds values to its rows (the larger note counts in
 landscape; more pitch domains, sequence types and rhythm types). The
 dozenal clef and the scale column on the practice staff, left out by the
-operator's choice until V7's key lesson. A suggested pace, from how
-well the learner keeps up, kept just below frustration. For V9, longer or
+operator's choice until V8's key lesson. A suggested pace, from how
+well the learner keeps up, kept just below frustration. For V10, longer or
 looped samples for sustained instruments, so a slow pace does not cut
 them short.
 
@@ -1414,38 +1616,44 @@ each slice below back by one. Demo 5's feedback made V5 the graph and the
 lead-in (sessions 36–42 above) and moved them back by one again: the first
 song is V6 and the release V11. Demo 6's feedback opened V6 with the tap
 fix (session 43) and left the slices their numbers; V6 is sessions 43–48
-above.
+above. Demo 7's feedback opened V7 with its fixes (sessions 49–51) and cut
+the whole curriculum in two: V7 is the fixes and the later rhythms with
+their series (sessions 49–56 above), the rest of the whole curriculum is
+V8, and the slices after it moved back by one, the release now V12.
 
-**V7 — The whole curriculum (about 5 sessions).** The later series and
-their songs, cut from V4's progression of seven series; eighths, rests,
-dots, sixteenths and ties, each drawn on the rhythm graph (a rest as
-the grid alone); the key lesson in full; the curriculum map and progress
-on the device, with reset. *Demo 8:* everything, two instruments, one
+**V8 — The rest of the whole curriculum (about 4 sessions).** A song
+after each later series, from series 4 on, through the song gate, with the
+brief's parts as the series allow (the roots of I, IV and V; the melody
+from three pitches on); the key lesson in full (the scale on this staff,
+the pack's key signature if enabled, the same tune in two keys), with the
+dozenal clef and the scale column left for it; the curriculum map, grown
+from session 51's dropdown and the progress screen, with "got it" progress
+on the device, and reset. *Demo 9:* everything, two instruments, one
 notation.
 
-**V8 — Packs and the second notation (about 3 sessions).** Creates
+**V9 — Packs and the second notation (about 3 sessions).** Creates
 `packages/packs` and adds it to `workspaces`; `build.mjs` and suite
 `packs-build`; the reference packs built from the Configurator release
 that carries them (1.2.0, proposed there) and handed to the platform site;
-Oval-4-369 under `core-oracle`. Waits for that release. *Demo 9:* the same
+Oval-4-369 under `core-oracle`. Waits for that release. *Demo 10:* the same
 exercises in Kite and Oval-4-369, each loaded from the platform site by
 URL.
 
-**V9 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+**V10 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
 method-book check with the source noted. Needs the operator's answer on
-baritone/euphonium. *Demo 10:* one exercise on three borrowed instruments.
+baritone/euphonium. *Demo 11:* one exercise on three borrowed instruments.
 
-**V10 — Teacher program files (about 2 sessions).** From Demo 3's
+**V11 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file
 — a title, named series whose steps are the generator's parameter sets,
 and the pass settings of V4's phase recipe — validated by the core, which
 a student opens from a file or a link (fetched and cached as a pack is),
 with progress kept per program on the device. No account, no student names
-in the file, no editor in the app. *Demo 11:* a teacher's program opened on
+in the file, no editor in the app. *Demo 12:* a teacher's program opened on
 the phone and the web.
 
-**V11 — Release (about 3 sessions, then the release).** Web export and
+**V12 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and
