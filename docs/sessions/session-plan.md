@@ -1427,7 +1427,73 @@ half a bar's size, too small to read.
    are drawn at a larger scale than before, every head between its own bar
    lines, and a one-bar group as before.
 
-### Session 50: Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback)
+### Session 50: The README, with the screenshot, the platform and the road ahead (from the operator's request)
+
+The operator's request (2026-12-03, in a consultation after session 49):
+the README says little, and its status still reads slice V2. It is to
+show the trainer, place it among the platform's projects, say plainly
+that it is a work in progress, and give an overview of the work ahead.
+Inserted before V7's remaining sessions, which become 51–57. This session
+writes the README and adds its picture, and changes no code.
+
+1. Register.
+2. Copy the operator's screenshot, `D:\chromatic-notation-trainer.png`
+   (655 by 890: the practice screen on series 4, *Two halves, two
+   pitches*, the mandolin, Oval-4-369, the rhythm graph and the
+   fretboard), to `docs/images/trainer.png`, unchanged. If it is not
+   there, report the step blocked and say so; never draw or generate one
+   in its place.
+3. `README.md` rewritten, keeping *Layout*, *Handoff artifacts*, *Running
+   it* and the licence line, each corrected where the code and this plan
+   have moved on (`packages/packs` joins in V9, not V5; the status line),
+   and saying nothing the code does not do today. In this order:
+   - **The title and what it is**, in a short paragraph: an app for the
+     phone and the web that takes a chromatic notation's configuration
+     and teaches a student to play from that notation on their own
+     instrument.
+   - **The screenshot**, `docs/images/trainer.png`, with alt text and a
+     caption naming what it shows.
+   - **A work in progress**, said near the top and dated: no release yet,
+     the first being 1.0.0 at the end of V12; what runs today (the
+     training program's fourteen series with their scale cards and
+     *Frère Jacques* in three keys, and à la carte; piano and mandolin;
+     the bundled notations Kite 4-369, Oval-4-369, Oval-3-3579 and
+     Oval-3-48; Listen then Your turn with the count-in, the Metronome,
+     the rhythm graph and Manual Touch; the web and an Android
+     development build), each checked against the code before it is
+     written; and what does not yet (the iPhone, the store builds, packs
+     fetched from the platform site, the other instruments).
+   - **Where it fits**: the trainer as one of four projects that together
+     make it easier to create a custom chromatic notation for music and
+     to help people learn it — the Music Glyph Toolkit for Inkscape
+     (draw the notehead and clef shapes), the Chromatic Notation
+     Configurator (design the notation in a browser, and export it), the
+     ChromaticNotationBase engine for LilyPond (engrave music in it) and
+     this trainer (learn to play from it) — each linked to its repository
+     under `github.com/darndestdabbler`, with the flow from one to the
+     next (annotated SVG, then the config, then engraved music and the
+     notation pack the trainer reads), and
+     `chromatic-music-notation-exploration-platform` named as their
+     shared landing page and the host of the packs. A sentence on what a
+     chromatic notation is — the twelve pitches of the octave each given
+     a place of its own on the staff, with no sharps or flats — for the
+     reader who arrives here first.
+   - **How it teaches**, briefly: short series that each add one thing, a
+     bar group at a time, heard first and then played, with the fingering
+     shown on the instrument's own picture; then a song.
+   - **The work ahead**, a table of the slices from this plan's *Later
+     slices*, one line each and none promised by date: the rest of V7
+     (Next greyed at the program's end and à la carte's Change; a jump to
+     any series; rests, dots, ties and sixteenths; five later series), V8
+     the rest of the whole curriculum, V9 packs and the second notation,
+     V10 instruments, V11 teacher program files, V12 the release, with a
+     pointer to `docs/sessions/session-plan.md` and
+     `docs/planning/solution-plan.md` for the detail.
+   No test is written or changed: suites `core-unit` and `app-check` run
+   unchanged. Every link in the README resolves, and the picture's path
+   is the file step 2 added.
+
+### Session 51: Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback)
 
 Demo 7's items 1 and 2. On series 14's last group, the program's last,
 **Next** does nothing and looks as it always does: `nextGroup` gives
@@ -1451,7 +1517,7 @@ carte's rows open only on a tap of the banner, which nothing shows.
    carte the Change button is shown, a press opens the rows, folding them
    shows it again; the training program shows none.
 
-### Session 51: A jump to any series (V7 S3, from Demo 7's feedback)
+### Session 52: A jump to any series (V7 S3, from Demo 7's feedback)
 
 Demo 7's item 3: reaching a series means pressing Next through every one
 before it. The strip's place ("Series 14 · bars 3–4 of 4") becomes a
@@ -1476,7 +1542,7 @@ dropdown of the program's places.
    1–2 in the kept key and part; choosing series 8 opens its scale card;
    à la carte shows no dropdown.
 
-### Session 52: Rests and dots, drawn, heard and graphed (V7 S4)
+### Session 53: Rests and dots, drawn, heard and graphed (V7 S4)
 
 The rhythms V4's progression left out, which the core's LilyPond subset
 already reads (`music/lilypond.ts`) and `phraseScene` still refuses with a
@@ -1503,7 +1569,7 @@ does stems, beams and flags.
    `packages/core/test/notation/rhythmGraph.test.ts` and
    `packages/core/test/playback/phrase.test.ts` (suite `core-unit`).
 
-### Session 53: Ties and sixteenths, drawn, heard and graphed (V7 S5)
+### Session 54: Ties and sixteenths, drawn, heard and graphed (V7 S5)
 
 1. Register.
 2. Core `notation/scene.ts` and `notation/svg.ts`: **ties** drawn — a
@@ -1525,7 +1591,7 @@ does stems, beams and flags.
    `packages/core/test/playback/phrase.test.ts` and
    `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`).
 
-### Session 54: The later series, in the core (V7 S6)
+### Session 55: The later series, in the core (V7 S6)
 
 The brief's later series (§1: dotted rhythms, sixteenths, rests and
 syncopation), with the eighths V4 took out of the program, after the
@@ -1553,7 +1619,7 @@ before series 15, as `cardBefore` gives it after the chromatic series 14.
    seeds on piano and mandolin, laid out by `phraseScene` in Kite 4-369
    and Oval-4-369 without a RangeError.
 
-### Session 55: The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7)
+### Session 56: The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7)
 
 1. Register.
 2. App `src/player/exercisePlayer.ts` and `src/app/index.tsx`: the later
@@ -1579,9 +1645,9 @@ before series 15, as `cardBefore` gives it after the chromatic series 14.
    the operator to measure the delay from a tap to its sound, whether a
    head is lit before it is heard, and, with the Metronome on, the drift
    over a minute at 1x, on the phone and the web. The operator writes
-   Demo 8's feedback under it before session 56.
+   Demo 8's feedback under it before session 57.
 
-### Session 56: Write V8's sessions from Demo 8's feedback
+### Session 57: Write V8's sessions from Demo 8's feedback
 
 1. Register.
 2. Read Demo 8 in `docs/planning/feedback.md` (with Demo 5's, 6's and 7's
@@ -1616,9 +1682,10 @@ each slice below back by one. Demo 5's feedback made V5 the graph and the
 lead-in (sessions 36–42 above) and moved them back by one again: the first
 song is V6 and the release V11. Demo 6's feedback opened V6 with the tap
 fix (session 43) and left the slices their numbers; V6 is sessions 43–48
-above. Demo 7's feedback opened V7 with its fixes (sessions 49–51) and cut
-the whole curriculum in two: V7 is the fixes and the later rhythms with
-their series (sessions 49–56 above), the rest of the whole curriculum is
+above. Demo 7's feedback opened V7 with its fixes (sessions 49, 51 and 52)
+and cut the whole curriculum in two: V7 is the fixes and the later rhythms
+with their series (sessions 49–57 above, session 50, the README, inserted
+among them by the operator's request), the rest of the whole curriculum is
 V8, and the slices after it moved back by one, the release now V12.
 
 **V8 — The rest of the whole curriculum (about 4 sessions).** A song
@@ -1627,7 +1694,7 @@ brief's parts as the series allow (the roots of I, IV and V; the melody
 from three pitches on); the key lesson in full (the scale on this staff,
 the pack's key signature if enabled, the same tune in two keys), with the
 dozenal clef and the scale column left for it; the curriculum map, grown
-from session 51's dropdown and the progress screen, with "got it" progress
+from session 52's dropdown and the progress screen, with "got it" progress
 on the device, and reset. *Demo 9:* everything, two instruments, one
 notation.
 

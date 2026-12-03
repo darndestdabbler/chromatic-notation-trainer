@@ -325,13 +325,17 @@ Demo 6's feedback), the songs of the first series and the song gate (44),
 the song's parts, keys and passes in the core (45), the song screen (46),
 and the oracle over every rhythm and both parts with Demo 7 (47); session
 48 writes V7's sessions from Demo 7's feedback. V7, Demo 7's fixes and the
-later rhythms, is sessions 49–55: a two-bar group drawn in time and larger
+later rhythms, is sessions 49–56: a two-bar group drawn in time and larger
 (49), Next greyed at the program's end and à la carte's **Change** button
-(50), a jump to any series from the strip (51), all three from Demo 7's
-feedback; rests and dots drawn, heard and graphed (52), ties and
-sixteenths the same (53), the later series that use them in the core (54),
+(51), a jump to any series from the strip (52), all three from Demo 7's
+feedback; rests and dots drawn, heard and graphed (53), ties and
+sixteenths the same (54), the later series that use them in the core (55),
 and the later series on the screen with the oracle over the new rhythms
-and Demo 8 (55); session 56 writes V8's sessions from Demo 8's feedback.
+and Demo 8 (56); session 57 writes V8's sessions from Demo 8's feedback.
+Session 50, inserted among them at the operator's request (2026-12-03),
+rewrites the README: the screenshot, the trainer's place among the
+platform's four projects, that it is a work in progress, and the work
+ahead.
 Each later slice ends the same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
@@ -344,7 +348,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V4 The quiet loop | 4 (31–34), then plan session 35 | a progression of seven series in 4/4 (whole notes up the scale, two halves and four quarters of one pitch, then two, three and four pitches, then the whole scale), in C major and then the chromatic scale, with a scale card opening each; each bar group looped as Listen then Your turn at full speed, the click off by default with a **Click** toggle by the transport; a rhythm graph under the measure in place of the beat markers; the notation larger and closer, Oval-4-369 by default | 5: the quiet loop, piano and mandolin, latency and drift measured again |
 | V5 The graph and the lead-in | 6 (36–41), then plan session 42 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a lead-in before every pass, counted by a count-in digit over the graph, its clicks heard only with the Metronome on, which governs every click and carried on by the graph's beat numbers, a full bar by default or the bar's last two beats as the learner chooses; a compact screen (the staff at 70% of the width, the graph 2½ staff spaces with 14 dp numbers, shorter keys, larger string names on the fretboard) and the Metronome beside the instrument; ledgers behind the heads and the hollows filled white; Manual Touch mode, entered by a tap on a note and left by Play | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
 | V6 The first song | 5 (43–47), then plan session 48 | a tap choosing the note under it, on the measure and the scale card, so Manual Touch works as asked (from Demo 6's feedback); songs of the first series and the song gate; the song's parts, keys and passes in the core; song screen with parts, cursor, key chooser, practised as Listen then Your turn with the count-in and the rhythm graph; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
-| V7 Demo 7's fixes and the later rhythms | 7 (49–55), then plan session 56 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
+| V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
 | V8 The rest of the whole curriculum | about 4 | the later series' songs; the key lesson in full; the curriculum map with "got it" progress on the device, and reset | 9: everything, two instruments, one notation |
 | V9 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 10: the same exercises in Oval-4-369, switched by URL |
 | V10 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 11: one exercise on three borrowed instruments |
@@ -858,24 +862,31 @@ What changed:
 - **V7 opens with Demo 7's fixes**, in three sessions: a two-bar group
   drawn in time and larger, so no note crosses its bar line and the heads
   are read at a bar's size or near it (session 49, items 4 and 5); **Next** greyed
-  on the program's last group, and à la carte's **Change** button (50,
+  on the program's last group, and à la carte's **Change** button (51,
   items 1 and 2); and the strip's place a dropdown of the program's places
   — every series, with *Frère Jacques* after series 3 — jumping to the
-  first group of the one chosen (51, item 3).
+  first group of the one chosen (52, item 3).
+- **Session 50 is the README** (inserted 2026-12-03, the operator's
+  request in a consultation after session 49, so the sessions after it
+  each moved on by one): rewritten with the operator's screenshot of the
+  practice screen, the trainer's place as one of four projects that make
+  it easier to create custom chromatic notations and to help people learn
+  them, a plain statement that it is a work in progress, and an overview
+  of the slices ahead. No code changes.
 - **V7 then brings the later rhythms**, which V4's progression left out
   and the parser already reads: rests and dots drawn, heard and graphed,
-  a rest the graph's grid alone with the ball crossing it (52); ties and
+  a rest the graph's grid alone with the ball crossing it (53); ties and
   sixteenths the same, a tied note heard and graphed as one held note
-  (53); the later series that use them, five after series 14 in four
+  (54); the later series that use them, five after series 14 in four
   pitches of C major, each bringing one new rhythm — eighths, rests,
-  dotted notes, sixteenths, then ties and syncopation (54); and those
+  dotted notes, sixteenths, then ties and syncopation (55); and those
   series on the screen, `core-oracle` over the new rhythms, and Demo 8
-  (55). Session 56 writes V8's sessions from Demo 8's feedback.
+  (56). Session 57 writes V8's sessions from Demo 8's feedback.
 - **The whole curriculum is cut in two.** Its later series' songs, the key
   lesson in full and the curriculum map with progress and reset become
   **V8**, and packs, instruments, teacher program files and the release
   become V9, V10, V11 and V12, their demos 10 to 12. Sections above
-  written before this name them by their old numbers. Session 51's
+  written before this name them by their old numbers. Session 52's
   dropdown is the first form of V8's map.
 
 ## Open points for the operator
