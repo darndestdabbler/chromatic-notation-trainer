@@ -869,9 +869,11 @@ What changed:
 - **Session 50 is the README** (inserted 2026-12-03, the operator's
   request in a consultation after session 49, so the sessions after it
   each moved on by one): rewritten with the operator's screenshot of the
-  practice screen, the trainer's place as one of four projects that make
-  it easier to create custom chromatic notations and to help people learn
-  them, a plain statement that it is a work in progress, and an overview
+  practice screen, the trainer's place as one of the four main projects
+  that make it easier to create custom chromatic notations and to help
+  people learn them (the toolkit, the Configurator, the engine and the
+  trainer; the exploration platform is their landing page and the packs'
+  planned host, not a fifth), a plain statement that it is a work in progress, and an overview
   of the slices ahead. No code changes.
 - **V7 then brings the later rhythms**, which V4's progression left out
   and the parser already reads: rests and dots drawn, heard and graphed,

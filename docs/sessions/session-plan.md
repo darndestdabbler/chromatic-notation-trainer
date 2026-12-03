@@ -1463,18 +1463,27 @@ writes the README and adds its picture, and changes no code.
      development build), each checked against the code before it is
      written; and what does not yet (the iPhone, the store builds, packs
      fetched from the platform site, the other instruments).
-   - **Where it fits**: the trainer as one of four projects that together
-     make it easier to create a custom chromatic notation for music and
-     to help people learn it — the Music Glyph Toolkit for Inkscape
-     (draw the notehead and clef shapes), the Chromatic Notation
+   - **Where it fits**: the trainer as one of the **four main projects**
+     that together make it easier to create a custom chromatic notation
+     for music and to help people learn it — the Music Glyph Toolkit for
+     Inkscape (draw the notehead and clef shapes), the Chromatic Notation
      Configurator (design the notation in a browser, and export it), the
      ChromaticNotationBase engine for LilyPond (engrave music in it) and
-     this trainer (learn to play from it) — each linked to its repository
-     under `github.com/darndestdabbler`, with the flow from one to the
-     next (annotated SVG, then the config, then engraved music and the
-     notation pack the trainer reads), and
-     `chromatic-music-notation-exploration-platform` named as their
-     shared landing page and the host of the packs. A sentence on what a
+     this trainer (learn to play from it) — four, never "the fifth
+     repository"; each linked to its public repository under
+     `github.com/darndestdabbler`, with the flow from one to the next
+     (annotated SVG, then the config, then engraved music and the
+     notation pack the trainer reads). Where each is hosted, as found on
+     2026-12-03 and checked again before it is written: the Configurator
+     runs on GitHub Pages at `https://configurator.darndestdabbler.org/`,
+     linked as the place to try it; the trainer's source is public on
+     GitHub and its web build is not yet hosted anywhere, so the README
+     says to run it from source and gives no link to a running trainer
+     unless one answers by then.
+     `chromatic-music-notation-exploration-platform` is not one of the
+     four: at most one sentence names it as the landing page and the
+     planned host of the notation packs (V9), with no link while its
+     repository is private. A sentence on what a
      chromatic notation is — the twelve pitches of the octave each given
      a place of its own on the staff, with no sharps or flats — for the
      reader who arrives here first.
