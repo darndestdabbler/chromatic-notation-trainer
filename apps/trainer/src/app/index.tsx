@@ -14,6 +14,7 @@ import {
   phraseScene,
   phraseSceneToSvg,
   piano,
+  programPlaces,
   rhythmGraph,
   rhythmGraphSvg,
   songs,
@@ -25,11 +26,13 @@ import {
   type Phrase,
   type PhraseLine,
   type PitchRange,
+  type Place,
   type Rhythm,
 } from '@cnt/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -94,6 +97,11 @@ const LEAD = 0;
  */
 const TWO_BAR_SPACING = 0.6;
 
+/** The training program's places, in its order: the place dropdown's list. */
+const PLACES = programPlaces();
+/** A place's name in the dropdown: "Series 12 · Two halves, two pitches", or a song's "Song · Frère Jacques". */
+const placeLabel = (place: Place) => (place.song ? `Song · ${place.name}` : `Series ${place.series} · ${place.name}`);
+
 /** The loop button's caption for a pass count: ∞ loops until Next. */
 const passesCaption = (passes: PassCount) => (passes === null ? '∞' : `${passes}`);
 const SEQUENCES: [ExerciseParams['sequenceType'], string][] = [
@@ -155,6 +163,8 @@ export default function PracticeScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [rowsOpen, setRowsOpen] = useState(false);
   const [choosingInstrument, setChoosingInstrument] = useState(false);
+  /** Whether the program's places are open, from the strip's place. */
+  const [choosingPlace, setChoosingPlace] = useState(false);
   /**
    * The series the scale card open leads into, else none: open on the program's opening on the first group of a
    * series a card comes before (1 and 8), and on the way into one by Next.
@@ -395,7 +405,7 @@ export default function PracticeScreen() {
   /** Out of the scale card into its series from its first group, which the player follows. */
   const startSeries = () => {
     setCard(undefined);
-    if (card !== undefined) void settings.update({ series: card, group: 0 });
+    if (card !== undefined) void settings.update({ series: card, song: null, group: 0 });
   };
   const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length, state.song ?? undefined);
   /** The program's last group: Next has nowhere to go. */
@@ -406,6 +416,16 @@ export default function PracticeScreen() {
       dispatch({ type: 'pause' });
       setCard(into.series);
     } else dispatch({ type: 'next' });
+  };
+  /**
+   * A place chosen in the dropdown: paused, on to its first group, which the player follows — through the scale card
+   * where one comes before it, as Next goes. The song's key and part are kept.
+   */
+  const goToPlace = (place: Place) => {
+    setChoosingPlace(false);
+    dispatch({ type: 'pause' });
+    if (!place.song && cardBefore(place.series, range)) setCard(place.series);
+    else void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
   };
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
@@ -509,8 +529,20 @@ export default function PracticeScreen() {
               {/* While the scale card is open, Next moves on from it in place of the bars left behind. */}
               {card !== undefined ? (
                 <Chip label="Next" name="Next" onPress={startSeries} />
-              ) : (
+              ) : alaCarte ? (
                 <Text style={styles.bar}>{bar}</Text>
+              ) : (
+                // In the program the place is a dropdown of the program's places.
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Place: ${bar}`}
+                  accessibilityHint="Opens the program's series and songs"
+                  accessibilityState={{ expanded: choosingPlace }}
+                  onPress={() => setChoosingPlace(true)}
+                  style={styles.place}>
+                  <Text style={styles.bar}>{bar}</Text>
+                  <Text style={styles.bar}>▾</Text>
+                </Pressable>
               )}
               {alaCarte && (
                 <Pressable
@@ -659,6 +691,29 @@ export default function PracticeScreen() {
           )}
         </View>
       </ScrollView>
+      {/* The program's places over the screen, the current one marked; a press outside the list closes it. */}
+      <Modal transparent visible={choosingPlace} animationType="none" onRequestClose={() => setChoosingPlace(false)}>
+        <View style={styles.overlay}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close the places"
+            onPress={() => setChoosingPlace(false)}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={[styles.places, { width: column - 2 * PAD }]}>
+            <ScrollView>
+              {PLACES.map((place) => (
+                <ListItem
+                  key={placeLabel(place)}
+                  label={placeLabel(place)}
+                  selected={place.series === state.series && (place.song ?? null) === (state.song ?? null)}
+                  onPress={() => goToPlace(place)}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -1145,6 +1200,9 @@ const styles = StyleSheet.create({
   count: { minWidth: 24, textAlign: 'center', fontSize: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
   rowNote: { fontSize: 15, color: '#444444' },
   bar: { fontSize: 15, fontVariant: ['tabular-nums'] },
+  place: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10 },
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.3)' },
+  places: { maxHeight: '80%', borderRadius: 8, backgroundColor: '#ffffff' },
   measure: { alignItems: 'center', padding: PAD },
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
   instruction: { fontSize: 16, fontStyle: 'italic' },

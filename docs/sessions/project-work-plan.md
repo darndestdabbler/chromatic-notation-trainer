@@ -63,7 +63,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 49 | A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback) | no | 2026-12-01 |
 | 50 | The README, with the screenshot, the platform and the road ahead (from the operator's request) | no | 2026-12-03 |
 | 51 | Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback) | no | 2026-12-03 |
-| 52 | A jump to any series (V7 S3, from Demo 7's feedback) | — | not declared |
+| 52 | A jump to any series (V7 S3, from Demo 7's feedback) | no | 2026-12-03 |
 | 53 | Rests and dots, drawn, heard and graphed (V7 S4) | — | not declared |
 | 54 | Ties and sixteenths, drawn, heard and graphed (V7 S5) | — | not declared |
 | 55 | The later series, in the core (V7 S6) | — | not declared |
@@ -401,3 +401,9 @@ Rewrite the README so that it shows the trainer, places it among the four main p
 **Releasable: no.**
 
 Answer Demo 7's items 1 and 2 in the trainer's practice screen (apps/trainer/src/app/index.tsx). In the training program, Next is greyed out and disabled, its accessibilityState saying so, on the group nextGroup has nothing after (today series 14's last), and only there; Back from it works as before. On à la carte's banner a Change button beside the exercise's words opens its rows, the banner's own tap still opens them, and the button returns when the rows fold; the training program shows none. Each is proved by Jest tests in apps/trainer/__tests__/index.test.tsx.
+
+### Session 52 — A jump to any series (V7 S3, from Demo 7's feedback)
+
+**Releasable: no.**
+
+Answer Demo 7's item 3: a jump to any place of the training program. The core gains programPlaces() in packages/core/src/curriculum/curriculum.ts, exported from src/index.ts: the program's places in the order nextGroup walks them, each series by id and name and each song after the series it follows (Frère Jacques after series 3), fifteen in all. In the trainer's practice screen (apps/trainer/src/app/index.tsx) the strip's place becomes, in the training program only, a dropdown: a press opens the list of programPlaces() with the current one marked; choosing one goes to its first group, through the scale card where one comes before it (series 1 and 8) as Next does, keeping the song's key and part and pausing the pass as Next does; a press outside the list closes it. Core tests in packages/core/test/curriculum/curriculum.test.ts and Jest tests in apps/trainer/__tests__/index.test.tsx prove each.

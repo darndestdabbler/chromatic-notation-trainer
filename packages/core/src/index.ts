@@ -30,13 +30,14 @@ export {
   curriculum,
   groupInWords,
   nextGroup,
+  programPlaces,
   seriesGroups,
   songGroups,
 } from "./curriculum/curriculum";
 export { chromaticPitches, majorKey, scaleOctave, scalePhrase, scalePitches } from "./curriculum/key";
 export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
-export type { BarGroup, Curriculum, Series, SongGroup } from "./curriculum/curriculum";
+export type { BarGroup, Curriculum, Place, Series, SongGroup } from "./curriculum/curriculum";
 export { song, songIn, songs } from "./curriculum/songs";
 export type { ParsedSong, Part, Song } from "./curriculum/songs";
 

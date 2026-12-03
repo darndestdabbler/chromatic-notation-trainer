@@ -12,6 +12,7 @@ import {
   nextGroup,
   parsePhrase,
   piano,
+  programPlaces,
   scalePhrase,
   seriesGroups,
   songGroups,
@@ -126,6 +127,31 @@ test("nextGroup goes through each series' groups, on from its last to the next s
   assert.deepEqual(nextGroup(7, 0, 1), { series: 8, group: 0 });
   assert.deepEqual(nextGroup(8, 11, 13), { series: 8, group: 12 });
   assert.equal(nextGroup(14, 1, 2), undefined);
+});
+
+test("programPlaces gives the program's fifteen places, Frère Jacques fourth, after series 3", () => {
+  const places = programPlaces();
+  assert.equal(places.length, 15);
+  assert.deepEqual(places[3], { series: 3, song: "frere-jacques", name: "Frère Jacques" });
+  assert.deepEqual(places[0], { series: 1, name: curriculum.series[0].name });
+  assert.deepEqual(places.at(-1), { series: 14, name: curriculum.series[13].name });
+});
+
+test("programPlaces is the order nextGroup walks from series 1's first group", () => {
+  const met: string[] = [];
+  let at: { series: number; group: number; song?: string } | undefined = { series: 1, group: 0 };
+  while (at) {
+    const place = `${at.series}${at.song ? `.${at.song}` : ""}`;
+    if (met.at(-1) !== place) met.push(place);
+    const count = at.song
+      ? songGroups(at.song, "C", "root", piano).length
+      : seriesGroups(at.series, 1, C4_C6).length;
+    at = nextGroup(at.series, at.group, count, at.song);
+  }
+  assert.deepEqual(
+    met,
+    programPlaces().map((p) => `${p.series}${p.song ? `.${p.song}` : ""}`),
+  );
 });
 
 test("songGroups gives Frère Jacques as four two-bar groups of the part, the melody's bars alongside", () => {

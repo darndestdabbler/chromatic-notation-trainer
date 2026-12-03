@@ -1816,3 +1816,77 @@ test("next from the song's last two bars goes into series 4, back returns to the
   expect(screen.getByText('Frère Jacques · bars 5–6 of 8')).toBeTruthy();
   expect(screen.getByTestId('melody')).toBeTruthy();
 });
+
+/** A series' name in the place dropdown. */
+const seriesPlace = (series: number) => `Series ${series} · ${curriculum.series[series - 1].name}`;
+/** Opens the place dropdown from the strip's place. */
+const openPlaces = () => press(/^Place: /);
+
+test("from series 1 the strip's place opens the program's places, the current marked; choosing series 12 shows its first group, paused", async () => {
+  await renderPractice();
+  expect(button('Place: Series 1 · bar 1 of 8').props.accessibilityState.expanded).toBe(false);
+  await press('Play');
+  await openPlaces();
+  expect(button('Place: Series 1 · bar 1 of 8').props.accessibilityState.expanded).toBe(true);
+  expect(button(seriesPlace(1)).props.accessibilityState.selected).toBe(true);
+  expect(button(seriesPlace(12)).props.accessibilityState.selected).toBe(false);
+  expect(button('Song · Frère Jacques')).toBeTruthy();
+  await press(seriesPlace(12));
+  expect(screen.queryByRole('button', { name: seriesPlace(12) })).toBeNull();
+  expect(screen.getByText('Series 12 · bar 1 of 4')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 12, song: null, group: 0 });
+  expect(button('Play')).toBeTruthy();
+});
+
+test("from series 14 choosing Frère Jacques shows the song's bars 1–2 in the kept key and part", async () => {
+  await act(() => settings.update({ series: 14, group: 1, songKey: 'G', songPart: 'root-and-fifth' }));
+  await renderPractice();
+  await openPlaces();
+  await press('Song · Frère Jacques');
+  expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0, songKey: 'G', songPart: 'root-and-fifth' });
+  expect(button('Key: G')).toBeTruthy();
+  expect(button('Part: Root and fifth')).toBeTruthy();
+  expect(screen.getByText('The song after series 3: play your part over the melody, in G major')).toBeTruthy();
+});
+
+test('choosing series 8 opens its scale card, which starts it', async () => {
+  await act(() => settings.update({ series: 2, group: 3 }));
+  await renderPractice();
+  await openPlaces();
+  await press(seriesPlace(8));
+  expect(screen.getByText('The chromatic scale')).toBeTruthy();
+  expect(screen.queryByTestId('measure')).toBeNull();
+  await press('Start series 8');
+  expect(screen.getByText('Series 8 · bar 1 of 13')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 8, group: 0 });
+});
+
+test("on Frère Jacques the song is the place marked, not series 3; choosing series 1 goes through its card into series 1, the song left", async () => {
+  await act(() => settings.update({ series: 3, song: SONG, group: 2 }));
+  await renderPractice();
+  await openPlaces();
+  expect(button('Song · Frère Jacques').props.accessibilityState.selected).toBe(true);
+  expect(button(seriesPlace(3)).props.accessibilityState.selected).toBe(false);
+  await press(seriesPlace(1));
+  expect(screen.getByText('The C major scale')).toBeTruthy();
+  await press('Start series 1');
+  expect(settings.get()).toMatchObject({ series: 1, song: null, group: 0 });
+  expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
+  expect(screen.queryByTestId('melody')).toBeNull();
+});
+
+test('a press outside the places closes them, leaving the place as it was', async () => {
+  await act(() => settings.update({ series: 5, group: 2 }));
+  await renderPractice();
+  await openPlaces();
+  await press('Close the places');
+  expect(screen.queryByRole('button', { name: seriesPlace(5) })).toBeNull();
+  expect(screen.getByText('Series 5 · bar 3 of 4')).toBeTruthy();
+});
+
+test('a la carte shows no place dropdown', async () => {
+  await act(() => settings.update({ mode: 'a-la-carte' }));
+  await render(<PracticeScreen />);
+  expect(screen.queryByRole('button', { name: /^Place: / })).toBeNull();
+});

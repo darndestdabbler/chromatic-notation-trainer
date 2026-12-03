@@ -92,6 +92,21 @@ export function nextGroup(
   return next && { series: next.id, group: 0 };
 }
 
+/** A place of the training program: a series, or with `song` the song that follows it, by name. */
+export interface Place {
+  series: number;
+  song?: string;
+  name: string;
+}
+
+/** The training program's places in the order `nextGroup` walks them: each series, and each song after the series it follows. */
+export function programPlaces(): Place[] {
+  return curriculum.series.flatMap(({ id, name }) => [
+    { series: id, name },
+    ...songs.filter((s) => s.after === id).map((s) => ({ series: id, song: s.id, name: s.title })),
+  ]);
+}
+
 /**
  * The scale card shown before a series: its domain's scale in its key over
  * the range, as `scalePhrase` gives it, before the curriculum's first series

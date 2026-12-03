@@ -1112,23 +1112,36 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "4fb2ef3a27b607b9c2622d47cc5416dee887ced7",
-      "frameworkVersion": "3.41.0",
       "verification": {
         "rounds": 1,
         "verifierModel": "gpt-6.1-terra",
         "verifierProvider": "openai",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "4fb2ef3a27b607b9c2622d47cc5416dee887ced7"
     },
     {
       "number": 52,
       "title": "A jump to any series (V7 S3, from Demo 7's feedback)",
-      "status": "not-started",
-      "startedAt": null,
+      "status": "in-progress",
+      "startedAt": "2026-12-03T16:40:03.230000-05:00",
       "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "6e5d96b23df41fad1602245c1af22e5ac53311c1",
+      "frameworkVersion": "3.41.0",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      }
     },
     {
       "number": 53,
