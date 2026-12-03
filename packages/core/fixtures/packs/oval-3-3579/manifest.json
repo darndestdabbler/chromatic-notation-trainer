@@ -1,0 +1,13 @@
+{
+  "packVersion": 1,
+  "id": "oval-3-3579",
+  "name": "Oval-3-3579",
+  "description": "3-semitone ovals turned 45°, black, alternating solid and hollow heads, each aligned to its pitch 2/3 of the way up, staff lines at 3, 5, 7 and 9 semitones.",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/oval-3-3579/",
+  "config": "oval-3-3579-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "oval-3-3579-from-configurator.ly",
+  "built": { "configurator": "1.1.0+28cb048", "date": "2026-11-29" }
+}
