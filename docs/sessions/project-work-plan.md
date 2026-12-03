@@ -61,13 +61,14 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 47 | The oracle over every rhythm and both parts, and Demo 7 (V6 S5) | no | 2026-12-01 |
 | 48 | Write V7's sessions from Demo 7's feedback | no | 2026-12-01 |
 | 49 | A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback) | no | 2026-12-01 |
-| 50 | Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback) | — | not declared |
-| 51 | A jump to any series (V7 S3, from Demo 7's feedback) | — | not declared |
-| 52 | Rests and dots, drawn, heard and graphed (V7 S4) | — | not declared |
-| 53 | Ties and sixteenths, drawn, heard and graphed (V7 S5) | — | not declared |
-| 54 | The later series, in the core (V7 S6) | — | not declared |
-| 55 | The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7) | — | not declared |
-| 56 | Write V8's sessions from Demo 8's feedback | — | not declared |
+| 50 | The README, with the screenshot, the platform and the road ahead (from the operator's request) | no | 2026-12-03 |
+| 51 | Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback) | — | not declared |
+| 52 | A jump to any series (V7 S3, from Demo 7's feedback) | — | not declared |
+| 53 | Rests and dots, drawn, heard and graphed (V7 S4) | — | not declared |
+| 54 | Ties and sixteenths, drawn, heard and graphed (V7 S5) | — | not declared |
+| 55 | The later series, in the core (V7 S6) | — | not declared |
+| 56 | The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7) | — | not declared |
+| 57 | Write V8's sessions from Demo 8's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -388,3 +389,9 @@ Write V7's sessions from Demo 7's feedback. Demo 7 in docs/planning/feedback.md 
 **Releasable: no.**
 
 Draw a series' two-bar group in time and larger (V7 S1, Demo 7's items 5 and 4). centreBar (apps/trainer/src/layout/centreBar.ts) centres each bar's heads, and the beams with them, between that bar's own bar lines -- the first bar's from `lead`, each later bar's from the bar line before it -- so no head crosses a bar line (series 14 bars 3-4's last quarter of bar 3 stays in bar 3, the whole note centred in bar 4), a one-bar line centred as now. The core's phraseScene (packages/core/src/notation/scene.ts) takes an optional spacing, a fraction of the distance it sets notes apart by now, held no smaller than keeps one note's head, stem and ledgers clear of the next's (session 34's rule: no closer than an eighth is set from an eighth now, past the earlier note's last head); omitted, nothing moves. The app's staffMeasure lays out a series' two-bar group (series 7, series 14's groups) at a closer spacing and fitMeasure lets it take a larger share of the column's width than a one-bar group's 70%, so on a 360 by 640 window it is drawn at a larger scale than before with every head between its own bar lines; a one-bar group and the song's staves are drawn as before. Tests: centreBar.test.ts, scene.test.ts, fitMeasure.test.ts and index.test.tsx.
+
+### Session 50 — The README, with the screenshot, the platform and the road ahead (from the operator's request)
+
+**Releasable: no.**
+
+Rewrite the README so that it shows the trainer, places it among the four main projects of the chromatic-notation work, says plainly that it is a work in progress, and gives an overview of the work ahead. The operator's screenshot D:\chromatic-notation-trainer.png is copied unchanged to docs/images/trainer.png, and README.md is rewritten in the order the session plan gives (what it is, the screenshot, a dated work-in-progress status checked against the code, where it fits with the hosting of each project, how it teaches, the work ahead as a table of slices V7 to V12), keeping Layout, Handoff artifacts, Running it and the licence line, corrected where the code and plan have moved on. No code and no test changes.

@@ -1,20 +1,99 @@
-# chromatic-notation-trainer
+# Chromatic Notation Trainer
 
-A cross-platform app (iPhone, Android, web) that fetches a chromatic
-notation's configuration from a URL and teaches a student to play from
-that notation on their instrument: progressive exercises with fingering
-pictures and played-first audio, then public domain songs in three keys.
+An app for the phone and the web that takes a chromatic notation's
+configuration and teaches a student to play from that notation on their
+own instrument: short exercises heard first and then played, with the
+fingering shown on a picture of the instrument, and then a song.
 
-The fifth repository of the chromatic-notation platform, beside the
-shape toolkit, the Configurator, the LilyPond engine and the
-documentation home. The plan is `docs/planning/solution-plan.md` (from
-`docs/planning/brief.md`); the sessions that build it are written under
-`docs/sessions/`.
+![The trainer's practice screen on a phone-sized window: series 4, "Two halves, two pitches", on the mandolin in the Oval-4-369 notation, with the bar on the staff, the rhythm graph under it and the mandolin's fretboard below](docs/images/trainer.png)
 
-Status (2026-11-22): slice V2. One practice screen, in the training
-program (series 1–3, with the key card) or à la carte, for the piano and
-the mandolin, with its sound scheduled on the audio clock through
-`react-native-audio-api`; settings, progress and about.
+*The practice screen: series 4, Two halves, two pitches, on the mandolin,
+in the Oval-4-369 notation, with the rhythm graph under the bar and the
+note's place on the fretboard.*
+
+## A work in progress
+
+As of 2026-12-03 the trainer is unfinished and has **no release yet**. The
+first will be 1.0.0, at the end of slice V12 (see [The work ahead](#the-work-ahead)).
+
+What runs today:
+
+- **The training program**: fourteen series, each with its bars generated
+  from a seed, the scale card shown before series 1 (C major) and series 8
+  (chromatic), and *Frère Jacques* after series 3, in three keys of the
+  instrument (C, G and F on the piano; G, D and A on the mandolin), with
+  the root or the root and fifth as the student's part.
+- **À la carte**: the notation, the sequence, the rhythm and the note
+  count chosen by the student.
+- **Two instruments**: the piano and the mandolin, each with its own
+  sound bank and its keyboard or fretboard picture.
+- **Four bundled notations**: Kite 4-369, Oval-4-369, Oval-3-3579 and
+  Oval-3-48.
+- **The practice loop**: *Listen*, then *Your turn*, each pass after a
+  counted lead-in; the Metronome, which clicks the count-in and the beats
+  while it is on; the rhythm graph under the bars; and Manual Touch, where
+  a tap on any note plays it.
+- **Where it runs**: in a web browser, and on Android as a development
+  build installed from this machine (see [Running it](#running-it)).
+
+What does not yet: the iPhone; store builds for either phone; notation
+packs fetched from the platform site; instruments other than the piano and
+the mandolin.
+
+## Where it fits
+
+A **chromatic notation** gives each of the twelve pitches of the octave a
+place of its own on the staff, so music is written with no sharps or flats.
+The trainer is one of **four main projects** that together make it easier
+to create a custom chromatic notation and to help people learn it:
+
+| Project | What it does | Repository |
+|---|---|---|
+| Music Glyph Toolkit for Inkscape | Draw the notehead and clef shapes, saved as annotated SVG. | [inkscape-music-glyph-toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) |
+| Chromatic Notation Configurator | Design the notation in a browser from those shapes, and export its configuration. | [chromatic-notation-configurator](https://github.com/darndestdabbler/chromatic-notation-configurator) |
+| ChromaticNotationBase | The engine for LilyPond that engraves music in the notation the configuration describes. | [lilypond-chromatic-notation-base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) |
+| Chromatic Notation Trainer | Learn to play from the notation: this repository. | [chromatic-notation-trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) |
+
+The work flows from one to the next: the toolkit's annotated SVG goes into
+the Configurator; the Configurator's configuration drives the engine,
+which engraves music; and the configuration with its LilyPond export makes
+the notation pack the trainer reads.
+
+The Configurator runs on GitHub Pages: try it at
+<https://configurator.darndestdabbler.org/>. The trainer's source is public here;
+its web build is not hosted yet, so for now it is run from source (see
+[Running it](#running-it)). The trainer will be live on GitHub later.
+
+Beside the four, `chromatic-music-notation-exploration-platform` is the
+landing page and the planned host of the notation packs (V9); it is not
+public yet.
+
+## How it teaches
+
+The training program is a run of short series, each adding one thing to
+the one before: a longer note, another pitch, a new rhythm, then the whole
+scale, first in C major and then chromatically. Each series is practised a
+bar group at a time: the student hears the bars played first, each note
+lit in time, then plays them on their own instrument while the notes are
+lit again in silence, with the fingering shown on the instrument's own
+picture. After the early series comes a song.
+
+## The work ahead
+
+The slices still to come, from the session plan. None is promised by a
+date.
+
+| Slice | What it brings |
+|---|---|
+| V7, the rest | Next greyed at the program's end and a Change button in à la carte; a jump to any series; rests, dots, ties and sixteenths; five later series. |
+| V8 | The rest of the whole curriculum: a song after each later series, the key lesson, and a map of the curriculum with progress. |
+| V9 | Notation packs built from the Configurator and hosted on the platform site, and a second notation loaded from it. |
+| V10 | More instruments: strings, brass, woodwinds and bells. |
+| V11 | Program files a teacher writes and a student opens from a file or a link. |
+| V12 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
+
+The detail is in [`docs/sessions/session-plan.md`](docs/sessions/session-plan.md)
+and [`docs/planning/solution-plan.md`](docs/planning/solution-plan.md).
 
 ## Layout
 
@@ -25,7 +104,7 @@ One npm workspace (the root `package.json`):
 | `packages/core` (`@cnt/core`) | Every rule about music and notation. Pure TypeScript with no runtime dependencies, consumed as source (`exports` → `src/index.ts`); tested in Node with `node --test` through `tsx`. |
 | `apps/trainer` | The Expo app (TypeScript, Expo Router, SDK 58). Draws and plays only; reaches the core through the workspace dependency `@cnt/core`. |
 
-`packages/packs`, the pack builder, joins the workspace later (V5).
+`packages/packs`, the pack builder, joins the workspace later (V9).
 
 ## Handoff artifacts
 
@@ -33,13 +112,13 @@ Nothing here runs on a server. What is handed over:
 
 | Artifact | Built from | Standard command | Hosted by |
 |---|---|---|---|
-| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing |
-| Static web build | `apps/trainer` | `npx expo export --platform web` | the platform site, as a link |
-| Notation packs | `packages/packs` | `node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>` | the platform site under `site/packs/` |
+| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V12) |
+| Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V12) |
+| Notation packs | `packages/packs` | `node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>` | the platform site under `site/packs/` (V9) |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
 
-Only the app exists so far; the others arrive with the sessions that
-build them.
+Only the app and the sound banks exist so far; the others arrive with the
+slices named beside them.
 
 ## Running it
 
@@ -58,7 +137,7 @@ Run the app, from `apps/trainer`:
     npx expo start          # the dev server, for the development build on a phone
 
 The app plays through `react-native-audio-api`, a native module, so
-**Expo Go no longer runs it**: a phone needs the app's own *development
+**Expo Go does not run it**: a phone needs the app's own *development
 build*. On Android it is built on this machine and installed over USB,
 with no Expo account. The phone needs **Android 7.0 (API 24) or later**.
 
@@ -85,11 +164,13 @@ generated and ignored by git. The web needs no build.
 The cloud build (EAS Build, whose `development` profile is kept in
 `apps/trainer/eas.json`) and the iPhone wait for a rented Mac.
 
-Serve the fixture notation packs on this machine, with CORS, from the root:
+The four notations are bundled with the app. To load a pack by URL
+instead, serve the fixture packs on this machine, with CORS, from the
+root:
 
     node tools/serve-packs.mjs              # port 8080; --port <n> for another
 
 and enter `http://localhost:8080/kite-4-369/` on the app's pack screen (on
 a phone, this machine's network address in place of `localhost`).
 
-Licence: CC0 1.0 (see `LICENSE`).
+Licence: CC0 1.0 (see [`LICENSE`](LICENSE)).
