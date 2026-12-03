@@ -1124,9 +1124,9 @@
     {
       "number": 52,
       "title": "A jump to any series (V7 S3, from Demo 7's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-03T16:40:03.230000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-03T16:50:26.927000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
