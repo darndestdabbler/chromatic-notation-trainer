@@ -8,7 +8,7 @@
 // through the hollow (a dark mode, which the app does not have, would fill it
 // with its background instead).
 import type { Notation } from "../pack/notation";
-import type { PhraseScene, Scene, SceneHead, SceneStem } from "./scene";
+import type { PhraseRest, PhraseScene, Scene, SceneHead, SceneStem } from "./scene";
 
 const STAFF_LINE_SPACES = 0.1;
 const LEDGER_SPACES = 0.2;
@@ -101,11 +101,40 @@ const BEAM_SPACES = 0.48;
 const FLAG_SPACES = [1, 2, 1];
 
 /**
+ * Each rest's outline, in staff spaces from its x and y (SVG's y, down), after
+ * LilyPond's glyphs: a whole rest a block 1.2 by 0.5 hanging below its line, a
+ * half rest the same block sitting on its line, a quarter a zigzag 3 tall with
+ * a hook at its foot, an eighth a slanted stroke 2 tall with a dot-flag at its
+ * top. Every subpath runs clockwise, so none cuts a hole in another.
+ */
+const REST_PATHS: Record<PhraseRest["kind"], string> = {
+  whole: "M -0.6 0 L 0.6 0 L 0.6 0.5 L -0.6 0.5 Z",
+  half: "M -0.6 -0.5 L 0.6 -0.5 L 0.6 0 L -0.6 0 Z",
+  quarter:
+    "M 0.02 -1.5 L 0.52 -0.75 L 0.02 -0.1 L 0.47 0.55 Q -0.7 0.4 -0.05 1.5 Q -0.15 0.85 0.13 0.55 " +
+    "L -0.32 -0.1 L 0.18 -0.75 L -0.32 -1.5 Z",
+  eighth:
+    "M 0.32 -0.85 L 0.44 -0.85 L -0.02 1 L -0.14 1 Z " +
+    "M -0.3 -0.6 Q 0.1 -0.5 0.44 -0.85 L 0.4 -0.7 Q 0.1 -0.3 -0.3 -0.4 Z " +
+    "M -0.5 -0.55 A 0.2 0.2 0 0 1 -0.1 -0.55 A 0.2 0.2 0 0 1 -0.5 -0.55 Z",
+};
+/** A dot's radius, in staff spaces (scene.ts leaves it room). */
+const DOT_SPACES = 0.25;
+/** Each rest's reach above and below its y, in staff spaces (SVG's y, down). */
+const REST_REACH: Record<PhraseRest["kind"], [number, number]> = {
+  whole: [0, 0.5],
+  half: [-0.5, 0],
+  quarter: [-1.5, 1.5],
+  eighth: [-1, 1],
+};
+
+/**
  * A phrase scene as one SVG: its lines stacked, each in a `<g>` moved down
  * by the lines above it, so a line's own coordinates are as the scene gives
  * them. Bar lines span the staff, 0.19 thick (LilyPond's hair thickness);
  * beams are 0.48 thick, lying from the stem tips towards the heads; a lone
- * eighth's flag is a polygon from its stem's tip.
+ * eighth's flag is a polygon from its stem's tip; a rest is one black path,
+ * and a dot a black circle.
  */
 export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string {
   const space = notation.staff.semitonesPerStaffSpace;
@@ -150,6 +179,17 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
           parts.push(`<polygon points="${points.map(([px, py]) => `${n(px)},${n(py)}`).join(" ")}" fill="#000000"/>`);
         }
       }
+    }
+    for (const rest of line.rests) {
+      const transform = `transform="translate(${n(rest.x)} ${n(-rest.y)}) scale(${n(space)})"`;
+      parts.push(`<path class="rest" d="${REST_PATHS[rest.kind]}" fill="#000000" ${transform}/>`);
+      ys.push(...REST_REACH[rest.kind].map((reach) => -rest.y + reach * space));
+    }
+    const radius = DOT_SPACES * space;
+    for (const { dot } of [...line.heads, ...line.rests]) {
+      if (!dot) continue;
+      parts.push(`<circle class="dot" cx="${n(dot.x)}" cy="${n(-dot.y)}" r="${n(radius)}" fill="#000000"/>`);
+      ys.push(-dot.y - radius, -dot.y + radius);
     }
     const stemHalf = (STEM_SPACES * space) / 2;
     const thickness = BEAM_SPACES * space;

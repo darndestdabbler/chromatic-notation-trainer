@@ -64,7 +64,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 50 | The README, with the screenshot, the platform and the road ahead (from the operator's request) | no | 2026-12-03 |
 | 51 | Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback) | no | 2026-12-03 |
 | 52 | A jump to any series (V7 S3, from Demo 7's feedback) | no | 2026-12-03 |
-| 53 | Rests and dots, drawn, heard and graphed (V7 S4) | — | not declared |
+| 53 | Rests and dots, drawn, heard and graphed (V7 S4) | no | 2026-12-03 |
 | 54 | Ties and sixteenths, drawn, heard and graphed (V7 S5) | — | not declared |
 | 55 | The later series, in the core (V7 S6) | — | not declared |
 | 56 | The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7) | — | not declared |
@@ -407,3 +407,9 @@ Answer Demo 7's items 1 and 2 in the trainer's practice screen (apps/trainer/src
 **Releasable: no.**
 
 Answer Demo 7's item 3: a jump to any place of the training program. The core gains programPlaces() in packages/core/src/curriculum/curriculum.ts, exported from src/index.ts: the program's places in the order nextGroup walks them, each series by id and name and each song after the series it follows (Frère Jacques after series 3), fifteen in all. In the trainer's practice screen (apps/trainer/src/app/index.tsx) the strip's place becomes, in the training program only, a dropdown: a press opens the list of programPlaces() with the current one marked; choosing one goes to its first group, through the scale card where one comes before it (series 1 and 8) as Next does, keeping the song's key and part and pausing the pass as Next does; a press outside the list closes it. Core tests in packages/core/test/curriculum/curriculum.test.ts and Jest tests in apps/trainer/__tests__/index.test.tsx prove each.
+
+### Session 53 — Rests and dots, drawn, heard and graphed (V7 S4)
+
+**Releasable: no.**
+
+Draw the rhythms V4 left out and the core's LilyPond subset already reads: rests and dotted notes. In packages/core/src/notation/scene.ts phraseScene stops refusing a rest or a dot (a tie and a sixteenth are still refused). A rest is laid out on its own: a PhraseLine gains its rests (whole, half, quarter, eighth; x, y, bar and note), each set at its onset and taking its time as a note of its value does, at its usual staff place (a whole rest hanging from the staff line above the midpoint, a half rest sitting on the line at or below it, a quarter and an eighth centred on the midpoint), a rest that fills its bar alone drawn as the whole rest centred in its bar; a rest is no head, so it is never lit, and an eighth before an eighth rest is flagged, no beam carried across one. A dotted note (and a dotted rest) carries a dot right of its head's cluster, in a space: on its pitch, or moved up off a staff line or ledger to the middle of the space above; the note is set apart by its dotted length, the dot's room counted in the spacing and the bar's width, and the beat rule for beams unchanged, so after a dotted quarter the off-beat eighth is flagged and an eighth pair on the next beat is beamed. packages/core/src/notation/svg.ts draws the rests and dots from the pack's staff, in staff-space sizes after LilyPond's glyphs, as it draws stems, beams and flags. The rhythm graph (notation/rhythmGraph.ts) and playback (playback/phrase.ts) already take a rest's and a dot's time; their tests gain the cases the plan names (a rest the grid alone with the ball crossing it; a dotted note heard and graphed for its dotted length, a bump on each beat held through), and their sources change only where those tests fail. The app's centreBar centres a bar by its heads and is left as it is: no phrase the app shows today has a rest.

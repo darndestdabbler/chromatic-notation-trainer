@@ -55,6 +55,42 @@ test("phraseEvents lets a rest take its time and a tie lengthen the note before 
   );
 });
 
+test("phraseEvents sounds a dotted note for its dotted length, and a dotted rest takes its dotted time", () => {
+  const dotted = phraseEvents(parsePhrase("\\time 4/4 \\key c \\major c'4. d'8 e'2"), 0, 60);
+  assert.deepEqual(
+    dotted.map((e) => [e.start, e.duration, e.midi]),
+    [
+      [0, 1.5, 60],
+      [1.5, 0.5, 62],
+      [2, 2, 64],
+    ],
+  );
+  const rest = phraseEvents(parsePhrase("\\time 4/4 \\key c \\major r4. c'8 d'2"), 0, 60);
+  assert.deepEqual(
+    rest.map((e) => [e.start, e.duration, e.bar, e.note]),
+    [
+      [1.5, 0.5, 0, 1],
+      [2, 2, 0, 2],
+    ],
+  );
+});
+
+test("passEvents lights no rest: its heads are the notes only", () => {
+  const phrase = parsePhrase("\\time 4/4 \\key c \\major c'4 r4 c'4. r8 | r1 | d'2 r2");
+  for (const phase of ["listen", "your-turn"] as const) {
+    const { heads } = passEvents(phrase, phase, false, 0, 60, 0);
+    assert.deepEqual(
+      heads.map((h) => [h.bar, h.note, h.start]),
+      [
+        [0, 0, 0],
+        [0, 2, 2],
+        [2, 0, 8],
+      ],
+      phase,
+    );
+  }
+});
+
 test("phraseEvents times the beat as the time signature's beat unit", () => {
   const events = phraseEvents(parsePhrase("\\time 3/8 \\key c \\major c'8 d'8 e'8"), 0, 60);
   assert.deepEqual(

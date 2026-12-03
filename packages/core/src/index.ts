@@ -46,6 +46,7 @@ export type {
   Beam,
   PhraseHead,
   PhraseLine,
+  PhraseRest,
   PhraseScene,
   ResolvedHead,
   Scene,

@@ -76,6 +76,11 @@ test("rhythmGraph gives a rest nothing, and a tie lengthens the note before it",
   assert.deepEqual(spans("r4 c'2 r4"), [[1, 3]]);
 });
 
+test("rhythmGraph gives a dotted note its dotted length", () => {
+  assert.deepEqual(spans("c'4. d'8 e'2"), [[0, 1.5], [1.5, 2], [2, 4]]);
+  assert.deepEqual(spans("r4. c'8 c'2"), [[1.5, 2], [2, 4]]);
+});
+
 test("rhythmGraphSvg draws the grid: a baseline, a tall tick on every beat and a short one on every half beat", () => {
   const svg = svgOf("c'1");
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 400 50" width="400" height="50">/);
@@ -189,6 +194,32 @@ test("rhythmGraphSvg draws a hollow ball on the baseline at a playhead in a rest
   assert.equal(ball.stroke, GRAPH_LIT);
   // Nothing at or past the graph's end.
   assert.deepEqual(parts(svgOf("c'2 r2", 4), "ball"), []);
+});
+
+test("rhythmGraphSvg draws the grid alone over a rest between notes, the ball crossing it with the playhead", () => {
+  assert.ok(bars(svgOf("c'4 r4 c'2")).every((b) => b.beat < 1 - 1e-6 || b.beat >= 2 - 1e-6), "no bar over the rest");
+  for (const playhead of [1, 1.25, 1.5, 1.75, 1.99]) {
+    const svg = svgOf("c'4 r4 c'2", playhead);
+    assert.deepEqual(parts(svg, "lit"), [], `at ${playhead}`);
+    const [ball] = parts(svg, "ball");
+    assert.equal(Number(ball.cx), Math.round(playhead * 100 * 1000) / 1000, `at ${playhead}`);
+    assert.equal(Number(ball.cy), 20, `at ${playhead}`);
+  }
+  // Either side of the rest a note sounds: lit, and no ball.
+  for (const playhead of [0.5, 2.5]) {
+    const svg = svgOf("c'4 r4 c'2", playhead);
+    assert.deepEqual(parts(svg, "ball"), [], `at ${playhead}`);
+    assert.equal(parts(svg, "lit").length, 3, `at ${playhead}`);
+  }
+});
+
+test("rhythmGraphSvg draws a dotted half from beat 0 with a bump on beats 1 and 2, and nothing after its end", () => {
+  const svg = svgOf("c'2. r4");
+  for (const held of [1, 2]) {
+    assert.ok(tallest(svg, held - 0.1, held + 0.5) > tallest(svg, held - 0.5, held - 0.2), `a bump on beat ${held}`);
+  }
+  assert.ok(bars(svg).every((b) => b.beat < 3), "no bar past the note's end");
+  assert.ok(bars(svg).some((b) => b.beat > 2.9), "bars to the note's end");
 });
 
 test("rhythmGraphSvg flashes behind a note's start as the playhead reaches it, faded a beat later", () => {

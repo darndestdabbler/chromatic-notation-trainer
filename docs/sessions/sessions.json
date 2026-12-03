@@ -1134,23 +1134,36 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "6e5d96b23df41fad1602245c1af22e5ac53311c1",
-      "frameworkVersion": "3.41.0",
       "verification": {
         "rounds": 2,
         "verifierModel": "gpt-6.1-terra",
         "verifierProvider": "openai",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "6e5d96b23df41fad1602245c1af22e5ac53311c1"
     },
     {
       "number": 53,
       "title": "Rests and dots, drawn, heard and graphed (V7 S4)",
-      "status": "not-started",
-      "startedAt": null,
+      "status": "in-progress",
+      "startedAt": "2026-12-03T17:03:48.095000-05:00",
       "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "bbc88f2f05881fcc99d700385768fc902fdb07e0",
+      "frameworkVersion": "3.41.0",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      }
     },
     {
       "number": 54,

@@ -8,7 +8,7 @@
 // lineDefaults change none of them.
 import { NotationError, type Notation, type LedgerTemplate } from "../pack/notation";
 import { add, duration, type Duration } from "../music/duration";
-import { barLength, midiNumber, noteDuration, type Phrase } from "../music/phrase";
+import { barLength, midiNumber, noteDuration, type Note, type Phrase } from "../music/phrase";
 
 /**
  * MIDI number of middle C, which sits at semitone 0 of the config's grid, as
@@ -240,6 +240,14 @@ export interface PhraseHead extends SceneHead {
   /** The phrase's bar (from 0) and the bar's note (from 0) the head draws. */
   bar: number;
   note: number;
+  /** A dotted note's dot, on the last head of its cluster, in the line's coordinates. */
+  dot?: Dot;
+}
+
+/** A dot's centre, in the line's coordinates. */
+export interface Dot {
+  x: number;
+  y: number;
 }
 
 /** A beam from one stem's tip to the other's, in the line's coordinates. */
@@ -252,6 +260,22 @@ export interface Beam {
   direction: "up" | "down";
 }
 
+/**
+ * A rest: never a head, so never lit. y is the staff line a whole rest hangs
+ * from or a half rest sits on, or a quarter's or an eighth's centre.
+ */
+export interface PhraseRest {
+  kind: "whole" | "half" | "quarter" | "eighth";
+  /** Its centre, in semitones from the line's start. */
+  x: number;
+  y: number;
+  /** The phrase's bar (from 0) and the bar's note (from 0) the rest draws. */
+  bar: number;
+  note: number;
+  /** A dotted rest's dot; a rest alone in its bar has none. */
+  dot?: Dot;
+}
+
 export interface PhraseLine {
   staffLines: number[];
   /** Where the staff ends: the last bar line. */
@@ -260,6 +284,7 @@ export interface PhraseLine {
   barLines: number[];
   heads: PhraseHead[];
   beams: Beam[];
+  rests: PhraseRest[];
 }
 
 export interface PhraseScene {
@@ -267,13 +292,44 @@ export interface PhraseScene {
 }
 
 const DURATION_NAMES: Record<number, string> = { 1: "semibreve", 2: "minim", 4: "crotchet", 8: "crotchet" };
+const REST_KINDS: Record<number, PhraseRest["kind"]> = { 1: "whole", 2: "half", 4: "quarter", 8: "eighth" };
+
+/**
+ * A rest's y on the staff: a whole rest hangs from the first line above the
+ * midpoint, a half rest sits on the highest line at or below it, a quarter and
+ * an eighth are centred on it.
+ */
+function restY(staffLines: number[], kind: PhraseRest["kind"]): number {
+  if (kind === "whole") return Math.min(...staffLines.filter((y) => y > 0));
+  if (kind === "half") return Math.max(...staffLines.filter((y) => y <= 0));
+  return 0;
+}
+
+/** A dot's centre, in staff spaces beyond the right edge of its head or rest. */
+const DOT_GAP_SPACES = 0.5;
+/** The room a dot takes past that edge: its gap and its radius, 0.25 staff spaces as svg.ts draws it. */
+const DOT_ROOM_SPACES = DOT_GAP_SPACES + 0.25;
+
+/**
+ * A dot at x for something at y: at y, or, when y is on one of `lines`, in
+ * the middle of the space above (half a staff space up when no line is above).
+ */
+function dotAt(x: number, y: number, lines: number[], space: number): Dot {
+  if (!lines.includes(y)) return { x, y };
+  const above = lines.filter((line) => line > y);
+  return { x, y: above.length > 0 ? (y + Math.min(...above)) / 2 : y + space / 2 };
+}
 
 /**
  * A phrase laid out in lines no wider than `width` semitones, breaking only
  * at bar lines (a bar wider than `width` takes a line of its own). An eighth
- * on a quarter beat followed by another eighth is beamed to it; any other
- * eighth is flagged. Throws a RangeError naming the bar and note of anything
- * it does not draw yet: a rest, a dot, a tie or a sixteenth.
+ * on a quarter beat followed by another undotted eighth note is beamed to it;
+ * any other eighth, a dotted one too, is flagged. A rest takes its time as a
+ * note of its value does, one head wide; a rest alone in its bar is a whole
+ * rest centred in the bar. A dotted note or rest is set apart by its dotted
+ * length, its dot right of its last head (or the rest) and clear of the next.
+ * Throws a RangeError naming the bar and note of anything it does not draw
+ * yet: a tie or a sixteenth.
  *
  * `spacing` sets the notes closer (under 1) or further apart: the fraction of
  * the distance their time sets them apart by at 1. It is held no smaller than
@@ -288,6 +344,11 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
   const bar = barLength(phrase.time);
   const offsetsOf = (midi: number, name: string) =>
     repeatedHeadOffsets(notation, resolveHead(notation, pitchClassOf(midi), name).shape, name);
+  const space = notation.staff.semitonesPerStaffSpace;
+  // The x of a note's last head from its first (a rest is one head), and a dot's room past it.
+  const lastOffset = (note: Note) =>
+    (note.pitch === null ? 0 : offsetsOf(midiNumber(note.pitch), DURATION_NAMES[note.base]).at(-1)!) +
+    (note.dots > 0 ? DOT_ROOM_SPACES * space : 0);
 
   // Every note is one the scene draws, and the spacing no closer than any two
   // following notes of a bar allow (and than 1, today's spacing, asks).
@@ -295,14 +356,12 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
   phrase.bars.forEach((notes, b) => {
     notes.forEach((note, n) => {
       const what =
-        note.pitch === null ? "a rest"
-        : note.dots > 0 ? "a dotted note"
-        : note.tie ? "a tie"
+        note.tie ? "a tie"
         : !(note.base in DURATION_NAMES) ? `a 1/${note.base} note`
         : null;
       if (what) throw new RangeError(`bar ${b + 1}, note ${n + 1}: ${what} is not drawn yet`);
       if (n === notes.length - 1) return;
-      const last = offsetsOf(midiNumber(note.pitch!), DURATION_NAMES[note.base]).at(-1)!;
+      const last = lastOffset(note);
       const value = noteDuration(note);
       floor = Math.max(floor, (last + EIGHTH_HEADS * unit) / ((value.num / value.den) * 8 * EIGHTH_HEADS * unit));
     });
@@ -316,7 +375,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
   phrase.bars.forEach((notes) => {
     let onset = duration(0, 1);
     notes.forEach((note) => {
-      const last = offsetsOf(midiNumber(note.pitch!), DURATION_NAMES[note.base]).at(-1)!;
+      const last = lastOffset(note);
       barWidth = Math.max(barWidth, unit + (onset.num / onset.den) * wholeWidth + last + unit);
       onset = add(onset, noteDuration(note));
     });
@@ -327,24 +386,43 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
   const lines: PhraseLine[] = [];
 
   phrase.bars.forEach((notes, b) => {
-    if (b % barsPerLine === 0) lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [] });
+    if (b % barsPerLine === 0) lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [], rests: [] });
     const line = lines[lines.length - 1];
     const start = line.width;
     let onset = duration(0, 1);
 
     for (let n = 0; n < notes.length; n++) {
       const note = notes[n];
-      const midi = midiNumber(note.pitch!);
-      const y = gridSemitone(midi) - midpoint;
       const value = noteDuration(note);
       const xAt = (t: Duration) => start + unit + (t.num / t.den) * wholeWidth;
+
+      if (note.pitch === null) {
+        const lone = notes.length === 1;
+        const kind = lone ? "whole" : REST_KINDS[note.base];
+        const x = lone ? start + barWidth / 2 : xAt(onset);
+        const rest: PhraseRest = { kind, x, y: restY(staffLines, kind), bar: b, note: n };
+        if (note.dots > 0 && !lone) rest.dot = dotAt(x + unit / 2 + DOT_GAP_SPACES * space, rest.y, staffLines, space);
+        line.rests.push(rest);
+        onset = add(onset, value);
+        continue;
+      }
+      const midi = midiNumber(note.pitch);
+      const y = gridSemitone(midi) - midpoint;
+      // A dotted note's dot, right of the head given (its cluster's last), off the lines.
+      const dotted = (head: PhraseHead): PhraseHead =>
+        note.dots === 0
+          ? head
+          : {
+              ...head,
+              dot: dotAt(head.x + headWidth(notation, head.shape) / 2 + DOT_GAP_SPACES * space, y, [...staffLines, ...head.ledgers], space),
+            };
 
       if (note.base === 8) {
         const next = notes[n + 1];
         const onBeat = (4 * onset.num) % onset.den === 0;
-        if (!onBeat || next?.base !== 8) {
+        if (note.dots > 0 || !onBeat || next?.base !== 8 || next.pitch === null || next.dots > 0) {
           const head = placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), xAt(onset), b, n);
-          line.heads.push({ ...head, flagged: true });
+          line.heads.push(dotted({ ...head, flagged: true }));
           onset = add(onset, value);
           continue;
         }
@@ -370,7 +448,8 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
       const stemmed = direction === "up" ? offsets.length - 1 : 0;
       offsets.forEach((offset, i) => {
         const head = placeHead(notation, midi, y, name, direction, xAt(onset) + offset, b, n);
-        line.heads.push(i === stemmed ? head : { ...head, stem: null });
+        const drawn = i === stemmed ? head : { ...head, stem: null };
+        line.heads.push(i === offsets.length - 1 ? dotted(drawn) : drawn);
       });
       onset = add(onset, value);
     }

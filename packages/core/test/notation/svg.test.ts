@@ -206,3 +206,51 @@ test("phraseSceneToSvg draws each hollow head over a white outline, and no fille
   }
   assert.ok(hollow > 0 && filled > 0);
 });
+
+test("phraseSceneToSvg draws one black path per rest, inside the viewBox", () => {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const scene = phraseScene(notation, parsePhrase("c'4 r4 d'8 r8 r8 e'8 | r1 | r2 f'2"), 150);
+  const svg = phraseSceneToSvg(scene, notation);
+  const box = viewBox(svg);
+  groups(svg).forEach(({ offset, svg: g }, i) => {
+    const { rests } = scene.lines[i];
+    const drawn = [...g.matchAll(/<path class="rest" d="[^"]+" fill="([^"]+)" transform="translate\(([^ ]+) ([^)]+)\)/g)];
+    assert.deepEqual(
+      drawn.map((m) => [m[1], Number(m[2]), Number(m[3])]),
+      rests.map((r) => ["#000000", Math.round(r.x * 1000) / 1000, Math.round(-r.y * 1000) / 1000 + 0]),
+      `line ${i + 1}`,
+    );
+    // A quarter, the tallest, reaches 1.5 staff spaces either side of its centre.
+    for (const r of rests) {
+      for (const y of [offset - r.y - 1.5 * space, offset - r.y + 1.5 * space]) {
+        assert.ok(y >= box.y && y <= box.y + box.height, `line ${i + 1}: a ${r.kind} rest outside the viewBox`);
+      }
+    }
+  });
+  assert.equal(scene.lines.flatMap((l) => l.rests).length, 5);
+});
+
+test("phraseSceneToSvg draws one black circle per dot, at the dot, inside the viewBox", () => {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const scene = phraseScene(notation, parsePhrase("c'4. d'8 e'8 f'8 g'4 | ees'2. r4 | r4. a'8 dis'2"), 150);
+  const svg = phraseSceneToSvg(scene, notation);
+  const box = viewBox(svg);
+  let total = 0;
+  groups(svg).forEach(({ offset, svg: g }, i) => {
+    const line = scene.lines[i];
+    const dots = [...line.heads, ...line.rests].flatMap(({ dot }) => (dot ? [dot] : []));
+    const drawn = [...g.matchAll(/<circle class="dot" cx="([^"]+)" cy="([^"]+)" r="([^"]+)" fill="([^"]+)"/g)];
+    assert.deepEqual(
+      drawn.map((m) => [Number(m[1]), Number(m[2]), Number(m[3]), m[4]]),
+      dots.map((d) => [Math.round(d.x * 1000) / 1000, Math.round(-d.y * 1000) / 1000 + 0, 0.25 * space, "#000000"]),
+      `line ${i + 1}`,
+    );
+    for (const d of dots) {
+      for (const y of [offset - d.y - 0.25 * space, offset - d.y + 0.25 * space]) {
+        assert.ok(y >= box.y && y <= box.y + box.height, `line ${i + 1}: a dot outside the viewBox`);
+      }
+    }
+    total += dots.length;
+  });
+  assert.equal(total, 3);
+});
