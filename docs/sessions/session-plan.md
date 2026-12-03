@@ -1477,9 +1477,10 @@ writes the README and adds its picture, and changes no code.
      2026-12-03 and checked again before it is written: the Configurator
      runs on GitHub Pages at `https://configurator.darndestdabbler.org/`,
      linked as the place to try it; the trainer's source is public on
-     GitHub and its web build is not yet hosted anywhere, so the README
-     says to run it from source and gives no link to a running trainer
-     unless one answers by then.
+     GitHub and its web build is not yet hosted, so the README says to
+     run it from source for now and that the trainer will be live on
+     GitHub later (the operator, 2026-12-03), with no link to a running
+     trainer until one answers.
      `chromatic-music-notation-exploration-platform` is not one of the
      four: at most one sentence names it as the landing page and the
      planned host of the notation packs (V9), with no link while its
@@ -1733,7 +1734,10 @@ the phone and the web.
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and
-`version.json` set to 1.0.0. Needs the operator's answer on the web link.
+`version.json` set to 1.0.0. The web link: the operator's word
+(2026-12-03) is that the trainer will be live on GitHub, as the
+Configurator is on GitHub Pages; its address is still the operator's to
+give.
 Then the release session, headed `Release 1.0.0 (release: 1.0.0)` with no
 steps. **Proposed version: 1.0.0, major** — the first public release; no
 release comes before it.
