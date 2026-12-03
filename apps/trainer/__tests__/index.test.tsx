@@ -810,6 +810,37 @@ test("the strip counts the whole scale's groups of two bars, the chromatic one's
   expect(measure().heads.length).toBeGreaterThan(4);
 });
 
+/** Whether Next is shown disabled. */
+const nextDisabled = () => Boolean(button('Next').props.accessibilityState?.disabled);
+
+test("Next is disabled on series 14's last group, the program's last, and a press leaves the place as it was; Back works", async () => {
+  await act(() => settings.update({ series: 14, group: 0 }));
+  await renderPractice();
+  expect(nextDisabled()).toBe(false);
+  await press('Next');
+  expect(screen.getByText('Series 14 · bars 3–4 of 4')).toBeTruthy();
+  expect(nextDisabled()).toBe(true);
+  await press('Next');
+  expect(screen.getByText('Series 14 · bars 3–4 of 4')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 14, group: 1 });
+  await press('Back');
+  expect(screen.getByText('Series 14 · bars 1–2 of 4')).toBeTruthy();
+  expect(nextDisabled()).toBe(false);
+});
+
+test("Next is enabled on series 3's last group, on the song's last group and in à la carte", async () => {
+  await act(() => settings.update({ series: 3, group: 7 }));
+  await renderPractice();
+  expect(nextDisabled()).toBe(false);
+  await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 3 }));
+  expect(screen.getByText('Frère Jacques · bars 7–8 of 8')).toBeTruthy();
+  expect(nextDisabled()).toBe(false);
+  await act(() => settings.update({ series: 14, song: null, group: 1 }));
+  expect(nextDisabled()).toBe(true);
+  await act(() => settings.update({ mode: 'a-la-carte' }));
+  expect(nextDisabled()).toBe(false);
+});
+
 test('holding back goes to the first group', async () => {
   await renderPractice();
   await pressNext(3);
@@ -1192,6 +1223,20 @@ test('a la carte the rows are folded to the notation and the words, and a tap op
   await press('Fold the rows');
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   expect(button(/^Exercise: /)).toBeTruthy();
+});
+
+test('a la carte a Change button on the banner opens the rows, and folding them shows it again; the program shows none', async () => {
+  await renderAlaCarte();
+  expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
+  await press('Change');
+  expect(button('Beamed eighths')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
+  await press('Fold the rows');
+  expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
+  expect(button('Change')).toBeTruthy();
+  await act(() => settings.update({ mode: 'program' }));
+  expect(screen.getByText('Series 1 · Whole notes')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
 });
 
 test('changing a row changes the measure drawn and keeps the parameters; the note count shows its bar', async () => {

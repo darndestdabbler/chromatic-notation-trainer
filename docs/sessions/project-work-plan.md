@@ -62,7 +62,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 48 | Write V7's sessions from Demo 7's feedback | no | 2026-12-01 |
 | 49 | A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback) | no | 2026-12-01 |
 | 50 | The README, with the screenshot, the platform and the road ahead (from the operator's request) | no | 2026-12-03 |
-| 51 | Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback) | — | not declared |
+| 51 | Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback) | no | 2026-12-03 |
 | 52 | A jump to any series (V7 S3, from Demo 7's feedback) | — | not declared |
 | 53 | Rests and dots, drawn, heard and graphed (V7 S4) | — | not declared |
 | 54 | Ties and sixteenths, drawn, heard and graphed (V7 S5) | — | not declared |
@@ -395,3 +395,9 @@ Draw a series' two-bar group in time and larger (V7 S1, Demo 7's items 5 and 4).
 **Releasable: no.**
 
 Rewrite the README so that it shows the trainer, places it among the four main projects of the chromatic-notation work, says plainly that it is a work in progress, and gives an overview of the work ahead. The operator's screenshot D:\chromatic-notation-trainer.png is copied unchanged to docs/images/trainer.png, and README.md is rewritten in the order the session plan gives (what it is, the screenshot, a dated work-in-progress status checked against the code, where it fits with the hosting of each project, how it teaches, the work ahead as a table of slices V7 to V12), keeping Layout, Handoff artifacts, Running it and the licence line, corrected where the code and plan have moved on. No code and no test changes.
+
+### Session 51 — Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback)
+
+**Releasable: no.**
+
+Answer Demo 7's items 1 and 2 in the trainer's practice screen (apps/trainer/src/app/index.tsx). In the training program, Next is greyed out and disabled, its accessibilityState saying so, on the group nextGroup has nothing after (today series 14's last), and only there; Back from it works as before. On à la carte's banner a Change button beside the exercise's words opens its rows, the banner's own tap still opens them, and the button returns when the rows fold; the training program shows none. Each is proved by Jest tests in apps/trainer/__tests__/index.test.tsx.

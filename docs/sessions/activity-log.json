@@ -426,6 +426,13 @@
       "dateTime": "2026-12-03T07:31:34.660000-05:00",
       "task": "Rewrite the README so that it shows the trainer, places it among the four main projects of the chromatic-notation work, says plainly that it is a work in progress, and gives an overview of the work ahead. The operator's screenshot D:\\chromatic-notation-trainer.png is copied unchanged to docs/images/trainer.png, and README.md is rewritten in the order the session plan gives (what it is, the screenshot, a dated work-in-progress status checked against the code, where it fits with the hosting of each project, how it teaches, the work ahead as a table of slices V7 to V12), keeping Layout, Handoff artifacts, Running it and the licence line, corrected where the code and plan have moved on. No code and no test changes.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 51,
+      "dateTime": "2026-12-03T16:26:30.103000-05:00",
+      "task": "Answer Demo 7's items 1 and 2 in the trainer's practice screen (apps/trainer/src/app/index.tsx). In the training program, Next is greyed out and disabled, its accessibilityState saying so, on the group nextGroup has nothing after (today series 14's last), and only there; Back from it works as before. On \u00e0 la carte's banner a Change button beside the exercise's words opens its rows, the banner's own tap still opens them, and the button returns when the rows fold; the training program shows none. Each is proved by Jest tests in apps/trainer/__tests__/index.test.tsx.",
+      "releasable": false
     }
   ]
 }

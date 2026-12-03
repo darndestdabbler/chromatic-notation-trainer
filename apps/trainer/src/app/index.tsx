@@ -397,9 +397,11 @@ export default function PracticeScreen() {
     setCard(undefined);
     if (card !== undefined) void settings.update({ series: card, group: 0 });
   };
+  const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length, state.song ?? undefined);
+  /** The program's last group: Next has nowhere to go. */
+  const atEnd = !alaCarte && !into;
   /** Next: on to the next group, except into a series a scale card comes before, which goes through the card. */
   const next = () => {
-    const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length, state.song ?? undefined);
     if (into && into.series !== state.series && cardBefore(into.series, range)) {
       dispatch({ type: 'pause' });
       setCard(into.series);
@@ -468,16 +470,20 @@ export default function PracticeScreen() {
             ) : rowsOpen ? (
               <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={() => setRowsOpen(false)} />
             ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Exercise: ${pack.manifest.name}, ${paramsInWords(stored.alaCarte)}`}
-                accessibilityHint="Opens the exercise's rows"
-                accessibilityState={{ expanded: false }}
-                onPress={() => setRowsOpen(true)}
-                style={styles.banner}>
-                <Text style={styles.bannerTitle}>{pack.manifest.name}</Text>
-                <Text style={styles.bannerWords}>{paramsInWords(stored.alaCarte)}</Text>
-              </Pressable>
+              // The banner's tap opens the rows, and so does Change beside its words, which shows that it does.
+              <View style={[styles.banner, styles.bannerRow]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Exercise: ${pack.manifest.name}, ${paramsInWords(stored.alaCarte)}`}
+                  accessibilityHint="Opens the exercise's rows"
+                  accessibilityState={{ expanded: false }}
+                  onPress={() => setRowsOpen(true)}
+                  style={styles.bannerText}>
+                  <Text style={styles.bannerTitle}>{pack.manifest.name}</Text>
+                  <Text style={styles.bannerWords}>{paramsInWords(stored.alaCarte)}</Text>
+                </Pressable>
+                <Chip label="Change" onPress={() => setRowsOpen(true)} />
+              </View>
             )}
 
             <View style={styles.strip}>
@@ -640,7 +646,7 @@ export default function PracticeScreen() {
                   large
                   onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
                 />
-                <TransportButton label="Next" glyph="⏭" caption="Next" onPress={next} />
+                <TransportButton label="Next" glyph="⏭" caption="Next" disabled={atEnd} onPress={next} />
                 <TransportButton
                   label={`Speed ${state.speed}x`}
                   glyph={`${state.speed}x`}
@@ -998,6 +1004,7 @@ function TransportButton({
   caption,
   on = false,
   large = false,
+  disabled = false,
   onPress,
   onLongPress,
 }: {
@@ -1007,16 +1014,18 @@ function TransportButton({
   caption: string;
   on?: boolean;
   large?: boolean;
+  disabled?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
 }) {
   return (
-    <View style={styles.transportItem}>
+    <View style={[styles.transportItem, disabled && styles.disabled]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint={hint}
-        accessibilityState={{ selected: on }}
+        accessibilityState={{ selected: on, disabled }}
+        disabled={disabled}
         onPress={onPress}
         onLongPress={onLongPress}
         style={[styles.round, large && styles.roundLarge, on && styles.roundOn]}>
@@ -1107,6 +1116,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#f2f2f2',
   },
+  bannerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bannerText: { flex: 1, gap: 4 },
   bannerTitle: { fontSize: 18, fontWeight: '600' },
   bannerWords: { fontSize: 14, color: '#444444' },
   strip: {
