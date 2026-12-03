@@ -1,0 +1,1173 @@
+{
+  "schemaVersion": 5,
+  "sessions": [
+    {
+      "number": 1,
+      "title": "Author or import the solution plan",
+      "status": "complete",
+      "startedAt": "2026-11-19T06:00:58.219000-05:00",
+      "completedAt": "2026-11-19T06:04:54.939000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "756d58912c3baa25cac7b9728ab4bb7088ae9a48"
+    },
+    {
+      "number": 2,
+      "title": "Challenge the plan, then break it into numbered sessions",
+      "status": "complete",
+      "startedAt": "2026-11-19T06:06:45.749000-05:00",
+      "completedAt": "2026-11-19T06:14:06.636000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "025040c111d0b5d999284754db6e51d441d59382"
+    },
+    {
+      "number": 3,
+      "title": "Skeleton \u2014 the workspace, the core and the app",
+      "status": "complete",
+      "startedAt": "2026-11-19T06:15:43.217000-05:00",
+      "completedAt": "2026-11-19T06:25:52.682000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "0a40194242d8449a5f82624483331127ff1159a0"
+    },
+    {
+      "number": 4,
+      "title": "Packaging \u2014 the source archive",
+      "status": "complete",
+      "startedAt": "2026-11-19T20:23:33.399000-05:00",
+      "completedAt": "2026-11-19T20:27:16.289000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "cf1914026c790dc6bfd94afa702790148cc2f52c"
+    },
+    {
+      "number": 5,
+      "title": "One note on the Kite staff (V0 S2, Demo 1a)",
+      "status": "complete",
+      "startedAt": "2026-11-19T20:39:59.336000-05:00",
+      "completedAt": "2026-11-19T20:58:24.572000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "58e36257b1d64b519efd53eecb77528d74fb0426"
+    },
+    {
+      "number": 6,
+      "title": "It makes a sound (V0 S3, Demo 1b and feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-20T03:25:58.833000-05:00",
+      "completedAt": "2026-11-20T03:46:26.972000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "96606ce32c4a73e749171053bad027f5eada856e"
+    },
+    {
+      "number": 7,
+      "title": "Revise V1 from Demo 1's feedback",
+      "status": "complete",
+      "startedAt": "2026-11-20T05:06:09.993000-05:00",
+      "completedAt": "2026-11-20T05:16:28.157000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "2a3c1de3a92ec4c068e1aaf11129140f83ba89c0"
+    },
+    {
+      "number": 8,
+      "title": "Phrases and durations (V1 S4)",
+      "status": "complete",
+      "startedAt": "2026-11-20T05:19:53.319000-05:00",
+      "completedAt": "2026-11-20T05:38:05.820000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "4d04c64e887e8bc654f34613c14e8b0469db27d7"
+    },
+    {
+      "number": 9,
+      "title": "Series 1 generator and the exercise screen (V1 S5)",
+      "status": "complete",
+      "startedAt": "2026-11-20T16:47:26.212000-05:00",
+      "completedAt": "2026-11-20T17:20:53.412000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 3,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "c6749feae4d77802a3069d14d248385b19eeb819"
+    },
+    {
+      "number": 10,
+      "title": "Keyboard fingering and the piano (V1 S6)",
+      "status": "complete",
+      "startedAt": "2026-11-20T19:26:00.052000-05:00",
+      "completedAt": "2026-11-20T19:38:44.021000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "88033a36e9c09e208058ba2d78a6a2ba8b7fd104"
+    },
+    {
+      "number": 11,
+      "title": "Pack from a URL and the bank builder (V1 S7)",
+      "status": "complete",
+      "startedAt": "2026-11-20T23:35:40.466000-05:00",
+      "completedAt": "2026-11-21T03:31:48.946000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "fce2c72f26a928ad5ac38cfcb924b6f43e552e66"
+    },
+    {
+      "number": 12,
+      "title": "One measure at a time (V1, from session 11's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-21T09:59:48.048000-05:00",
+      "completedAt": "2026-11-21T10:09:43.541000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "d32ef03444eb9b59149e2d968ce654f53af3a183"
+    },
+    {
+      "number": 13,
+      "title": "First oracle check and Demo 2 (V1 S8)",
+      "status": "complete",
+      "startedAt": "2026-11-21T10:22:42.573000-05:00",
+      "completedAt": "2026-11-21T10:56:54.949000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 5,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "803e5a450b1c3d1a59fbabe39b3749d81653ee3d"
+    },
+    {
+      "number": 14,
+      "title": "Write V2's sessions from Demo 2's feedback",
+      "status": "complete",
+      "startedAt": "2026-11-21T10:59:17.422000-05:00",
+      "completedAt": "2026-11-21T11:15:52.237000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "b5810ae72645fdd21f0d0caad6a0c222220eefdc"
+    },
+    {
+      "number": 15,
+      "title": "The exercise measure fits the window (V2, from Demo 2's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-21T11:17:53.096000-05:00",
+      "completedAt": "2026-11-21T11:30:40.521000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "26e52bd81e960a6de000624a9caa78efb103e059"
+    },
+    {
+      "number": 16,
+      "title": "The 45deg-369 pack beside Kite (V2, from the operator's request)",
+      "status": "complete",
+      "startedAt": "2026-11-21T15:20:37.786000-05:00",
+      "completedAt": "2026-11-21T15:35:14.532000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "f6ad06089793c14b3330303a775a2c0d016a9248"
+    },
+    {
+      "number": 17,
+      "title": "One screen \u2014 the practice shell (V2, from the operator's mockup)",
+      "status": "complete",
+      "startedAt": "2026-11-21T16:34:16.975000-05:00",
+      "completedAt": "2026-11-22T02:49:18.484000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 3,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "706ad3b4793098b0bc94119618a88f9b4374eef3"
+    },
+    {
+      "number": 18,
+      "title": "The rows, the two modes and the menu (V2, from the operator's mockup)",
+      "status": "complete",
+      "startedAt": "2026-11-22T04:27:59.063000-05:00",
+      "completedAt": "2026-11-22T05:06:39.316000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "b0735c6f0550a98e4234b4ab63430261d5122353"
+    },
+    {
+      "number": 19,
+      "title": "The mandolin (V2 S1)",
+      "status": "complete",
+      "startedAt": "2026-11-22T05:31:38.314000-05:00",
+      "completedAt": "2026-11-22T07:11:03.247000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "f5d59d91151805d1e5683444744168d91c31c9f5"
+    },
+    {
+      "number": 20,
+      "title": "Series 2\u20133 and the key (V2 S2)",
+      "status": "complete",
+      "startedAt": "2026-11-22T09:29:08.079000-05:00",
+      "completedAt": "2026-11-22T10:00:32.759000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "a6d064629b0c42b7464902bcd3f3010f1f55bd6f"
+    },
+    {
+      "number": 21,
+      "title": "Real audio and Demo 3 (V2 S3)",
+      "status": "complete",
+      "startedAt": "2026-11-22T10:04:52.713000-05:00",
+      "completedAt": "2026-11-22T10:31:27.783000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "a08532646449dadbf5ba319a249c38c3233f9094"
+    },
+    {
+      "number": 22,
+      "title": "The Android development build on this machine (V2 S4)",
+      "status": "complete",
+      "startedAt": "2026-11-22T14:22:21.720000-05:00",
+      "completedAt": "2026-11-22T14:34:01.179000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.38.0",
+      "startCommit": "aca0dae8fe20aabba9d1b8b6d8c61997d09868e9"
+    },
+    {
+      "number": 23,
+      "title": "Write V3's sessions from Demo 3's feedback",
+      "status": "complete",
+      "startedAt": "2026-11-29T06:59:01.299000-05:00",
+      "completedAt": "2026-11-29T16:25:33.183000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "a8e5072ab5bcbae7328a968f599903b6e833c39b"
+    },
+    {
+      "number": 24,
+      "title": "Oval-4-369 and Oval-4-3579 (placeholder, from the operator's request)",
+      "status": "complete",
+      "startedAt": "2026-11-29T17:54:09.620000-05:00",
+      "completedAt": "2026-11-29T18:06:36.541000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "fe12dd05cb4c287c7e328909f3d542efd4974dbf"
+    },
+    {
+      "number": 25,
+      "title": "The repeated heads overlap (V3 S1, from Demo 3's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-29T19:28:45.442000-05:00",
+      "completedAt": "2026-11-30T05:22:04.795000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 4,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "a276a1a3c5c5da634eb5f26518dab018e971aa24"
+    },
+    {
+      "number": 26,
+      "title": "The note sounds when it is shown (V3 S2, from Demo 3's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T05:32:41.754000-05:00",
+      "completedAt": "2026-11-30T05:51:43.421000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 4,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "32d8e984f06cc0f7b86de977699c6c0758466f6b"
+    },
+    {
+      "number": 27,
+      "title": "Series, bar groups and the phase recipe, in the core (V3 S3, from Demo 3's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T05:52:18.481000-05:00",
+      "completedAt": "2026-11-30T05:59:43.468000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "ebf08e13b9b014d118d78f7b53473f5c17c80b81"
+    },
+    {
+      "number": 28,
+      "title": "The practice loop on the screen (V3 S4, from Demo 3's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T06:07:18.585000-05:00",
+      "completedAt": "2026-11-30T06:31:08.496000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "93c97d381affe91b243d2829317eb04a7c5b2e79"
+    },
+    {
+      "number": 29,
+      "title": "The key card, and Demo 4 (V3 S5, from Demo 3's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T07:28:56.038000-05:00",
+      "completedAt": "2026-11-30T07:40:02.513000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "c72a66848e8befdb47ff2d51f5991d44f8d1dfc8"
+    },
+    {
+      "number": 30,
+      "title": "Write V4's sessions from Demo 4's feedback",
+      "status": "complete",
+      "startedAt": "2026-11-30T07:57:13.648000-05:00",
+      "completedAt": "2026-11-30T10:54:28.605000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.40.0",
+      "startCommit": "934fce4737d1bb06da8b9de86f092e6304ee8e4a"
+    },
+    {
+      "number": 31,
+      "title": "The progression, in the core (V4 S1, from Demo 4's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T13:32:09.756000-05:00",
+      "completedAt": "2026-11-30T13:56:45.923000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "2c7e8bd1b4cfc4c14924ab9516d4a2e47429c702"
+    },
+    {
+      "number": 32,
+      "title": "Listen, then your turn, with the click off (V4 S2, from Demo 4's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T14:33:41.405000-05:00",
+      "completedAt": "2026-11-30T14:45:24.723000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "b7cd3970429ff6091821e6a3c6de652bddea91cd"
+    },
+    {
+      "number": 33,
+      "title": "The rhythm graph (V4 S3, from Demo 4's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T14:47:37.600000-05:00",
+      "completedAt": "2026-11-30T14:57:52.446000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "aa7b77f03b3358b6cef2c5a0ab424b2dced5920d"
+    },
+    {
+      "number": 34,
+      "title": "Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T15:11:29.668000-05:00",
+      "completedAt": "2026-11-30T15:22:41.613000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "c936ecf3bf9238ab30934777d7af5475613e55c7"
+    },
+    {
+      "number": 35,
+      "title": "Write V5's sessions from Demo 5's feedback",
+      "status": "complete",
+      "startedAt": "2026-11-30T17:21:46.623000-05:00",
+      "completedAt": "2026-11-30T17:27:01.197000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "74637e3184b3b5ca416e5e38716ab623e35312cb"
+    },
+    {
+      "number": 36,
+      "title": "The rhythm graph restyled, and a short demo of it (V5 S1, from Demo 5's feedback)",
+      "status": "complete",
+      "startedAt": "2026-11-30T19:16:56.302000-05:00",
+      "completedAt": "2026-12-01T01:28:43.264000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 3,
+        "reviewedBy": "darndestdabbler"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "bba6e53c11ae21582871783dc3cf574159179672"
+    },
+    {
+      "number": 37,
+      "title": "A counted lead-in before every pass (V5 S2, from Demo 5's feedback)",
+      "status": "complete",
+      "startedAt": "2026-12-01T01:30:01.922000-05:00",
+      "completedAt": "2026-12-01T01:47:48.296000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "81dd8971bd3cf9483df423f27382e8a3ad7a14f5"
+    },
+    {
+      "number": 38,
+      "title": "A larger graph, a compact screen, and the Metronome beside the instrument (V5 S3, from the feedback after session 37)",
+      "status": "complete",
+      "startedAt": "2026-12-01T02:54:45.366000-05:00",
+      "completedAt": "2026-12-01T03:06:31.982000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "0b38c0199ddad3a33d6ed1e7bc3e222eec16d944"
+    },
+    {
+      "number": 39,
+      "title": "The Metronome governs every click, the count-in's too (V5 S4, from the feedback after session 38)",
+      "status": "complete",
+      "startedAt": "2026-12-01T04:26:59.558000-05:00",
+      "completedAt": "2026-12-01T04:33:14.801000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "4d257c0a6162da98a096e42c3058939f5b021434"
+    },
+    {
+      "number": 40,
+      "title": "Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback)",
+      "status": "complete",
+      "startedAt": "2026-12-01T04:35:16.569000-05:00",
+      "completedAt": "2026-12-01T04:40:54.650000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "6e55949d623489ec46806fa4e52f045aa4c1fb4e"
+    },
+    {
+      "number": 41,
+      "title": "Manual Touch mode (V5 S6, from the operator's request before Demo 6's feedback)",
+      "status": "complete",
+      "startedAt": "2026-12-01T04:48:51.323000-05:00",
+      "completedAt": "2026-12-01T04:53:37.575000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "3c036650e68e495c67ab6b166d2c45a9c15807bc"
+    },
+    {
+      "number": 42,
+      "title": "Write V6's sessions from Demo 6's feedback",
+      "status": "complete",
+      "startedAt": "2026-12-01T06:11:12.892000-05:00",
+      "completedAt": "2026-12-01T06:20:26.702000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "fbe2eb217f52ebf8b54edb4dcf158821f0c36042"
+    },
+    {
+      "number": 43,
+      "title": "A tap chooses the note under it, so Manual Touch works (V6 S1, from Demo 6's feedback)",
+      "status": "complete",
+      "startedAt": "2026-12-01T06:24:09.151000-05:00",
+      "completedAt": "2026-12-01T06:30:11.957000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "7be260ab06a9b1fac2b9c6d34c53708c3578c08b"
+    },
+    {
+      "number": 44,
+      "title": "The first song and the song gate (V6 S2)",
+      "status": "complete",
+      "startedAt": "2026-12-01T07:17:24.495000-05:00",
+      "completedAt": "2026-12-01T07:21:59.589000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "83d1794c36c7209aa48a98015ee6f411312fa50a"
+    },
+    {
+      "number": 45,
+      "title": "The song's keys, parts and passes in the core (V6 S3)",
+      "status": "complete",
+      "startedAt": "2026-12-01T10:20:07.644000-05:00",
+      "completedAt": "2026-12-01T10:27:33.287000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 2,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "550c9e568a1829f3f3e822ce7084f04ef4e77a11"
+    },
+    {
+      "number": 46,
+      "title": "The song screen (V6 S4)",
+      "status": "complete",
+      "startedAt": "2026-12-01T11:38:07.994000-05:00",
+      "completedAt": "2026-12-01T11:51:54.010000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "44c814e30511ac0183ac0b90465688fc266bef35"
+    },
+    {
+      "number": 47,
+      "title": "The oracle over every rhythm and both parts, and Demo 7 (V6 S5)",
+      "status": "complete",
+      "startedAt": "2026-12-01T16:16:24.416000-05:00",
+      "completedAt": "2026-12-01T16:21:45.541000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "5d549b77e5155cdfa98442de9e002933f45ea64a"
+    },
+    {
+      "number": 48,
+      "title": "Write V7's sessions from Demo 7's feedback",
+      "status": "complete",
+      "startedAt": "2026-12-01T20:32:12.462000-05:00",
+      "completedAt": "2026-12-01T20:38:55.995000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "1d9e8c4db2a131087421653cb03b694fd8aca5bf"
+    },
+    {
+      "number": 49,
+      "title": "A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback)",
+      "status": "complete",
+      "startedAt": "2026-12-01T20:40:35.838000-05:00",
+      "completedAt": "2026-12-01T20:49:52.295000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "058e134c13ff5ef1b68f16d7f5646070877b36c5"
+    },
+    {
+      "number": 50,
+      "title": "The README, with the screenshot, the platform and the road ahead (from the operator's request)",
+      "status": "complete",
+      "startedAt": "2026-12-03T07:31:04.513000-05:00",
+      "completedAt": "2026-12-03T12:08:41.707000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.41.0",
+      "startCommit": "38a200858ea2e2a7c124b4242bf4c21fd11c10bf"
+    },
+    {
+      "number": 51,
+      "title": "Next at the program's end, and \u00e0 la carte's Change (V7 S2, from Demo 7's feedback)",
+      "status": "in-progress",
+      "startedAt": "2026-12-03T16:25:56.567000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": null,
+      "startCommit": "4fb2ef3a27b607b9c2622d47cc5416dee887ced7",
+      "frameworkVersion": "3.41.0"
+    },
+    {
+      "number": 52,
+      "title": "A jump to any series (V7 S3, from Demo 7's feedback)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 53,
+      "title": "Rests and dots, drawn, heard and graphed (V7 S4)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 54,
+      "title": "Ties and sixteenths, drawn, heard and graphed (V7 S5)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 55,
+      "title": "The later series, in the core (V7 S6)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 56,
+      "title": "The later series on the screen, the oracle over the new rhythms, and Demo 8 (V7 S7)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 57,
+      "title": "Write V8's sessions from Demo 8's feedback",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    }
+  ]
+}
