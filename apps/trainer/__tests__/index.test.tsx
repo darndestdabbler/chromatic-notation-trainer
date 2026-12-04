@@ -6,12 +6,14 @@ import {
   KEY_COLOURS,
   mandolin,
   midiNumber,
+  paramsInWords,
   phraseEvents,
   phraseScene,
   phraseSceneToSvg,
   piano,
   PRESSED_STROKE,
   scalePhrase,
+  seriesGroups,
   songGroups,
   type ExerciseParams,
   type Phrase,
@@ -100,8 +102,10 @@ const fixedExercise = (series = 1) => generateExercise(curriculum.series[series 
 function measure(testID = 'measure') {
   const { xml, width } = screen.getByTestId(testID).props as { xml: string; width: number };
   const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  // A hollow head is drawn over a white path of its outline: that path is no head.
-  const heads = [...xml.matchAll(/<path (?![^>]*fill="#ffffff")[^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
+  // A hollow head is drawn over a white path of its outline: that path is no head, and nor is a rest.
+  const heads = [...xml.matchAll(/<path (?![^>]*fill="#ffffff")(?![^>]*class="rest")[^>]*transform="translate\(([-\d.]+) /g)].map(
+    (m) => Number(m[1]),
+  );
   const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"[^>]*stroke="[^"]+"/);
   const highlighted = band ? heads.filter((x) => x >= Number(band[1]) && x <= Number(band[1]) + Number(band[2])) : [];
   return { xml, heads, highlighted, left, scale: width / boxWidth };
@@ -1889,4 +1893,160 @@ test('a la carte shows no place dropdown', async () => {
   await act(() => settings.update({ mode: 'a-la-carte' }));
   await render(<PracticeScreen />);
   expect(screen.queryByRole('button', { name: /^Place: / })).toBeNull();
+});
+
+test('the place dropdown lists series 15 to 19 after series 14; choosing series 18 shows its first bar', async () => {
+  await renderPractice();
+  await openPlaces();
+  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+  const from = names.indexOf(seriesPlace(14));
+  expect(names.slice(from, from + 6)).toEqual([14, 15, 16, 17, 18, 19].map(seriesPlace));
+  expect(seriesPlace(15)).toBe('Series 15 · Eighths');
+  expect(seriesPlace(19)).toBe('Series 19 · Syncopation');
+  await press(seriesPlace(18));
+  expect(screen.getByText('Series 18 · bar 1 of 4')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 18, song: null, group: 0 });
+});
+
+type Note = Phrase['bars'][number][number];
+
+/**
+ * Fixes Math.random so the screen's seed gives the later series a group (one bar) whose bar `has` what is looked
+ * for, and keeps that group as the place: the group and its phrase.
+ */
+async function laterSeriesWhere(series: number, has: (bar: Note[]) => boolean) {
+  for (let i = 1; i < 200; i++) {
+    const groups = seriesGroups(series, Math.floor((i / 200) * 2 ** 31), RANGE);
+    const group = groups.findIndex((g) => has(g.phrase.bars[0]));
+    if (group < 0) continue;
+    random.mockReturnValue(i / 200);
+    await act(() => settings.update({ series, group }));
+    return { group, phrase: groups[group].phrase };
+  }
+  throw new Error(`no group of series ${series} has it`);
+}
+
+/** Each note's onset in quarter beats, from the bar's start. */
+function onsets(bar: Note[]): number[] {
+  let beat = 0;
+  return bar.map((n) => {
+    const at = beat;
+    beat += (4 / n.base) * (2 - 0.5 ** n.dots);
+    return at;
+  });
+}
+
+/** The drawn measure's heads of each note of the one-bar phrase, in Oval-4-369 (the scene's heads in its order). */
+function headsOfNote(drawn: ReturnType<typeof measure>, phrase: Phrase) {
+  const scene = phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads;
+  expect(scene).toHaveLength(drawn.heads.length);
+  return (note: number) => drawn.heads.filter((_, k) => scene[k].note === note);
+}
+
+/** A rest after a note, with a note after it. */
+const midRest = (bar: Note[]) => bar.findIndex((n, i) => n.pitch === null && i > 0 && bar[i - 1].pitch !== null && i < bar.length - 1);
+
+test("on series 16 Play lights each note's heads as it is heard and nothing through a rest, the graph's ball crossing it", async () => {
+  const { phrase } = await laterSeriesWhere(16, (bar) => midRest(bar) >= 0);
+  await renderPractice();
+  const bar = phrase.bars[0];
+  const rest = midRest(bar);
+  const at = onsets(bar);
+  const headsOf = headsOfNote(measure(), phrase);
+  await press('Play');
+  let elapsed = 0;
+  const to = async (beat: number) => {
+    await advance(heard(beat) + 20 - elapsed);
+    elapsed = heard(beat) + 20;
+  };
+  const end = at[rest + 1];
+  for (const [i, n] of bar.entries()) {
+    await to(at[i]);
+    if (n.pitch) {
+      expect(measure().highlighted).toEqual(headsOf(i));
+      continue;
+    }
+    // Through the rest nothing is lit, and the ball runs on across its beats.
+    for (const beat of [at[i], (at[i] + end) / 2, end - 0.1]) {
+      if (beat > at[i]) await to(beat);
+      expect(measure().highlighted).toEqual([]);
+      const graph = rhythmGraph(4);
+      expect(graph).toMatchObject({ lit: 0, ball: true });
+      expect(graph.playhead).toBeGreaterThanOrEqual(beat - 0.03);
+      expect(graph.playhead).toBeLessThan(beat + 0.07);
+    }
+  }
+});
+
+test("on series 19 a tied note's heads are lit from its attack until the next attack, the note it is tied to never on its own", async () => {
+  const { phrase } = await laterSeriesWhere(19, (bar) => bar.some((n) => n.tie));
+  await renderPractice();
+  const bar = phrase.bars[0];
+  const tied = bar.findIndex((n) => n.tie);
+  const at = onsets(bar);
+  const headsOf = headsOfNote(measure(), phrase);
+  expect(headsOf(tied)).not.toEqual(headsOf(tied + 1));
+  await press('Play');
+  let elapsed = 0;
+  for (const beat of [at[tied], at[tied + 1], at[tied + 2] - 0.05]) {
+    await advance(heard(beat) + 20 - elapsed);
+    elapsed = heard(beat) + 20;
+    expect(measure().highlighted).toEqual(headsOf(tied));
+  }
+  await advance(heard(at[tied + 2]) + 20 - elapsed);
+  expect(measure().highlighted).toEqual(headsOf(tied + 2));
+});
+
+test("a tap on a rest's place on series 16's measure goes into Manual Touch on the nearest note, sounding and lighting it", async () => {
+  const { phrase } = await laterSeriesWhere(16, (bar) => bar.some((n) => n.pitch === null));
+  await renderPractice();
+  const drawn = measure();
+  const headsOf = headsOfNote(drawn, phrase);
+  const scene = phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads;
+  const rests = [...drawn.xml.matchAll(/<path class="rest"[^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
+  expect(rests.length).toBeGreaterThan(0);
+  for (const x of rests) {
+    // The note whose head is nearest the rest.
+    const nearest = drawn.heads.reduce((a, b, k) => (Math.abs(b - x) < Math.abs(drawn.heads[a] - x) ? k : a), 0);
+    const note = scene[nearest].note;
+    play.mockClear();
+    await fireEvent.press(button(/^Series 16 · bar \d of 4:/), tapAt((x - drawn.left) * drawn.scale));
+    expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
+    expect(measure().highlighted).toEqual(headsOf(note));
+    expect(measure().highlighted.length).toBeGreaterThan(0);
+    expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', midiNumber(phrase.bars[0][note].pitch!))), undefined]]);
+  }
+});
+
+test("a la carte the rhythm row offers the later series' rhythm types: each draws its exercise, is kept, selects alone and fixes the note count", async () => {
+  const types: [ExerciseParams['rhythmType'], string][] = [
+    ['eighths', 'Eighths'],
+    ['rests', 'With rests'],
+    ['dotted', 'Dotted'],
+    ['sixteenths', 'Sixteenths'],
+    ['syncopated', 'Syncopation'],
+  ];
+  const chips = ['Whole', 'Half', 'Quarter', 'Beamed eighths', ...types.map(([, label]) => label)];
+  await renderAlaCarte();
+  await press(/^Exercise: /);
+  for (const [rhythmType, label] of types) {
+    const before = measure().xml;
+    await press(label);
+    const params: ExerciseParams = { ...FOUR_EIGHTHS, rhythm: 'quarter', rhythmType };
+    expect(settings.get().alaCarte).toEqual(params);
+    expect(measure().xml).not.toEqual(before);
+    for (const chip of chips) expect(button(chip).props.accessibilityState.selected).toBe(chip === label);
+    expect(button('Fewer notes').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(button('More notes').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
+    // Folded, the banner's words name the rhythm type.
+    await press('Fold the rows');
+    await press(`Exercise: Oval-4-369, ${paramsInWords(params)}`);
+  }
+  expect(paramsInWords(settings.get().alaCarte)).toMatch(/syncopation$/);
+  await press('Quarter');
+  expect(settings.get().alaCarte).toEqual({ ...FOUR_EIGHTHS, rhythm: 'quarter' });
+  for (const chip of chips) expect(button(chip).props.accessibilityState.selected).toBe(chip === 'Quarter');
+  expect(button('Fewer notes').props.accessibilityState.disabled).toBeFalsy();
+  expect(button('More notes').props.accessibilityState.disabled).toBeFalsy();
 });

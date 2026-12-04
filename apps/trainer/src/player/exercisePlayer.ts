@@ -1,10 +1,13 @@
 import {
+  add,
   barGroups,
   curriculum,
+  duration,
   generateExercise,
   leadInBeats,
   midiNumber,
   nextGroup,
+  noteDuration,
   passEvents,
   piano,
   practicePass,
@@ -32,7 +35,9 @@ import type { Mode } from '@/settings/settingsStore';
 // from an earlier pass is ignored. A touched note leaves playing for Manual
 // Touch, where any note is touched in any order, until Play. The program's
 // place may be a song after its series: the student's part over the melody,
-// Listen sounding both and Your turn the melody alone.
+// Listen sounding both and Your turn the melody alone. A rest lights nothing
+// through its time; a tied note's heads are lit once, at its attack, and stay
+// lit through the note it is tied to.
 
 /** Stopped, playing (Play mode), paused, or in Manual Touch (`touch`): no pass played, the touched note lit. */
 export type Status = 'stopped' | 'playing' | 'paused' | 'touch';
@@ -91,13 +96,15 @@ export interface PlayerState {
 
 export type Sound = { kind: 'note'; midi: number } | { kind: 'click'; accent: boolean };
 
-/** One thing due in a pass: what to sound, the head lit from then, or the pass's end. */
+/** One thing due in a pass: what to sound, the head lit from then, a rest of the part that unlights it, or the pass's end. */
 export interface Entry {
   /** Seconds from the start of the pass. */
   at: number;
   pass: number;
   sound: Sound | null;
   head: Cursor | null;
+  /** A rest of the group's part starts: its head is unlit until the next note. */
+  rest?: true;
   end: boolean;
 }
 
@@ -247,6 +254,7 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
           ? { ...state, status: 'stopped', played: 0, ...UNLIT, pass: state.pass + 1 }
           : { ...state, played, ...UNLIT, pass: state.pass + 1 };
       }
+      if (entry.rest) return { ...state, head: null };
       if (entry.head === null) return state;
       const { melody, ...head } = entry.head;
       return melody ? { ...state, melodyHead: head } : { ...state, head };
@@ -379,7 +387,8 @@ export function countIn(
  * The current pass, in time order, as the core's `passEvents` gives it for
  * the pass's phase: only with the click on, the count-in's clicks and a click
  * on every beat of the bars, the count-in otherwise silent; the notes sounding
- * only in Listen, the heads lit in both passes, then the end. A song's melody
+ * only in Listen, the heads lit in both passes, each rest of the part
+ * unlighting its head from the rest's start, then the end. A song's melody
  * sounds in both passes, its heads lit in its own notes' time. Played at the
  * state's speed.
  */
@@ -403,9 +412,25 @@ export function timeline(state: PlayerState, instrument: Instrument, range: Pitc
     ...events.clicks.map((c) => entry(c.start, { sound: { kind: 'click', accent: c.accent } })),
     ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
     ...events.heads.map((h) => entry(h.start, { head: { bar: h.bar, note: h.note } })),
+    ...restStarts(group.phrase, pace[1], pace[2]).map((at) => entry(at, { rest: true })),
     ...(melody?.notes ?? []).map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
     ...(melody?.heads ?? []).map((h) => entry(h.start, { head: { bar: h.bar, note: h.note, melody: true } })),
   ]
     .sort((a, b) => a.at - b.at)
     .concat(entry(events.end, { end: true }));
+}
+
+/**
+ * When each rest of the phrase starts, in seconds from the start of a pass at
+ * `bpm` beats of its beat unit with `leadIn` beats of count-in before its bars,
+ * timed as the core's phraseEvents times the notes.
+ */
+function restStarts(phrase: Phrase, bpm: number, leadIn: number): number[] {
+  const starts: number[] = [];
+  let elapsed = duration(0, 1);
+  for (const note of phrase.bars.flat()) {
+    if (note.pitch === null) starts.push(((leadIn + (elapsed.num * phrase.time.beatUnit) / elapsed.den) * 60) / bpm);
+    elapsed = add(elapsed, noteDuration(note));
+  }
+  return starts;
 }

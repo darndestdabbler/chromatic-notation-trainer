@@ -666,6 +666,96 @@ test('the playhead is none stopped, paused or before the pass is heard, negative
   expect(playhead(state, RANGE, IN + 4.5)).toBe(4);
 });
 
+type Note = ReturnType<typeof seriesGroups>[number]['phrase']['bars'][number][number];
+
+/** A seed and a group of a later series whose bar `has` what is looked for, playing. */
+function playingWhere(series: number, has: (bar: Note[]) => boolean): PlayerState {
+  for (let seed = 0; seed < 200; seed++) {
+    const group = seriesGroups(series, seed, RANGE).findIndex((g) => has(g.phrase.bars[0]));
+    if (group >= 0) return run(initialState(seed, { series, group }), { type: 'play' });
+  }
+  throw new Error(`no group of series ${series} has it`);
+}
+
+/** Each note's onset in quarter beats, from the bar's start. */
+function onsets(bar: Note[]): number[] {
+  let beat = 0;
+  return bar.map((n) => {
+    const at = beat;
+    beat += (4 / n.base) * (2 - 0.5 ** n.dots);
+    return at;
+  });
+}
+
+test('a rest lights no head: the note before it stays lit to its start, nothing through it, and the next note lights again', () => {
+  const state = playingWhere(16, (bar) => bar.some((n, i) => n.pitch === null && i > 0 && bar[i - 1].pitch !== null && i < bar.length - 1));
+  const bar = groups(state, RANGE)[state.group].phrase.bars[0];
+  const rest = bar.findIndex((n, i) => n.pitch === null && i > 0 && bar[i - 1].pitch !== null);
+  const at = onsets(bar);
+  const entries = timeline(state, mandolin, RANGE);
+  // No head entry is a rest's; a rest entry at its start.
+  expect(entries.filter((e) => e.head).map((e) => e.head!.note)).toEqual(bar.flatMap((n, i) => (n.pitch ? [i] : [])));
+  expect(entries.filter((e) => e.rest).map((e) => e.at)).toEqual(bar.flatMap((n, i) => (n.pitch ? [] : [IN + at[i]])));
+  expect(tickUntil(state, IN + at[rest] - 0.001).head).toEqual({ bar: 0, note: rest - 1 });
+  expect(tickUntil(state, IN + at[rest] + 0.001).head).toBeNull();
+  const next = bar.findIndex((n, i) => i > rest && n.pitch !== null);
+  expect(tickUntil(state, IN + at[next] + 0.001).head).toEqual({ bar: 0, note: next });
+  // The playhead, and the graph's ball with it, runs on through the rest's beats.
+  const end = rest + 1 < bar.length ? at[rest + 1] : 4;
+  const through = [0, 0.25, 0.5, 0.75, 1].map((f) => at[rest] + f * (end - at[rest]));
+  expect(through.map((beat) => playhead(state, RANGE, IN + beat))).toEqual(through);
+  // In Your turn too.
+  expect(tickUntil(tickPass(state), IN + at[rest] + 0.001).head).toBeNull();
+});
+
+test('a tied note is lit once at its attack and stays lit through the note it is tied to, sounding once for both', () => {
+  const state = playingWhere(19, (bar) => bar.some((n) => n.tie));
+  const bar = groups(state, RANGE)[state.group].phrase.bars[0];
+  const tied = bar.findIndex((n) => n.tie);
+  const at = onsets(bar);
+  const entries = timeline(state, mandolin, RANGE);
+  const heads = entries.filter((e) => e.head).map((e) => e.head!.note);
+  expect(heads).toContain(tied);
+  expect(heads).not.toContain(tied + 1);
+  expect(heads).toHaveLength(bar.length - 1);
+  // One note sounds for the tied note, none at the note it is tied to.
+  expect(kinds(entries).notes).toEqual(at.filter((_, i) => i !== tied + 1).map((t) => t + IN));
+  const sounded = entries.find((e) => e.sound?.kind === 'note' && e.at === IN + at[tied])!;
+  expect(sounded.sound).toEqual({ kind: 'note', midi: midiNumber(bar[tied].pitch!) });
+  // Lit from its attack until the next attack, through the tie.
+  for (const t of [at[tied], at[tied + 1], at[tied + 2] - 0.001]) {
+    expect(tickUntil(state, IN + t + 0.0001).head).toEqual({ bar: 0, note: tied });
+  }
+  expect(tickUntil(state, IN + at[tied + 2] + 0.0001).head).toEqual({ bar: 0, note: tied + 2 });
+});
+
+test("a dotted and a sixteenths group's heads are lit at each note's onset, at the speed", () => {
+  for (const series of [17, 18]) {
+    const state = playingWhere(series, () => true);
+    for (const speed of [1, 2] as const) {
+      const at = reduce(state, { type: 'setSpeed', speed });
+      const bar = groups(at, RANGE)[at.group].phrase.bars[0];
+      const heads = kinds(timeline(at, mandolin, RANGE)).heads;
+      expect(heads.map(([t]) => (t as number) * speed)).toEqual(onsets(bar).map((t) => t + IN));
+      expect(heads.map(([, head]) => head)).toEqual(bar.map((_, note) => ({ bar: 0, note })));
+    }
+  }
+  // The sixteenths and dotted rhythms do come up.
+  expect(playingWhere(18, (bar) => bar.some((n) => n.base === 16))).toBeTruthy();
+  expect(playingWhere(17, (bar) => bar.some((n) => n.dots === 1))).toBeTruthy();
+});
+
+test("a touch on any pitched note of series 15 to 19 sounds that note's pitch", () => {
+  for (const series of [15, 16, 17, 18, 19]) {
+    for (const [group, g] of seriesGroups(series, 5, RANGE).entries()) {
+      const state = initialState(5, { series, group });
+      g.phrase.bars[0].forEach((n, note) => {
+        if (n.pitch) expect(soundAt(state, RANGE, { bar: 0, note })).toBe(midiNumber(n.pitch));
+      });
+    }
+  }
+});
+
 test('reached counts the entries a fake audio clock has come to: none before its time, each from it', () => {
   const state = tickPass(run(initialState(5, { ...QUARTERS }), { type: 'play' }));
   const entries = timeline(state, mandolin, RANGE);

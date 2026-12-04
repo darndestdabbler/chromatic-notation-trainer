@@ -1035,3 +1035,74 @@ and fills in the table above, before session 48, which plans from it.
    drawn in time, as the song's staves are, or each bar centred within its
    own bar lines.
 
+## Demo 8 (2026-12-04)
+
+The end of V7, Demo 7's feedback put in and the later series added:
+sessions 48–56 together — V7 planned from Demo 7's feedback (48); a
+series' two-bar group drawn in time and larger, no note past its bar line
+(49); the README (50, nothing new on the screen); **Next** greyed on the
+program's last group and à la carte's **Change** button (51); the strip's
+place dropdown, to jump to any series or to *Frère Jacques* (52); rests
+and dots (53), ties and sixteenths (54) drawn, heard and graphed; the
+later series 15–19 in the core (55); and those series on the screen, in à
+la carte's rhythm row and in the oracle (56).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 7
+  (no native module has changed since session 22, so the installed build
+  serves; rebuild with `npx expo run:android --device` only if one has),
+  then `npx expo start` and open the app in the development build.
+
+**Look at and listen for.** On the phone and on the web, in the training
+program:
+
+- **The two-bar groups, larger** (Demo 7's items 4 and 5): series 7 and
+  series 14's bars 1–2 and 3–4 drawn larger than before, the notes closer
+  together, and every note inside its own bar. On series 14 · bars 3–4,
+  bar 3's last quarter sits before the bar line, not beside bar 4's whole
+  note.
+- **The program's end** (item 1): on series 19's last group, "Series 19 ·
+  bar 4 of 4", now the program's last, **Next** is greyed out and does
+  nothing; **Back** still works.
+- **À la carte's Change** (item 2): in à la carte (Settings), a **Change**
+  button beside the exercise's words opens the rows; **Done** folds them.
+  The **Rhythm** row now offers, after Whole, Half, Quarter and Beamed
+  eighths, the later series' rhythms — **Eighths**, **With rests**,
+  **Dotted**, **Sixteenths** and **Syncopation** — each a 4/4 bar, the
+  note count fixed at four while one is chosen; **Quarter** brings back
+  the plain rhythm and the note count.
+- **The jump** (item 3): the strip's place ("Series 1 · bar 1 of 8") opens
+  the program's places, the current one marked. Choose any series — 12,
+  say, or 18 — and then *Frère Jacques*, the song after series 3, to jump
+  straight there; a press outside the list closes it.
+- **Series 15–19**, after series 14 (the C major card before series 15):
+  **Eighths**, **Rests**, **Dotted rhythms**, **Sixteenths** and
+  **Syncopation**, four different pitches of C major a bar. Look at the
+  beams over eighths and sixteenths, the flags on a lone eighth or
+  sixteenth, the rests, the dots, and the ties across the beat; listen to
+  each rhythm in Listen, and watch the rhythm graph follow it. Through a
+  **rest** nothing is lit and the graph's ball runs on across its beats; a
+  **tied note** is lit once, at its attack, and stays lit through the
+  note it is tied to, heard as one note. Tap a note, and near a rest:
+  Manual Touch lights and sounds the nearest note, never the rest. Do all
+  of this on the **piano** and then on the **mandolin**.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound;
+- **lit before heard**: whether any head is lit before its note is heard,
+  on series 15–19 above all;
+- **drift**: with the **Metronome** on, over one minute at 1x (60 beats a
+  minute), how far the clicks drift from a reference metronome started
+  with them.
+
+| | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x (Metronome on) |
+|---|---|---|---|
+| Phone (development build) | | | |
+| Web | | | |
+
+**Feedback.** The operator writes Demo 8's feedback under this heading,
+and fills in the table above, before session 57, which plans from it.
+

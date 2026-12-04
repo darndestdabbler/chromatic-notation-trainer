@@ -1,13 +1,16 @@
 // The core's scene against the LilyPond engine (tools/oracle.mjs): the
 // chromatic sequence in quarters (V3's series 1 quarter round), a phrase in
 // every rhythm the renderer draws (a whole note, halves, quarters and beamed
-// eighths), and Frère Jacques' melody and both its parts in each of piano's
-// keys, each engraved on LilyPond 2.24.2 (the lilypond on PATH) and on
-// 2.26.0 (CNB_LILYPOND_2_26), each head's pitch, staff position, colour and
-// hollowness compared with the scene's. Only noteheads are harvested, so the
-// eighths' beams are engraved but not compared. A repeat-mode note the scene draws
-// as several heads is one engraved notehead, so each of its heads is
-// compared with that one. It runs for Kite 4-369 and for Oval-3-3579, whose
+// eighths), a phrase of the later series' rhythms (rests, dotted notes, ties
+// across the beat and the bar line, and sixteenths beamed and flagged), and
+// Frère Jacques' melody and both its parts in each of piano's keys, each
+// engraved on LilyPond 2.24.2 (the lilypond on PATH) and on 2.26.0
+// (CNB_LILYPOND_2_26), each head's pitch, staff position, colour and
+// hollowness compared with the scene's. Only noteheads are harvested, so
+// beams, flags, ties and rests are engraved but not compared: a rest has no
+// notehead, so a bar's noteheads are matched to its pitched notes in order.
+// A repeat-mode note the scene draws as several heads is one engraved
+// notehead, so each of its heads is compared with that one. It runs for Kite 4-369 and for Oval-3-3579, whose
 // heads the engine places by their pitch point, not their centre. A Kite half
 // and whole note's heads are compared across, as offsets from the first head
 // in head widths. Needs
@@ -70,6 +73,15 @@ const PHRASES: { name: string; phrase: Phrase }[] = [
     name: "a whole, two halves, four quarters and eight eighths",
     phrase: parsePhrase("\\time 4/4 c'1 | g2 e''2 | b4 d''4 f'4 a'4 | c'8 d'8 e'8 f'8 g'8 a'8 b'8 c''8"),
   },
+  {
+    // A quarter rest, a dotted quarter with a flagged eighth; a tie across beat 2 and one across the bar line; a
+    // beamed beat of four sixteenths, a dotted eighth beamed with a sixteenth, an eighth rest, a flagged sixteenth
+    // and a sixteenth rest.
+    name: "rests, dotted notes, ties and sixteenths",
+    phrase: parsePhrase(
+      "\\time 4/4 c'4 r4 e'4. f'8 | g'8 a'8~ a'8 b'8 c''2~ | c''4 d''16 e''16 f''16 g''16 a'8. b'16 r8 d'16 r16",
+    ),
+  },
   ...piano.keys.flatMap((key) => {
     const root = songIn("frere-jacques", key, "root", piano);
     return [
@@ -94,37 +106,44 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
   const highest = Math.max(...line.staffLines);
 
   // A note may be drawn as several heads (a repeat-mode half or whole note),
-  // but every note has at least one, and no head is of anything else.
+  // but every pitched note has at least one, and no head is of anything else (a rest has none).
   test(`${packName}, ${name}: the scene draws the phrase on one line, heads for every note and none other`, () => {
     assert.equal(more.length, 0);
-    const notes = phrase.bars.flatMap((bar, b) => bar.map((_, n) => `${b}:${n}`));
+    const notes = phrase.bars.flatMap((bar, b) => bar.flatMap((note, n) => (note.pitch ? [`${b}:${n}`] : [])));
     assert.ok(notes.length > 0, "the phrase has no notes");
     assert.deepEqual([...new Set(line.heads.map((h) => `${h.bar}:${h.note}`))].sort(), [...notes].sort());
   });
 
-  /** The phrase engraved with this lilypond, each bar's notes in order. */
-  function engrave(lilypond: string | undefined, version: string, from: string): EngravedHead[][] {
+  /**
+   * The phrase engraved with this lilypond, each bar's noteheads by its notes' places in the bar: a bar's
+   * noteheads, in beat order, are its pitched notes' in order, and a rest has none.
+   */
+  function engrave(lilypond: string | undefined, version: string, from: string): (EngravedHead | undefined)[][] {
     assert.ok(lilypond, `${from} is not set: it names LilyPond ${version}'s lilypond executable`);
     const reported = execFileSync(lilypond, ["--version"], { encoding: "utf8", timeout: 60_000 }).split("\n")[0];
     assert.ok(reported.includes(`GNU LilyPond ${version}`), `${from} is ${reported.trim()}, not ${version}`);
     const engraved: EngravedHead[] = oracle(printPhrase(phrase), { pack, lilypond });
-    assert.equal(engraved.length, phrase.bars.flat().length, "engraved notes");
+    assert.equal(engraved.length, phrase.bars.flat().filter((n) => n.pitch).length, "engraved notes");
     return phrase.bars.map((notes, b) => {
       const heads = engraved.filter((h) => h.measure === b + 1).sort((x, y) => x.beat - y.beat);
-      assert.equal(heads.length, notes.length, `bar ${b + 1}: engraved notes`);
-      return heads;
+      assert.equal(heads.length, notes.filter((n) => n.pitch).length, `bar ${b + 1}: engraved notes`);
+      let next = 0;
+      return notes.map((n) => (n.pitch ? heads[next++] : undefined));
     });
   }
 
   for (const { version, lilypond, from } of VERSIONS) {
     describe(`${packName}, ${name}, on the engine on LilyPond ${version}`, () => {
-      let bars: EngravedHead[][] | undefined;
+      let bars: (EngravedHead | undefined)[][] | undefined;
       const engraved = () => (bars ??= engrave(lilypond, version, from));
       const each = (check: (scene: (typeof line.heads)[number], engine: EngravedHead, at: string) => void) => {
         const engravedBars = engraved();
         assert.ok(line.heads.length > 0, "the scene has no heads to compare");
         for (const head of line.heads) {
-          check(head, engravedBars[head.bar][head.note], `bar ${head.bar + 1}, note ${head.note + 1}`);
+          const at = `bar ${head.bar + 1}, note ${head.note + 1}`;
+          const engine = engravedBars[head.bar][head.note];
+          assert.ok(engine, `${at}: the scene draws a head where the engine engraves none`);
+          check(head, engine, at);
         }
       };
 

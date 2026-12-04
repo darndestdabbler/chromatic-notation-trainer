@@ -120,6 +120,14 @@ const RHYTHMS: [Rhythm, string, number][] = [
   ['quarter', 'Quarter', 4],
   ['eighth', 'Beamed eighths', 8],
 ];
+/** The rhythm types past the uniform one, each with its caption: a 4/4 bar of four quarters' pitches in a pattern. */
+const RHYTHM_TYPES: [ExerciseParams['rhythmType'], string][] = [
+  ['eighths', 'Eighths'],
+  ['rests', 'With rests'],
+  ['dotted', 'Dotted'],
+  ['sixteenths', 'Sixteenths'],
+  ['syncopated', 'Syncopation'],
+];
 /** The song's parts, each with its caption. */
 const PARTS: [Part, string][] = [
   ['root', 'Root'],
@@ -245,8 +253,8 @@ export default function PracticeScreen() {
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
   const pass = practice(state);
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
-  // The note lit, else the group's first: the fingering picture shows it, of the song's part.
-  const cursor = state.head ?? { bar: 0, note: 0 };
+  // The note lit, else the group's first note (not a rest): the fingering picture shows it, of the song's part.
+  const cursor = state.head ?? { bar: 0, note: phrase.bars[0].findIndex((n) => n.pitch !== null) };
   const written = midiNumber(phrase.bars[cursor.bar][cursor.note].pitch!);
   // A song's keyboard spans the whole song, whose octave the instrument's range decides.
   const keys = useMemo(() => {
@@ -720,8 +728,9 @@ export default function PracticeScreen() {
 
 /**
  * The à la carte rows (the mockup's frame 2): the notation, the sequence, the
- * rhythm and the note count with the bar it makes. Each change is stored, and
- * the screen follows it.
+ * rhythm and the note count with the bar it makes. The rhythm is a note value,
+ * every note of the bar alike, or one of the later series' rhythm types, a 4/4
+ * bar whose note count is fixed. Each change is stored, and the screen follows it.
  */
 function Rows({
   pack,
@@ -737,6 +746,8 @@ function Rows({
 }) {
   const change = (next: Partial<ExerciseParams>) => void settings.update({ alaCarte: { ...params, ...next } });
   const count = params.notesPerMeasure;
+  // Every note of the bar alike: the note count may change.
+  const uniform = params.rhythmType === 'uniform';
   const base = RHYTHMS.find(([r]) => r === params.rhythm)![2];
   const time = barTime(count, base);
   // The bundled packs, and the current one when it was loaded from a URL.
@@ -771,15 +782,38 @@ function Rows({
       </Row>
       <Row label="Rhythm">
         {RHYTHMS.map(([value, label]) => (
-          <Chip key={value} label={label} selected={params.rhythm === value} onPress={() => change({ rhythm: value })} />
+          <Chip
+            key={value}
+            label={label}
+            selected={uniform && params.rhythm === value}
+            onPress={() => change({ rhythm: value, rhythmType: 'uniform' })}
+          />
+        ))}
+        {RHYTHM_TYPES.map(([value, label]) => (
+          <Chip
+            key={value}
+            label={label}
+            selected={params.rhythmType === value}
+            onPress={() => change({ notesPerMeasure: 4, rhythm: 'quarter', rhythmType: value })}
+          />
         ))}
       </Row>
       <Row label="Note count">
-        <Chip label="−" name="Fewer notes" disabled={count <= 1} onPress={() => change({ notesPerMeasure: count - 1 })} />
+        <Chip
+          label="−"
+          name="Fewer notes"
+          disabled={!uniform || count <= 1}
+          onPress={() => change({ notesPerMeasure: count - 1 })}
+        />
         <Text style={styles.count} accessibilityLabel={`Note count: ${count}`}>
           {count}
         </Text>
-        <Chip label="+" name="More notes" disabled={count >= 8} onPress={() => change({ notesPerMeasure: count + 1 })} />
+        <Chip
+          label="+"
+          name="More notes"
+          disabled={!uniform || count >= 8}
+          onPress={() => change({ notesPerMeasure: count + 1 })}
+        />
         <Text style={styles.rowNote}>
           = one {time.beats}/{time.beatUnit} bar
         </Text>
