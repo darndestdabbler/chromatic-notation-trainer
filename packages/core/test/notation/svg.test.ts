@@ -133,7 +133,7 @@ test("phraseSceneToSvg draws a head path per head, a stem rect per stem, a polyg
         const g = parts[i].svg;
         assert.equal(count(g, "path"), line.heads.length + line.heads.filter(isHollow).length, name);
         assert.equal(count(g, "rect"), line.heads.filter((h) => h.stem).length, name);
-        assert.equal(count(g, "polygon"), line.beams.length + line.heads.filter((h) => h.flagged).length, name);
+        assert.equal(count(g, "polygon"), line.beams.length + line.heads.reduce((sum, h) => sum + h.flags, 0), name);
         const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length, 0);
         assert.equal(count(g, "line"), line.staffLines.length + ledgers + line.barLines.length, name);
         line.heads.forEach((h) => assert.match(g, new RegExp(`<path [^>]*fill="${h.color}"`), name));
@@ -253,4 +253,74 @@ test("phraseSceneToSvg draws one black circle per dot, at the dot, inside the vi
     total += dots.length;
   });
   assert.equal(total, 3);
+});
+
+test("phraseSceneToSvg draws one black crescent path per tie, from its x1 to its x2, inside the viewBox", () => {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const scene = phraseScene(notation, parsePhrase("c'2 c''2~ | c''4 d'4~ d'2 | e'1~ | e'1"), 1);
+  const svg = phraseSceneToSvg(scene, notation);
+  const box = viewBox(svg);
+  let total = 0;
+  groups(svg).forEach(({ offset, svg: g }, i) => {
+    const { ties } = scene.lines[i];
+    const drawn = [...g.matchAll(/<path class="tie" d="M ([^ ]+) ([^ ]+) Q [^ ]+ [^ ]+ ([^ ]+) [^ ]+ Q [^"]+ Z" fill="([^"]+)"/g)];
+    assert.deepEqual(
+      drawn.map((m) => [Number(m[1]), Number(m[2]), Number(m[3]), m[4]]),
+      ties.map((t) => [Math.round(t.x1 * 1000) / 1000, Math.round(-t.y * 1000) / 1000 + 0, Math.round(t.x2 * 1000) / 1000, "#000000"]),
+      `line ${i + 1}`,
+    );
+    // A tie bows at most a staff space beyond its ends.
+    for (const t of ties) {
+      for (const y of [offset - t.y - space, offset - t.y + space]) {
+        assert.ok(y >= box.y && y <= box.y + box.height, `line ${i + 1}: a tie outside the viewBox`);
+      }
+    }
+    total += ties.length;
+  });
+  // A line a bar: the two ties across a break in two pieces each, and the one inside bar 2.
+  assert.equal(scene.lines.length, 4);
+  assert.equal(total, 5);
+});
+
+test("phraseSceneToSvg bows a tie away from the heads, about 0.2 staff spaces thick at its middle and thin at its ends", () => {
+  const space = notation.staff.semitonesPerStaffSpace;
+  // c' stems up, so its tie is below the heads: it bows down, which is SVG's +y.
+  for (const [text, sign] of [["c'4~ c'4 d'2", 1], ["c''4~ c''4 d''2", -1]] as const) {
+    const scene = phraseScene(notation, parsePhrase(text), Infinity);
+    const [tie] = scene.lines[0].ties;
+    const [{ svg: g }] = groups(phraseSceneToSvg(scene, notation));
+    const m = g.match(/<path class="tie" d="M ([^ ]+) ([^ ]+) Q ([^ ]+) ([^ ]+) ([^ ]+) ([^ ]+) Q ([^ ]+) ([^ ]+) ([^ ]+) ([^ ]+) Z"/)!;
+    const [x1, y, , outer, x2, y2, , inner, x3, y3] = m.slice(1).map(Number);
+    // Both curves run between the tie's two ends, which meet: thin there.
+    assert.deepEqual([x2, y2, x3, y3], [Math.round(tie.x2 * 1000) / 1000, y, x1, y], text);
+    // A quadratic curve's middle lies halfway to its control point.
+    const [outerMid, innerMid] = [(outer - y) / 2, (inner - y) / 2];
+    assert.ok(sign * outerMid >= 0.5 * space - 1e-3 && sign * outerMid <= space + 1e-3, `${text}: the bow away from the heads`);
+    assert.ok(sign * innerMid > 0, `${text}: the inner curve bows the same way`);
+    assert.ok(Math.abs(sign * (outerMid - innerMid) - 0.2 * space) < 0.01, `${text}: 0.2 staff spaces thick`);
+  }
+});
+
+test("phraseSceneToSvg draws a lone sixteenth's two flags, a group of four sixteenths' two beams, and a sixteenth rest, inside the viewBox", () => {
+  const space = notation.staff.semitonesPerStaffSpace;
+  for (const [text, polygons, rests] of [
+    ["c'4 c''16 r16 r8 c'2", 2, 2],
+    ["c'16 d'16 e'16 f'16 g'2.", 2, 0],
+    ["c''16 r16 r8 a'16 b'16 c''16 d''16 c''2", 4, 2],
+  ] as const) {
+    const scene = phraseScene(notation, parsePhrase(text), Infinity);
+    const svg = phraseSceneToSvg(scene, notation);
+    const box = viewBox(svg);
+    const [{ offset, svg: g }] = groups(svg);
+    const [line] = scene.lines;
+    assert.equal(count(g, "polygon"), polygons, text);
+    const drawn = [...g.matchAll(/<path class="rest" d="([^"]+)"/g)];
+    assert.equal(drawn.length, rests, text);
+    const ys = [
+      ...line.heads.flatMap((h) => (h.stem ? [h.stem.y2] : [])),
+      ...line.beams.flatMap((b) => [b.y1, b.y2]),
+      ...line.rests.flatMap((r) => [r.y - 1.5 * space, r.y + 1.5 * space]),
+    ].map((y) => offset - y);
+    for (const y of ys) assert.ok(y >= box.y && y <= box.y + box.height, `${text}: ${y} outside the viewBox`);
+  }
 });

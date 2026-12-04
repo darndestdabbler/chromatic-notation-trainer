@@ -304,3 +304,45 @@ test("rhythmGraphSvg at a negative playhead, the count-in, has the ball waiting 
     }
   }
 });
+
+// ---- Ties and sixteenths ----------------------------------------------------
+
+test("rhythmGraph graphs a tied note as one, with a bump on each beat held through and no attack or flash at the tie's end", () => {
+  assert.deepEqual(spans("c'2~ c'4 d'4"), [[0, 3], [3, 4]]);
+  const tied = svgOf("c'2~ c'4 d'4");
+  for (const held of [1, 2]) {
+    assert.ok(tallest(tied, held - 0.1, held + 0.5) > tallest(tied, held - 0.5, held - 0.2), `a bump on beat ${held}`);
+  }
+  // At beat 2, where an untied note would start, only a held beat's bump.
+  assert.ok(tallest(tied, 2, 2.5) < tallest(svgOf("c'2 c'4 d'4"), 2, 2.5), "no start's peak at the tie's end");
+  // Just past it: lit as the note goes on sounding, and no flash.
+  const past = svgOf("c'2~ c'4 d'4", 2.05);
+  assert.deepEqual(parts(past, "flash"), []);
+  assert.equal(parts(past, "lit").length, 3);
+  assert.deepEqual(parts(past, "ball"), []);
+});
+
+test("rhythmGraph graphs a note tied across the bar line as one, its bump on the next bar's first beat", () => {
+  assert.deepEqual(spans("c'2. c'4~ | c'2 d'2"), [[0, 3], [3, 6], [6, 8]]);
+  const tied = svgOf("c'2. c'4~ | c'2 d'2");
+  for (const held of [4, 5]) {
+    assert.ok(tallest(tied, held - 0.1, held + 0.5) > tallest(tied, held - 0.5, held - 0.2), `a bump on beat ${held}`);
+  }
+  assert.ok(tallest(tied, 4, 4.5) < tallest(svgOf("c'2. c'4 | c'2 d'2"), 4, 4.5), "no downbeat's peak at the tie's end");
+  assert.deepEqual(parts(svgOf("c'2. c'4~ | c'2 d'2", 4.05), "flash"), []);
+});
+
+test("rhythmGraph gives each sixteenth its own attack and flash, seen apart from the next's", () => {
+  const phrase = "c'16 d'16 e'16 f'16 g'4 a'2";
+  assert.deepEqual(spans(phrase), [[0, 0.25], [0.25, 0.5], [0.5, 0.75], [0.75, 1], [1, 2], [2, 4]]);
+  // At 100 pixels a beat, 25 bars a beat: six or seven to a sixteenth.
+  const drawn = bars(svgOf(phrase));
+  for (const start of [0.25, 0.5, 0.75]) {
+    const first = drawn.findIndex((b) => b.beat >= start - 1e-6);
+    assert.ok(drawn[first].reach > drawn[first - 1].reach, `the attack at ${start} taller than the bar before it`);
+  }
+  for (const start of [0, 0.25, 0.5, 0.75]) {
+    const flashes = parts(svgOf(phrase, start + 0.01), "flash").map((f) => Number(f.x));
+    assert.ok(flashes.some((x) => Math.abs(x - (start - 0.1) * 100) < 1e-6), `a flash at ${start}`);
+  }
+});

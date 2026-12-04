@@ -52,6 +52,7 @@ export type {
   Scene,
   SceneHead,
   SceneStem,
+  Tie,
 } from "./notation/scene";
 export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";
 export { colourblindSafe, OKABE_ITO } from "./notation/palette";

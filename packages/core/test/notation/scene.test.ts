@@ -247,10 +247,10 @@ test("phraseScene beams every eighth pair, both stems turned the way of the note
   for (const { name, phrase } of table) {
     const scene = phraseScene(notation, phrase, Infinity);
     const eighths = phrase.bars.flat().filter((note) => note.base === 8).length;
-    const flagged = heads(scene).filter((h) => h.flagged).length;
+    const flagged = heads(scene).filter((h) => h.flags > 0).length;
     assert.equal(scene.lines.flatMap((l) => l.beams).length, (eighths - flagged) / 2, name);
     for (const line of scene.lines) {
-      const beamed = line.heads.filter((h) => noteOf(phrase, h).base === 8 && !h.flagged);
+      const beamed = line.heads.filter((h) => noteOf(phrase, h).base === 8 && h.flags === 0);
       line.beams.forEach((beam, i) => {
         const [a, b] = beamed.slice(2 * i, 2 * i + 2);
         const far = Math.abs(b.y) > Math.abs(a.y) ? b.y : a.y;
@@ -269,17 +269,17 @@ test("phraseScene beams every eighth pair, both stems turned the way of the note
 test("phraseScene flags an eighth that is off the beat or not followed by an eighth, stemmed by its own place", () => {
   const notation = kite();
   const scene = phraseScene(notation, parsePhrase("\\time 4/4 c'8 d'4 e'8 f'2 | g8 a4 b8 c'8 d'4 e'8 | a1 | f'4 e'8 d'8 c'2"), Infinity);
-  const flags = (bar: number) => scene.lines[0].heads.filter((h) => h.bar === bar).map((h) => h.flagged);
+  const flags = (bar: number) => scene.lines[0].heads.filter((h) => h.bar === bar).map((h) => h.flags);
   // A half note's two heads are unflagged.
-  assert.deepEqual(flags(0), [true, false, true, false, false]);
-  assert.deepEqual(flags(1), [true, false, true, true, false, true]);
-  assert.deepEqual(flags(3), [false, false, false, false, false]);
+  assert.deepEqual(flags(0), [1, 0, 1, 0, 0]);
+  assert.deepEqual(flags(1), [1, 0, 1, 1, 0, 1]);
+  assert.deepEqual(flags(3), [0, 0, 0, 0, 0]);
   assert.equal(scene.lines[0].beams.length, 1);
-  for (const head of heads(scene).filter((h) => h.flagged)) {
+  for (const head of heads(scene).filter((h) => h.flags > 0)) {
     assert.equal(head.stem?.direction, head.y < 0 ? "up" : "down");
   }
   // In a table phrase with no eighths, nothing is flagged.
-  assert.ok(heads(phraseScene(notation, table[2].phrase, Infinity)).every((h) => !h.flagged));
+  assert.ok(heads(phraseScene(notation, table[2].phrase, Infinity)).every((h) => h.flags === 0));
 });
 
 test("phraseScene closes every bar with a bar line, its heads between that line and the one before", () => {
@@ -315,17 +315,6 @@ test("phraseScene breaks lines only at bar lines, each fitting the width or hold
       }
       assert.equal(firstBar, phrase.bars.length, `${name} at ${width}`);
     }
-  }
-});
-
-test("phraseScene throws a RangeError naming the bar and note of a tie or a sixteenth", () => {
-  const notation = kite();
-  const cases: [string, RegExp][] = [
-    ["c'2~ c'2 | c'1", /bar 1, note 1: a tie/],
-    ["c'16 d'16 e'8 f'4 g'2", /bar 1, note 1: a 1\/16 note/],
-  ];
-  for (const [text, message] of cases) {
-    assert.throws(() => phraseScene(notation, parsePhrase(text), Infinity), (e: unknown) => e instanceof RangeError && message.test(e.message), text);
   }
 });
 
@@ -422,8 +411,8 @@ const BUNDLED = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
 /** A ledger's length in head widths, as svg.ts draws it. */
 const LEDGER_HEADS = 1.5;
 
-/** One octave of the domain's scale from `lowest` (C4 or C5), one bar of quarters or of eighths. */
-function octavePhrase(domain: "chromatic" | "scale", base: 4 | 8, lowest: number): Phrase {
+/** One octave of the domain's scale from `lowest` (C4 or C5), one bar of quarters, eighths or sixteenths. */
+function octavePhrase(domain: "chromatic" | "scale", base: 4 | 8 | 16, lowest: number): Phrase {
   const pitches = scaleOctave(domain, "C", { lowest, highest: lowest + 12 });
   return {
     time: { beats: pitches.length, beatUnit: base },
@@ -451,9 +440,9 @@ test("phraseScene keeps a gap between each note's heads, stem and ledgers and th
   for (const id of BUNDLED) {
     const notation = packNotation(id);
     for (const domain of ["chromatic", "scale"] as const) {
-      for (const base of [4, 8] as const) {
+      for (const base of [4, 8, 16] as const) {
         for (const lowest of [60, 72]) {
-          const name = `${id}, ${domain} ${base === 4 ? "quarters" : "eighths"} from MIDI ${lowest}`;
+          const name = `${id}, ${domain} 1/${base} notes from MIDI ${lowest}`;
           const extents = noteExtents(notation, phraseScene(notation, octavePhrase(domain, base, lowest), Infinity));
           for (let i = 1; i < extents.length; i++) {
             assert.ok(extents[i].left - extents[i - 1].right > 0, `${name}: note ${i} touches note ${i + 1}`);
@@ -583,7 +572,7 @@ test("phraseScene draws no rest as a head: the heads are the notes, the rests th
 test("phraseScene flags an eighth before an eighth rest, carrying no beam across the rest", () => {
   const notation = kite();
   const [line] = phraseScene(notation, parsePhrase("c'8 r8 d'8 e'8 r8 f'8 g'4"), Infinity).lines;
-  assert.deepEqual(line.heads.map((h) => h.flagged), [true, false, false, true, false]);
+  assert.deepEqual(line.heads.map((h) => h.flags), [1, 0, 0, 1, 0]);
   assert.equal(line.beams.length, 1);
   const [d, e] = line.heads.slice(1, 3);
   assert.deepEqual([line.beams[0].x1, line.beams[0].x2], [d.x + d.stem!.x, e.x + e.stem!.x]);
@@ -653,12 +642,12 @@ test("phraseScene sets a dotted note apart by its dotted length, its dot clear o
 test("phraseScene beams a dotted quarter's eighth only as the beat allows, and flags a dotted eighth", () => {
   const notation = kite();
   const [figure] = phraseScene(notation, parsePhrase("c'4. d'8 e'8 f'8 g'4"), Infinity).lines;
-  assert.deepEqual(figure.heads.map((h) => h.flagged), [false, true, false, false, false]);
+  assert.deepEqual(figure.heads.map((h) => h.flags), [0, 1, 0, 0, 0]);
   assert.equal(figure.beams.length, 1);
   const [e, f] = figure.heads.slice(2, 4);
   assert.deepEqual([figure.beams[0].x1, figure.beams[0].x2], [e.x + e.stem!.x, f.x + f.stem!.x]);
   const [dotted] = phraseScene(notation, parsePhrase("c'8. c'8. c'8 c'4. c'8"), Infinity).lines;
-  assert.deepEqual(dotted.heads.map((h) => h.flagged), [true, true, true, false, true]);
+  assert.deepEqual(dotted.heads.map((h) => h.flags), [1, 1, 1, 0, 1]);
   assert.equal(dotted.beams.length, 0);
 });
 
@@ -679,3 +668,163 @@ function resolveHalf(notation: Notation) {
   const shape = notation.shapes[resolveHead(notation, 0, "crotchet").shape];
   return (shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight)) / 2;
 }
+
+// ---- Ties -------------------------------------------------------------------
+
+/** A head's width, in semitones. */
+function widthOf(notation: Notation, shape: string) {
+  const s = notation.shapes[shape];
+  return s.naturalWidth * (s.semitoneHeight / s.naturalHeight);
+}
+
+test("phraseScene ties a note to the next on the side away from the stems, beyond the heads", () => {
+  const notation = kite();
+  const space = notation.staff.semitonesPerStaffSpace;
+  // c' is below the midpoint, its stems up; c'' is on it, its stems down.
+  for (const [text, direction] of [["c'4~ c'4 d'2", "down"], ["c''4~ c''4 d''2", "up"]] as const) {
+    const [line] = phraseScene(notation, parsePhrase(text), Infinity).lines;
+    const [from, to] = line.heads;
+    assert.equal(from.stem!.direction, direction === "down" ? "up" : "down", text);
+    assert.equal(line.ties.length, 1, text);
+    const [tie] = line.ties;
+    assert.equal(tie.direction, direction, text);
+    near(tie.x1, from.x + widthOf(notation, from.shape) / 3, text);
+    near(tie.x2, to.x - widthOf(notation, to.shape) / 3, text);
+    const reach = notation.shapes[from.shape].semitoneHeight / 2 + space / 4;
+    near(tie.y, direction === "down" ? from.y - reach : from.y + reach, text);
+  }
+  // A tie only to a note: none into a rest, none from an untied note.
+  assert.equal(phraseScene(notation, parsePhrase("c'4~ r4 c'2"), Infinity).lines[0].ties.length, 0);
+  assert.equal(phraseScene(notation, parsePhrase("c'4 c'4 c'2"), Infinity).lines[0].ties.length, 0);
+});
+
+test("phraseScene ties a Kite half note from its cluster's last head to the next cluster's first", () => {
+  const notation = kite();
+  const [line] = phraseScene(notation, parsePhrase("c'2~ c'2"), Infinity).lines;
+  assert.equal(line.heads.length, 4);
+  const [tie] = line.ties;
+  near(tie.x1, line.heads[1].x + widthOf(notation, line.heads[1].shape) / 3, "from the first cluster's last head");
+  near(tie.x2, line.heads[2].x - widthOf(notation, line.heads[2].shape) / 3, "to the second cluster's first head");
+  assert.equal(tie.direction, "down");
+});
+
+test("phraseScene ties a whole note across the bar line, and a stemless one away from where its stem would go", () => {
+  const notation = kite();
+  for (const [text, direction] of [["c'1~ | c'1", "down"], ["e''1~ | e''1", "up"]] as const) {
+    const [line] = phraseScene(notation, parsePhrase(text), Infinity).lines;
+    assert.ok(line.heads.every((h) => h.stem === null), text);
+    assert.equal(line.ties.length, 1, text);
+    const [tie] = line.ties;
+    assert.ok(tie.x1 < line.barLines[0] && tie.x2 > line.barLines[0], `${text}: across the bar line`);
+    near(tie.x1, line.heads[3].x + widthOf(notation, line.heads[3].shape) / 3, text);
+    near(tie.x2, line.heads[4].x - widthOf(notation, line.heads[4].shape) / 3, text);
+    assert.equal(tie.direction, direction, text);
+  }
+});
+
+test("phraseScene draws a tie across a line break in two pieces, to the line's end and from the next line's start", () => {
+  const notation = kite();
+  const scene = phraseScene(notation, parsePhrase("c'2 c'2~ | c'4 d'4 e'2"), 1);
+  assert.equal(scene.lines.length, 2);
+  const [first, second] = scene.lines;
+  assert.equal(first.ties.length, 1);
+  assert.equal(second.ties.length, 1);
+  const last = first.heads.at(-1)!;
+  near(first.ties[0].x1, last.x + widthOf(notation, last.shape) / 3, "from the tied head");
+  assert.equal(first.ties[0].x2, first.barLines.at(-1));
+  const to = second.heads[0];
+  assert.equal(second.ties[0].x1, 0);
+  near(second.ties[0].x2, to.x - widthOf(notation, to.shape) / 3, "into the note");
+  assert.deepEqual([second.ties[0].y, second.ties[0].direction], [first.ties[0].y, first.ties[0].direction]);
+});
+
+// ---- Sixteenths -------------------------------------------------------------
+
+/** A beam's y at x, along it. */
+const beamY = (beam: { x1: number; y1: number; x2: number; y2: number }, x: number) =>
+  beam.y1 + ((beam.y2 - beam.y1) * (x - beam.x1)) / (beam.x2 - beam.x1);
+const stemX = (h: { x: number; stem: { x: number } | null }) => h.x + h.stem!.x;
+
+test("phraseScene gives a lone sixteenth two flags and a lone eighth one", () => {
+  const notation = kite();
+  // c'8 c'16 d'8 overfill the first beat, so c'8 is lone; the rest start off the beat.
+  const [lone] = phraseScene(notation, parsePhrase("c'8 c'16 d'8 e'16 f'8 g'2"), Infinity).lines;
+  assert.deepEqual(lone.heads.slice(0, 5).map((h) => h.flags), [1, 2, 1, 2, 1]);
+  assert.equal(lone.beams.length, 0);
+  // Filling a beat from it, the same notes are beamed and flagless.
+  const [line] = phraseScene(notation, parsePhrase("c'16 d'8 e'16 f'8 g'8 a'2"), Infinity).lines;
+  assert.deepEqual(line.heads.slice(0, 5).map((h) => h.flags), [0, 0, 0, 0, 0]);
+});
+
+test("phraseScene beams a beat's four sixteenths under two beams, every stem meeting the first", () => {
+  const notation = kite();
+  const space = notation.staff.semitonesPerStaffSpace;
+  for (const text of ["c'16 d'16 e'16 f'16 g'2.", "c''16 a'16 e''16 c''16 g'2."]) {
+    const [line] = phraseScene(notation, parsePhrase(text), Infinity).lines;
+    const group = line.heads.slice(0, 4);
+    assert.ok(group.every((h) => h.flags === 0 && h.stem!.direction === group[0].stem!.direction), text);
+    assert.equal(line.beams.length, 2, text);
+    const [primary, secondary] = line.beams;
+    assert.deepEqual([primary.x1, primary.x2], [stemX(group[0]), stemX(group[3])], text);
+    assert.deepEqual([secondary.x1, secondary.x2], [stemX(group[0]), stemX(group[3])], text);
+    for (const h of group) near(h.stem!.y2, beamY(primary, stemX(h)), `${text}: a stem meets the beam`);
+    const inward = primary.direction === "up" ? -1 : 1;
+    near(secondary.y1, primary.y1 + inward * 0.75 * space, `${text}: the second beam towards the heads`);
+    near(secondary.y2, primary.y2 + inward * 0.75 * space, `${text}: the second beam towards the heads`);
+    // No stem is shorter than its full length from its head.
+    const outward = primary.direction === "up" ? 1 : -1;
+    for (const h of group) assert.ok(outward * (h.stem!.y2 - h.y) >= 3.5 * space - 1e-9, `${text}: a stem cut short`);
+  }
+});
+
+test("phraseScene puts the second beam over the sixteenths only, beside an eighth", () => {
+  const notation = kite();
+  for (const [text, from, to] of [["c'8 d'16 e'16 f'2.", 1, 2], ["c'16 d'16 e'8 f'2.", 0, 1]] as const) {
+    const [line] = phraseScene(notation, parsePhrase(text), Infinity).lines;
+    const group = line.heads.slice(0, 3);
+    assert.equal(line.beams.length, 2, text);
+    assert.deepEqual([line.beams[0].x1, line.beams[0].x2], [stemX(group[0]), stemX(group[2])], text);
+    assert.deepEqual([line.beams[1].x1, line.beams[1].x2], [stemX(group[from]), stemX(group[to])], text);
+  }
+});
+
+test("phraseScene gives a sixteenth alone in its group a stub one head width long, towards its neighbour", () => {
+  const notation = kite();
+  const unit = resolveHalf(notation) * 2;
+  const [after] = phraseScene(notation, parsePhrase("c'8. d'16 e'2."), Infinity).lines;
+  assert.equal(after.beams.length, 2);
+  const left = after.beams[1];
+  near(left.x2, stemX(after.heads[1]), "the stub ends at the sixteenth's stem");
+  near(left.x1, stemX(after.heads[1]) - unit, "the stub reaches a head width left");
+  assert.ok(after.heads[0].dot, "the dotted eighth keeps its dot");
+  const [before] = phraseScene(notation, parsePhrase("c'16 d'8. e'2."), Infinity).lines;
+  const right = before.beams[1];
+  near(right.x1, stemX(before.heads[0]), "the stub starts at the sixteenth's stem");
+  near(right.x2, stemX(before.heads[0]) + unit, "the stub reaches a head width right");
+  // Between them an eighth: a stub right on the first, left on the last.
+  const [both] = phraseScene(notation, parsePhrase("c'16 d'8 e'16 f'2."), Infinity).lines;
+  assert.equal(both.beams.length, 3);
+  near(both.beams[1].x2, stemX(both.heads[0]) + unit, "the first sixteenth's stub right");
+  near(both.beams[2].x1, stemX(both.heads[2]) - unit, "the last sixteenth's stub left");
+});
+
+test("phraseScene sets a sixteenth rest at its onset on the midpoint, breaking the group it is in", () => {
+  const notation = kite();
+  const [line] = phraseScene(notation, parsePhrase("c'16 r16 d'8 e'4 f'2"), Infinity).lines;
+  assert.equal(line.rests.length, 1);
+  const [rest] = line.rests;
+  assert.deepEqual([rest.kind, rest.y, rest.bar, rest.note], ["sixteenth", 0, 0, 1]);
+  const [c, d] = line.heads;
+  // A sixteenth's time after c'16, and an eighth's after the rest: a third of the way to d'8.
+  near(rest.x, c.x + (d.x - c.x) / 2, "the rest at its onset");
+  assert.deepEqual([c.flags, d.flags], [2, 1]);
+  assert.equal(line.beams.length, 0);
+});
+
+test("phraseScene sets sixteenths as far apart as eighths at spacing 1, and draws a phrase with none as before", () => {
+  const notation = kite();
+  const xs = (text: string) => phraseScene(notation, parsePhrase(text), Infinity).lines[0].heads.map((h) => h.x);
+  const sixteenths = xs("c'16 d'16 e'16 f'16 g'4 a'2");
+  const eighths = xs("c'8 d'8 e'8 f'8 g'2");
+  near(sixteenths[1] - sixteenths[0], eighths[1] - eighths[0], "a sixteenth's step");
+});

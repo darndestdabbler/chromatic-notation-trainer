@@ -251,3 +251,40 @@ test("clickEvents clicks each beat, counted in its bar, with the downbeats accen
     [[true, 1], [false, 2], [false, 3]],
   );
 });
+
+// ---- Ties and sixteenths ----------------------------------------------------
+
+const timed = (text: string) =>
+  phraseEvents(parsePhrase(`\\time 4/4 \\key c \\major ${text}`), 0, 60).map((e) => [e.start, e.duration, e.midi, e.bar, e.note]);
+
+test("phraseEvents sounds a tied note once, held for both lengths, across a bar line too", () => {
+  assert.deepEqual(timed("c'2~ c'4 d'4"), [
+    [0, 3, 60, 0, 0],
+    [3, 1, 62, 0, 2],
+  ]);
+  assert.deepEqual(timed("c'2. c'4~ | c'2 d'2"), [
+    [0, 3, 60, 0, 0],
+    [3, 3, 60, 0, 1],
+    [6, 2, 62, 1, 1],
+  ]);
+});
+
+test("passEvents lights a tied note's head once, none at the tie's end", () => {
+  const phrase = parsePhrase("\\time 4/4 \\key c \\major c'2. c'4~ | c'2 d'2");
+  assert.deepEqual(passEvents(phrase, "your-turn", false, 0, 60, 4).heads, [
+    { bar: 0, note: 0, start: 4 },
+    { bar: 0, note: 1, start: 7 },
+    { bar: 1, note: 1, start: 10 },
+  ]);
+});
+
+test("phraseEvents sounds sixteenths a quarter of a beat apart, each a quarter of a beat long", () => {
+  assert.deepEqual(timed("c'16 d'16 e'16 f'16 g'4 a'2"), [
+    [0, 0.25, 60, 0, 0],
+    [0.25, 0.25, 62, 0, 1],
+    [0.5, 0.25, 64, 0, 2],
+    [0.75, 0.25, 65, 0, 3],
+    [1, 1, 67, 0, 4],
+    [2, 2, 69, 0, 5],
+  ]);
+});

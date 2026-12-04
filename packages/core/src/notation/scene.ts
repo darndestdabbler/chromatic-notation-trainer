@@ -235,8 +235,8 @@ export interface PhraseHead extends SceneHead {
   ledgers: number[];
   /** x is from the head's centre, as in a Scene. */
   stem: SceneStem | null;
-  /** An eighth with no pair to beam to: its stem carries a flag. */
-  flagged: boolean;
+  /** The flags on its stem: 1 for an eighth with no group to beam to, 2 for such a sixteenth, else 0. */
+  flags: number;
   /** The phrase's bar (from 0) and the bar's note (from 0) the head draws. */
   bar: number;
   note: number;
@@ -265,7 +265,7 @@ export interface Beam {
  * from or a half rest sits on, or a quarter's or an eighth's centre.
  */
 export interface PhraseRest {
-  kind: "whole" | "half" | "quarter" | "eighth";
+  kind: "whole" | "half" | "quarter" | "eighth" | "sixteenth";
   /** Its centre, in semitones from the line's start. */
   x: number;
   y: number;
@@ -274,6 +274,18 @@ export interface PhraseRest {
   note: number;
   /** A dotted rest's dot; a rest alone in its bar has none. */
   dot?: Dot;
+}
+
+/**
+ * A tie from a head (x1) to the next note's head (x2), at y beyond the heads
+ * on the side away from the stems, in the line's coordinates: it bows down
+ * below them or up above them.
+ */
+export interface Tie {
+  x1: number;
+  x2: number;
+  y: number;
+  direction: "up" | "down";
 }
 
 export interface PhraseLine {
@@ -285,19 +297,22 @@ export interface PhraseLine {
   heads: PhraseHead[];
   beams: Beam[];
   rests: PhraseRest[];
+  ties: Tie[];
 }
 
 export interface PhraseScene {
   lines: PhraseLine[];
 }
 
-const DURATION_NAMES: Record<number, string> = { 1: "semibreve", 2: "minim", 4: "crotchet", 8: "crotchet" };
-const REST_KINDS: Record<number, PhraseRest["kind"]> = { 1: "whole", 2: "half", 4: "quarter", 8: "eighth" };
+const DURATION_NAMES: Record<number, string> = { 1: "semibreve", 2: "minim", 4: "crotchet", 8: "crotchet", 16: "crotchet" };
+const REST_KINDS: Record<number, PhraseRest["kind"]> = { 1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "sixteenth" };
+/** A second beam's distance from the first, towards the heads: LilyPond's beam spacing at its default thickness. */
+const SECOND_BEAM_SPACES = 0.75;
 
 /**
  * A rest's y on the staff: a whole rest hangs from the first line above the
- * midpoint, a half rest sits on the highest line at or below it, a quarter and
- * an eighth are centred on it.
+ * midpoint, a half rest sits on the highest line at or below it, a quarter, an
+ * eighth and a sixteenth are centred on it.
  */
 function restY(staffLines: number[], kind: PhraseRest["kind"]): number {
   if (kind === "whole") return Math.min(...staffLines.filter((y) => y > 0));
@@ -322,14 +337,16 @@ function dotAt(x: number, y: number, lines: number[], space: number): Dot {
 
 /**
  * A phrase laid out in lines no wider than `width` semitones, breaking only
- * at bar lines (a bar wider than `width` takes a line of its own). An eighth
- * on a quarter beat followed by another undotted eighth note is beamed to it;
- * any other eighth, a dotted one too, is flagged. A rest takes its time as a
+ * at bar lines (a bar wider than `width` takes a line of its own). Eighth and
+ * sixteenth notes (dotted or not) that start on a quarter beat and fill it,
+ * two or more, are beamed as a group: one beam over all of them and a second
+ * over each run of sixteenths, a sixteenth alone in its group taking a stub;
+ * any other eighth carries a flag, and a sixteenth two. A rest takes its time as a
  * note of its value does, one head wide; a rest alone in its bar is a whole
  * rest centred in the bar. A dotted note or rest is set apart by its dotted
  * length, its dot right of its last head (or the rest) and clear of the next.
- * Throws a RangeError naming the bar and note of anything it does not draw
- * yet: a tie or a sixteenth.
+ * A tied note is tied from its cluster's last head to the next note's first,
+ * on the side away from its stem, in two pieces across a line break.
  *
  * `spacing` sets the notes closer (under 1) or further apart: the fraction of
  * the distance their time sets them apart by at 1. It is held no smaller than
@@ -350,23 +367,18 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
     (note.pitch === null ? 0 : offsetsOf(midiNumber(note.pitch), DURATION_NAMES[note.base]).at(-1)!) +
     (note.dots > 0 ? DOT_ROOM_SPACES * space : 0);
 
-  // Every note is one the scene draws, and the spacing no closer than any two
-  // following notes of a bar allow (and than 1, today's spacing, asks).
+  // The spacing no closer than any two following notes of a bar allow: at
+  // most 1 without sixteenths, and wider with them.
   let floor = 0;
-  phrase.bars.forEach((notes, b) => {
+  phrase.bars.forEach((notes) => {
     notes.forEach((note, n) => {
-      const what =
-        note.tie ? "a tie"
-        : !(note.base in DURATION_NAMES) ? `a 1/${note.base} note`
-        : null;
-      if (what) throw new RangeError(`bar ${b + 1}, note ${n + 1}: ${what} is not drawn yet`);
       if (n === notes.length - 1) return;
       const last = lastOffset(note);
       const value = noteDuration(note);
       floor = Math.max(floor, (last + EIGHTH_HEADS * unit) / ((value.num / value.den) * 8 * EIGHTH_HEADS * unit));
     });
   });
-  const wholeWidth = Math.max(spacing, Math.min(floor, 1)) * 8 * EIGHTH_HEADS * unit;
+  const wholeWidth = Math.max(spacing, floor) * 8 * EIGHTH_HEADS * unit;
 
   // Every bar is wide enough for its clusters: a head width from the last head
   // of each to the bar line, as the first head stands a head width from the
@@ -385,8 +397,33 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
   const staffLines = staffSemitones(notation).map((s) => s - midpoint);
   const lines: PhraseLine[] = [];
 
+  // A tied note's last head and its line, the side its tie takes and the y
+  // it is drawn at, until the next note's first head is placed.
+  let tied: { head: PhraseHead; line: PhraseLine; direction: "up" | "down"; y: number } | null = null;
+  // Ties the tied note to `first`, the next note's first head, and keeps
+  // `last`, this note's last head, when this note is tied on.
+  const tie = (note: Note, y: number, first: PhraseHead, last: PhraseHead) => {
+    const line = lines[lines.length - 1];
+    if (tied) {
+      const { head, direction } = tied;
+      const x1 = head.x + headWidth(notation, head.shape) / 3;
+      const x2 = first.x - headWidth(notation, first.shape) / 3;
+      if (tied.line === line) line.ties.push({ x1, x2, y: tied.y, direction });
+      else {
+        tied.line.ties.push({ x1, x2: tied.line.width, y: tied.y, direction });
+        line.ties.push({ x1: 0, x2, y: tied.y, direction });
+      }
+    }
+    tied = null;
+    if (!note.tie) return;
+    // Away from the stem: below an up stem, above a down one.
+    const direction = (last.stem?.direction ?? stemDirectionAt(y)) === "up" ? "down" : "up";
+    const reach = notation.shapes[last.shape].semitoneHeight / 2 + space / 4;
+    tied = { head: last, line, direction, y: direction === "down" ? last.y - reach : last.y + reach };
+  };
+
   phrase.bars.forEach((notes, b) => {
-    if (b % barsPerLine === 0) lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [], rests: [] });
+    if (b % barsPerLine === 0) lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [], rests: [], ties: [] });
     const line = lines[lines.length - 1];
     const start = line.width;
     let onset = duration(0, 1);
@@ -403,40 +440,74 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
         const rest: PhraseRest = { kind, x, y: restY(staffLines, kind), bar: b, note: n };
         if (note.dots > 0 && !lone) rest.dot = dotAt(x + unit / 2 + DOT_GAP_SPACES * space, rest.y, staffLines, space);
         line.rests.push(rest);
+        tied = null;
         onset = add(onset, value);
         continue;
       }
       const midi = midiNumber(note.pitch);
       const y = gridSemitone(midi) - midpoint;
       // A dotted note's dot, right of the head given (its cluster's last), off the lines.
-      const dotted = (head: PhraseHead): PhraseHead =>
-        note.dots === 0
+      const dotOn = (head: PhraseHead, dots: number, pitchY: number): PhraseHead =>
+        dots === 0
           ? head
           : {
               ...head,
-              dot: dotAt(head.x + headWidth(notation, head.shape) / 2 + DOT_GAP_SPACES * space, y, [...staffLines, ...head.ledgers], space),
+              dot: dotAt(head.x + headWidth(notation, head.shape) / 2 + DOT_GAP_SPACES * space, pitchY, [...staffLines, ...head.ledgers], space),
             };
+      const dotted = (head: PhraseHead) => dotOn(head, note.dots, y);
 
-      if (note.base === 8) {
-        const next = notes[n + 1];
+      if (note.base === 8 || note.base === 16) {
+        // The group from here: following eighths and sixteenths, all notes, filling a quarter beat.
         const onBeat = (4 * onset.num) % onset.den === 0;
-        if (note.dots > 0 || !onBeat || next?.base !== 8 || next.pitch === null || next.dots > 0) {
-          const head = placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), xAt(onset), b, n);
-          line.heads.push(dotted({ ...head, flagged: true }));
+        let group = 0;
+        let filled = duration(0, 1);
+        while (onBeat && filled.num / filled.den < 1 / 4) {
+          const member = notes[n + group];
+          if (!member || member.pitch === null || (member.base !== 8 && member.base !== 16)) break;
+          filled = add(filled, noteDuration(member));
+          group++;
+        }
+        if (group < 2 || filled.num / filled.den !== 1 / 4) {
+          const head = dotted({ ...placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), xAt(onset), b, n), flags: note.base === 8 ? 1 : 2 });
+          line.heads.push(head);
+          tie(note, y, head, head);
           onset = add(onset, value);
           continue;
         }
-        const nextY = gridSemitone(midiNumber(next.pitch!)) - midpoint;
-        const direction = stemDirectionAt(Math.abs(nextY) > Math.abs(y) ? nextY : y);
-        const pair = [
-          placeHead(notation, midi, y, "crotchet", direction, xAt(onset), b, n),
-          placeHead(notation, midiNumber(next.pitch!), nextY, "crotchet", direction, xAt(add(onset, value)), b, n + 1),
-        ];
-        line.heads.push(...pair);
-        const [s1, s2] = pair.map((h) => ({ x: h.x + h.stem!.x, y: h.stem!.y2 }));
-        line.beams.push({ x1: s1.x, y1: s1.y, x2: s2.x, y2: s2.y, direction });
-        onset = add(onset, add(value, value));
-        n++;
+        const members = notes.slice(n, n + group);
+        const ys = members.map((m) => gridSemitone(midiNumber(m.pitch!)) - midpoint);
+        const direction = stemDirectionAt(ys.reduce((far, my) => (Math.abs(my) > Math.abs(far) ? my : far)));
+        const placed = members.map((m, i) => {
+          const head = placeHead(notation, midiNumber(m.pitch!), ys[i], "crotchet", direction, xAt(onset), b, n + i);
+          onset = add(onset, noteDuration(m));
+          return dotOn(head, m.dots, ys[i]);
+        });
+        // The beam from the first stem's tip to the last's, moved out as far as a middle stem needs.
+        const xs = placed.map((h) => h.x + h.stem!.x);
+        const tips = placed.map((h) => h.stem!.y2);
+        const line0 = (x: number) => {
+          const t = (x - xs[0]) / (xs.at(-1)! - xs[0]);
+          return tips[0] * (1 - t) + tips.at(-1)! * t;
+        };
+        const outward = direction === "up" ? 1 : -1;
+        const shift = Math.max(0, ...tips.map((tip, i) => outward * (tip - line0(xs[i]))));
+        const beamAt = (x: number, level: number) => line0(x) + outward * (shift - level * SECOND_BEAM_SPACES * space);
+        const beam = (x1: number, x2: number, level: number): Beam => ({ x1, y1: beamAt(x1, level), x2, y2: beamAt(x2, level), direction });
+        placed.forEach((h, i) => {
+          const stemmed = { ...h, stem: { ...h.stem!, y2: beamAt(xs[i], 0) } };
+          line.heads.push(stemmed);
+          tie(members[i], ys[i], stemmed, stemmed);
+        });
+        line.beams.push(beam(xs[0], xs.at(-1)!, 0));
+        // A second beam over each run of sixteenths, a stub on a sixteenth alone.
+        for (let i = 0; i < group; i++) {
+          if (members[i].base !== 16 || members[i - 1]?.base === 16) continue;
+          let j = i;
+          while (members[j + 1]?.base === 16) j++;
+          if (j > i) line.beams.push(beam(xs[i], xs[j], 1));
+          else line.beams.push(i === 0 ? beam(xs[i], xs[i] + unit, 1) : beam(xs[i] - unit, xs[i], 1));
+        }
+        n += group - 1;
         continue;
       }
 
@@ -446,11 +517,14 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
       const direction = stemDirectionAt(y);
       const offsets = offsetsOf(midi, name);
       const stemmed = direction === "up" ? offsets.length - 1 : 0;
-      offsets.forEach((offset, i) => {
+      const cluster = offsets.map((offset, i) => {
         const head = placeHead(notation, midi, y, name, direction, xAt(onset) + offset, b, n);
         const drawn = i === stemmed ? head : { ...head, stem: null };
-        line.heads.push(i === offsets.length - 1 ? dotted(drawn) : drawn);
+        return i === offsets.length - 1 ? dotted(drawn) : drawn;
       });
+      line.heads.push(...cluster);
+      // A cluster's heads share its stem's direction, or the one its pitch would take.
+      tie(note, y, cluster[0], { ...cluster.at(-1)!, stem: cluster[stemmed].stem });
       onset = add(onset, value);
     }
     line.width = start + barWidth;
@@ -479,7 +553,7 @@ function placeHead(
     x,
     ledgers: ledgerSemitones(notation, gridSemitone(midi)).map((s) => s - midpoint),
     stem: definitionOf(notation, durationName).hasStem ? stemFor(notation, resolved.shape, centre, direction) : null,
-    flagged: false,
+    flags: 0,
     bar,
     note,
   };

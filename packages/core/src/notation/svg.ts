@@ -99,13 +99,16 @@ const BAR_LINE_SPACES = 0.19;
 const BEAM_SPACES = 0.48;
 /** A lone eighth's flag, in staff spaces from the stem's tip: its reach right, its length back, its root. */
 const FLAG_SPACES = [1, 2, 1];
+/** A sixteenth's second flag, this many staff spaces back along the stem from the first. */
+const SECOND_FLAG_SPACES = 0.75;
 
 /**
  * Each rest's outline, in staff spaces from its x and y (SVG's y, down), after
  * LilyPond's glyphs: a whole rest a block 1.2 by 0.5 hanging below its line, a
  * half rest the same block sitting on its line, a quarter a zigzag 3 tall with
  * a hook at its foot, an eighth a slanted stroke 2 tall with a dot-flag at its
- * top. Every subpath runs clockwise, so none cuts a hole in another.
+ * top, a sixteenth the same stroke 3 tall with two. Every subpath runs
+ * clockwise, so none cuts a hole in another.
  */
 const REST_PATHS: Record<PhraseRest["kind"], string> = {
   whole: "M -0.6 0 L 0.6 0 L 0.6 0.5 L -0.6 0.5 Z",
@@ -117,15 +120,26 @@ const REST_PATHS: Record<PhraseRest["kind"], string> = {
     "M 0.32 -0.85 L 0.44 -0.85 L -0.02 1 L -0.14 1 Z " +
     "M -0.3 -0.6 Q 0.1 -0.5 0.44 -0.85 L 0.4 -0.7 Q 0.1 -0.3 -0.3 -0.4 Z " +
     "M -0.5 -0.55 A 0.2 0.2 0 0 1 -0.1 -0.55 A 0.2 0.2 0 0 1 -0.5 -0.55 Z",
+  sixteenth:
+    "M 0.44 -1.35 L 0.56 -1.35 L -0.14 1.5 L -0.26 1.5 Z " +
+    "M -0.18 -1.1 Q 0.22 -1 0.56 -1.35 L 0.52 -1.2 Q 0.22 -0.8 -0.18 -0.9 Z " +
+    "M -0.38 -1.05 A 0.2 0.2 0 0 1 0.02 -1.05 A 0.2 0.2 0 0 1 -0.38 -1.05 Z " +
+    "M -0.426 -0.1 Q -0.026 0 0.314 -0.35 L 0.274 -0.2 Q -0.026 0.2 -0.426 0.1 Z " +
+    "M -0.626 -0.05 A 0.2 0.2 0 0 1 -0.226 -0.05 A 0.2 0.2 0 0 1 -0.626 -0.05 Z",
 };
 /** A dot's radius, in staff spaces (scene.ts leaves it room). */
 const DOT_SPACES = 0.25;
+/** A tie's bow, in staff spaces: at least, at most, and per staff space of its length; its thickness at the middle. */
+const TIE_BOW_SPACES = [0.5, 1, 1 / 8];
+const TIE_SPACES = 0.2;
+
 /** Each rest's reach above and below its y, in staff spaces (SVG's y, down). */
 const REST_REACH: Record<PhraseRest["kind"], [number, number]> = {
   whole: [0, 0.5],
   half: [-0.5, 0],
   quarter: [-1.5, 1.5],
   eighth: [-1, 1],
+  sixteenth: [-1.5, 1.5],
 };
 
 /**
@@ -133,8 +147,8 @@ const REST_REACH: Record<PhraseRest["kind"], [number, number]> = {
  * by the lines above it, so a line's own coordinates are as the scene gives
  * them. Bar lines span the staff, 0.19 thick (LilyPond's hair thickness);
  * beams are 0.48 thick, lying from the stem tips towards the heads; a lone
- * eighth's flag is a polygon from its stem's tip; a rest is one black path,
- * and a dot a black circle.
+ * eighth's flag is a polygon from its stem's tip, and a lone sixteenth has two; a rest is one black path,
+ * a dot a black circle, and a tie a black crescent, thin at its ends.
  */
 export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string {
   const space = notation.staff.semitonesPerStaffSpace;
@@ -166,11 +180,11 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
         const stem = stemRect(head.stem, head.x, space);
         parts.push(stem.svg);
         ys.push(...stem.ys);
-        if (head.flagged) {
-          // A flag from the stem's tip, to its right and back towards the head.
-          const x = head.x + head.stem.x;
-          const tip = -head.stem.y2;
-          const back = head.stem.direction === "up" ? space : -space;
+        // Each flag from the stem's tip (a second further back), to its right and back towards the head.
+        const x = head.x + head.stem.x;
+        const back = head.stem.direction === "up" ? space : -space;
+        for (let f = 0; f < head.flags; f++) {
+          const tip = -head.stem.y2 + f * SECOND_FLAG_SPACES * back;
           const points = [
             [x, tip],
             [x + FLAG_SPACES[0] * space, tip + FLAG_SPACES[1] * back],
@@ -190,6 +204,20 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
       if (!dot) continue;
       parts.push(`<circle class="dot" cx="${n(dot.x)}" cy="${n(-dot.y)}" r="${n(radius)}" fill="#000000"/>`);
       ys.push(-dot.y - radius, -dot.y + radius);
+    }
+    for (const tie of line.ties) {
+      // Two arcs from end to end, the outer bowing the full height and the inner a tie's thickness less.
+      const [least, most, perSpace] = TIE_BOW_SPACES;
+      const bow = Math.min(most, Math.max(least, ((tie.x2 - tie.x1) / space) * perSpace)) * space;
+      const sign = tie.direction === "up" ? -1 : 1;
+      const [y, mid] = [-tie.y, (tie.x1 + tie.x2) / 2];
+      const outer = y + sign * 2 * bow;
+      const inner = y + sign * 2 * (bow - TIE_SPACES * space);
+      parts.push(
+        `<path class="tie" d="M ${n(tie.x1)} ${n(y)} Q ${n(mid)} ${n(outer)} ${n(tie.x2)} ${n(y)} ` +
+          `Q ${n(mid)} ${n(inner)} ${n(tie.x1)} ${n(y)} Z" fill="#000000"/>`,
+      );
+      ys.push(y, y + sign * bow);
     }
     const stemHalf = (STEM_SPACES * space) / 2;
     const thickness = BEAM_SPACES * space;
