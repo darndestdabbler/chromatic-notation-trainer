@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 029 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 029 transcript</h1>
+<p class="stamp">Rendered 2026-11-30T12:40:05.903Z by dabbler-ai-router 3.40.0 at 14afc62ca8834d8ad64915720838ef4c07c4e291.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-30T07:29:02.162-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 29: The key card, and Demo 4 (V3 S5, from Demo 3's feedback)</h3>
+<p>Demo 3's points 4–6.</p>
+<ol><li>Register.</li><li>App <code>app/index.tsx</code>: the key card's scale drawn at least as large as the practice measure, as two bars of four where eight notes do not fit at that size; the highlight following each note as the scale plays, on the audio clock as in session 26, and back on the tonic at the end; a tap on a note plays it; while the card is open the strip's <strong>Next</strong> moves on into series 2 as <strong>Start series 2</strong> does, and the bar count of the round just left is not shown. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>).</li><li>Add a dated *Demo 4* heading to <code>docs/planning/feedback.md</code>: how to run it (the web, and the Samsung's development build as in Demo 3), and what to look at — the loop's passes and instructions, the beat markers, <strong>Next</strong>, the pass count, half speed then full, quarters as two bars, the overlapped heads of half and whole notes, the key card, and the four bundled notations, on piano and mandolin. Ask the operator to measure again the delay from a tap to its sound, whether a head is lit before it is heard, and the click's drift over a minute at 1x, on the phone and the web, in a table. The operator writes Demo 4's feedback under it before session 30.</li></ol>
+<h2>Work Plan</h2>
+<p>Finish the key card on the practice screen (apps/trainer/src/app/index.tsx) from Demo 3's points 4-6, then write Demo 4's heading. The key card draws its scale at least as large as the practice measure (the same pixels per staff unit), as one bar of eight where that fits the card's width and otherwise as two bars of four; its highlight follows each note as the scale plays, the notes started on the audio clock and the band moved by animation frames that tick the notes the clock has reached less the output latency, as session 26 does for a pass, and comes back to the tonic when the scale ends; a tap on a note of the card's scale plays that note and lights it. While the card is open the strip's Next moves on into series 2 as Start series 2 does, and the strip does not show the bar count of the round just left. Jest tests for each in apps/trainer/__tests__/index.test.tsx (suite app-check). Then a dated Demo 4 heading in docs/planning/feedback.md says how to run it (the web, and the Samsung's development build as in Demo 3) and what to look at - the loop's passes and instructions, the beat markers, Next, the pass count, half speed then full, quarters as two bars, the overlapped heads of half and whole notes, the key card, and the four bundled notations, on piano and mandolin - and asks the operator to measure again, in a table for the phone and the web, the delay from a tap to its sound, whether a head is lit before it is heard, and the click's drift over a minute at 1x; Demo 4's feedback is left for the operator to write under it before session 30.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/600a7b1e78ed49f16e296cb1fec5be5d7e8dfffb"><code>600a7b1e78ed49f16e296cb1fec5be5d7e8dfffb</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Key card</td><td><p>In apps/trainer/src/app/index.tsx: give the key card the practice measure's scale (pixels per staff unit) and draw keyScale's eight notes at no less than it, as one bar where it fits the card's inner width and otherwise as the same notes in two bars of four (4/4); play the scale when the card opens and on Hear the scale with every note started on the audio clock (AUDIO_LEAD ahead of now), the band following each note as animation frames reach it (the clock less the output latency), and back on the tonic at the end, cancelling the sounds and frames when the card closes or the scale is asked for again; a tap on a note of the scale plays it and lights it; while the card is open the strip's Next does what Start series 2 does, and the strip leaves out the bar count. Jest tests in apps/trainer/__tests__/index.test.tsx: the card's scale no smaller than the practice measure and in two bars where one does not fit, the band moving with the notes on the clock and back on the tonic, a tap on a note playing it, Next on the open card going into series 2, and no bar count shown while the card is open.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Demo 4</td><td><p>Add a dated '## Demo 4 (2026-11-30)' heading at the end of docs/planning/feedback.md: how to run it (npx expo start --web from apps/trainer, and the Samsung's Android development build as in Demo 3); what to look at and listen for on piano and mandolin, on the phone and the web - the loop's passes and their instructions, the beat markers, Next at any moment, the pass count, half speed then full, quarters as two bars, the overlapped heads of half and whole notes, the key card (its size, the highlight following the scale, a tap on a note, Next), and the four bundled notations; and a table, phone and web, for the operator to fill in with the delay from a tap to its sound, whether a head is lit before it is heard, and the click's drift over a minute at 1x; and a Feedback line saying it is not yet given, to be written there before session 30.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 4 (');if(i&lt;0)throw new Error('no dated Demo 4 heading');const d=t.slice(i);for(const w of ['npx expo start --web','development build','key card','half speed','two bars','overlap','beat markers','Next','pass count','Kite 4-369','Oval-4-369','Oval-3-3579','Oval-3-48','mandolin','piano','Tap to sound','before it is heard','Drift over a minute at 1x','| Phone','| Web','session 30'])if(!d.toLowerCase().includes(w.toLowerCase()))throw new Error('Demo 4 lacks: '+w)</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to the core (packages/core): keyScale, phraseEvents and the notation scene are only read; the two bars of four are made from keyScale's eight notes in the app.</li><li>No change to the exercise player, the practice loop, Settings, Progress or About beyond what the key card needs on the practice screen.</li><li>Demo 4's feedback itself is not written: the operator writes it under the heading before session 30, and the measurements' table is left for the operator to fill in.</li><li>No new notations, instruments, keys or series: the key card stays the way into series 2 in the instrument's first key.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[12:29:02]</span> <span class="muted">run-started</span> session=029 mode=pull</div>
+<div class="line"><span class="at">[12:29:02]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[12:29:51]</span> <span class="muted">run-resumed</span> session=029 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[12:29:51]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[12:29:51]</span> <span class="muted">plan-accepted</span> steps=[&quot;key-card&quot;,&quot;demo-4&quot;] non_goals=4</div>
+<div class="line"><span class="at">[12:29:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[12:29:52]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=key-card</div>
+<div class="line"><span class="at">[12:34:18]</span> <span class="muted">run-resumed</span> session=029 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:34:18]</span> <span class="muted">answer-taken</span> seq=2 step=key-card status=done notes=Key card drawn at the practice measure's pixels per unit: one bar of eight where it fits the card's width, else two bars of four stacked one above the other (side by side they are twice the card's width at that size); band follows the scale on the audio clock less latency and returns to the tonic; tap plays a note; strip shows a Next chip (= Start series 2) in place of the bar count while the card is open.</div>
+<div class="line"><span class="at">[12:34:18]</span> <span class="muted">check-started</span> step=key-card argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[12:34:30]</span> <span class="muted">check-ended</span> step=key-card argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=12</div>
+<div class="line"><span class="at">[12:34:31]</span> <span class="muted">report-accepted</span> seq=2 step=key-card files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Key card drawn at the practice measure's pixels per unit: one bar of eight where it fits the card's width, else two bars of four stacked one above the other (side by side they are twice the card's width at that size); band follows the scale on the audio clock less latency and returns to the tonic; tap plays a note; strip shows a Next chip (= Start series 2) in place of the bar count while the card is open.</div>
+<div class="line"><span class="at">[12:34:31]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=demo-4</div>
+<div class="line"><span class="at">[12:35:05]</span> <span class="muted">run-resumed</span> session=029 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:35:05]</span> <span class="muted">answer-taken</span> seq=3 step=demo-4 status=done notes=Dated Demo 4 heading: how to run (web, Samsung dev build), what to look at on piano and mandolin (passes and instructions, beat markers, Next, pass count, half speed then full, quarters as two bars, overlapped heads, key card, four notations), a phone/web table for tap to sound, lit before heard and drift, feedback left for the operator before session 30.</div>
+<div class="line"><span class="at">[12:35:05]</span> <span class="muted">check-started</span> step=demo-4 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 4 (');if(i&lt;0)throw new Error('no dated Demo 4 heading');const d=t.slice(i);for(const w of ['npx expo start --web','development build','key card','half speed','two bars','overlap','beat markers','Next','pass count','Kite 4-369','Oval-4-369','Oval-3-3579','Oval-3-48','mandolin','piano','Tap to sound','before it is heard','Drift over a minute at 1x','| Phone','| Web','session 30'])if(!d.toLowerCase().includes(w.toLowerCase()))throw new Error('Demo 4 lacks: '+w)&quot;]</div>
+<div class="line"><span class="at">[12:35:05]</span> <span class="muted">check-ended</span> step=demo-4 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 4 (');if(i&lt;0)throw new Error('no dated Demo 4 heading');const d=t.slice(i);for(const w of ['npx expo start --web','development build','key card','half speed','two bars','overlap','beat markers','Next','pass count','Kite 4-369','Oval-4-369','Oval-3-3579','Oval-3-48','mandolin','piano','Tap to sound','before it is heard','Drift over a minute at 1x','| Phone','| Web','session 30'])if(!d.toLowerCase().includes(w.toLowerCase()))throw new Error('Demo 4 lacks: '+w)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[12:35:05]</span> <span class="muted">report-accepted</span> seq=3 step=demo-4 files=[&quot;docs/planning/feedback.md&quot;] notes=Dated Demo 4 heading: how to run (web, Samsung dev build), what to look at on piano and mandolin (passes and instructions, beat markers, Next, pass count, half speed then full, quarters as two bars, overlapped heads, key card, four notations), a phone/web table for tap to sound, lit before heard and drift, feedback left for the operator before session 30.</div>
+<div class="line"><span class="at">[12:35:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:35:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:35:06]</span> <span class="muted">job-started</span> name=verification pid=24360 log=.dabbler/runs/s29/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s29/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="muted">instruction-issued</span> seq=4 kind=rejection reasons=3</div>
+<div class="line"><span class="at">[12:37:01]</span> <span class="muted">run-resumed</span> session=029 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[12:37:01]</span> <span class="muted">answer-taken</span> seq=4 round=1 dispositions=3</div>
+<div class="line"><span class="at">[12:37:01]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[0,1,2] reject=[] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:2,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[12:37:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[12:37:01]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[12:38:15]</span> <span class="muted">run-resumed</span> session=029 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[12:38:15]</span> <span class="muted">answer-taken</span> seq=5 step=fix-round-1 status=done notes=Tap stops the scale (sounds and frames) so the tapped note stays lit; the scale replays when its events change (another instrument), cancelling the old; one bar chosen on its unclamped width (&lt;= card), with boundary tests at exactly the card width and a pixel narrower.</div>
+<div class="line"><span class="at">[12:38:16]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=key-card</div>
+<div class="line"><span class="at">[12:38:28]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=key-card outcome=<span class="good">passed</span> seconds=12</div>
+<div class="line"><span class="at">[12:38:28]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 4 (');if(i&lt;0)throw new Error('no dated Demo 4 heading');const d=t.slice(i);for(const w of ['npx expo start --web','development build','key card','half speed','two bars','overlap','beat markers','Next','pass count','Kite 4-369','Oval-4-369','Oval-3-3579','Oval-3-48','mandolin','piano','Tap to sound','before it is heard','Drift over a minute at 1x','| Phone','| Web','session 30'])if(!d.toLowerCase().includes(w.toLowerCase()))throw new Error('Demo 4 lacks: '+w)&quot;] owner=demo-4</div>
+<div class="line"><span class="at">[12:38:28]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 4 (');if(i&lt;0)throw new Error('no dated Demo 4 heading');const d=t.slice(i);for(const w of ['npx expo start --web','development build','key card','half speed','two bars','overlap','beat markers','Next','pass count','Kite 4-369','Oval-4-369','Oval-3-3579','Oval-3-48','mandolin','piano','Tap to sound','before it is heard','Drift over a minute at 1x','| Phone','| Web','session 30'])if(!d.toLowerCase().includes(w.toLowerCase()))throw new Error('Demo 4 lacks: '+w)&quot;] owner=demo-4 outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[12:38:28]</span> <span class="muted">report-accepted</span> seq=5 step=fix-round-1 files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Tap stops the scale (sounds and frames) so the tapped note stays lit; the scale replays when its events change (another instrument), cancelling the old; one bar chosen on its unclamped width (&lt;= card), with boundary tests at exactly the card width and a pixel narrower.</div>
+<div class="line"><span class="at">[12:38:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:38:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:38:28]</span> <span class="muted">job-started</span> name=verification pid=48988 log=.dabbler/runs/s29/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:39:38]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s29/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:39:38]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:39:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:39:39]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[12:39:39]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=48780 log=.dabbler/runs/s29/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:39:41]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s29/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:39:41]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[12:39:41]</span> <span class="muted">job-started</span> name=run of record: app-check pid=7932 log=.dabbler/runs/s29/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:39:49]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s29/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:39:50]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[12:39:50]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=2772 log=.dabbler/runs/s29/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:39:55]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s29/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:39:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:39:56]</span> <span class="muted">committing</span> subject=Session 29: The key card, and Demo 4 (V3 S5, from Demo 3's feedback)</div>
+<div class="line"><span class="at">[12:39:57]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:39:59]</span> <span class="muted">landed</span> commit=600a7b1e78ed49f16e296cb1fec5be5d7e8dfffb</div>
+<div class="line"><span class="at">[12:39:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:40:00]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:40:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:40:00]</span> <span class="muted">job-started</span> name=close pid=48284 log=.dabbler/runs/s29/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:40:05]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s29/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:40:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:40:05]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Tapping a note during automatic playback does not keep it highlighted.</td><td>fixed — Tap stops the scale (sounds and frames) so the tapped note stays lit; the scale replays when its events change (another instrument), cancelling the old; one bar chosen on its unclamped width (&lt;= card), with boundary tests at exactly the card width and a pixel narrower. — (apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx)</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** With the card playing on piano, switch the instrument chip to mandolin before playback ends. The card redraws for the new instrument, but the effect retains the old instrument and events until playback ends or **Hear the scale** is pressed. A test should assert that the displayed scale and ongoing audio remain consistent after the switch.</td><td>fixed — Tap stops the scale (sounds and frames) so the tapped note stays lit; the scale replays when its events change (another instrument), cancelling the old; one bar chosen on its unclamped width (&lt;= card), with boundary tests at exactly the card width and a pixel narrower. — (apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx)</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** When eight notes fit at exactly the card width, `one.width &lt; width` selects two bars because `draw` clamps the width. A boundary test should set the natural eight-note width equal to the card width and expect one bar; the current code selects two.</td><td>fixed — Tap stops the scale (sounds and frames) so the tapped note stays lit; the scale replays when its events change (another instrument), cancelling the old; one bar chosen on its unclamped width (&lt;= card), with boundary tests at exactly the card width and a pixel narrower. — (apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** A layout-only resize restarts the scale after a tap. In `apps/trainer/src/app/index.tsx`, changing `width` or `unit` recreates `phrase` and `events`, rerunning the playback effect. Test this by opening the card at width 434, tapping the seventh note, then resizing to width 433: the same pitch should remain lit and no scale should start without a playback request. Today the effect resets the highlight to the tonic and schedules the scale again. Keep playback state independent of layout changes while remapping the highlight to the new bars.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>189</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
