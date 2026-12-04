@@ -17,7 +17,10 @@ export interface Curriculum {
   series: Series[];
 }
 
-/** The curriculum, in order: series 1 to 7 in C major, then 8 to 14 in the chromatic scale. */
+/**
+ * The curriculum, in order: series 1 to 7 in C major, then 8 to 14 in the
+ * chromatic scale, then 15 to 19 in C major, a new rhythm each.
+ */
 export const curriculum = data as Curriculum;
 
 /**
@@ -110,8 +113,8 @@ export function programPlaces(): Place[] {
 /**
  * The scale card shown before a series: its domain's scale in its key over
  * the range, as `scalePhrase` gives it, before the curriculum's first series
- * and each whose domain or key differs from the series before's (series 1,
- * C major, and 8, chromatic); undefined before the others. A RangeError
+ * and each whose domain or key differs from the series before's (series 1
+ * and 15, C major, and 8, chromatic); undefined before the others. A RangeError
  * naming an unknown series.
  */
 export function cardBefore(series: number, range: PitchRange): Phrase | undefined {

@@ -76,6 +76,31 @@
       "id": 14,
       "name": "The whole scale",
       "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "chromatic", "sequenceType": "whole-scale", "rhythmType": "uniform" }
+    },
+    {
+      "id": 15,
+      "name": "Eighths",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "eighths" }
+    },
+    {
+      "id": 16,
+      "name": "Rests",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "rests" }
+    },
+    {
+      "id": 17,
+      "name": "Dotted rhythms",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "dotted" }
+    },
+    {
+      "id": 18,
+      "name": "Sixteenths",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "sixteenths" }
+    },
+    {
+      "id": 19,
+      "name": "Syncopation",
+      "params": { "notesPerMeasure": 4, "rhythm": "quarter", "pitchDomain": "scale", "key": "C", "sequenceType": "distinct", "rhythmType": "syncopated" }
     }
   ]
 }

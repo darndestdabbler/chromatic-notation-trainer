@@ -134,10 +134,12 @@ test('readSettings takes the default for a bad mode and parameters the generator
 test("readSettings keeps a series the curriculum has and a group of its bars, else the series' first group or series 1", () => {
   const read = (kept: object) => readSettings(JSON.stringify(kept));
   const place = (s: { series: number; group: number }) => [s.series, s.group];
-  // Series 1 to 3 have eight groups, 4 to 6 four, 7 one; 8 to 10 thirteen, 11 to 13 four, 14 two.
+  // Series 1 to 3 have eight groups, 4 to 6 four, 7 one; 8 to 10 thirteen, 11 to 13 four, 14 two; 15 to 19 four.
   expect(place(read({ series: 1, group: 7 }))).toEqual([1, 7]);
   expect(place(read({ series: 8, group: 12 }))).toEqual([8, 12]);
   expect(place(read({ series: 14, group: 1 }))).toEqual([14, 1]);
+  expect(place(read({ series: 19, group: 3 }))).toEqual([19, 3]);
+  expect(place(read({ series: 19, group: 4 }))).toEqual([19, 0]);
   expect(place(read({ group: 7 }))).toEqual([1, 7]);
   expect(place(read({ series: 1, group: 8 }))).toEqual([1, 0]);
   expect(place(read({ series: 4, group: 4 }))).toEqual([4, 0]);
@@ -145,7 +147,7 @@ test("readSettings keeps a series the curriculum has and a group of its bars, el
   expect(place(read({ series: 3, group: -1 }))).toEqual([3, 0]);
   expect(place(read({ series: 3, group: 1.5 }))).toEqual([3, 0]);
   expect(place(read({ series: 3, group: '2' }))).toEqual([3, 0]);
-  expect(place(read({ series: 15, group: 2 }))).toEqual([1, 2]);
+  expect(place(read({ series: 20, group: 2 }))).toEqual([1, 2]);
   expect(place(read({ series: '2', group: 2 }))).toEqual([1, 2]);
 });
 

@@ -40,6 +40,62 @@ const DOMAINS: Record<ExerciseParams["pitchDomain"], SequenceType[]> = {
 /** A bar of the `quarter-quarter-half` rhythm type: its notes' values. */
 const QUARTER_QUARTER_HALF = [4, 4, 2];
 
+/** The rhythm types whose bars are 4/4 patterns, the seed choosing one a bar. */
+type PatternedRhythm = "eighths" | "rests" | "dotted" | "sixteenths" | "syncopated";
+
+/** A note of a pattern: its value, a rest or not, and tied to the next or not. */
+interface PatternNote {
+  base: number;
+  dots: number;
+  rest: boolean;
+  tie: boolean;
+}
+
+const note = (base: number, dots = 0, tie = false): PatternNote => ({ base, dots, rest: false, tie });
+const S = note(16);
+const E = note(8);
+const Q = note(4);
+const E_TIED = note(8, 0, true);
+const E_DOT = note(8, 1);
+const Q_DOT = note(4, 1);
+const R_E: PatternNote = { ...E, rest: true };
+const R_Q: PatternNote = { ...Q, rest: true };
+
+/**
+ * Each patterned rhythm type's one-bar 4/4 patterns, in LilyPond: each with
+ * four notes or more, so a bar sounds four pitches. No tie crosses a bar line.
+ */
+const RHYTHM_PATTERNS: Record<PatternedRhythm, PatternNote[][]> = {
+  eighths: [
+    [E, E, E, E, E, E, E, E], // c8 c8 c8 c8 c8 c8 c8 c8
+    [Q, E, E, Q, E, E], // c4 c8 c8 c4 c8 c8
+    [E, E, Q, E, E, Q], // c8 c8 c4 c8 c8 c4
+  ],
+  rests: [
+    [Q, Q, Q, E, R_E], // c4 c4 c4 c8 r8
+    [R_E, E, Q, Q, Q], // r8 c8 c4 c4 c4
+    [E, E, R_Q, Q, Q], // c8 c8 r4 c4 c4
+  ],
+  dotted: [
+    [Q_DOT, E, Q, Q], // c4. c8 c4 c4
+    [Q, Q, Q_DOT, E], // c4 c4 c4. c8
+    [Q_DOT, E, Q_DOT, E], // c4. c8 c4. c8
+    [Q, Q_DOT, E, Q], // c4 c4. c8 c4
+  ],
+  sixteenths: [
+    [S, S, S, S, Q, Q, Q], // c16 c16 c16 c16 c4 c4 c4
+    [E_DOT, S, Q, E_DOT, S, Q], // c8. c16 c4 c8. c16 c4
+    [Q, E, S, S, Q, Q], // c4 c8 c16 c16 c4 c4
+  ],
+  syncopated: [
+    [Q, E, E_TIED, E, E, Q], // c4 c8 c8~ c8 c8 c4
+    [E, E_TIED, E, E, Q, Q], // c8 c8~ c8 c8 c4 c4
+    [Q, Q, E, E_TIED, E, E], // c4 c4 c8 c8~ c8 c8
+  ],
+};
+
+const isPatterned = (rhythmType: string): rhythmType is PatternedRhythm => Object.hasOwn(RHYTHM_PATTERNS, rhythmType);
+
 export interface ExerciseParams {
   /** Notes in each bar: 1 to 8; the bar's time signature follows from them and the rhythm. */
   notesPerMeasure: number;
@@ -51,9 +107,14 @@ export interface ExerciseParams {
   /**
    * How the notes of a bar divide it: `uniform`, every note the rhythm's
    * value; `quarter-quarter-half`, a 4/4 bar of three notes (three notes
-   * with the quarter rhythm).
+   * with the quarter rhythm). The rest are 4/4 bars of a pattern the seed
+   * chooses (four notes with the quarter rhythm), the bar's pitches taken
+   * in turn: `eighths`, eighths among quarters; `rests`, quarter rests;
+   * `dotted`, dotted quarters and halves; `sixteenths`, sixteenths and dotted
+   * eighths; `syncopated`, eighths tied across the beat, the tied note and
+   * the next one pitch.
    */
-  rhythmType: "uniform" | "quarter-quarter-half";
+  rhythmType: "uniform" | "quarter-quarter-half" | PatternedRhythm;
   /** The major key, by its tonic ("G", "Bb"): C unless given. */
   key?: string;
 }
@@ -78,6 +139,25 @@ export function generateExercise(params: ExerciseParams, seed: number, range: Pi
   const base = RHYTHM_BASES[params.rhythm];
   const threeNotes = params.rhythmType === "quarter-quarter-half";
   const pitches = barPitches(params, random, range, key);
+  const rhythmType = params.rhythmType;
+  if (isPatterned(rhythmType)) {
+    // Chosen after the pitches, so the other rhythm types' exercises draw as they did.
+    const patterns = RHYTHM_PATTERNS[rhythmType];
+    return {
+      time: barTime(4, 4),
+      key: majorKey(key),
+      bars: pitches.map((bar) => {
+        let next = 0;
+        let held: Pitch | null = null;
+        return patterns[pick(random, 0, patterns.length - 1, "patterns")].map(({ base, dots, rest, tie }) => {
+          // A rest takes no pitch; the note after a tie keeps the tied note's.
+          const pitch = rest ? null : (held ?? bar[next++ % bar.length]);
+          held = tie ? pitch : null;
+          return { pitch, base, dots, tie };
+        });
+      }),
+    };
+  }
   return {
     time: threeNotes ? barTime(4, 4) : barTime(n, base),
     key: majorKey(key),
@@ -168,6 +248,14 @@ const RHYTHM_WORDS: Record<Rhythm, [string, string]> = {
   eighth: ["eighth note", "beamed eighths"],
 };
 
+const PATTERN_WORDS: Record<PatternedRhythm, string> = {
+  eighths: "eighths",
+  rests: "with rests",
+  dotted: "dotted rhythms",
+  sixteenths: "sixteenths",
+  syncopated: "syncopation",
+};
+
 /** A sequence type in words; the scale's own and its random notes name their key, the octave's sequences their scale. */
 function sequenceInWords(params: ExerciseParams): string {
   const key = params.key ?? "C";
@@ -200,6 +288,7 @@ function sequenceInWords(params: ExerciseParams): string {
 export function paramsInWords(params: ExerciseParams): string {
   const sequence = sequenceInWords(params);
   if (params.rhythmType === "quarter-quarter-half") return `${sequence} · quarter, quarter, half`;
+  if (isPatterned(params.rhythmType)) return `${sequence} · ${PATTERN_WORDS[params.rhythmType]}`;
   const n = params.notesPerMeasure;
   return `${sequence} · ${n} ${RHYTHM_WORDS[params.rhythm][n === 1 ? 0 : 1]}`;
 }
@@ -214,11 +303,14 @@ function check(params: ExerciseParams): void {
   if (!DOMAINS[params.pitchDomain].includes(params.sequenceType)) {
     throw new RangeError(`unsupported sequenceType for the ${params.pitchDomain} pitchDomain: ${params.sequenceType}`);
   }
-  if (params.rhythmType === "quarter-quarter-half") {
-    if (n !== 3 || params.rhythm !== "quarter") {
-      throw new RangeError(`unsupported rhythmType quarter-quarter-half for ${n} ${params.rhythm} notes: it takes 3 with the quarter rhythm`);
+  const rhythmType = params.rhythmType;
+  // The 4/4 rhythm types take the quarter rhythm: quarter-quarter-half three notes, a pattern four.
+  const fourFour = rhythmType === "quarter-quarter-half" ? 3 : isPatterned(rhythmType) ? 4 : undefined;
+  if (fourFour !== undefined) {
+    if (n !== fourFour || params.rhythm !== "quarter") {
+      throw new RangeError(`unsupported rhythmType ${rhythmType} for ${n} ${params.rhythm} notes: it takes ${fourFour} with the quarter rhythm`);
     }
-  } else if (params.rhythmType !== "uniform") throw new RangeError(`unsupported rhythmType: ${params.rhythmType}`);
+  } else if (rhythmType !== "uniform") throw new RangeError(`unsupported rhythmType: ${rhythmType}`);
   if (params.sequenceType === "whole-scale" && (n !== 4 || params.rhythm !== "quarter" || params.rhythmType !== "uniform")) {
     throw new RangeError(`unsupported parameters for whole-scale: it takes 4 uniform quarter notes a bar`);
   }

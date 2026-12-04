@@ -366,7 +366,7 @@ test("next from a series' last group goes into the next series' first, and stays
   const last = initialState(5, { group: 7 });
   expect(reduce(last, { type: 'next' })).toMatchObject({ series: 2, group: 0 });
   expect(reduce(initialState(5, { series: 7 }), { type: 'next' })).toMatchObject({ series: 8, group: 0 });
-  const end = initialState(5, { series: 14, group: 1 });
+  const end = initialState(5, { series: 19, group: 3 });
   expect(reduce(end, { type: 'next' })).toBe(end);
 });
 

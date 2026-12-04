@@ -813,18 +813,18 @@ test("the strip counts the whole scale's groups of two bars, the chromatic one's
 /** Whether Next is shown disabled. */
 const nextDisabled = () => Boolean(button('Next').props.accessibilityState?.disabled);
 
-test("Next is disabled on series 14's last group, the program's last, and a press leaves the place as it was; Back works", async () => {
-  await act(() => settings.update({ series: 14, group: 0 }));
+test("Next is disabled on series 19's last group, the program's last, and a press leaves the place as it was; Back works", async () => {
+  await act(() => settings.update({ series: 19, group: 2 }));
   await renderPractice();
   expect(nextDisabled()).toBe(false);
   await press('Next');
-  expect(screen.getByText('Series 14 · bars 3–4 of 4')).toBeTruthy();
+  expect(screen.getByText('Series 19 · bar 4 of 4')).toBeTruthy();
   expect(nextDisabled()).toBe(true);
   await press('Next');
-  expect(screen.getByText('Series 14 · bars 3–4 of 4')).toBeTruthy();
-  expect(settings.get()).toMatchObject({ series: 14, group: 1 });
+  expect(screen.getByText('Series 19 · bar 4 of 4')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 19, group: 3 });
   await press('Back');
-  expect(screen.getByText('Series 14 · bars 1–2 of 4')).toBeTruthy();
+  expect(screen.getByText('Series 19 · bar 3 of 4')).toBeTruthy();
   expect(nextDisabled()).toBe(false);
 });
 
@@ -835,7 +835,7 @@ test("Next is enabled on series 3's last group, on the song's last group and in 
   await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 3 }));
   expect(screen.getByText('Frère Jacques · bars 7–8 of 8')).toBeTruthy();
   expect(nextDisabled()).toBe(false);
-  await act(() => settings.update({ series: 14, song: null, group: 1 }));
+  await act(() => settings.update({ series: 19, song: null, group: 3 }));
   expect(nextDisabled()).toBe(true);
   await act(() => settings.update({ mode: 'a-la-carte' }));
   expect(nextDisabled()).toBe(false);

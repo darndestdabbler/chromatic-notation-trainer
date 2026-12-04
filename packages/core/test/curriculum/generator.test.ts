@@ -497,3 +497,83 @@ test("paramsInWords names the octave's sequences by their scale, and the three-n
   assert.equal(paramsInWords(octaveParams("scale", "whole-scale", 4, "quarter")), "the whole C major scale · 4 quarter notes");
   assert.equal(paramsInWords(octaveParams("chromatic", "whole-scale", 4, "quarter")), "the whole chromatic scale · 4 quarter notes");
 });
+/** Each patterned rhythm type's bars, in LilyPond: exactly those a run of seeds meets. */
+const PATTERNS: Record<string, string[]> = {
+  eighths: ["c8 c8 c8 c8 c8 c8 c8 c8", "c4 c8 c8 c4 c8 c8", "c8 c8 c4 c8 c8 c4"],
+  rests: ["c4 c4 c4 c8 r8", "r8 c8 c4 c4 c4", "c8 c8 r4 c4 c4"],
+  dotted: ["c4. c8 c4 c4", "c4 c4 c4. c8", "c4. c8 c4. c8", "c4 c4. c8 c4"],
+  sixteenths: ["c16 c16 c16 c16 c4 c4 c4", "c8. c16 c4 c8. c16 c4", "c4 c8 c16 c16 c4 c4"],
+  syncopated: ["c4 c8 c8~ c8 c8 c4", "c8 c8~ c8 c8 c4 c4", "c4 c4 c8 c8~ c8 c8"],
+};
+const PATTERNED = Object.keys(PATTERNS) as ExerciseParams["rhythmType"][];
+/** A bar's rhythm in LilyPond, every pitch written c. */
+const barRhythm = (bar: Phrase["bars"][number]) =>
+  bar.map((n) => `${n.pitch ? "c" : "r"}${n.base}${".".repeat(n.dots)}${n.tie ? "~" : ""}`).join(" ");
+
+test("each patterned rhythm type's bars are 4/4, exactly its patterns over many seeds, the same for the same seed", () => {
+  for (const domain of DOMAIN_NAMES) {
+    for (const rhythmType of PATTERNED) {
+      const met = new Set<string>();
+      for (const seed of SEEDS) {
+        const where = `${domain} ${rhythmType} seed ${seed}`;
+        const p = octaveParams(domain, "distinct", 4, "quarter", rhythmType);
+        const phrase = generateExercise(p, seed, C4_C6);
+        assert.deepEqual(phrase.time, FOUR_FOUR, where);
+        assert.equal(phrase.bars.length, 4, where);
+        for (const bar of phrase.bars) {
+          assert.deepEqual(bar.map(noteDuration).reduce(add, duration(0, 1)), barLength(phrase.time), where);
+          met.add(barRhythm(bar));
+        }
+        assert.deepEqual(generateExercise(p, seed, C4_C6), phrase, where);
+      }
+      assert.deepEqual([...met].sort(), [...PATTERNS[rhythmType]].sort(), `${domain} ${rhythmType}`);
+    }
+  }
+});
+
+test("a patterned bar's notes take four different pitches of the octave in turn, a tied note and the next one pitch", () => {
+  for (const domain of DOMAIN_NAMES) {
+    for (const range of [C4_C6, G3_E5]) {
+      for (const rhythmType of PATTERNED) {
+        for (const seed of SEEDS.slice(0, 60)) {
+          const where = `${domain} ${rhythmType} ${JSON.stringify(range)} seed ${seed}`;
+          const phrase = generateExercise(octaveParams(domain, "distinct", 4, "quarter", rhythmType), seed, range);
+          for (const bar of phrase.bars) {
+            bar.forEach((n, i) => {
+              if (n.tie) assert.equal(midiNumber(bar[i + 1].pitch!), midiNumber(n.pitch!), `tied: ${where}`);
+            });
+            // The attacks: each pitched note but the one a tie carries on.
+            const attacks = bar.filter((n, i) => n.pitch && !bar[i - 1]?.tie).map((n) => midiNumber(n.pitch!));
+            assert.ok(attacks.every((midi) => OCTAVES[domain].includes(midi)), `of the octave: ${where}`);
+            assert.ok(attacks.every((midi) => midi >= range.lowest && midi <= range.highest), `in range: ${where}`);
+            assert.equal(new Set(attacks).size, 4, `four different pitches: ${where}`);
+            assert.equal(new Set(attacks.slice(0, 4)).size, 4, `the first four different: ${where}`);
+            attacks.slice(4).forEach((midi, i) => assert.equal(midi, attacks[i], `in turn: ${where}`));
+          }
+        }
+      }
+    }
+  }
+});
+
+test("a patterned rhythm type takes four quarter notes, and not the whole scale", () => {
+  for (const rhythmType of PATTERNED) {
+    const refused: [ExerciseParams, RegExp][] = [
+      [octaveParams("scale", "distinct", 3, "quarter", rhythmType), new RegExp(`${rhythmType} for 3 quarter notes: it takes 4`)],
+      [octaveParams("scale", "distinct", 4, "half", rhythmType), new RegExp(`${rhythmType} for 4 half notes: it takes 4`)],
+      [octaveParams("chromatic", "whole-scale", 4, "quarter", rhythmType), /whole-scale/],
+    ];
+    for (const [p, name] of refused) {
+      assert.throws(() => generateExercise(p, 1, C4_C6), (e: unknown) => e instanceof RangeError && name.test(e.message), name.source);
+    }
+  }
+});
+
+test("paramsInWords names each patterned rhythm type", () => {
+  const words = (rhythmType: ExerciseParams["rhythmType"]) => paramsInWords(octaveParams("scale", "distinct", 4, "quarter", rhythmType));
+  assert.equal(words("eighths"), "different pitches of the C major scale · eighths");
+  assert.equal(words("rests"), "different pitches of the C major scale · with rests");
+  assert.equal(words("dotted"), "different pitches of the C major scale · dotted rhythms");
+  assert.equal(words("sixteenths"), "different pitches of the C major scale · sixteenths");
+  assert.equal(paramsInWords(octaveParams("chromatic", "distinct", 4, "quarter", "syncopated")), "different pitches of the chromatic scale · syncopation");
+});
