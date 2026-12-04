@@ -1190,9 +1190,9 @@
     {
       "number": 55,
       "title": "The later series, in the core (V7 S6)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-04T00:38:26.327000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-04T00:52:38.585000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
