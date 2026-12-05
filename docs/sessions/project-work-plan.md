@@ -74,9 +74,10 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 60 | The later songs on the screen (V8 S3) | no | 2026-12-05 |
 | 61 | The pack's clef and key signature, drawn by the core (V8 S4) | no | 2026-12-05 |
 | 62 | The key lesson (V8 S5) | no | 2026-12-05 |
-| 63 | The curriculum map, with progress and reset (V8 S6) | — | not declared |
-| 64 | The oracle over the clef, the key signature and the new songs, and Demo 9 (V8 S7) | — | not declared |
-| 65 | Write V9's sessions from Demo 9's feedback | — | not declared |
+| 63 | A Coming Soon page at notationtrainer.darndestdabbler.org | no | 2026-12-05 |
+| 64 | The curriculum map, with progress and reset (V8 S6) | — | not declared |
+| 65 | The oracle over the clef, the key signature and the new songs, and Demo 9 (V8 S7) | — | not declared |
+| 66 | Write V9's sessions from Demo 9's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -475,3 +476,9 @@ Teach the core to draw the pack's clef and key signature (V8 S4). The pack loade
 **Releasable: no.**
 
 Grow the scale card into the brief's key lesson and put the pack's clef and key signature on the practice staff (V8 S5). The core gains `keyLesson(key, instrument, range = instrument.range)` in packages/core/src/curriculum/key.ts: the lesson's phrases -- the key's major scale from its tonic as the scale card's (`scalePhrase` over the range), and the first four bars of Frere Jacques' melody in the key and in the next of the instrument's three keys (its first key where the key is not one of them), each moved into the instrument's range as `songIn` moves a song. In the app (apps/trainer/src/app/index.tsx) every staff the practice screen draws is laid out with `phraseScene`'s `signature` option, so the clef and the key signature stand before the first bar where the pack enables them, the room they take found from the drawn line and given to the measure so a bar keeps its size within a tenth; and the scale card before series 1, 8 and 15 becomes the key lesson: the scale drawn, heard and lit note by note as now, with the same tune in two keys under it, each with its signature and played on a tap, and the way on into the series as from the card. Tests cover the lesson's phrases for C major on the piano (tune in C and G) and G major on the mandolin (in G and D), each in range; the lesson before series 1 with the key signature in Oval-4-369 and none in Kite 4-369; a tap on each tune playing it; the way on from the lesson opening series 1; and series 4's bar on a 360 by 640 window within a tenth of its size before.
+
+### Session 63 — A Coming Soon page at notationtrainer.darndestdabbler.org
+
+**Releasable: no.**
+
+Serve a static Coming Soon page at notationtrainer.darndestdabbler.org until V12's web export takes the address over. Add site/index.html, one script-free page readable on a phone and in light and dark, that says the Chromatic Notation Trainer is coming soon, says what it is in a sentence from the README's opening, shows the practice screen (site/trainer.png, a copy of docs/images/trainer.png) with the README's caption and alt text, and links the source on GitHub and the Configurator. Add .github/workflows/pages.yml, modelled on the Configurator's, deploying site/ to GitHub Pages by hand and on a push to main that changes site/**, with a comment that V12's web export session deploys the web build in its place. The README's paragraph saying the web build is not hosted yet gains the address and says it shows a Coming Soon page for now. Nothing in the app changes.

@@ -62,7 +62,9 @@ the notation pack the trainer reads.
 The Configurator runs on GitHub Pages: try it at
 <https://configurator.darndestdabbler.org/>. The trainer's source is public here;
 its web build is not hosted yet, so for now it is run from source (see
-[Running it](#running-it)). The trainer will be live on GitHub later.
+[Running it](#running-it)). The trainer will be live on GitHub later, at
+<https://notationtrainer.darndestdabbler.org/>, which shows a Coming Soon
+page for now.
 
 Beside the four, `chromatic-music-notation-exploration-platform` is the
 landing page and the planned host of the notation packs (V9); it is not
