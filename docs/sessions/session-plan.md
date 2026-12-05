@@ -1940,8 +1940,9 @@ URL.
 
 **V10 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
-method-book check with the source noted. Needs the operator's answer on
-baritone/euphonium. *Demo 11:* one exercise on three borrowed instruments.
+method-book check with the source noted. Baritone/euphonium is two
+instruments, bass clef at pitch and treble clef in Bb (the operator's
+answer, 2026-12-05). *Demo 11:* one exercise on three borrowed instruments.
 
 **V11 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file

@@ -272,8 +272,9 @@ keep the decisions most likely to change behind a seam.
   7): keep whole, half, quarter, eighth; the staff follows the pack.
 - *Sound-bank licence* — before session 6, which commits the first
   hand-cut piano samples.
-- *Baritone/euphonium as one or two instruments* — before V9's brass
-  session (V7 until Demo 4 renumbered the slices, V8 until Demo 5).
+- *Baritone/euphonium as one or two instruments* — answered 2026-12-05:
+  two instruments, as planned. It blocked V10's brass session (V7 until
+  Demo 4 renumbered the slices, V8 until Demo 5, V9 until Demo 7).
 - *Web build as a link rather than an iframe* — before V11's web export
   session (V9 until Demo 4, V10 until Demo 5).
 
@@ -952,8 +953,8 @@ From the operator's plan, §9 (D12 answered):
 
 - D12: answered 2026-11-20 — keep whole, half, quarter, eighth in every
   pack; the staff follows the pack, so Kite opens on four-head whole notes.
-- Baritone/euphonium: two instruments (bass clef at pitch, treble clef in
-  Bb), as planned, or one with a switch?
+- Baritone/euphonium: answered 2026-12-05 — two instruments (bass clef at
+  pitch, treble clef in Bb), as planned, not one with a switch.
 - Web build on the platform site as a link (the umbrella amendment) rather
   than an iframe — confirm.
 - Sound-bank licence: the built samples ship under the soundfont's MIT
