@@ -1256,9 +1256,9 @@
     {
       "number": 58,
       "title": "A bar with sixteenths at every other bar's size (V8 S1, from Demo 8's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-05T09:49:07.115000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-05T10:25:35.754000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
