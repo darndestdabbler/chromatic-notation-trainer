@@ -22,6 +22,7 @@ import {
   reached,
   reduce,
   songKeyOf,
+  songPartOf,
   soundAt,
   timeline,
   type Action,
@@ -581,6 +582,46 @@ test("a song key the instrument does not offer is the instrument's first", () =>
   expect(groups(state, RANGE)).toEqual(songGroups(SONG, 'G', 'root', mandolin));
   expect(songKeyOf(reduce(state, { type: 'setSongKey', key: 'A' }))).toBe('A');
   expect(songKeyOf(reduce(state, { type: 'setInstrument', instrument: piano }))).toBe('C');
+});
+
+const MARY = 'mary-had-a-little-lamb';
+
+test("songPartOf is the kept part where the song offers it, else the song's root", () => {
+  for (const songPart of ['root', 'root-and-fifth', 'roots', 'melody'] as const) {
+    const state = initialState(5, { series: 7, song: MARY, songPart });
+    expect(songPartOf(state)).toBe(songPart);
+    expect(groups(state, RANGE)).toEqual(songGroups(MARY, 'C', songPart, piano));
+  }
+  // Frère Jacques offers no melody part: the learner on Melody plays its root.
+  const jacques = initialState(5, { series: 3, song: SONG, songPart: 'melody' });
+  expect(songPartOf(jacques)).toBe('root');
+  expect(groups(jacques, RANGE)).toEqual(songGroups(SONG, 'C', 'root', piano));
+  expect(songPartOf(reduce(jacques, { type: 'next' }))).toBe('root');
+  expect(songPartOf(reduce(jacques, { type: 'setSongPart', part: 'root-and-fifth' }))).toBe('root-and-fifth');
+});
+
+test("with Melody, Listen sounds the roots and the melody; Your turn the roots alone, the melody's heads lit in their time", () => {
+  const listen = run(initialState(5, { series: 7, song: MARY, songPart: 'melody' }), { type: 'play' });
+  const group = groups(listen, RANGE)[0];
+  const pitches = (bars: typeof group.phrase.bars) => bars.flat().map((n) => midiNumber(n.pitch!));
+  const sounded = (entries: Entry[]) => entries.flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : [])).sort();
+  // The app's voice is the roots, two whole Cs; the student's the melody: e' d' c' d' | e' e' e'2.
+  expect(group.melody!.bars.flat().map((n) => n.pitch!.step)).toEqual(['c', 'c']);
+  expect(group.phrase.bars.flat().map((n) => n.pitch!.step)).toEqual(['e', 'd', 'c', 'd', 'e', 'e', 'e']);
+  const melodyTimes = [0, 1, 2, 3, 4, 5, 6].map((t) => t + IN);
+  const entries = timeline(listen, piano, RANGE);
+  expect(sounded(entries)).toEqual([...pitches(group.melody!.bars), ...pitches(group.phrase.bars)].sort());
+
+  const yourTurn = tickPass(listen, piano);
+  expect(practice(yourTurn).phase).toBe('your-turn');
+  const turn = timeline(yourTurn, piano, RANGE);
+  expect(sounded(turn)).toEqual(pitches(group.melody!.bars).sort());
+  expect(kinds(turn).notes).toEqual([IN, IN + 4]);
+  // The melody's heads, the student's, lit at each note's start; the roots' at theirs.
+  expect(turn.filter((e) => e.head && !e.head.melody).map((e) => e.at)).toEqual(melodyTimes);
+  expect(turn.filter((e) => e.head?.melody).map((e) => e.at)).toEqual([IN, IN + 4]);
+  expect(tickUntil(yourTurn, IN + 2.5, piano)).toMatchObject({ head: { bar: 0, note: 2 }, melodyHead: { bar: 0, note: 0 } });
+  expect(tickUntil(yourTurn, IN + 6.5, piano)).toMatchObject({ head: { bar: 1, note: 2 }, melodyHead: { bar: 1, note: 0 } });
 });
 
 const THREE_QUARTERS: ExerciseParams = {

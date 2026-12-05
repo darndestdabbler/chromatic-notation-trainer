@@ -13,6 +13,7 @@ import {
   practicePass,
   seriesGroups,
   songGroups,
+  songParts,
   songs,
   soundingPitch,
   type BarGroup,
@@ -34,8 +35,10 @@ import type { Mode } from '@/settings/settingsStore';
 // `tick`. Every play, move and change of speed starts a new pass, so a tick
 // from an earlier pass is ignored. A touched note leaves playing for Manual
 // Touch, where any note is touched in any order, until Play. The program's
-// place may be a song after its series: the student's part over the melody,
-// Listen sounding both and Your turn the melody alone. A rest lights nothing
+// place may be a song after its series: the student's part with the app's
+// voice (the melody, or for the Melody part the roots), the app's voice
+// sounding in both passes and the student's part only in Listen, the
+// student's heads lit in both. A rest lights nothing
 // through its time; a tied note's heads are lit once, at its attack, and stay
 // lit through the note it is tied to.
 
@@ -208,6 +211,11 @@ export function songKeyOf(state: PlayerState): string {
   return keys.includes(state.songKey) ? state.songKey : keys[0];
 }
 
+/** The student's part of the state's song: the kept part if the song offers it, else its root. */
+export function songPartOf(state: PlayerState): Part {
+  return state.song && songParts(state.song).includes(state.songPart) ? state.songPart : 'root';
+}
+
 const playing = (state: PlayerState) => state.status === 'playing';
 
 export function reduce(state: PlayerState, action: Action): PlayerState {
@@ -316,7 +324,7 @@ function count(state: PlayerState): number {
 export function groups(state: PlayerState, range: PitchRange): Group[] {
   if (state.mode === 'a-la-carte') return barGroups(generateExercise(state.params, state.seed, range));
   return state.song
-    ? songGroups(state.song, songKeyOf(state), state.songPart, state.instrument)
+    ? songGroups(state.song, songKeyOf(state), songPartOf(state), state.instrument)
     : seriesGroups(state.series, state.seed, range);
 }
 

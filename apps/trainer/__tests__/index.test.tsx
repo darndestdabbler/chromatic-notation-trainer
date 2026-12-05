@@ -1754,14 +1754,14 @@ async function renderSong() {
   await press('Next');
 }
 
-test("next from series 3's last bar shows Frère Jacques' first two bars, its part over its melody, with its strip and chips", async () => {
+test("next from series 3's last bar shows Frère Jacques' first two bars, its melody over the part, with its strip and chips", async () => {
   await renderSong();
   expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
   expect(screen.getByText('Frère Jacques')).toBeTruthy();
   expect(screen.getByText('The song after series 3: play your part over the melody, in C major')).toBeTruthy();
   expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0 });
   for (const name of ['Part: Root', 'Key: C']) expect(button(name)).toBeTruthy();
-  // Two staves, the part's over the melody's, drawn at one scale so their bars line up; the graph under them.
+  // Two staves, the app's melody over the student's part, drawn at one scale so their bars line up; the graph under them.
   const part = measure();
   const melody = measure('melody');
   expect(part.heads.length).toBeGreaterThan(0);
@@ -1769,7 +1769,7 @@ test("next from series 3's last bar shows Frère Jacques' first two bars, its pa
   expect(drawnSvg('melody')!.width).toBe(drawnSvg('measure')!.width);
   expect(melody.scale).toBeCloseTo(part.scale);
   const order = screen.getAllByTestId(/^(measure|melody|rhythm-graph)$/).map((d) => d.props.testID);
-  expect(order).toEqual(['measure', 'melody', 'rhythm-graph']);
+  expect(order).toEqual(['melody', 'measure', 'rhythm-graph']);
   // The part's two whole notes: the graph's eight beats.
   expect(rhythmGraph(8).ticks).toBe(9);
   // The exercise before it shows no melody and no chips.
@@ -1808,7 +1808,7 @@ test("Play's Listen sounds the part and the melody after the count-in, lighting 
   expect(instruction().props.children).toBe('Your turn');
 });
 
-test('the Part chip changes the part between root and root and fifth, and the Key chip steps through the three keys, each kept', async () => {
+test('on Frère Jacques the Part chip steps between its two parts, root and root and fifth, and the Key chip through the three keys, each kept', async () => {
   await renderSong();
   const root = measure().xml;
   await press('Part: Root');
@@ -1908,6 +1908,126 @@ test("next from the song's last two bars goes into series 4, back returns to the
   await render(<PracticeScreen />);
   expect(screen.getByText('Frère Jacques · bars 5–6 of 8')).toBeTruthy();
   expect(screen.getByTestId('melody')).toBeTruthy();
+});
+
+/** Mary Had a Little Lamb, the song after series 7. */
+const MARY = 'mary-had-a-little-lamb';
+
+test("next from series 7's last group shows Mary Had a Little Lamb, whose Part chip steps through its four parts in order; back returns to series 7", async () => {
+  await renderQuarters();
+  await press('Next');
+  expect(screen.getByText('Mary Had a Little Lamb · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('The song after series 7: play your part over the melody, in C major')).toBeTruthy();
+  const root = measure().xml;
+  const steps: [string, string, string][] = [
+    ['Root', 'Root and fifth', 'root-and-fifth'],
+    ['Root and fifth', 'Roots (I, IV, V)', 'roots'],
+    ['Roots (I, IV, V)', 'Melody', 'melody'],
+    ['Melody', 'Root', 'root'],
+  ];
+  for (const [from, to, part] of steps) {
+    await press(`Part: ${from}`);
+    expect(settings.get().songPart).toBe(part);
+    expect(button(`Part: ${to}`)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Part: / })).toHaveLength(1);
+    // With Melody the student's staff is the melody's.
+    if (part === 'melody') expect(measure().xml).not.toBe(root);
+  }
+  expect(measure().xml).toBe(root);
+  await press('Back');
+  expect(screen.getByText('Series 7 · bars 1–2 of 2')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 7, song: null, group: 0 });
+});
+
+test('a learner on Melody who goes into Frère Jacques plays its root, and its Part chip offers its two parts', async () => {
+  await act(() => settings.update({ series: 7, song: MARY, group: 0, songPart: 'melody' }));
+  await renderPractice();
+  expect(button('Part: Melody')).toBeTruthy();
+  await openPlaces();
+  await press('Song · Frère Jacques');
+  expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
+  expect(button('Part: Root')).toBeTruthy();
+  expect(button('Frère Jacques · bars 1–2 of 8, the melody: tap a note to hear it')).toBeTruthy();
+  await press('Part: Root');
+  expect(settings.get().songPart).toBe('root-and-fifth');
+  await press('Part: Root and fifth');
+  expect(settings.get().songPart).toBe('root');
+  expect(button('Part: Root')).toBeTruthy();
+});
+
+test("with Melody the roots are drawn over the melody; Listen sounds both, Your turn the roots alone, the melody's heads lit in their time", async () => {
+  await act(() => settings.update({ series: 7, song: MARY, group: 0, songPart: 'melody' }));
+  await renderPractice();
+  const order = screen.getAllByTestId(/^(measure|melody|rhythm-graph)$/).map((d) => d.props.testID);
+  expect(order).toEqual(['melody', 'measure', 'rhythm-graph']);
+  expect(button('Mary Had a Little Lamb · bars 1–2 of 8, the roots: tap a note to hear it')).toBeTruthy();
+  expect(button('Mary Had a Little Lamb · bars 1–2 of 8, your part: tap a note to hear it')).toBeTruthy();
+  const [group] = songGroups(MARY, 'C', 'melody', piano);
+  // The app's voice is the roots, two whole Cs; the student's the melody, in quarters and a half.
+  expect(group.melody.bars.flat().map((n) => n.pitch!.step)).toEqual(['c', 'c']);
+  expect(group.phrase.bars.flat()).toHaveLength(7);
+  expect(measure('melody').scale).toBeCloseTo(measure().scale);
+
+  await press('Play');
+  const first = reduce(initialState(SEED, { series: 7, song: MARY, songPart: 'melody' }), { type: 'play' });
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), IN + 8)]);
+  const notes = (state: PlayerState) =>
+    timeline(state, piano, RANGE).flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : [])).sort();
+  expect(notes(first)).toEqual([...pitchesOf(group.phrase.bars), ...pitchesOf(group.melody.bars)].sort());
+  expect(notes(after(first))).toEqual(pitchesOf(group.melody.bars).sort());
+
+  // Into Your turn, once the screen has rendered its pass; then its first beat: the melody's first head lit, and the root's.
+  await advance((IN + 8) * 1000 + LATE);
+  expect(instruction().props.children).toBe('Your turn');
+  expect(measure().highlighted).toEqual([]);
+  await advance(IN * 1000 + 20);
+  const melodyLit = measure().highlighted;
+  const rootLit = measure('melody').highlighted;
+  expect(melodyLit.length).toBeGreaterThan(0);
+  expect(rootLit.length).toBeGreaterThan(0);
+  // A beat on, the melody's second note is lit; the root's whole note still.
+  await advance(1000);
+  expect(measure().highlighted.length).toBeGreaterThan(0);
+  expect(measure().highlighted).not.toEqual(melodyLit);
+  expect(measure('melody').highlighted).toEqual(rootLit);
+});
+
+test('the place dropdown lists each of the four songs right after its series', async () => {
+  await renderPractice();
+  await openPlaces();
+  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string | undefined);
+  const songsAfter: [number, string][] = [
+    [3, 'Frère Jacques'],
+    [7, 'Mary Had a Little Lamb'],
+    [15, 'Yankee Doodle'],
+    [17, 'Ode to Joy'],
+  ];
+  for (const [series, title] of songsAfter) expect(names[names.indexOf(seriesPlace(series)) + 1]).toBe(`Song · ${title}`);
+  expect(names.filter((n) => n?.startsWith('Song · '))).toHaveLength(4);
+});
+
+test("Yankee Doodle's eighths and Ode to Joy's dots are drawn at Frère Jacques' size, both staves at one scale, on the root and on Melody", async () => {
+  await act(() => settings.update({ series: 3, song: SONG, group: 0, songPart: 'root' }));
+  await renderPractice();
+  const base = measure().scale;
+  const places: [number, string, number][] = [
+    [15, 'yankee-doodle', 0],
+    // Ode to Joy's bars 3–4: the dotted quarter of bar 4.
+    [17, 'ode-to-joy', 1],
+  ];
+  for (const [series, song, group] of places) {
+    for (const songPart of ['root', 'melody'] as const) {
+      await act(() => settings.update({ series, song, group, songPart }));
+      const part = measure();
+      const voice = measure('melody');
+      expect(voice.scale).toBeCloseTo(part.scale);
+      expect(part.scale / base).toBeGreaterThan(0.9);
+      expect(part.scale / base).toBeLessThan(1.1);
+      // The melody, on whichever staff, carries Ode to Joy's dot.
+      const tune = songPart === 'melody' ? part : voice;
+      if (song === 'ode-to-joy') expect(tune.xml).toContain('class="dot"');
+    }
+  }
 });
 
 /** A series' name in the place dropdown. */

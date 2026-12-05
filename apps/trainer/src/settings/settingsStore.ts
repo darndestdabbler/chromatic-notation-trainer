@@ -6,6 +6,7 @@ import {
   piano,
   seriesGroups,
   songGroups,
+  songParts,
   songs,
   type ExerciseParams,
   type Instrument,
@@ -23,7 +24,7 @@ export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
 const LEAD_INS: readonly LeadIn[] = ['full', 'two'];
-const PARTS: readonly Part[] = ['root', 'root-and-fifth'];
+const PARTS: readonly Part[] = ['root', 'root-and-fifth', 'roots', 'melody'];
 
 /** Whether the curriculum has this series. */
 const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
@@ -113,7 +114,10 @@ export function readSettings(text: string | null): Settings {
     group: keptGroup(kept, keptSong, group),
     // A key the instrument does not offer is its first.
     songKey: played.keys.includes(songKey as string) ? (songKey as string) : played.keys[0],
-    songPart: PARTS.includes(songPart as Part) ? (songPart as Part) : DEFAULT_SETTINGS.songPart,
+    // A part the kept song does not offer is its root; with no song, any part is kept for the next.
+    songPart: (keptSong ? songParts(keptSong) : PARTS).includes(songPart as Part)
+      ? (songPart as Part)
+      : DEFAULT_SETTINGS.songPart,
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,

@@ -17,6 +17,7 @@ import {
   programPlaces,
   rhythmGraph,
   rhythmGraphSvg,
+  songParts,
   songs,
   type ExerciseParams,
   type Instrument,
@@ -72,6 +73,7 @@ import {
   reached,
   reduce,
   songKeyOf,
+  songPartOf,
   soundAt,
   SPEEDS,
   timeline,
@@ -128,11 +130,13 @@ const RHYTHM_TYPES: [ExerciseParams['rhythmType'], string][] = [
   ['sixteenths', 'Sixteenths'],
   ['syncopated', 'Syncopation'],
 ];
-/** The song's parts, each with its caption. */
-const PARTS: [Part, string][] = [
-  ['root', 'Root'],
-  ['root-and-fifth', 'Root and fifth'],
-];
+/** Each of a song's parts' caption. */
+const PART_CAPTIONS: Record<Part, string> = {
+  root: 'Root',
+  'root-and-fifth': 'Root and fifth',
+  roots: 'Roots (I, IV, V)',
+  melody: 'Melody',
+};
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
@@ -141,8 +145,8 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
  * following the lit note, and the transport. A song after its series shows
- * its part over its melody, two bars a group, with chips for the part and
- * the key.
+ * the app's voice over the student's part, two bars a group, with chips for
+ * the part (only those the song offers) and the key.
  */
 export default function PracticeScreen() {
   const stored = useSettings();
@@ -214,10 +218,10 @@ export default function PracticeScreen() {
   );
   const group = groups[state.group];
   const phrase = group.phrase;
-  /** The song played, in the program: its part is drawn over its melody. */
+  /** The song played, in the program: the app's voice is drawn over the student's part. */
   const song = state.mode === 'program' && state.song ? songs.find((s) => s.id === state.song) : undefined;
   const tune = song ? group.melody : undefined;
-  // A song's melody's height over its width, drawn at a unit a staff unit, so the part leaves room for it.
+  // A song's app voice's height over its width, drawn at a unit a staff unit, so the part leaves room for it.
   const tuneAspect = useMemo(
     () => (tune ? staffMeasure(notation, tune, (a, units) => ({ width: units, height: units * a }), false, false) : undefined),
     [notation, tune],
@@ -243,7 +247,7 @@ export default function PracticeScreen() {
       twoBars ? TWO_BAR_SPACING : 1,
     );
   }, [notation, phrase, column, height, above, below, tune, tuneAspect]);
-  // The melody's staff at the part's width: both are its bars' width in units, so one scale.
+  // The app voice's staff at the part's width: both are its bars' width in units, so one scale.
   const melody = useMemo(
     () =>
       tune && staffMeasure(notation, tune, (a) => ({ width: measure.width, height: measure.width * a }), false, false),
@@ -408,8 +412,10 @@ export default function PracticeScreen() {
     : groupInWords(groups, state.group, alaCarte ? undefined : series.id);
   const songKey = songKeyOf(state);
   const nextKey = instrument.keys[(instrument.keys.indexOf(songKey) + 1) % instrument.keys.length];
-  const partIndex = PARTS.findIndex(([p]) => p === state.songPart);
-  const [nextPart] = PARTS[(partIndex + 1) % PARTS.length];
+  // The Part chip steps on through the parts the song offers, in its order.
+  const songPart = songPartOf(state);
+  const offered = song ? songParts(song.id) : [songPart];
+  const nextPart = offered[(offered.indexOf(songPart) + 1) % offered.length];
   /** Out of the scale card into its series from its first group, which the player follows. */
   const startSeries = () => {
     setCard(undefined);
@@ -567,7 +573,7 @@ export default function PracticeScreen() {
             {song && (
               <View style={styles.strip}>
                 <Chip
-                  label={`Part: ${PARTS[partIndex][1]}`}
+                  label={`Part: ${PART_CAPTIONS[songPart]}`}
                   onPress={() => void settings.update({ songPart: nextPart })}
                 />
                 <Chip label={`Key: ${songKey}`} onPress={() => void settings.update({ songKey: nextKey })} />
@@ -604,6 +610,21 @@ export default function PracticeScreen() {
           ) : (
             <>
             <View style={styles.measure}>
+              {/* A song's app voice (its melody, or for Melody its roots) over the student's part, its heads lit in their
+                  own time; a tap plays one of its notes. */}
+              {melody && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${bar}, ${songPart === 'melody' ? 'the roots' : 'the melody'}: tap a note to hear it`}
+                  onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
+                  <SvgXml
+                    testID="melody"
+                    xml={melody.svg(state.melodyHead)}
+                    width={melody.width}
+                    height={melody.height}
+                  />
+                </Pressable>
+              )}
               {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
               <Pressable
                 accessibilityRole="button"
@@ -617,20 +638,6 @@ export default function PracticeScreen() {
                   height={measure.height}
                 />
               </Pressable>
-              {/* A song's melody under the part, its heads lit in their own time; a tap plays one of its notes. */}
-              {melody && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${bar}, the melody: tap a note to hear it`}
-                  onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
-                  <SvgXml
-                    testID="melody"
-                    xml={melody.svg(state.melodyHead)}
-                    width={melody.width}
-                    height={melody.height}
-                  />
-                </Pressable>
-              )}
               {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
                   and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
               <View style={{ width: measure.width, height: measure.graph.height }}>

@@ -1288,23 +1288,36 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "3a02044ccca92353f81364d2a4ff651b14a13666",
-      "frameworkVersion": "3.42.2",
       "verification": {
         "rounds": 2,
         "verifierModel": "gemini-4-argon",
         "verifierProvider": "google",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.42.2",
+      "startCommit": "3a02044ccca92353f81364d2a4ff651b14a13666"
     },
     {
       "number": 60,
       "title": "The later songs on the screen (V8 S3)",
-      "status": "not-started",
-      "startedAt": null,
+      "status": "in-progress",
+      "startedAt": "2026-12-05T11:02:05.990000-05:00",
       "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "569c7b65cc45b2ab34efba4dc5bd4acbed172905",
+      "frameworkVersion": "3.42.2",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      }
     },
     {
       "number": 61,

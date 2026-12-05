@@ -69,6 +69,20 @@ test("readSettings keeps a song after its own series and a group of its run, a k
   expect(read({ songPart: 'fifth' }).songPart).toBe('root');
 });
 
+test("readSettings keeps any of the four parts with no song, and on a song a part it offers, else its root", () => {
+  const part = (kept: object) => readSettings(JSON.stringify(kept)).songPart;
+  // Mary Had a Little Lamb, after series 7, offers all four.
+  for (const songPart of ['roots', 'melody']) {
+    expect(part({ series: 7, song: 'mary-had-a-little-lamb', songPart })).toBe(songPart);
+    expect(part({ series: 7, songPart })).toBe(songPart);
+  }
+  // Frère Jacques offers the root and the root and fifth alone.
+  expect(part({ series: 3, song: 'frere-jacques', songPart: 'root-and-fifth' })).toBe('root-and-fifth');
+  expect(part({ series: 3, song: 'frere-jacques', songPart: 'melody' })).toBe('root');
+  expect(part({ series: 3, song: 'frere-jacques', songPart: 'roots' })).toBe('root');
+  expect(part({ series: 7, song: 'mary-had-a-little-lamb', songPart: 'fifth' })).toBe('root');
+});
+
 test('a new store holds the defaults, and restores them when nothing is kept', async () => {
   const store = settingsStore(fakeStorage().storage);
   expect(store.get()).toEqual(DEFAULT_SETTINGS);

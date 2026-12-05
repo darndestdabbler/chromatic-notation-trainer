@@ -71,7 +71,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 57 | Write V8's sessions from Demo 8's feedback | no | 2026-12-05 |
 | 58 | A bar with sixteenths at every other bar's size (V8 S1, from Demo 8's feedback) | no | 2026-12-05 |
 | 59 | The later songs, in the core (V8 S2) | no | 2026-12-05 |
-| 60 | The later songs on the screen (V8 S3) | — | not declared |
+| 60 | The later songs on the screen (V8 S3) | no | 2026-12-05 |
 | 61 | The pack's clef and key signature, drawn by the core (V8 S4) | — | not declared |
 | 62 | The key lesson (V8 S5) | — | not declared |
 | 63 | The curriculum map, with progress and reset (V8 S6) | — | not declared |
@@ -457,3 +457,9 @@ Draw series 18's sixteenths at every other bar's size, from Demo 8's feedback, a
 **Releasable: no.**
 
 Grow the core's songs past Frère Jacques (V8 S2). In packages/core/src/curriculum/songs.ts the student's Part gains `roots` (the roots of I, IV and V under the melody, in its rhythm or in halves and wholes) and `melody` (the student plays the melody while the app plays the roots); each song lists the parts it offers in order, the root always first, and the new `songParts(id)` gives them; `songIn` gives, for `melody`, the roots as the app's voice and the melody as the student's, fits the octave over every voice the song has, and names a part the song does not offer in a RangeError. Then three songs are typed by hand in C major, 4/4, on the downbeat, released CC0 with the repository: Mary Had a Little Lamb after series 7, Yankee Doodle after series 15 (Eighths) and Ode to Joy after series 17 (Dotted rhythms), each with the root, root and fifth, roots and melody parts. The song gate in the tests is widened to match: root one pitch, root and fifth two, roots at most the three roots of I, IV and V, the student's parts (the melody among them when offered) using only the note values, dots, rests and ties the series up to the song teach, taken from each series' rhythm type, and the melody offered only from series 5 on. The curriculum tests follow: twenty-three program places with each song after its series, and nextGroup into and out of each new song.
+
+### Session 60 — The later songs on the screen (V8 S3)
+
+**Releasable: no.**
+
+Put the later songs on the trainer's screen (V8 S3). The settings store keeps the song's part as any of root, root-and-fifth, roots or melody, reading a part the kept song does not offer back as its root. The exercise player plays the kept part where the song offers it and the root where it does not (so a learner on Melody who moves into Frère Jacques plays its root), Listen sounding the app's voice and the student's and Your turn the app's voice alone, so with Melody the roots sound alone while the melody's heads are lit in their time. The practice screen's Part chip steps through the song's own parts in its order (Root, Root and fifth, Roots (I, IV, V), Melody), showing only those it offers; the app's voice is drawn on the upper staff and the student's under it, the rhythm graph under both, so with Melody the roots are above and the melody below; the place dropdown lists the four songs after their series, Next and Back go through each song as through Frère Jacques, and a song's group is drawn at session 58's size, Yankee Doodle's eighths and Ode to Joy's dots included. Jest tests in settingsStore.test.ts, exercisePlayer.test.ts and index.test.tsx (suite app-check) prove each, with the fake audio clock for what is sounded and lit.
