@@ -622,7 +622,12 @@ test("phraseScene sets a dotted note apart by its dotted length, its dot clear o
       if (spacing === 1) {
         const quarter = first(0, 1) - first(0, 0);
         near(first(0, 3) - first(0, 2), 1.5 * quarter, `${id}: a dotted quarter's length`);
-        near(first(1, 1) - first(1, 0), 0.75 * quarter, `${id}: a dotted eighth's length`);
+        // A dotted eighth's length where that holds its dot and an eighth's gap (a quarter is two eighths' 1.75
+        // head widths); where its dot needs more (Oval-3-48's wide spaces), that room exactly.
+        const unit = resolveHalf(notation) * 2;
+        const need = 0.75 * notation.staff.semitonesPerStaffSpace + 1.75 * unit;
+        near(first(1, 1) - first(1, 0), Math.max(0.75 * quarter, need), `${id}: a dotted eighth's length`);
+        if (id !== "oval-3-48") near(first(1, 1) - first(1, 0), 0.75 * quarter, `${id}: a dotted eighth's own length`);
       }
       // Each dot clears the next note's heads, stem and ledgers, or the next rest's centre by a head.
       const extents = noteExtents(notation, scene);
@@ -827,4 +832,51 @@ test("phraseScene sets sixteenths as far apart as eighths at spacing 1, and draw
   const sixteenths = xs("c'16 d'16 e'16 f'16 g'4 a'2");
   const eighths = xs("c'8 d'8 e'8 f'8 g'2");
   near(sixteenths[1] - sixteenths[0], eighths[1] - eighths[0], "a sixteenth's step");
+});
+
+test("phraseScene sets a bar of sixteenths and quarters no wider than a bar of quarters, its sixteenths an eighth apart, no notes touching", () => {
+  for (const id of ["kite-4-369", "oval-4-369"]) {
+    const notation = packNotation(id);
+    const unit = resolveHalf(notation) * 2;
+    const [quarters] = phraseScene(notation, parsePhrase("c'4 c'4 c'4 c'4"), Infinity).lines;
+    const scene = phraseScene(notation, parsePhrase("c'16 c'16 c'16 c'16 c'4 c'4 c'4"), Infinity);
+    const [line] = scene.lines;
+    // The operator's call (session 58): the bar keeps a bar of quarters' width, its quarters giving the sixteenths room.
+    assert.ok(line.width <= quarters.width + 1e-9, `${id}: ${line.width} wide, a bar of quarters ${quarters.width}`);
+    const xs = line.heads.map((h) => h.x);
+    assert.deepEqual(line.heads.map((h) => h.note), [0, 1, 2, 3, 4, 5, 6], id);
+    for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 1.75 * unit - 1e-9, `${id}: note ${i + 1} too close`);
+    const extents = noteExtents(notation, scene);
+    for (let i = 1; i < extents.length; i++) {
+      assert.ok(extents[i].left - extents[i - 1].right > 0, `${id}: note ${i} touches note ${i + 1}`);
+    }
+    assert.ok(xs.at(-1)! + unit <= line.width, `${id}: the last head a head width from the bar line`);
+  }
+});
+
+test("phraseScene widens a bar its short notes' room cannot be given back in, and only then", () => {
+  const notation = kite();
+  const unit = resolveHalf(notation) * 2;
+  // Sixteenths alone: nothing to give back, so the bar is as wide as its notes an eighth apart.
+  const [sixteenths] = phraseScene(notation, parsePhrase("\\time 2/4 c'16 d'16 e'16 f'16 g'16 a'16 b'16 c''16"), Infinity).lines;
+  near(sixteenths.width, 2 * unit + 7 * 1.75 * unit, "a bar of sixteenths");
+  // Quarters and eighths only: set apart by their time, as before.
+  const [plain] = phraseScene(notation, parsePhrase("c'4 d'8 e'8 f'2"), Infinity).lines;
+  near(plain.heads[1].x - plain.heads[0].x, 3.5 * unit, "a quarter's time");
+});
+
+test("phraseScene gives each line's notes' and rests' onsets in beats from the phrase's start, at their heads' or rests' x", () => {
+  const notation = kite();
+  const [line] = phraseScene(notation, parsePhrase("c'16 d'16 e'16 f'16 g'4 a'4 b'4"), Infinity).lines;
+  assert.deepEqual(line.onsets.map((o) => o.beat), [0, 0.25, 0.5, 0.75, 1, 2, 3]);
+  assert.deepEqual(line.onsets.map((o) => o.x), line.heads.map((h) => h.x));
+  assert.ok(line.onsets.every((o) => o.bar === 0));
+  // A rest's onset at the rest; a second bar's from the phrase's start; a lone rest's at the rest, centred in its bar.
+  const [rests] = phraseScene(notation, parsePhrase("c'4 r4 d'2 | e'8 r8 f'4 g'2 | r1"), Infinity).lines;
+  assert.deepEqual(rests.onsets.map((o) => o.beat), [0, 1, 2, 4, 4.5, 5, 6, 8]);
+  assert.deepEqual(rests.onsets.map((o) => o.bar), [0, 0, 0, 1, 1, 1, 1, 2]);
+  near(rests.onsets[1].x, rests.rests[0].x, "the quarter rest's onset");
+  near(rests.onsets[4].x, rests.rests[1].x, "the eighth rest's onset");
+  near(rests.onsets[7].x, rests.rests[2].x, "the lone rest's onset");
+  near(rests.onsets[7].x, (rests.barLines[1] + rests.barLines[2]) / 2, "the lone rest's onset mid-bar");
 });

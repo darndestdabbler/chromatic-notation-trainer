@@ -84,6 +84,46 @@ test("a two-bar line keeps every head between its own bar lines, each bar's head
   expect(Math.min(...bar2) - line1).toBeCloseTo(line2 - Math.max(...bar2));
 });
 
+test("centring moves each bar's onsets with that bar's heads, so a note's onset stays at its first head", () => {
+  const laid = line("c'16 d'16 e'16 f'16 g'4 a'2 | b'4 r4 c''2");
+  const centred = centreBar(laid, 0);
+  const shifts = barsOf(centred).map((xs, i) => xs[0] - barsOf(laid)[i][0]);
+  expect(shifts[0]).not.toBeCloseTo(shifts[1]);
+  expect(centred.onsets.map((o) => o.beat)).toEqual(laid.onsets.map((o) => o.beat));
+  centred.onsets.forEach((onset, i) => expect(onset.x - laid.onsets[i].x).toBeCloseTo(shifts[onset.bar]));
+  // Each pitched note's onset at its first head.
+  const pitched = centred.onsets.filter((_, i) => i !== 7);
+  const firsts = centred.heads.filter((head, i, all) => all.findIndex((h) => h.bar === head.bar && h.note === head.note) === i);
+  pitched.forEach((onset, i) => expect(onset.x).toBeCloseTo(firsts[i].x));
+});
+
+test("centring moves a bar's rests and their dots with its heads, each rest's onset staying at the rest", () => {
+  const laid = line("c'4 r4 c'2 | c'4 r4. c'8 c'4");
+  const centred = centreBar(laid, 0);
+  const shifts = barsOf(centred).map((xs, i) => xs[0] - barsOf(laid)[i][0]);
+  centred.rests.forEach((rest, i) => {
+    expect(rest.x - laid.rests[i].x).toBeCloseTo(shifts[rest.bar]);
+    if (rest.dot) expect(rest.dot.x - laid.rests[i].dot!.x).toBeCloseTo(shifts[rest.bar]);
+  });
+  expect(centred.rests[1].dot).toBeDefined();
+  const restOnsets = [centred.onsets[1], centred.onsets[4]];
+  restOnsets.forEach((onset, i) => expect(onset.x).toBeCloseTo(centred.rests[i].x));
+});
+
+test('a bar ending in rests is centred on its heads and rests together, every one between its bar lines', () => {
+  const laid = line("c'4 r4 r4 r4 | r4 r4 r4 c'4");
+  const centred = centreBar(laid, 0);
+  const [line1, line2] = centred.barLines;
+  const bar1 = [...centred.heads, ...centred.rests].filter((drawn) => drawn.bar === 0).map((drawn) => drawn.x);
+  const bar2 = [...centred.heads, ...centred.rests].filter((drawn) => drawn.bar === 1).map((drawn) => drawn.x);
+  bar1.forEach((x) => expect(x).toBeGreaterThan(0));
+  bar1.forEach((x) => expect(x).toBeLessThan(line1));
+  bar2.forEach((x) => expect(x).toBeGreaterThan(line1));
+  bar2.forEach((x) => expect(x).toBeLessThan(line2));
+  expect(Math.min(...bar1)).toBeCloseTo(line1 - Math.max(...bar1));
+  expect(Math.min(...bar2) - line1).toBeCloseTo(line2 - Math.max(...bar2));
+});
+
 test("a two-bar line's beams move with their own bar's heads", () => {
   const laid = line("c'8 d'8 e'8 f'8 g'8 a'8 b'8 c''8 | d''1");
   const centred = centreBar(laid, 0);

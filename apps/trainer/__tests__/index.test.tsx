@@ -12,6 +12,8 @@ import {
   phraseSceneToSvg,
   piano,
   PRESSED_STROKE,
+  rhythmGraph as graphOfPhrase,
+  rhythmGraphSvg,
   scalePhrase,
   seriesGroups,
   songGroups,
@@ -1126,6 +1128,79 @@ test("on a 360 by 640 phone the measure spans 70% of the column's inner width, i
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(width).toBeCloseTo(0.7 * (360 - 2 * 16));
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
+  await act(() => Dimensions.set(before));
+});
+
+test("on a 360 by 640 phone series 18's sixteenths are drawn at series 4's scale, within a tenth, the graph's lit bars under each note's head", async () => {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
+  Dimensions.set({ window: phone, screen: phone });
+  /** The lit bars' middle in the graph, at each note's onset as it is heard, against its first head there: both in the graph's pixels. */
+  const litUnderHeads = async (phrase: Phrase) => {
+    const drawn = measure();
+    const graph = rhythmGraph(4);
+    const headsOf = headsOfNote(drawn, phrase);
+    const bar = phrase.bars[0];
+    const at = onsets(bar);
+    const rows: { lit: number; head: number; next: number }[] = [];
+    await press('Play');
+    let elapsed = 0;
+    for (const [i, n] of bar.entries()) {
+      await advance(heard(at[i]) + 20 - elapsed);
+      elapsed = heard(at[i]) + 20;
+      if (!n.pitch) continue;
+      const lit = [...drawnSvg('rhythm-graph')!.xml.matchAll(/<rect class="lit" x="([^"]+)" y="[^"]+" width="([^"]+)"/g)].map(
+        (m) => Number(m[1]) + Number(m[2]) / 2,
+      );
+      const px = (x: number) => (x - drawn.left) * drawn.scale - graph.left;
+      const next = i + 1 < bar.length ? at[i + 1] : 4;
+      rows.push({
+        lit: lit.reduce((a, b) => a + b) / lit.length,
+        head: px(headsOf(i)[0]),
+        next: i + 1 < bar.length && bar[i + 1].pitch ? px(headsOf(i + 1)[0]) : graph.width * (next / 4),
+      });
+    }
+    await press('Pause');
+    return { scale: drawn.scale, drawn, graph, rows };
+  };
+
+  await act(() => settings.update({ series: 4, group: 0 }));
+  await renderPractice();
+  const firstBar = { ...fixedExercise(4), bars: [fixedExercise(4).bars[0]] };
+  // Series 4's graph as before: its beats even, as with no places given.
+  const stopped = drawnSvg('rhythm-graph')!;
+  expect(stopped.xml).toBe(rhythmGraphSvg(graphOfPhrase(firstBar), stopped.width, stopped.height, BEAT_NUMBER_PIXELS, null));
+  const quarters = await litUnderHeads(firstBar);
+  await screen.unmount();
+
+  const { phrase } = await laterSeriesWhere(18, (bar) => bar.slice(0, 4).every((n) => n.base === 16));
+  await renderPractice();
+  const sixteenths = await litUnderHeads(phrase);
+
+  // Drawn at series 4's size, or within a tenth of it.
+  expect(sixteenths.scale / quarters.scale).toBeGreaterThan(0.9);
+  expect(sixteenths.scale / quarters.scale).toBeLessThan(1.1);
+  // Every head within its bar: over the graph, which runs from the bar's start to its bar line.
+  for (const x of sixteenths.drawn.heads) {
+    const px = (x - sixteenths.drawn.left) * sixteenths.drawn.scale;
+    expect(px).toBeGreaterThan(sixteenths.graph.left);
+    expect(px).toBeLessThan(sixteenths.graph.left + sixteenths.graph.width);
+  }
+  // At each sixteenth's attack the lit bars are under it, within its own stretch: past halfway from the note before's
+  // head, short of the next note's. Even beats would put the later sixteenths' lit bars a sixteenth or more early.
+  expect(sixteenths.rows.length).toBeGreaterThanOrEqual(4);
+  for (const { lit, head, next } of sixteenths.rows.slice(0, 4)) {
+    expect(lit).toBeGreaterThan(head - (next - head) / 2);
+    expect(lit).toBeLessThan(next);
+  }
+  // In the bar its sixteenths widen, the graph's beats are under the heads: beat 0's tick under the first sixteenth,
+  // beat ½'s under the third, beat 1's under the first quarter.
+  const { xml } = drawnSvg('rhythm-graph')!;
+  const ticks = (kind: string) => [...xml.matchAll(new RegExp(`<line class="${kind}" x1="([^"]+)"`, 'g'))].map((m) => Number(m[1]));
+  const [head0, head2, head4] = [0, 2, 4].map((i) => sixteenths.rows[i].head);
+  expect(ticks('tick')[0]).toBeCloseTo(head0, 1);
+  expect(ticks('half-tick')[0]).toBeCloseTo(head2, 1);
+  expect(ticks('tick')[1]).toBeCloseTo(head4, 1);
   await act(() => Dimensions.set(before));
 });
 

@@ -280,3 +280,26 @@ test("every later series' exercise, on piano and mandolin, is laid out in Kite 4
     }
   }
 });
+
+test("no bar of any series, on piano or mandolin, in any bundled notation, is laid out wider than 1.1 bars of quarters", () => {
+  // Demo 8: a wider bar is fitted to the same width, so drawn smaller. Walked from the curriculum, so a later series is held too.
+  for (const id of ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"]) {
+    const notation = fixture("packs", id, `${id}-config.json`);
+    const quarters = phraseScene(notation, parsePhrase("\\time 4/4 c'4 c'4 c'4 c'4"), Infinity).lines[0].width;
+    for (const instrument of [piano, mandolin]) {
+      const span = { lowest: Math.max(60, instrument.range.lowest), highest: Math.min(84, instrument.range.highest) };
+      for (const series of curriculum.series) {
+        for (const seed of SEEDS) {
+          const phrase = generateExercise(series.params, seed, span);
+          phrase.bars.forEach((bar, b) => {
+            const width = phraseScene(notation, { ...phrase, bars: [bar] }, Infinity, 1).lines[0].width;
+            assert.ok(
+              width <= 1.1 * quarters,
+              `series ${series.id} seed ${seed} bar ${b + 1} on ${instrument.name} in ${id}: ${(width / quarters).toFixed(3)} bars of quarters`,
+            );
+          });
+        }
+      }
+    }
+  }
+});

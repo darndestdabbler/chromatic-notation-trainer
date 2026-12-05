@@ -7,7 +7,7 @@
 // Configurator's own preview draws them: its display.stemExtension and
 // lineDefaults change none of them.
 import { NotationError, type Notation, type LedgerTemplate } from "../pack/notation";
-import { add, duration, type Duration } from "../music/duration";
+import { add, duration } from "../music/duration";
 import { barLength, midiNumber, noteDuration, type Note, type Phrase } from "../music/phrase";
 
 /**
@@ -298,6 +298,18 @@ export interface PhraseLine {
   beams: Beam[];
   rests: PhraseRest[];
   ties: Tie[];
+  /**
+   * Each note's and rest's onset, in time order: in beats of the time
+   * signature's beat unit from the phrase's start, at the x its first head or
+   * the rest is drawn at, and its bar.
+   */
+  onsets: Onset[];
+}
+
+export interface Onset {
+  beat: number;
+  x: number;
+  bar: number;
 }
 
 export interface PhraseScene {
@@ -349,10 +361,12 @@ function dotAt(x: number, y: number, lines: number[], space: number): Dot {
  * on the side away from its stem, in two pieces across a line break.
  *
  * `spacing` sets the notes closer (under 1) or further apart: the fraction of
- * the distance their time sets them apart by at 1. It is held no smaller than
- * the phrase allows, so a note's last head stands at least the distance an
- * eighth is set from an eighth at 1 before the next note, and no head, stem
- * or ledger of one note touches the next's.
+ * the distance their time sets them apart by at 1. A note's last head stands
+ * at least the distance an eighth is set from an eighth at 1 before the next
+ * note, so no head, stem or ledger of one note touches the next's: a note
+ * whose time gives it less (a sixteenth's) takes that much, and its bar's
+ * longer notes give it back as far as their own need allows, so the bar
+ * keeps its width. A phrase with no such note is set apart by time alone.
  */
 export function phraseScene(notation: Notation, phrase: Phrase, width: number, spacing = 1): PhraseScene {
   const { midpoint } = notation.staff;
@@ -367,29 +381,46 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
     (note.pitch === null ? 0 : offsetsOf(midiNumber(note.pitch), DURATION_NAMES[note.base]).at(-1)!) +
     (note.dots > 0 ? DOT_ROOM_SPACES * space : 0);
 
-  // The spacing no closer than any two following notes of a bar allow: at
-  // most 1 without sixteenths, and wider with them.
-  let floor = 0;
-  phrase.bars.forEach((notes) => {
-    notes.forEach((note, n) => {
-      if (n === notes.length - 1) return;
-      const last = lastOffset(note);
+  const wholeWidth = spacing * 8 * EIGHTH_HEADS * unit;
+  const barTime = (bar.num / bar.den) * wholeWidth;
+
+  // Each note's x from its bar's first head. A note stands its time's room at
+  // the spacing after the note before, or, where that note's heads and dot
+  // and an eighth's gap need more (a short note), that need. The bar's other
+  // notes give that room back, each in proportion to what its time gives it
+  // past its own need, as far as the bar's time allows, so the bar keeps its
+  // width; what they cannot give back widens the bar.
+  const places = phrase.bars.map((notes) => {
+    const steps = notes.slice(0, -1).map((note) => {
       const value = noteDuration(note);
-      floor = Math.max(floor, (last + EIGHTH_HEADS * unit) / ((value.num / value.den) * 8 * EIGHTH_HEADS * unit));
+      return { time: (value.num / value.den) * wholeWidth, need: lastOffset(note) + EIGHTH_HEADS * unit };
+    });
+    const sizes = steps.map(({ time, need }) => Math.max(time, need));
+    if (steps.some(({ time, need }) => need > time)) {
+      // The steps' room within the bar's time, a head width each side of its notes.
+      const room = barTime - 2 * unit - lastOffset(notes.at(-1)!);
+      const excess = sizes.reduce((a, b) => a + b, 0) - room;
+      const surplus = steps.reduce((sum, { time, need }) => sum + Math.max(0, time - need), 0);
+      const k = excess <= 0 || surplus === 0 ? 0 : Math.min(1, excess / surplus);
+      steps.forEach(({ time, need }, i) => {
+        if (time > need) sizes[i] = time - k * (time - need);
+      });
+    }
+    let x = 0;
+    return notes.map((_, n) => {
+      const at = x;
+      x += sizes[n] ?? 0;
+      return at;
     });
   });
-  const wholeWidth = Math.max(spacing, floor) * 8 * EIGHTH_HEADS * unit;
 
-  // Every bar is wide enough for its clusters: a head width from the last head
-  // of each to the bar line, as the first head stands a head width from the
-  // bar's start.
-  let barWidth = (bar.num / bar.den) * wholeWidth;
-  phrase.bars.forEach((notes) => {
-    let onset = duration(0, 1);
-    notes.forEach((note) => {
-      const last = lastOffset(note);
-      barWidth = Math.max(barWidth, unit + (onset.num / onset.den) * wholeWidth + last + unit);
-      onset = add(onset, noteDuration(note));
+  // Every bar is as wide as its time at the spacing, or as its notes' places
+  // and clusters, a head width from the last head of each to the bar line, as
+  // the first head stands a head width from the bar's start.
+  let barWidth = barTime;
+  phrase.bars.forEach((notes, b) => {
+    notes.forEach((note, n) => {
+      barWidth = Math.max(barWidth, unit + places[b][n] + lastOffset(note) + unit);
     });
   });
 
@@ -423,20 +454,30 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
   };
 
   phrase.bars.forEach((notes, b) => {
-    if (b % barsPerLine === 0) lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [], rests: [], ties: [] });
+    if (b % barsPerLine === 0) {
+      lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [], rests: [], ties: [], onsets: [] });
+    }
     const line = lines[lines.length - 1];
     const start = line.width;
     let onset = duration(0, 1);
+    let beat = b * phrase.time.beats;
+    notes.forEach((note, n) => {
+      // A rest alone in its bar is centred in it, as it is drawn.
+      const lone = notes.length === 1 && note.pitch === null;
+      line.onsets.push({ beat, x: lone ? start + barWidth / 2 : start + unit + places[b][n], bar: b });
+      const value = noteDuration(note);
+      beat += (value.num * phrase.time.beatUnit) / value.den;
+    });
 
     for (let n = 0; n < notes.length; n++) {
       const note = notes[n];
       const value = noteDuration(note);
-      const xAt = (t: Duration) => start + unit + (t.num / t.den) * wholeWidth;
+      const xAt = (m: number) => start + unit + places[b][m];
 
       if (note.pitch === null) {
         const lone = notes.length === 1;
         const kind = lone ? "whole" : REST_KINDS[note.base];
-        const x = lone ? start + barWidth / 2 : xAt(onset);
+        const x = lone ? start + barWidth / 2 : xAt(n);
         const rest: PhraseRest = { kind, x, y: restY(staffLines, kind), bar: b, note: n };
         if (note.dots > 0 && !lone) rest.dot = dotAt(x + unit / 2 + DOT_GAP_SPACES * space, rest.y, staffLines, space);
         line.rests.push(rest);
@@ -468,7 +509,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
           group++;
         }
         if (group < 2 || filled.num / filled.den !== 1 / 4) {
-          const head = dotted({ ...placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), xAt(onset), b, n), flags: note.base === 8 ? 1 : 2 });
+          const head = dotted({ ...placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), xAt(n), b, n), flags: note.base === 8 ? 1 : 2 });
           line.heads.push(head);
           tie(note, y, head, head);
           onset = add(onset, value);
@@ -478,7 +519,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
         const ys = members.map((m) => gridSemitone(midiNumber(m.pitch!)) - midpoint);
         const direction = stemDirectionAt(ys.reduce((far, my) => (Math.abs(my) > Math.abs(far) ? my : far)));
         const placed = members.map((m, i) => {
-          const head = placeHead(notation, midiNumber(m.pitch!), ys[i], "crotchet", direction, xAt(onset), b, n + i);
+          const head = placeHead(notation, midiNumber(m.pitch!), ys[i], "crotchet", direction, xAt(n + i), b, n + i);
           onset = add(onset, noteDuration(m));
           return dotOn(head, m.dots, ys[i]);
         });
@@ -518,7 +559,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
       const offsets = offsetsOf(midi, name);
       const stemmed = direction === "up" ? offsets.length - 1 : 0;
       const cluster = offsets.map((offset, i) => {
-        const head = placeHead(notation, midi, y, name, direction, xAt(onset) + offset, b, n);
+        const head = placeHead(notation, midi, y, name, direction, xAt(n) + offset, b, n);
         const drawn = i === stemmed ? head : { ...head, stem: null };
         return i === offsets.length - 1 ? dotted(drawn) : drawn;
       });

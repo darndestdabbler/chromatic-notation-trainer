@@ -1,12 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   DOWNBEAT_PEAK,
   GRAPH_FLASH,
   GRAPH_GREY,
   GRAPH_LIT,
   HELD_PEAK,
+  loadNotation,
   parsePhrase,
+  phraseScene,
   rhythmGraph,
   rhythmGraphSvg,
   START_PEAK,
@@ -345,4 +349,41 @@ test("rhythmGraph gives each sixteenth its own attack and flash, seen apart from
     const flashes = parts(svgOf(phrase, start + 0.01), "flash").map((f) => Number(f.x));
     assert.ok(flashes.some((x) => Math.abs(x - (start - 0.1) * 100) < 1e-6), `a flash at ${start}`);
   }
+});
+
+test("rhythmGraphSvg given the scene's onsets draws each sixteenth's attack and flash under its head", () => {
+  const notation = loadNotation(
+    JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8")),
+  );
+  const text = "\\time 4/4 \\key c \\major c'16 d'16 e'16 f'16 g'4 a'4 b'4";
+  const [line] = phraseScene(notation, parsePhrase(text), Infinity).lines;
+  const graph = rhythmGraph(parsePhrase(text));
+  // The line at 20 pixels a semitone, as the app scales it.
+  const scale = 20;
+  const width = line.width * scale;
+  const places = line.onsets.map((o) => ({ beat: o.beat, x: o.x * scale }));
+  const centres = (svg: string) => [...parts(svg, "bar"), ...parts(svg, "lit")].map((r) => Number(r.x) + Number(r.width) / 2);
+  const drawn = centres(rhythmGraphSvg(graph, width, 50, 8, null, places)).sort((a, b) => a - b);
+  const pitch = drawn[1] - drawn[0];
+  for (const [i, head] of line.heads.slice(0, 4).entries()) {
+    // The note's first bar: its attack, within a bar's pitch of its head.
+    const first = drawn.find((x) => x >= head.x * scale - 1e-6)!;
+    assert.ok(first - head.x * scale < pitch, `sixteenth ${i + 1}'s attack at ${first}, its head at ${head.x * scale}`);
+    const at = graph.notes[i].start;
+    const flash = parts(rhythmGraphSvg(graph, width, 50, 8, at + 0.01, places), "flash").map((f) => Number(f.x) + Number(f.width) / 2);
+    assert.ok(
+      flash.some((x) => Math.abs(x - head.x * scale) < pitch * 3),
+      `sixteenth ${i + 1}'s flash about its head`,
+    );
+  }
+});
+
+test("rhythmGraphSvg with no places draws even beats, as with none given", () => {
+  const graph = graphOf("c'16 d'16 e'16 f'16 g'4 a'2");
+  for (const playhead of [null, -0.5, 0.3, 1.5]) {
+    assert.equal(rhythmGraphSvg(graph, 400, 50, 8, playhead, undefined), rhythmGraphSvg(graph, 400, 50, 8, playhead));
+  }
+  // Places at the even beats draw the same graph as none.
+  const even = graph.notes.map((n) => ({ beat: n.start, x: n.start * 100 }));
+  assert.equal(rhythmGraphSvg(graph, 400, 50, 8, 1.5, even), rhythmGraphSvg(graph, 400, 50, 8, 1.5));
 });

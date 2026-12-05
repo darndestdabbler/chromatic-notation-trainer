@@ -127,6 +127,23 @@ function barsOf(note: { start: number; end: number }, barsPerBeat: number): [num
 const n =(value: number) => String(Math.round(value * 1000) / 1000);
 
 /**
+ * A beat's x, in a line through `places` in time order, with beat 0 at x 0 and
+ * the last beat at `width` where no place is there: between two places, in
+ * proportion; before the first or past the last, along the nearest stretch.
+ */
+function placed(places: { beat: number; x: number }[], beats: number, width: number): (beat: number) => number {
+  const points = [...places];
+  if (!points.some((p) => p.beat === 0)) points.unshift({ beat: 0, x: 0 });
+  if (!points.some((p) => p.beat === beats)) points.push({ beat: beats, x: width });
+  return (beat) => {
+    let i = 1;
+    while (i < points.length - 1 && points[i].beat < beat) i++;
+    const [a, b] = [points[i - 1], points[i]];
+    return a.x + ((beat - a.beat) * (b.x - a.x)) / (b.beat - a.beat);
+  };
+}
+
+/**
  * The graph as a self-contained SVG `width` by `height` pixels: the beat
  * numbers `numberSize` pixels high in a row of their own along the bottom,
  * NUMBER_ROW times their size, and the waveform in the height above it, its
@@ -134,7 +151,10 @@ const n =(value: number) => String(Math.round(value * 1000) / 1000);
  * cursor, no flash and no number dark; a negative playhead is the count-in
  * before the graph's start. Back to front: the grid, a white knockout behind
  * the bars so the grid does not show between them, the flashes, the bars, the
- * ball, the numbers.
+ * ball, the numbers. Given `places`, the x in pixels of the onsets of a
+ * scene's notes and rests (a PhraseLine's onsets, scaled), each beat is drawn
+ * between the places about it, so the graph stays under the heads where a
+ * short note has widened its place; given none, the beats are even.
  */
 export function rhythmGraphSvg(
   graph: RhythmGraph,
@@ -142,11 +162,12 @@ export function rhythmGraphSvg(
   height: number,
   numberSize: number,
   playhead: number | null = null,
+  places?: { beat: number; x: number }[],
 ): string {
   const row = NUMBER_ROW * numberSize;
   const half = (height - row) / 2;
   const beatWidth = width / graph.beats;
-  const x = (beat: number) => beat * beatWidth;
+  const x = places ? placed(places, graph.beats, width) : (beat: number) => beat * beatWidth;
   const barsPerBeat = Math.max(1, Math.round(beatWidth / BAR_PITCH));
   const barWidth = (BAR_WIDTH * beatWidth) / barsPerBeat;
   const sounding =

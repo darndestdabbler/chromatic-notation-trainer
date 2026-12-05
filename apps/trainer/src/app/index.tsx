@@ -636,7 +636,7 @@ export default function PracticeScreen() {
               <View style={{ width: measure.width, height: measure.graph.height }}>
                 <SvgXml
                   testID="rhythm-graph"
-                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead)}
+                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead, measure.places)}
                   width={measure.graph.width}
                   height={measure.graph.height}
                   style={[styles.graph, { left: measure.graph.left }]}
@@ -1009,6 +1009,11 @@ type Measure = {
    * waveform GRAPH_SPACES staff spaces high and its beat numbers' row under it.
    */
   graph: { left: number; width: number; height: number };
+  /**
+   * Each note's and rest's onset in beats at its x in the graph's pixels: on its even beat in a bar set apart by
+   * time alone, as the graph has always drawn it; under its head or rest in a bar a short note has widened.
+   */
+  places: { beat: number; x: number }[];
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
 };
@@ -1038,6 +1043,13 @@ function staffMeasure(
   const room = withGraph ? GRAPH_SPACES * space : 0;
   const fitted = fit((h + room) / w, w);
   const scale = fitted.width / w;
+  // A bar whose notes are set apart by their time alone is graphed as before, its beats even; in a bar where a short
+  // note has widened its place, each onset is under its head or rest.
+  const beatWidth = (line.barLines.at(-1)! * scale) / (phrase.bars.length * phrase.time.beats);
+  const places = line.onsets.map((onset) => {
+    const bar = line.onsets.filter((o) => o.bar === onset.bar);
+    return { beat: onset.beat, x: byTime(bar) ? onset.beat * beatWidth : onset.x * scale };
+  });
   return {
     width: fitted.width,
     height: h * scale,
@@ -1048,6 +1060,7 @@ function staffMeasure(
       width: line.barLines.at(-1)! * scale,
       height: withGraph ? room * scale + NUMBERS_ROW_PIXELS : 0,
     },
+    places,
     svg: (cursor) => withBand(svg, line, cursor, space, y, h),
     noteAt: (px) => {
       const x = left + px / scale;
@@ -1055,6 +1068,14 @@ function staffMeasure(
       return { bar: nearest.bar, note: nearest.note };
     },
   };
+}
+
+/** True when a bar's onsets stand apart in proportion to their time: no short note has widened its place. */
+function byTime(bar: PhraseLine['onsets']): boolean {
+  const [first, second] = bar;
+  if (!second) return true;
+  const rate = (second.x - first.x) / (second.beat - first.beat);
+  return bar.every((o) => Math.abs(o.x - first.x - rate * (o.beat - first.beat)) < 1e-6 * Math.max(1, Math.abs(o.x)));
 }
 
 /** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side; with no cursor, none. */
