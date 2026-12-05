@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhythm cursor demo - v4 (waveform, beat grid, articulation highlight)</title>
+<!--
+  REFERENCE IMPLEMENTATION for the trainer's animated rhythm/beat component.
+
+  What it shows
+  -------------
+  - A light background GRID: a baseline, a tall tick on every beat, a short tick on every half beat.
+  - A WAVEFORM (thin vertical bars of slightly uneven height) only where a note is sounding.
+    Unsounded time (lead-in beats, rests) shows the grid alone.
+  - Each bar's height comes from an envelope: a sharp peak on the ARTICULATED beat (the note's
+    first beat) that decays gradually back to the baseline, plus a smaller, faster-decaying bump
+    on each WEAK beat the note sustains through.
+  - A CURSOR that moves at constant horizontal speed:
+      * over unsounded time: a hollow blue ball on the baseline;
+      * over a sounding note, "bars" mode (preferred): the ball is hidden and the 3 bars under
+        the cursor turn blue;
+      * over a sounding note, "ball" mode (alternative): the ball fills blue and stretches
+        vertically on each articulated beat.
+  - An ARTICULATION HIGHLIGHT: a tall rounded rectangle behind the bars at each note start that
+    flashes on as the cursor arrives and fades out. Yellow is the preferred color.
+
+  Porting notes
+  -------------
+  - Everything is a pure function of one number, t = the playhead position in beats.
+    draw(t) has no memory, so the real component can drive it from the audio/transport clock
+    instead of the requestAnimationFrame timer used here, and scrubbing or seeking just works.
+  - All geometry is in SVG user units with 100 units = 1 beat. Change BEAT_W to rescale.
+  - The pattern data model is a list of segments: [type, startBeat, lengthInBeats], where type
+    is 'note' or 'rest'. Map the trainer's own rhythm model onto that.
+  - Colors are hardcoded for a light background. For dark mode, swap SURFACE, GRAY and the
+    grid opacities; SURFACE must match whatever is behind the SVG (see "knockout" below).
+  - The on-page controls (tempo, cursor mode, highlight color) exist only for comparison.
+-->
+<style>
+  body { font-family: system-ui, sans-serif; background: #f5f4f0; color: #222; margin: 0; padding: 24px; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 18px; font-weight: 500; margin: 0 0 16px; }
+  .controls { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; flex-wrap: wrap; }
+  .controls input[type=range] { flex: 1; min-width: 160px; }
+  .controls button { height: 30px; padding: 0 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; cursor: pointer; }
+  .controls button[aria-pressed=true] { background: #dcdbd5; }
+  .controls .gap { margin-left: 12px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 10px 12px 4px; margin-bottom: 12px; }
+  .card div { font-size: 13px; color: #666; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rhythm cursor demo - v4 (waveform, beat grid, articulation highlight)</h1>
+  <div class="controls">
+    <button id="play">Pause</button>
+    <label for="bpm">Tempo</label>
+    <input type="range" id="bpm" min="40" max="160" step="1" value="72">
+    <span id="bpm-out">72 bpm</span>
+  </div>
+  <div class="controls">
+    <span>Cursor</span>
+    <button data-g="mode" data-v="bars">Blue bars</button>
+    <button data-g="mode" data-v="ball">Blue ball</button>
+    <span class="gap">Highlight</span>
+    <button data-g="hl" data-v="yellow">Yellow</button>
+    <button data-g="hl" data-v="blue">Blue</button>
+    <button data-g="hl" data-v="off">Off</button>
+  </div>
+  <div id="rows"></div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  // ======================================================================================
+  // 1. CONFIGURATION
+  // ======================================================================================
+
+  // ---- Colors ----
+  var SURFACE = '#ffffff';  // background behind the SVG; also the hollow ball's fill
+  var GRAY    = '#B4B2A9';  // waveform bars and grid lines
+  var BLUE    = '#378ADD';  // cursor (ball stroke/fill, or the highlighted bars)
+  // Articulation highlight: color and peak opacity. Yellow reads best because it stays
+  // distinct from the blue cursor; blue tends to merge with blue bars at the attack.
+  var HIGHLIGHTS = {
+    yellow: { color: '#EF9F27', opacity: 0.55 },
+    blue:   { color: '#378ADD', opacity: 0.30 },
+    off:    { color: '#378ADD', opacity: 0 }
+  };
+
+  // ---- Layout (SVG user units) ----
+  var BEAT_W  = 100;  // horizontal distance of one beat
+  var LEFT    = 50;   // x of beat 0
+  var VIEW_H  = 110;  // row height
+  var CY      = 55;   // vertical centre line (the baseline)
+  var TOTAL   = 6;    // beats per row in this demo (2 lead-in + 4)
+
+  // ---- Grid ----
+  var GRID_BEAT_HALF_LEN = 44;   // half-length of the tick on each beat
+  var GRID_HALF_HALF_LEN = 14;   // half-length of the tick on each half beat
+  var GRID_OVERHANG      = 14;   // how far the baseline extends past the first/last beat
+  var GRID_BEAT_OPACITY  = 0.50;
+  var GRID_HALF_OPACITY  = 0.40;
+  var GRID_BASE_OPACITY  = 0.45;
+
+  // ---- Waveform bars ----
+  var BARS_PER_BEAT = 20;   // bar pitch = BEAT_W / BARS_PER_BEAT = 5 units; a bar sits exactly on each beat
+  var BAR_W         = 3;    // bar width (leaves a 2-unit gap)
+  var BASE_H        = 8;    // half-height of a bar on the plain sustained baseline
+  var TALL_H        = 40;   // half-height at the peak of an articulated beat
+  var SMALL_H       = 19;   // half-height at the peak of a weak (sustained) beat
+  var TALL_TAU      = 0.20; // decay constant in beats for the articulated peak (larger = longer taper)
+  var SMALL_TAU     = 0.11; // decay constant in beats for the weak-beat bump
+  var RISE_SIGMA    = 0.05; // width in beats of the rise BEFORE a beat. Only visible for weak beats;
+                            // an articulated beat is the note's first bar, so its attack is abrupt.
+  var JITTER_BASE   = 0.32; // +/- fraction of random variation applied to the baseline part
+  var JITTER_PEAK   = 0.07; // +/- fraction applied to the peak part (kept small so beats stay legible)
+
+  // ---- Cursor ----
+  var BALL_R        = 8.5;  // ball radius at rest (also its constant horizontal radius)
+  var BALL_STROKE   = 2.5;
+  var BALL_MAX_RY   = 38.5; // "ball" mode only: vertical radius at the peak of an articulated beat
+  var BALL_ATTACK   = 0.15; // "ball" mode only: beats of anticipation before the beat
+  var BALL_TAU      = 0.20; // "ball" mode only: decay constant; matches TALL_TAU so it follows the taper
+  var WINDOW_BARS   = 1;    // "bars" mode: bars lit on each side of the centre bar (1 => window of 3)
+
+  // ---- Articulation highlight (rounded rect behind the bars at each note start) ----
+  var HL_LEFT   = 10;   // extends this far left of the beat
+  var HL_W      = 34;   // total width (so it leans right, over the start of the taper)
+  var HL_HALF_H = 50;   // half-height
+  var HL_ATTACK = 0.06; // beats before the beat at which it starts to appear
+  var HL_TAU    = 0.30; // decay constant in beats after the beat
+
+  // ---- Demo transport ----
+  var LOOP_PAUSE = 0.6; // beats of dead time after the last beat before looping
+
+  // ---- Demo patterns: [type, startBeat, lengthInBeats]. Beats 0-1 are the unplayed lead-in. ----
+  var patterns = [
+    { label: 'One note',
+      segs: [['rest', 0, 2], ['note', 2, 4]] },
+    { label: 'Two notes',
+      segs: [['rest', 0, 2], ['note', 2, 2], ['note', 4, 2]] },
+    { label: 'Three notes, rest before the third',
+      segs: [['rest', 0, 2], ['note', 2, 1], ['note', 3, 1], ['rest', 4, 1], ['note', 5, 1]] }
+  ];
+
+  // ======================================================================================
+  // 2. HELPERS
+  // ======================================================================================
+
+  var NS = 'http://www.w3.org/2000/svg';
+
+  // Beat position -> x coordinate. The cursor uses this directly, so x is linear in time.
+  function X(beat) { return LEFT + BEAT_W * beat; }
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+
+  // Deterministic pseudo-random value in [-1, 1] for bar j of row `seed`.
+  // Deterministic on purpose: the waveform must look identical on every loop and re-render.
+  function noise(j, seed) {
+    var v = Math.sin((j + 11) * 12.9898 + seed * 78.233) * 43758.5453;
+    return (v - Math.floor(v)) * 2 - 1;
+  }
+
+  function smoothstep(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+
+  // ======================================================================================
+  // 3. STATIC BUILD (once per pattern)
+  //    Layer order, back to front: grid -> knockouts -> highlights -> bars -> ball.
+  // ======================================================================================
+
+  var rowsEl = document.getElementById('rows');
+  var tracks = [];
+
+  patterns.forEach(function (pattern, rowIndex) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    var label = document.createElement('div');
+    label.textContent = pattern.label;
+    card.appendChild(label);
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + (LEFT * 2 + BEAT_W * (TOTAL - 0.2)) + ' ' + VIEW_H);
+    svg.setAttribute('width', '100%');
+    card.appendChild(svg);
+    rowsEl.appendChild(card);
+
+    // ---- Grid: baseline plus ticks at every beat and half beat ----
+    var grid = el('g', { stroke: GRAY, 'stroke-width': 1 }, svg);
+    el('line', { x1: X(0) - GRID_OVERHANG, y1: CY, x2: X(TOTAL) + GRID_OVERHANG, y2: CY,
+                 opacity: GRID_BASE_OPACITY }, grid);
+    for (var h = 0; h <= TOTAL * 2; h++) {
+      var onBeat = h % 2 === 0;
+      var len = onBeat ? GRID_BEAT_HALF_LEN : GRID_HALF_HALF_LEN;
+      el('line', { x1: X(h / 2), y1: CY - len, x2: X(h / 2), y2: CY + len,
+                   opacity: onBeat ? GRID_BEAT_OPACITY : GRID_HALF_OPACITY }, grid);
+    }
+
+    // ---- Derive beats and note spans from the segments ----
+    // beats:  every beat inside a note, with its envelope peak and decay.
+    // starts: articulated beats (first beat of each note).
+    // notes:  [startBeat, endBeat) spans where sound is playing.
+    var beats = [], starts = [], notes = [];
+    pattern.segs.forEach(function (seg) {
+      if (seg[0] !== 'note') return;   // rests draw nothing; the grid shows through
+      starts.push(seg[1]);
+      notes.push([seg[1], seg[1] + seg[2]]);
+      for (var i = 0; i < seg[2]; i++) {
+        var articulated = i === 0;
+        beats.push({ beat: seg[1] + i,
+                     peak: articulated ? TALL_H : SMALL_H,
+                     tau:  articulated ? TALL_TAU : SMALL_TAU });
+      }
+    });
+
+    var knockoutLayer  = el('g', { fill: SURFACE }, svg);
+    var highlightLayer = el('g', {}, svg);
+    var barLayer       = el('g', {}, svg);
+
+    // ---- Articulation highlights: one per note start, invisible until the cursor arrives ----
+    var highlights = starts.map(function (s) {
+      return { start: s,
+               rect: el('rect', { x: X(s) - HL_LEFT, y: CY - HL_HALF_H, width: HL_W,
+                                  height: 2 * HL_HALF_H, rx: HL_W / 2, opacity: 0 }, highlightLayer) };
+    });
+
+    // ---- Waveform bars: only inside notes ----
+    var bars = [];
+    notes.forEach(function (span) {
+      for (var j = Math.round(span[0] * BARS_PER_BEAT); j < Math.round(span[1] * BARS_PER_BEAT); j++) {
+        var b = j / BARS_PER_BEAT;   // this bar's position in beats
+
+        // Envelope: take the largest contribution from any beat in the row.
+        //   before the beat (d < 0): Gaussian rise
+        //   after the beat (d >= 0): exponential decay  <- the "gradual levelling back" to the baseline
+        var contribution = 0;
+        beats.forEach(function (k) {
+          var d = b - k.beat;
+          var shape = d < 0 ? Math.exp(-Math.pow(d / RISE_SIGMA, 2)) : Math.exp(-d / k.tau);
+          var v = (k.peak - BASE_H) * shape;
+          if (v > contribution) contribution = v;
+        });
+
+        // Jagged look: jitter the baseline a lot and the peak a little.
+        var n = noise(j, rowIndex);
+        var halfH = BASE_H * (1 + JITTER_BASE * n) + contribution * (1 + JITTER_PEAK * n);
+
+        // Knockout: a slightly larger surface-colored rect behind each bar so grid lines
+        // don't show through the gaps. It sits BELOW the highlight layer, so the highlight
+        // still shows between bars.
+        el('rect', { x: (X(b) - BAR_W / 2 - 1).toFixed(1), y: (CY - halfH - 1).toFixed(1),
+                     width: BAR_W + 2, height: (2 * halfH + 2).toFixed(1), rx: 2.5 }, knockoutLayer);
+
+        bars.push({ index: j,
+                    rect: el('rect', { x: (X(b) - BAR_W / 2).toFixed(1), y: (CY - halfH).toFixed(1),
+                                       width: BAR_W, height: (2 * halfH).toFixed(1),
+                                       rx: BAR_W / 2, fill: GRAY }, barLayer) });
+      }
+    });
+
+    // ---- Cursor ball (hollow by default) ----
+    var ball = el('ellipse', { cx: X(0), cy: CY, rx: BALL_R, ry: BALL_R,
+                               stroke: BLUE, 'stroke-width': BALL_STROKE, fill: SURFACE }, svg);
+
+    tracks.push({ ball: ball, starts: starts, notes: notes, bars: bars, highlights: highlights });
+  });
+
+  // ======================================================================================
+  // 4. PER-FRAME DRAW: everything is a pure function of t (playhead position in beats)
+  // ======================================================================================
+
+  var state = { mode: 'bars', hl: 'yellow' };
+
+  function draw(t) {
+    var centreBar = Math.round(t * BARS_PER_BEAT);   // index of the bar under the cursor
+    var hl = HIGHLIGHTS[state.hl];
+
+    tracks.forEach(function (track) {
+      // Is a note sounding at t? Note spans are half-open: [start, end).
+      var sounding = t < TOTAL && track.notes.some(function (n) { return t >= n[0] && t < n[1]; });
+
+      // ---- Ball stretch ("ball" mode only): anticipates the beat, peaks on it, then decays ----
+      var stretch = 0;
+      if (state.mode === 'ball') {
+        track.starts.forEach(function (s) {
+          var d = t - s, v = 0;
+          if (d > -BALL_ATTACK && d <= 0) v = smoothstep((d + BALL_ATTACK) / BALL_ATTACK);
+          else if (d > 0) v = Math.exp(-d / BALL_TAU);
+          if (v > stretch) stretch = v;
+        });
+      }
+
+      // ---- Ball ----
+      // x is linear in t: constant horizontal speed.
+      // "bars" mode: hidden while a note sounds (the bars carry the cursor), hollow otherwise.
+      // "ball" mode: filled while a note sounds, hollow otherwise.
+      track.ball.setAttribute('cx', X(Math.min(t, TOTAL)).toFixed(1));
+      track.ball.setAttribute('ry', (BALL_R + (BALL_MAX_RY - BALL_R) * stretch).toFixed(1));
+      track.ball.setAttribute('fill', state.mode === 'ball' && sounding ? BLUE : SURFACE);
+      track.ball.style.opacity = (t >= TOTAL || (state.mode === 'bars' && sounding)) ? 0 : 1;
+
+      // ---- Bars: light the window of bars under the cursor ("bars" mode) ----
+      // The window snaps bar to bar (5 units); at this pitch that reads as smooth motion.
+      track.bars.forEach(function (bar) {
+        var lit = state.mode === 'bars' && sounding && Math.abs(bar.index - centreBar) <= WINDOW_BARS;
+        bar.rect.setAttribute('fill', lit ? BLUE : GRAY);
+      });
+
+      // ---- Articulation highlight: snap on as the cursor arrives, then fade ----
+      track.highlights.forEach(function (h) {
+        var d = t - h.start, v = 0;
+        if (d > -HL_ATTACK && d <= 0) v = smoothstep((d + HL_ATTACK) / HL_ATTACK);
+        else if (d > 0 && t < TOTAL) v = Math.exp(-d / HL_TAU);
+        h.rect.setAttribute('fill', hl.color);
+        h.rect.setAttribute('opacity', (hl.opacity * v).toFixed(3));
+      });
+    });
+  }
+
+  // ======================================================================================
+  // 5. DEMO TRANSPORT AND CONTROLS
+  //    In the trainer, replace this with the real playback clock and call draw(positionInBeats).
+  // ======================================================================================
+
+  var t = 0, last = null, playing = true, bpm = 72;
+
+  var optionButtons = document.querySelectorAll('button[data-g]');
+  function paintOptions() {
+    optionButtons.forEach(function (b) {
+      b.setAttribute('aria-pressed', state[b.dataset.g] === b.dataset.v);
+    });
+    draw(t);
+  }
+  optionButtons.forEach(function (b) {
+    b.addEventListener('click', function () { state[b.dataset.g] = b.dataset.v; paintOptions(); });
+  });
+
+  var slider = document.getElementById('bpm'), bpmOut = document.getElementById('bpm-out');
+  slider.addEventListener('input', function () {
+    bpm = Math.round(+slider.value);
+    bpmOut.textContent = bpm + ' bpm';
+  });
+
+  var playBtn = document.getElementById('play');
+  playBtn.addEventListener('click', function () {
+    playing = !playing;
+    last = null;
+    playBtn.textContent = playing ? 'Pause' : 'Play';
+  });
+
+  function frame(now) {
+    if (playing) {
+      // Advance by elapsed wall time; the clamp avoids a jump after the tab was in the background.
+      if (last !== null) t += Math.min(0.1, (now - last) / 1000) * bpm / 60;
+      last = now;
+      if (t > TOTAL + LOOP_PAUSE) t = 0;
+      draw(t);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  paintOptions();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

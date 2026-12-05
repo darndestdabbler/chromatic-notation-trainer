@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 051 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 051 transcript</h1>
+<p class="stamp">Rendered 2026-12-03T21:32:10.436Z by dabbler-ai-router 3.42.0 at 0271477f3a24ecaf9b316197978836fe01ebeb95.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-03T16:26:03.229-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 51: Next at the program's end, and à la carte's Change (V7 S2, from Demo 7's feedback)</h3>
+<p>Demo 7's items 1 and 2. On series 14's last group, the program's last, <strong>Next</strong> does nothing and looks as it always does: <code>nextGroup</code> gives <code>undefined</code> there and the screen dispatches <code>next</code> anyway. And à la carte's rows open only on a tap of the banner, which nothing shows.</p>
+<ol><li>Register.</li><li>App <code>src/app/index.tsx</code>: in the training program, <strong>Next</strong> greyed out and disabled (its <code>accessibilityState</code> saying so) on the group <code>nextGroup</code> has nothing after — today series 14's last — and only there; <strong>Back</strong> from it works as before. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): Next is disabled on series 14's last group and a press leaves the place as it was; it is enabled on series 14's first group, on the song's last group and on series 3's last; in à la carte it is enabled.</li><li>App <code>src/app/index.tsx</code>: a <strong>Change</strong> button on à la carte's banner, beside the exercise's words, opening its rows (notation, sequence, rhythm, note count); the banner's own tap still opens them, and the button is there again when the rows fold. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): in à la carte the Change button is shown, a press opens the rows, folding them shows it again; the training program shows none.</li></ol>
+<h2>Work Plan</h2>
+<p>Answer Demo 7's items 1 and 2 in the trainer's practice screen (apps/trainer/src/app/index.tsx). In the training program, Next is greyed out and disabled, its accessibilityState saying so, on the group nextGroup has nothing after (today series 14's last), and only there; Back from it works as before. On à la carte's banner a Change button beside the exercise's words opens its rows, the banner's own tap still opens them, and the button returns when the rows fold; the training program shows none. Each is proved by Jest tests in apps/trainer/__tests__/index.test.tsx.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/c2ddf5f6ca56d17ca3f75fb4b28510e4e8ab1c1d"><code>c2ddf5f6ca56d17ca3f75fb4b28510e4e8ab1c1d</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Next at the end</td><td><p>In src/app/index.tsx, give TransportButton an optional disabled prop (Pressable disabled, accessibilityState disabled, greyed with the existing disabled style) and pass it to Next when the training program's nextGroup gives undefined; à la carte and the scale card are untouched. Tests in __tests__/index.test.tsx: Next is disabled on series 14's last group and a press leaves the place as it was; Back from it works; Next is enabled on series 14's first group, on the song's last group, on series 3's last, and in à la carte.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Change button</td><td><p>In src/app/index.tsx, put a Change button on à la carte's folded banner, beside the exercise's words, that opens its rows (notation, sequence, rhythm, note count); the banner's own tap still opens them, and folding the rows shows the button again. The training program and the song banners get none. Tests in __tests__/index.test.tsx: in à la carte the Change button is shown, a press opens the rows, folding them shows it again; the training program shows none.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:26:03]</span> <span class="muted">run-started</span> session=051 mode=pull</div>
+<div class="line"><span class="at">[21:26:03]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:26:29]</span> <span class="muted">run-resumed</span> session=051 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:26:29]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[21:26:29]</span> <span class="muted">plan-accepted</span> steps=[&quot;next-at-the-end&quot;,&quot;change-button&quot;]</div>
+<div class="line"><span class="at">[21:26:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:26:30]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=next-at-the-end</div>
+<div class="line"><span class="at">[21:27:43]</span> <span class="muted">run-resumed</span> session=051 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:27:43]</span> <span class="muted">answer-taken</span> seq=2 step=next-at-the-end status=done notes=Next disabled (greyed, accessibilityState disabled) where the program's nextGroup gives undefined; tests for series 14's last, its first, series 3's last, the song's last and a la carte</div>
+<div class="line"><span class="at">[21:27:43]</span> <span class="muted">check-started</span> step=next-at-the-end argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:27:47]</span> <span class="muted">check-ended</span> step=next-at-the-end argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[21:27:47]</span> <span class="muted">check-started</span> step=next-at-the-end argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:28:19]</span> <span class="muted">check-ended</span> step=next-at-the-end argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=32</div>
+<div class="line"><span class="at">[21:28:19]</span> <span class="muted">report-accepted</span> seq=2 step=next-at-the-end files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Next disabled (greyed, accessibilityState disabled) where the program's nextGroup gives undefined; tests for series 14's last, its first, series 3's last, the song's last and a la carte</div>
+<div class="line"><span class="at">[21:28:19]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=change-button</div>
+<div class="line"><span class="at">[21:29:19]</span> <span class="muted">run-resumed</span> session=051 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:29:19]</span> <span class="muted">answer-taken</span> seq=3 step=change-button status=done notes=A la carte's folded banner is a row: the tappable exercise words and a Change chip, each opening the rows; test covers Change, fold and the program's absence</div>
+<div class="line"><span class="at">[21:29:19]</span> <span class="muted">check-started</span> step=change-button argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:29:23]</span> <span class="muted">check-ended</span> step=change-button argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:29:23]</span> <span class="muted">check-started</span> step=change-button argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:29:56]</span> <span class="muted">check-ended</span> step=change-button argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=33</div>
+<div class="line"><span class="at">[21:29:56]</span> <span class="muted">report-accepted</span> seq=3 step=change-button files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=A la carte's folded banner is a row: the tappable exercise words and a Change chip, each opening the rows; test covers Change, fold and the program's absence</div>
+<div class="line"><span class="at">[21:29:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:29:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:29:56]</span> <span class="muted">job-started</span> name=verification pid=36092 log=.dabbler/runs/s51/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:30:48]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s51/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:30:48]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:30:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:30:48]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[21:30:48]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=40888 log=.dabbler/runs/s51/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:30:57]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s51/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:30:57]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[21:30:57]</span> <span class="muted">job-started</span> name=run of record: app-check pid=39440 log=.dabbler/runs/s51/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:31:28]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s51/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:31:28]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[21:31:28]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=72112 log=.dabbler/runs/s51/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:31:59]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s51/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:31:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:32:00]</span> <span class="muted">committing</span> subject=Session 51: Next at the program's end, and à la carte's Change (V7 S2,…</div>
+<div class="line"><span class="at">[21:32:00]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:32:03]</span> <span class="muted">landed</span> commit=c2ddf5f6ca56d17ca3f75fb4b28510e4e8ab1c1d</div>
+<div class="line"><span class="at">[21:32:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:32:03]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:32:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:32:03]</span> <span class="muted">job-started</span> name=close pid=26256 log=.dabbler/runs/s51/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:32:10]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s51/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:32:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:32:10]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>The banner’s full tap target was narrowed. **Location:** `apps/trainer/src/app/index.tsx`, folded à la carte banner. The outer padding and gap now belong to a `View`, so tapping those parts of the grey banner does not open the rows, unlike the original `Pressable`. **Fix:** Preserve the whole banner’s tap area. A regression case should start with the rows folded, tap the banner’s grey padding outside the text and Change button, and assert that the rows open; the current code leaves them folded.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>236</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>30s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>29s</td><td>200</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

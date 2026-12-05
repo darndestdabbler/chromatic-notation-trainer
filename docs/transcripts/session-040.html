@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 040 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 040 transcript</h1>
+<p class="stamp">Rendered 2026-12-01T09:40:58.199Z by dabbler-ai-router 3.41.0 at 890568efb1a9e90da4778b456dcea25f47cd74a0.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-01T04:35:22.391-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 40: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5, from Demo 5's feedback)</h3>
+<p>Demo 5's points 1 and 2: a ledger must never cross a head, and no line may show through a hollow.</p>
+<ol><li>Register.</li><li>Core <code>notation/svg.ts</code>: <code>phraseSceneToSvg</code> draws all of a line's ledgers before all its heads, so in a cluster no head's ledger paints over the head before it; and a hollow head is drawn over a white fill of its outline, so no staff line or ledger shows through the hollow (the background colour would fill it in a future dark mode, which the app does not have). The single-head drawing does the same. Tests in <code>packages/core/test/notation/svg.test.ts</code> (suite <code>core-unit</code>): every ledger before every head in a whole note's cluster and across a line, and a white outline under each hollow head and none under a filled one; the heads' places are unchanged, as suite <code>core-oracle</code> confirms.</li><li>Add a dated *Demo 6* heading to <code>docs/planning/feedback.md</code>: how to run it (the web, and the Samsung's development build as in Demo 5), and what to look at — the restyled rhythm graph with its lit bars, ball and flash; the count-in before every Listen and Your turn — its count-in digit counting over the graph while the ball waits, silent with the <strong>Metronome</strong> off and clicked with it on (session 39), the graph's beat numbers carrying the count on, a full bar by default and two beats when chosen in Settings; session 38's compact screen (the staff at 70% of the width, the larger graph and its numbers, the shorter keyboard and the fretboard's larger string names) and the <strong>Metronome</strong> beside the instrument; the ledgers behind the heads and the hollows filled; and Demo 5's list again (the fourteen series, the scale card, Listen then Your turn, Next and the pair count, the larger Oval-4-369 notation), on piano and mandolin. Ask the operator to measure, in a table, the delay from a tap to its sound, whether a head is lit before it is heard, and, with the click on, its drift over a minute at 1x, on the phone and the web. The operator writes Demo 6's feedback under it before session 41.</li></ol>
+<h2>Work Plan</h2>
+<p>Act on Demo 5's points 1 and 2 and set out Demo 6. In packages/core/src/notation/svg.ts, phraseSceneToSvg draws all of a line's ledgers before all of its heads, so in a whole note's cluster no head's ledger paints over the head before it; and every hollow head, in phraseSceneToSvg and in the single-head sceneToSvg, is drawn over a white fill of its shape's outline (a path of the shape's svgPath under the same transform, filled #ffffff), so no staff line or ledger shows through the hollow while the head itself is drawn as now. Filled heads get no underlay. Tests in packages/core/test/notation/svg.test.ts (suite core-unit) prove every ledger comes before every head in a whole note's cluster and across a line, and a white outline lies under each hollow head and none under a filled one; the heads' places are unchanged, as core-oracle confirms. The app's measure helper in apps/trainer/__tests__/index.test.tsx reads heads from the measure's SVG by their paths, so it skips the white underlays, keeping its counts and highlights to the heads. Then docs/planning/feedback.md gets a dated Demo 6 heading: how to run it on the web and on the Samsung's development build, what to look at (the restyled rhythm graph, the count-in and the Metronome after session 39, session 38's compact screen, the ledgers behind the heads and the hollows filled, and Demo 5's list again on piano and mandolin), and a table for the operator's measurements of tap to sound, a head lit before it is heard, and drift over a minute at 1x with the click on, on the phone and the web; the operator writes Demo 6's feedback under it before session 41.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/df3e1dbb048a1fe542439d6b31ce4e4c9d08ac39"><code>df3e1dbb048a1fe542439d6b31ce4e4c9d08ac39</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Svg ledgers and hollows</td><td><p>In packages/core/src/notation/svg.ts make phraseSceneToSvg push all of a line's ledgers before any of its heads (heads, stems and flags after), and draw a hollow head (head.hollow with the shape's svgHollowPath) over a white underlay: a path of the shape's svgPath with fill=&quot;#ffffff&quot; under the same transform, placed just before the head's own path; do the same for sceneToSvg's head. Update the header comment. Update packages/core/test/notation/svg.test.ts: sceneToSvg draws a white underlay under a hollow head and none under a filled one; phraseSceneToSvg's path count per line is its heads plus its hollow heads; every ledger line comes before every head path, in a whole note's cluster and across a line of the table of phrases; each hollow head's underlay precedes it at the same transform and no filled head has one.</p></td><td><span class="mono">packages/core/src/notation/svg.ts</span><br><span class="mono">packages/core/test/notation/svg.test.ts</span></td><td><code>node --import tsx --test packages/core/test/notation/svg.test.ts</code></td><td>yes</td></tr>
+<tr><td>App measure helper</td><td><p>In apps/trainer/__tests__/index.test.tsx make the measure() helper read heads only from head paths, skipping the white underlays (paths filled #ffffff) drawn under hollow heads, so its head counts and highlights are the heads' as before.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Demo 6</td><td><p>Add a dated '## Demo 6 (2026-12-01)' heading at the end of docs/planning/feedback.md, after Demo 5's pattern: what it gathers (sessions 36-40); how to run it from apps/trainer (the web with npx expo start --web, and the Samsung's Android development build as in Demo 5, rebuilt only if native modules changed, then npx expo start); what to look at on phone and web with piano then mandolin: the restyled rhythm graph with its three lit bars, hollow ball and green flash; the count-in before every Listen and Your turn, its digit counting over the graph while the ball waits, silent with the Metronome off and clicked with it on (session 39), the graph's beat numbers carrying the count on, a full bar by default and two beats when chosen in Settings; session 38's compact screen (the staff at 70% of the width, the larger graph and its numbers, the shorter keyboard, the fretboard's larger string names) and the Metronome beside the instrument; the ledgers behind the heads and the hollows filled; and Demo 5's list again (the fourteen series, the scale card, Listen then Your turn, Next and the pair count, the larger Oval-4-369 notation). Ask the operator to measure in a table (phone and web rows) the delay from a tap to its sound, whether a head is lit before it is heard, and with the click on the drift over a minute at 1x; and say the operator writes Demo 6's feedback under it before session 41.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 6 (2026-12-01)');if(i&lt;0||!/Tap to sound/.test(t.slice(i))||!/Metronome/.test(t.slice(i)))process.exit(1)</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No dark mode and no background-colour setting: the hollow's fill is white, as the operator chose.</li><li>No change to the scene (packages/core/src/notation/scene.ts): the heads', ledgers' and stems' places and the line sizes are as now.</li><li>No change to the app's screens or player: the app's only change is its test helper that reads heads from the measure's SVG.</li><li>No Demo 6 feedback written by the session: the operator writes it under the heading, and V6's sessions are planned in session 41.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[09:35:22]</span> <span class="muted">run-started</span> session=040 mode=pull</div>
+<div class="line"><span class="at">[09:35:22]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:36:24]</span> <span class="muted">run-resumed</span> session=040 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:36:24]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[09:36:24]</span> <span class="muted">plan-accepted</span> steps=[&quot;svg-ledgers-and-hollows&quot;,&quot;app-measure-helper&quot;,&quot;demo-6&quot;] non_goals=4</div>
+<div class="line"><span class="at">[09:36:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:36:25]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=svg-ledgers-and-hollows</div>
+<div class="line"><span class="at">[09:37:57]</span> <span class="muted">run-resumed</span> session=040 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:37:57]</span> <span class="muted">answer-taken</span> seq=2 step=svg-ledgers-and-hollows status=done notes=phraseSceneToSvg draws every ledger of a line before any head; a hollow head (both drawers) sits over a white path of its outline at the same transform; tests cover order, clusters and underlays</div>
+<div class="line"><span class="at">[09:37:57]</span> <span class="muted">check-started</span> step=svg-ledgers-and-hollows argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:37:58]</span> <span class="muted">check-ended</span> step=svg-ledgers-and-hollows argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:37:58]</span> <span class="muted">report-accepted</span> seq=2 step=svg-ledgers-and-hollows files=[&quot;packages/core/src/notation/svg.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] notes=phraseSceneToSvg draws every ledger of a line before any head; a hollow head (both drawers) sits over a white path of its outline at the same transform; tests cover order, clusters and underlays</div>
+<div class="line"><span class="at">[09:37:58]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=app-measure-helper</div>
+<div class="line"><span class="at">[09:38:26]</span> <span class="muted">run-resumed</span> session=040 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:38:26]</span> <span class="muted">answer-taken</span> seq=3 step=app-measure-helper status=done notes=measure() skips the white underlay paths under hollow heads, so heads and highlights are the heads' as before</div>
+<div class="line"><span class="at">[09:38:27]</span> <span class="muted">check-started</span> step=app-measure-helper argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[09:38:45]</span> <span class="muted">check-ended</span> step=app-measure-helper argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=18</div>
+<div class="line"><span class="at">[09:38:45]</span> <span class="muted">report-accepted</span> seq=3 step=app-measure-helper files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=measure() skips the white underlay paths under hollow heads, so heads and highlights are the heads' as before</div>
+<div class="line"><span class="at">[09:38:45]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=demo-6</div>
+<div class="line"><span class="at">[09:39:12]</span> <span class="muted">run-resumed</span> session=040 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:39:12]</span> <span class="muted">answer-taken</span> seq=4 step=demo-6 status=done notes=Demo 6 heading added: how to run it, what to look at (graph, count-in and Metronome, compact screen, ledgers and hollows, Demo 5's list) and the measurements table</div>
+<div class="line"><span class="at">[09:39:12]</span> <span class="muted">check-started</span> step=demo-6 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 6 (2026-12-01)');if(i&lt;0||!/Tap to sound/.test(t.slice(i))||!/Metronome/.test(t.slice(i)))process.exit(1)&quot;]</div>
+<div class="line"><span class="at">[09:39:13]</span> <span class="muted">check-ended</span> step=demo-6 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 6 (2026-12-01)');if(i&lt;0||!/Tap to sound/.test(t.slice(i))||!/Metronome/.test(t.slice(i)))process.exit(1)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:39:13]</span> <span class="muted">report-accepted</span> seq=4 step=demo-6 files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 6 heading added: how to run it, what to look at (graph, count-in and Metronome, compact screen, ledgers and hollows, Demo 5's list) and the measurements table</div>
+<div class="line"><span class="at">[09:39:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:39:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:39:13]</span> <span class="muted">job-started</span> name=verification pid=35612 log=.dabbler/runs/s40/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:40:26]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s40/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:40:26]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:40:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:40:26]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[09:40:26]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=49704 log=.dabbler/runs/s40/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:40:28]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s40/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:40:28]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[09:40:28]</span> <span class="muted">job-started</span> name=run of record: app-check pid=25508 log=.dabbler/runs/s40/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:40:43]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s40/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:40:44]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[09:40:44]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=50092 log=.dabbler/runs/s40/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:40:48]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s40/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:40:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:40:49]</span> <span class="muted">committing</span> subject=Session 40: Ledgers behind the heads, hollows filled, and Demo 6 (V5 S5…</div>
+<div class="line"><span class="at">[09:40:50]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:40:52]</span> <span class="muted">landed</span> commit=df3e1dbb048a1fe542439d6b31ce4e4c9d08ac39</div>
+<div class="line"><span class="at">[09:40:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:40:52]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:40:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:40:52]</span> <span class="muted">job-started</span> name=close pid=3676 log=.dabbler/runs/s40/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:40:58]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s40/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:40:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:40:58]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>The visible underlay tests compare the underlay’s transform with the head’s, but do not check either against the scene coordinates.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>218</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>15s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
