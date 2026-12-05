@@ -14,6 +14,10 @@
 // it is hollow, so that is read from the SVG: the engine draws a hollow
 // head's cut-out inside the head's element, as a path in white (the
 // config's falseHollow) or as a second subpath of the head's own path.
+//
+// `engraving` gives, from the same one engraving, the noteheads and the
+// preamble the engine draws before the first bar: the clef and the key
+// signature, read from their elements' SVG (see its comment).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -36,6 +40,50 @@ const TIMEOUT_MS = 300_000;
  * notehead's element.
  */
 export function oracle(music, options = {}) {
+  return engraving(music, options).heads;
+}
+
+/**
+ * The noteheads as `oracle` gives them and the preamble the engine draws on
+ * the first system, from one engraving: { heads, clef, keySignature }.
+ *
+ * `clef` is null where none is engraved, else { digits }, left to right,
+ * each { digit, left, baseline, size }: its left edge in staff spaces from
+ * the staff's start, its baseline on the staff as `vertical` is given (0 the
+ * bottom line, 1 the top), and its font size as scaled upright, in staff
+ * spaces. The engine draws the dozenal clef as text, each digit scaled,
+ * which the harvest's bbox does not measure, so each digit is read from its
+ * element's translation and scale. The SVG names the face (`serif`) but not
+ * its ink, so a digit's top is not read.
+ *
+ * `keySignature` is null where none is engraved, else { heads, separator }:
+ * each head { vertical, across, color, hollow }, its centre on the staff, its
+ * place across in staff spaces from the first head's centre, its colour as
+ * "#rrggbb" and whether it is hollow; `separator` null where none is drawn,
+ * else { across, bottom, top, color }, its line's place across as a head's,
+ * and its ends on the staff.
+ */
+export function engraving(music, options = {}) {
+  const { harvested, svg } = engrave(music, options);
+  return {
+    heads: harvested.elements
+      .filter((e) => e.type === "notehead")
+      .map((e) => ({
+        measure: Number(e.data.measure),
+        beat: Number(e.data.beat),
+        midi: Number(e.data.midi),
+        duration: Number(e.data.duration),
+        vertical: centreOnStaff(e, harvested.systems, elementSvg(svg, e.id)),
+        color: hex(e.visual.color),
+        hollow: isHollow(elementSvg(svg, e.id)),
+        ...headPlaces(elementSvg(svg, e.id)),
+      })),
+    ...preamble(harvested, svg),
+  };
+}
+
+/** `music` engraved with the pack's include: the harvest and the SVG it was read from. */
+function engrave(music, options) {
   // Every path is made absolute here, because the commands run in a
   // temporary directory; a bare command name is left to PATH.
   const pack = resolve(options.pack ?? KITE);
@@ -66,38 +114,188 @@ export function oracle(music, options = {}) {
     run(lilypond, ["-dbackend=svg", "-dno-point-and-click", "-I", pack, "-I", engine, "-o", join(dir, "score"), score], dir);
     const svgPath = join(dir, "score.svg");
     if (!existsSync(svgPath)) throw new Error(`LilyPond wrote no ${svgPath} (a score of more than one page?)`);
-    const harvested = JSON.parse(run(python, [harvester, svgPath], dir));
-    const svg = readFileSync(svgPath, "utf8");
-    return harvested.elements
-      .filter((e) => e.type === "notehead")
-      .map((e) => ({
-        measure: Number(e.data.measure),
-        beat: Number(e.data.beat),
-        midi: Number(e.data.midi),
-        duration: Number(e.data.duration),
-        vertical: centreOnStaff(e, harvested.systems),
-        color: hex(e.visual.color),
-        hollow: isHollow(elementSvg(svg, e.id)),
-        ...headPlaces(elementSvg(svg, e.id)),
-      }));
+    return { harvested: JSON.parse(run(python, [harvester, svgPath], dir)), svg: readFileSync(svgPath, "utf8") };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
 /**
- * A head's centre on its staff, 0 at the bottom line and 1 at the top: the
- * centre of its drawn outline (the harvest's bbox), on the system that holds
- * its measure. The harvest's own staff_relative.vertical is the head's
- * origin, which the engine puts at the shape's pitch point rather than its
- * centre, on whichever system's staff is nearest, which for a head far
- * below its staff can be the next system's.
+ * The first system's clef and key signature (see `engraving`). Places
+ * across are in staff spaces, the SVG's units per staff space being the
+ * scale LilyPond draws the first notehead's glyph at; the staff starts where
+ * its first line starts (its translation and x1, inside the line's round cap).
  */
-function centreOnStaff(e, systems) {
+function preamble(harvested, svg) {
+  const [system] = harvested.systems;
+  const onStaff = (y) => (system.bottom_line_y - y) / system.staff_height;
+  const firstHead = harvested.elements.find((e) => e.type === "notehead");
+  const space = firstHead ? Number(/scale\(([-\d.]+),/.exec(elementSvg(svg, firstHead.id))?.[1]) : NaN;
+  if (!(space > 0)) throw new Error("no notehead's scale in the SVG to give the staff space");
+  const staff = /translate\(([-\d.]+),[^)]*\)">\s*<line[^>]*\sx1="([-\d.]+)"/.exec(elementSvg(svg, "staff-symbol"));
+  if (!staff) throw new Error("the staff symbol has no translated line");
+  const staffStart = Number(staff[1]) + Number(staff[2]);
+  const first = (type) => harvested.elements.find((e) => e.type === type && e.data.measure === "1");
+
+  let clef = null;
+  const clefElement = first("clef");
+  if (clefElement) {
+    const digits = [
+      ...elementSvg(svg, clefElement.id).matchAll(
+        /<g transform="scale\(([-\d.]+),\s*([-\d.]+)\)">\s*<g transform="translate\(([-\d.]+),\s*([-\d.]+)\)">\s*<text[^>]*font-size="([\d.]+)"[^>]*>\s*<tspan>([^<]*)<\/tspan>/g,
+      ),
+    ]
+      .map(([, sx, sy, tx, ty, size, digit]) => ({
+        digit,
+        left: (sx * tx - staffStart) / space,
+        baseline: onStaff(sy * ty),
+        size: (size * sy) / space,
+      }))
+      .sort((a, b) => a.left - b.left);
+    if (digits.length === 0) throw new Error("the clef's element holds no scaled text");
+    clef = { digits };
+  }
+
+  let keySignature = null;
+  const keyElement = first("key-signature");
+  if (keyElement) {
+    // The engine draws the signature's stencil twice over, the same heads and
+    // separator at the same places: each is kept once.
+    const element = elementSvg(svg, keyElement.id);
+    const seen = new Set();
+    const drawn = heads(element).filter((h) => {
+      const place = `${h.x} ${h.y} ${h.color}`;
+      return !seen.has(place) && Boolean(seen.add(place));
+    });
+    if (drawn.length === 0) throw new Error("the key signature's element holds no translated head");
+    const [{ x: x0 }] = drawn;
+    const line = glyphs(element).find((g) => g.tag === "line");
+    const attribute = (name) => Number(new RegExp(`\\s${name}="([-\\d.]+)"`).exec(line.attributes)[1]);
+    keySignature = {
+      heads: drawn.map(({ x, y, color, hollow }) => ({ vertical: onStaff(y), across: (x - x0) / space, color, hollow })),
+      separator: line
+        ? {
+            across: (line.sx * (line.tx + attribute("x1")) - x0) / space,
+            bottom: onStaff(line.sy * (line.ty + Math.max(attribute("y1"), attribute("y2")))),
+            top: onStaff(line.sy * (line.ty + Math.min(attribute("y1"), attribute("y2")))),
+            color: hex(line.color),
+          }
+        : null,
+    };
+  }
+  return { clef, keySignature };
+}
+
+/**
+ * A head's centre on its staff, 0 at the bottom line and 1 at the top: the
+ * centre of its first head's drawn outline, its curves' extremes included,
+ * on the system that holds its measure. The harvest's own
+ * staff_relative.vertical is the head's origin, which the engine puts at the
+ * shape's pitch point rather than its centre, on whichever system's staff is
+ * nearest, which for a head far below its staff can be the next system's;
+ * and the harvest's bbox spans a curve's control points, which for a
+ * lopsided outline (Oval-4-369's ellipse) are not centred on the curve.
+ */
+function centreOnStaff(e, systems, element) {
   const system = systems.find((s) => e.data.measure in s.measures);
   if (!system) throw new Error(`no system in the harvest holds measure ${e.data.measure}`);
-  const { y, h } = e.visual.bbox;
-  return (system.bottom_line_y - (y + h / 2)) / system.staff_height;
+  const [head] = heads(element);
+  if (!head) throw new Error(`notehead ${e.id} holds no translated head`);
+  return (system.bottom_line_y - head.y) / system.staff_height;
+}
+
+/**
+ * An element's glyphs: each a coloured group, in a scaled one or not,
+ * holding a translated path or line, as LilyPond draws a head, a key
+ * signature's head or its separator: { sx, sy, color, tx, ty, tag, attributes }.
+ */
+function glyphs(element) {
+  return [
+    ...element.matchAll(
+      /(?:<g transform="scale\(([-\d.]+),\s*([-\d.]+)\)">\s*)?<g color="([^"]*)">\s*<g transform="translate\(([-\d.]+),\s*([-\d.]+)\)">\s*<(path|line)\b([^>]*)>/g,
+    ),
+  ].map(([, sx, sy, color, tx, ty, tag, attributes]) => ({
+    sx: Number(sx ?? 1),
+    sy: Number(sy ?? 1),
+    color,
+    tx: Number(tx),
+    ty: Number(ty),
+    tag,
+    attributes,
+  }));
+}
+
+/**
+ * The heads an element draws, left to right as drawn: each a glyph's path
+ * that is not white, { x, y, width, color, hollow, glyph }, its centre and
+ * width in the SVG's units, its colour as "#rrggbb". A false-hollow head's
+ * white cut-out repeats its head's translation; a true hollow is a second
+ * subpath of the head's own path.
+ */
+function heads(element) {
+  const all = glyphs(element);
+  const white = all.filter((g) => WHITE.test(`color="${g.color}"`));
+  return all
+    .filter((g) => g.tag === "path" && !white.includes(g))
+    .map((g) => {
+      const d = /\sd="([^"]*)"/.exec(g.attributes)[1];
+      const b = pathBounds(d);
+      return {
+        x: g.sx * (g.tx + (b.left + b.right) / 2),
+        y: g.sy * (g.ty + (b.top + b.bottom) / 2),
+        width: g.sx * (b.right - b.left),
+        color: hex(g.color),
+        hollow: (d.match(/[Mm]/g) ?? []).length > 1 || white.some((w) => w.tx === g.tx && w.ty === g.ty),
+        glyph: g,
+      };
+    });
+}
+
+/**
+ * The extent of a path as LilyPond writes it (absolute M, L and C, and Z),
+ * each cubic curve's extremes included, not its control points:
+ * { left, right, top, bottom }, top the least y.
+ */
+function pathBounds(d) {
+  const xs = [];
+  const ys = [];
+  let at = [0, 0];
+  for (const [, op, args] of d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)) {
+    const n = (args.match(/-?[\d.]+(?:e-?\d+)?/gi) ?? []).map(Number);
+    if (op === "M" || op === "L") {
+      for (let i = 0; i + 1 < n.length; i += 2) {
+        at = [n[i], n[i + 1]];
+        xs.push(at[0]);
+        ys.push(at[1]);
+      }
+    } else if (op === "C") {
+      for (let i = 0; i + 5 < n.length; i += 6) {
+        const points = [at, [n[i], n[i + 1]], [n[i + 2], n[i + 3]], [n[i + 4], n[i + 5]]];
+        for (const [axis, out] of [[0, xs], [1, ys]]) {
+          const [p0, p1, p2, p3] = points.map((p) => p[axis]);
+          // Where the curve's derivative along the axis is zero, inside the segment, and its end.
+          const a = 3 * (-p0 + 3 * p1 - 3 * p2 + p3);
+          const b = 6 * (p0 - 2 * p1 + p2);
+          const c = 3 * (p1 - p0);
+          const roots =
+            Math.abs(a) < 1e-12
+              ? Math.abs(b) < 1e-12 ? [] : [-c / b]
+              : b * b - 4 * a * c < 0
+                ? []
+                : [1, -1].map((s) => (-b + s * Math.sqrt(b * b - 4 * a * c)) / (2 * a));
+          for (const t of [...roots.filter((t) => t > 0 && t < 1), 1]) {
+            const u = 1 - t;
+            out.push(u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3);
+          }
+        }
+        at = points[3];
+      }
+    } else if (op !== "Z" && op !== "z") {
+      throw new Error(`a path command the oracle does not read: ${op}`);
+    }
+  }
+  if (xs.length === 0) throw new Error("a path with no points");
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 }
 
 /** A command as given if it is a bare name, looked up on PATH; else its absolute path. */

@@ -1137,3 +1137,79 @@ rhythm, and any series or song added later.
 filled in: no tap-to-sound delay, no word on a head lit before it is
 heard, no drift.
 
+## Demo 9 (2026-12-05)
+
+The end of V8, Demo 8's feedback put in and the brief's later songs, key
+lesson and curriculum map added: sessions 57–65 together — V8 planned
+from Demo 8's feedback (57); series 18's sixteenths drawn at every other
+bar's size, its rhythm graph under its heads (58); the later songs in
+the core (59) and on the screen (60) — *Mary Had a Little Lamb* after
+series 7, *Yankee Doodle* after series 15 and *Ode to Joy* after series
+17 — with the Part chip's **Root**, **Root and fifth**, **Roots (I, IV,
+V)** and **Melody**; the pack's clef and key signature drawn by the core
+(61); the key lesson (62); the Coming Soon page at
+notationtrainer.darndestdabbler.org (63, nothing new on the screen); the
+curriculum map with **Got it** and **Reset** (64); and the oracle over
+the clef, the key signature and the new songs (65, nothing new on the
+screen).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 8
+  (no native module has changed since session 22 — `apps/trainer/package.json`
+  was last changed in session 21 — so the installed build serves; rebuild
+  with `npx expo run:android --device` only if one has), then
+  `npx expo start` and open the app in the development build.
+
+**Look at and listen for.** On the phone and on the web, in the training
+program, on the **piano** and then on the **mandolin**:
+
+- **Series 18 at the others' size** (Demo 8's item 2): series 18,
+  *Sixteenths*, drawn at the size series 4 and every other series are,
+  its heads as easy to see; the rhythm graph's bars, ball and flash under
+  each head, the sixteenths' included, as the group plays.
+- **The new songs**: Next from series 7's last group opens *Mary Had a
+  Little Lamb*, from series 15's *Yankee Doodle* and from series 17's
+  *Ode to Joy*, each also in the strip's place dropdown after its series.
+  The **Part** chip steps through four parts on each new song — **Root**,
+  **Root and fifth**, **Roots (I, IV, V)** and **Melody** — and two on
+  *Frère Jacques*. With **Roots** the melody is on the upper staff and the
+  student's roots under it; with **Melody** the roots are above and the
+  melody below. **Listen** sounds both voices, **Your turn** the upper
+  voice alone, the student's heads lit in their time. Look at *Yankee
+  Doodle*'s eighths and *Ode to Joy*'s dotted notes.
+- **The key lesson** before series 1, 8 and 15, in place of the scale
+  card: the key's scale drawn with the clef and key signature where the
+  notation enables them, heard and lit note by note; under it the same
+  tune in two keys, each with its own signature, played on a tap; **Next**
+  going on into the series.
+- **The clef and key signature on the practice staff**, before the first
+  bar, in the notations that enable them: Oval-3-3579 and Oval-3-48 the
+  dozenal clef, Oval-4-369 the key signature, Kite 4-369 neither (change
+  the notation in Settings). A bar keeps its usual size beside them.
+- **The curriculum map**: the menu's **Progress** lists every place of the
+  program in order, the current one marked; a press on a place (series
+  12, say) jumps there. **Got it** on the strip marks the current place,
+  shown as **Got it ✓**, and the mark shows in the map and in the place
+  dropdown. **Reset** in the map asks "Reset progress?" before it clears
+  every mark and puts the learner back at series 1, the instrument, the
+  notation and every other setting kept.
+
+**Measure and write down**, on the phone and on the web:
+
+- **tap to sound**: the delay from a tap on a note to its sound;
+- **lit before heard**: whether any head is lit before its note is heard,
+  on the new songs and series 15–19 above all;
+- **drift**: with the **Metronome** on, over one minute at 1x (60 beats a
+  minute), how far the clicks drift from a reference metronome started
+  with them.
+
+| | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x (Metronome on) |
+|---|---|---|---|
+| Phone (development build) | | | |
+| Web | | | |
+
+**Feedback.** The operator writes Demo 9's feedback under this heading,
+and fills in the table above, before session 66, which plans from it.
+
