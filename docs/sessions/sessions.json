@@ -1432,9 +1432,9 @@
     {
       "number": 66,
       "title": "Write V9's sessions from Demo 9's feedback",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-05T17:03:34.421000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-05T17:10:19.328000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
