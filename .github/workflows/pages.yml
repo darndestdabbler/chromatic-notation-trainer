@@ -1,0 +1,36 @@
+# Publishes site/, the trainer's Coming Soon page, to GitHub Pages
+# (https://notationtrainer.darndestdabbler.org/) on a push to main that
+# changes site/, or by hand. The custom domain is set in the repository's
+# Pages settings, not by a CNAME file. V12's web export session deploys the
+# trainer's web build here in its place.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
