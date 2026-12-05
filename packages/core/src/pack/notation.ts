@@ -92,6 +92,37 @@ const ENGINE_REPEAT_COUNTS: Readonly<Record<string, number>> = { minim: 2, semib
 /** The Configurator's overlap when a config sets none. */
 const DEFAULT_REPEAT_OVERLAP = 1 / 3;
 
+/**
+ * The pack's clef (`clef`): the engine's dozenal numeral is the one kind this
+ * core draws. Read whether enabled or not; a pack with no clef has one that
+ * is not enabled.
+ */
+export interface Clef {
+  enabled: boolean;
+  /** The active glyph's kind, or null when no glyph is active. */
+  kind: "dozenal" | null;
+  /** The numeral's height in semitones, or null for the automatic height. */
+  semitoneHeight: number | null;
+  /** The gutter after the clef, in the Configurator's px (16 to a semitone). */
+  paddingH: number;
+}
+
+/**
+ * The pack's key signature (`keys.keySignature`), the engine's notehead
+ * chords: the key's scale from its tonic, then a separator bar. Enabled only
+ * when keys and the signature both are; a pack with none has one that is not.
+ */
+export interface KeySignature {
+  enabled: boolean;
+  style: "notehead-chords";
+  rule: "scale-from-tonic";
+  /** The tonic's octave (0 starts at middle C), or null to take it from the staff. */
+  tonicOctave: number | null;
+  separator: { enabled: boolean; color: string; thicknessPct: number; extentSemis: number };
+  /** The gutter after the signature, in the Configurator's px (16 to a semitone). */
+  paddingH: number;
+}
+
 export interface Notation {
   shapes: Record<string, Shape>;
   staff: Staff;
@@ -99,7 +130,12 @@ export interface Notation {
   /** Sorted by ascending priority: a later rule overrides an earlier one. */
   noteheadRules: NoteheadRule[];
   durations: Durations;
+  clef: Clef;
+  keySignature: KeySignature;
 }
+
+/** The Configurator's gutter after a clef or key signature when a config sets none, in px. */
+const DEFAULT_GUTTER = 12;
 
 /** A config that is not a Notation this core can draw; `field` names why. */
 export class NotationError extends Error {
@@ -222,6 +258,66 @@ function rule(value: unknown, field: string, shapes: Record<string, Shape>): Not
   };
 }
 
+/** A member that may be absent or null: `read` of it, else `fallback`. */
+function optional<T>(value: unknown, field: string, read: (v: unknown, f: string) => T, fallback: T): T {
+  return value === undefined || value === null ? fallback : read(value, field);
+}
+
+function clef(value: unknown): Clef {
+  const off: Clef = { enabled: false, kind: null, semitoneHeight: null, paddingH: DEFAULT_GUTTER };
+  if (value === undefined) return off;
+  const c = object(value, "clef");
+  const gutter = optional(c.gutter, "clef.gutter", object, {});
+  const paddingH = optional(gutter.paddingH, "clef.gutter.paddingH", number, DEFAULT_GUTTER);
+  const enabled = optional(c.enabled, "clef.enabled", boolean, false);
+  if (c.active === undefined || c.active === null) {
+    if (enabled) throw new NotationError("clef.active", "is missing");
+    return { ...off, paddingH };
+  }
+  const active = string(c.active, "clef.active");
+  const glyphs = object(c.glyphs, "clef.glyphs");
+  const field = `clef.glyphs.${active}`;
+  if (!(active in glyphs)) throw new NotationError("clef.active", `names no glyph: "${active}"`);
+  const glyph = object(glyphs[active], field);
+  const kind = string(glyph.kind, `${field}.kind`);
+  if (kind !== "dozenal") throw new NotationError(`${field}.kind`, `is not supported: "${kind}"`);
+  return {
+    enabled,
+    kind,
+    semitoneHeight: optional(glyph.semitoneHeight, `${field}.semitoneHeight`, number, null),
+    paddingH,
+  };
+}
+
+function keySignature(value: unknown): KeySignature {
+  const keys = value === undefined ? {} : object(value, "keys");
+  const ks = keys.keySignature === undefined ? {} : object(keys.keySignature, "keys.keySignature");
+  const field = "keys.keySignature";
+  const style = optional(ks.style, `${field}.style`, string, "notehead-chords");
+  if (style !== "notehead-chords") throw new NotationError(`${field}.style`, `is not supported: "${style}"`);
+  const placement = optional(ks.placement, `${field}.placement`, object, {});
+  const rule = optional(placement.rule, `${field}.placement.rule`, string, "scale-from-tonic");
+  if (rule !== "scale-from-tonic") {
+    throw new NotationError(`${field}.placement.rule`, `is not supported: "${rule}"`);
+  }
+  const sep = optional(ks.separator, `${field}.separator`, object, {});
+  const gutter = optional(ks.gutter, `${field}.gutter`, object, {});
+  return {
+    enabled:
+      optional(keys.enabled, "keys.enabled", boolean, false) && optional(ks.enabled, `${field}.enabled`, boolean, false),
+    style,
+    rule,
+    tonicOctave: optional(placement.tonicOctave, `${field}.placement.tonicOctave`, number, null),
+    separator: {
+      enabled: optional(sep.enabled, `${field}.separator.enabled`, boolean, true),
+      color: optional(sep.color, `${field}.separator.color`, string, "#ffd42a"),
+      thicknessPct: optional(sep.thicknessPct, `${field}.separator.thicknessPct`, number, 160),
+      extentSemis: optional(sep.extentSemis, `${field}.separator.extentSemis`, number, 12),
+    },
+    paddingH: optional(gutter.paddingH, `${field}.gutter.paddingH`, number, DEFAULT_GUTTER),
+  };
+}
+
 /**
  * Validates a parsed Configurator config and returns the Notation it
  * describes. Throws a NotationError naming the first field that is missing,
@@ -300,5 +396,7 @@ export function loadNotation(config: unknown): Notation {
     ledgers,
     noteheadRules,
     durations: { definitions, representationMode: mode, repeatCounts, repeatOverlap },
+    clef: clef(c.clef),
+    keySignature: keySignature(c.keys),
   };
 }

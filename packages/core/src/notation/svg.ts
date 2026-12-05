@@ -18,6 +18,10 @@ const STEM_SPACES = 0.13;
 const STAFF_HALF_WIDTH_HEADS = 2;
 /** Room around the drawing, in staff spaces. */
 const MARGIN_SPACES = 1;
+/** The dozenal clef's face, LilyPond's own serif, and a digit's ink above and below its baseline per em (TeX Gyre Schola Bold: 708 and 14 of 1000). */
+const CLEF_FONT = "TeX Gyre Schola, Century Schoolbook, serif";
+const DIGIT_INK_EM = 0.722;
+const DIGIT_DESCENT = 14 / 722;
 
 const n = (value: number) => String(Math.round(value * 1000) / 1000);
 
@@ -148,7 +152,9 @@ const REST_REACH: Record<PhraseRest["kind"], [number, number]> = {
  * them. Bar lines span the staff, 0.19 thick (LilyPond's hair thickness);
  * beams are 0.48 thick, lying from the stem tips towards the heads; a lone
  * eighth's flag is a polygon from its stem's tip, and a lone sixteenth has two; a rest is one black path,
- * a dot a black circle, and a tie a black crescent, thin at its ends.
+ * a dot a black circle, and a tie a black crescent, thin at its ends. A
+ * line's clef is its digits as bold text, and its key signature its heads as
+ * the notes' are drawn, over the separator, a round-ended line in its colour.
  */
 export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string {
   const space = notation.staff.semitonesPerStaffSpace;
@@ -166,11 +172,35 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
         `<line x1="${n(x)}" y1="${n(top)}" x2="${n(x)}" y2="${n(bottom)}" stroke="#000000" stroke-width="${n(BAR_LINE_SPACES * space)}"/>`,
       );
     }
+    // The clef's digits: bold serif text, its ink scaled to the digit's height and drawn half as wide.
+    for (const digit of line.clef?.digits ?? []) {
+      const transform = `transform="translate(${n(digit.x)} ${n(-digit.y)}) scale(0.5 1)"`;
+      parts.push(
+        `<text class="clef" x="0" y="0" font-family="${CLEF_FONT}" font-weight="bold" ` +
+          `font-size="${n(digit.height / DIGIT_INK_EM)}" fill="#000000" ${transform}>${digit.digit}</text>`,
+      );
+      ys.push(-digit.y - digit.height, -digit.y + digit.height * DIGIT_DESCENT);
+    }
+    // The key signature's separator, under its heads as the engine draws it.
+    const separator = line.keySignature?.separator;
+    if (separator) {
+      parts.push(
+        `<line class="separator" x1="${n(separator.x)}" y1="${n(-separator.y1)}" x2="${n(separator.x)}" y2="${n(-separator.y2)}" ` +
+          `stroke="${separator.color}" stroke-width="${n(separator.thickness)}" stroke-linecap="round"/>`,
+      );
+      ys.push(-separator.y2 - separator.thickness / 2, -separator.y1 + separator.thickness / 2);
+    }
+    const signatureHeads = line.keySignature?.heads ?? [];
     // Every ledger before any head, so no head's ledger crosses the head before it.
-    for (const head of line.heads) {
+    for (const head of [...signatureHeads, ...line.heads]) {
       const shape = notation.shapes[head.shape];
       const ledgerHalf = (shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight) * LEDGER_LENGTH_HEADS) / 2;
       parts.push(...head.ledgers.map((y) => hLine(head.x - ledgerHalf, head.x + ledgerHalf, y, LEDGER_SPACES, space)));
+    }
+    for (const head of signatureHeads) {
+      const shape = notation.shapes[head.shape];
+      parts.push(headPath(head, head.x, notation));
+      ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
     }
     for (const head of line.heads) {
       const shape = notation.shapes[head.shape];

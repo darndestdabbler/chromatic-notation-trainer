@@ -3,8 +3,10 @@ export const appTitle = "Chromatic Notation Trainer";
 
 export { loadNotation, NotationError } from "./pack/notation";
 export type {
+  Clef,
   DurationDefinition,
   Durations,
+  KeySignature,
   LedgerTemplate,
   Ledgers,
   Notation,
@@ -44,14 +46,19 @@ export type { Accompaniment, ParsedSong, Part, Song } from "./curriculum/songs";
 export { phraseScene, quarterNoteScene, repeatedHeadOffsets, resolveHead } from "./notation/scene";
 export type {
   Beam,
+  ClefDigit,
   PhraseHead,
   PhraseLine,
   PhraseRest,
   PhraseScene,
   ResolvedHead,
   Scene,
+  SceneClef,
   SceneHead,
+  SceneKeySignature,
   SceneStem,
+  Separator,
+  SignatureHead,
   Tie,
 } from "./notation/scene";
 export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";

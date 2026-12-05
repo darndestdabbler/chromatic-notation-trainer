@@ -324,3 +324,56 @@ test("phraseSceneToSvg draws a lone sixteenth's two flags, a group of four sixte
     for (const y of ys) assert.ok(y >= box.y && y <= box.y + box.height, `${text}: ${y} outside the viewBox`);
   }
 });
+
+// ---- The clef and key signature, with `signature: true` ----------------------
+
+const pack = (id: string) =>
+  loadNotation(
+    JSON.parse(
+      readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8"),
+    ),
+  );
+const TUNE = "c'4 d'4 e'4 f'4 | g'2 g'2";
+const signed = (id: string, text: string) => {
+  const packNotation = pack(id);
+  const scene = phraseScene(packNotation, parsePhrase(text), Infinity, 1, { signature: true });
+  return { scene, svg: phraseSceneToSvg(scene, packNotation), packNotation };
+};
+/** The x of every path's translate, in order. */
+const pathXs = (svg: string) => paths(svg).map((p) => Number(p.transform.match(/translate\(([-\d.]+)/)![1]));
+
+test("phraseSceneToSvg draws Oval-3-3579's clef, a bold 5 and 0, before the first bar's heads", () => {
+  const { scene, svg } = signed("oval-3-3579", TUNE);
+  const texts = [...svg.matchAll(/<text class="clef"[^>]*font-weight="bold"[^>]*transform="translate\(([-\d.]+) [^"]*"[^>]*>(\d)<\/text>/g)];
+  assert.deepEqual(texts.map((m) => m[2]), ["5", "0"]);
+  const firstHead = scene.lines[0].heads[0].x;
+  for (const [, x] of texts) assert.ok(Number(x) < firstHead, `the digit at ${x}, before the first head at ${firstHead}`);
+  assert.equal(count(svg, "line class=\"separator\""), 0);
+});
+
+test("phraseSceneToSvg draws Oval-4-369's key signature of C and of G, its heads before the notes and over the gold separator", () => {
+  for (const key of ["c", "g"]) {
+    const { scene, svg } = signed("oval-4-369", `\\key ${key} \\major ${TUNE}`);
+    const [line] = scene.lines;
+    const signature = line.keySignature!;
+    assert.equal(count(svg, "text"), 0, key);
+    // One path per filled head, two per hollow one: the signature's first, at its heads' x, then the notes'.
+    const xs = pathXs(svg);
+    const all = [...signature.heads, ...line.heads];
+    const expected = all.flatMap((h) => (h.hollow ? [h.x, h.x] : [h.x]));
+    assert.deepEqual(xs, expected.map((x) => Math.round(x * 1000) / 1000), key);
+    const separator = svg.match(/<line class="separator" x1="([-\d.]+)"[^>]*stroke="([^"]+)" stroke-width="([-\d.]+)"/)!;
+    assert.equal(Number(separator[1]), Math.round(signature.separator!.x * 1000) / 1000, key);
+    assert.equal(separator[2], "#ffd42a", key);
+    assert.equal(Number(separator[3]), 1.6, key);
+    assert.ok(svg.indexOf('class="separator"') < svg.indexOf("<path "), `${key}: the separator under the heads`);
+  }
+});
+
+test("phraseSceneToSvg draws Kite 4-369 with neither clef nor key signature, the same as without the option", () => {
+  const kite = pack("kite-4-369");
+  const phrase = parsePhrase(`\\key g \\major ${TUNE}`);
+  const svg = phraseSceneToSvg(phraseScene(kite, phrase, Infinity, 1, { signature: true }), kite);
+  assert.equal(svg, phraseSceneToSvg(phraseScene(kite, phrase, Infinity), kite));
+  assert.equal(count(svg, "text"), 0);
+});

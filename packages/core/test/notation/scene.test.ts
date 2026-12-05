@@ -880,3 +880,100 @@ test("phraseScene gives each line's notes' and rests' onsets in beats from the p
   near(rests.onsets[7].x, rests.rests[2].x, "the lone rest's onset");
   near(rests.onsets[7].x, (rests.barLines[1] + rests.barLines[2]) / 2, "the lone rest's onset mid-bar");
 });
+
+// ---- The clef and key signature, with `signature: true` ----------------------
+
+const TUNE = "c'4 d'4 e'4 f'4 | g'2 g'2 | r4 a'4 b'4 c''4";
+
+/** The opening of a phrase's first line with `signature: true`, and the line without it. */
+function opened(notation: Notation, text: string) {
+  const phrase = parsePhrase(text);
+  return {
+    plain: phraseScene(notation, phrase, Infinity).lines[0],
+    signed: phraseScene(notation, phrase, Infinity, 1, { signature: true }).lines[0],
+  };
+}
+
+test("phraseScene with signature draws Oval-3-3579's dozenal clef, 50, before the first bar", () => {
+  const { signed } = opened(packNotation("oval-3-3579"), TUNE);
+  // Six semitones tall (three of its symbol spaces of 2), its baseline 1.5 staff spaces below the middle line.
+  const [five, zero] = signed.clef!.digits;
+  assert.equal(five.digit, "5");
+  assert.equal(zero.digit, "0");
+  near(five.x, 0.75 * 2, "the clef's left edge");
+  near(five.y, -3, "the 5's baseline");
+  near(five.height, 6, "the 5's height");
+  near(five.width, (574 / 722) * 3, "half the digit's advance");
+  near(zero.x, five.x + five.width, "the 0 right of the 5");
+  near(zero.y, -2, "the 0 half a staff space higher");
+  near(zero.height, 4, "the 0 two thirds the height");
+  assert.equal(signed.keySignature, undefined);
+  // The first bar after the clef and its gutter of 12 px, 0.75 semitones.
+  const lead = zero.x + zero.width + 0.75;
+  near(signed.heads[0].x - lead, opened(packNotation("oval-3-3579"), TUNE).plain.heads[0].x, "the first head");
+});
+
+test("phraseScene with signature sizes Oval-3-48's clef to three of its symbol spaces of 3", () => {
+  const { signed } = opened(packNotation("oval-3-48"), TUNE);
+  near(signed.clef!.digits[0].height, 9, "the 5's height");
+  near(signed.clef!.digits[0].y, -6, "the 5's baseline");
+});
+
+test("phraseScene with signature draws Oval-4-369's key signature of C: C4 to C5 in two columns, the separator between them", () => {
+  const notation = oval4();
+  const { signed } = opened(notation, `\\key c \\major ${TUNE}`);
+  assert.equal(signed.clef, undefined);
+  const signature = signed.keySignature!;
+  // Middle C is 12 below the midpoint; the scale's heads at its semitones.
+  assert.deepEqual(signature.heads.map((h) => h.y), [0, 2, 4, 5, 7, 9, 11, 12].map((s) => s - 12));
+  assert.deepEqual(signature.heads.map((h) => h.shape), Array(8).fill("ellipse-45deg"));
+  assert.deepEqual(signature.heads.map((h) => h.hollow), [false, false, false, true, true, true, true, false]);
+  // The left column a staff space (3) in, the right a head's width (4) on; the bar half a head left of it.
+  const width = 400.029 / 100;
+  assert.deepEqual(signature.heads.map((h) => h.x), [3, 3 + width, 3, 3 + width, 3, 3 + width, 3, 3 + width]);
+  assert.deepEqual(signature.separator, { x: 3 + width / 2, y1: -12, y2: 12, thickness: 1.6, color: "#ffd42a" });
+  // C4, below the staff, takes the ledgers its pitch calls for, as a note's head.
+  assert.deepEqual(signature.heads[0].ledgers, quarterNoteScene(notation, 60).ledgers);
+});
+
+test("phraseScene with signature draws Oval-4-369's key signature of G: G4 to G5 with F sharp", () => {
+  const { signed } = opened(oval4(), `\\key g \\major ${TUNE}`);
+  assert.deepEqual(signed.keySignature!.heads.map((h) => h.y), [7, 9, 11, 12, 14, 16, 18, 19].map((s) => s - 12));
+});
+
+test("phraseScene with signature moves the notes after the key signature on by its width", () => {
+  const notation = oval4();
+  const { plain, signed } = opened(notation, `\\key c \\major ${TUNE}`);
+  // The right column's right edge, then the gutter of 12 px.
+  const lead = 3 + 1.5 * (400.029 / 100) + 0.75;
+  const moved = (xs: number[], by: number) => xs.map((x) => x + by);
+  for (const [i, x] of moved(plain.heads.map((h) => h.x), lead).entries()) near(signed.heads[i].x, x, `head ${i}`);
+  for (const [i, x] of moved(plain.barLines, lead).entries()) near(signed.barLines[i], x, `bar line ${i}`);
+  for (const [i, x] of moved(plain.onsets.map((o) => o.x), lead).entries()) near(signed.onsets[i].x, x, `onset ${i}`);
+  near(signed.rests[0].x, plain.rests[0].x + lead, "the rest");
+  near(signed.width, plain.width + lead, "the line's width");
+});
+
+test("phraseScene with signature breaks lines with the signature's width taken", () => {
+  const notation = oval4();
+  const phrase = parsePhrase(`\\key c \\major ${TUNE}`);
+  const plain = phraseScene(notation, phrase, Infinity).lines[0];
+  // Room for all three bars without the signature, but not with it.
+  const lines = phraseScene(notation, phrase, plain.width, 1, { signature: true }).lines;
+  assert.equal(lines.length, 2);
+  assert.ok(lines.every((line) => line.keySignature), "every line opens with the key signature");
+});
+
+test("phraseScene with signature draws neither for Kite 4-369 and moves nothing", () => {
+  const notation = kite();
+  const phrase = parsePhrase(`\\key g \\major ${TUNE}`);
+  assert.deepEqual(phraseScene(notation, phrase, 60, 1, { signature: true }), phraseScene(notation, phrase, 60));
+});
+
+test("phraseScene without signature draws neither clef nor key signature", () => {
+  for (const id of BUNDLED) {
+    const line = phraseScene(packNotation(id), parsePhrase(TUNE), Infinity).lines[0];
+    assert.equal(line.clef, undefined, id);
+    assert.equal(line.keySignature, undefined, id);
+  }
+});

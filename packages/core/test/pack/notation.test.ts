@@ -195,3 +195,64 @@ test("loadNotation names each unsupported field", () => {
 test("loadNotation accepts a disabled pitchAxis", () => {
   assert.ok(loadNotation(setAt(kite(), "pitchAxis", { enabled: false })));
 });
+
+const pack = (name: string): Record<string, any> =>
+  JSON.parse(readFileSync(join(fixtures, "packs", name, `${name}-config.json`), "utf8"));
+
+const NO_CLEF = { enabled: false, kind: null, semitoneHeight: null, paddingH: 12 };
+const SEPARATOR = { enabled: true, color: "#ffd42a", thicknessPct: 160, extentSemis: 12 };
+const SIGNATURE = {
+  style: "notehead-chords",
+  rule: "scale-from-tonic",
+  tonicOctave: null,
+  separator: SEPARATOR,
+  paddingH: 12,
+};
+
+test("loadNotation reads each bundled pack's clef and key signature as its config gives them", () => {
+  const dozenal = { enabled: true, kind: "dozenal", semitoneHeight: null, paddingH: 12 };
+  const expected: [string, unknown, unknown][] = [
+    ["oval-3-3579", dozenal, { enabled: false, ...SIGNATURE }],
+    ["oval-3-48", dozenal, { enabled: false, ...SIGNATURE }],
+    ["oval-4-369", NO_CLEF, { enabled: true, ...SIGNATURE }],
+    ["kite-4-369", NO_CLEF, { enabled: false, ...SIGNATURE }],
+  ];
+  for (const [name, clef, keySignature] of expected) {
+    const notation = loadNotation(pack(name));
+    assert.deepEqual(notation.clef, clef, `${name}'s clef`);
+    assert.deepEqual(notation.keySignature, keySignature, `${name}'s key signature`);
+  }
+});
+
+test("loadNotation reads a key signature on only when keys are on too", () => {
+  const config = setAt(pack("oval-4-369"), "keys.enabled", false);
+  assert.equal(loadNotation(config).keySignature.enabled, false);
+});
+
+test("loadNotation reads a clef's height, gutter and a key signature's separator and tonic octave", () => {
+  const clef = setAt(setAt(pack("oval-3-3579"), "clef.glyphs.dozenal.semitoneHeight", 9), "clef.gutter.paddingH", 24);
+  assert.deepEqual(loadNotation(clef).clef, { enabled: true, kind: "dozenal", semitoneHeight: 9, paddingH: 24 });
+  const config = pack("oval-4-369");
+  config.keys.keySignature.separator = { enabled: false, color: "#000000", thicknessPct: 80, extentSemis: 6 };
+  config.keys.keySignature.placement.tonicOctave = 1;
+  const signature = loadNotation(config).keySignature;
+  assert.deepEqual(signature.separator, { enabled: false, color: "#000000", thicknessPct: 80, extentSemis: 6 });
+  assert.equal(signature.tonicOctave, 1);
+});
+
+test("loadNotation refuses a clef kind and a key signature style it does not draw, naming the field", () => {
+  assert.equal(
+    fieldOf(setAt(pack("oval-3-3579"), "clef.glyphs.dozenal.kind", "glyph")),
+    "clef.glyphs.dozenal.kind",
+  );
+  assert.equal(fieldOf(setAt(pack("oval-3-3579"), "clef.active", "treble")), "clef.active");
+  assert.equal(
+    fieldOf(setAt(pack("oval-4-369"), "keys.keySignature.style", "accidentals")),
+    "keys.keySignature.style",
+  );
+  assert.equal(
+    fieldOf(setAt(pack("oval-4-369"), "keys.keySignature.placement.rule", "fifths")),
+    "keys.keySignature.placement.rule",
+  );
+  assert.equal(fieldOf(setAt(pack("oval-4-369"), "clef.enabled", true)), "clef.active");
+});

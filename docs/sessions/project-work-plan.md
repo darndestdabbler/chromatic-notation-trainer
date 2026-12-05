@@ -72,7 +72,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 58 | A bar with sixteenths at every other bar's size (V8 S1, from Demo 8's feedback) | no | 2026-12-05 |
 | 59 | The later songs, in the core (V8 S2) | no | 2026-12-05 |
 | 60 | The later songs on the screen (V8 S3) | no | 2026-12-05 |
-| 61 | The pack's clef and key signature, drawn by the core (V8 S4) | — | not declared |
+| 61 | The pack's clef and key signature, drawn by the core (V8 S4) | no | 2026-12-05 |
 | 62 | The key lesson (V8 S5) | — | not declared |
 | 63 | The curriculum map, with progress and reset (V8 S6) | — | not declared |
 | 64 | The oracle over the clef, the key signature and the new songs, and Demo 9 (V8 S7) | — | not declared |
@@ -463,3 +463,9 @@ Grow the core's songs past Frère Jacques (V8 S2). In packages/core/src/curricul
 **Releasable: no.**
 
 Put the later songs on the trainer's screen (V8 S3). The settings store keeps the song's part as any of root, root-and-fifth, roots or melody, reading a part the kept song does not offer back as its root. The exercise player plays the kept part where the song offers it and the root where it does not (so a learner on Melody who moves into Frère Jacques plays its root), Listen sounding the app's voice and the student's and Your turn the app's voice alone, so with Melody the roots sound alone while the melody's heads are lit in their time. The practice screen's Part chip steps through the song's own parts in its order (Root, Root and fifth, Roots (I, IV, V), Melody), showing only those it offers; the app's voice is drawn on the upper staff and the student's under it, the rhythm graph under both, so with Melody the roots are above and the melody below; the place dropdown lists the four songs after their series, Next and Back go through each song as through Frère Jacques, and a song's group is drawn at session 58's size, Yankee Doodle's eighths and Ode to Joy's dots included. Jest tests in settingsStore.test.ts, exercisePlayer.test.ts and index.test.tsx (suite app-check) prove each, with the fake audio clock for what is sounded and lit.
+
+### Session 61 — The pack's clef and key signature, drawn by the core (V8 S4)
+
+**Releasable: no.**
+
+Teach the core to draw the pack's clef and key signature (V8 S4). The pack loader in packages/core/src/pack/notation.ts reads the config's `clef` (enabled, the active glyph's kind, its gutter) and `keys.keySignature` (enabled, style, placement rule, separator, gutter) into the Notation, typed and present whether enabled or not, and refuses with a NotationError naming the field a clef kind other than `dozenal` or a key signature style other than `notehead-chords` (or a placement rule other than `scale-from-tonic`) that the core does not draw. Then `phraseScene` in packages/core/src/notation/scene.ts takes an option `signature: true` and, before the first bar of each line, lays out the clef where the pack enables it (the engine's dozenal numeral for the staff's register) and the key signature of the phrase's key where the pack enables it (the key's scale from its tonic as notehead chords, with the separator after it), each followed by its gutter, as the engine at the pinned ref v1.2.0 and the fixtures' .ly files draw them; every note, rest, bar line, beam, tie and onset after them moves on by their width. Without the option nothing moves. `phraseSceneToSvg` in svg.ts draws them. Tests cover each bundled pack's clef and key signature as loaded, the refusals, Oval-3-3579's dozenal clef before the first bar, Oval-4-369's key signature in C and in G with its heads at the scale's places and the separator after them, Kite 4-369 with neither, and the notes moved on by the signature's width.

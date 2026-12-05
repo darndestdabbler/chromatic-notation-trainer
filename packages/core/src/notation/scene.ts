@@ -8,7 +8,16 @@
 // lineDefaults change none of them.
 import { NotationError, type Notation, type LedgerTemplate } from "../pack/notation";
 import { add, duration } from "../music/duration";
-import { barLength, midiNumber, noteDuration, type Note, type Phrase } from "../music/phrase";
+import {
+  barLength,
+  midiNumber,
+  noteDuration,
+  STEP_SEMITONES,
+  type Key,
+  type Note,
+  type Phrase,
+  type Step,
+} from "../music/phrase";
 
 /**
  * MIDI number of middle C, which sits at semitone 0 of the config's grid, as
@@ -304,6 +313,53 @@ export interface PhraseLine {
    * the rest is drawn at, and its bar.
    */
   onsets: Onset[];
+  /** The pack's clef before the first bar, with `signature: true` where the pack enables it. */
+  clef?: SceneClef;
+  /** The phrase's key signature after it, with `signature: true` where the pack enables it. */
+  keySignature?: SceneKeySignature;
+}
+
+/**
+ * The engine's dozenal clef: its two digits side by side, each drawn half as
+ * wide as tall, the right one two thirds the height of the left and half a
+ * staff space higher.
+ */
+export interface SceneClef {
+  digits: ClefDigit[];
+}
+
+/** A clef digit: its left edge and baseline, in the line's coordinates, and its ink height and advance. */
+export interface ClefDigit {
+  digit: string;
+  x: number;
+  y: number;
+  height: number;
+  width: number;
+}
+
+/**
+ * The engine's notehead-chord key signature: the key's scale from its tonic
+ * up an octave, in two columns (even degrees left, odd right), then the
+ * separator bar between the columns.
+ */
+export interface SceneKeySignature {
+  heads: SignatureHead[];
+  separator: Separator | null;
+}
+
+export interface SignatureHead extends SceneHead {
+  /** The head's centre, in the line's coordinates. */
+  x: number;
+  ledgers: number[];
+}
+
+/** A bar from y1 up to y2 at x, `thickness` semitones wide, with round ends as LilyPond draws a line. */
+export interface Separator {
+  x: number;
+  y1: number;
+  y2: number;
+  thickness: number;
+  color: string;
 }
 
 export interface Onset {
@@ -347,6 +403,120 @@ function dotAt(x: number, y: number, lines: number[], space: number): Dot {
   return { x, y: above.length > 0 ? (y + Math.min(...above)) / 2 : y + space / 2 };
 }
 
+/** The Configurator's px per semitone, in which a gutter's paddingH is given (display.pxPerSemi). */
+const PX_PER_SEMITONE = 16;
+/** Staff spaces from the staff's start to the clef's left edge, as the engine engraves it (the Configurator's measurement). */
+const CLEF_START_SPACES = 0.75;
+/** The dozenal digits' ink height and advance in font units (TeX Gyre Schola Bold, as the Configurator measures them). */
+const DIGIT_INK = 722;
+const DIGIT_ADVANCE = 574;
+/** Staff spaces from a key signature's start to its left column's centre (cnb:keysig-markup-list's base-x-offset). */
+const KEY_SIGNATURE_START_SPACES = 1;
+const STEPS: Step[] = ["c", "d", "e", "f", "g", "a", "b"];
+const MODE_INTERVALS: Record<Key["mode"], number[]> = {
+  major: [0, 2, 4, 5, 7, 9, 11],
+  minor: [0, 2, 3, 5, 7, 8, 10],
+};
+
+/**
+ * The height a symbol of LilyPond's takes for one of its staff spaces, in
+ * semitones (the Configurator's CNBStaff.symbolSpace): the least of the
+ * twelve pitch classes' crotchet heads' mean height, a staff space and 3.
+ */
+function symbolSpace(notation: Notation): number {
+  const heights = Array.from({ length: 12 }, (_, pc) => notation.shapes[resolveHead(notation, pc, "crotchet").shape].semitoneHeight);
+  return Math.min(heights.reduce((a, b) => a + b, 0) / 12, notation.staff.semitonesPerStaffSpace, 3);
+}
+
+/**
+ * The engine's dozenal numeral for the staff's register (cnb:dozenal-clef),
+ * the midpoint standing for its middle C position: 50 for a midpoint of C5.
+ */
+function dozenalNumeral(midpoint: number): string {
+  const middleCPosition = -midpoint / 2;
+  const base = 40 - 5 * Math.floor((middleCPosition + 1) / 3);
+  return String(Math.floor(base / 10) * 10 + ((((base % 10) + 10) % 10) * 6) / 5);
+}
+
+/**
+ * The semitones of the key's scale from its tonic up an octave, as the
+ * engine picks them (cnb:keysig-pitches): the tonic in the octave
+ * `tonicOctave` names, else the one the staff's middle C position gives
+ * (middle C's for a midpoint of C5), each degree spelled as the key spells it.
+ */
+function keySignatureSemitones(key: Key, midpoint: number, tonicOctave: number | null): number[] {
+  const first = STEPS.indexOf(key.tonic.step);
+  const tonicClass = STEP_SEMITONES[key.tonic.step] + key.tonic.alter;
+  const octave = tonicOctave ?? Math.floor(midpoint / 12) - 1;
+  return Array.from({ length: 8 }, (_, t) => {
+    const step = STEPS[(first + t) % 7];
+    const pitchClass = tonicClass + MODE_INTERVALS[key.mode][t % 7];
+    const alter = ((((pitchClass - STEP_SEMITONES[step] + 6) % 12) + 12) % 12) - 6;
+    return 12 * (octave + Math.floor((first + t) / 7)) + STEP_SEMITONES[step] + alter;
+  });
+}
+
+/**
+ * What stands before the first bar of every line with `signature: true`:
+ * the clef where the pack enables it, its gutter after it, then the key
+ * signature where the pack enables it and its gutter, as the engine draws
+ * them; `lead` is where the first bar starts.
+ */
+function lineSignature(notation: Notation, key: Key): { lead: number; clef?: SceneClef; keySignature?: SceneKeySignature } {
+  const { midpoint, semitonesPerStaffSpace: space } = notation.staff;
+  const out: { lead: number; clef?: SceneClef; keySignature?: SceneKeySignature } = { lead: 0 };
+  if (notation.clef.enabled) {
+    // cnb:build-dozenal-clef-stencil: the left digit's ink scaled to the
+    // clef's height, its baseline 1.5 staff spaces below the middle line;
+    // each digit half as wide, the right one at 2/3 height and half a space up.
+    const height = notation.clef.semitoneHeight ?? 3 * symbolSpace(notation);
+    const width = (DIGIT_ADVANCE * height) / DIGIT_INK / 2;
+    const x = CLEF_START_SPACES * space;
+    const y = -1.5 * space;
+    const [left, right] = dozenalNumeral(midpoint);
+    out.clef = {
+      digits: [
+        { digit: left, x, y, height, width },
+        { digit: right, x: x + width, y: y + space / 2, height: (2 * height) / 3, width },
+      ],
+    };
+    out.lead = x + 2 * width + notation.clef.paddingH / PX_PER_SEMITONE;
+  }
+  const signature = notation.keySignature;
+  if (signature.enabled) {
+    // cnb:keysig-markup-list: even degrees in the left column, odd ones a
+    // head's width right, the bar half the widest head left of the right column.
+    const start = out.lead + KEY_SIGNATURE_START_SPACES * space;
+    const heads = keySignatureSemitones(key, midpoint, signature.tonicOctave).map((semi, i): SignatureHead => {
+      const resolved = resolveHead(notation, pitchClassOf(semi), "crotchet");
+      return {
+        ...resolved,
+        x: start + (i % 2 === 1 ? headWidth(notation, resolved.shape) : 0),
+        y: headCentre(notation, resolved.shape, semi - midpoint),
+        ledgers: ledgerSemitones(notation, semi).map((s) => s - midpoint),
+      };
+    });
+    const widest = Math.max(...heads.map((h) => headWidth(notation, h.shape)));
+    const { separator: bar } = signature;
+    const thickness = bar.thicknessPct / 100;
+    out.keySignature = {
+      heads,
+      separator:
+        bar.enabled && thickness > 0
+          ? {
+              x: Math.max(...heads.map((h) => h.x)) - widest / 2,
+              y1: -bar.extentSemis,
+              y2: bar.extentSemis,
+              thickness,
+              color: bar.color,
+            }
+          : null,
+    };
+    out.lead = Math.max(...heads.map((h) => h.x + headWidth(notation, h.shape) / 2)) + signature.paddingH / PX_PER_SEMITONE;
+  }
+  return out;
+}
+
 /**
  * A phrase laid out in lines no wider than `width` semitones, breaking only
  * at bar lines (a bar wider than `width` takes a line of its own). Eighth and
@@ -367,8 +537,19 @@ function dotAt(x: number, y: number, lines: number[], space: number): Dot {
  * whose time gives it less (a sixteenth's) takes that much, and its bar's
  * longer notes give it back as far as their own need allows, so the bar
  * keeps its width. A phrase with no such note is set apart by time alone.
+ *
+ * With `signature: true` every line opens with the pack's clef and the
+ * phrase's key signature where the pack enables them (lineSignature), and
+ * all the line draws after them moves on by their width.
  */
-export function phraseScene(notation: Notation, phrase: Phrase, width: number, spacing = 1): PhraseScene {
+export function phraseScene(
+  notation: Notation,
+  phrase: Phrase,
+  width: number,
+  spacing = 1,
+  options: { signature?: boolean } = {},
+): PhraseScene {
+  const { lead, ...opening } = options.signature ? lineSignature(notation, phrase.key) : { lead: 0 };
   const { midpoint } = notation.staff;
   const unitShape = notation.shapes[resolveHead(notation, 0, "crotchet").shape];
   const unit = unitShape.naturalWidth * (unitShape.semitoneHeight / unitShape.naturalHeight);
@@ -424,7 +605,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
     });
   });
 
-  const barsPerLine = Math.max(1, Math.floor(width / barWidth));
+  const barsPerLine = Math.max(1, Math.floor((width - lead) / barWidth));
   const staffLines = staffSemitones(notation).map((s) => s - midpoint);
   const lines: PhraseLine[] = [];
 
@@ -442,7 +623,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
       if (tied.line === line) line.ties.push({ x1, x2, y: tied.y, direction });
       else {
         tied.line.ties.push({ x1, x2: tied.line.width, y: tied.y, direction });
-        line.ties.push({ x1: 0, x2, y: tied.y, direction });
+        line.ties.push({ x1: lead, x2, y: tied.y, direction });
       }
     }
     tied = null;
@@ -455,7 +636,7 @@ export function phraseScene(notation: Notation, phrase: Phrase, width: number, s
 
   phrase.bars.forEach((notes, b) => {
     if (b % barsPerLine === 0) {
-      lines.push({ staffLines, width: 0, barLines: [], heads: [], beams: [], rests: [], ties: [], onsets: [] });
+      lines.push({ staffLines, width: lead, barLines: [], heads: [], beams: [], rests: [], ties: [], onsets: [], ...opening });
     }
     const line = lines[lines.length - 1];
     const start = line.width;
