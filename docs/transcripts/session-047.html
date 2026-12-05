@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 047 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 047 transcript</h1>
+<p class="stamp">Rendered 2026-12-01T21:21:49.351Z by dabbler-ai-router 3.41.0 at e7a9a93a3e655da7689c2737b1e9503c41ce2532.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-01T16:16:31.399-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 47: The oracle over every rhythm and both parts, and Demo 7 (V6 S5)</h3>
+<ol><li>Register.</li><li><code>packages/core/oracle/oracle.test.ts</code> (suite <code>core-oracle</code>): beside the chromatic sequence in quarters, a phrase in every rhythm the renderer draws (whole, half, quarter, and eighths with their beams) and both voices of *Frère Jacques* — the melody and each part — in each of piano's keys, compared with the engine on LilyPond 2.24.2 and 2.26.0 for Kite 4-369 and Oval-3-3579. Suite <code>core-unit</code> runs unchanged.</li><li>Add a dated *Demo 7* heading to <code>docs/planning/feedback.md</code>: how to run it (the web, and the Samsung's development build as in Demo 6), and what to look at — *Frère Jacques* after series 3 with the student on the root, in each of the three keys, on piano and mandolin, then with root and fifth; Listen then Your turn on the song with its count-in and graph; Manual Touch's taps on any note (session 43) — and the table for the operator to measure the delay from a tap to its sound, whether a head is lit before it is heard, and, with the Metronome on, the drift over a minute at 1x, on the phone and the web. The operator writes Demo 7's feedback under it before session 48.</li></ol>
+<h2>Work Plan</h2>
+<p>Widen the core's oracle (V6 S5) and write Demo 7's heading. packages/core/oracle/oracle.test.ts (suite core-oracle) compares with the LilyPond engine, on 2.24.2 and 2.26.0 and for Kite 4-369 and Oval-3-3579, not only the chromatic sequence in quarters but also a phrase in every rhythm the renderer draws (a bar of a whole note, a bar of two halves, a bar of four quarters and a bar of eight eighths, which the renderer beams) and both voices of Frere Jacques in each of piano's keys (C, G, F, by songIn with piano): the melody, the root part and the root-and-fifth part. Each phrase is drawn by phraseScene on one line and engraved by tools/oracle.mjs, and for every scene head the engraved notehead of its note gives the same pitch, colour, hollowness and staff position, the comparison the quarters already have, a repeat-mode note's several scene heads each compared with its one engraved notehead; the existing half-and-whole overlap test stays. Suite core-unit runs unchanged. docs/planning/feedback.md gains a dated 'Demo 7' heading: how to run it (the web, and the Samsung's development build as in Demo 6), what to look at (Frere Jacques after series 3 with the student on the root, in each of the three keys, on piano and mandolin, then with root and fifth; Listen then Your turn on the song with its count-in and graph; Manual Touch's taps on any note, as session 43 fixed them), the table for the operator's measurements (tap to sound, a head lit before it is heard, and with the Metronome on the drift over a minute at 1x, on the phone and the web), and a Feedback line the operator fills in before session 48.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/7b5e46dc215f563f2f5811e94a7ea5b916361706"><code>7b5e46dc215f563f2f5811e94a7ea5b916361706</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Oracle</td><td><p>In packages/core/oracle/oracle.test.ts turn the per-pack comparison into one run over a list of named phrases: the chromatic sequence in quarters as now; a rhythm phrase parsed from LilyPond-subset text, one bar each of a whole note, two halves, four quarters and eight eighths (the renderer beams the eighths), its pitches spread over the staff; and for each of piano's keys (piano.keys: C, G, F) Frere Jacques' melody and its root and root-and-fifth parts from songIn('frere-jacques', key, part, piano). For every pack (Kite 4-369, Oval-3-3579), every phrase and both LilyPond versions (2.24.2 on PATH, 2.26.0 via CNB_LILYPOND_2_26) assert the scene draws the phrase on one line with at least one head for every note and none other, then for each scene head that the engraved notehead of its note has the note's pitch, the head's colour, its hollowness and its staff position within the tolerance, as the quarters' tests do now. The header comment says what is compared. Keep the half-and-whole overlap test as it is.</p></td><td><span class="mono">packages/core/oracle/oracle.test.ts</span></td><td><code>node -e const t=require('fs').readFileSync('packages/core/oracle/oracle.test.ts','utf8');for(const w of ['songIn','frere-jacques','piano.keys','root-and-fifth'])if(!t.includes(w))throw new Error('the oracle test does not name '+JSON.stringify(w));for(const d of ['1','2','8'])if(!new RegExp(&quot;[a-g][',]*&quot;+d+'[\\s|]').test(t))throw new Error('the oracle test has no note of duration '+d)</code></td><td>yes</td></tr>
+<tr><td>Demo 7</td><td><p>Append to docs/planning/feedback.md a '## Demo 7 (2026-12-01)' heading after the last section, in the style of Demo 6: what it shows (sessions 43-47: Manual Touch's taps fixed, the song in the core, its parts and keys, the song screen, the oracle widened); Run it from apps/trainer (<code>npx expo start --web</code>, and on the Samsung the installed development build as in Demo 6, rebuilt with <code>npx expo run:android --device</code> only if a native module changed, then <code>npx expo start</code>); Look at and listen for: Frere Jacques after series 3's last bar with the Part chip on Root, in each of the three keys the Key chip steps through, on piano and then mandolin, then with Root and fifth; Listen then Your turn on the song, with the count-in and the rhythm graph of the part, both staves' heads lit in time; Manual Touch's taps on any note of either staff and on the series' measures (session 43); Measure and write down with the table (Tap to sound, A head lit before it is heard?, Drift over a minute at 1x with the Metronome on; rows Phone (development build) and Web); and a Feedback paragraph saying the operator writes Demo 7's feedback under it before session 48.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const d=t.slice(t.indexOf('## Demo 7 ('));if(t.indexOf('## Demo 7 (')&lt;0)throw new Error('no Demo 7 heading');for(const w of ['expo start --web','Root and fifth','Manual Touch','Metronome','| Phone (development build) |','| Web |','session 48'])if(!d.includes(w))throw new Error('Demo 7 does not mention '+JSON.stringify(w))</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to the core's source, the renderer, tools/oracle.mjs or the engine: the session adds comparisons, and the oracle still reads noteheads only, so the eighths' beams are drawn in the phrase the engine engraves but their geometry is not compared (the harvest the oracle reads has no beam records).</li><li>No oracle run for mandolin's keys or for any pack but Kite 4-369 and Oval-3-3579; the plan names piano's keys and those two packs.</li><li>No change to suite core-unit, to the app or its tests, or to dabbler.yaml's suites.</li><li>Demo 7's feedback itself is the operator's, written under the heading before session 48; this session writes no feedback and plans no session from it.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:16:31]</span> <span class="muted">run-started</span> session=047 mode=pull</div>
+<div class="line"><span class="at">[21:16:31]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:17:51]</span> <span class="muted">run-resumed</span> session=047 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:17:51]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[21:17:51]</span> <span class="muted">plan-accepted</span> steps=[&quot;oracle&quot;,&quot;demo-7&quot;] non_goals=4</div>
+<div class="line"><span class="at">[21:17:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:17:51]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=oracle</div>
+<div class="line"><span class="at">[21:19:02]</span> <span class="muted">run-resumed</span> session=047 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:19:02]</span> <span class="muted">answer-taken</span> seq=2 step=oracle status=done notes=Oracle compares the quarters, a whole/halves/quarters/beamed-eighths phrase, and Frere Jacques' melody and both parts in C, G, F for both packs on 2.24.2 and 2.26.0; 200 tests pass</div>
+<div class="line"><span class="at">[21:19:03]</span> <span class="muted">check-started</span> step=oracle argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('packages/core/oracle/oracle.test.ts','utf8');for(const w of ['songIn','frere-jacques','piano.keys','root-and-fifth'])if(!t.includes(w))throw new Error('the oracle test does not name '+JSON.stringify(w));for(const d of ['1','2','8'])if(!new RegExp(\&quot;[a-g][',]*\&quot;+d+'[\\\\s|]').test(t))throw new Error('the oracle test has no note of duration '+d)&quot;]</div>
+<div class="line"><span class="at">[21:19:03]</span> <span class="muted">check-ended</span> step=oracle argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('packages/core/oracle/oracle.test.ts','utf8');for(const w of ['songIn','frere-jacques','piano.keys','root-and-fifth'])if(!t.includes(w))throw new Error('the oracle test does not name '+JSON.stringify(w));for(const d of ['1','2','8'])if(!new RegExp(\&quot;[a-g][',]*\&quot;+d+'[\\\\s|]').test(t))throw new Error('the oracle test has no note of duration '+d)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:19:04]</span> <span class="muted">report-accepted</span> seq=2 step=oracle files=[&quot;packages/core/oracle/oracle.test.ts&quot;] notes=Oracle compares the quarters, a whole/halves/quarters/beamed-eighths phrase, and Frere Jacques' melody and both parts in C, G, F for both packs on 2.24.2 and 2.26.0; 200 tests pass</div>
+<div class="line"><span class="at">[21:19:04]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=demo-7</div>
+<div class="line"><span class="at">[21:19:34]</span> <span class="muted">run-resumed</span> session=047 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:19:34]</span> <span class="muted">answer-taken</span> seq=3 step=demo-7 status=done notes=Demo 7 heading added: what it shows, how to run it, the song in each key and part on piano and mandolin, Listen/Your turn, Manual Touch taps, the measurement table, and the feedback line for session 48</div>
+<div class="line"><span class="at">[21:19:35]</span> <span class="muted">check-started</span> step=demo-7 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const d=t.slice(t.indexOf('## Demo 7 ('));if(t.indexOf('## Demo 7 (')&lt;0)throw new Error('no Demo 7 heading');for(const w of ['expo start --web','Root and fifth','Manual Touch','Metronome','| Phone (development build) |','| Web |','session 48'])if(!d.includes(w))throw new Error('Demo 7 does not mention '+JSON.stringify(w))&quot;]</div>
+<div class="line"><span class="at">[21:19:35]</span> <span class="muted">check-ended</span> step=demo-7 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const d=t.slice(t.indexOf('## Demo 7 ('));if(t.indexOf('## Demo 7 (')&lt;0)throw new Error('no Demo 7 heading');for(const w of ['expo start --web','Root and fifth','Manual Touch','Metronome','| Phone (development build) |','| Web |','session 48'])if(!d.includes(w))throw new Error('Demo 7 does not mention '+JSON.stringify(w))&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:19:35]</span> <span class="muted">report-accepted</span> seq=3 step=demo-7 files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 7 heading added: what it shows, how to run it, the song in each key and part on piano and mandolin, Listen/Your turn, Manual Touch taps, the measurement table, and the feedback line for session 48</div>
+<div class="line"><span class="at">[21:19:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:19:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:19:35]</span> <span class="muted">job-started</span> name=verification pid=53112 log=.dabbler/runs/s47/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:20:38]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s47/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:20:38]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:20:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:20:38]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[21:20:38]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=62148 log=.dabbler/runs/s47/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:20:40]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s47/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:20:41]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[21:20:41]</span> <span class="muted">job-started</span> name=run of record: app-check pid=48376 log=.dabbler/runs/s47/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:21:08]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s47/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:21:08]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[21:21:08]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=60376 log=.dabbler/runs/s47/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:21:38]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s47/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:21:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:21:39]</span> <span class="muted">committing</span> subject=Session 47: The oracle over every rhythm and both parts, and Demo 7 (V6…</div>
+<div class="line"><span class="at">[21:21:40]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:21:42]</span> <span class="muted">landed</span> commit=7b5e46dc215f563f2f5811e94a7ea5b916361706</div>
+<div class="line"><span class="at">[21:21:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:21:42]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:21:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:21:42]</span> <span class="muted">job-started</span> name=close pid=2608 log=.dabbler/runs/s47/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:21:49]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s47/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:21:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:21:49]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Issue →** The revised coverage assertion no longer enforces exactly one scene head per chromatic quarter note.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>233</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>26s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>30s</td><td>200</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
