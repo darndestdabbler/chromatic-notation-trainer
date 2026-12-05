@@ -1,11 +1,21 @@
-import { act, render, screen } from '@testing-library/react-native';
+import { curriculum, programPlaces } from '@cnt/core';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import ProgressScreen from '../src/app/progress';
-import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
+import { DEFAULT_SETTINGS, placeLabel, settings } from '../src/settings/settingsStore';
+
+jest.mock('expo-router', () => ({ router: { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) } }));
 
 afterEach(async () => {
+  jest.clearAllMocks();
   await act(() => settings.update(DEFAULT_SETTINGS));
 });
+
+const button = (name: string) => screen.getByRole('button', { name });
+const press = (name: string) => fireEvent.press(button(name));
+/** A series' name on the map. */
+const seriesPlace = (series: number) => `Series ${series} · ${curriculum.series[series - 1].name}`;
 
 test('progress shows the series and bar the learner is on and what its bars are, following a change', async () => {
   await render(<ProgressScreen />);
@@ -31,4 +41,48 @@ test('progress counts the bars of the chromatic series in their own series', asy
   await act(() => settings.update({ series: 14, group: 1 }));
   expect(screen.getByText('Series 14 · bars 3–4 of 4')).toBeTruthy();
   expect(screen.getByText('The whole scale · the whole chromatic scale · 4 quarter notes')).toBeTruthy();
+});
+
+test("the map lists the program's places in order, the current one marked and series 4 checked when it is got", async () => {
+  await act(() => settings.update({ series: 5, group: 1, gotIt: [{ series: 4, song: null }] }));
+  await render(<ProgressScreen />);
+  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+  expect(names.slice(0, programPlaces().length)).toEqual(programPlaces().map(placeLabel));
+  expect(names).toContain('Song · Frère Jacques');
+  expect(button(seriesPlace(5)).props.accessibilityState.selected).toBe(true);
+  expect(button(seriesPlace(4)).props.accessibilityState.selected).toBe(false);
+  expect(button(seriesPlace(4)).props.accessibilityState.checked).toBe(true);
+  expect(button(seriesPlace(5)).props.accessibilityState.checked).toBe(false);
+  expect(screen.getAllByText('✓')).toHaveLength(1);
+  await act(() => settings.update({ gotIt: [{ series: 4, song: null }, { series: 3, song: 'frere-jacques' }] }));
+  expect(button('Song · Frère Jacques').props.accessibilityState.checked).toBe(true);
+  expect(screen.getAllByText('✓')).toHaveLength(2);
+});
+
+test('a press on series 12 opens it at its first group, the song key and part kept, and goes back to practice', async () => {
+  await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 2, songKey: 'G', songPart: 'root-and-fifth' }));
+  await render(<ProgressScreen />);
+  await press(seriesPlace(12));
+  expect(settings.get()).toMatchObject({ series: 12, song: null, group: 0, songKey: 'G', songPart: 'root-and-fifth' });
+  expect(router.back).toHaveBeenCalled();
+  expect(screen.getByText('Series 12 · bar 1 of 4')).toBeTruthy();
+});
+
+test('Reset asks first; Cancel keeps everything, and Reset clears the marks and the place, the instrument kept', async () => {
+  const marks = [{ series: 4, song: null }];
+  await act(() => settings.update({ series: 6, group: 2, instrument: 'mandolin', gotIt: marks }));
+  await render(<ProgressScreen />);
+  expect(screen.queryByText('Reset progress?')).toBeNull();
+  await press('Reset progress');
+  expect(screen.getByText('Reset progress?')).toBeTruthy();
+  await press('Cancel');
+  expect(screen.queryByText('Reset progress?')).toBeNull();
+  expect(settings.get()).toMatchObject({ series: 6, group: 2, gotIt: marks });
+  await press('Reset progress');
+  await press('Reset');
+  expect(settings.get()).toEqual({ ...DEFAULT_SETTINGS, instrument: 'mandolin' });
+  expect(screen.queryByText('Reset progress?')).toBeNull();
+  expect(screen.queryByText('✓')).toBeNull();
+  expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
+  expect(button(seriesPlace(1)).props.accessibilityState.selected).toBe(true);
 });

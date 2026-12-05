@@ -83,7 +83,7 @@ import {
   type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
-import { INSTRUMENTS, settings, useSettings } from '@/settings/settingsStore';
+import { INSTRUMENTS, isGotIt, placeLabel, settings, useSettings } from '@/settings/settingsStore';
 
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
@@ -100,8 +100,6 @@ const TWO_BAR_SPACING = 0.6;
 
 /** The training program's places, in its order: the place dropdown's list. */
 const PLACES = programPlaces();
-/** A place's name in the dropdown: "Series 12 · Two halves, two pitches", or a song's "Song · Frère Jacques". */
-const placeLabel = (place: Place) => (place.song ? `Song · ${place.name}` : `Series ${place.series} · ${place.name}`);
 
 /** The loop button's caption for a pass count: ∞ loops until Next. */
 const passesCaption = (passes: PassCount) => (passes === null ? '∞' : `${passes}`);
@@ -406,6 +404,8 @@ export default function PracticeScreen() {
   const running = state.status === 'playing';
   const series = curriculum.series.find((s) => s.id === state.series)!;
   const alaCarte = state.mode === 'a-la-carte';
+  /** Whether the learner has marked the place they are on "got it". */
+  const gotIt = isGotIt(stored.gotIt, state);
   /** The group's place in words: a song's after its title, "Frère Jacques · bars 1–2 of 8". */
   const bar = song
     ? `${song.title} · ${groupInWords(groups, state.group).replace(/^B/, 'b')}`
@@ -557,6 +557,17 @@ export default function PracticeScreen() {
                   <Text style={styles.bar}>{bar}</Text>
                   <Text style={styles.bar}>▾</Text>
                 </Pressable>
+              )}
+              {/* Got it marks the place the learner is on, and shows it marked once it is. */}
+              {card === undefined && !alaCarte && (
+                <Chip
+                  label={gotIt ? 'Got it ✓' : 'Got it'}
+                  name="Got it"
+                  selected={gotIt}
+                  onPress={() => {
+                    if (!gotIt) void settings.update({ gotIt: [...stored.gotIt, { series: state.series, song: state.song ?? null }] });
+                  }}
+                />
               )}
               {alaCarte && (
                 <Pressable
@@ -722,6 +733,7 @@ export default function PracticeScreen() {
                   key={placeLabel(place)}
                   label={placeLabel(place)}
                   selected={place.series === state.series && (place.song ?? null) === (state.song ?? null)}
+                  marked={isGotIt(stored.gotIt, place)}
                   onPress={() => goToPlace(place)}
                 />
               ))}
@@ -1257,15 +1269,27 @@ function CountInDigit({
   );
 }
 
-function ListItem({ label, selected = false, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
+/** A choice in a list, `selected` in bold; `marked` (a place the learner has got) with a check after it. */
+function ListItem({
+  label,
+  selected = false,
+  marked,
+  onPress,
+}: {
+  label: string;
+  selected?: boolean;
+  marked?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, checked: marked }}
       onPress={onPress}
-      style={styles.listItem}>
+      style={[styles.listItem, styles.listRow]}>
       <Text style={[styles.listText, selected && styles.listTextSelected]}>{label}</Text>
+      {marked && <Text style={styles.listCheck}>✓</Text>}
     </Pressable>
   );
 }
@@ -1282,6 +1306,8 @@ const styles = StyleSheet.create({
   listItem: { paddingHorizontal: 16, paddingVertical: 12 },
   listText: { fontSize: 16 },
   listTextSelected: { fontWeight: '700' },
+  listRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  listCheck: { fontSize: 16, fontWeight: '700', color: '#2e7d32' },
   banner: {
     marginHorizontal: PAD,
     padding: 12,
@@ -1296,6 +1322,7 @@ const styles = StyleSheet.create({
   strip: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     gap: 8,
     paddingHorizontal: PAD,

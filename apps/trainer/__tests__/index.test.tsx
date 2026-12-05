@@ -2203,6 +2203,38 @@ test('a la carte shows no place dropdown', async () => {
   await act(() => settings.update({ mode: 'a-la-carte' }));
   await render(<PracticeScreen />);
   expect(screen.queryByRole('button', { name: /^Place: / })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
+});
+
+test('on series 4 Got it marks it, the button shows it marked, and the place dropdown shows series 4 marked and series 5 not', async () => {
+  await act(() => settings.update({ series: 4, group: 1 }));
+  await renderPractice();
+  expect(button('Got it').props.accessibilityState.selected).toBe(false);
+  expect(screen.queryByText('Got it ✓')).toBeNull();
+  await press('Got it');
+  expect(settings.get().gotIt).toEqual([{ series: 4, song: null }]);
+  expect(button('Got it').props.accessibilityState.selected).toBe(true);
+  expect(screen.getByText('Got it ✓')).toBeTruthy();
+  // A second press leaves it marked, once.
+  await press('Got it');
+  expect(settings.get().gotIt).toEqual([{ series: 4, song: null }]);
+  await openPlaces();
+  expect(button(seriesPlace(4)).props.accessibilityState.checked).toBe(true);
+  expect(button(seriesPlace(5)).props.accessibilityState.checked).toBeFalsy();
+  expect(screen.getAllByText('✓')).toHaveLength(1);
+});
+
+test("on Frère Jacques Got it marks the song, not series 3, and the scale card shows no Got it", async () => {
+  await act(() => settings.update({ series: 3, song: SONG, group: 0 }));
+  await renderPractice();
+  await press('Got it');
+  expect(settings.get().gotIt).toEqual([{ series: 3, song: SONG }]);
+  await openPlaces();
+  expect(button('Song · Frère Jacques').props.accessibilityState.checked).toBe(true);
+  expect(button(seriesPlace(3)).props.accessibilityState.checked).toBeFalsy();
+  await press(seriesPlace(8));
+  expect(screen.getByText('The chromatic scale')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
 });
 
 test('the place dropdown lists series 15 to 19 after series 14, Yankee Doodle after 15 and Ode to Joy after 17; choosing series 18 shows its first bar', async () => {

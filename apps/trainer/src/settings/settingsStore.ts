@@ -4,6 +4,7 @@ import {
   generateExercise,
   mandolin,
   piano,
+  programPlaces,
   seriesGroups,
   songGroups,
   songParts,
@@ -12,6 +13,7 @@ import {
   type Instrument,
   type LeadIn,
   type Part,
+  type Place,
 } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
@@ -25,6 +27,28 @@ export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
 const LEAD_INS: readonly LeadIn[] = ['full', 'two'];
 const PARTS: readonly Part[] = ['root', 'root-and-fifth', 'roots', 'melody'];
+
+/** A place's name in the dropdown and the map: "Series 12 · Two halves, two pitches", or a song's "Song · Frère Jacques". */
+export const placeLabel = (place: Place) =>
+  place.song ? `Song · ${place.name}` : `Series ${place.series} · ${place.name}`;
+
+/** A place the learner has marked "got it": a series, or a song after it. */
+export interface Mark {
+  series: number;
+  song: string | null;
+}
+
+/** Whether `place` is among the marks. */
+export const isGotIt = (marks: readonly Mark[], place: { series: number; song?: string | null }) =>
+  marks.some((m) => m.series === place.series && m.song === (place.song ?? null));
+
+/** The kept marks: each of a place the program has, once, in the program's order; anything else is dropped. */
+function readMarks(value: unknown): Mark[] {
+  const kept = Array.isArray(value) ? value : [];
+  return programPlaces()
+    .map((p) => ({ series: p.series, song: p.song ?? null }))
+    .filter((place) => kept.some((m) => typeof m === 'object' && m !== null && isGotIt([m as Mark], place)));
+}
 
 /** Whether the curriculum has this series. */
 const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
@@ -63,6 +87,8 @@ export interface Settings {
   leadIn: LeadIn;
   /** The chosen instrument's id. */
   instrument: string;
+  /** The places the learner has marked "got it", in the program's order. */
+  gotIt: Mark[];
 }
 
 /**
@@ -83,6 +109,7 @@ export const DEFAULT_SETTINGS: Settings = {
   click: false,
   leadIn: 'full',
   instrument: piano.id,
+  gotIt: [],
 };
 
 /** The part of AsyncStorage the stores use, so a test can hand them a fake. */
@@ -100,7 +127,7 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { mode, alaCarte, series, song, group, songKey, songPart, speed, colourblindSafe, click, leadIn, instrument } =
+  const { mode, alaCarte, series, song, group, songKey, songPart, speed, colourblindSafe, click, leadIn, instrument, gotIt } =
     stored;
   // A series the curriculum does not have is the first; a song is kept only after its own series.
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
@@ -123,6 +150,7 @@ export function readSettings(text: string | null): Settings {
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,
     leadIn: LEAD_INS.includes(leadIn as LeadIn) ? (leadIn as LeadIn) : DEFAULT_SETTINGS.leadIn,
     instrument: played.id,
+    gotIt: readMarks(gotIt),
   };
 }
 
@@ -150,6 +178,14 @@ export function settingsStore(storage: KeyValueStorage) {
     current = next;
     listeners.forEach((listener) => listener());
   };
+  /** Changes some settings now and keeps them; a storage failure loses only the keeping. */
+  const update = async (change: Partial<Settings>) => {
+    updates++;
+    set({ ...current, ...change });
+    try {
+      await storage.setItem(KEY, JSON.stringify(current));
+    } catch {}
+  };
   return {
     get: () => current,
     subscribe(listener: () => void) {
@@ -164,14 +200,9 @@ export function settingsStore(storage: KeyValueStorage) {
         if (updates === before) set(kept);
       } catch {}
     },
-    /** Changes some settings now and keeps them; a storage failure loses only the keeping. */
-    async update(change: Partial<Settings>) {
-      updates++;
-      set({ ...current, ...change });
-      try {
-        await storage.setItem(KEY, JSON.stringify(current));
-      } catch {}
-    },
+    update,
+    /** Clears the "got it" marks and puts the learner back at series 1's first group; every other setting stays. */
+    resetProgress: () => update({ gotIt: [], series: DEFAULT_SETTINGS.series, song: null, group: 0 }),
   };
 }
 

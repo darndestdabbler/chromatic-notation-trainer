@@ -1,6 +1,8 @@
 import {
   DEFAULT_SETTINGS,
   INSTRUMENTS,
+  isGotIt,
+  placeLabel,
   readSettings,
   settingsStore,
   type KeyValueStorage,
@@ -30,6 +32,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     click: false,
     leadIn: 'full',
     instrument: 'piano',
+    gotIt: [],
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
 });
@@ -211,6 +214,58 @@ test('a restore that an update overtakes leaves the update in place', async () =
   resolve(JSON.stringify({ ...DEFAULT_SETTINGS, speed: 1 }));
   await restoring;
   expect(store.get().speed).toBe(0.5);
+});
+
+test('the "got it" marks are kept and read back in the program\'s order', async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  const marks = [
+    { series: 3, song: 'frere-jacques' },
+    { series: 4, song: null },
+  ];
+  await store.update({ gotIt: marks });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, gotIt: marks });
+  expect(readSettings(JSON.stringify({ gotIt: [marks[1], marks[0]] })).gotIt).toEqual(marks);
+});
+
+test("readSettings drops a mark of a place the program does not have, a malformed one and a repeat", () => {
+  const read = (gotIt: unknown) => readSettings(JSON.stringify({ gotIt })).gotIt;
+  expect(read([{ series: 20, song: null }, { series: 4, song: null }])).toEqual([{ series: 4, song: null }]);
+  expect(read([{ series: 4, song: 'frere-jacques' }, { series: 3, song: 'au-clair' }])).toEqual([]);
+  expect(read([{ series: 4 }, { series: '4', song: null }, 4, null, 'series 4'])).toEqual([]);
+  expect(read([{ series: 4, song: null }, { series: 4, song: null }])).toEqual([{ series: 4, song: null }]);
+  expect(read('all')).toEqual([]);
+});
+
+test('isGotIt says whether a series or a song is marked', () => {
+  const marks = [
+    { series: 3, song: 'frere-jacques' },
+    { series: 4, song: null },
+  ];
+  expect(isGotIt(marks, { series: 4 })).toBe(true);
+  expect(isGotIt(marks, { series: 4, song: null })).toBe(true);
+  expect(isGotIt(marks, { series: 3 })).toBe(false);
+  expect(isGotIt(marks, { series: 3, song: 'frere-jacques' })).toBe(true);
+  expect(isGotIt([], { series: 4 })).toBe(false);
+});
+
+test('placeLabel names a series by its number and a song by its title', () => {
+  expect(placeLabel({ series: 12, name: 'Two halves, two pitches' })).toBe('Series 12 · Two halves, two pitches');
+  expect(placeLabel({ series: 3, song: 'frere-jacques', name: 'Frère Jacques' })).toBe('Song · Frère Jacques');
+});
+
+test('resetProgress clears the marks and puts the learner at series 1, keeping every other setting, across a restart', async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  const kept = { instrument: 'mandolin', songKey: 'D', songPart: 'root-and-fifth' as const, speed: 0.5 as const, click: true, colourblindSafe: true, leadIn: 'two' as const };
+  await store.update({ ...kept, series: 3, song: 'frere-jacques', group: 2, gotIt: [{ series: 1, song: null }] });
+  await store.resetProgress();
+  expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, ...kept });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, ...kept });
 });
 
 test('a storage that fails keeps the settings in use', async () => {

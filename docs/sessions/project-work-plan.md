@@ -75,7 +75,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 61 | The pack's clef and key signature, drawn by the core (V8 S4) | no | 2026-12-05 |
 | 62 | The key lesson (V8 S5) | no | 2026-12-05 |
 | 63 | A Coming Soon page at notationtrainer.darndestdabbler.org | no | 2026-12-05 |
-| 64 | The curriculum map, with progress and reset (V8 S6) | — | not declared |
+| 64 | The curriculum map, with progress and reset (V8 S6) | no | 2026-12-05 |
 | 65 | The oracle over the clef, the key signature and the new songs, and Demo 9 (V8 S7) | — | not declared |
 | 66 | Write V9's sessions from Demo 9's feedback | — | not declared |
 
@@ -482,3 +482,9 @@ Grow the scale card into the brief's key lesson and put the pack's clef and key 
 **Releasable: no.**
 
 Serve a static Coming Soon page at notationtrainer.darndestdabbler.org until V12's web export takes the address over. Add site/index.html, one script-free page readable on a phone and in light and dark, that says the Chromatic Notation Trainer is coming soon, says what it is in a sentence from the README's opening, shows the practice screen (site/trainer.png, a copy of docs/images/trainer.png) with the README's caption and alt text, and links the source on GitHub and the Configurator. Add .github/workflows/pages.yml, modelled on the Configurator's, deploying site/ to GitHub Pages by hand and on a push to main that changes site/**, with a comment that V12's web export session deploys the web build in its place. The README's paragraph saying the web build is not hosted yet gains the address and says it shows a Coming Soon page for now. Nothing in the app changes.
+
+### Session 64 — The curriculum map, with progress and reset (V8 S6)
+
+**Releasable: no.**
+
+Grow the progress screen into the curriculum map, with the brief's "got it" progress kept on the device (V8 S6). The settings store (apps/trainer/src/settings/settingsStore.ts) keeps, with the rest of the settings, the places the learner has marked "got it", each by its series id and song id; a kept mark whose place the program no longer has is dropped on reading; `resetProgress()` clears the marks and puts the learner back at series 1's first group, keeping the instrument, the notation and every other setting; and the place's name the dropdown shows (`placeLabel`) moves into the store so the practice screen and the map name places alike. The progress screen (apps/trainer/src/app/progress.tsx) lists `programPlaces()` in order, the current place marked and each with its "got it" mark, a press on a place opening it on the practice screen as the dropdown does (its first group), and a Reset button that asks in place (Reset progress? with Reset and Cancel) before it clears. On the practice screen (apps/trainer/src/app/index.tsx) a Got it button on the strip marks the current place in the program, shown marked when it is, and the place dropdown shows each place's mark. Jest tests in the suite app-check cover the marks kept, read back and dropped, the reset, the map's places and marks, a press on series 12 opening it, Reset asking and then clearing, and Got it marking series 4 with the dropdown and the map showing it.
