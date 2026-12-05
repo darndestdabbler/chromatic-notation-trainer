@@ -7,6 +7,7 @@ import {
   fingeringSvg,
   generateExercise,
   groupInWords,
+  keyLesson,
   midiNumber,
   nextGroup,
   paramsInWords,
@@ -91,8 +92,6 @@ const PAD = 16;
 const METRONOME_PIXELS = 32;
 /** The scale card's padding. */
 const CARD_PAD = 12;
-/** The room before a bar's notes that a clef and a key signature take: none, as neither is drawn yet. */
-const LEAD = 0;
 /**
  * The spacing a series' two-bar group's notes are set at, a fraction of a one-bar group's (Demo 7): closer, so its
  * two bars are drawn larger in the room. The core holds it no closer than keeps the notes clear of each other.
@@ -232,14 +231,15 @@ export default function PracticeScreen() {
     return staffMeasure(
       notation,
       phrase,
-      // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it.
-      (aspect) =>
+      // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it. The
+      // bars take their share of the column as before, and the clef and key signature their room on top of it.
+      (aspect, units, lead) =>
         fitMeasure(
           { width: column, height },
           aspect + (tuneAspect ? tuneAspect.height / tuneAspect.width : 0),
           above + below + NUMBERS_ROW_PIXELS,
           PAD,
-          twoBars ? TWO_BAR_SHARE : STAFF_SHARE,
+          Math.min(1, ((twoBars ? TWO_BAR_SHARE : STAFF_SHARE) * units) / (units - lead)),
         ),
       true,
       // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
@@ -840,7 +840,11 @@ const TONIC: Cursor = { bar: 0, note: 0 };
  * the whole-scale series' bars of four quarters, one above the other, a lone
  * upper C a whole note; played when the card opens and again on request, the
  * band following each note as it is heard and back on the tonic at the end;
- * a tap on a note plays it.
+ * a tap on a note plays it. Grown into the key lesson: the scale drawn with
+ * the pack's clef and key signature, and under it the same tune, Frère
+ * Jacques' first four bars, in the key and in the instrument's key after it
+ * (keyLesson), each with its signature; a tap on either stops the scale and
+ * plays that tune from its start.
  */
 function ScaleCard({
   notation,
@@ -929,9 +933,33 @@ function ScaleCard({
     // A new ask plays the scale again, as a new scale (another instrument's) does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plays, events]);
-  /** A tap on a note stops the scale playing, and lights the note and plays it. */
+  // The same tune in two keys, each across the card's width.
+  const tunes = useMemo(
+    () =>
+      keyLesson(tonic, instrument, range).tunes.map(({ key, melody }) => ({
+        key,
+        events: phraseEvents(melody, instrument.transposition, BASE_BPM * speed),
+        staff: staffMeasure(notation, melody, (aspect) => ({ width, height: width * aspect })),
+      })),
+    [notation, tonic, instrument, range, speed, width],
+  );
+  /** The sounds of the tune playing, to stop it when another sound starts or the lesson closes. */
+  const tuneSounds = useRef<Cancel[]>([]);
+  const stopTune = () => {
+    tuneSounds.current.forEach((cancel) => cancel());
+    tuneSounds.current = [];
+  };
+  useEffect(() => stopTune, []);
+  /** A tap on a tune stops the scale and any tune playing, and plays the tune from its start. */
+  const playTune = (events: typeof tunes[number]['events']) => {
+    stopScale.current?.();
+    stopTune();
+    tuneSounds.current = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
+  };
+  /** A tap on a note stops the scale and any tune playing, and lights the note and plays it. */
   const tap = (cursor: Cursor) => {
     stopScale.current?.();
+    stopTune();
     light(cursor);
     const event = events.find((e) => e.bar === cursor.bar && e.note === cursor.note)!;
     playNote(audioApiPort, instrument.id, event.midi);
@@ -961,8 +989,31 @@ function ScaleCard({
         ))}
       </View>
       {major && <Text style={styles.cardTonic}>{`The tonic of ${tonic} major is ${tonic}`}</Text>}
+      {/* The same tune in two keys, each with its key signature; a tap plays it from its start. */}
+      {tunes.map((tune, t) => (
+        <View key={tune.key}>
+          <Text style={styles.bannerWords}>{`Frère Jacques in ${tune.key} major`}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Frère Jacques in ${tune.key} major: tap to hear it`}
+            onPress={() => playTune(tune.events)}>
+            <SvgXml
+              testID={`lesson-tune-${t + 1}`}
+              xml={tune.staff.svg(null)}
+              width={tune.staff.width}
+              height={tune.staff.height}
+            />
+          </Pressable>
+        </View>
+      ))}
       <View style={styles.rowChoices}>
-        <Chip label="Hear the scale" onPress={() => setPlays(plays + 1)} />
+        <Chip
+          label="Hear the scale"
+          onPress={() => {
+            stopTune();
+            setPlays(plays + 1);
+          }}
+        />
         <Chip label={`Start series ${series}`} onPress={onStart} />
       </View>
     </View>
@@ -1026,45 +1077,50 @@ type Measure = {
 };
 
 /**
- * The phrase's bars on one line, its notes centred in each bar unless not
+ * The phrase's bars on one line, the pack's clef and key signature before
+ * them where it enables them, its notes centred in each bar unless not
  * `centred` and set apart at `spacing` (phraseScene's, 1 unless given),
- * drawn at the size `fit` gives for its aspect and its width in units, with
- * an outlined band behind the heads of the note at the cursor; `withGraph`,
- * fitted with room for the rhythm graph's waveform under it (`fit` leaving
- * room for its numbers' row).
+ * drawn at the size `fit` gives for its aspect, its width in units and the
+ * units of it the clef and key signature take, with an outlined band behind
+ * the heads of the note at the cursor; `withGraph`, fitted with room for the
+ * rhythm graph's waveform under it (`fit` leaving room for its numbers' row).
  */
 function staffMeasure(
   notation: Notation,
   phrase: Phrase,
-  fit: (aspect: number, units: number) => { width: number; height: number },
+  fit: (aspect: number, units: number, lead: number) => { width: number; height: number },
   withGraph = false,
   centred = true,
   spacing = 1,
 ): Measure {
   const space = notation.staff.semitonesPerStaffSpace;
   // An unbounded width lays the phrase out on one line, its notes where their time puts them.
-  const laid = phraseScene(notation, phrase, Infinity, spacing).lines[0];
-  const line = centred ? centreBar(laid, LEAD) : laid;
+  const laid = phraseScene(notation, phrase, Infinity, spacing, { signature: true }).lines[0];
+  // The room the clef and key signature take: how much wider the line is than without them.
+  const lead = laid.width - phraseScene(notation, phrase, Infinity, spacing).lines[0].width;
+  const line = centred ? centreBar(laid, lead) : laid;
   const svg = phraseSceneToSvg({ lines: [line] }, notation);
   const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const room = withGraph ? GRAPH_SPACES * space : 0;
-  const fitted = fit((h + room) / w, w);
+  const fitted = fit((h + room) / w, w, lead);
   const scale = fitted.width / w;
+  // The bars' width in pixels, from the first bar's start, after the clef and key signature, to the last bar line.
+  const barsWidth = (line.barLines.at(-1)! - lead) * scale;
   // A bar whose notes are set apart by their time alone is graphed as before, its beats even; in a bar where a short
   // note has widened its place, each onset is under its head or rest.
-  const beatWidth = (line.barLines.at(-1)! * scale) / (phrase.bars.length * phrase.time.beats);
+  const beatWidth = barsWidth / (phrase.bars.length * phrase.time.beats);
   const places = line.onsets.map((onset) => {
     const bar = line.onsets.filter((o) => o.bar === onset.bar);
-    return { beat: onset.beat, x: byTime(bar) ? onset.beat * beatWidth : onset.x * scale };
+    return { beat: onset.beat, x: byTime(bar) ? onset.beat * beatWidth : (onset.x - lead) * scale };
   });
   return {
     width: fitted.width,
     height: h * scale,
     unit: scale,
-    // The first bar starts at 0; the last bar line ends the bars.
+    // The first bar starts after the clef and key signature; the last bar line ends the bars.
     graph: {
-      left: -left * scale,
-      width: line.barLines.at(-1)! * scale,
+      left: (lead - left) * scale,
+      width: barsWidth,
       height: withGraph ? room * scale + NUMBERS_ROW_PIXELS : 0,
     },
     places,

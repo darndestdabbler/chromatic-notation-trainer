@@ -36,7 +36,7 @@ export {
   seriesGroups,
   songGroups,
 } from "./curriculum/curriculum";
-export { chromaticPitches, majorKey, scaleOctave, scalePhrase, scalePitches } from "./curriculum/key";
+export { chromaticPitches, keyLesson, majorKey, scaleOctave, scalePhrase, scalePitches } from "./curriculum/key";
 export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
 export type { BarGroup, Curriculum, Place, Series, SongGroup } from "./curriculum/curriculum";

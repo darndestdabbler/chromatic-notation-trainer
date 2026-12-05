@@ -4,6 +4,7 @@ import {
   fingeringSvg,
   generateExercise,
   KEY_COLOURS,
+  keyLesson,
   mandolin,
   midiNumber,
   paramsInWords,
@@ -100,14 +101,18 @@ const SEED = Math.floor(0.5 * 2 ** 31);
 const RANGE = { lowest: 60, highest: 84 };
 const fixedExercise = (series = 1) => generateExercise(curriculum.series[series - 1].params, SEED, RANGE);
 
+/** The heads of a major key's signature: its scale from the tonic to the tonic above. */
+const SIGNATURE_HEADS = 8;
+
 /** A drawn measure (the practice one unless named): its SVG, its viewBox's left, its pixels per unit, its heads' x and those in the cursor band. */
 function measure(testID = 'measure') {
   const { xml, width } = screen.getByTestId(testID).props as { xml: string; width: number };
   const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  // A hollow head is drawn over a white path of its outline: that path is no head, and nor is a rest.
-  const heads = [...xml.matchAll(/<path (?![^>]*fill="#ffffff")(?![^>]*class="rest")[^>]*transform="translate\(([-\d.]+) /g)].map(
-    (m) => Number(m[1]),
-  );
+  // A hollow head is drawn over a white path of its outline: that path is no head, and nor is a rest. A key
+  // signature's heads (a major scale's eight, tonic to tonic, over its separator) are drawn before the notes'.
+  const heads = [...xml.matchAll(/<path (?![^>]*fill="#ffffff")(?![^>]*class="rest")[^>]*transform="translate\(([-\d.]+) /g)]
+    .map((m) => Number(m[1]))
+    .slice(xml.includes('class="separator"') ? SIGNATURE_HEADS : 0);
   const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"[^>]*stroke="[^"]+"/);
   const highlighted = band ? heads.filter((x) => x >= Number(band[1]) && x <= Number(band[1]) + Number(band[2])) : [];
   return { xml, heads, highlighted, left, scale: width / boxWidth };
@@ -235,6 +240,11 @@ test("the banner names the series and its bars in words, following Next from one
   await act(() => settings.update({ series: 12, group: 0 }));
   expect(screen.getByText('different pitches of the chromatic scale · quarter, quarter, half')).toBeTruthy();
 });
+
+/** The units the pack's clef and key signature take before a phrase's first bar: Oval-4-369's unless named. */
+const signatureRoom = (phrase: Phrase, notation = BUNDLED_PACKS[1].notation) =>
+  phraseScene(notation, phrase, Infinity, 1, { signature: true }).lines[0].width -
+  phraseScene(notation, phrase, Infinity).lines[0].width;
 
 type Drawn = { xml: string; width: number; height: number; style: object };
 /** The SVG drawn with a test ID, or none. */
@@ -1112,22 +1122,61 @@ test('on a wide window the measure is no wider than the column, its aspect kept'
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(width).toBeGreaterThan(0);
-  // Held at 70% of the column's inner width.
-  expect(width).toBeCloseTo(STAFF_SHARE * (COLUMN_PIXELS - 2 * 16));
+  // Held at 70% of the column's inner width, and the key signature's room on top of it.
+  const room = signatureRoom(fixedExercise()) * (width / boxWidth);
+  expect(width - room).toBeCloseTo(STAFF_SHARE * (COLUMN_PIXELS - 2 * 16));
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
   expect((screen.getByTestId('fingering').props as { width: number }).width).toBeLessThanOrEqual(COLUMN_PIXELS);
   await act(() => Dimensions.set(before));
 });
 
-test("on a 360 by 640 phone the measure spans 70% of the column's inner width, its shapes true", async () => {
+test("on a 360 by 640 phone the measure spans 70% of the column's inner width, the key signature's room on top, its shapes true", async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
   Dimensions.set({ window: phone, screen: phone });
   await renderPractice();
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  expect(width).toBeCloseTo(0.7 * (360 - 2 * 16));
+  expect(width - signatureRoom(fixedExercise()) * (width / boxWidth)).toBeCloseTo(0.7 * (360 - 2 * 16));
+  expect(width).toBeLessThanOrEqual(360 - 2 * 16);
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
+  await act(() => Dimensions.set(before));
+});
+
+test('the practice measure draws the key signature before its first bar in Oval-4-369, and nothing before it in Kite 4-369', async () => {
+  await renderPractice();
+  const oval = measure();
+  const separator = Number(oval.xml.match(/<line class="separator" x1="([-\d.]+)"/)![1]);
+  // The signature's eight heads, then the bar's four, each after the separator and the signature's room.
+  const all = [...oval.xml.matchAll(/<path (?![^>]*fill="#ffffff")[^>]*transform="translate\(([-\d.]+) /g)];
+  expect(all).toHaveLength(SIGNATURE_HEADS + 4);
+  expect(Math.min(...oval.heads)).toBeGreaterThan(separator);
+  expect(Math.min(...oval.heads)).toBeGreaterThan(signatureRoom(fixedExercise()));
+  expect(oval.xml).not.toContain('class="clef"');
+  await act(() => packs.choose(BUNDLED_PACKS[0]));
+  const kite = measure();
+  expect(kite.xml).not.toContain('class="separator"');
+  expect(kite.xml).not.toContain('class="clef"');
+  const firstBar = { ...fixedExercise(), bars: [fixedExercise().bars[0]] };
+  expect(kite.heads).toHaveLength(phraseScene(BUNDLED_PACKS[0].notation, firstBar, Infinity).lines[0].heads.length);
+  expect(signatureRoom(fixedExercise(), BUNDLED_PACKS[0].notation)).toBe(0);
+  await act(() => packs.choose(BUNDLED_PACKS[1]));
+});
+
+test("on a 360 by 640 phone series 4's bar is drawn within a tenth of its size before the key signature came onto the staff", async () => {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
+  Dimensions.set({ window: phone, screen: phone });
+  await act(() => settings.update({ series: 4, group: 0 }));
+  await renderPractice();
+  const { notation } = BUNDLED_PACKS[1];
+  const bar = { ...fixedExercise(4), bars: [fixedExercise(4).bars[0]] };
+  // Before, the bar with no signature took 70% of the column's inner width.
+  const plain = phraseSceneToSvg(phraseScene(notation, bar, Infinity), notation);
+  const [, , plainWidth] = plain.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  const ratio = measure().scale / ((STAFF_SHARE * (360 - 2 * 16)) / plainWidth);
+  expect(ratio).toBeGreaterThan(0.9);
+  expect(ratio).toBeLessThan(1.1);
   await act(() => Dimensions.set(before));
 });
 
@@ -1237,7 +1286,8 @@ test("on a 360 by 640 phone a series' two-bar group is drawn larger than at a ba
   await act(() => settings.update({ series: 3, group: 2 }));
   await renderPractice();
   const one = measure();
-  expect(drawnSvg('measure')!.width).toBeCloseTo(STAFF_SHARE * inner);
+  const room = signatureRoom(fixedExercise(3)) * one.scale;
+  expect(drawnSvg('measure')!.width - room).toBeCloseTo(STAFF_SHARE * inner);
   expect(one.scale).toBeCloseTo((STAFF_SHARE * inner) / laidAsABar({ ...fixedExercise(3), bars: [fixedExercise(3).bars[2]] }).boxWidth);
   await act(() => Dimensions.set(before));
 });
@@ -1439,6 +1489,57 @@ test("the program opens on series 1's first bar with the C major scale card: dra
   expect(settings.get()).toMatchObject({ series: 1, group: 0 });
   expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
   expect(pressedKeys()).toEqual([60]);
+});
+
+/** Frère Jacques' first four bars in C from C4, on the piano: each note's MIDI number and its beat. */
+const FRERE_JACQUES_C: [number, number][] = [
+  [60, 0], [62, 1], [64, 2], [60, 3], [60, 4], [62, 5], [64, 6], [60, 7],
+  [64, 8], [65, 9], [67, 10], [64, 12], [65, 13], [67, 14],
+];
+/** The plays of Frère Jacques' four bars on the piano, this many semitones up from C. */
+const frereJacquesCalls = (semitones: number) =>
+  FRERE_JACQUES_C.map(([midi, beat]) => [...Object.values(bankSample('piano', midi + semitones)), beat]);
+
+test("the key lesson before series 1 draws the scale and Frère Jacques in C and in G, each with its key signature in Oval-4-369 and with none in Kite 4-369", async () => {
+  await render(<PracticeScreen />);
+  expect(screen.getByText('Frère Jacques in C major')).toBeTruthy();
+  expect(screen.getByText('Frère Jacques in G major')).toBeTruthy();
+  const staves = () => [...screen.getAllByTestId(/^scale-card-/), ...screen.getAllByTestId(/^lesson-tune-/)];
+  expect(screen.getAllByTestId(/^lesson-tune-/)).toHaveLength(2);
+  for (const staff of staves()) expect((staff.props as Drawn).xml).toContain('class="separator"');
+  // Each tune's four bars, Frère Jacques' fourteen notes, after the signature's heads.
+  keyLesson('C', piano, RANGE).tunes.forEach(({ melody }, t) => {
+    expect(melody.bars.flat()).toHaveLength(14);
+    const heads = phraseScene(BUNDLED_PACKS[1].notation, melody, Infinity).lines[0].heads;
+    expect(measure(`lesson-tune-${t + 1}`).heads).toHaveLength(heads.length);
+  });
+  await act(() => packs.choose(BUNDLED_PACKS[0]));
+  for (const staff of staves()) {
+    expect((staff.props as Drawn).xml).not.toContain('class="separator"');
+    expect((staff.props as Drawn).xml).not.toContain('class="clef"');
+  }
+  await act(() => packs.choose(BUNDLED_PACKS[1]));
+});
+
+test('a tap on each of the key lesson\'s tunes stops what plays and plays the tune from its start; Start series 1 opens series 1', async () => {
+  await render(<PracticeScreen />);
+  const scale = [...cancels];
+  play.mockClear();
+  await press('Frère Jacques in C major: tap to hear it');
+  for (const cancel of scale) expect(cancel).toHaveBeenCalledTimes(1);
+  expect(play.mock.calls).toEqual(frereJacquesCalls(0));
+  const tuneInC = cancels.slice(scale.length);
+  play.mockClear();
+  await press('Frère Jacques in G major: tap to hear it');
+  for (const cancel of tuneInC) expect(cancel).toHaveBeenCalledTimes(1);
+  // G a fifth up on the piano: a fourth down would take the song's root part under its C3.
+  expect(play.mock.calls).toEqual(frereJacquesCalls(7));
+  const tuneInG = cancels.slice(scale.length + tuneInC.length);
+  await press('Start series 1');
+  for (const cancel of tuneInG) expect(cancel).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('The C major scale')).toBeNull();
+  expect(settings.get()).toMatchObject({ series: 1, group: 0 });
+  expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
 });
 
 test('switching to a la carte while a scale card is open closes it for the exercise, and the program comes back without it', async () => {

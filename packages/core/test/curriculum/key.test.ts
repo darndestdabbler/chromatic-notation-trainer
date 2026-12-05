@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   chromaticPitches,
+  keyLesson,
   loadNotation,
   majorKey,
   mandolin,
@@ -144,5 +145,41 @@ test("scalePhrase's phrase draws with the existing renderer, a head for each of 
       Array.from({ length: count }, (_, i) => i),
       domain,
     );
+  }
+});
+test("keyLesson gives C major's lesson on the piano: its scale C to C, Frère Jacques' four bars in C and in G", () => {
+  const { scale, tunes } = keyLesson("C", piano, { lowest: 60, highest: 84 });
+  assert.deepEqual(names(scale.bars[0].map((n) => n.pitch!)), ["c'", "d'", "e'", "f'", "g'", "a'", "b'", "c''"]);
+  assert.deepEqual(scale.key, majorKey("C"));
+  assert.deepEqual(tunes.map((t) => t.key), ["C", "G"]);
+  for (const tune of tunes) {
+    assert.equal(tune.melody.bars.length, 4, tune.key);
+    assert.deepEqual(tune.melody.key, majorKey(tune.key));
+  }
+  assert.deepEqual(names(tunes[0].melody.bars[0].map((n) => n.pitch!)), ["c'", "d'", "e'", "c'"]);
+  assert.deepEqual(names(tunes[0].melody.bars[2].map((n) => n.pitch!)), ["e'", "f'", "g'"]);
+  // Up a fifth: a fourth down would take the song's root part under the piano's C3.
+  assert.deepEqual(names(tunes[1].melody.bars[0].map((n) => n.pitch!)), ["g'", "a'", "b'", "g'"]);
+});
+
+test("keyLesson gives G major's lesson on the mandolin in G and D, and C's in C and the mandolin's first key", () => {
+  const g = keyLesson("G", mandolin);
+  assert.deepEqual(g.tunes.map((t) => t.key), ["G", "D"]);
+  assert.deepEqual(g.scale.key, majorKey("G"));
+  assert.deepEqual(g.scale.bars[0].map((n) => n.pitch!.step), ["g", "a", "b", "c", "d", "e", "f", "g"]);
+  assert.deepEqual(keyLesson("C", mandolin).tunes.map((t) => t.key), ["C", "G"]);
+});
+
+test("keyLesson's tunes lie inside the instrument's range", () => {
+  for (const instrument of [piano, mandolin]) {
+    for (const key of [...instrument.keys, "C"]) {
+      for (const tune of keyLesson(key, instrument).tunes) {
+        for (const note of tune.melody.bars.flat()) {
+          const midi = midiNumber(note.pitch!);
+          const where = `${instrument.name} ${key}: ${tune.key}`;
+          assert.ok(midi >= instrument.range.lowest && midi <= instrument.range.highest, where);
+        }
+      }
+    }
   }
 });

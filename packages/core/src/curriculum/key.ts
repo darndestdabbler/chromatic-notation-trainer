@@ -1,9 +1,11 @@
 // The key in a first, plain form: a major key named by its tonic ("G", "Bb",
 // "F#"), its scale's pitches inside a range, each spelled in the key; the
 // chromatic pitches of a range; and one octave of either domain's scale, as
-// pitches and as the phrase a scale card shows.
+// pitches and as the phrase a scale card shows; and the key lesson's phrases.
 import { STEP_SEMITONES, type Key, type Phrase, type Pitch, type Step } from "../music/phrase";
+import type { Instrument } from "../instruments/instrument";
 import type { PitchRange } from "./generator";
+import { songIn } from "./songs";
 
 const STEPS: Step[] = ["c", "d", "e", "f", "g", "a", "b"];
 /** Semitones above the tonic of each degree of the major scale. */
@@ -93,6 +95,29 @@ export function scalePhrase(pitchDomain: "chromatic" | "scale", key: string, ran
     key: majorKey(pitchDomain === "chromatic" ? "C" : key),
     bars: [octave.map((pitch) => ({ pitch, base: 4, dots: 0, tie: false }))],
   };
+}
+
+/**
+ * The key lesson's phrases: the key's major scale as the scale card's
+ * (`scalePhrase` over the range), and the first four bars of Frère Jacques'
+ * melody in the key and in the instrument's key after it (its first key when
+ * the key is not one of its keys), each moved into the instrument's range as
+ * `songIn` moves a song. A RangeError as `scalePhrase`'s and `songIn`'s.
+ */
+export function keyLesson(
+  key: string,
+  instrument: Instrument,
+  range: PitchRange = instrument.range,
+): { scale: Phrase; tunes: { key: string; melody: Phrase }[] } {
+  const { keys } = instrument;
+  const next = keys[(keys.indexOf(key) + 1) % keys.length];
+  // The tune may be asked for in a key the instrument does not offer: the series' C on the mandolin.
+  const offering = { ...instrument, keys: [...keys, key] };
+  const tunes = [key, next].map((k) => {
+    const { melody } = songIn("frere-jacques", k, "root", offering);
+    return { key: k, melody: { ...melody, bars: melody.bars.slice(0, 4) } };
+  });
+  return { scale: scalePhrase("scale", key, range), tunes };
 }
 
 function mod(n: number, m: number): number {
