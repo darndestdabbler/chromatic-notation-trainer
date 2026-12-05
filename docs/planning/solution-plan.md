@@ -278,9 +278,8 @@ keep the decisions most likely to change behind a seam.
   Demo 4 renumbered the slices, V8 until Demo 5, V9 until Demo 7).
 - *Web build as a link rather than an iframe* — answered 2026-12-05: a
   link. It blocked V12's web export session (V9 until Demo 4, V10 until
-  Demo 5, V11 until Demo 7). The address is probably
-  `notationtrainer.darndestdabbler.org` (the operator, 2026-12-05), to be
-  confirmed before that session.
+  Demo 5, V11 until Demo 7). The address is
+  `notationtrainer.darndestdabbler.org` (the operator, 2026-12-05).
 
 ## Phases
 
@@ -960,8 +959,7 @@ From the operator's plan, §9 (D12 answered):
 - Baritone/euphonium: answered 2026-12-05 — two instruments (bass clef at
   pitch, treble clef in Bb), as planned, not one with a switch.
 - Web build on the platform site: answered 2026-12-05 — a link (the
-  umbrella amendment), not an iframe. Its address is probably
-  `notationtrainer.darndestdabbler.org` (the operator, 2026-12-05), to be
-  confirmed before V12's web export session.
+  umbrella amendment), not an iframe. Its address is
+  `notationtrainer.darndestdabbler.org` (the operator, 2026-12-05).
 - Sound-bank licence: answered 2026-12-05 — the built samples ship under
   the soundfont's MIT notice.

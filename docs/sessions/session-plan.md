@@ -1959,9 +1959,8 @@ store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and
 `version.json` set to 1.0.0. The web link: the operator's word
 (2026-12-03) is that the trainer will be live on GitHub, as the
-Configurator is on GitHub Pages; its address is probably
-`notationtrainer.darndestdabbler.org` (the operator, 2026-12-05), to be
-confirmed before the web export session.
+Configurator is on GitHub Pages; its address is
+`notationtrainer.darndestdabbler.org` (the operator, 2026-12-05).
 Then the release session, headed `Release 1.0.0 (release: 1.0.0)` with no
 steps. **Proposed version: 1.0.0, major** — the first public release; no
 release comes before it.
