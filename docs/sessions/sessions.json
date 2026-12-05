@@ -1234,7 +1234,7 @@
     {
       "number": 57,
       "title": "Write V8's sessions from Demo 8's feedback",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-04T06:39:07.941000-05:00",
       "orchestrator": {
         "engine": "claude-code",
@@ -1244,7 +1244,7 @@
       },
       "frameworkVersion": "3.42.2",
       "startCommit": "6512ae96dbd29c02dfa953b51708d457dba75219",
-      "completedAt": null,
+      "completedAt": "2026-12-05T09:48:10.386000-05:00",
       "verificationVerdict": "VERIFIED",
       "verification": {
         "rounds": 1,
