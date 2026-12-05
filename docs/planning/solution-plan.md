@@ -349,7 +349,11 @@ series (58, from Demo 8's feedback), the later songs in the core (59) and
 on the screen (60), the pack's clef and key signature drawn (61), the key
 lesson (62), the curriculum map with progress and reset (64), and the
 oracle over the new drawing with Demo 9 (65); session 66 writes V9's
-sessions from Demo 9's feedback.
+sessions from Demo 9's feedback. V9 is sessions 67–71: Demo 9's fixes —
+every place at about the same, large size (67), the song's staves labelled
+and the part change fixed (68), the first tap's sound on the web (69) —
+then the packs (70) and Oval-4-369 under the oracle with Demo 10 (71);
+session 72 writes V10's sessions from Demo 10's form.
 Session 63, inserted among them at the operator's request (2026-12-05),
 puts a Coming Soon page at the trainer's address,
 `notationtrainer.darndestdabbler.org`, on GitHub Pages.
@@ -367,7 +371,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V6 The first song | 5 (43–47), then plan session 48 | a tap choosing the note under it, on the measure and the scale card, so Manual Touch works as asked (from Demo 6's feedback); songs of the first series and the song gate; the song's parts, keys and passes in the core; song screen with parts, cursor, key chooser, practised as Listen then Your turn with the count-in and the rhythm graph; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
 | V8 The rest of the whole curriculum | 7 (58–62 and 64–65, session 63 the Coming Soon page), then plan session 66 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
-| V9 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 10: the same exercises in Oval-4-369, switched by URL |
+| V9 Demo 9's fixes, packs and the second notation | 5 (67–71), then plan session 72 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
 | V10 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 11: one exercise on three borrowed instruments |
 | V11 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 12: a teacher's program opened on the phone and the web |
 | V12 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
@@ -1010,6 +1014,56 @@ less and is read back exactly. From Demo 9 on:
 Demo 9's form, `docs/planning/feedback/demo-9.form.json` (18 tests, the
 three measurements and two open questions), was written after session 65
 closed, from its Demo 9 heading.
+
+### Demo 9 feedback (2026-12-05, session 66)
+
+From Demo 9's form (`docs/planning/feedback/demo-9.form.json`, submitted,
+tested on the web only), summarised under Demo 9's heading in
+`docs/planning/feedback.md`. Fourteen of its eighteen tests work: series
+18 at the others' size with its graph under its heads, the songs on the
+mandolin, the key lesson, the clef and key signature on the staff, and the
+curriculum map. Three things are to change:
+
+1. **Every staff at about the same, large size.** Every song test reports
+   the song's staff too small, as series 18's was; the operator's most
+   important change is every staff closer to the same size and relatively
+   large, two bars drawn at a decent size (a longer score may be
+   smaller). Session 57 measured the cause: a song's two-bar group is
+   fitted to the width a one-bar group takes, at 0.50 of its size.
+2. **Who plays which staff.** With **Melody** and **Roots** the screen
+   does not say which staff is the student's and which the app's; the
+   operator asks for labels.
+3. **A part change that crashes.** On *Ode to Joy*, changing the Part away
+   from **Melody** while stopped raised "Cannot read properties of
+   undefined (reading 'pitch')": the player keeps the lit note's bar and
+   note index across the change (`setSongPart`), and the screen reads that
+   note of the new part, whose bar has fewer notes.
+
+**Measured.** Tap to sound on the web: **250 ms or more** for the first
+note, the first latency the operator has measured since Demo 4. The phone
+was not tested; a head lit before it is heard and the drift went
+unmeasured.
+
+What changed:
+
+- **V9 opens with Demo 9's fixes** (sessions 67–69): a song's group, and
+  every place of the program, drawn at about the same, large size — a
+  two-bar group at a one-bar group's size or within a tenth of it — with a
+  guard in the tests over every song, part and key on both instruments, as
+  session 58's guard holds every series (67); the song's two staves
+  labelled with who plays them, and the part change clearing a lit note
+  the new part lacks, with a test that reproduces the crash (68); and the
+  first tap's sound on the web looked into, its delay measured in the
+  test and brought under a stated bound where the cause allows (69).
+- **Then V9 as it was listed**: `packages/packs` with `build.mjs` and
+  suite `packs-build`, the reference packs built from the Configurator
+  release that carries them (70; it still waits for that release, 1.2.0,
+  the Configurator being at 1.1.0 today); and Oval-4-369 under
+  `core-oracle` for every phrase, widening session 65's key-signature
+  phrases, with Demo 10 and its form (71). Session 72 writes V10's
+  sessions from Demo 10's completed form.
+- **The later slices keep their numbers**: V10 instruments to V12 the
+  release, their demos 11 and 12.
 
 ## Open points for the operator
 

@@ -1213,3 +1213,42 @@ Feedback as Complete**, and save the completed copy over the form in the
 repository, or say where it was saved. Session 66 reads the answers from
 it, writes their summary under this heading, and plans V9 from them.
 
+**Read in session 66.** The form came back submitted (2026-12-05),
+tested on the web only. What works, by the form's tests: 1–2, series 18
+at the others' size and its graph under its heads; 8, the songs on the
+mandolin; 9–12, the key lesson (its scale, the tune in two keys, Next on
+into the series and the lessons before series 8 and 15, Kite with
+neither clef nor key signature); 13–14, the dozenal clef and the key
+signature on the practice staff; 15–18, the curriculum map (the list and
+a jump, Got it, the marks kept, Reset).
+
+To act on:
+
+1. **The songs' staff too small.** Every song test (3–7) reports the
+   song's staff drawn too small, "just like the issue with Series 18
+   before". The operator's most important change, in their words:
+   "Please make all the staffs closer to the same size and relatively
+   large so that it is easier to see the staffs. For the musical scores,
+   I understand that they might be smaller. That's OK if there are more
+   than two bars, but two bars should be rendered at a decent size."
+   Session 57 measured the cause: a song's two-bar group is fitted to the
+   width a one-bar group takes, so it is drawn at **0.50** of a one-bar
+   group's size.
+2. **Who plays which staff.** With **Melody** (and with **Roots**) it is
+   not clear which staff the student plays and which the app plays: "Is
+   the user playing the bottom and the computer playing the top? If so,
+   perhaps it should be labelled?"
+3. **An error on a part change.** On *Ode to Joy*, changing the Part away
+   from **Melody** raised the uncaught error "Cannot read properties of
+   undefined (reading 'pitch')" (the operator's screenshot, given in chat
+   during session 66). The player keeps the lit note's bar and note index
+   when the part changes while stopped (`exercisePlayer.ts`'s
+   `setSongPart`, whose `again()` clears it only while playing), and the
+   screen reads that note of the new part for the fingering picture
+   (`index.tsx`'s `cursor`); the new part's bar has fewer notes, so there
+   is none at that index.
+
+**Measured.** Tap to sound on the web: 250 ms or more for the first note.
+The phone was not tested; no word on a head lit before it is heard; no
+drift measured.
+

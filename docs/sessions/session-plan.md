@@ -1935,6 +1935,152 @@ dropdown, with the brief's "got it" progress kept on the device.
    questions, as that section says. Move V9 out of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 67: Every place at about the same, large size (V9 S1, from Demo 9's feedback)
+
+Demo 9's item 1 (`docs/planning/feedback.md`): every song test reports
+the song's staff drawn too small, as series 18's was, and the operator's
+most important change is every staff closer to the same size and
+relatively large, two bars at a decent size. Session 57 measured a song's
+two-bar group at 0.50 of a one-bar group's size. The cause is in the app:
+`apps/trainer/src/app/index.tsx` gives a series' two-bar group
+`TWO_BAR_SHARE` and `TWO_BAR_SPACING` but a song's group (`tune` set) the
+one-bar share and spacing 1, and fits both of a song's staves, stacked,
+to the same width.
+
+1. Register.
+2. App `src/app/index.tsx` and `src/layout/fitMeasure.ts`: a song's
+   two-bar group drawn as a series' two-bar group is, at its share and
+   spacing, both of its staves at one scale, the two staves' height taken
+   so neither is cut; every place of the program — a one-bar group, a
+   two-bar group, a song with its two staves — drawn with its bars at a
+   one-bar group's scale or within a tenth of it on a 360 by 640 window
+   and on a desktop window, and no smaller where the height allows.
+   Jest tests in `apps/trainer/__tests__/index.test.tsx` and
+   `fitMeasure.test.ts` (suite `app-check`): *Frère Jacques* and each of
+   the three new songs, in each part, at series 4's scale or within a
+   tenth of it on a 360 by 640 window, every head between its own bar
+   lines and the graph's lit bar under each head; series 4, 7 and 18 as
+   before.
+3. The guard, in `apps/trainer/__tests__/index.test.tsx` (suite
+   `app-check`): every place `programPlaces()` gives — each series' first
+   group and each song in each part, on piano and mandolin, in all four
+   bundled notations — drawn at series 4's scale or within a tenth of it,
+   so a song or series added later is held to it too.
+
+### Session 68: The song's staves labelled, and the part change fixed (V9 S2, from Demo 9's feedback)
+
+Demo 9's items 2 and 3: with **Melody** and **Roots** the screen does not
+say which staff the student plays; and on *Ode to Joy*, changing the Part
+away from **Melody** while stopped raised "Cannot read properties of
+undefined (reading 'pitch')", because the player keeps the lit note's bar
+and note index across the change (`setSongPart`, whose `again()` clears it
+only while playing) and the screen reads that note of the new part for the
+fingering picture.
+
+1. Register.
+2. App `src/player/exercisePlayer.ts` (and `src/app/index.tsx` if the
+   cursor needs it): a change of part, key or instrument clears the lit
+   note, playing or stopped, and the screen's cursor falls back to the
+   group's first note when the lit note is not in its part. Jest tests in
+   `apps/trainer/__tests__/exercisePlayer.test.ts` and `index.test.tsx`
+   (suite `app-check`): on *Ode to Joy* with Melody, a melody note lit by
+   a tap (Manual Touch) and the Part changed to each other part, stopped
+   and playing, nothing throws and the fingering picture shows the new
+   part's first note; the same on each new song.
+3. App `src/app/index.tsx`: each of a song's two staves labelled with who
+   plays it — "App" over the app's voice and "You" over the student's
+   part, in words, beside or above the staff, not by colour alone — for
+   every part, the labels moving with the voices when the part is Melody;
+   the series' single staff unlabelled. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`): with
+   Roots the upper staff labelled App and the lower You; with Melody the
+   same labels over the roots and the melody; the staves still at session
+   67's size.
+
+### Session 69: The first tap's sound on the web (V9 S3, from Demo 9's measurement)
+
+Demo 9 measured the delay from a tap to its sound on the web at 250 ms
+or more for the first note, the first latency figure since Demo 4. The
+session finds where the first note's time goes (the audio context's
+start or resume, the bank's samples decoded on first use, the first
+note's scheduling) and removes what the cause allows.
+
+1. Register.
+2. App `src/audio/audioApiPort.ts` and `src/audio/soundBank.ts` (and
+   `src/app/index.tsx` where the screen primes the audio): the cause of
+   the first note's delay on the web found and written in the file's
+   comments; the context started and the instrument's samples decoded
+   before the first tap where the browser allows (on the first touch of
+   the page, if it needs a gesture), so the first note is scheduled as
+   any later one is. Jest tests in
+   `apps/trainer/__tests__/audioApiPort.test.ts` and `soundBank.test.ts`
+   (suite `app-check`), with the fake audio clock: the first note after a
+   tap is scheduled no later than a later note is, nothing decoded on the
+   tap's path once the bank is primed, and a page whose context is
+   suspended until a gesture resumes it on the first touch.
+3. Add to `docs/planning/feedback.md`, under Demo 9's summary, a short
+   note of what session 69 found and changed, and the bound it holds the
+   first note's scheduling to, for Demo 10's measurement to check.
+
+### Session 70: The packs builder (V9 S4)
+
+Waits for the Configurator release that carries the reference notations
+(1.2.0; the Configurator is at 1.1.0 today). If it has not landed when
+this session comes up, the operator chooses whether to wait or to take V10
+first.
+
+1. Register.
+2. `packages/packs`: a new workspace, added to the root `package.json`'s
+   `workspaces`, with `build.mjs` building each reference pack (manifest,
+   config and LilyPond export) from the Configurator release, recording the
+   release it was built from; suite `packs-build` in `dabbler.yaml`
+   (`npm run build -w packages/packs` then its tests). Tests in
+   `packages/packs/test/build.test.mjs` (suite `packs-build`): each built
+   pack loads in the core's `loadNotation`; Kite 4-369 and Oval-4-369 built
+   as the bundled fixtures are; a release missing a notation refused, named.
+3. The built packs handed to the platform site as its README says, and the
+   app's pack screen given their URLs as its suggestions. Jest tests in
+   `apps/trainer/__tests__/pack.test.tsx` (suite `app-check`): each
+   suggested URL loads its pack through `packStore`.
+
+### Session 71: Oval-4-369 under the oracle, and Demo 10 (V9 S5)
+
+1. Register.
+2. `packages/core/oracle/oracle.test.ts` (suite `core-oracle`):
+   Oval-4-369 under the oracle for every phrase there, as Kite 4-369 and
+   Oval-3-3579 are, widening session 65's key-signature phrases, compared
+   with the engine on LilyPond 2.24.2 and 2.26.0. Suite `core-unit` runs
+   unchanged.
+3. Add a dated *Demo 10* heading to `docs/planning/feedback.md` (how to
+   run it, from `apps/trainer`, on the web and on the Samsung's development
+   build; what it shows: sessions 66–71), and write
+   `docs/planning/feedback/demo-10.form.json` for the Form App, valid
+   against its `schemas/form-schema.json`, as *Demo feedback through the
+   Form App* in `docs/planning/solution-plan.md` says: a dozen to two dozen
+   targeted tests — every place at about the same, large size, a song's
+   two staves included; the staves labelled App and You; the part changed
+   on each song with a note lit, nothing failing; the first tap's sound on
+   the web; the exercises in Kite 4-369 and in Oval-4-369 loaded from the
+   platform site by URL — on piano and mandolin, the measurements (tap to
+   sound on the phone and the web, a head lit before it is heard, drift
+   with the Metronome) and the closing questions. The operator fills it
+   in and saves the completed copy before session 72.
+
+### Session 72: Write V10's sessions from Demo 10's feedback
+
+1. Register.
+2. Read Demo 10's completed form, `docs/planning/feedback/demo-10.form.json`
+   (its `status` `"submitted"`; each answer at
+   `sections[].fields[].value`), write a summary of its answers and
+   measurements under Demo 10's heading in `docs/planning/feedback.md`,
+   record in `docs/planning/solution-plan.md` what it changes and the
+   latency and drift measured, and append V10's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite), ending with V10's demo, whose step adds Demo 11's heading
+   and writes `docs/planning/feedback/demo-11.form.json`, and a plan
+   session that writes V11's. Move V10 out of *Later slices*.
+   This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -1971,15 +2117,10 @@ among them by the operator's request), the rest of the whole curriculum is
 V8, and the slices after it moved back by one, the release now V12.
 Demo 8's feedback opened V8 with the sixteenths fix (session 58), and V8
 moved out of this list: it is sessions 58–65 above, the slices below
-keeping their numbers.
-
-**V9 — Packs and the second notation (about 3 sessions).** Creates
-`packages/packs` and adds it to `workspaces`; `build.mjs` and suite
-`packs-build`; the reference packs built from the Configurator release
-that carries them (1.2.0, proposed there) and handed to the platform site;
-Oval-4-369 under `core-oracle`. Waits for that release. *Demo 10:* the same
-exercises in Kite and Oval-4-369, each loaded from the platform site by
-URL.
+keeping their numbers. Demo 9's feedback, the first gathered through the
+Form App, opened V9 with its fixes (sessions 67–69), and V9 moved out of
+this list: it is sessions 67–71 above, the slices below keeping their
+numbers.
 
 **V10 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
