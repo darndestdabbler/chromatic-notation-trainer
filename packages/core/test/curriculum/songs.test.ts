@@ -11,8 +11,10 @@ import {
   scalePitches,
   song,
   songIn,
+  songParts,
   songs,
   STEP_SEMITONES,
+  type ExerciseParams,
   type Note,
   type Phrase,
   type Song,
@@ -38,6 +40,51 @@ test("songs holds Frère Jacques after series 3, in C major and 4/4", () => {
   assert.equal(s.time, "4/4");
   assert.deepEqual(Object.keys(s.parts), ["root", "root-and-fifth"]);
   assert.match(s.licence, /CC0/);
+});
+
+test("songs holds Mary Had a Little Lamb after series 7, Yankee Doodle after 15 and Ode to Joy after 17, in C major and 4/4", () => {
+  for (const [id, title, after] of [
+    ["mary-had-a-little-lamb", "Mary Had a Little Lamb", 7],
+    ["yankee-doodle", "Yankee Doodle", 15],
+    ["ode-to-joy", "Ode to Joy", 17],
+  ] as const) {
+    const s = songs.find((x) => x.id === id);
+    assert.ok(s, id);
+    assert.equal(s.title, title);
+    assert.equal(s.after, after);
+    assert.equal(s.key, "C");
+    assert.equal(s.time, "4/4");
+    assert.ok(s.source, id);
+    assert.match(s.licence, /CC0/);
+  }
+  assert.deepEqual(
+    songs.map((s) => s.after),
+    [3, 7, 15, 17],
+  );
+});
+
+test("songParts gives Frère Jacques' parts, root and root and fifth, and the later songs' four, in that order", () => {
+  assert.deepEqual(songParts("frere-jacques"), ["root", "root-and-fifth"]);
+  for (const id of ["mary-had-a-little-lamb", "yankee-doodle", "ode-to-joy"]) {
+    assert.deepEqual(songParts(id), ["root", "root-and-fifth", "roots", "melody"], id);
+  }
+});
+
+test("songParts of an unknown id is a RangeError naming it", () => {
+  assert.throws(() => songParts("greensleeves"), { name: "RangeError", message: /greensleeves/ });
+});
+
+test("every song offers the root first, has the text of each accompaniment it offers and of no other, and the roots under a melody part", () => {
+  for (const s of songs) {
+    assert.equal(s.offers[0], "root", s.id);
+    assert.equal(new Set(s.offers).size, s.offers.length, s.id);
+    assert.deepEqual(
+      Object.keys(s.parts).sort(),
+      s.offers.filter((p) => p !== "melody").sort(),
+      `${s.id}: written parts`,
+    );
+    if (s.offers.includes("melody")) assert.ok(s.parts.roots, `${s.id}: melody offered without roots`);
+  }
 });
 
 test("every voice parses and prints back as it was written", () => {
@@ -71,17 +118,44 @@ test("song of an unknown id is a RangeError naming it", () => {
 
 // The song gate: what every song must be before it is offered.
 
-const RHYTHM_BASES: Record<string, number> = { whole: 1, half: 2, quarter: 4, eighth: 8 };
+const RHYTHM_VALUES: Record<string, string> = { whole: "1", half: "2", quarter: "4", eighth: "8" };
 
-/** The note values the series up to and including `series` teach. */
-function seriesBases(series: number): Set<number> {
-  const bases = new Set<number>();
+/**
+ * What each rhythm type teaches besides its series' rhythm, as the
+ * generator's patterns of it have: a value ("4." a dotted quarter), "r" a
+ * rest, "~" a tie.
+ */
+const RHYTHM_TYPE_VALUES: Record<ExerciseParams["rhythmType"], string[]> = {
+  uniform: [],
+  "quarter-quarter-half": ["4", "2"],
+  eighths: ["4", "8"],
+  rests: ["4", "8", "r"],
+  dotted: ["4", "4.", "8"],
+  sixteenths: ["4", "8", "8.", "16"],
+  syncopated: ["4", "8", "~"],
+};
+
+/** What the series up to and including `series` teach. */
+function seriesValues(series: number): Set<string> {
+  const values = new Set<string>();
   for (const { id, params } of curriculum.series) {
     if (id > series) continue;
-    bases.add(RHYTHM_BASES[params.rhythm]);
-    if (params.rhythmType === "quarter-quarter-half") bases.add(4).add(2);
+    values.add(RHYTHM_VALUES[params.rhythm]);
+    for (const value of RHYTHM_TYPE_VALUES[params.rhythmType]) values.add(value);
   }
-  return bases;
+  return values;
+}
+
+/** What a note asks of the student: its value, and a rest or a tie. */
+function noteValues(note: Note): string[] {
+  return [`${note.base}${".".repeat(note.dots)}`, ...(note.pitch === null ? ["r"] : []), ...(note.tie ? ["~"] : [])];
+}
+
+/** The voices the student plays in a song, by name: each accompaniment, and the melody when it is offered. */
+function studentVoices(id: string): [string, Phrase][] {
+  const parsed = song(id);
+  const melody: [string, Phrase][] = parsed.offers.includes("melody") ? [["melody", parsed.melody]] : [];
+  return [...Object.entries(parsed.parts), ...melody];
 }
 
 function notes(phrase: Phrase): Note[] {
@@ -94,33 +168,47 @@ function tonicSemitones(key: string): number {
   return (((STEP_SEMITONES[tonic.step] + tonic.alter) % 12) + 12) % 12;
 }
 
-test("song gate: the root part has one pitch and root and fifth two", () => {
+test("song gate: the root part has one pitch, root and fifth two, and the roots at most the roots of I, IV and V", () => {
   for (const s of songs) {
     const { parts } = song(s.id);
     const pitches = (phrase: Phrase) => new Set(notes(phrase).map((n) => midiNumber(n.pitch!)));
-    assert.equal(pitches(parts.root).size, 1, s.id);
-    assert.equal(pitches(parts["root-and-fifth"]).size, 2, s.id);
+    assert.equal(pitches(parts.root!).size, 1, s.id);
+    if (parts["root-and-fifth"]) assert.equal(pitches(parts["root-and-fifth"]).size, 2, s.id);
+    if (parts.roots) {
+      const tonic = tonicSemitones(s.key);
+      const allowed = [0, 5, 7].map((degree) => (tonic + degree) % 12);
+      const roots = pitches(parts.roots);
+      assert.ok(roots.size <= 3, `${s.id}: ${roots.size} roots`);
+      for (const midi of roots) assert.ok(allowed.includes(midi % 12), `${s.id}: ${midi} is no root of I, IV or V`);
+    }
   }
 });
 
-test("song gate: the student's parts use only the rhythms of the series so far", () => {
-  assert.deepEqual([...seriesBases(3)].sort(), [1, 2, 4]);
+test("song gate: the student's parts use only the note values, dots, rests and ties of the series so far", () => {
+  assert.deepEqual([...seriesValues(3)].sort(), ["1", "2", "4"]);
+  assert.deepEqual([...seriesValues(15)].sort(), ["1", "2", "4", "8"]);
+  assert.deepEqual([...seriesValues(17)].sort(), ["1", "2", "4", "4.", "8", "r"]);
   for (const s of songs) {
-    const allowed = seriesBases(s.after);
-    for (const [name, phrase] of Object.entries(song(s.id).parts)) {
+    const allowed = seriesValues(s.after);
+    for (const [name, phrase] of studentVoices(s.id)) {
       for (const note of notes(phrase)) {
-        assert.ok(note.pitch !== null && note.dots === 0 && !note.tie, `${s.id} ${name}: ${JSON.stringify(note)}`);
-        assert.ok(allowed.has(note.base), `${s.id} ${name}: a 1/${note.base} note after series ${s.after}`);
+        for (const value of noteValues(note)) {
+          assert.ok(allowed.has(value), `${s.id} ${name}: ${value} after series ${s.after}`);
+        }
       }
     }
   }
 });
 
-test("song gate: the melody uses only what the renderer draws, whole to eighth", () => {
+test("song gate: the melody is offered only from series 5 on, where a bar has three pitches", () => {
+  for (const s of songs.filter((x) => x.offers.includes("melody"))) assert.ok(s.after >= 5, s.id);
+});
+
+test("song gate: the melody uses only what the renderer draws, whole to sixteenth, dotted or not", () => {
   for (const s of songs) {
     for (const note of notes(song(s.id).melody)) {
-      assert.ok(note.pitch !== null && note.dots === 0 && !note.tie, `${s.id}: ${JSON.stringify(note)}`);
-      assert.ok([1, 2, 4, 8].includes(note.base), `${s.id}: a 1/${note.base} note`);
+      assert.ok(note.pitch !== null && note.dots <= 1 && !note.tie, `${s.id}: ${JSON.stringify(note)}`);
+      assert.ok([1, 2, 4, 8, 16].includes(note.base), `${s.id}: a 1/${note.base} note`);
     }
   }
 });
@@ -143,48 +231,54 @@ test("song gate: every voice lies inside the range in each of an instrument's ke
   }
 });
 
-test("songIn moves Frère Jacques into each of piano's and mandolin's keys, inside the range, with each part", () => {
-  const written = song("frere-jacques");
-  for (const instrument of [piano, mandolin]) {
-    const { lowest, highest } = instrument.range;
-    for (const key of instrument.keys) {
-      const interval = (tonicSemitones(key) - tonicSemitones("C") + 12) % 12;
-      const spellings = new Set(scalePitches(key, { lowest: 0, highest: 127 }).map((p) => `${p.step}${p.alter}`));
-      const shifts = new Set<number>();
-      for (const part of ["root", "root-and-fifth"] as const) {
-        const moved = songIn("frere-jacques", key, part, instrument);
-        const where = `${key} on ${instrument.name}, ${part}`;
-        for (const [name, phrase, from] of [
-          ["melody", moved.melody, written.melody],
-          ["part", moved.part, written.parts[part]],
-        ] as const) {
-          assert.deepEqual(phrase.key, majorKey(key), `${where} ${name}`);
-          assert.deepEqual(phrase.time, from.time, `${where} ${name}`);
-          const before = notes(from);
-          const after = notes(phrase);
-          assert.deepEqual(
-            after.map((n) => [n.base, n.dots, n.tie]),
-            before.map((n) => [n.base, n.dots, n.tie]),
-            `${where} ${name}: rhythm`,
-          );
-          after.forEach((n, i) => {
-            const midi = midiNumber(n.pitch!);
-            shifts.add(midi - midiNumber(before[i].pitch!));
-            assert.ok(spellings.has(`${n.pitch!.step}${n.pitch!.alter}`), `${where} ${name}: ${JSON.stringify(n.pitch)} not in ${key}`);
-            assert.ok(midi >= lowest && midi <= highest, `${where} ${name}: ${midi} outside ${lowest} to ${highest}`);
-          });
+test("songIn moves every song into each of piano's and mandolin's keys, inside the range, with each part it offers", () => {
+  for (const s of songs) {
+    const written = song(s.id);
+    for (const instrument of [piano, mandolin]) {
+      const { lowest, highest } = instrument.range;
+      for (const key of instrument.keys) {
+        const interval = (tonicSemitones(key) - tonicSemitones(s.key) + 12) % 12;
+        const spellings = new Set(scalePitches(key, { lowest: 0, highest: 127 }).map((p) => `${p.step}${p.alter}`));
+        const shifts = new Set<number>();
+        for (const part of songParts(s.id)) {
+          const moved = songIn(s.id, key, part, instrument);
+          const where = `${s.id} in ${key} on ${instrument.name}, ${part}`;
+          const [app, student] =
+            part === "melody" ? [written.parts.roots!, written.melody] : [written.melody, written.parts[part]!];
+          for (const [name, phrase, from] of [
+            ["app", moved.melody, app],
+            ["part", moved.part, student],
+          ] as const) {
+            assert.deepEqual(phrase.key, majorKey(key), `${where} ${name}`);
+            assert.deepEqual(phrase.time, from.time, `${where} ${name}`);
+            const before = notes(from);
+            const after = notes(phrase);
+            assert.deepEqual(
+              after.map((n) => [n.base, n.dots, n.tie]),
+              before.map((n) => [n.base, n.dots, n.tie]),
+              `${where} ${name}: rhythm`,
+            );
+            after.forEach((n, i) => {
+              const midi = midiNumber(n.pitch!);
+              shifts.add(midi - midiNumber(before[i].pitch!));
+              assert.ok(spellings.has(`${n.pitch!.step}${n.pitch!.alter}`), `${where} ${name}: ${JSON.stringify(n.pitch)} not in ${key}`);
+              assert.ok(midi >= lowest && midi <= highest, `${where} ${name}: ${midi} outside ${lowest} to ${highest}`);
+            });
+          }
+          if (part === "root" || part === "root-and-fifth") {
+            const classes = new Set(notes(moved.part).map((n) => midiNumber(n.pitch!) % 12));
+            const root = tonicSemitones(key);
+            assert.deepEqual(
+              [...classes].sort((a, b) => a - b),
+              (part === "root" ? [root] : [root, (root + 7) % 12]).sort((a, b) => a - b),
+              `${where}: part pitch classes`,
+            );
+          }
         }
-        const classes = new Set(notes(moved.part).map((n) => midiNumber(n.pitch!) % 12));
-        const root = tonicSemitones(key);
-        assert.deepEqual(
-          [...classes].sort((a, b) => a - b),
-          (part === "root" ? [root] : [root, (root + 7) % 12]).sort((a, b) => a - b),
-          `${where}: part pitch classes`,
-        );
+        assert.equal(shifts.size, 1, `${s.id} in ${key} on ${instrument.name}: one shift, got ${[...shifts].join(", ")}`);
+        const [shift] = shifts;
+        assert.equal(((shift % 12) + 12) % 12, interval, `${s.id} in ${key} on ${instrument.name}: shift ${shift}`);
       }
-      assert.equal(shifts.size, 1, `${key} on ${instrument.name}: one shift, got ${[...shifts].join(", ")}`);
-      const [shift] = shifts;
-      assert.equal(((shift % 12) + 12) % 12, interval, `${key} on ${instrument.name}: shift ${shift}`);
     }
   }
 });
@@ -195,7 +289,7 @@ test("songIn moves the song least: unmoved in its own key when it fits, and as m
   const wide = { ...piano, range: { lowest: 0, highest: 127 } };
   const unmoved = songIn("frere-jacques", "C", "root", wide);
   assert.deepEqual(midis(unmoved.melody), midis(written.melody));
-  assert.deepEqual(midis(unmoved.part), midis(written.parts.root));
+  assert.deepEqual(midis(unmoved.part), midis(written.parts.root!));
   // G is a fifth up or a fourth down: the fourth down is the smaller movement.
   const inG = songIn("frere-jacques", "G", "root", wide);
   assert.deepEqual(midis(inG.melody), midis(written.melody).map((m) => m - 5));
@@ -213,6 +307,29 @@ test("songIn spells F major's fourth as b-flat", () => {
   const pitches = notes(melody).map((n) => n.pitch!);
   assert.ok(pitches.some((p) => p.step === "b" && p.alter === -1));
   assert.ok(!pitches.some((p) => p.alter === 1));
+});
+
+test("songIn of a song's melody part gives the roots as the app's voice and the melody as the student's", () => {
+  const offering = songs.filter((x) => x.offers.includes("melody"));
+  assert.deepEqual(
+    offering.map((s) => s.id),
+    ["mary-had-a-little-lamb", "yankee-doodle", "ode-to-joy"],
+  );
+  for (const s of offering) {
+    for (const instrument of [piano, mandolin]) {
+      for (const key of instrument.keys) {
+        const asMelody = songIn(s.id, key, "melody", instrument);
+        const asRoots = songIn(s.id, key, "roots", instrument);
+        assert.deepEqual(asMelody.melody, asRoots.part, `${s.id} in ${key} on ${instrument.name}: app's voice`);
+        assert.deepEqual(asMelody.part, asRoots.melody, `${s.id} in ${key} on ${instrument.name}: student's voice`);
+      }
+    }
+  }
+});
+
+test("songIn of a part the song does not offer is a RangeError naming it", () => {
+  assert.throws(() => songIn("frere-jacques", "C", "roots", piano), { name: "RangeError", message: /"roots"/ });
+  assert.throws(() => songIn("frere-jacques", "C", "melody", piano), { name: "RangeError", message: /"melody"/ });
 });
 
 test("songIn of a key the instrument does not offer is a RangeError naming it", () => {

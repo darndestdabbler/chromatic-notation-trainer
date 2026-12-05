@@ -124,7 +124,7 @@ test("the series' groups name their place in words", () => {
   assert.equal(words(14, 1), "Series 14 · bars 3–4 of 4");
 });
 
-test("nextGroup goes through each series' groups, on from its last to the next series' first, through Frère Jacques after series 3, from series 7 to 8 and 14 to 15, and ends after series 19", () => {
+test("nextGroup goes through each series' groups, on from its last to the next series' first, through each song after its series, from series 14 to 15, and ends after series 19", () => {
   const order: string[] = [];
   let at: { series: number; group: number; song?: string } | undefined = { series: 1, group: 0 };
   while (at) {
@@ -134,33 +134,47 @@ test("nextGroup goes through each series' groups, on from its last to the next s
       : seriesGroups(at.series, 1, C4_C6).length;
     at = nextGroup(at.series, at.group, count, at.song);
   }
-  assert.equal(order.length, 8 * 3 + 4 + 4 * 3 + 1 + 13 * 3 + 4 * 3 + 2 + 4 * 5);
-  assert.deepEqual(order.slice(23, 29), [
-    "3.7",
-    "frere-jacques.0",
-    "frere-jacques.1",
-    "frere-jacques.2",
-    "frere-jacques.3",
-    "4.0",
-  ]);
-  assert.deepEqual(order.slice(40, 42), ["7.0", "8.0"]);
+  assert.equal(order.length, 8 * 3 + 4 + 4 * 3 + 1 + 4 + 13 * 3 + 4 * 3 + 2 + 4 * 5 + 4 + 4);
+  const songAfter = (last: string, song: string, next: string) =>
+    assert.deepEqual(order.slice(order.indexOf(last), order.indexOf(last) + 6), [
+      last,
+      `${song}.0`,
+      `${song}.1`,
+      `${song}.2`,
+      `${song}.3`,
+      next,
+    ]);
+  assert.equal(order.indexOf("3.7"), 23);
+  songAfter("3.7", "frere-jacques", "4.0");
+  songAfter("7.0", "mary-had-a-little-lamb", "8.0");
+  songAfter("15.3", "yankee-doodle", "16.0");
+  songAfter("17.3", "ode-to-joy", "18.0");
   assert.equal(order[order.indexOf("15.0") - 1], "14.1");
   assert.equal(order.at(-1), "19.3");
   assert.deepEqual(nextGroup(3, 7, 8), { series: 3, group: 0, song: "frere-jacques" });
   assert.deepEqual(nextGroup(3, 0, 4, "frere-jacques"), { series: 3, group: 1, song: "frere-jacques" });
   assert.deepEqual(nextGroup(3, 3, 4, "frere-jacques"), { series: 4, group: 0 });
   assert.deepEqual(nextGroup(2, 7, 8), { series: 3, group: 0 });
-  assert.deepEqual(nextGroup(7, 0, 1), { series: 8, group: 0 });
+  assert.deepEqual(nextGroup(7, 0, 1), { series: 7, group: 0, song: "mary-had-a-little-lamb" });
+  assert.deepEqual(nextGroup(7, 3, 4, "mary-had-a-little-lamb"), { series: 8, group: 0 });
+  assert.deepEqual(nextGroup(15, 3, 4), { series: 15, group: 0, song: "yankee-doodle" });
+  assert.deepEqual(nextGroup(15, 3, 4, "yankee-doodle"), { series: 16, group: 0 });
+  assert.deepEqual(nextGroup(17, 3, 4), { series: 17, group: 0, song: "ode-to-joy" });
+  assert.deepEqual(nextGroup(17, 3, 4, "ode-to-joy"), { series: 18, group: 0 });
   assert.deepEqual(nextGroup(8, 11, 13), { series: 8, group: 12 });
   assert.deepEqual(nextGroup(14, 1, 2), { series: 15, group: 0 });
   assert.deepEqual(nextGroup(18, 3, 4), { series: 19, group: 0 });
   assert.equal(nextGroup(19, 3, 4), undefined);
 });
 
-test("programPlaces gives the program's twenty places, Frère Jacques fourth, after series 3", () => {
+test("programPlaces gives the program's twenty-three places, each song right after its series", () => {
   const places = programPlaces();
-  assert.equal(places.length, 20);
+  assert.equal(places.length, 23);
   assert.deepEqual(places[3], { series: 3, song: "frere-jacques", name: "Frère Jacques" });
+  assert.deepEqual(places[8], { series: 7, song: "mary-had-a-little-lamb", name: "Mary Had a Little Lamb" });
+  assert.deepEqual(places[17], { series: 15, song: "yankee-doodle", name: "Yankee Doodle" });
+  assert.deepEqual(places[20], { series: 17, song: "ode-to-joy", name: "Ode to Joy" });
+  for (const i of [3, 8, 17, 20]) assert.deepEqual(places[i - 1], { series: places[i].series, name: curriculum.series[places[i].series - 1].name });
   assert.deepEqual(places[0], { series: 1, name: curriculum.series[0].name });
   assert.deepEqual(places.at(-1), { series: 19, name: curriculum.series[18].name });
 });

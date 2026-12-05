@@ -342,7 +342,13 @@ test("back from a series' first group goes into the series before's last, and st
   const playing = run(initialState(5, { series: 5 }), { type: 'play' });
   expect(reduce(playing, { type: 'back' })).toMatchObject({ series: 4, group: 3, played: 0, pass: playing.pass + 1 });
   expect(reduce(initialState(5, { series: 2 }), { type: 'back' })).toMatchObject({ series: 1, group: 7 });
-  expect(reduce(initialState(5, { series: 8 }), { type: 'back' })).toMatchObject({ series: 7, group: 0 });
+  expect(reduce(initialState(5, { series: 9 }), { type: 'back' })).toMatchObject({ series: 8, group: 12 });
+  // A series after a song goes back into the song's last group.
+  expect(reduce(initialState(5, { series: 8 }), { type: 'back' })).toMatchObject({
+    series: 7,
+    song: 'mary-had-a-little-lamb',
+    group: 3,
+  });
   expect(reduce(initialState(5, { series: 2, group: 4 }), { type: 'toStart' })).toMatchObject({ series: 2, group: 0 });
 });
 
@@ -365,7 +371,13 @@ test('moving while stopped or paused moves without starting a pass', () => {
 test("next from a series' last group goes into the next series' first, and stays on the curriculum's last", () => {
   const last = initialState(5, { group: 7 });
   expect(reduce(last, { type: 'next' })).toMatchObject({ series: 2, group: 0 });
-  expect(reduce(initialState(5, { series: 7 }), { type: 'next' })).toMatchObject({ series: 8, group: 0 });
+  expect(reduce(initialState(5, { series: 8, group: 12 }), { type: 'next' })).toMatchObject({ series: 9, group: 0 });
+  // A series a song follows goes on into the song's first group.
+  expect(reduce(initialState(5, { series: 7 }), { type: 'next' })).toMatchObject({
+    series: 7,
+    song: 'mary-had-a-little-lamb',
+    group: 0,
+  });
   const end = initialState(5, { series: 19, group: 3 });
   expect(reduce(end, { type: 'next' })).toBe(end);
 });

@@ -1460,12 +1460,26 @@ test("the program opened on another series' first bar shows no card", async () =
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
 });
 
-test("next from series 7's bars shows the chromatic scale card, played; it starts series 8", async () => {
+/** Renders the practice screen on the last two bars of Mary Had a Little Lamb, the song after series 7. */
+async function renderMarysEnd() {
+  await act(() => settings.update({ series: 7, song: 'mary-had-a-little-lamb', group: 3 }));
+  await renderPractice();
+}
+
+test("next from series 7's bars goes into Mary Had a Little Lamb", async () => {
   await renderQuarters();
+  await press('Next');
+  expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 0 });
+  expect(screen.getByText('Mary Had a Little Lamb · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.queryByText('The chromatic scale')).toBeNull();
+});
+
+test("next from Mary Had a Little Lamb's last bars shows the chromatic scale card, played; it starts series 8", async () => {
+  await renderMarysEnd();
   play.mockClear();
   await press('Next');
   // The card comes first: nothing moves on until the learner starts series 8.
-  expect(settings.get()).toMatchObject({ series: 7, group: 0 });
+  expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 3 });
   expect(screen.getByText('The chromatic scale')).toBeTruthy();
   expect(
     screen.getByText(
@@ -1474,7 +1488,7 @@ test("next from series 7's bars shows the chromatic scale card, played; it start
   ).toBeTruthy();
   expect(screen.queryByText(/^The tonic of/)).toBeNull();
   expect(screen.queryByTestId('measure')).toBeNull();
-  expect(screen.queryByText(/^Series 7 · bar/)).toBeNull();
+  expect(screen.queryByText(/^Mary Had a Little Lamb · bars/)).toBeNull();
   expect(play.mock.calls).toEqual(pianoCalls(CHROMATIC));
 
   await press('Start series 8');
@@ -1487,15 +1501,15 @@ test("next from series 7's bars shows the chromatic scale card, played; it start
   expect(pressedKeys()).toEqual([61]);
 });
 
-test("while the chromatic card is open the strip's Next goes into series 8; back from there goes to series 7 with no card", async () => {
-  await renderQuarters();
+test("while the chromatic card is open the strip's Next goes into series 8; back from there goes to Mary Had a Little Lamb with no card", async () => {
+  await renderMarysEnd();
   await press('Next');
   await press('Next');
   expect(settings.get()).toMatchObject({ series: 8, group: 0 });
   expect(screen.getByText('Series 8 · bar 1 of 13')).toBeTruthy();
   await press('Back');
-  expect(settings.get()).toMatchObject({ series: 7, group: 0 });
-  expect(screen.getByText('Series 7 · bars 1–2 of 2')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 3 });
+  expect(screen.getByText('Mary Had a Little Lamb · bars 7–8 of 8')).toBeTruthy();
   expect(screen.queryByText('The C major scale')).toBeNull();
 });
 
@@ -1536,7 +1550,7 @@ test('the scale card draws the scale no smaller than the practice measure, as tw
 });
 
 test("the chromatic card draws the thirteen as the whole scale's four bars where they do not fit as one, the upper C a whole note", async () => {
-  await renderQuarters();
+  await renderMarysEnd();
   await press('Next');
   const bars = cardBars();
   expect(bars).toHaveLength(4);
@@ -1970,12 +1984,21 @@ test('a la carte shows no place dropdown', async () => {
   expect(screen.queryByRole('button', { name: /^Place: / })).toBeNull();
 });
 
-test('the place dropdown lists series 15 to 19 after series 14; choosing series 18 shows its first bar', async () => {
+test('the place dropdown lists series 15 to 19 after series 14, Yankee Doodle after 15 and Ode to Joy after 17; choosing series 18 shows its first bar', async () => {
   await renderPractice();
   await openPlaces();
   const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
   const from = names.indexOf(seriesPlace(14));
-  expect(names.slice(from, from + 6)).toEqual([14, 15, 16, 17, 18, 19].map(seriesPlace));
+  expect(names.slice(from, from + 8)).toEqual([
+    seriesPlace(14),
+    seriesPlace(15),
+    'Song · Yankee Doodle',
+    seriesPlace(16),
+    seriesPlace(17),
+    'Song · Ode to Joy',
+    seriesPlace(18),
+    seriesPlace(19),
+  ]);
   expect(seriesPlace(15)).toBe('Series 15 · Eighths');
   expect(seriesPlace(19)).toBe('Series 19 · Syncopation');
   await press(seriesPlace(18));
