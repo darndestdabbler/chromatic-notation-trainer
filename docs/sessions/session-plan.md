@@ -1920,13 +1920,19 @@ dropdown, with the brief's "got it" progress kept on the device.
 ### Session 66: Write V9's sessions from Demo 9's feedback
 
 1. Register.
-2. Read Demo 9 in `docs/planning/feedback.md` (with the earlier demos'
-   tables, if the operator has filled them in), record in
-   `docs/planning/solution-plan.md` what it changes and the latency and
-   drift measured, and append V9's numbered sessions to this file in full
-   (each at most three work steps, every test run named by its suite),
-   ending with V9's demo and a plan session that writes V10's. Move V9 out
-   of *Later slices*.
+2. Read Demo 9's completed form, `docs/planning/feedback/demo-9.form.json`
+   (its `status` `"submitted"`; each answer at `sections[].fields[].value`,
+   as *Demo feedback through the Form App* in
+   `docs/planning/solution-plan.md` says), write a summary of its answers
+   and measurements under Demo 9's heading in `docs/planning/feedback.md`,
+   record in `docs/planning/solution-plan.md` what it changes and the
+   latency and drift measured, and append V9's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite), ending with V9's demo and a plan session that writes V10's.
+   V9's demo step adds Demo 10's dated heading to `feedback.md` and writes
+   `docs/planning/feedback/demo-10.form.json` for the Form App: a dozen to
+   two dozen targeted test scenarios, the measurements and the closing
+   questions, as that section says. Move V9 out of *Later slices*.
    This session writes the plan and nothing else.
 
 ---
@@ -1935,7 +1941,13 @@ dropdown, with the brief's "got it" progress kept on the device.
 
 Each slice is broken into numbered sessions by the plan session that ends
 the slice before it, from that slice's demo feedback. They are listed here
-so the whole road is visible; none of them is a session yet.
+so the whole road is visible; none of them is a session yet. Every demo
+below gathers its feedback through the Form App: its demo session writes
+`docs/planning/feedback/demo-<n>.form.json`, a dozen to two dozen targeted
+tests with the measurements, beside its heading in
+`docs/planning/feedback.md`, and the plan session after it reads the
+completed form (*Demo feedback through the Form App* in
+`docs/planning/solution-plan.md`).
 
 **Deferred from Demo 1's feedback, for a plan session to place.** The
 *à la carte* menu is placed: sessions 17–18 build it into the one screen,

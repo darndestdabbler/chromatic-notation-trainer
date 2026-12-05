@@ -287,7 +287,11 @@ Vertical slices, each a thin path through core, screen and sound that the
 operator runs on the web and in Expo Go at its end, closed by a **demo and
 feedback step**: the operator writes what to change in
 `docs/planning/feedback.md` under a dated heading, and the next slice's
-sessions are rewritten from it before they start. Tests are written with
+sessions are rewritten from it before they start. From Demo 9 on the
+feedback is gathered through the Form App (see *Demo feedback through the
+Form App* below): the demo session writes a form of a dozen to two dozen
+targeted tests, the operator fills it in, and the plan session reads the
+answers from it. Tests are written with
 each slice; `core-unit` is the run of record from the skeleton on. Session
 2 writes V0 and V1 as numbered sessions in full and the rest as a heading,
 a scope line and the demo. Brief §4 has each session's detail. Numbering:
@@ -969,6 +973,43 @@ changed:
   the DNS record at DreamHost after it lands.
 - The curriculum map, the oracle with Demo 9, and the V9 plan session move
   to 64, 65 and 66.
+
+### Demo feedback through the Form App (2026-12-05, after session 65)
+
+The operator asked that demo feedback be gathered through the Form App
+(`https://formapp.darndestdabbler.org/`, source
+`https://github.com/darndestdabbler/html-json-form-app`), a static page
+that opens a `.form.json` file, takes structured answers and saves them
+back into the same JSON. Demos 5–8 left their measurement tables empty;
+a short form of targeted tests, each with a result to choose, asks for
+less and is read back exactly. From Demo 9 on:
+
+- **The demo session** writes, beside the dated heading in
+  `docs/planning/feedback.md` (how to run the demo, what it shows),
+  `docs/planning/feedback/demo-<n>.form.json`, valid against the Form
+  App's `schemas/form-schema.json`: **a dozen to two dozen targeted test
+  scenarios, never more**, each a required radio (*Works as described*,
+  *Works, but something is off*, *Does not work*, *Did not test*) whose
+  question says what to do and what to expect, with an optional notes
+  field shown once a result is chosen; the slice's measurements (tap to
+  sound, a head lit before it is heard, drift with the Metronome) as
+  optional fields; a closing question on the change that matters most and
+  one for anything else; and a `navigation` entry for each section. The
+  heading in `feedback.md` points to the form instead of carrying a table.
+- **The operator** opens the Form App, chooses the file, fills it in
+  (saving and reopening as needed), presses **Mark Feedback as Complete**,
+  and saves the completed copy over the form in the repository (or says
+  where it was saved).
+- **The plan session** reads the completed form (`status` `"submitted"`;
+  each answer at `sections[].fields[].value`), writes a summary of its
+  answers and measurements under the demo's heading in `feedback.md`,
+  records what it changes here, and plans the next slice from it. Where an
+  answer needs another look it may set a field's `followUp.note` and hand
+  the form back before planning.
+
+Demo 9's form, `docs/planning/feedback/demo-9.form.json` (18 tests, the
+three measurements and two open questions), was written after session 65
+closed, from its Demo 9 heading.
 
 ## Open points for the operator
 

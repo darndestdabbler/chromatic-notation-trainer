@@ -1196,20 +1196,20 @@ program, on the **piano** and then on the **mandolin**:
   every mark and puts the learner back at series 1, the instrument, the
   notation and every other setting kept.
 
-**Measure and write down**, on the phone and on the web:
+**Measure**, on the phone and on the web: **tap to sound** (the delay
+from a tap on a note to its sound); **lit before heard** (whether any
+head is lit before its note is heard, on the new songs and series 15–19
+above all); and **drift** (with the **Metronome** on, over one minute at
+1x, 60 beats a minute, how far the clicks drift from a reference
+metronome started with them).
 
-- **tap to sound**: the delay from a tap on a note to its sound;
-- **lit before heard**: whether any head is lit before its note is heard,
-  on the new songs and series 15–19 above all;
-- **drift**: with the **Metronome** on, over one minute at 1x (60 beats a
-  minute), how far the clicks drift from a reference metronome started
-  with them.
-
-| | Tap to sound | A head lit before it is heard? | Drift over a minute at 1x (Metronome on) |
-|---|---|---|---|
-| Phone (development build) | | | |
-| Web | | | |
-
-**Feedback.** The operator writes Demo 9's feedback under this heading,
-and fills in the table above, before session 66, which plans from it.
+**Feedback, through the Form App.** Demo 9's tests and measurements are
+in [`feedback/demo-9.form.json`](feedback/demo-9.form.json): eighteen
+targeted tests, each saying what to do and what to expect, with a result
+to choose, then the three measurements and two open questions. Open
+<https://formapp.darndestdabbler.org/>, press **Choose a Form File**, pick
+the file, fill it in (saving and reopening as needed), press **Mark
+Feedback as Complete**, and save the completed copy over the form in the
+repository, or say where it was saved. Session 66 reads the answers from
+it, writes their summary under this heading, and plans V9 from them.
 
