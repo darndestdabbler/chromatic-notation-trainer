@@ -1790,7 +1790,7 @@ enable the dozenal clef and Oval-4-369 a key signature in the
 `notehead-chords` style, its scale from the tonic with a separator after
 it; Kite 4-369 enables neither. The engine's drawing of them, read from
 its source at the pinned ref (`v1.2.0`) and the fixtures' `.ly` files, is
-the reference; the oracle compares them in session 64.
+the reference; the oracle compares them in session 65.
 
 1. Register.
 2. Core `pack/`: the loader reads the pack's `clef` and
@@ -1839,7 +1839,38 @@ key signature come onto the practice staff.
    from it opens series 1; series 4's bar on a 360 by 640 window within a
    tenth of its size before.
 
-### Session 63: The curriculum map, with progress and reset (V8 S6)
+### Session 63: A Coming Soon page at notationtrainer.darndestdabbler.org
+
+Inserted after session 62 by the operator's choice (2026-12-05). The
+trainer's address is settled, `notationtrainer.darndestdabbler.org`, and
+the operator's blog post "The Notion of a New Notation", which is about to
+be pointed out on the Music Notation Project's forum, can link it now and keep
+the link when V12's web export takes the address over. Until then the
+address serves one static page. Nothing in the app changes.
+
+1. Register.
+2. `site/index.html`, with `site/trainer.png` a copy of
+   `docs/images/trainer.png`: one page with no script, readable on a
+   phone and in light and dark, that says the Chromatic Notation Trainer
+   is coming soon, says in a sentence what it is (from the README's
+   opening), shows the practice screen with the README's caption and alt
+   text, and links the source on GitHub and the Configurator at
+   `https://configurator.darndestdabbler.org/`.
+3. `.github/workflows/pages.yml`, after the Configurator's: deploys
+   `site/` to GitHub Pages by hand and on a push to `main` that changes
+   `site/**`, with a comment that V12's web export session deploys the web
+   build in its place. The README's paragraph saying the web build is not
+   hosted yet gains the address and that it shows a Coming Soon page for
+   now.
+
+After the session lands, the operator turns Pages on with GitHub Actions
+as its source and `notationtrainer.darndestdabbler.org` as its custom
+domain (a workflow-deployed site takes its domain from that setting, not
+from a `CNAME` file), runs the workflow, adds a CNAME record at DreamHost
+from `notationtrainer` to `darndestdabbler.github.io`, and turns on
+Enforce HTTPS once GitHub's certificate is issued.
+
+### Session 64: The curriculum map, with progress and reset (V8 S6)
 
 The progress screen (`apps/trainer/src/app/progress.tsx`) says only where
 the learner is. It becomes the curriculum map, grown from session 52's
@@ -1865,7 +1896,7 @@ dropdown, with the brief's "got it" progress kept on the device.
    it; Reset asks, then clears; Got it marks series 4 and the dropdown and
    the map show it.
 
-### Session 64: The oracle over the clef, the key signature and the new songs, and Demo 9 (V8 S7)
+### Session 65: The oracle over the clef, the key signature and the new songs, and Demo 9 (V8 S7)
 
 1. Register.
 2. `packages/core/oracle/oracle.test.ts` (suite `core-oracle`): beside the
@@ -1884,9 +1915,9 @@ dropdown, with the brief's "got it" progress kept on the device.
    mandolin, and the table for the operator to measure the delay from a
    tap to its sound, whether a head is lit before it is heard, and, with
    the Metronome on, the drift over a minute at 1x, on the phone and the
-   web. The operator writes Demo 9's feedback under it before session 65.
+   web. The operator writes Demo 9's feedback under it before session 66.
 
-### Session 65: Write V9's sessions from Demo 9's feedback
+### Session 66: Write V9's sessions from Demo 9's feedback
 
 1. Register.
 2. Read Demo 9 in `docs/planning/feedback.md` (with the earlier demos'
@@ -1960,7 +1991,8 @@ operator submits); README, a guide page per screen, CHANGELOG and
 `version.json` set to 1.0.0. The web link: the operator's word
 (2026-12-03) is that the trainer will be live on GitHub, as the
 Configurator is on GitHub Pages; its address is
-`notationtrainer.darndestdabbler.org` (the operator, 2026-12-05).
+`notationtrainer.darndestdabbler.org` (the operator, 2026-12-05), which
+shows session 63's Coming Soon page until the web export deploys there.
 Then the release session, headed `Release 1.0.0 (release: 1.0.0)` with no
 steps. **Proposed version: 1.0.0, major** — the first public release; no
 release comes before it.
