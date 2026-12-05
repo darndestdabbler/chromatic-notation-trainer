@@ -1222,23 +1222,36 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "1f30f92706ebef515e760e05e59f3033e0f36857",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
       "frameworkVersion": "3.41.0",
+      "startCommit": "1f30f92706ebef515e760e05e59f3033e0f36857"
+    },
+    {
+      "number": 57,
+      "title": "Write V8's sessions from Demo 8's feedback",
+      "status": "in-progress",
+      "startedAt": "2026-12-04T06:39:07.941000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "frameworkVersion": "3.42.2",
+      "startCommit": "6512ae96dbd29c02dfa953b51708d457dba75219",
+      "completedAt": null,
+      "verificationVerdict": "VERIFIED",
       "verification": {
         "rounds": 1,
         "verifierModel": "gpt-6.1-terra",
         "verifierProvider": "openai",
         "transport": "api"
       }
-    },
-    {
-      "number": 57,
-      "title": "Write V8's sessions from Demo 8's feedback",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
     }
   ]
 }

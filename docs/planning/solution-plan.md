@@ -335,7 +335,13 @@ and Demo 8 (56); session 57 writes V8's sessions from Demo 8's feedback.
 Session 50, inserted among them at the operator's request (2026-12-03),
 rewrites the README: the screenshot, the trainer's place among the
 platform's four projects, that it is a work in progress, and the work
-ahead.
+ahead. V8, the rest of the whole curriculum, is sessions 58–64: the
+sixteenths drawn at every other bar's size, with a guard over every
+series (58, from Demo 8's feedback), the later songs in the core (59) and
+on the screen (60), the pack's clef and key signature drawn (61), the key
+lesson (62), the curriculum map with progress and reset (63), and the
+oracle over the new drawing with Demo 9 (64); session 65 writes V9's
+sessions from Demo 9's feedback.
 Each later slice ends the same way, with a plan session writing the next.
 
 | Slice | Sessions | Key deliverables | Demo |
@@ -349,7 +355,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V5 The graph and the lead-in | 6 (36–41), then plan session 42 | the rhythm graph restyled after the operator's reference (a waveform peaking at each note's start over a faint beat and half-beat grid, a moving window of three lit bars as the cursor, a hollow ball over unsounded time, a light blue or green flash at each note's start), shown in a short demo of its own; a lead-in before every pass, counted by a count-in digit over the graph, its clicks heard only with the Metronome on, which governs every click and carried on by the graph's beat numbers, a full bar by default or the bar's last two beats as the learner chooses; a compact screen (the staff at 70% of the width, the graph 2½ staff spaces with 14 dp numbers, shorter keys, larger string names on the fretboard) and the Metronome beside the instrument; ledgers behind the heads and the hollows filled white; Manual Touch mode, entered by a tap on a note and left by Play | 6: the restyled loop with its lead-in and the rest of Demo 5, piano and mandolin, latency and drift measured again |
 | V6 The first song | 5 (43–47), then plan session 48 | a tap choosing the note under it, on the measure and the scale card, so Manual Touch works as asked (from Demo 6's feedback); songs of the first series and the song gate; the song's parts, keys and passes in the core; song screen with parts, cursor, key chooser, practised as Listen then Your turn with the count-in and the rhythm graph; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
-| V8 The rest of the whole curriculum | about 4 | the later series' songs; the key lesson in full; the curriculum map with "got it" progress on the device, and reset | 9: everything, two instruments, one notation |
+| V8 The rest of the whole curriculum | 7 (58–64), then plan session 65 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
 | V9 Packs and the second notation | 3 | `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle | 10: the same exercises in Oval-4-369, switched by URL |
 | V10 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 11: one exercise on three borrowed instruments |
 | V11 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 12: a teacher's program opened on the phone and the web |
@@ -890,6 +896,55 @@ What changed:
   become V9, V10, V11 and V12, their demos 10 to 12. Sections above
   written before this name them by their old numbers. Session 52's
   dropdown is the first form of V8's map.
+
+### Demo 8 feedback (2026-12-05, session 57)
+
+From Demo 8 (`docs/planning/feedback.md`), given in chat during session
+57. Demo 7's fixes and the later series looked **much better**; the
+operator asked for one change, and for it to hold everywhere:
+
+1. **Series 18 at the others' size**: on series 18, *Sixteenths*, the
+   whole staff, noteheads included, is drawn smaller than on the other
+   series, and the heads are harder to see; it is to be drawn at the size
+   the others are. No other series is to shrink so, nor any series added
+   later.
+
+Session 57 measured it: series 18's groups are drawn at half the size of
+series 4's (0.50) in every bundled notation on both instruments, and every
+other series at 0.98–1.01. The cause is systematic: `phraseScene` sets
+notes apart in proportion to their time, and where one note's time gives
+it less room than its heads and an eighth's gap need — a sixteenth's does
+— it widens the spacing of the whole bar, which the screen then fits to
+the same width at half the size. Any phrase with a sixteenth shrinks so:
+à la carte's *Sixteenths* rhythm, and any later series or song.
+
+**Measured.** Nothing in the tables: Demo 5's, 6's, 7's and 8's (tap to
+sound, a head lit before it is heard, the drift over a minute at 1x with
+the Metronome on) are all empty. Demo 9 asks for all three again.
+
+What changed:
+
+- **V8 opens with the fix** (session 58): a note is given the room its
+  time gives it or the room its own heads need, whichever is more, so a
+  sixteenth widens only its own place and the bar keeps every other bar's
+  size; the rhythm graph's beats follow the heads, so it still lines up
+  under them; and a test over every series in `curriculum.json`, every
+  bundled notation and both instruments holds each group's size to
+  series 4's, so a series added later is held to it too.
+- **The rest of V8 as outlined**, cut into sessions: the later songs in
+  the core — the roots of I, IV and V and the melody as parts beside the
+  root and root and fifth, and three public domain songs, *Mary Had a
+  Little Lamb* after series 7, *Yankee Doodle* after series 15 and *Ode to
+  Joy* after series 17, each offering the parts the song gate passes (59);
+  those songs on the screen (60); the pack's dozenal clef and key
+  signature drawn by the core where the pack enables them (61); the key
+  lesson, grown from the scale card (62); the curriculum map, grown from
+  the progress screen and session 52's dropdown, with "got it" progress on
+  the device and reset (63); and `core-oracle` over the clef, the key
+  signature and the new songs, with Demo 9 (64). Session 65 writes V9's
+  sessions from Demo 9's feedback.
+- **The later slices keep their numbers**: V9 packs and the second
+  notation to V12 the release, their demos 10 to 12.
 
 ## Open points for the operator
 

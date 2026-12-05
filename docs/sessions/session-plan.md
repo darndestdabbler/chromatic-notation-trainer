@@ -1669,6 +1669,235 @@ before series 15, as `cardBefore` gives it after the chromatic series 14.
    of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 58: A bar with sixteenths at every other bar's size (V8 S1, from Demo 8's feedback)
+
+Demo 8's item 2 (`docs/planning/feedback.md`): on series 18, *Sixteenths*,
+the whole staff, heads included, is drawn smaller than on the other
+series. Session 57 measured it at half the size of series 4's, every
+other series at 0.98–1.01, and found the cause systematic:
+`phraseScene` (`packages/core/src/notation/scene.ts`) sets notes apart in
+proportion to their time, and where a note's time gives it less room than
+its heads and an eighth's gap need (a sixteenth's does) it raises the
+spacing of the whole bar, which the screen then fits to the same width.
+The operator asked that no other series, nor any added later, shrink so.
+
+1. Register.
+2. Core `notation/scene.ts`: in place of the floor that widens every
+   note's spacing, each note is set apart by the room its time gives it at
+   the spacing, or by the room its own heads, its dot and an eighth's gap
+   need, whichever is more, so a short note widens only its own place; a
+   bar is as wide as its notes' places. A phrase none of whose notes falls
+   short is laid out exactly as now. Tests in
+   `packages/core/test/notation/scene.test.ts` (suite `core-unit`): the
+   4/4 bar `c'16 c'16 c'16 c'16 c'4 c'4 c'4` in Kite 4-369 and Oval-4-369
+   is no wider than one and a half times a bar of four quarters, its notes
+   in order, no two notes' boxes overlapping, and its quarters set apart
+   as a bar of quarters' are; bars of whole notes, halves, quarters and
+   beamed eighths, and a two-bar group at spacing 0.6, as before. And the
+   guard, in `packages/core/test/curriculum/curriculum.test.ts` (suite
+   `core-unit`): every bar of every series' exercise in `curriculum.json`
+   — so a series added later is held to it too — for a run of seeds, on
+   piano and mandolin, in all four bundled notations, laid out alone at
+   spacing 1, is no wider than 1.1 times a 4/4 bar of four quarters in the
+   same notation.
+3. Core `notation/scene.ts` and `notation/rhythmGraph.ts`: each line of a
+   scene gives its notes' and rests' onsets, in beats, with their x; and
+   `rhythmGraphSvg` takes those places, optionally, and draws each beat
+   between the places of the onsets about it, so its bars, ball and flash
+   stay under the heads where a short note has widened its place; given
+   none, the beats are even as now. Tests in
+   `packages/core/test/notation/scene.test.ts` and
+   `packages/core/test/notation/rhythmGraph.test.ts` (suite `core-unit`):
+   the sixteenths bar's onsets at its heads' x; the graph's attack for each
+   sixteenth under its head; even beats with no places given, unchanged.
+4. App `src/app/index.tsx` and `src/layout/centreBar.ts`: `staffMeasure`
+   hands the line's onsets, moved with the heads as `centreBar` moves
+   them, to the rhythm graph. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` and `centreBar.test.ts` (suite
+   `app-check`): on a 360 by 640 window series 18's measure is drawn at
+   series 4's scale or within a tenth of it, every head between its own
+   bar lines, the graph's lit bar for each sixteenth under its head; series
+   4's measure and graph as before; centring moves the onsets with the
+   heads.
+
+### Session 59: The later songs, in the core (V8 S2)
+
+The brief's songs after the series (§1): early on the student holds the
+root, then root and fifth, then the roots of I, IV and V, in the melody's
+own rhythm while the app plays the melody; from three pitches on they may
+take the melody. *Frère Jacques* follows series 3 with the first two
+parts; three more songs follow the series whose pitches and rhythms they
+need, each typed by hand in C major, 4/4, on the downbeat, and released
+CC0 with the repository as *Frère Jacques* is.
+
+1. Register.
+2. Core `curriculum/songs.ts`: `Part` grows `roots` (the roots of I, IV and
+   V under the melody, in its rhythm or in halves and wholes) and `melody`
+   (the student plays the melody while the app plays the roots); a song
+   lists the parts it offers, the root always among them, and
+   `songParts(id)` gives them in that order; `songIn` gives, for `melody`,
+   the roots as the app's voice and the melody as the student's, and fits
+   the octave over every voice the song has. Tests in
+   `packages/core/test/curriculum/songs.test.ts` (suite `core-unit`):
+   *Frère Jacques* offers root and root and fifth, as now; a song's
+   `melody` part gives the roots as the app's voice; a part a song does not
+   offer is a RangeError naming it.
+3. Core `curriculum/songs.ts`: *Mary Had a Little Lamb* after series 7,
+   *Yankee Doodle* after series 15 (Eighths) and *Ode to Joy* after series
+   17 (Dotted rhythms), each with the root, root and fifth, the roots of I,
+   IV and V and the melody, its source and licence noted. The song gate
+   widened: the root part one pitch, root and fifth two, the roots at most
+   the three roots of I, IV and V; the student's parts use only the note
+   values, dots, rests and ties the series up to the song's teach, taken
+   from each series' rhythm type, so the later series count; the melody
+   offered only from series 5 on (three pitches). Tests in
+   `packages/core/test/curriculum/songs.test.ts` and
+   `packages/core/test/curriculum/curriculum.test.ts` (suite `core-unit`):
+   the gate over every song; each new song in each of piano's and the
+   mandolin's three keys in range; `programPlaces()` twenty-three places
+   with each song after its series; `nextGroup` from series 7's, 15's and
+   17's last group into its song, and from the song's last into the next
+   series.
+
+### Session 60: The later songs on the screen (V8 S3)
+
+1. Register.
+2. App `src/settings/settingsStore.ts`: the part kept for the song may be
+   `roots` or `melody`; a part the song played does not offer is read
+   back as its root. Jest tests in
+   `apps/trainer/__tests__/settingsStore.test.ts` (suite `app-check`).
+3. App `src/app/index.tsx` and `src/player/exercisePlayer.ts`: the
+   **Part** chip steps through the song's parts in its order — Root, Root
+   and fifth, Roots (I, IV, V), Melody — showing only those it offers; the
+   app's voice on the upper staff and the student's under it, with
+   **Melody** the roots above and the melody below, *Listen* sounding both
+   and *Your turn* the app's voice alone; the dropdown listing the four
+   songs after their series; **Next** and **Back** through each song as
+   through *Frère Jacques*; a song's group drawn at session 58's size,
+   *Yankee Doodle*'s and *Ode to Joy*'s eighths and dots included. Jest
+   tests in `apps/trainer/__tests__/index.test.tsx` and
+   `exercisePlayer.test.ts` (suite `app-check`), with the fake audio clock:
+   Next from series 7's last group shows *Mary Had a Little Lamb*; the Part
+   chip offers four parts there and two on *Frère Jacques*; with Melody,
+   Your turn sounds the roots alone and lights the melody's heads in their
+   time.
+
+### Session 61: The pack's clef and key signature, drawn by the core (V8 S4)
+
+Left out of the practice staff since Demo 1, by the operator's choice,
+until the key lesson. Of the bundled packs Oval-3-3579 and Oval-3-48
+enable the dozenal clef and Oval-4-369 a key signature in the
+`notehead-chords` style, its scale from the tonic with a separator after
+it; Kite 4-369 enables neither. The engine's drawing of them, read from
+its source at the pinned ref (`v1.2.0`) and the fixtures' `.ly` files, is
+the reference; the oracle compares them in session 64.
+
+1. Register.
+2. Core `pack/`: the loader reads the pack's `clef` and
+   `keys.keySignature` into the `Notation`, typed, enabled or not, and
+   refuses with the typed error a kind or style the core does not draw.
+   Tests in `packages/core/test/pack/notation.test.ts` (suite
+   `core-unit`): each bundled pack's clef and key signature as its config
+   gives them; an unknown clef kind and key signature style refused,
+   named.
+3. Core `notation/scene.ts` and `notation/svg.ts`: `phraseScene` given
+   `signature: true` draws, before the first bar of each line, the clef
+   where the pack enables it and the key signature of the phrase's key
+   where the pack enables it, each with its gutter, as the engine does;
+   without it, nothing moves. Tests in
+   `packages/core/test/notation/scene.test.ts` and `svg.test.ts` (suite
+   `core-unit`): Oval-3-3579's dozenal clef before the first bar; Oval-4-369's
+   key signature of C and of G, its heads at the scale's places and the
+   separator after them; Kite 4-369 with neither; the notes after them
+   moved on by their width.
+
+### Session 62: The key lesson (V8 S5)
+
+The brief's key lesson in full: the scale on this staff, the pack's key
+signature if enabled, the same tune in two keys; with it the clef and the
+key signature come onto the practice staff.
+
+1. Register.
+2. Core `curriculum/key.ts`: `keyLesson(key, instrument)`, the lesson's
+   phrases: the key's scale from its tonic, as the scale card's, and
+   *Frère Jacques*' first four bars in the key and in the next of the
+   instrument's three keys. Tests in
+   `packages/core/test/curriculum/key.test.ts` (suite `core-unit`): C
+   major's lesson on piano, its tune in C and G; G major's on the
+   mandolin, in G and D; each in the instrument's range.
+3. App `src/app/index.tsx` (and `src/layout/fitMeasure.ts` if the fit
+   needs it): the scale card before series 1, 8 and 15 grown into the key
+   lesson — the scale drawn with the clef and key signature where the pack
+   enables them, heard and lit note by note as now; under it the same tune
+   in two keys, each with its signature, played on a tap; Next going on
+   into the series as from the card — and the practice staff drawing the
+   clef and key signature before its first bar where the pack enables
+   them, the room for them taken so a bar keeps its size within a tenth.
+   Jest tests in `apps/trainer/__tests__/index.test.tsx` (suite
+   `app-check`): the lesson before series 1 in Oval-4-369 shows the key
+   signature and in Kite 4-369 none; a tap on each tune plays it; Next
+   from it opens series 1; series 4's bar on a 360 by 640 window within a
+   tenth of its size before.
+
+### Session 63: The curriculum map, with progress and reset (V8 S6)
+
+The progress screen (`apps/trainer/src/app/progress.tsx`) says only where
+the learner is. It becomes the curriculum map, grown from session 52's
+dropdown, with the brief's "got it" progress kept on the device.
+
+1. Register.
+2. App `src/settings/settingsStore.ts`: the places the learner has marked
+   "got it", by series id and song id, kept on the device with the rest;
+   `resetProgress()` clearing the marks and putting the learner back at
+   series 1's first group, keeping the instrument, the notation and every
+   other setting. Jest tests in
+   `apps/trainer/__tests__/settingsStore.test.ts` (suite `app-check`):
+   marks kept and read back; an unknown place's mark dropped on reading;
+   reset clears the marks and the place and keeps the rest.
+3. App `src/app/progress.tsx` and `src/app/index.tsx`: the map lists
+   `programPlaces()` in order, the current place marked and each with its
+   "got it" mark, a press on a place jumping there as the dropdown does,
+   and a **Reset** button asking before it clears; on the practice
+   screen a **Got it** button on the strip marks the current place (shown
+   marked when it is), and the dropdown shows the marks. Jest tests in
+   `apps/trainer/__tests__/progress.test.tsx` and `index.test.tsx` (suite
+   `app-check`): the map's places and marks; a press on series 12 opens
+   it; Reset asks, then clears; Got it marks series 4 and the dropdown and
+   the map show it.
+
+### Session 64: The oracle over the clef, the key signature and the new songs, and Demo 9 (V8 S7)
+
+1. Register.
+2. `packages/core/oracle/oracle.test.ts` (suite `core-oracle`): beside the
+   phrases there now, Oval-3-3579's dozenal clef, Oval-4-369's key
+   signature in C and G (Oval-4-369 under the oracle for these phrases
+   alone, V9 widening it to every phrase), and the three new songs'
+   melodies and parts in piano's keys, compared with the engine on
+   LilyPond 2.24.2 and 2.26.0. Suite `core-unit` runs unchanged.
+3. Add a dated *Demo 9* heading to `docs/planning/feedback.md`: how to run
+   it (from `apps/trainer`, the web, and the Samsung's development build
+   as in Demo 8), and what to look at — series 18 at the others' size and
+   its graph under its heads; the three new songs and their parts, Roots
+   and Melody among them; the key lesson before series 1, 8 and 15, and
+   the clef and key signature on the practice staff in the notations that
+   enable them; the curriculum map with Got it and Reset — on piano and
+   mandolin, and the table for the operator to measure the delay from a
+   tap to its sound, whether a head is lit before it is heard, and, with
+   the Metronome on, the drift over a minute at 1x, on the phone and the
+   web. The operator writes Demo 9's feedback under it before session 65.
+
+### Session 65: Write V9's sessions from Demo 9's feedback
+
+1. Register.
+2. Read Demo 9 in `docs/planning/feedback.md` (with the earlier demos'
+   tables, if the operator has filled them in), record in
+   `docs/planning/solution-plan.md` what it changes and the latency and
+   drift measured, and append V9's numbered sessions to this file in full
+   (each at most three work steps, every test run named by its suite),
+   ending with V9's demo and a plan session that writes V10's. Move V9 out
+   of *Later slices*.
+   This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -1697,16 +1926,9 @@ and cut the whole curriculum in two: V7 is the fixes and the later rhythms
 with their series (sessions 49–57 above, session 50, the README, inserted
 among them by the operator's request), the rest of the whole curriculum is
 V8, and the slices after it moved back by one, the release now V12.
-
-**V8 — The rest of the whole curriculum (about 4 sessions).** A song
-after each later series, from series 4 on, through the song gate, with the
-brief's parts as the series allow (the roots of I, IV and V; the melody
-from three pitches on); the key lesson in full (the scale on this staff,
-the pack's key signature if enabled, the same tune in two keys), with the
-dozenal clef and the scale column left for it; the curriculum map, grown
-from session 52's dropdown and the progress screen, with "got it" progress
-on the device, and reset. *Demo 9:* everything, two instruments, one
-notation.
+Demo 8's feedback opened V8 with the sixteenths fix (session 58), and V8
+moved out of this list: it is sessions 58–65 above, the slices below
+keeping their numbers.
 
 **V9 — Packs and the second notation (about 3 sessions).** Creates
 `packages/packs` and adds it to `workspaces`; `build.mjs` and suite

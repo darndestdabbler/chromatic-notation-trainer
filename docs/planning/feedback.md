@@ -1106,3 +1106,34 @@ program:
 **Feedback.** The operator writes Demo 8's feedback under this heading,
 and fills in the table above, before session 57, which plans from it.
 
+Given in chat during session 57 (the operator, 2026-12-05):
+
+1. **Much better.** Demo 7's fixes and the later series looked good;
+   nothing else in Demo 8's list was remarked on.
+2. **Series 18 drawn smaller.** On series 18, *Sixteenths*, the whole
+   staff, noteheads included, is drawn smaller than on the other series,
+   and the heads are harder to see. It is to be drawn at the size the
+   others are. And no other series is to have the same problem, nor is
+   any series added later to come out smaller through the same cause in
+   the code.
+
+**Measured in session 57.** The width `phraseScene` lays each series'
+groups out at, for eight seeds, on piano and mandolin, in all four
+bundled notations, turned into the size the screen draws them at (the
+share of the column a group is fitted to over its width), relative to
+series 4's: series 18 at **0.50** in every notation and on both
+instruments, every other series, 1–17 and 19, at 0.98–1.01. The song's
+two-bar groups, at a one-bar group's share, are at 0.50 as Demo 7 showed
+them. The cause is systematic, in the core: `phraseScene`
+(`packages/core/src/notation/scene.ts`) sets notes apart in proportion to
+their time, and when any note's time gives it less room than its heads
+and an eighth's gap need — a sixteenth's does — it widens the spacing of
+the **whole bar** to suit that note; the screen then fits the twice-wide
+bar to the same width, so everything in it is drawn at half the size.
+Any phrase with a sixteenth would shrink so: à la carte's *Sixteenths*
+rhythm, and any series or song added later.
+
+**Not measured.** Demo 8's table, like Demo 5's, 6's and 7's, was not
+filled in: no tap-to-sound delay, no word on a head lit before it is
+heard, no drift.
+
