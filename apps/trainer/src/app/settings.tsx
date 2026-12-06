@@ -4,7 +4,7 @@ import type { LeadIn } from '@cnt/core';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { SPEEDS } from '@/player/exercisePlayer';
-import { INSTRUMENTS, settings, useSettings, type Mode } from '@/settings/settingsStore';
+import { CHOICES, settings, useSettings, type Mode } from '@/settings/settingsStore';
 
 const MODES: [Mode, string][] = [
   ['program', 'Training program'],
@@ -16,7 +16,7 @@ const LEAD_INS: [LeadIn, string][] = [
 ];
 
 /**
- * The settings this device keeps: the practice mode, the instrument, the
+ * The settings this device keeps: the practice mode, the instrument (or Touch), the
  * player's speed, the count-in's length and the palette, and the way to the
  * pack screen. It scrolls, so a short window (a phone on its side) reaches
  * every setting.
@@ -39,7 +39,7 @@ export default function SettingsScreen() {
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Instrument</Text>
-        {INSTRUMENTS.map((i) => (
+        {CHOICES.map((i) => (
           <Choice
             key={i.id}
             label={i.name}

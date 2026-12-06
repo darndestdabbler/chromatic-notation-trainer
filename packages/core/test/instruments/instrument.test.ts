@@ -149,6 +149,18 @@ test("fingeringSvg marks a stopped note on each string at its fret: B3, G4, C5, 
   }
 });
 
+test("fingeringSvg with no pitch draws each instrument with nothing marked, the picture otherwise as with one", () => {
+  const viewBox = (s: string) => s.match(/viewBox="([^"]+)"/)![1];
+  const span = { lowest: 48, highest: 72 };
+  const keyboard = fingeringSvg(piano, undefined, span);
+  assert.deepEqual(pressed(keyboard), []);
+  assert.deepEqual(drawn(keyboard), drawn(fingeringSvg(piano, 60, span)));
+  assert.equal(viewBox(keyboard), viewBox(fingeringSvg(piano, 60, span)));
+  const fretboard = fingeringSvg(mandolin);
+  assert.deepEqual(marked(fretboard), []);
+  assert.equal(viewBox(fretboard), viewBox(fingeringSvg(mandolin, 67)));
+});
+
 test("fingeringSvg throws an InstrumentError for F#3 and C6, just outside the mandolin's range", () => {
   for (const written of [54, 84]) {
     assert.throws(

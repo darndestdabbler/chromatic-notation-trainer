@@ -64,6 +64,16 @@ test('the instrument is chosen and kept: the mandolin, then the piano', async ()
   expect((await kept()).instrument).toBe('piano');
 });
 
+test('Touch is listed beside the instruments, chosen and kept', async () => {
+  await render(<SettingsScreen />);
+  expect(button('Touch').props.accessibilityState).toMatchObject({ selected: false });
+  await fireEvent.press(button('Touch'));
+  expect(button('Touch').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Piano').props.accessibilityState).toMatchObject({ selected: false });
+  expect(settings.get().instrument).toBe('touch');
+  expect((await kept()).instrument).toBe('touch');
+});
+
 test('the notation pack button opens the pack screen', async () => {
   await render(<SettingsScreen />);
   await fireEvent.press(button('Notation pack'));

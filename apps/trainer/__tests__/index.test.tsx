@@ -2809,3 +2809,207 @@ test("a la carte the rhythm row offers the later series' rhythm types: each draw
   expect(button('Fewer notes').props.accessibilityState.disabled).toBeFalsy();
   expect(button('More notes').props.accessibilityState.disabled).toBeFalsy();
 });
+/** The touch instrument's buttons, by written pitch, low to high; none where it is not drawn. */
+function touchKeys(): number[] {
+  const drawn = screen.queryByTestId('touch');
+  if (!drawn) return [];
+  return [...(drawn.props as Drawn).xml.matchAll(/<g id="touch-(\d+)"/g)].map((m) => Number(m[1]));
+}
+const PORTRAIT = { width: 360, height: 640 };
+
+test.each([
+  ['640 by 360', LANDSCAPE, 76],
+  ['360 by 640', PORTRAIT, 72],
+] as const)('with Touch chosen on a %s phone the strip is the touch instrument from C4, not a fingering picture', async (_, window, highest) => {
+  await onWindow(window, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    expect(button('Instrument: Touch')).toBeTruthy();
+    expect(screen.queryByTestId('fingering')).toBeNull();
+    const keys = touchKeys();
+    expect(keys[0]).toBe(60);
+    expect(keys.at(-1)).toBe(highest);
+    expect(keys).toHaveLength(highest - 60 + 1);
+  });
+});
+
+test("Touch's range is set before the count-in and stays through the pass", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderQuarters();
+    const before = touchKeys();
+    expect(before).toEqual(Array.from({ length: 13 }, (_, i) => 60 + i));
+    await press('Play');
+    const lit = new Set<string>();
+    for (let t = 0; t < (IN + 8) * 1000; t += 250) {
+      await advance(250);
+      lit.add(measure().xml);
+      expect(touchKeys()).toEqual(before);
+    }
+    // The pass lit its notes one after another while the range stood still.
+    expect(lit.size).toBeGreaterThan(4);
+  });
+});
+
+test("Touch sounds and preloads the piano's bank", async () => {
+  await act(() => settings.update({ instrument: 'touch' }));
+  await renderPractice();
+  expect(preload.mock.calls.at(-1)![0]).toEqual(bankSamples('piano'));
+  await press('Play');
+  const written = midiNumber(fixedExercise().bars[0][0].pitch!);
+  const { sample, rate } = bankSample('piano', written);
+  expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
+});
+
+test("Touch's faces are offered in the instrument list with Touch chosen, and each redraws the strip", async () => {
+  await renderPractice();
+  await press('Instrument: Piano');
+  expect(button('Touch')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
+  await press('Touch');
+  expect(settings.get().instrument).toBe('touch');
+  // Heads on a staff by default: each button clipped to its slice of the staff.
+  const xml = () => (screen.getByTestId('touch').props as Drawn).xml;
+  expect(xml()).toMatch(/clip-path="url\(#touch-button\)"/);
+  const faces: [string, (svg: string) => boolean][] = [
+    ['Letters', (svg) => svg.includes('class="colour"') && !svg.includes('clip-path')],
+    ['Large heads', (svg) => !svg.includes('class="colour"') && !svg.includes('clip-path')],
+    ['Heads on a staff', (svg) => svg.includes('clip-path') && !svg.includes('class="colour"')],
+  ];
+  for (const [name, drawn] of faces) {
+    await press('Instrument: Touch');
+    expect(button('Touch').props.accessibilityState).toMatchObject({ selected: true });
+    await press(name);
+    expect(drawn(xml())).toBe(true);
+    await press('Instrument: Touch');
+    expect(button(name).props.accessibilityState).toMatchObject({ selected: true });
+    await press('Instrument: Touch');
+  }
+  expect(settings.get().touchFace).toBe('staff');
+});
+
+test("on a 640 by 360 phone Touch's faces are chosen in the sheet", async () => {
+  await onWindow(LANDSCAPE, async () => {
+    await act(() => settings.update({ instrument: 'touch', series: 5, group: 2 }));
+    await renderPractice();
+    await press('Instrument: Touch');
+    expect(sheetTitle()).toBe('Instrument');
+    await press('Letters');
+    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(settings.get().touchFace).toBe('letters');
+    expect((screen.getByTestId('touch').props as Drawn).xml).toMatch(/class="colour"/);
+  });
+});
+
+test("under Touch a song's part the strip does not hold is not offered, and the screen says to turn the phone where landscape holds it", async () => {
+  // Mary had a little lamb in G: the root on G3 fits from C3 in portrait; the fifth's D4, the roots' and the
+  // melody's (G4 to D5) do not, and landscape holds each.
+  await act(() => settings.update({ instrument: 'touch', series: 7, song: MARY, group: 0, songKey: 'G', songPart: 'root' }));
+  await onWindow(PORTRAIT, async () => {
+    await renderPractice();
+    expect(touchKeys()[0]).toBe(48);
+    await press('Part: Root');
+    expect(settings.get().songPart).toBe('root');
+    expect(button('Part: Root')).toBeTruthy();
+    // The melody kept, the part in hand: never transposed, the strip says to turn the phone.
+    await act(() => settings.update({ songPart: 'melody' }));
+    expect(button('Part: Melody')).toBeTruthy();
+    expect(screen.queryByTestId('touch')).toBeNull();
+    expect(screen.getByTestId('touch-unfit').props.children).toBe('Turn the phone to landscape to play this part on Touch');
+    await screen.unmount();
+  });
+  await onWindow(LANDSCAPE, async () => {
+    await renderPractice();
+    expect(touchKeys()).toEqual(Array.from({ length: 17 }, (_, i) => 60 + i));
+    await press('Part: Melody');
+    expect(settings.get().songPart).toBe('root');
+    await press('Part: Root');
+    expect(settings.get().songPart).toBe('root-and-fifth');
+    await screen.unmount();
+  });
+  // Yankee Doodle's melody in C, E3 to F4, from C3 is wider than either strip.
+  await act(() => settings.update({ series: 15, song: 'yankee-doodle', songKey: 'C', songPart: 'melody' }));
+  await onWindow(PORTRAIT, async () => {
+    await renderPractice();
+    expect(screen.getByTestId('touch-unfit').props.children).toBe('This part is too wide for Touch');
+  });
+});
+
+/** Series 7's pass at 1x, in seconds: its count-in, then two bars of four quarters. */
+const SCALE_PASS = IN + 8;
+/** Milliseconds from Play to when beat `beat` of the pass `pass` (from 0) of series 7 is heard. */
+const scaleHeard = (pass: number, beat: number) => LEAD * 1000 + (pass * SCALE_PASS + IN + beat) * 1000;
+/** Series 7's notes, written, in order: the C major scale. */
+const SCALE = () => fixedExercise(7).bars.flat().map((n) => midiNumber(n.pitch!));
+/** Whether the fingering picture marks a note: a pressed key or a fret's mark. */
+const fingeringMarked = () => {
+  const { xml } = screen.getByTestId('fingering').props as { xml: string };
+  return xml.includes(`fill="${KEY_COLOURS.pressed}"`) || /<circle id="fret-/.test(xml);
+};
+/** The touch buttons ringed as the hint, by written pitch. */
+const touchHinted = () =>
+  (screen.getByTestId('touch').props as Drawn).xml
+    .split('<g id="touch-')
+    .slice(1)
+    .filter((button) => button.includes('class="hint"'))
+    .map((button) => parseInt(button, 10));
+/**
+ * From just after beat `beat` of Listen's bars is heard, on to just after Your turn's first beat is heard: a second at
+ * a time, so the screen renders Your turn's pass before its frames tick it.
+ */
+async function toYourTurn(beat: number) {
+  for (let left = scaleHeard(1, 0) - scaleHeard(0, beat); left > 0; left -= 1000) await advance(Math.min(1000, left));
+}
+
+test.each(['piano', 'mandolin'] as const)(
+  'on the %s the fingering marks the note heard in Listen, and nothing through Your turn',
+  async (instrument) => {
+    await act(() => settings.update({ instrument }));
+    await renderQuarters();
+    await press('Play');
+    for (let beat = 0; beat < 8; beat++) {
+      await advance(scaleHeard(0, beat) + 20 - (beat === 0 ? 0 : scaleHeard(0, beat - 1) + 20));
+      expect(instruction().props.children).toBe('Listen');
+      expect(fingeringMarked()).toBe(true);
+      if (instrument === 'piano') expect(pressedKeys()).toEqual([SCALE()[beat]]);
+    }
+    await toYourTurn(7);
+    for (let beat = 0; beat < 8; beat++) {
+      if (beat > 0) await advance(1000);
+      expect(instruction().props.children).toBe('Your turn');
+      expect(measure().highlighted).toHaveLength(1);
+      expect(fingeringMarked()).toBe(false);
+    }
+    // Paused in Your turn, still nothing.
+    await press('Pause');
+    expect(fingeringMarked()).toBe(false);
+  },
+);
+
+test('under Touch the button of the note heard is ringed in Listen, and none in Your turn', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderQuarters();
+    await press('Play');
+    await advance(scaleHeard(0, 3) + 20);
+    expect(instruction().props.children).toBe('Listen');
+    expect(touchHinted()).toEqual([SCALE()[3]]);
+    await toYourTurn(3);
+    expect(instruction().props.children).toBe('Your turn');
+    expect(measure().highlighted).toHaveLength(1);
+    expect(touchHinted()).toEqual([]);
+  });
+});
+
+test('a tap in Your turn goes into Manual Touch and marks the tapped note', async () => {
+  await renderQuarters();
+  const drawn = measure();
+  await press('Play');
+  await advance(scaleHeard(0, 0) + 20);
+  await toYourTurn(0);
+  expect(instruction().props.children).toBe('Your turn');
+  expect(fingeringMarked()).toBe(false);
+  await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads[5] - drawn.left) * drawn.scale));
+  expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
+  expect(pressedKeys()).toEqual([SCALE()[5]]);
+});

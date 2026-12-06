@@ -43,10 +43,11 @@ export function fretPosition(tuning: number[], frets: number, written: number): 
 
 /**
  * The fretboard of `tuning` with `frets` frets as an SVG string, the place to
- * play `written` marked (see fretPosition, whose RangeError it throws).
+ * play `written` marked (see fretPosition, whose RangeError it throws), or
+ * nothing marked with no pitch given.
  */
-export function fretboardSvg(tuning: number[], frets: number, written: number): string {
-  const { string, fret } = fretPosition(tuning, frets, written);
+export function fretboardSvg(tuning: number[], frets: number, written?: number): string {
+  const position = written === undefined ? undefined : fretPosition(tuning, frets, written);
   const y = (s: number) => MARGIN + (tuning.length - 1 - s) * STRING_GAP; // the highest string on top
   const right = NUT + frets * FRET_WIDTH;
   const top = y(tuning.length - 1);
@@ -63,14 +64,17 @@ export function fretboardSvg(tuning: number[], frets: number, written: number): 
         `text-anchor="middle" fill="#000000">${NAMES[((open % 12) + 12) % 12]}</text>`,
     );
   });
-  const mark =
-    fret === 0
-      ? `fill="none" stroke="${MARK_COLOUR}" stroke-width="2"`
-      : `fill="${MARK_COLOUR}" stroke="#000000" stroke-width="1"`;
-  const markX = fret === 0 ? NAME_WIDTH + OPEN_WIDTH / 2 : NUT + (fret - 0.5) * FRET_WIDTH;
-  parts.push(
-    `<circle id="fret-${string}-${fret}" cx="${markX}" cy="${y(string)}" r="${MARK_RADIUS}" ${mark}/>`,
-  );
+  if (position) {
+    const { string, fret } = position;
+    const mark =
+      fret === 0
+        ? `fill="none" stroke="${MARK_COLOUR}" stroke-width="2"`
+        : `fill="${MARK_COLOUR}" stroke="#000000" stroke-width="1"`;
+    const markX = fret === 0 ? NAME_WIDTH + OPEN_WIDTH / 2 : NUT + (fret - 0.5) * FRET_WIDTH;
+    parts.push(
+      `<circle id="fret-${string}-${fret}" cx="${markX}" cy="${y(string)}" r="${MARK_RADIUS}" ${mark}/>`,
+    );
+  }
   const width = right + MARGIN;
   const height = bottom + MARGIN;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${parts.join("")}</svg>`;

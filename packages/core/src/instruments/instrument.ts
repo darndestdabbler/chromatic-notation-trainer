@@ -102,11 +102,12 @@ export function loadInstrument(json: unknown): Instrument {
 /**
  * The fingering picture for a written pitch, as an SVG string: the keyboard
  * over `span` (the instrument's range unless given), or the whole fretboard,
- * which takes no span. An InstrumentError outside the range.
+ * which takes no span; with no pitch given, nothing marked on it. An
+ * InstrumentError for a pitch outside the range.
  */
-export function fingeringSvg(instrument: Instrument, written: number, span: PitchRange = instrument.range): string {
+export function fingeringSvg(instrument: Instrument, written?: number, span: PitchRange = instrument.range): string {
   const { lowest, highest } = instrument.range;
-  if (!Number.isInteger(written) || written < lowest || written > highest) {
+  if (written !== undefined && (!Number.isInteger(written) || written < lowest || written > highest)) {
     throw new InstrumentError("range", `${written} is outside ${instrument.name}'s range, ${lowest} to ${highest}`);
   }
   return instrument.template === "fretboard"

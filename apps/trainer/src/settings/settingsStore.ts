@@ -13,13 +13,28 @@ import {
   type LeadIn,
   type Part,
   type Place,
+  type TouchFace,
 } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
 import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
 
-/** The instruments the picker offers. */
+/** The instruments with their own banks. */
 export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
+
+/** The touch instrument's choice: an instrument played on the screen. */
+export const TOUCH = 'touch';
+
+/** The instrument list's choices: each instrument, then Touch. */
+export const CHOICES: readonly { id: string; name: string }[] = [
+  ...INSTRUMENTS.map(({ id, name }) => ({ id, name })),
+  { id: TOUCH, name: 'Touch' },
+];
+
+/** The instrument a choice plays: the one with that id, else the piano, whose bank, range and keys Touch takes. */
+export const playedInstrument = (id: string): Instrument => INSTRUMENTS.find((i) => i.id === id) ?? piano;
+
+const TOUCH_FACES: readonly TouchFace[] = ['staff', 'letters', 'heads'];
 
 /** Follow the training program's series, or set the exercise's parameters directly. */
 export type Mode = 'program' | 'a-la-carte';
@@ -84,8 +99,10 @@ export interface Settings {
   click: boolean;
   /** The count-in before every pass: a full bar, unless the learner chooses the bar's last two beats. */
   leadIn: LeadIn;
-  /** The chosen instrument's id. */
+  /** The chosen instrument's id, or TOUCH. */
   instrument: string;
+  /** The touch instrument's face: heads on a staff, letters or large heads. */
+  touchFace: TouchFace;
   /** The places the learner has marked "got it", in the program's order. */
   gotIt: Mark[];
 }
@@ -108,6 +125,7 @@ export const DEFAULT_SETTINGS: Settings = {
   click: false,
   leadIn: 'full',
   instrument: piano.id,
+  touchFace: 'staff',
   gotIt: [],
 };
 
@@ -126,12 +144,27 @@ export function readSettings(text: string | null): Settings {
     const parsed = JSON.parse(text ?? '{}');
     if (typeof parsed === 'object' && parsed !== null) stored = parsed;
   } catch {}
-  const { mode, alaCarte, series, song, group, songKey, songPart, speed, colourblindSafe, click, leadIn, instrument, gotIt } =
-    stored;
+  const {
+    mode,
+    alaCarte,
+    series,
+    song,
+    group,
+    songKey,
+    songPart,
+    speed,
+    colourblindSafe,
+    click,
+    leadIn,
+    instrument,
+    touchFace,
+    gotIt,
+  } = stored;
   // A series the curriculum does not have is the first; a song is kept only after its own series.
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
   const keptSong = songs.find((s) => s.id === song && s.after === kept)?.id ?? null;
-  const played = INSTRUMENTS.find((i) => i.id === instrument) ?? piano;
+  const chosen = CHOICES.find((c) => c.id === instrument)?.id ?? piano.id;
+  const played = playedInstrument(chosen);
   return {
     mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
     alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
@@ -148,7 +181,8 @@ export function readSettings(text: string | null): Settings {
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,
     leadIn: LEAD_INS.includes(leadIn as LeadIn) ? (leadIn as LeadIn) : DEFAULT_SETTINGS.leadIn,
-    instrument: played.id,
+    instrument: chosen,
+    touchFace: TOUCH_FACES.includes(touchFace as TouchFace) ? (touchFace as TouchFace) : DEFAULT_SETTINGS.touchFace,
     gotIt: readMarks(gotIt),
   };
 }

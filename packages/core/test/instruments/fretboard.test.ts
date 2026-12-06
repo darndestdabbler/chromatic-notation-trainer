@@ -96,6 +96,14 @@ test("fretboardSvg draws every mark, open or stopped, outline and all, inside it
   }
 });
 
+test("fretboardSvg with no pitch marks nothing, the fretboard otherwise as with one", () => {
+  const svg = fretboardSvg(GDAE, FRETS);
+  assert.deepEqual(marks(svg), []);
+  assert.doesNotMatch(svg, /<circle/);
+  const marked = fretboardSvg(GDAE, FRETS, 67);
+  assert.equal(svg, marked.replace(/<circle [^>]*\/>/, ""));
+});
+
 test("fretboardSvg marks a stopped note on each string, filled, between its fret and the one before", () => {
   for (const [string, fret, written] of [
     [0, 4, 59], // B3 on the G string

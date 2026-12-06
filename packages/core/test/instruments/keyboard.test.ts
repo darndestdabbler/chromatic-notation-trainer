@@ -124,6 +124,19 @@ test("keyboardSvg presses exactly the asked key, at either end of the range too"
   }
 });
 
+test("keyboardSvg with no key presses none, the keyboard otherwise as with one", () => {
+  const svg = keyboardSvg(C3_C5);
+  const drawn = keys(svg);
+  assert.equal(drawn.length, keys(keyboardSvg(C3_C5, 60)).length);
+  for (const k of drawn) {
+    assert.equal(k.fill, isBlackKey(k.midi) ? KEY_COLOURS.black : KEY_COLOURS.white, `key ${k.midi}`);
+    assert.ok(k.stroke < PRESSED_STROKE, `key ${k.midi}`);
+  }
+  const viewBox = (s: string) => s.match(/viewBox="([^"]+)"/)![1];
+  assert.equal(viewBox(svg), viewBox(keyboardSvg(C3_C5, 60)));
+  assert.deepEqual(names(svg), names(keyboardSvg(C3_C5, 60)));
+});
+
 test("keyboardSvg throws a RangeError for a key outside the range", () => {
   for (const key of [47, 85]) {
     assert.throws(

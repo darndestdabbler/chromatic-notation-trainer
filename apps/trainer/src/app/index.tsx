@@ -20,6 +20,8 @@ import {
   rhythmGraphSvg,
   songParts,
   songs,
+  touchLayout,
+  touchSvg,
   type ExerciseParams,
   type Instrument,
   type Notation,
@@ -30,6 +32,7 @@ import {
   type PitchRange,
   type Place,
   type Rhythm,
+  type TouchFace,
 } from '@cnt/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
@@ -63,6 +66,7 @@ import {
 } from '@/layout/fitMeasure';
 import { isLandscape, landscapeRegions } from '@/layout/landscape';
 import { Tape } from '@/layout/Tape';
+import { touchRange } from '@/layout/touchStrip';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
@@ -86,7 +90,7 @@ import {
   type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
-import { INSTRUMENTS, isGotIt, placeLabel, settings, useSettings } from '@/settings/settingsStore';
+import { CHOICES, isGotIt, placeLabel, playedInstrument, settings, TOUCH, useSettings } from '@/settings/settingsStore';
 
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
@@ -140,6 +144,19 @@ const PART_CAPTIONS: Record<Part, string> = {
   roots: 'Roots (I, IV, V)',
   melody: 'Melody',
 };
+/** The touch instrument's faces, each with its name in the instrument list. */
+const TOUCH_FACES: [TouchFace, string][] = [
+  ['staff', 'Heads on a staff'],
+  ['letters', 'Letters'],
+  ['heads', 'Large heads'],
+];
+/** The touch instrument's height in portrait, in button widths: two rows of the mockup's 58 by 60 buttons, 3 apart. */
+const TOUCH_ROWS = (2 * 60 + 3) / 58;
+/** The written pitches a part's phrases span. */
+function spanOf(phrases: Phrase[]): PitchRange {
+  const midis = phrases.flatMap((p) => p.bars.flat().flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : [])));
+  return { lowest: Math.min(...midis), highest: Math.max(...midis) };
+}
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
@@ -147,7 +164,8 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
- * following the lit note, and the transport. A song after its series runs
+ * (or, with Touch chosen, the touch instrument) marking the lit note in Listen and not
+ * in Your turn, and the transport. A song after its series runs
  * whole on the tape, the student's part alone drawn and the app's voice heard,
  * with chips for the part (only those the song offers) and the key. In a landscape window
  * (session 75) the same parts are laid out by layout/landscape.ts's regions,
@@ -158,7 +176,10 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 export default function PracticeScreen() {
   const stored = useSettings();
   const { pack } = usePack();
-  const instrument = INSTRUMENTS.find((i) => i.id === stored.instrument) ?? piano;
+  // The instrument played: Touch plays as the piano, its bank, range and keys.
+  const instrument = playedInstrument(stored.instrument);
+  const touch = stored.instrument === TOUCH;
+  const choice = CHOICES.find((c) => c.id === stored.instrument) ?? instrument;
   const notation = useMemo(
     () => (stored.colourblindSafe ? colourblindSafe(pack.notation) : pack.notation),
     [pack, stored.colourblindSafe],
@@ -260,7 +281,9 @@ export default function PracticeScreen() {
   const pass = practice(state);
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
   // The note lit when it is a note of the group's part, else the group's first note (not a rest): the fingering
-  // picture shows it, of the song's part.
+  // picture marks it, of the song's part, and the touch instrument rings its button, as a hint in Listen and in
+  // Manual Touch, where it sounds; in Your turn nothing is marked, so the staff is what is read.
+  const hint = pass.phase === 'listen' || state.status === 'touch';
   const lit = state.head && phrase.bars[state.head.bar]?.[state.head.note]?.pitch;
   const cursor = lit ? state.head! : { bar: 0, note: phrase.bars[0].findIndex((n) => n.pitch !== null) };
   const written = midiNumber(phrase.bars[cursor.bar][cursor.note].pitch!);
@@ -270,11 +293,38 @@ export default function PracticeScreen() {
     const midis = groups.flatMap((g) => [...g.phrase.bars, ...g.melody!.bars].flat().map((n) => midiNumber(n.pitch!)));
     return { lowest: Math.min(...midis), highest: Math.max(...midis) };
   }, [song, groups, span]);
-  const fingering = useMemo(() => fingeringSvg(instrument, written, keys), [instrument, written, keys]);
+  const fingering = useMemo(
+    () => fingeringSvg(instrument, hint ? written : undefined, keys),
+    [instrument, hint, written, keys],
+  );
   // In landscape the fingering picture is fitted to the instrument's strip, its width and its height.
   const fingeringWidth = regions
     ? Math.max(0, Math.min(regions.instrument.width - 2 * PAD, (regions.instrument.height - PAD) / aspect(fingering)))
     : column - 2 * PAD;
+
+  // The touch instrument, with Touch chosen: across the strip, the landscape instrument region's or the portrait
+  // column's, its range fitted to the student's part, a song's whole, from its first bar. The range follows only the
+  // part and the window, so it is set before the count-in and never moves while the part plays.
+  const stripWidth = (regions ? regions.instrument.width : column) - 2 * PAD;
+  /** The strip a landscape window, this one turned, would give. */
+  const turnedWidth = landscapeRegions({ width: windowSize.height, height: windowSize.width }).instrument.width - 2 * PAD;
+  const partSpan = useMemo(() => spanOf(song ? groups.map((g) => g.phrase) : [phrase]), [song, groups, phrase]);
+  const touchFits = (part: PitchRange) => touchRange(part, stripWidth, wide);
+  const touchKeys = useMemo(
+    () => touchFits(partSpan),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [partSpan.lowest, partSpan.highest, stripWidth, wide],
+  );
+  const touchXml = useMemo(() => {
+    if (!touch || !touchKeys) return undefined;
+    const button = touchLayout(touchKeys, { width: stripWidth, height: 0 })[0].width;
+    const box = { width: stripWidth, height: regions ? regions.instrument.height - PAD : button * TOUCH_ROWS };
+    return touchSvg(touchLayout(touchKeys, box), notation, stored.touchFace, {
+      key: phrase.key,
+      hint: hint ? written : undefined,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touch, touchKeys, stripWidth, regions?.instrument.height, notation, stored.touchFace, phrase.key, hint, written]);
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
@@ -422,9 +472,14 @@ export default function PracticeScreen() {
     : groupInWords(groups, state.group, alaCarte ? undefined : series.id);
   const songKey = songKeyOf(state);
   const nextKey = instrument.keys[(instrument.keys.indexOf(songKey) + 1) % instrument.keys.length];
-  // The Part chip steps on through the parts the song offers, in its order.
+  // The Part chip steps on through the parts the song offers, in its order; under Touch only those the strip holds,
+  // never one transposed to fit.
   const songPart = songPartOf(state);
-  const offered = song ? songParts(song.id) : [songPart];
+  const songOffers = song ? songParts(song.id) : [songPart];
+  const fitting = touch
+    ? songOffers.filter((p) => touchFits(spanOf(playerGroups({ ...state, songPart: p }, range).map((g) => g.phrase))))
+    : songOffers;
+  const offered = fitting.length > 0 ? fitting : [songPart];
   const nextPart = offered[(offered.indexOf(songPart) + 1) % offered.length];
   /** Out of the scale card into its series from its first group, which the player follows. */
   const startSeries = () => {
@@ -513,11 +568,11 @@ export default function PracticeScreen() {
   const instrumentChip = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Instrument: ${instrument.name}`}
+      accessibilityLabel={`Instrument: ${choice.name}`}
       accessibilityState={{ expanded: choosingInstrument }}
       onPress={() => (choosingInstrument ? setChoosingInstrument(false) : openList(() => setChoosingInstrument(true)))}
       style={[styles.chip, wide && styles.chipCompact]}>
-      <Text style={styles.chipText}>{instrument.name} ▾</Text>
+      <Text style={styles.chipText}>{choice.name} ▾</Text>
     </Pressable>
   );
   // The metronome beside the instrument: it governs every click, clicking the count-in and the bars' beats while on, nothing while off.
@@ -579,19 +634,32 @@ export default function PracticeScreen() {
       <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
     </>
   );
+  // The instruments and Touch; with Touch chosen, its faces after them.
   const instrumentList = choosingInstrument && (
     <View style={styles.list}>
-      {INSTRUMENTS.map((i) => (
+      {CHOICES.map((i) => (
         <ListItem
           key={i.id}
           label={i.name}
-          selected={i.id === instrument.id}
+          selected={i.id === stored.instrument}
           onPress={() => {
             setChoosingInstrument(false);
             void settings.update({ instrument: i.id });
           }}
         />
       ))}
+      {touch &&
+        TOUCH_FACES.map(([face, name]) => (
+          <ListItem
+            key={face}
+            label={name}
+            selected={face === stored.touchFace}
+            onPress={() => {
+              setChoosingInstrument(false);
+              void settings.update({ touchFace: face });
+            }}
+          />
+        ))}
     </View>
   );
   const scaleCard = card !== undefined && (
@@ -668,8 +736,8 @@ export default function PracticeScreen() {
         testID="fingering"
         accessibilityLabel={
           instrument.template === 'fretboard'
-            ? `${instrument.name} fretboard: the string and fret to play are marked`
-            : `${instrument.name} keyboard: the key to press is filled and outlined`
+            ? `${instrument.name} fretboard: in Listen the string and fret of the note heard are marked`
+            : `${instrument.name} keyboard: in Listen the key of the note heard is filled and outlined`
         }
         xml={fingering}
         width={fingeringWidth}
@@ -677,6 +745,26 @@ export default function PracticeScreen() {
       />
     </View>
   );
+  // With Touch chosen, the touch instrument in the fingering picture's place; a part it does not hold is not
+  // transposed: the strip says to turn the phone where landscape would hold it.
+  const touchPicture = touchXml ? (
+    <View style={styles.fingering}>
+      <SvgXml
+        testID="touch"
+        accessibilityLabel="Touch: two rows of buttons in whole tones, the odd semitones above"
+        xml={touchXml}
+        width={stripWidth}
+        height={stripWidth * aspect(touchXml)}
+      />
+    </View>
+  ) : (
+    <Text testID="touch-unfit" style={[styles.instruction, styles.fingering]}>
+      {!wide && touchRange(partSpan, turnedWidth, true)
+        ? 'Turn the phone to landscape to play this part on Touch'
+        : 'This part is too wide for Touch'}
+    </Text>
+  );
+  const stripPicture = touch ? touchPicture : fingeringPicture;
   const transport = (
     <View style={wide ? styles.transportColumn : styles.transport}>
       <TransportButton
@@ -796,7 +884,7 @@ export default function PracticeScreen() {
                   contentContainerStyle={styles.stavesWide}>
                   {staves}
                 </ScrollView>
-                <View style={[styles.strip, styles.stripWide, { height: strip.height }]}>{fingeringPicture}</View>
+                <View style={[styles.strip, styles.stripWide, { height: strip.height }]}>{stripPicture}</View>
               </View>
               <View style={{ width: side.width }}>{transport}</View>
             </>
@@ -889,7 +977,7 @@ export default function PracticeScreen() {
               {staves}
               <View>
                 <View style={styles.instructionRow}>{instruction}</View>
-                {fingeringPicture}
+                {stripPicture}
                 {transport}
               </View>
             </>

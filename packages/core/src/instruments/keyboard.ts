@@ -34,11 +34,11 @@ export function isBlackKey(midi: number): boolean {
 
 /**
  * The keys from the C at or below `range.lowest` to the C at or above
- * `range.highest` as an SVG string, `key` pressed and each C named under its
- * key. A key outside `range` throws a RangeError.
+ * `range.highest` as an SVG string, `key` pressed (none with no key given)
+ * and each C named under its key. A key outside `range` throws a RangeError.
  */
-export function keyboardSvg(range: PitchRange, key: number): string {
-  if (!Number.isInteger(key) || key < range.lowest || key > range.highest) {
+export function keyboardSvg(range: PitchRange, key?: number): string {
+  if (key !== undefined && (!Number.isInteger(key) || key < range.lowest || key > range.highest)) {
     throw new RangeError(`key ${key} is outside the keyboard: ${range.lowest} to ${range.highest}`);
   }
   const first = range.lowest - pitchClass(range.lowest);

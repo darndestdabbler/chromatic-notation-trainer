@@ -1,10 +1,15 @@
+import { mandolin, piano } from '@cnt/core';
+
 import {
+  CHOICES,
   DEFAULT_SETTINGS,
   INSTRUMENTS,
   isGotIt,
   placeLabel,
+  playedInstrument,
   readSettings,
   settingsStore,
+  TOUCH,
   type KeyValueStorage,
 } from '../src/settings/settingsStore';
 
@@ -32,9 +37,40 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     click: false,
     leadIn: 'full',
     instrument: 'piano',
+    touchFace: 'staff',
     gotIt: [],
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
+});
+
+test('the choices are the instruments, then Touch, which plays as the piano', () => {
+  expect(CHOICES).toEqual([
+    { id: 'piano', name: 'Piano' },
+    { id: 'mandolin', name: 'Mandolin' },
+    { id: TOUCH, name: 'Touch' },
+  ]);
+  expect(playedInstrument(TOUCH)).toBe(piano);
+  expect(playedInstrument('mandolin')).toBe(mandolin);
+  expect(playedInstrument('kazoo')).toBe(piano);
+});
+
+test("Touch and each face are kept and read back; an unknown face is heads on a staff", async () => {
+  for (const touchFace of ['staff', 'letters', 'heads'] as const) {
+    const { storage, items } = fakeStorage();
+    await settingsStore(storage).update({ instrument: TOUCH, touchFace });
+    const restarted = settingsStore(fakeStorage(items).storage);
+    await restarted.restore();
+    expect(restarted.get()).toMatchObject({ instrument: TOUCH, touchFace });
+  }
+  expect(readSettings(JSON.stringify({ touchFace: 'keys' })).touchFace).toBe('staff');
+  expect(readSettings(JSON.stringify({ touchFace: 3 })).touchFace).toBe('staff');
+});
+
+test("under Touch a song key is checked against the piano's keys", () => {
+  const offered = readSettings(JSON.stringify({ instrument: TOUCH, songKey: piano.keys[1] }));
+  expect(offered).toMatchObject({ instrument: TOUCH, songKey: piano.keys[1] });
+  const other = mandolin.keys.find((k) => !piano.keys.includes(k))!;
+  expect(readSettings(JSON.stringify({ instrument: TOUCH, songKey: other })).songKey).toBe(piano.keys[0]);
 });
 
 test("update keeps the song after series 3, its group, key and part, and a restart restores them", async () => {
