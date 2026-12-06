@@ -1696,9 +1696,9 @@
     {
       "number": 78,
       "title": "A song played through (V10 S4)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-06T14:33:35.888000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-06T15:10:56.311000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
