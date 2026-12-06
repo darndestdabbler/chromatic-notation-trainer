@@ -10,7 +10,10 @@
 // playhead: the three bars under it lit while a note sounds, a hollow ball on
 // the baseline while none does, a flash behind each note's start that comes on
 // as the playhead reaches it and fades, and the number of its beat dark. Before
-// the graph's start (the count-in), the ball waits at the start.
+// the graph's start (the count-in), the ball waits at the start. Given the
+// onsets of a song's other part, the app's, a small tick at the top of the
+// waveform's area at each, so an entry after a long note or a rest is seen
+// coming; the same at every playhead.
 import { add, duration, type Duration } from "../music/duration";
 import { noteDuration, type Phrase } from "../music/phrase";
 
@@ -32,6 +35,8 @@ export const BAR_PITCH = 4;
 export const GRAPH_GREY = "#b4b2a9";
 export const GRAPH_LIT = "#0a84ff";
 export const GRAPH_FLASH = "#4cc764";
+/** The app's part's onsets' ticks. */
+export const GRAPH_CUE = "#e07b39";
 /** The beat numbers' colours, after the operator's count-in mockup: the playhead's beat dark, the others light. */
 const NUMBER_DARK = "#1d1f22";
 const NUMBER_LIGHT = "#6b6a65";
@@ -63,6 +68,9 @@ const FLASH_GONE = 0.05;
 /** The ball's radius and stroke, as fractions of the half-height. */
 const BALL_RADIUS = 0.3;
 const BALL_STROKE = 0.1;
+/** A cue tick's length down from the waveform's top and its stroke, as fractions of the half-height. */
+const CUE_LENGTH = 0.22;
+const CUE_STROKE = 0.08;
 
 export interface RhythmGraph {
   /** The phrase's length in beats. */
@@ -154,7 +162,9 @@ function placed(places: { beat: number; x: number }[], beats: number, width: num
  * ball, the numbers. Given `places`, the x in pixels of the onsets of a
  * scene's notes and rests (a PhraseLine's onsets, scaled), each beat is drawn
  * between the places about it, so the graph stays under the heads where a
- * short note has widened its place; given none, the beats are even.
+ * short note has widened its place; given none, the beats are even. Given
+ * `cues`, the beats of the app's part's onsets, a short tick at the top of the
+ * waveform's area at each, over the grid and under the bars.
  */
 export function rhythmGraphSvg(
   graph: RhythmGraph,
@@ -163,6 +173,7 @@ export function rhythmGraphSvg(
   numberSize: number,
   playhead: number | null = null,
   places?: { beat: number; x: number }[],
+  cues?: number[],
 ): string {
   const row = NUMBER_ROW * numberSize;
   const half = (height - row) / 2;
@@ -208,6 +219,14 @@ export function rhythmGraphSvg(
     }
   }
   if (knockout.length > 0) parts.push(`<path class="knockout" d="${knockout.join("")}" fill="${SURFACE}"/>`);
+
+  // The app's onsets: a short tick down from the waveform's top at each.
+  for (const cue of cues ?? []) {
+    parts.push(
+      `<line class="cue" x1="${n(x(cue))}" y1="0" x2="${n(x(cue))}" y2="${n(CUE_LENGTH * half)}" ` +
+        `stroke="${GRAPH_CUE}" stroke-width="${n(CUE_STROKE * half)}" stroke-linecap="round"/>`,
+    );
+  }
 
   // A flash at each note's start: none before the playhead reaches it, on as it does, fading after.
   if (playhead !== null && playhead < graph.beats) {

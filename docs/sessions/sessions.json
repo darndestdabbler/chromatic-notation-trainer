@@ -1684,7 +1684,29 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "f3aec21b2e53f7ce5eba95248f7129dcf0619827",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.42.2",
+      "startCommit": "f3aec21b2e53f7ce5eba95248f7129dcf0619827"
+    },
+    {
+      "number": 78,
+      "title": "A song played through (V10 S4)",
+      "status": "in-progress",
+      "startedAt": "2026-12-06T14:33:35.888000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "7494f448d9e424b134a61396a05018f65e943186",
       "frameworkVersion": "3.42.2",
       "verification": {
         "rounds": 1,
@@ -1692,15 +1714,6 @@
         "verifierProvider": "google",
         "transport": "api"
       }
-    },
-    {
-      "number": 78,
-      "title": "A song played through (V10 S4)",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
     },
     {
       "number": 79,

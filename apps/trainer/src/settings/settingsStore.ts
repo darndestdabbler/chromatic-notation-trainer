@@ -6,7 +6,6 @@ import {
   piano,
   programPlaces,
   seriesGroups,
-  songGroups,
   songParts,
   songs,
   type ExerciseParams,
@@ -54,11 +53,11 @@ function readMarks(value: unknown): Mark[] {
 const hasSeries = (series: unknown) => curriculum.series.some((s) => s.id === series);
 
 /**
- * The kept group of a series, or of its song: a group of its run as kept, else its first. The groups' places do
- * not depend on the seed, the range, the key or the part.
+ * The kept group of a series, or of its song: a group of its run as kept, else its first; a song, played whole,
+ * is one group. The groups' places do not depend on the seed or the range.
  */
 function keptGroup(series: number, song: string | null, group: unknown): number {
-  const count = song ? songGroups(song, piano.keys[0], 'root', piano).length : seriesGroups(series, 0, RANGE).length;
+  const count = song ? 1 : seriesGroups(series, 0, RANGE).length;
   return Number.isInteger(group) && (group as number) >= 0 && (group as number) < count ? (group as number) : 0;
 }
 

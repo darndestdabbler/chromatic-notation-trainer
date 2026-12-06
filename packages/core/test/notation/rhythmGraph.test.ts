@@ -16,6 +16,7 @@ import {
   START_PEAK,
   SUSTAIN_HEIGHT,
 } from "../../src/index.ts";
+import { GRAPH_CUE } from "../../src/notation/rhythmGraph.ts";
 
 const graphOf = (bars: string) => rhythmGraph(parsePhrase(`\\time 4/4 \\key c \\major ${bars}`));
 /** The notes' spans as [start, end] rows. */
@@ -386,4 +387,64 @@ test("rhythmGraphSvg with no places draws even beats, as with none given", () =>
   // Places at the even beats draw the same graph as none.
   const even = graph.notes.map((n) => ({ beat: n.start, x: n.start * 100 }));
   assert.equal(rhythmGraphSvg(graph, 400, 50, 8, 1.5, even), rhythmGraphSvg(graph, 400, 50, 8, 1.5));
+});
+
+/** The cue ticks of an SVG, each as its x, its top and its bottom. */
+const cueTicks = (svg: string) => parts(svg, "cue").map((l) => ({ x: Number(l.x1), top: Number(l.y1), bottom: Number(l.y2) }));
+
+/** An SVG with its cue ticks taken out. */
+const withoutCues = (svg: string) => svg.replace(/<line class="cue"[^>]*\/>/g, "");
+
+test("rhythmGraphSvg given cues draws one short tick at each cue's beat, at the top of the waveform, in the cue colour", () => {
+  const graph = graphOf("c'2 r4 e'4 | g'1");
+  const cues = [0, 1, 2.5, 4, 6];
+  const svg = rhythmGraphSvg(graph, graph.beats * 100, 50, 8, null, undefined, cues);
+  const ticks = cueTicks(svg);
+  assert.deepEqual(
+    ticks.map((t) => t.x),
+    cues.map((c) => c * 100),
+  );
+  for (const tick of ticks) {
+    // The waveform's half-height is 20: a tick from its top, short of the baseline.
+    assert.equal(tick.top, 0);
+    assert.ok(tick.bottom > 0 && tick.bottom < 10, `a short tick, to ${tick.bottom}`);
+  }
+  for (const line of parts(svg, "cue")) assert.equal(line.stroke, GRAPH_CUE);
+});
+
+test("rhythmGraphSvg draws no cue tick without cues, and cues change nothing else of the drawing", () => {
+  const graph = graphOf("c'4 d'8 e'8 r4 f'4");
+  for (const playhead of [null, -1, 0.2, 2.5, 3.5]) {
+    const plain = rhythmGraphSvg(graph, 400, 50, 8, playhead);
+    assert.equal(cueTicks(plain).length, 0);
+    assert.equal(rhythmGraphSvg(graph, 400, 50, 8, playhead, undefined, []), plain);
+    assert.equal(withoutCues(rhythmGraphSvg(graph, 400, 50, 8, playhead, undefined, [0, 1.5, 3])), plain);
+  }
+});
+
+test("rhythmGraphSvg draws the cue ticks the same at every playhead, over the grid and under the bars", () => {
+  const graph = graphOf("c'2 d'4 e'4");
+  const cues = [0.5, 2, 3];
+  const at = (playhead: number | null) => cueTicks(rhythmGraphSvg(graph, 400, 50, 8, playhead, undefined, cues));
+  for (const playhead of [-2, 0, 0.7, 1.9, 2.1, 3.99, 4]) assert.deepEqual(at(playhead), at(null));
+  const svg = rhythmGraphSvg(graph, 400, 50, 8, 1, undefined, cues);
+  assert.ok(svg.lastIndexOf('class="tick"') < svg.indexOf('class="cue"'));
+  assert.ok(svg.lastIndexOf('class="cue"') < svg.search(/class="(bar|lit)"/));
+});
+
+test("rhythmGraphSvg given places draws each cue tick at its beat's place, between places in proportion", () => {
+  const notation = loadNotation(
+    JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8")),
+  );
+  const text = "\\time 4/4 \\key c \\major c'16 d'16 e'16 f'16 g'4 a'4 b'4";
+  const [line] = phraseScene(notation, parsePhrase(text), Infinity).lines;
+  const graph = rhythmGraph(parsePhrase(text));
+  const scale = 20;
+  const places = line.onsets.map((o) => ({ beat: o.beat, x: o.x * scale }));
+  // A cue at each onset stands at its place; one halfway between two onsets, halfway between their places.
+  const svg = rhythmGraphSvg(graph, line.width * scale, 50, 8, null, places, [...places.map((p) => p.beat), 1.5]);
+  const ticks = cueTicks(svg).map((t) => t.x);
+  for (const [i, place] of places.entries()) assert.ok(Math.abs(ticks[i] - place.x) < 1e-2, `cue ${i} at ${place.x}`);
+  const [one, two] = [places.find((p) => p.beat === 1)!, places.find((p) => p.beat === 2)!];
+  assert.ok(Math.abs(ticks.at(-1)! - (one.x + two.x) / 2) < 1e-2);
 });

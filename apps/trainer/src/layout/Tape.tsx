@@ -35,15 +35,18 @@ export interface TapeProps {
   playhead: number | null;
   /** The note sounding, lit by the band at the playhead; none while none is. */
   cursor: { bar: number; note: number } | null;
+  /** A song's app part's onsets in beats, ticked on the graph; none for a phrase alone. */
+  cues?: number[];
 }
 
 /**
  * The phrase on one line and its rhythm graph under it, drawn once and moved
  * by a native-driven transform so the beat sounding stands under a playhead
  * fixed PLAYHEAD_SHARE of the width from the left. The lit band and the
- * graph's ball are drawn over the tape at the playhead, not into it.
+ * graph's ball are drawn over the tape at the playhead, not into it. Given
+ * `cues`, the graph ticks each of the app's onsets.
  */
-export function Tape({ notation, phrase, spacing = 1, scale, width, graphHeight, numberSize, playhead, cursor }: TapeProps) {
+export function Tape({ notation, phrase, spacing = 1, scale, width, graphHeight, numberSize, playhead, cursor, cues }: TapeProps) {
   const drawn = useMemo(() => {
     const tape = tapeOf(notation, phrase, spacing);
     const [left, , w, h] = tape.svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
@@ -66,14 +69,14 @@ export function Tape({ notation, phrase, spacing = 1, scale, width, graphHeight,
       graphSvg: (
         <SvgXml
           testID="tape-graph"
-          xml={rhythmGraphSvg(graph, graphWidth, graphHeight, numberSize, null, places)}
+          xml={rhythmGraphSvg(graph, graphWidth, graphHeight, numberSize, null, places, cues)}
           width={graphWidth}
           height={graphHeight}
           style={{ marginLeft: (lead - left) * scale }}
         />
       ),
     };
-  }, [notation, phrase, spacing, scale, width, graphHeight, numberSize]);
+  }, [notation, phrase, spacing, scale, width, graphHeight, numberSize, cues]);
 
   const beat = useRef(new Animated.Value(0)).current;
   const translateX = useMemo(

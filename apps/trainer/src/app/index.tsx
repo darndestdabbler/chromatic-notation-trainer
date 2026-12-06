@@ -62,6 +62,7 @@ import {
   TWO_BAR_SHARE,
 } from '@/layout/fitMeasure';
 import { isLandscape, landscapeRegions } from '@/layout/landscape';
+import { Tape } from '@/layout/Tape';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
@@ -146,9 +147,9 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
- * following the lit note, and the transport. A song after its series shows
- * the app's voice over the student's part, two bars a group, with chips for
- * the part (only those the song offers) and the key. In a landscape window
+ * following the lit note, and the transport. A song after its series runs
+ * whole on the tape, the student's part alone drawn and the app's voice heard,
+ * with chips for the part (only those the song offers) and the key. In a landscape window
  * (session 75) the same parts are laid out by layout/landscape.ts's regions,
  * as the mockup's frame 1 draws them: the chips, the place and the pass's
  * words on one top line, the measure and its graph, the fingering picture in
@@ -225,45 +226,36 @@ export default function PracticeScreen() {
   );
   const group = groups[state.group];
   const phrase = group.phrase;
-  /** The song played, in the program: the app's voice is drawn over the student's part. */
+  /** The song played, in the program: the student's whole part runs past on the tape, the app's voice heard only. */
   const song = state.mode === 'program' && state.song ? songs.find((s) => s.id === state.song) : undefined;
   const tune = song ? group.melody : undefined;
-  // A group of two bars, a series' or a song's, is set closer and drawn wider than a bar, so it is drawn larger.
+  // A group of two bars, a series', or a song, is set closer and drawn wider than a bar, so it is drawn larger.
   const twoBars = phrase.bars.length > 1;
   // Every staff is drawn at one scale, its pixels to a semitone, whatever its notation and wherever in the program: a
   // staff of one configuration is one height on a window, and a semitone one height in every configuration.
   const unit = regions ? landscapeSemitonePixels(regions.staff, PAD) : semitonePixels({ width: column, height }, PAD);
   const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
-  // The staves' spacings: a song's two make their bars as wide, a series' one staff's is the part's. The bars meet the
-  // share of the column they have by their spacing, set closer where they would be wider, never by a smaller staff: a
-  // one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their notes need more room than that at a bar's
-  // (a song's eighths), up to the whole column. A group wider than the column even so scrolls sideways under it, until
-  // the tape (sessions 77-78) runs a song past.
-  const spacings = useMemo(() => {
-    const at = (spacing: number) => (tune ? songSpacings(notation, phrase, tune, spacing) : { part: spacing, tune: spacing });
-    const units = (spacing: number) => {
-      const { part, tune: voice } = at(spacing);
-      return Math.max(barsUnits(notation, phrase, part), tune ? barsUnits(notation, tune, voice) : 0);
-    };
+  // The staff's spacing. A group's bars meet the share of the column they have by their spacing, set closer where they
+  // would be wider, never by a smaller staff: a one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their
+  // notes need more room than that at a bar's, up to the whole column. A song runs past on the tape at a two-bar
+  // group's spacing.
+  const spacing = useMemo(() => {
+    if (song) return TWO_BAR_SPACING;
+    const units = (spacing: number) => barsUnits(notation, phrase, spacing);
     const base = twoBars ? TWO_BAR_SPACING : 1;
     const share = twoBars
       ? Math.min(1, Math.max(TWO_BAR_SHARE, (STAFF_SHARE * units(base)) / oneBarUnits(notation, phrase)))
       : STAFF_SHARE;
-    return at(fitSpacing(units, base, (share * (column - 2 * PAD)) / unit));
-  }, [notation, phrase, tune, twoBars, column, unit]);
+    return fitSpacing(units, base, (share * (column - 2 * PAD)) / unit);
+  }, [notation, phrase, song, twoBars, column, unit]);
   const measure = useMemo(
-    // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
-    () => staffMeasure(notation, phrase, atUnit, true, !tune, spacings.part),
+    () => staffMeasure(notation, phrase, atUnit, true, true, spacing),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notation, phrase, unit, tune, spacings],
-  );
-  // The app voice's staff at the part's scale: their bars are as wide in units, so their bar lines line up.
-  const melody = useMemo(
-    () => tune && staffMeasure(notation, tune, atUnit, false, false, spacings.tune),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notation, tune, unit, spacings],
+    [notation, phrase, unit, spacing],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
+  /** A song's app voice's onsets in beats, ticked on the tape's graph so an entry after a long note or a rest is seen coming. */
+  const cues = useMemo(() => tune && rhythmGraph(tune).notes.map((n) => n.start), [tune]);
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
   const pass = practice(state);
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
@@ -459,6 +451,9 @@ export default function PracticeScreen() {
     if (!place.song && cardBefore(place.series, range)) setCard(place.series);
     else void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
   };
+  /** In a song, the bar the playhead is in (from 0), the bar the pass starts from through its count-in; else none. */
+  const barHeard = () =>
+    song && playhead !== null ? Math.max(state.from, Math.floor(playhead / phrase.time.beats)) : undefined;
   const replayNote = (cursor: Cursor) => {
     dispatch({ type: 'replayNote', cursor });
     playNote(audioApiPort, instrument.id, soundAt(state, range, cursor));
@@ -612,40 +607,43 @@ export default function PracticeScreen() {
       onStart={startSeries}
     />
   );
-  // Every staff at one scale: a group wider than the column (a song's eighths) scrolls sideways.
-  const staves = (
+  // A song: the student's part alone on the tape, run past a fixed playhead, its graph ticked at the app's onsets,
+  // the count-in digit over the graph. The app's part is heard, not drawn.
+  const tapeWidth = regions ? regions.staff.width : column;
+  const songTape = song && (
+    <View style={{ width: tapeWidth }}>
+      <Tape
+        notation={notation}
+        phrase={phrase}
+        spacing={spacing}
+        scale={unit}
+        width={tapeWidth}
+        graphHeight={measure.graph.height}
+        numberSize={BEAT_NUMBER_PIXELS}
+        playhead={playhead}
+        cursor={state.head}
+        cues={cues}
+      />
+      {digit && (
+        <View pointerEvents="none" style={[styles.graph, { top: measure.height }]}>
+          <CountInDigit {...digit} left={0} width={tapeWidth} height={measure.graph.height} />
+        </View>
+      )}
+    </View>
+  );
+  // Every staff at one scale: a group wider than the column scrolls sideways.
+  const staves = songTape || (
     <ScrollView horizontal contentContainerStyle={styles.measureRow}>
       <View style={[styles.measure, wide && styles.measureWide]}>
-        {/* A song's app voice (its melody, or for Melody its roots) over the student's part, its heads lit in their
-            own time; a tap plays one of its notes. Each of a song's staves is labelled at its top-left with who
-            plays it, over the staff so it takes no room, and letting a tap through to it. */}
-        {melody && (
-          <View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${bar}, ${songPart === 'melody' ? 'the roots' : 'the melody'}: tap a note to hear it`}
-              onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
-              <SvgXml testID="melody" xml={melody.svg(state.melodyHead)} width={melody.width} height={melody.height} />
-            </Pressable>
-            <Text testID="melody-label" pointerEvents="none" style={styles.staffLabel}>
-              App
-            </Text>
-          </View>
-        )}
         <View>
           {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${bar}${song ? ', your part' : ''}: tap a note to hear it`}
+            accessibilityLabel={`${bar}: tap a note to hear it`}
             onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
             {/* A head is lit in its note's time, in Listen and in Your turn. */}
             <SvgXml testID="measure" xml={measure.svg(state.head)} width={measure.width} height={measure.height} />
           </Pressable>
-          {melody && (
-            <Text testID="measure-label" pointerEvents="none" style={styles.staffLabel}>
-              You
-            </Text>
-          )}
         </View>
         {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
             and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
@@ -692,7 +690,7 @@ export default function PracticeScreen() {
         hint="Hold to go to the first bars"
         glyph="⏮"
         caption="Back"
-        onPress={() => dispatch({ type: 'back' })}
+        onPress={() => dispatch({ type: 'back', bar: barHeard() })}
         onLongPress={() => dispatch({ type: 'toStart' })}
       />
       <TransportButton
@@ -791,7 +789,7 @@ export default function PracticeScreen() {
                   {songChips}
                   {menuButton}
                 </ScrollView>
-                {/* The staff and its graph under it; a song's two staves, taller than one, scroll. */}
+                {/* The staff and its graph under it, or a song's tape. */}
                 <ScrollView
                   style={{ height: staff.height + graphRegion.height, flexGrow: 0 }}
                   contentContainerStyle={styles.stavesWide}>
@@ -1305,18 +1303,6 @@ function staffMeasure(
 }
 
 /**
- * A song's two staves' spacings, the student's part's and the app voice's: each `spacing`, but where one's bars come
- * out narrower than the other's (its notes set by time alone, the other's widened by its short notes), that one's at
- * the spacing that makes its bars as wide, so their bar lines line up.
- */
-function songSpacings(notation: Notation, part: Phrase, tune: Phrase, spacing: number): { part: number; tune: number } {
-  const barsWidth = (phrase: Phrase) => phraseScene(notation, phrase, Infinity, spacing).lines[0].width;
-  const p = barsWidth(part);
-  const t = barsWidth(tune);
-  return { part: p < t ? (spacing * t) / p : spacing, tune: t < p ? (spacing * p) / t : spacing };
-}
-
-/**
  * A one-bar group's width in units, its clef and key signature left out: a 4/4 bar of four quarters (series 4's), in
  * the phrase's key, of one of its pitches.
  */
@@ -1556,17 +1542,6 @@ const styles = StyleSheet.create({
   // The measure centred in the column where it fits, from the column's left where it is wider.
   measureRow: { flexGrow: 1, justifyContent: 'center' },
   measure: { alignItems: 'center', padding: PAD },
-  staffLabel: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    paddingHorizontal: 4,
-    borderRadius: 4,
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#444444',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-  },
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
   instruction: { fontSize: 16, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },

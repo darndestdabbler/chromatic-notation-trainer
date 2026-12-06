@@ -18,10 +18,11 @@ import {
   rhythmGraphSvg,
   scalePhrase,
   seriesGroups,
-  songGroups,
+  songIn as songInCore,
   songParts,
   songs,
   type ExerciseParams,
+  type Part,
   type Phrase,
 } from '@cnt/core';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -858,8 +859,8 @@ test("Next is enabled on series 3's last group, on the song's last group and in 
   await act(() => settings.update({ series: 3, group: 7 }));
   await renderPractice();
   expect(nextDisabled()).toBe(false);
-  await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 3 }));
-  expect(screen.getByText('Frère Jacques · bars 7–8 of 8')).toBeTruthy();
+  await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 0 }));
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
   expect(nextDisabled()).toBe(false);
   await act(() => settings.update({ series: 19, song: null, group: 3 }));
   expect(nextDisabled()).toBe(true);
@@ -1100,11 +1101,11 @@ test.each(['piano', 'mandolin'] as const)(
     // Series 1's staff and rhythm graph.
     await press('Start series 1');
     check();
-    // A song's two staves.
+    // A song's tape: its line and its graph.
     await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 0 }));
     check();
     expect([...seen].sort()).toEqual(
-      ['fingering', 'lesson-tune', 'measure', 'melody', 'metronome', 'rhythm-graph', 'scale-card'].sort(),
+      ['fingering', 'lesson-tune', 'measure', 'metronome', 'rhythm-graph', 'scale-card', 'tape-graph', 'tape-line'].sort(),
     );
   },
 );
@@ -1604,9 +1605,9 @@ test("the program opened on another series' first bar shows no card", async () =
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
 });
 
-/** Renders the practice screen on the last two bars of Mary Had a Little Lamb, the song after series 7. */
+/** Renders the practice screen on Mary Had a Little Lamb, the song after series 7, played whole. */
 async function renderMarysEnd() {
-  await act(() => settings.update({ series: 7, song: 'mary-had-a-little-lamb', group: 3 }));
+  await act(() => settings.update({ series: 7, song: 'mary-had-a-little-lamb', group: 0 }));
   await renderPractice();
 }
 
@@ -1614,16 +1615,16 @@ test("next from series 7's bars goes into Mary Had a Little Lamb", async () => {
   await renderQuarters();
   await press('Next');
   expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 0 });
-  expect(screen.getByText('Mary Had a Little Lamb · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('Mary Had a Little Lamb · bars 1–8 of 8')).toBeTruthy();
   expect(screen.queryByText('The chromatic scale')).toBeNull();
 });
 
-test("next from Mary Had a Little Lamb's last bars shows the chromatic scale card, played; it starts series 8", async () => {
+test("next from Mary Had a Little Lamb shows the chromatic scale card, played; it starts series 8", async () => {
   await renderMarysEnd();
   play.mockClear();
   await press('Next');
   // The card comes first: nothing moves on until the learner starts series 8.
-  expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 3 });
+  expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 0 });
   expect(screen.getByText('The chromatic scale')).toBeTruthy();
   expect(
     screen.getByText(
@@ -1652,8 +1653,8 @@ test("while the chromatic card is open the strip's Next goes into series 8; back
   expect(settings.get()).toMatchObject({ series: 8, group: 0 });
   expect(screen.getByText('Series 8 · bar 1 of 13')).toBeTruthy();
   await press('Back');
-  expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 3 });
-  expect(screen.getByText('Mary Had a Little Lamb · bars 7–8 of 8')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', group: 0 });
+  expect(screen.getByText('Mary Had a Little Lamb · bars 1–8 of 8')).toBeTruthy();
   expect(screen.queryByText('The C major scale')).toBeNull();
 });
 
@@ -1887,100 +1888,151 @@ test("the mandolin's sequence row offers G, D and A", async () => {
 
 /** Frère Jacques, the song after series 3. */
 const SONG = 'frere-jacques';
-/** The song's groups as the screen draws them, in a key and part, on the piano unless given. */
-const songIn = (key = 'C', part: 'root' | 'root-and-fifth' = 'root', instrument = piano) => songGroups(SONG, key, part, instrument);
+/** A song as the screen plays it, whole: its part and its melody (the app's voice), in a key and part, on the piano unless given. */
+const wholeSong = (id: string, key = 'C', part: Part = 'root', instrument = piano) => {
+  const moved = songInCore(id, key, part, instrument);
+  return { phrase: moved.part, melody: moved.melody };
+};
+/** Frère Jacques as the screen plays it. */
+const songIn = (key = 'C', part: 'root' | 'root-and-fifth' = 'root', instrument = piano) => wholeSong(SONG, key, part, instrument);
 /** The pitches of a phrase's notes, in order. */
-const pitchesOf = (bars: { pitch: Parameters<typeof midiNumber>[0] | null }[][]) => bars.flat().map((n) => midiNumber(n.pitch!));
+const pitchesOf = (bars: { pitch: Parameters<typeof midiNumber>[0] | null }[][]) =>
+  bars.flat().flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
+/** Frère Jacques's beats: eight bars of four. */
+const SONG_BEATS = 32;
 
-/** Renders the practice screen on series 3's last bar, and goes on by Next into the song's first two bars. */
+/** Renders the practice screen on series 3's last bar, and goes on by Next into the song. */
 async function renderSong() {
   await act(() => settings.update({ series: 3, group: 7 }));
   await renderPractice();
   await press('Next');
 }
 
-test("next from series 3's last bar shows Frère Jacques' first two bars, its melody over the part, with its strip and chips", async () => {
+/** Moves the fake audio clock on `ms` without running the frames between, then runs one frame. */
+const jump = (ms: number) =>
+  act(async () => {
+    jest.setSystemTime(Date.now() + ms - 16);
+    jest.advanceTimersByTime(16);
+  });
+
+/** Whether the tape's band is lit at the playhead: a note of the part sounding. */
+const bandLit = () => screen.queryByTestId('tape-band') !== null;
+/** The tape's offset, in pixels: how far the strip is moved left of where it starts. */
+const tapeOffset = () =>
+  (StyleSheet.flatten(screen.getByTestId('tape-strip').props.style).transform as { translateX: number }[])[0].translateX;
+/** The tape's graph: its box in pixels from the line's left, and its cue ticks' x, each an onset of the app's part. */
+function tapeGraph() {
+  const { xml, width, height, style } = drawnSvg('tape-graph')!;
+  const { marginLeft } = StyleSheet.flatten(style) as { marginLeft: number };
+  const cues = [...xml.matchAll(/<line class="cue" x1="([^"]+)"/g)].map((m) => Number(m[1]));
+  return { left: marginLeft, width, height, cues, ticks: [...xml.matchAll(/class="tick"/g)].length };
+}
+/** The staves and labels the screen draws: a song's tape line alone, a series' measure alone. */
+const staves = () =>
+  screen.queryAllByTestId(/^(melody|melody-label|measure|measure-label|tape-line)$/).map((d) => d.props.testID as string);
+
+test("next from series 3's last bar shows Frère Jacques whole on the tape, the student's part alone, with its strip and chips", async () => {
   await renderSong();
-  expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
   expect(screen.getByText('Frère Jacques')).toBeTruthy();
   expect(screen.getByText('The song after series 3: play your part over the melody, in C major')).toBeTruthy();
   expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0 });
   for (const name of ['Part: Root', 'Key: C']) expect(button(name)).toBeTruthy();
-  // Two staves, the app's melody over the student's part, drawn at one scale so their bars line up; the graph under them.
-  const part = measure();
-  const melody = measure('melody');
-  expect(part.heads.length).toBeGreaterThan(0);
-  expect(melody.heads.length).toBeGreaterThan(0);
-  expect(drawnSvg('melody')!.width).toBe(drawnSvg('measure')!.width);
-  expect(melody.scale).toBeCloseTo(part.scale);
-  const order = screen.getAllByTestId(/^(measure|melody|rhythm-graph)$/).map((d) => d.props.testID);
-  expect(order).toEqual(['melody', 'measure', 'rhythm-graph']);
-  // The part's two whole notes: the graph's eight beats.
-  expect(rhythmGraph(8).ticks).toBe(9);
-  // The exercise before it shows no melody and no chips.
-  await press('Back');
+  // One staff: the student's whole part on the tape, unlabelled; the app's melody is heard, not drawn.
+  expect(staves()).toEqual(['tape-line']);
+  const { phrase, melody } = songIn();
+  const line = measure('tape-line');
+  expect(line.heads).toHaveLength(phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads.length);
+  // The graph under it across the song's 32 beats, a cue tick at each of the melody's onsets, in time order.
+  const graph = tapeGraph();
+  expect(graph.ticks).toBe(SONG_BEATS + 1);
+  expect(graph.cues).toHaveLength(graphOfPhrase(melody).notes.length);
+  expect(graph.cues).toEqual([...graph.cues].sort((a, b) => a - b));
+  // A series shows no tape and no chips.
+  await act(() => settings.update({ series: 3, song: null, group: 7 }));
   expect(screen.getByText('Series 3 · bar 8 of 8')).toBeTruthy();
-  expect(screen.queryByTestId('melody')).toBeNull();
+  expect(staves()).toEqual(['measure']);
+  expect(screen.queryByTestId('tape')).toBeNull();
   expect(screen.queryByRole('button', { name: /^Part: / })).toBeNull();
 });
 
-test("Play's Listen sounds the part and the melody after the count-in, lighting both staves; Your turn the melody alone", async () => {
+test("Play's Listen sounds the part and the melody through the whole song after the count-in, the tape moving; Your turn the melody alone", async () => {
   await renderSong();
   await press('Play');
   const first = reduce(initialState(SEED, { series: 3, song: SONG }), { type: 'play' });
-  // Two bars of 4/4 at 1x: each pass its count-in, then eight beats.
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), IN + 8)]);
-  const [group] = songIn();
+  // Eight bars of 4/4 at 1x: each pass its count-in, then the song's 32 beats.
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), IN + SONG_BEATS)]);
+  const { phrase, melody } = songIn();
   const notes = (state: PlayerState) =>
     timeline(state, piano, RANGE).flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : [])).sort();
-  expect(notes(first)).toEqual([...pitchesOf(group.phrase.bars), ...pitchesOf(group.melody.bars)].sort());
-  expect(notes(after(first))).toEqual(pitchesOf(group.melody.bars).sort());
-  // Nothing lit through the count-in; then a head on each staff, each in its note's time.
+  expect(notes(first)).toEqual([...pitchesOf(phrase.bars), ...pitchesOf(melody.bars)].sort());
+  expect(notes(after(first))).toEqual(pitchesOf(melody.bars).sort());
+  // Nothing lit through the count-in, the tape standing; then the part's head lit at the playhead as the tape moves.
   await advance(heard(0) - 10);
-  expect(measure().highlighted).toEqual([]);
-  expect(measure('melody').highlighted).toEqual([]);
+  expect(bandLit()).toBe(false);
+  const standing = tapeOffset();
   await advance(30);
-  const part = measure();
-  expect(part.highlighted.length).toBeGreaterThan(0);
-  const firstTune = measure('melody').highlighted;
-  expect(firstTune.length).toBeGreaterThan(0);
+  expect(bandLit()).toBe(true);
   await advance(2000);
-  // Two beats on: the part still on its whole note, the melody on its third.
-  expect(measure().highlighted).toEqual(part.highlighted);
-  expect(measure('melody').highlighted).not.toEqual(firstTune);
+  expect(tapeOffset()).toBeLessThan(standing);
   expect(instruction().props.children).toBe('Listen');
-  await advance(heard(8) - heard(2) + 20);
+  // Past the second bar it plays on, into the song's last bar, still Listen (the clock jumped there).
+  await jump(heard(SONG_BEATS - 2) - heard(2));
+  expect(instruction().props.children).toBe('Listen');
+  expect(bandLit()).toBe(true);
+  await advance(heard(SONG_BEATS) - heard(SONG_BEATS - 2) + 20);
   expect(instruction().props.children).toBe('Your turn');
+});
+
+test('Back mid-song plays it again from two bars before the bar heard, held Back from its first bar', async () => {
+  await renderSong();
+  await press('Play');
+  const first = reduce(initialState(SEED, { series: 3, song: SONG }), { type: 'play' });
+  // Bar 6 heard (5 from 0): Back plays Listen again from bar 4 (3 from 0), after its count-in, to the song's end.
+  await advance(heard(4 * 5 + 1));
+  play.mockClear();
+  await press('Back');
+  const back = reduce(first, { type: 'back', bar: 5 });
+  expect(back.from).toBe(3);
+  expect(rounded(play.mock.calls)).toEqual(rounded([...passCalls(back), ...passCalls(after(back), IN + SONG_BEATS - 12)]));
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
+  expect(instruction().props.children).toBe('Listen');
+  // Held Back: the song again from its first bar.
+  play.mockClear();
+  await fireEvent(button('Back'), 'longPress');
+  const start = reduce(back, { type: 'toStart' });
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(start), ...passCalls(after(start), IN + SONG_BEATS)]);
+  expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0 });
 });
 
 test('on Frère Jacques the Part chip steps between its two parts, root and root and fifth, and the Key chip through the three keys, each kept', async () => {
   await renderSong();
-  const root = measure().xml;
+  const root = measure('tape-line').xml;
   await press('Part: Root');
   expect(settings.get().songPart).toBe('root-and-fifth');
   expect(button('Part: Root and fifth')).toBeTruthy();
   // The second bar's root becomes its fifth.
-  expect(measure().xml).not.toBe(root);
+  expect(measure('tape-line').xml).not.toBe(root);
   await press('Play');
   const fifth = reduce(initialState(SEED, { series: 3, song: SONG, songPart: 'root-and-fifth' }), { type: 'play' });
   expect(rounded(play.mock.calls.slice(0, passCalls(fifth).length))).toEqual(passCalls(fifth));
-  expect(pitchesOf(songIn('C', 'root-and-fifth')[0].phrase.bars)).not.toEqual(pitchesOf(songIn()[0].phrase.bars));
+  expect(pitchesOf(songIn('C', 'root-and-fifth').phrase.bars)).not.toEqual(pitchesOf(songIn().phrase.bars));
   await press('Pause');
   await press('Part: Root and fifth');
   expect(settings.get().songPart).toBe('root');
 
-  const drawn = [measure().xml];
+  const drawn = [measure('tape-line').xml];
   for (const [from, to] of [['C', 'G'], ['G', 'F'], ['F', 'C']]) {
     await press(`Key: ${from}`);
     expect(settings.get().songKey).toBe(to);
     expect(button(`Key: ${to}`)).toBeTruthy();
     expect(screen.getByText(`The song after series 3: play your part over the melody, in ${to} major`)).toBeTruthy();
-    drawn.push(measure().xml);
+    drawn.push(measure('tape-line').xml);
   }
   // Each key draws the song moved; round to C it is as it was.
   expect(new Set(drawn.slice(0, 3)).size).toBe(3);
   expect(drawn[3]).toBe(drawn[0]);
-  expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
 });
 
 test("on the mandolin the Key chip steps through G, D and A, and the song is drawn in the mandolin's key", async () => {
@@ -1997,73 +2049,43 @@ test("on the mandolin the Key chip steps through G, D and A, and the song is dra
   await press('Play');
   // With the Metronome off every sound is a note: Listen's part and melody, then Your turn's melody, started ahead,
   // each from the mandolin's bank.
-  const [group] = songIn('G', 'root', mandolin);
-  const melody = pitchesOf(group.melody.bars);
-  const pitches = [...pitchesOf(group.phrase.bars), ...melody, ...melody];
+  const { phrase, melody } = songIn('G', 'root', mandolin);
+  const tune = pitchesOf(melody.bars);
+  const pitches = [...pitchesOf(phrase.bars), ...tune, ...tune];
   const rates = (calls: unknown[][]) => calls.map(([, rate]) => Math.round((rate as number) * 1e6)).sort();
   expect(rates(play.mock.calls)).toEqual(rates(pitches.map((midi) => [0, bankSample('mandolin', midi).rate])));
 });
 
-test('a tap on a note of the melody, and on a note of the part, each goes into Manual Touch on it, sounding and lighting it', async () => {
+test("next from the song goes into series 4, back returns to it, and the screen opens on the song where it was left", async () => {
   await renderSong();
-  const [group] = songIn();
-  await press('Play');
-  await advance(heard(1));
-  const tune = measure('melody');
-  play.mockClear();
-  await fireEvent.press(
-    button('Frère Jacques · bars 1–2 of 8, the melody: tap a note to hear it'),
-    tapAt((tune.heads.at(-1)! - tune.left) * tune.scale),
-  );
-  expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
-  const last = midiNumber(group.melody.bars[1].at(-1)!.pitch!);
-  expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', last)), undefined]]);
-  expect(measure('melody').highlighted).toContain(tune.heads.at(-1));
-  expect(measure().highlighted).toEqual([]);
-
-  const part = measure();
-  play.mockClear();
-  await fireEvent.press(
-    button('Frère Jacques · bars 1–2 of 8, your part: tap a note to hear it'),
-    tapAt((part.heads[0] - part.left) * part.scale),
-  );
-  expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
-  expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', midiNumber(group.phrase.bars[0][0].pitch!))), undefined]]);
-  expect(measure().highlighted).toContain(part.heads[0]);
-  expect(measure('melody').highlighted).toEqual([]);
-});
-
-test("next from the song's last two bars goes into series 4, back returns to them, and the screen opens on the song where it was left", async () => {
-  await renderSong();
-  await pressNext(3);
-  expect(screen.getByText('Frère Jacques · bars 7–8 of 8')).toBeTruthy();
-  expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 3 });
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
   await press('Next');
   expect(screen.getByText('Series 4 · bar 1 of 4')).toBeTruthy();
   expect(settings.get()).toMatchObject({ series: 4, song: null, group: 0 });
-  expect(screen.queryByTestId('melody')).toBeNull();
+  expect(screen.queryByTestId('tape')).toBeNull();
   await press('Back');
-  expect(screen.getByText('Frère Jacques · bars 7–8 of 8')).toBeTruthy();
-  await fireEvent(button('Back'), 'longPress');
-  expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0 });
+  // Back in the song stays in it.
+  await press('Back');
   expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0 });
 
   await screen.unmount();
-  await act(() => settings.update({ series: 3, song: SONG, group: 2 }));
+  await act(() => settings.update({ series: 3, song: SONG, group: 0 }));
   await render(<PracticeScreen />);
-  expect(screen.getByText('Frère Jacques · bars 5–6 of 8')).toBeTruthy();
-  expect(screen.getByTestId('melody')).toBeTruthy();
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
+  expect(screen.getByTestId('tape')).toBeTruthy();
 });
 
 /** Mary Had a Little Lamb, the song after series 7. */
 const MARY = 'mary-had-a-little-lamb';
 
-test("next from series 7's last group shows Mary Had a Little Lamb, whose Part chip steps through its four parts in order; back returns to series 7", async () => {
+test("next from series 7's last group shows Mary Had a Little Lamb, whose Part chip steps through its four parts in order; back stays on it", async () => {
   await renderQuarters();
   await press('Next');
-  expect(screen.getByText('Mary Had a Little Lamb · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('Mary Had a Little Lamb · bars 1–8 of 8')).toBeTruthy();
   expect(screen.getByText('The song after series 7: play your part over the melody, in C major')).toBeTruthy();
-  const root = measure().xml;
+  const root = measure('tape-line').xml;
   const steps: [string, string, string][] = [
     ['Root', 'Root and fifth', 'root-and-fifth'],
     ['Root and fifth', 'Roots (I, IV, V)', 'roots'],
@@ -2076,12 +2098,12 @@ test("next from series 7's last group shows Mary Had a Little Lamb, whose Part c
     expect(button(`Part: ${to}`)).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /^Part: / })).toHaveLength(1);
     // With Melody the student's staff is the melody's.
-    if (part === 'melody') expect(measure().xml).not.toBe(root);
+    if (part === 'melody') expect(measure('tape-line').xml).not.toBe(root);
   }
-  expect(measure().xml).toBe(root);
+  expect(measure('tape-line').xml).toBe(root);
   await press('Back');
-  expect(screen.getByText('Series 7 · bars 1–2 of 2')).toBeTruthy();
-  expect(settings.get()).toMatchObject({ series: 7, song: null, group: 0 });
+  expect(screen.getByText('Mary Had a Little Lamb · bars 1–8 of 8')).toBeTruthy();
+  expect(settings.get()).toMatchObject({ series: 7, song: MARY, group: 0 });
 });
 
 test('a learner on Melody who goes into Frère Jacques plays its root, and its Part chip offers its two parts', async () => {
@@ -2090,9 +2112,12 @@ test('a learner on Melody who goes into Frère Jacques plays its root, and its P
   expect(button('Part: Melody')).toBeTruthy();
   await openPlaces();
   await press('Song · Frère Jacques');
-  expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
   expect(button('Part: Root')).toBeTruthy();
-  expect(button('Frère Jacques · bars 1–2 of 8, the melody: tap a note to hear it')).toBeTruthy();
+  // The root drawn on the tape.
+  expect(measure('tape-line').heads).toHaveLength(
+    phraseScene(BUNDLED_PACKS[1].notation, songIn().phrase, Infinity).lines[0].heads.length,
+  );
   await press('Part: Root');
   expect(settings.get().songPart).toBe('root-and-fifth');
   await press('Part: Root and fifth');
@@ -2100,61 +2125,45 @@ test('a learner on Melody who goes into Frère Jacques plays its root, and its P
   expect(button('Part: Root')).toBeTruthy();
 });
 
-test("with Melody the roots are drawn over the melody; Listen sounds both, Your turn the roots alone, the melody's heads lit in their time", async () => {
+test("with Melody the melody alone is drawn and the roots ticked; Listen sounds both, Your turn the roots alone, the melody's heads lit in their time", async () => {
   await act(() => settings.update({ series: 7, song: MARY, group: 0, songPart: 'melody' }));
   await renderPractice();
-  const order = screen.getAllByTestId(/^(measure|melody|rhythm-graph)$/).map((d) => d.props.testID);
-  expect(order).toEqual(['melody', 'measure', 'rhythm-graph']);
-  expect(button('Mary Had a Little Lamb · bars 1–2 of 8, the roots: tap a note to hear it')).toBeTruthy();
-  expect(button('Mary Had a Little Lamb · bars 1–2 of 8, your part: tap a note to hear it')).toBeTruthy();
-  const [group] = songGroups(MARY, 'C', 'melody', piano);
-  // The app's voice is the roots, two whole Cs; the student's the melody, in quarters and a half.
-  expect(group.melody.bars.flat().map((n) => n.pitch!.step)).toEqual(['c', 'c']);
-  expect(group.phrase.bars.flat()).toHaveLength(7);
-  expect(measure('melody').scale).toBeCloseTo(measure().scale);
+  expect(staves()).toEqual(['tape-line']);
+  const { phrase, melody } = wholeSong(MARY, 'C', 'melody');
+  // The app's voice is the roots, a few whole notes; the student's the melody, drawn on the tape, the roots ticked.
+  expect(melody.bars[0].map((n) => n.pitch!.step)).toEqual(['c']);
+  expect(measure('tape-line').heads).toHaveLength(phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads.length);
+  expect(tapeGraph().cues).toHaveLength(graphOfPhrase(melody).notes.length);
 
   await press('Play');
   const first = reduce(initialState(SEED, { series: 7, song: MARY, songPart: 'melody' }), { type: 'play' });
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), IN + 8)]);
+  const beats = phrase.bars.length * 4;
+  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), IN + beats)]);
   const notes = (state: PlayerState) =>
     timeline(state, piano, RANGE).flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : [])).sort();
-  expect(notes(first)).toEqual([...pitchesOf(group.phrase.bars), ...pitchesOf(group.melody.bars)].sort());
-  expect(notes(after(first))).toEqual(pitchesOf(group.melody.bars).sort());
+  expect(notes(first)).toEqual([...pitchesOf(phrase.bars), ...pitchesOf(melody.bars)].sort());
+  expect(notes(after(first))).toEqual(pitchesOf(melody.bars).sort());
 
-  // Into Your turn, once the screen has rendered its pass; then its first beat: the melody's first head lit, and the root's.
-  await advance((IN + 8) * 1000 + LATE);
+  // Into Your turn, once the screen has rendered its pass; then its first beat: the melody's first head lit.
+  await advance((IN + beats) * 1000 + LATE);
   expect(instruction().props.children).toBe('Your turn');
-  expect(measure().highlighted).toEqual([]);
+  expect(bandLit()).toBe(false);
   await advance(IN * 1000 + 20);
-  const melodyLit = measure().highlighted;
-  const rootLit = measure('melody').highlighted;
-  expect(melodyLit.length).toBeGreaterThan(0);
-  expect(rootLit.length).toBeGreaterThan(0);
-  // A beat on, the melody's second note is lit; the root's whole note still.
+  expect(bandLit()).toBe(true);
+  const at = tapeOffset();
+  // A beat on, the melody's second note lit, the tape moved on.
   await advance(1000);
-  expect(measure().highlighted.length).toBeGreaterThan(0);
-  expect(measure().highlighted).not.toEqual(melodyLit);
-  expect(measure('melody').highlighted).toEqual(rootLit);
+  expect(bandLit()).toBe(true);
+  expect(tapeOffset()).toBeLessThan(at);
 });
 
-test("a song's upper staff is labelled App and its lower You, in words at each staff's top-left, with Roots and with Melody; a series' staff is not", async () => {
-  /** The staves and their labels, top to bottom, each label after the staff it labels. */
-  const staves = () =>
-    screen.getAllByTestId(/^(melody|melody-label|measure|measure-label)$/).map((d) => d.props.testID as string);
-  const label = (testID: string) => {
-    const { props } = screen.getByTestId(testID);
-    return { words: props.children, at: StyleSheet.flatten(props.style), pointerEvents: props.pointerEvents };
-  };
-  const corner = { position: 'absolute', top: 0, left: 0 };
+test("a song draws one staff, unlabelled, with Roots and with Melody; a series' staff is unlabelled too", async () => {
   for (const songPart of ['roots', 'melody'] as const) {
     await act(() => settings.update({ series: 7, song: MARY, group: 0, songPart }));
     if (songPart === 'roots') await renderPractice();
-    const [group] = songGroups(MARY, 'C', songPart, piano);
-    // The app's voice is the upper staff: the melody with Roots, the roots with Melody.
-    expect(group.melody.bars.flat().length > group.phrase.bars.flat().length).toBe(songPart === 'roots');
-    expect(staves()).toEqual(['melody', 'melody-label', 'measure', 'measure-label']);
-    expect(label('melody-label')).toMatchObject({ words: 'App', at: corner, pointerEvents: 'none' });
-    expect(label('measure-label')).toMatchObject({ words: 'You', at: corner, pointerEvents: 'none' });
+    expect(staves()).toEqual(['tape-line']);
+    expect(screen.queryByText('App')).toBeNull();
+    expect(screen.queryByText('You')).toBeNull();
   }
   await act(() => settings.update({ series: 7, song: null, group: 0 }));
   expect(staves()).toEqual(['measure']);
@@ -2174,25 +2183,17 @@ test('the place dropdown lists each of the four songs right after its series', a
   expect(names.filter((n) => n?.startsWith('Song · '))).toHaveLength(4);
 });
 
-test("Yankee Doodle's eighths and Ode to Joy's dots are drawn at series 4's scale, both staves at it, on the root and on Melody", async () => {
+test("Yankee Doodle's eighths and Ode to Joy's dots are drawn on the tape at series 4's scale, on the root and on Melody", async () => {
   await act(() => settings.update({ series: 4, group: 0 }));
   await renderPractice();
   const base = measure().scale;
-  const places: [number, string, number][] = [
-    [15, 'yankee-doodle', 0],
-    // Ode to Joy's bars 3–4: the dotted quarter of bar 4.
-    [17, 'ode-to-joy', 1],
-  ];
-  for (const [series, song, group] of places) {
+  for (const [series, song] of [[15, 'yankee-doodle'], [17, 'ode-to-joy']] as const) {
     for (const songPart of ['root', 'melody'] as const) {
-      await act(() => settings.update({ series, song, group, songPart }));
-      const part = measure();
-      const voice = measure('melody');
-      expect(voice.scale).toBeCloseTo(part.scale, 6);
-      expect(part.scale).toBeCloseTo(base, 6);
-      // The melody, on whichever staff, carries Ode to Joy's dot.
-      const tune = songPart === 'melody' ? part : voice;
-      if (song === 'ode-to-joy') expect(tune.xml).toContain('class="dot"');
+      await act(() => settings.update({ series, song, group: 0, songPart }));
+      const line = measure('tape-line');
+      expect(line.scale).toBeCloseTo(base, 6);
+      // On Melody the tape carries Ode to Joy's dot.
+      if (song === 'ode-to-joy' && songPart === 'melody') expect(line.xml).toContain('class="dot"');
     }
   }
 });
@@ -2201,57 +2202,53 @@ test("Yankee Doodle's eighths and Ode to Joy's dots are drawn at series 4's scal
 const barLinesOf = (drawn: ReturnType<typeof measure>) =>
   [...drawn.xml.matchAll(/<line x1="([-\d.]+)" y1="[^"]+" x2="\1"/g)].map((m) => (Number(m[1]) - drawn.left) * drawn.scale);
 
-test.each(songs.map((song) => [song.title, song] as const))(
-  "on a 360 by 640 phone %s's graph lights its bars under each of the part's heads as it is heard, in each part",
-  async (_, song) => {
-    const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-    const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
-    Dimensions.set({ window: phone, screen: phone });
-    const { notation } = BUNDLED_PACKS[1];
+test.each(songs.flatMap((song) => [piano, mandolin].map((instrument) => [song.title, instrument.id, song, instrument] as const)))(
+  "%s on the %s plays each of its parts to its end with one staff drawn, both parts sounding, a tick at each of the app's onsets",
+  async (_, __, song, instrument) => {
+    const songKey = instrument.keys[0];
+    // At 2x, so the whole song passes in half the time.
+    await act(() => settings.update({ instrument: instrument.id, speed: 2 }));
     for (const songPart of songParts(song.id)) {
-      // Opened afresh on each part, with no note lit from the one before.
-      await act(() => settings.update({ series: song.after, song: song.id, group: 0, songKey: 'C', songPart }));
+      const where = `${song.id}, ${songPart}, ${instrument.id}`;
+      await act(() => settings.update({ series: song.after, song: song.id, group: 0, songKey, songPart }));
       await renderPractice();
-      const { phrase } = songGroups(song.id, 'C', songPart, piano)[0];
-      const drawn = measure();
-      const graph = rhythmGraph(8);
-      const scene = phraseScene(notation, phrase, Infinity).lines[0].heads;
-      // Each note of the group's two bars: its onset in beats from the group's start and its first head in the graph's pixels.
-      const notes = phrase.bars.flatMap((bar, b) =>
-        onsets(bar).map((beat, n) => ({
-          beat: 4 * b + beat,
-          note: bar[n],
-          tied: n > 0 ? bar[n - 1].tie : b > 0 && phrase.bars[b - 1].at(-1)!.tie,
-          head: drawn.heads.find((_, k) => scene[k].bar === b && scene[k].note === n),
-        })),
-      );
-      const px = (x: number) => (x - drawn.left) * drawn.scale - graph.left;
+      const { phrase, melody } = wholeSong(song.id, songKey, songPart, instrument);
+      // One staff: the student's part on the tape; no melody staff and no App or You label.
+      expect({ where, staves: staves() }).toEqual({ where, staves: ['tape-line'] });
+      expect({ where, heads: measure('tape-line').heads.length }).toEqual({
+        where,
+        heads: phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads.length,
+      });
+      // A cue tick at each of the app's onsets, each at its beat on the graph, in time order.
+      const graph = tapeGraph();
+      expect({ where, cues: graph.cues.length }).toEqual({ where, cues: graphOfPhrase(melody).notes.length });
+      expect(graph.cues).toEqual([...graph.cues].sort((a, b) => a - b));
+      expect(graph.cues.every((x) => x >= -1e-6 && x <= graph.width + 1e-6)).toBe(true);
+      play.mockClear();
       await press('Play');
-      let elapsed = 0;
-      for (const [i, { beat, note, tied, head }] of notes.entries()) {
-        await advance(heard(beat) + 20 - elapsed);
-        elapsed = heard(beat) + 20;
-        if (!note.pitch || tied || head === undefined) continue;
-        const lit = [...drawnSvg('rhythm-graph')!.xml.matchAll(/<rect class="lit" x="([^"]+)" y="[^"]+" width="([^"]+)"/g)].map(
-          (m) => Number(m[1]) + Number(m[2]) / 2,
-        );
-        const middle = lit.reduce((a, b) => a + b) / lit.length;
-        // Under its head: nearer it than any other note's. Even beats under a bar whose eighths are all widened would
-        // put the lit bars nearer the note before's.
-        const nearest = notes.reduce((a, n, k) =>
-          n.head !== undefined && !n.tied && Math.abs(px(n.head) - middle) < Math.abs(px(notes[a].head!) - middle) ? k : a, i);
-        const where = `${song.id}, ${songPart}, note ${i}`;
-        expect({ where, nearest }).toEqual({ where, nearest: i });
-      }
+      // Both parts sound in Listen, every note of each to the song's end, and the melody again in Your turn.
+      const tune = pitchesOf(melody.bars);
+      const rates = (calls: unknown[][]) => calls.map(([, rate]) => Math.round((rate as number) * 1e6)).sort();
+      expect({ where, rates: rates(play.mock.calls) }).toEqual({
+        where,
+        rates: rates([...pitchesOf(phrase.bars), ...tune, ...tune].map((midi) => [0, bankSample(instrument.id, midi).rate])),
+      });
+      // Played to its end: its bars at 2x after the count-in, then Your turn. The audio clock jumps to just before the
+      // end, so the frames between are not each drawn; the next frame catches the pass up.
+      const beats = phrase.bars.length * phrase.time.beats;
+      await jump((LEAD + (IN + beats) / 2) * 1000 - 100);
+      expect({ where, shown: instruction().props.children }).toEqual({ where, shown: 'Listen' });
+      expect({ where, lit: bandLit() }).toEqual({ where, lit: phrase.bars.at(-1)!.at(-1)!.pitch !== null });
+      await advance(200);
+      expect({ where, shown: instruction().props.children }).toEqual({ where, shown: 'Your turn' });
       await press('Pause');
       await screen.unmount();
     }
-    await act(() => Dimensions.set(before));
   },
 );
 
 test.each(songs.map((song) => [song.title, song] as const))(
-  "on %s, a note of Melody (else the last part) lit by a tap or by Play and the Part changed to each other part, the fingering shows the new part's first note",
+  "on %s, a note of Melody (else the last part) lit by Play and the Part changed to each other part, the fingering shows the new part's first note",
   async (_, song) => {
     const parts = songParts(song.id);
     // Melody, where the song offers it, is the last part.
@@ -2259,27 +2256,18 @@ test.each(songs.map((song) => [song.title, song] as const))(
     await act(() => settings.update({ series: song.after, song: song.id, group: 0, songKey: 'C', songPart: from }));
     await renderPractice();
     for (const to of parts.filter((p) => p !== from)) {
-      for (const how of ['tap', 'play'] as const) {
-        const where = `${song.id}, ${from} to ${to}, lit by ${how}`;
-        await act(() => settings.update({ songPart: from }));
-        if (how === 'tap') {
-          // The part's last note, the furthest into its bars, lit in Manual Touch.
-          const part = measure();
-          await fireEvent.press(button(/, your part: tap a note to hear it$/), tapAt((part.heads.at(-1)! - part.left) * part.scale));
-          expect({ where, touch: screen.queryByText(MANUAL_TOUCH) !== null }).toEqual({ where, touch: true });
-        } else {
-          // Late in Listen, a note of the part lit as it is heard.
-          await press('Play');
-          await advance(heard(7) + 20);
-        }
-        expect({ where, lit: measure().highlighted.length > 0 }).toEqual({ where, lit: true });
-        await act(() => settings.update({ songPart: to }));
-        const { phrase } = songGroups(song.id, 'C', to, piano)[0];
-        const first = phrase.bars[0].find((n) => n.pitch !== null)!;
-        expect({ where, pressed: pressedKeys() }).toEqual({ where, pressed: [midiNumber(first.pitch!)] });
-        expect({ where, lit: measure().highlighted }).toEqual({ where, lit: [] });
-        if (how === 'play') await press('Pause');
-      }
+      const where = `${song.id}, ${from} to ${to}`;
+      await act(() => settings.update({ songPart: from }));
+      // Late in the song's second bar, a note of the part lit as it is heard.
+      await press('Play');
+      await advance(heard(7) + 20);
+      expect({ where, lit: bandLit() }).toEqual({ where, lit: true });
+      await act(() => settings.update({ songPart: to }));
+      const { phrase } = wholeSong(song.id, 'C', to);
+      const first = phrase.bars[0].find((n) => n.pitch !== null)!;
+      expect({ where, pressed: pressedKeys() }).toEqual({ where, pressed: [midiNumber(first.pitch!)] });
+      expect({ where, lit: bandLit() }).toEqual({ where, lit: false });
+      await press('Pause');
     }
   },
 );
@@ -2291,10 +2279,10 @@ function staffHeight(drawn: ReturnType<typeof measure>) {
 }
 
 // The guard: every place of the program, walked from programPlaces() and songParts so a series or song added later
-// is held too, in each of the four bundled notations. Every staff of a notation, a song's two too, is drawn one height
-// at every place, Kite 4-369's and Oval-4-369's (both 3-6-9) the same height, and a semitone one height, within a
-// tenth, in all four; each head between its own bar lines, a song's two staves' bar lines lined up, and the rhythm
-// graph under the bars, from the first bar's start to the last bar line, so its lit bars fall under their heads.
+// is held too, in each of the four bundled notations. Every staff of a notation, a song's on the tape too, is drawn
+// one height at every place, Kite 4-369's and Oval-4-369's (both 3-6-9) the same height, and a semitone one height,
+// within a tenth, in all four; each head between its own bar lines, and the rhythm graph under the bars, from the
+// first bar's start to the last bar line, so its lit bars fall under their heads.
 test.each(
   [
     { width: 360, height: 640 },
@@ -2325,28 +2313,26 @@ test.each(
           // Past a scale card or key lesson, where one opens.
           if (screen.queryByRole('button', { name: /^Start series/ })) await press(/^Start series/);
           const where = `${place.name}${songPart ? `, ${songPart}` : ''}, ${id}`;
-          const song = place.song ? songGroups(place.song, songKey, songPart!, instrument)[0] : undefined;
-          const part = measure();
-          const staves: [ReturnType<typeof measure>, Phrase][] = [[part, song?.phrase ?? seriesGroups(place.series, SEED, span)[0].phrase]];
-          if (song) staves.push([measure('melody'), song.melody]);
-          const lines = barLinesOf(part);
-          const graph = rhythmGraph(4);
+          // A song's one staff is the student's whole part on the tape, a series' its measure.
+          const phrase = place.song
+            ? wholeSong(place.song, songKey, songPart!, instrument).phrase
+            : seriesGroups(place.series, SEED, span)[0].phrase;
+          const drawn = place.song ? measure('tape-line') : measure();
+          expect({ where, staves: staves() }).toEqual({ where, staves: [place.song ? 'tape-line' : 'measure'] });
+          const lines = barLinesOf(drawn);
+          const graph = place.song ? tapeGraph() : rhythmGraph(4);
           // The graph under the bars: from the first bar's start, after the clef and key signature, to the last bar line.
           expect({ where, end: graph.left + graph.width }).toMatchObject({ where, end: expect.closeTo(lines.at(-1)!, 1) });
-          for (const [drawn, phrase] of staves) {
-            heights.get(id)!.push(staffHeight(drawn));
-            semitones.get(id)!.push(drawn.scale);
-            // A song's app voice's bar lines over the part's.
-            barLinesOf(drawn).forEach((x, i) => expect({ where, x }).toMatchObject({ where, x: expect.closeTo(lines[i], 1) }));
-            const heads = phraseScene(pack.notation, phrase, Infinity).lines[0].heads;
-            expect({ where, heads: drawn.heads.length }).toEqual({ where, heads: heads.length });
-            drawn.heads.forEach((x, k) => {
-              const at = (x - drawn.left) * drawn.scale;
-              const bar = heads[k].bar;
-              const [from, to] = [bar === 0 ? graph.left : lines[bar - 1], lines[bar]];
-              expect({ where, at, inBar: at > from && at < to }).toMatchObject({ where, inBar: true });
-            });
-          }
+          heights.get(id)!.push(staffHeight(drawn));
+          semitones.get(id)!.push(drawn.scale);
+          const heads = phraseScene(pack.notation, phrase, Infinity).lines[0].heads;
+          expect({ where, heads: drawn.heads.length }).toEqual({ where, heads: heads.length });
+          drawn.heads.forEach((x, k) => {
+            const at = (x - drawn.left) * drawn.scale;
+            const bar = heads[k].bar;
+            const [from, to] = [bar === 0 ? graph.left : lines[bar - 1], lines[bar]];
+            expect({ where, at, inBar: at > from && at < to }).toMatchObject({ where, inBar: true });
+          });
         }
       }
       await screen.unmount();
@@ -2544,12 +2530,12 @@ test("from series 1 the strip's place opens the program's places, the current ma
   expect(button('Play')).toBeTruthy();
 });
 
-test("from series 14 choosing Frère Jacques shows the song's bars 1–2 in the kept key and part", async () => {
+test("from series 14 choosing Frère Jacques shows the whole song in the kept key and part", async () => {
   await act(() => settings.update({ series: 14, group: 1, songKey: 'G', songPart: 'root-and-fifth' }));
   await renderPractice();
   await openPlaces();
   await press('Song · Frère Jacques');
-  expect(screen.getByText('Frère Jacques · bars 1–2 of 8')).toBeTruthy();
+  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
   expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0, songKey: 'G', songPart: 'root-and-fifth' });
   expect(button('Key: G')).toBeTruthy();
   expect(button('Part: Root and fifth')).toBeTruthy();
@@ -2569,7 +2555,7 @@ test('choosing series 8 opens its scale card, which starts it', async () => {
 });
 
 test("on Frère Jacques the song is the place marked, not series 3; choosing series 1 goes through its card into series 1, the song left", async () => {
-  await act(() => settings.update({ series: 3, song: SONG, group: 2 }));
+  await act(() => settings.update({ series: 3, song: SONG, group: 0 }));
   await renderPractice();
   await openPlaces();
   expect(button('Song · Frère Jacques').props.accessibilityState.selected).toBe(true);
@@ -2579,7 +2565,7 @@ test("on Frère Jacques the song is the place marked, not series 3; choosing ser
   await press('Start series 1');
   expect(settings.get()).toMatchObject({ series: 1, song: null, group: 0 });
   expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
-  expect(screen.queryByTestId('melody')).toBeNull();
+  expect(screen.queryByTestId('tape')).toBeNull();
 });
 
 test('a press outside the places closes them, leaving the place as it was', async () => {

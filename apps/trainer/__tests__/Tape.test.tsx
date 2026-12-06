@@ -35,7 +35,7 @@ function cursorAt(beat: number): { bar: number; note: number } | null {
 }
 
 /** The tape driven as the screen drives it: each frame reads the fake audio clock (the fake timers' clock) for the playhead. */
-function Pass({ start }: { start: number }) {
+function Pass({ start, cues }: { start: number; cues?: number[] }) {
   const [playhead, setPlayhead] = useState<number | null>(null);
   useEffect(() => {
     const id = setInterval(() => setPlayhead((Date.now() / 1000 - start) / SECONDS_PER_BEAT), FRAME_MS);
@@ -51,6 +51,7 @@ function Pass({ start }: { start: number }) {
       numberSize={14}
       playhead={playhead}
       cursor={playhead === null ? null : cursorAt(playhead)}
+      cues={cues}
     />
   );
 }
@@ -124,4 +125,27 @@ test('the band starts a staff space before the playhead, as wide as the lit head
   const band = StyleSheet.flatten(screen.getByTestId('tape-band').props.style);
   expect(band.left).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - pad * SCALE, 6);
   expect(band.width).toBeCloseTo((heads.at(-1)!.x - heads[0].x + 2 * pad) * SCALE, 6);
+});
+
+/** A song's app part's onsets, as the screen hands them to the tape: one in a rest, one mid-note, one at a bar line. */
+const CUES = [1, 2.5, 4, 9.5];
+
+test("given cues, the tape's graph ticks each of the app's onsets and is otherwise the graph without them", async () => {
+  await render(<Pass start={Date.now() / 1000} />);
+  const plain = screen.getByTestId('tape-graph').props.xml as string;
+  expect(plain).not.toContain('class="cue"');
+  await screen.rerender(<Pass start={Date.now() / 1000} cues={CUES} />);
+  const cued = screen.getByTestId('tape-graph').props.xml as string;
+  expect(cued.match(/class="cue"/g)).toHaveLength(CUES.length);
+  expect(cued.replace(/<line class="cue"[^>]*\/>/g, '')).toBe(plain);
+});
+
+test('with cues, across a pass the graph is still rendered once', async () => {
+  const core = tape(notation, phrase);
+  await render(<Pass start={Date.now() / 1000} cues={CUES} />);
+  await act(() => jest.advanceTimersByTime((core.beats + 1) * SECONDS_PER_BEAT * 1000));
+  const graph = screen.getByTestId('tape-graph').props.xml as string;
+  expect(graph).toContain('class="cue"');
+  expect(mockRenders.get(graph)).toBe(1);
+  expect(mockRenders.get(core.svg)).toBe(1);
 });
