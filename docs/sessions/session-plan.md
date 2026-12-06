@@ -2043,7 +2043,55 @@ first.
    `apps/trainer/__tests__/pack.test.tsx` (suite `app-check`): each
    suggested URL loads its pack through `packStore`.
 
-### Session 71: Oval-4-369 under the oracle, and Demo 10 (V9 S5)
+### Session 71: The packs on the trainer's own site (V9 S5)
+
+Inserted after session 70 by the operator's choice (2026-12-06). Session
+70 built the packs for the exploration platform's site, which does not
+exist: that repository is private and has no `site/`, so the pack
+screen's four suggested URLs load nothing. The operator would rather
+retire that repository. The trainer's own site,
+`https://notationtrainer.darndestdabbler.org/`, is published from `site/`
+by `.github/workflows/pages.yml`, is live (the Coming Soon page, deployed
+by hand on 2026-12-06), and GitHub Pages answers with
+`Access-Control-Allow-Origin: *`, which the web build's fetch needs. The
+packs move there, and after this session nothing in the trainer depends
+on the exploration platform.
+
+1. Register.
+2. `.github/workflows/pages.yml` publishes `packages/packs/built/` as
+   `packs/` beside the contents of `site/`, on a push to `main` that
+   changes either, and by hand. Its comment says that the release's web
+   export keeps `packs/` when it takes the address over. The packs' site
+   becomes `https://notationtrainer.darndestdabbler.org/packs/`. That
+   changes `SITE` in `packages/packs/build.mjs` (the built packs rebuilt,
+   `node packages/packs/build.mjs --check` passing), the `homepage` of the
+   bundled manifests in `packages/core/fixtures/packs/`, and the pack
+   screen's suggestions in `apps/trainer/src/pack/packStore.ts`. Tests:
+   `packages/packs/test/build.test.mjs` (suite `packs-build`), each built
+   manifest's homepage under the new site; `apps/trainer/__tests__/pack.test.tsx`
+   and `packStore.test.ts` (suite `app-check`), the suggestions at the new
+   site, each loading its built pack, and a choice kept under an old
+   platform URL still restored.
+3. The exploration platform leaves the trainer. The About screen
+   (`apps/trainer/src/app/about.tsx`) links the Configurator,
+   `https://configurator.darndestdabbler.org/`, as where to make a
+   notation, in place of the platform site, with
+   `apps/trainer/__tests__/about.test.tsx` (suite `app-check`). Then the
+   docs: `README.md` (the sentence naming the platform as landing page and
+   packs' host goes, and the packs are hosted on the trainer's site), and
+   `packages/packs/README.md` (the packs published with the site, no
+   longer handed over). In `docs/planning/solution-plan.md` the *Done
+   when* and the handoff table name the trainer's site, and a dated note
+   records the move and that the trainer no longer needs the exploration
+   platform. `docs/planning/brief.md` changes to match. Check: `git grep
+   exploration-platform` finds it only in the session plan's history, the
+   transcripts and the session logs.
+
+After it lands, the push deploys the site with the packs. The operator
+confirms `https://notationtrainer.darndestdabbler.org/packs/kite-4-369/manifest.json`
+opens in a browser.
+
+### Session 72: Oval-4-369 under the oracle, and Demo 10 (V9 S6)
 
 1. Register.
 2. `packages/core/oracle/oracle.test.ts` (suite `core-oracle`):
@@ -2053,7 +2101,7 @@ first.
    unchanged.
 3. Add a dated *Demo 10* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung's development
-   build; what it shows: sessions 66–71), and write
+   build; what it shows: sessions 66–72), and write
    `docs/planning/feedback/demo-10.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two dozen
@@ -2061,12 +2109,12 @@ first.
    two staves included; the staves labelled App and You; the part changed
    on each song with a note lit, nothing failing; the first tap's sound on
    the web; the exercises in Kite 4-369 and in Oval-4-369 loaded from the
-   platform site by URL — on piano and mandolin, the measurements (tap to
+   trainer's site by URL — on piano and mandolin, the measurements (tap to
    sound on the phone and the web, a head lit before it is heard, drift
    with the Metronome) and the closing questions. The operator fills it
-   in and saves the completed copy before session 72.
+   in and saves the completed copy before session 73.
 
-### Session 72: Write V10's sessions from Demo 10's feedback
+### Session 73: Write V10's sessions from Demo 10's feedback
 
 1. Register.
 2. Read Demo 10's completed form, `docs/planning/feedback/demo-10.form.json`
@@ -2075,9 +2123,9 @@ first.
    measurements under Demo 10's heading in `docs/planning/feedback.md`,
    record in `docs/planning/solution-plan.md` what it changes and the
    latency and drift measured, and place what Demo 10 asks for ahead of
-   V10's sessions, which are written below (73–81, from the operator's
+   V10's sessions, which are written below (74–82, from the operator's
    consultation of 2026-12-06): where its feedback calls for fixes, write
-   them as sessions from 73 on (each at most three work steps, every test
+   them as sessions from 74 on (each at most three work steps, every test
    run named by its suite) and move V10's sessions back by as many, their
    text unchanged but for the session numbers they name. Then the gate on
    the touch instrument: where the phone's tap to sound is longer than the
@@ -2087,10 +2135,10 @@ first.
    instrument plays* waits for it.
    This session writes the plan and nothing else.
 
-### Session 73: The practice screen in landscape (V10 S1)
+### Session 74: The practice screen in landscape (V10 S1)
 
 V10 is landscape, the scrolling song and the touch instrument (sessions
-73–80), from the operator's consultation of 2026-12-06, mocked up in
+74–81), from the operator's consultation of 2026-12-06, mocked up in
 rounds and reviewed three times by Sol and Argon: *Landscape, the
 scrolling song and the touch instrument* in
 `docs/planning/solution-plan.md` records what was decided, and
@@ -2121,7 +2169,7 @@ drawn for a wide screen too.
    portrait screen present; on 360 by 640 the screen is as session 67's
    guard holds it.
 
-### Session 74: Everything else in landscape (V10 S2)
+### Session 75: Everything else in landscape (V10 S2)
 
 1. Register.
 2. App `src/app/index.tsx`: in landscape the à la carte rows, the places,
@@ -2135,7 +2183,7 @@ drawn for a wide screen too.
    the bottom. Jest tests in each one's own file under
    `apps/trainer/__tests__/` (suite `app-check`).
 
-### Session 75: The tape (V10 S3)
+### Session 76: The tape (V10 S3)
 
 A song is to run past a fixed playhead. Today the staff and the rhythm
 graph are SVG strings drawn again at every lit head and every playhead;
@@ -2157,7 +2205,7 @@ a scroll that is smooth on an old phone draws them once and moves them.
    `app-check`), with the fake audio clock: the tape's offset at a beat is
    the core's x for it; across a pass the line's SVG is rendered once.
 
-### Session 76: A song played through (V10 S4)
+### Session 77: A song played through (V10 S4)
 
 A song loses its value cut into two-bar groups: it is played whole, in
 sequence. On a phone two drawn parts cost too much height, so the app's
@@ -2181,7 +2229,7 @@ part is heard and not drawn.
    its end with one staff drawn and both parts sounding, a tick at each of
    the app's onsets; session 67's guard holds the song's staff to its size.
 
-### Session 77: The touch instrument in the core (V10 S5)
+### Session 78: The touch instrument in the core (V10 S5)
 
 An instrument to play on the screen, for a learner with none at hand. It
 is not a piano keyboard, and it is one layout whatever it shows.
@@ -2212,7 +2260,7 @@ is not a piano keyboard, and it is one layout whatever it shows.
    Oval-4-369's letters are on its colours and Oval-3-3579's on Kite's;
    Kite's large heads carry no letter and Oval-4-369's do.
 
-### Session 78: Touch as an instrument on the screen (V10 S6)
+### Session 79: Touch as an instrument on the screen (V10 S6)
 
 1. Register.
 2. App `src/settings/settingsStore.ts`: **Touch** as a choice beside the
@@ -2231,7 +2279,7 @@ is not a piano keyboard, and it is one layout whatever it shows.
    the note that sounds is marked in Listen and not in Your turn. Jest
    tests in `apps/trainer/__tests__/index.test.tsx` (suite `app-check`).
 
-### Session 79: The touch instrument plays (V10 S7)
+### Session 80: The touch instrument plays (V10 S7)
 
 1. Register.
 2. App, new `src/player/touches.ts`, and `src/app/index.tsx`: each finger
@@ -2245,13 +2293,13 @@ is not a piano keyboard, and it is one layout whatever it shows.
    learner played. A Jest test in `apps/trainer/__tests__/index.test.tsx`
    (suite `app-check`) holds the screen to that.
 
-### Session 80: Demo 11 (V10 S8)
+### Session 81: Demo 11 (V10 S8)
 
 1. Register.
 2. Add a dated *Demo 11* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung, which needs
    a new development build for the unlocked orientation; what it shows:
-   sessions 73–79), and write `docs/planning/feedback/demo-11.form.json`
+   sessions 74–80), and write `docs/planning/feedback/demo-11.form.json`
    for the Form App, valid against its `schemas/form-schema.json`, as
    *Demo feedback through the Form App* in
    `docs/planning/solution-plan.md` says: a dozen to two dozen targeted
@@ -2263,9 +2311,9 @@ is not a piano keyboard, and it is one layout whatever it shows.
    turn — the measurements (tap to sound on the touch instrument on the
    phone and the web, a head lit before it is heard, drift with the
    Metronome) and the closing questions. The operator fills it in and
-   saves the completed copy before session 81.
+   saves the completed copy before session 82.
 
-### Session 81: Write V11's sessions from Demo 11's feedback
+### Session 82: Write V11's sessions from Demo 11's feedback
 
 1. Register.
 2. Read Demo 11's completed form, `docs/planning/feedback/demo-11.form.json`
@@ -2320,10 +2368,11 @@ Demo 8's feedback opened V8 with the sixteenths fix (session 58), and V8
 moved out of this list: it is sessions 58–65 above, the slices below
 keeping their numbers. Demo 9's feedback, the first gathered through the
 Form App, opened V9 with its fixes (sessions 67–69), and V9 moved out of
-this list: it is sessions 67–71 above, the slices below keeping their
-numbers. The operator's consultation of 2026-12-06 put a new V10 before
+this list: it is sessions 67–72 above (session 71, the packs on the
+trainer's own site, inserted by the operator's choice), the slices below
+keeping their numbers. The operator's consultation of 2026-12-06 put a new V10 before
 the instruments — landscape, the scrolling song and the touch instrument,
-sessions 73–80 above, so that each instrument's picture is laid out once
+sessions 74–81 above, so that each instrument's picture is laid out once
 for both orientations — and moved the slices below back by one: the
 instruments are V11, the teacher program files V12 and the release V13.
 

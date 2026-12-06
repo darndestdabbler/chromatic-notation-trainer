@@ -349,17 +349,18 @@ series (58, from Demo 8's feedback), the later songs in the core (59) and
 on the screen (60), the pack's clef and key signature drawn (61), the key
 lesson (62), the curriculum map with progress and reset (64), and the
 oracle over the new drawing with Demo 9 (65); session 66 writes V9's
-sessions from Demo 9's feedback. V9 is sessions 67–71: Demo 9's fixes —
+sessions from Demo 9's feedback. V9 is sessions 67–72: Demo 9's fixes —
 every place at about the same, large size (67), the song's staves labelled
 and the part change fixed (68), the first tap's sound on the web (69) —
-then the packs (70) and Oval-4-369 under the oracle with Demo 10 (71);
-session 72 places what Demo 10's form asks for ahead of V10's sessions.
-V10 is sessions 73–80, written on 2026-12-06 from the operator's
-consultation (*Landscape, the scrolling song and the touch instrument*,
-below): the practice screen in landscape (73) and everything else in it
-(74), the tape (75), a song played through (76), the touch instrument in
-the core (77), on the screen (78) and played (79), and Demo 11 (80);
-session 81 writes V11's sessions from Demo 11's form.
+then the packs (70), the packs on the trainer's own site (71, inserted at
+the operator's choice on 2026-12-06) and Oval-4-369 under the oracle with
+Demo 10 (72); session 73 places what Demo 10's form asks for ahead of
+V10's sessions. V10 is sessions 74–81, written on 2026-12-06 from the
+operator's consultation (*Landscape, the scrolling song and the touch
+instrument*, below): the practice screen in landscape (74) and everything
+else in it (75), the tape (76), a song played through (77), the touch
+instrument in the core (78), on the screen (79) and played (80), and Demo
+11 (81); session 82 writes V11's sessions from Demo 11's form.
 Session 63, inserted among them at the operator's request (2026-12-05),
 puts a Coming Soon page at the trainer's address,
 `notationtrainer.darndestdabbler.org`, on GitHub Pages.
@@ -377,8 +378,8 @@ Each later slice ends the same way, with a plan session writing the next.
 | V6 The first song | 5 (43–47), then plan session 48 | a tap choosing the note under it, on the measure and the scale card, so Manual Touch works as asked (from Demo 6's feedback); songs of the first series and the song gate; the song's parts, keys and passes in the core; song screen with parts, cursor, key chooser, practised as Listen then Your turn with the count-in and the rhythm graph; oracle over every rhythm and both parts | 7: *Frère Jacques* with the student on the root, three keys, piano and mandolin |
 | V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
 | V8 The rest of the whole curriculum | 7 (58–62 and 64–65, session 63 the Coming Soon page), then plan session 66 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
-| V9 Demo 9's fixes, packs and the second notation | 5 (67–71), then plan session 72 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
-| V10 Landscape, the scrolling song and the touch instrument | 8 (73–80), then plan session 81 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph; a touch instrument of two whole-tone rows with three faces (heads on a staff, letters, large heads), played with several fingers, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the touch instrument on the phone and the web, tap to sound measured on it |
+| V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
+| V10 Landscape, the scrolling song and the touch instrument | 8 (74–81), then plan session 82 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph; a touch instrument of two whole-tone rows with three faces (heads on a staff, letters, large heads), played with several fingers, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the touch instrument on the phone and the web, tap to sound measured on it |
 | V11 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 12: one exercise on three borrowed instruments |
 | V12 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 13: a teacher's program opened on the phone and the web |
 | V13 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
@@ -1079,7 +1080,7 @@ The operator's ideas, after session 69, worked out in a consultation: drawn
 in rounds of mockups with the core's own renderer, and reviewed three
 times by Sol and Argon from written descriptions of them. What was settled
 is drawn in `docs/planning/mockups/landscape.svg` (ten frames of a 640 by
-360 phone) and becomes V10, sessions 73–80.
+360 phone) and becomes V10, sessions 74–81.
 
 **Why.** Two standing complaints, that two-bar groups and songs are drawn
 too small because the width limits them, and that there is too much
@@ -1151,7 +1152,7 @@ Touch, never transposed in silence; several fingers at once, each note
 ended by its own lift; and tap to sound gated: both asked for under 30 to
 35 ms on the phone before the instrument is built, against the 250 ms or
 more Demo 9 measured for the first note on the web. Demo 10 measures it on
-the phone, and session 72 holds sessions 78 and 79 to the figure the
+the phone, and session 73 holds sessions 79 and 80 to the figure the
 operator accepts.
 
 **Still the operator's to settle**, at Demo 10 and Demo 11: the tap to
@@ -1162,7 +1163,7 @@ phone can show.
 
 What changed:
 
-- **V10 is this slice** (sessions 73–80, session 81 the plan session
+- **V10 is this slice** (sessions 74–81, session 82 the plan session
   after Demo 11), placed before the instruments so that each instrument's
   picture is laid out once, for the landscape strip and the portrait
   screen.
