@@ -2,7 +2,9 @@ import {
   BAR_SEMITONES,
   BEAT_NUMBER_PIXELS,
   GRAPH_SPACES,
+  landscapeSemitonePixels,
   NUMBERS_ROW_PIXELS,
+  ONE_STAFF_SEMITONES,
   semitonePixels,
   STAFF_PIXELS,
   STAFF_SHARE,
@@ -10,6 +12,7 @@ import {
   TALLEST_SEMITONES,
   TWO_BAR_SHARE,
 } from '../src/layout/fitMeasure';
+import { landscapeRegions } from '../src/layout/landscape';
 
 const PAD = 16;
 
@@ -81,4 +84,32 @@ test('the scale grows with the window up to its cap: the width, then the height,
 test('a window with no room left draws at no scale rather than a negative one', () => {
   expect(semitonePixels({ width: 20, height: 640 }, PAD)).toBe(0);
   expect(semitonePixels({ width: 360, height: 40 }, PAD)).toBe(0);
+});
+
+test('on a 640 by 360 phone the landscape staff region draws a semitone larger than the 360 by 640 portrait screen', () => {
+  const { staff } = landscapeRegions({ width: 640, height: 360 });
+  expect(landscapeSemitonePixels(staff, PAD)).toBeGreaterThan(semitonePixels({ width: 360, height: 640 }, PAD));
+});
+
+test("the landscape scale fits series 4's bar to its share of the staff region's width and the tallest one-staff place to its height", () => {
+  for (const window of [{ width: 640, height: 360 }, { width: 800, height: 360 }]) {
+    const { staff } = landscapeRegions(window);
+    const semitone = landscapeSemitonePixels(staff, PAD);
+    expect(semitone * BAR_SEMITONES).toBeLessThanOrEqual(STAFF_SHARE * (staff.width - 2 * PAD) + 1e-9);
+    expect(semitone * ONE_STAFF_SEMITONES).toBeLessThanOrEqual(staff.height + 1e-9);
+    // On a phone the region's height binds.
+    expect(semitone * ONE_STAFF_SEMITONES).toBeCloseTo(staff.height);
+  }
+  // A narrow, tall region is held by its width.
+  const narrow = { width: 200, height: 400 };
+  expect(landscapeSemitonePixels(narrow, PAD) * BAR_SEMITONES).toBeCloseTo(STAFF_SHARE * (200 - 2 * PAD));
+});
+
+test('the landscape scale grows with the staff region up to the staff cap, and a region with no room draws at no scale', () => {
+  const sizes = [100, 140, 180, 220].map((height) => landscapeSemitonePixels({ width: 2000, height }, PAD));
+  for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]);
+  const cap = (2 * STAFF_PIXELS) / TALLEST_SEMITONES;
+  expect(landscapeSemitonePixels({ width: 8000, height: 8000 }, PAD)).toBeCloseTo(cap);
+  expect(landscapeSemitonePixels({ width: 20, height: 200 }, PAD)).toBe(0);
+  expect(landscapeSemitonePixels({ width: 600, height: 0 }, PAD)).toBe(0);
 });

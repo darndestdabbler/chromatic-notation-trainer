@@ -37,10 +37,12 @@ import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
 import {
   BEAT_NUMBER_PIXELS,
   GRAPH_SPACES,
+  landscapeSemitonePixels,
   NUMBERS_ROW_PIXELS,
   semitonePixels,
   STAFF_SHARE,
 } from '../src/layout/fitMeasure';
+import { landscapeRegions } from '../src/layout/landscape';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
@@ -1153,9 +1155,10 @@ test('opening the screen preloads every piano sample and the click', async () =>
   expect(preload.mock.calls[0][0]).toEqual([...Object.values(BANKS.piano), CLICK_SAMPLE]);
 });
 
-test('on a wide window the measure is no wider than the column, its aspect kept', async () => {
+test('on a portrait window wider than the column the measure is no wider than the column, its aspect kept', async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  const wide = { width: 1600, height: 900, scale: 1, fontScale: 1 };
+  // Portrait: a landscape window is laid out by its regions instead (session 75).
+  const wide = { width: 1000, height: 1400, scale: 1, fontScale: 1 };
   Dimensions.set({ window: wide, screen: wide });
   await renderPractice();
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
@@ -1705,7 +1708,7 @@ test("the chromatic card draws the thirteen as the whole scale's four bars where
 
 test('on a short window, where the practice measure is drawn small, the scale card draws the scale as one bar of eight', async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  // The tallest place fitted to a window 200 high: about a pixel and a half a semitone.
+  // A window 200 high, landscape: its staff region 66 high, under two pixels a semitone.
   const short = { width: 480, height: 200, scale: 1, fontScale: 1 };
   Dimensions.set({ window: short, screen: short });
   await openScaleCard();
@@ -1723,16 +1726,18 @@ test('a scale of eight exactly as wide as the card is one bar; a pixel wider, tw
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const [kite, oval4] = BUNDLED_PACKS;
   await act(() => packs.choose(kite));
-  // On the Kite staff, whose units are whole: the scale's one bar is 118 wide. At a window 337.5 high (the tallest
-  // place's 96 semitones at 3 pixels, the beat numbers' row and the padding) a semitone is 3 pixels, the scale's bar
-  // 354, and a column of 386 makes a card 354 wide.
-  expect(NUMBERS_ROW_PIXELS).toBe(17.5);
-  expect(semitonePixels({ width: 386, height: 337.5 }, 16)).toBeCloseTo(3);
+  // On the Kite staff, whose units are whole: the scale's one bar is 118 wide. A window this short is landscape (session
+  // 75): at 880/3 high the staff region is 108 high, the tallest one-staff place's 36 semitones at 3 pixels, so a
+  // semitone is 3 pixels and the scale's bar 354; a window 450 wide leaves the staff region 386, a card 354 wide.
+  const height = 880 / 3;
+  const { staff } = landscapeRegions({ width: 450, height });
+  expect(staff.width).toBeCloseTo(386);
+  expect(landscapeSemitonePixels(staff, 16)).toBeCloseTo(3);
   for (const [width, bars] of [
-    [386, 1],
-    [385, 2],
+    [450, 1],
+    [449, 2],
   ]) {
-    const size = { width, height: 337.5, scale: 1, fontScale: 1 };
+    const size = { width, height, scale: 1, fontScale: 1 };
     await act(() => Dimensions.set({ window: size, screen: size }));
     await openScaleCard();
     expect(cardBars()).toHaveLength(bars);
@@ -2356,6 +2361,84 @@ test.each(
   },
   300_000,
 );
+
+/** Runs `body` on a window of this size, and puts the window back after it, whether or not it passes. */
+async function onWindow(size: { width: number; height: number }, body: () => Promise<void>) {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const window = { ...size, scale: 1, fontScale: 1 };
+  Dimensions.set({ window, screen: window });
+  try {
+    await body();
+  } finally {
+    await act(() => Dimensions.set(before));
+  }
+}
+
+const LANDSCAPE = { width: 640, height: 360 };
+
+test("on a 640 by 360 phone a series' two-bar group is drawn wider than on a 360 by 640 one, at the landscape staff region's scale", async () => {
+  await act(() => settings.update({ series: 7, group: 0 }));
+  let portrait = 0;
+  await onWindow({ width: 360, height: 640 }, async () => {
+    await renderPractice();
+    portrait = drawnSvg('measure')!.width;
+    await screen.unmount();
+  });
+  await onWindow(LANDSCAPE, async () => {
+    await renderPractice();
+    expect(drawnSvg('measure')!.width).toBeGreaterThan(portrait);
+    expect(measure().scale).toBeCloseTo(landscapeSemitonePixels(landscapeRegions(LANDSCAPE).staff, 16), 6);
+    // Within the staff region, and the fingering picture within the instrument's strip.
+    const { staff, instrument } = landscapeRegions(LANDSCAPE);
+    expect(drawnSvg('measure')!.width).toBeLessThanOrEqual(staff.width);
+    const fingering = screen.getByTestId('fingering').props as { width: number; height: number };
+    expect(fingering.width).toBeLessThanOrEqual(instrument.width);
+    expect(fingering.height).toBeLessThanOrEqual(instrument.height);
+  });
+});
+
+/** The nearest view around a button whose own style is this wide, if any. */
+function boxAround(name: string | RegExp, width: number) {
+  for (let node = button(name).parent; node; node = node.parent) {
+    if (StyleSheet.flatten(node.props.style)?.width === width) return node;
+  }
+  return undefined;
+}
+
+test('on a 640 by 360 phone every control of the portrait screen is there, the transport a column down the right', async () => {
+  await onWindow(LANDSCAPE, async () => {
+    await act(() => settings.update({ series: 7, group: 0 }));
+    await renderPractice();
+    for (const name of ['Menu', 'Instrument: Piano', /^Metronome (on|off)$/, /^Place: /, 'Got it', /^Passes: /, 'Back', 'Play', 'Next', /^Speed /]) {
+      expect(button(name)).toBeTruthy();
+    }
+    // The pass's words on the top line.
+    expect(screen.getByText('Listen')).toBeTruthy();
+    // The five transport buttons in the transport region's column, beside the rest of the screen and after it.
+    const { transport } = landscapeRegions(LANDSCAPE);
+    const column = boxAround('Play', transport.width)!;
+    expect(column).toBeTruthy();
+    for (const name of [/^Passes: /, 'Back', 'Next', /^Speed /]) expect(boxAround(name, transport.width)).toBe(column);
+    expect(boxAround('Menu', transport.width)).toBeUndefined();
+    expect(StyleSheet.flatten(column.parent!.props.style)).toMatchObject({ flexDirection: 'row' });
+    expect(column.parent!.children.at(-1)).toBe(column);
+    // The menu opens under the top line.
+    await press('Menu');
+    expect(button('Settings')).toBeTruthy();
+    await screen.unmount();
+    // A song's Part and Key.
+    await act(() => settings.update({ series: 3, song: SONG, group: 0 }));
+    await renderPractice();
+    expect(button(/^Part: /)).toBeTruthy();
+    expect(button(/^Key: /)).toBeTruthy();
+    await screen.unmount();
+    // À la carte's New and Change, which opens the rows.
+    await renderAlaCarte();
+    expect(button('New')).toBeTruthy();
+    await press('Change');
+    expect(screen.getByText('Note count')).toBeTruthy();
+  });
+});
 
 /** A series' name in the place dropdown. */
 const seriesPlace = (series: number) => `Series ${series} · ${curriculum.series[series - 1].name}`;

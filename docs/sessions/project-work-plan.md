@@ -86,7 +86,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 72 | Oval-4-369 under the oracle, and Demo 10 (V9 S6) | no | 2026-12-06 |
 | 73 | Write V10's sessions from Demo 10's feedback | no | 2026-12-06 |
 | 74 | Every staff of a configuration at one height, and the fretboard's warning (from Demo 10's feedback) | no | 2026-12-06 |
-| 75 | The practice screen in landscape (V10 S1) | — | not declared |
+| 75 | The practice screen in landscape (V10 S1) | no | 2026-12-06 |
 | 76 | Everything else in landscape (V10 S2) | — | not declared |
 | 77 | The tape (V10 S3) | — | not declared |
 | 78 | A song played through (V10 S4) | — | not declared |
@@ -578,3 +578,9 @@ Draw every staff of one configuration at one height, and end the fretboard's dat
 **Amended after acceptance:**
 
 - 2026-12-06 — step 'places-at-one-height': its files: index.tsx no longer fits a measure to a width, so fitMeasure() and its tests go, as step staff-scale's ask foresaw (keep fitMeasure only if index.tsx still needs it) (claude-code (anthropic, claude-opus-5-5))
+
+### Session 75 — The practice screen in landscape (V10 S1)
+
+**Releasable: no.**
+
+Draw the practice screen for a landscape window too (V10 S1), the one- and two-bar practice unchanged: the bars standing still, Listen then Your turn, on with Next. apps/trainer/app.json unlocks the orientation. A new apps/trainer/src/layout/landscape.ts says whether a window is landscape and gives the landscape screen's regions from the window's size, as frame 1 of docs/planning/mockups/landscape.svg draws them on a 640 by 360 phone: a top bar of one line across the top, the staff under it, the rhythm graph under the staff, the instrument's strip along the bottom, and the transport a column down the right edge, the whole height; Jest tests in apps/trainer/__tests__/landscape.test.ts hold that on 640 by 360 and 800 by 360 the regions fill the window and none overlaps another, and that a portrait window is not landscape. apps/trainer/src/layout/fitMeasure.ts gains the landscape scale, pixels to a semitone fitted to the staff region (series 4's bar at its share of the region's width, the tallest one-staff place within its height), with tests in fitMeasure.test.ts. apps/trainer/src/app/index.tsx lays a landscape window out by those regions: the transport the right-hand column, the banner's title, the instrument, the Metronome, the place and the pass's words on the one top line with the screen's other controls, the measure drawn at the landscape scale in the staff region with the graph under it, and the instrument's fingering picture fitted to the strip; a portrait window is laid out exactly as now. Jest tests in index.test.tsx (suite app-check) hold that on 640 by 360 a two-bar group is drawn wider than on 360 by 640, with every control of the portrait screen present, and that on 360 by 640 the screen is as the guard of every place's staff height (session 67's, as session 74 rewrote it) holds it. No release; nothing is graded or listened to.

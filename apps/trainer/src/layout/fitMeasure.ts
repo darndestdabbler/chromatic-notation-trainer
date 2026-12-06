@@ -76,6 +76,31 @@ export function semitonePixels(window: { width: number; height: number }, pad: n
   return Math.max(0, Math.min(byWidth, byHeight, (2 * STAFF_PIXELS) / TALLEST_SEMITONES));
 }
 
+/**
+ * The tallest one-staff place's staff, in semitones: every series' group,
+ * its clef and key signature too, on the piano and the mandolin, in the four
+ * bundled notations, laid out on one line. 4-8's series 18 on the piano (36)
+ * is the tallest; Oval-4-369's is 33.05, Kite 4-369's 30.5, 3-5-7-9's 27. A
+ * song's two staves, which the scrolling song replaces, are taller and
+ * scroll.
+ */
+export const ONE_STAFF_SEMITONES = 36;
+
+/**
+ * Since session 75, the pixels to a semitone every staff is drawn at in the
+ * landscape screen's staff region (layout/landscape.ts), the rhythm graph
+ * having its own region under it: the largest at which series 4's bar
+ * (BAR_SEMITONES) spans no more than STAFF_SHARE of the region's width less
+ * `pad` either side, the tallest one-staff place's staff (ONE_STAFF_SEMITONES)
+ * fits the region's height, and no larger than semitonePixels' cap. One scale
+ * for every notation, as semitonePixels is.
+ */
+export function landscapeSemitonePixels(staff: { width: number; height: number }, pad: number): number {
+  const byWidth = (STAFF_SHARE * (staff.width - 2 * pad)) / BAR_SEMITONES;
+  const byHeight = staff.height / ONE_STAFF_SEMITONES;
+  return Math.max(0, Math.min(byWidth, byHeight, (2 * STAFF_PIXELS) / TALLEST_SEMITONES));
+}
+
 /** The pixels to a staff space of a notation of `semitonesPerStaffSpace`: semitonePixels' semitone times its space. */
 export function staffSpacePixels(
   window: { width: number; height: number },

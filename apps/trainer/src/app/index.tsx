@@ -55,11 +55,13 @@ import { metronomeSvg } from '@/icons/metronome';
 import {
   BEAT_NUMBER_PIXELS,
   GRAPH_SPACES,
+  landscapeSemitonePixels,
   NUMBERS_ROW_PIXELS,
   semitonePixels,
   STAFF_SHARE,
   TWO_BAR_SHARE,
 } from '@/layout/fitMeasure';
+import { isLandscape, landscapeRegions } from '@/layout/landscape';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
@@ -144,7 +146,11 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
  * following the lit note, and the transport. A song after its series shows
  * the app's voice over the student's part, two bars a group, with chips for
- * the part (only those the song offers) and the key.
+ * the part (only those the song offers) and the key. In a landscape window
+ * (session 75) the same parts are laid out by layout/landscape.ts's regions,
+ * as the mockup's frame 1 draws them: the chips, the place and the pass's
+ * words on one top line, the measure and its graph, the fingering picture in
+ * the instrument's strip, and the transport a column down the right.
  */
 export default function PracticeScreen() {
   const stored = useSettings();
@@ -192,10 +198,14 @@ export default function PracticeScreen() {
   const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
 
   const windowSize = useWindowDimensions();
-  // The screen's own height once laid out, else the window's.
-  const [viewHeight, setViewHeight] = useState<number>();
-  const column = Math.min(windowSize.width, COLUMN_PIXELS);
-  const height = viewHeight ?? windowSize.height;
+  // The screen's own size once laid out (inside the safe area), else the window's.
+  const [view, setView] = useState<{ width: number; height: number }>();
+  /** A landscape window: the screen laid out by its regions, the transport a column down the right (frame 1 of the mockup). */
+  const wide = isLandscape(windowSize);
+  const regions = wide ? landscapeRegions(view ?? windowSize) : undefined;
+  // In landscape the staff region is the column the bars are fitted to.
+  const column = regions ? regions.staff.width : Math.min(windowSize.width, COLUMN_PIXELS);
+  const height = view?.height ?? windowSize.height;
 
   // The exercises' range, kept to what the instrument plays, so every note has a fingering; the keyboard spans it.
   const span = useMemo(
@@ -220,7 +230,7 @@ export default function PracticeScreen() {
   const twoBars = phrase.bars.length > 1;
   // Every staff is drawn at one scale, its pixels to a semitone, whatever its notation and wherever in the program: a
   // staff of one configuration is one height on a window, and a semitone one height in every configuration.
-  const unit = semitonePixels({ width: column, height }, PAD);
+  const unit = regions ? landscapeSemitonePixels(regions.staff, PAD) : semitonePixels({ width: column, height }, PAD);
   const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
   // The staves' spacings: a song's two make their bars as wide, a series' one staff's is the part's. The bars meet the
   // share of the column they have by their spacing, set closer where they would be wider, never by a smaller staff: a
@@ -267,7 +277,10 @@ export default function PracticeScreen() {
     return { lowest: Math.min(...midis), highest: Math.max(...midis) };
   }, [song, groups, span]);
   const fingering = useMemo(() => fingeringSvg(instrument, written, keys), [instrument, written, keys]);
-  const fingeringWidth = column - 2 * PAD;
+  // In landscape the fingering picture is fitted to the instrument's strip, its width and its height.
+  const fingeringWidth = regions
+    ? Math.max(0, Math.min(regions.instrument.width - 2 * PAD, (regions.instrument.height - PAD) / aspect(fingering)))
+    : column - 2 * PAD;
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
@@ -462,32 +475,327 @@ export default function PracticeScreen() {
     router.push(path);
   };
 
+  // The screen's parts, laid out as a column in portrait and by the landscape regions in a wide window.
+  const menuList = menuOpen && (
+    <View style={styles.list}>
+      <ListItem label="Settings" onPress={() => open('/settings')} />
+      <ListItem label="Progress" onPress={() => open('/progress')} />
+      <ListItem label="About" onPress={() => open('/about')} />
+    </View>
+  );
+  const menuButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Menu"
+      accessibilityState={{ expanded: menuOpen }}
+      onPress={() => setMenuOpen(!menuOpen)}
+      style={[styles.menuButton, wide && styles.compactButton]}>
+      <Text style={styles.glyph}>☰</Text>
+    </Pressable>
+  );
+  const openRows = () => setRowsOpen(true);
+  const rows = <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={() => setRowsOpen(false)} />;
+  const instrumentChip = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Instrument: ${instrument.name}`}
+      accessibilityState={{ expanded: choosingInstrument }}
+      onPress={() => setChoosingInstrument(!choosingInstrument)}
+      style={[styles.chip, wide && styles.chipCompact]}>
+      <Text style={styles.chipText}>{instrument.name} ▾</Text>
+    </Pressable>
+  );
+  // The metronome beside the instrument: it governs every click, clicking the count-in and the bars' beats while on, nothing while off.
+  const metronome = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={state.click ? 'Metronome on' : 'Metronome off'}
+      accessibilityState={{ selected: state.click }}
+      onPress={() => void settings.update({ click: !state.click })}
+      style={[styles.metronome, wide && styles.compactButton]}>
+      <SvgXml testID="metronome" xml={metronomeSvg(state.click)} width={METRONOME_PIXELS} height={METRONOME_PIXELS} />
+    </Pressable>
+  );
+  // While the scale card is open, Next moves on from it in place of the bars left behind.
+  const place =
+    card !== undefined ? (
+      <Chip label="Next" name="Next" compact={wide} onPress={startSeries} />
+    ) : alaCarte ? (
+      <Text style={styles.bar}>{bar}</Text>
+    ) : (
+      // In the program the place is a dropdown of the program's places.
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Place: ${bar}`}
+        accessibilityHint="Opens the program's series and songs"
+        accessibilityState={{ expanded: choosingPlace }}
+        onPress={() => setChoosingPlace(true)}
+        style={[styles.place, wide && styles.placeCompact]}>
+        <Text style={styles.bar}>{bar}</Text>
+        <Text style={styles.bar}>▾</Text>
+      </Pressable>
+    );
+  // Got it marks the place the learner is on, and shows it marked once it is.
+  const gotItChip = card === undefined && !alaCarte && (
+    <Chip
+      label={gotIt ? 'Got it ✓' : 'Got it'}
+      name="Got it"
+      selected={gotIt}
+      compact={wide}
+      onPress={() => {
+        if (!gotIt) void settings.update({ gotIt: [...stored.gotIt, { series: state.series, song: state.song ?? null }] });
+      }}
+    />
+  );
+  const newChip = alaCarte && (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="New"
+      accessibilityHint="A new exercise of the same parameters"
+      onPress={newExercise}
+      style={[styles.chip, wide && styles.chipCompact]}>
+      <Text style={styles.chipText}>New</Text>
+    </Pressable>
+  );
+  // A song's part and key, each stepping on with a tap and kept.
+  const songChips = song && (
+    <>
+      <Chip label={`Part: ${PART_CAPTIONS[songPart]}`} compact={wide} onPress={() => void settings.update({ songPart: nextPart })} />
+      <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
+    </>
+  );
+  const instrumentList = choosingInstrument && (
+    <View style={styles.list}>
+      {INSTRUMENTS.map((i) => (
+        <ListItem
+          key={i.id}
+          label={i.name}
+          selected={i.id === instrument.id}
+          onPress={() => {
+            setChoosingInstrument(false);
+            void settings.update({ instrument: i.id });
+          }}
+        />
+      ))}
+    </View>
+  );
+  const scaleCard = card !== undefined && (
+    <ScaleCard
+      notation={notation}
+      instrument={instrument}
+      series={card}
+      range={range}
+      speed={state.speed}
+      width={column - 2 * PAD}
+      unit={unit}
+      onStart={startSeries}
+    />
+  );
+  // Every staff at one scale: a group wider than the column (a song's eighths) scrolls sideways.
+  const staves = (
+    <ScrollView horizontal contentContainerStyle={styles.measureRow}>
+      <View style={[styles.measure, wide && styles.measureWide]}>
+        {/* A song's app voice (its melody, or for Melody its roots) over the student's part, its heads lit in their
+            own time; a tap plays one of its notes. Each of a song's staves is labelled at its top-left with who
+            plays it, over the staff so it takes no room, and letting a tap through to it. */}
+        {melody && (
+          <View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${bar}, ${songPart === 'melody' ? 'the roots' : 'the melody'}: tap a note to hear it`}
+              onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
+              <SvgXml testID="melody" xml={melody.svg(state.melodyHead)} width={melody.width} height={melody.height} />
+            </Pressable>
+            <Text testID="melody-label" pointerEvents="none" style={styles.staffLabel}>
+              App
+            </Text>
+          </View>
+        )}
+        <View>
+          {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${bar}${song ? ', your part' : ''}: tap a note to hear it`}
+            onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
+            {/* A head is lit in its note's time, in Listen and in Your turn. */}
+            <SvgXml testID="measure" xml={measure.svg(state.head)} width={measure.width} height={measure.height} />
+          </Pressable>
+          {melody && (
+            <Text testID="measure-label" pointerEvents="none" style={styles.staffLabel}>
+              You
+            </Text>
+          )}
+        </View>
+        {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
+            and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
+        <View style={{ width: measure.width, height: measure.graph.height }}>
+          <SvgXml
+            testID="rhythm-graph"
+            xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead, measure.places)}
+            width={measure.graph.width}
+            height={measure.graph.height}
+            style={[styles.graph, { left: measure.graph.left }]}
+          />
+          {digit && <CountInDigit {...digit} {...measure.graph} />}
+        </View>
+      </View>
+    </ScrollView>
+  );
+  const instruction = <Text style={styles.instruction}>{words}</Text>;
+  const fingeringPicture = (
+    <View style={styles.fingering}>
+      <SvgXml
+        testID="fingering"
+        accessibilityLabel={
+          instrument.template === 'fretboard'
+            ? `${instrument.name} fretboard: the string and fret to play are marked`
+            : `${instrument.name} keyboard: the key to press is filled and outlined`
+        }
+        xml={fingering}
+        width={fingeringWidth}
+        height={fingeringWidth * aspect(fingering)}
+      />
+    </View>
+  );
+  const transport = (
+    <View style={wide ? styles.transportColumn : styles.transport}>
+      <TransportButton
+        label={`Passes: ${passesCaption(state.passes)}`}
+        glyph="⟲"
+        caption={passesCaption(state.passes)}
+        on={state.passes !== null}
+        onPress={() => dispatch({ type: 'setPasses', passes: nextPasses })}
+      />
+      <TransportButton
+        label="Back"
+        hint="Hold to go to the first bars"
+        glyph="⏮"
+        caption="Back"
+        onPress={() => dispatch({ type: 'back' })}
+        onLongPress={() => dispatch({ type: 'toStart' })}
+      />
+      <TransportButton
+        label={running ? 'Pause' : 'Play'}
+        glyph={running ? '❚❚' : '▶'}
+        caption={running ? 'Pause' : 'Play'}
+        large={!wide}
+        onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
+      />
+      <TransportButton label="Next" glyph="⏭" caption="Next" disabled={atEnd} onPress={next} />
+      <TransportButton
+        label={`Speed ${state.speed}x`}
+        glyph={`${state.speed}x`}
+        caption="Speed"
+        onPress={() => void settings.update({ speed: nextSpeed })}
+      />
+    </View>
+  );
+  // The program's places over the screen, the current one marked; a press outside the list closes it.
+  const places = (
+    <Modal transparent visible={choosingPlace} animationType="none" onRequestClose={() => setChoosingPlace(false)}>
+      <View style={styles.overlay}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close the places"
+          onPress={() => setChoosingPlace(false)}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={[styles.places, { width: Math.min(column, COLUMN_PIXELS) - 2 * PAD }]}>
+          <ScrollView>
+            {PLACES.map((place) => (
+              <ListItem
+                key={placeLabel(place)}
+                label={placeLabel(place)}
+                selected={place.series === state.series && (place.song ?? null) === (state.song ?? null)}
+                marked={isGotIt(stored.gotIt, place)}
+                onPress={() => goToPlace(place)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+
+  if (regions) {
+    // The banner's title on the top line, its words read with it; à la carte's opens the rows, as Change does.
+    const title = song ? song.title : alaCarte ? pack.manifest.name : `Series ${series.id} · ${series.name}`;
+    const titleWords = song
+      ? `The song after series ${series.id}: play your part over the melody, in ${songKey} major`
+      : paramsInWords(alaCarte ? stored.alaCarte : series.params);
+    const banner = alaCarte ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Exercise: ${title}, ${titleWords}`}
+        accessibilityHint="Opens the exercise's rows"
+        accessibilityState={{ expanded: rowsOpen }}
+        onPress={openRows}>
+        <Text style={styles.topTitle}>{title}</Text>
+      </Pressable>
+    ) : (
+      <Text accessibilityLabel={`${title}: ${titleWords}`} style={styles.topTitle}>
+        {title}
+      </Text>
+    );
+    const { topBar, staff, graph: graphRegion, instrument: strip, transport: side } = regions;
+    const sheetOpen = menuOpen || choosingInstrument || (alaCarte && rowsOpen);
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.wide} onLayout={(e) => setView(e.nativeEvent.layout)}>
+          <View style={{ width: topBar.width }}>
+            {/* The top line: the banner's title, the place, the pass's words and the screen's chips, scrolling sideways where it is wider. */}
+            <ScrollView horizontal style={{ height: topBar.height, flexGrow: 0 }} contentContainerStyle={styles.topBar}>
+              {banner}
+              {place}
+              {card === undefined && instruction}
+              {instrumentChip}
+              {metronome}
+              {gotItChip}
+              {newChip}
+              {alaCarte && <Chip label="Change" compact onPress={openRows} />}
+              {songChips}
+              {menuButton}
+            </ScrollView>
+            {card !== undefined ? (
+              <ScrollView style={{ height: staff.height + graphRegion.height + strip.height }}>{scaleCard}</ScrollView>
+            ) : (
+              <>
+                {/* The staff and its graph under it; a song's two staves, taller than one, scroll. */}
+                <ScrollView
+                  style={{ height: staff.height + graphRegion.height, flexGrow: 0 }}
+                  contentContainerStyle={styles.stavesWide}>
+                  {staves}
+                </ScrollView>
+                <View style={[styles.strip, styles.stripWide, { height: strip.height }]}>{fingeringPicture}</View>
+              </>
+            )}
+            {/* The menu, the instruments and the rows open under the top line, over the screen. */}
+            {sheetOpen && (
+              <ScrollView style={[styles.sheet, { top: topBar.height, maxHeight: staff.height + graphRegion.height + strip.height }]}>
+                {menuList}
+                {instrumentList}
+                {alaCarte && rowsOpen && rows}
+              </ScrollView>
+            )}
+          </View>
+          <View style={{ width: side.width }}>{transport}</View>
+        </View>
+        {places}
+      </SafeAreaView>
+    );
+  }
+
   return (
     // With no native header, the screen keeps itself clear of the status bar, a notch and the home indicator.
     <SafeAreaView style={styles.safe}>
-      <ScrollView
-        contentContainerStyle={styles.screen}
-        onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}>
+      <ScrollView contentContainerStyle={styles.screen} onLayout={(e) => setView(e.nativeEvent.layout)}>
         <View style={[styles.column, { width: column }]}>
           <View>
             <View style={styles.titleRow}>
               <Text style={styles.title}>{appTitle}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Menu"
-                accessibilityState={{ expanded: menuOpen }}
-                onPress={() => setMenuOpen(!menuOpen)}
-                style={styles.menuButton}>
-                <Text style={styles.glyph}>☰</Text>
-              </Pressable>
+              {menuButton}
             </View>
-            {menuOpen && (
-              <View style={styles.list}>
-                <ListItem label="Settings" onPress={() => open('/settings')} />
-                <ListItem label="Progress" onPress={() => open('/progress')} />
-                <ListItem label="About" onPress={() => open('/about')} />
-              </View>
-            )}
+            {menuList}
 
             {song ? (
               <View style={styles.banner}>
@@ -504,7 +812,7 @@ export default function PracticeScreen() {
                 <Text style={styles.bannerWords}>{paramsInWords(series.params)}</Text>
               </View>
             ) : rowsOpen ? (
-              <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={() => setRowsOpen(false)} />
+              rows
             ) : (
               // The banner's tap opens the rows, and so does Change beside its words, which shows that it does.
               <View style={[styles.banner, styles.bannerRow]}>
@@ -513,252 +821,43 @@ export default function PracticeScreen() {
                   accessibilityLabel={`Exercise: ${pack.manifest.name}, ${paramsInWords(stored.alaCarte)}`}
                   accessibilityHint="Opens the exercise's rows"
                   accessibilityState={{ expanded: false }}
-                  onPress={() => setRowsOpen(true)}
+                  onPress={openRows}
                   style={styles.bannerText}>
                   <Text style={styles.bannerTitle}>{pack.manifest.name}</Text>
                   <Text style={styles.bannerWords}>{paramsInWords(stored.alaCarte)}</Text>
                 </Pressable>
-                <Chip label="Change" onPress={() => setRowsOpen(true)} />
+                <Chip label="Change" onPress={openRows} />
               </View>
             )}
 
             <View style={styles.strip}>
               <View style={styles.instrumentGroup}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Instrument: ${instrument.name}`}
-                  accessibilityState={{ expanded: choosingInstrument }}
-                  onPress={() => setChoosingInstrument(!choosingInstrument)}
-                  style={styles.chip}>
-                  <Text style={styles.chipText}>{instrument.name} ▾</Text>
-                </Pressable>
-                {/* The metronome beside the instrument: it governs every click, clicking the count-in and the bars' beats while on, nothing while off. */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={state.click ? 'Metronome on' : 'Metronome off'}
-                  accessibilityState={{ selected: state.click }}
-                  onPress={() => void settings.update({ click: !state.click })}
-                  style={styles.metronome}>
-                  <SvgXml testID="metronome" xml={metronomeSvg(state.click)} width={METRONOME_PIXELS} height={METRONOME_PIXELS} />
-                </Pressable>
+                {instrumentChip}
+                {metronome}
               </View>
-              {/* While the scale card is open, Next moves on from it in place of the bars left behind. */}
-              {card !== undefined ? (
-                <Chip label="Next" name="Next" onPress={startSeries} />
-              ) : alaCarte ? (
-                <Text style={styles.bar}>{bar}</Text>
-              ) : (
-                // In the program the place is a dropdown of the program's places.
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Place: ${bar}`}
-                  accessibilityHint="Opens the program's series and songs"
-                  accessibilityState={{ expanded: choosingPlace }}
-                  onPress={() => setChoosingPlace(true)}
-                  style={styles.place}>
-                  <Text style={styles.bar}>{bar}</Text>
-                  <Text style={styles.bar}>▾</Text>
-                </Pressable>
-              )}
-              {/* Got it marks the place the learner is on, and shows it marked once it is. */}
-              {card === undefined && !alaCarte && (
-                <Chip
-                  label={gotIt ? 'Got it ✓' : 'Got it'}
-                  name="Got it"
-                  selected={gotIt}
-                  onPress={() => {
-                    if (!gotIt) void settings.update({ gotIt: [...stored.gotIt, { series: state.series, song: state.song ?? null }] });
-                  }}
-                />
-              )}
-              {alaCarte && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="New"
-                  accessibilityHint="A new exercise of the same parameters"
-                  onPress={newExercise}
-                  style={styles.chip}>
-                  <Text style={styles.chipText}>New</Text>
-                </Pressable>
-              )}
+              {place}
+              {gotItChip}
+              {newChip}
             </View>
-            {/* A song's part and key, each stepping on with a tap and kept. */}
-            {song && (
-              <View style={styles.strip}>
-                <Chip
-                  label={`Part: ${PART_CAPTIONS[songPart]}`}
-                  onPress={() => void settings.update({ songPart: nextPart })}
-                />
-                <Chip label={`Key: ${songKey}`} onPress={() => void settings.update({ songKey: nextKey })} />
-              </View>
-            )}
-            {choosingInstrument && (
-              <View style={styles.list}>
-                {INSTRUMENTS.map((i) => (
-                  <ListItem
-                    key={i.id}
-                    label={i.name}
-                    selected={i.id === instrument.id}
-                    onPress={() => {
-                      setChoosingInstrument(false);
-                      void settings.update({ instrument: i.id });
-                    }}
-                  />
-                ))}
-              </View>
-            )}
+            {song && <View style={styles.strip}>{songChips}</View>}
+            {instrumentList}
           </View>
 
           {card !== undefined ? (
-            <ScaleCard
-              notation={notation}
-              instrument={instrument}
-              series={card}
-              range={range}
-              speed={state.speed}
-              width={column - 2 * PAD}
-              unit={unit}
-              onStart={startSeries}
-            />
+            scaleCard
           ) : (
             <>
-            {/* Every staff at one scale: a group wider than the column (a song's eighths) scrolls sideways. */}
-            <ScrollView horizontal contentContainerStyle={styles.measureRow}>
-            <View style={styles.measure}>
-              {/* A song's app voice (its melody, or for Melody its roots) over the student's part, its heads lit in their
-                  own time; a tap plays one of its notes. Each of a song's staves is labelled at its top-left with who
-                  plays it, over the staff so it takes no room, and letting a tap through to it. */}
-              {melody && (
-                <View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${bar}, ${songPart === 'melody' ? 'the roots' : 'the melody'}: tap a note to hear it`}
-                    onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
-                    <SvgXml
-                      testID="melody"
-                      xml={melody.svg(state.melodyHead)}
-                      width={melody.width}
-                      height={melody.height}
-                    />
-                  </Pressable>
-                  <Text testID="melody-label" pointerEvents="none" style={styles.staffLabel}>
-                    App
-                  </Text>
-                </View>
-              )}
+              {staves}
               <View>
-                {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${bar}${song ? ', your part' : ''}: tap a note to hear it`}
-                  onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
-                  {/* A head is lit in its note's time, in Listen and in Your turn. */}
-                  <SvgXml
-                    testID="measure"
-                    xml={measure.svg(state.head)}
-                    width={measure.width}
-                    height={measure.height}
-                  />
-                </Pressable>
-                {melody && (
-                  <Text testID="measure-label" pointerEvents="none" style={styles.staffLabel}>
-                    You
-                  </Text>
-                )}
+                <View style={styles.instructionRow}>{instruction}</View>
+                {fingeringPicture}
+                {transport}
               </View>
-              {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
-                  and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
-              <View style={{ width: measure.width, height: measure.graph.height }}>
-                <SvgXml
-                  testID="rhythm-graph"
-                  xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead, measure.places)}
-                  width={measure.graph.width}
-                  height={measure.graph.height}
-                  style={[styles.graph, { left: measure.graph.left }]}
-                />
-                {digit && <CountInDigit {...digit} {...measure.graph} />}
-              </View>
-            </View>
-            </ScrollView>
-
-            <View>
-              <View style={styles.instructionRow}>
-                <Text style={styles.instruction}>{words}</Text>
-              </View>
-              <View style={styles.fingering}>
-                <SvgXml
-                  testID="fingering"
-                  accessibilityLabel={
-                    instrument.template === 'fretboard'
-                      ? `${instrument.name} fretboard: the string and fret to play are marked`
-                      : `${instrument.name} keyboard: the key to press is filled and outlined`
-                  }
-                  xml={fingering}
-                  width={fingeringWidth}
-                  height={fingeringWidth * aspect(fingering)}
-                />
-              </View>
-
-              <View style={styles.transport}>
-                <TransportButton
-                  label={`Passes: ${passesCaption(state.passes)}`}
-                  glyph="⟲"
-                  caption={passesCaption(state.passes)}
-                  on={state.passes !== null}
-                  onPress={() => dispatch({ type: 'setPasses', passes: nextPasses })}
-                />
-                <TransportButton
-                  label="Back"
-                  hint="Hold to go to the first bars"
-                  glyph="⏮"
-                  caption="Back"
-                  onPress={() => dispatch({ type: 'back' })}
-                  onLongPress={() => dispatch({ type: 'toStart' })}
-                />
-                <TransportButton
-                  label={running ? 'Pause' : 'Play'}
-                  glyph={running ? '❚❚' : '▶'}
-                  caption={running ? 'Pause' : 'Play'}
-                  large
-                  onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
-                />
-                <TransportButton label="Next" glyph="⏭" caption="Next" disabled={atEnd} onPress={next} />
-                <TransportButton
-                  label={`Speed ${state.speed}x`}
-                  glyph={`${state.speed}x`}
-                  caption="Speed"
-                  onPress={() => void settings.update({ speed: nextSpeed })}
-                />
-              </View>
-            </View>
             </>
           )}
         </View>
       </ScrollView>
-      {/* The program's places over the screen, the current one marked; a press outside the list closes it. */}
-      <Modal transparent visible={choosingPlace} animationType="none" onRequestClose={() => setChoosingPlace(false)}>
-        <View style={styles.overlay}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close the places"
-            onPress={() => setChoosingPlace(false)}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={[styles.places, { width: column - 2 * PAD }]}>
-            <ScrollView>
-              {PLACES.map((place) => (
-                <ListItem
-                  key={placeLabel(place)}
-                  label={placeLabel(place)}
-                  selected={place.series === state.series && (place.song ?? null) === (state.song ?? null)}
-                  marked={isGotIt(stored.gotIt, place)}
-                  onPress={() => goToPlace(place)}
-                />
-              ))}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      {places}
     </SafeAreaView>
   );
 }
@@ -1064,12 +1163,15 @@ function Chip({
   name = label,
   selected = false,
   disabled = false,
+  compact = false,
   onPress,
 }: {
   label: string;
   name?: string;
   selected?: boolean;
   disabled?: boolean;
+  /** Drawn a line high, for the landscape screen's top line. */
+  compact?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -1079,7 +1181,7 @@ function Chip({
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.chip, selected && styles.chipSelected, disabled && styles.disabled]}>
+      style={[styles.chip, compact && styles.chipCompact, selected && styles.chipSelected, disabled && styles.disabled]}>
       <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
     </Pressable>
   );
@@ -1458,4 +1560,24 @@ const styles = StyleSheet.create({
   glyph: { fontSize: 18, fontWeight: '600' },
   glyphOn: { color: '#ffffff' },
   caption: { fontSize: 12 },
+  // The landscape screen (layout/landscape.ts): the left side's regions in a column, the transport's beside it.
+  wide: { flex: 1, flexDirection: 'row' },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
+  topTitle: { fontSize: 15, fontWeight: '600' },
+  chipCompact: { paddingHorizontal: 10, paddingVertical: 4 },
+  compactButton: { width: 32, height: 32 },
+  placeCompact: { paddingVertical: 0 },
+  measureWide: { paddingVertical: 0 },
+  stavesWide: { flexGrow: 1, justifyContent: 'center' },
+  stripWide: { alignItems: 'center', justifyContent: 'center' },
+  sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    paddingVertical: 8,
+    backgroundColor: '#ffffff',
+    borderBottomWidth: 1,
+    borderColor: '#cccccc',
+  },
+  transportColumn: { flex: 1, alignItems: 'center', justifyContent: 'space-evenly', paddingVertical: 4 },
 });
