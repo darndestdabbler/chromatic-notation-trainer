@@ -556,3 +556,9 @@ Move the reference notation packs from the exploration platform's site, which do
 **Releasable: no.**
 
 Put Oval-4-369 under the oracle for every phrase, and write Demo 10 and its form (V9 S6). packages/core/oracle/oracle.test.ts (suite core-oracle) compares Oval-4-369 on every phrase Kite 4-369 and Oval-3-3579 are compared on (the chromatic sequence, the rhythm phrases, Frere Jacques' melody and parts and the later songs' melodies and parts in each of piano's keys), as well as on session 65's key-signature phrases (the key lesson's scale in C and its tunes in C and G), each engraved on LilyPond 2.24.2 and 2.26.0: every head's pitch, colour, hollowness and place on the staff, and the key signature the scene draws with `signature: true` in each phrase's key against the one the engine engraves. Suite core-unit runs unchanged. docs/planning/feedback.md gains a dated Demo 10 heading: how to run it from apps/trainer on the web and on the Samsung's development build, and what it shows from sessions 66-72; and docs/planning/feedback/demo-10.form.json, valid against the Form App's schemas/form-schema.json, carries a dozen to two dozen targeted tests (every place at about the same, large size, a song's two staves included; the staves labelled App and You; the part changed on each song with a note lit and nothing failing; the first tap's sound on the web; the exercises in Kite 4-369 and in Oval-4-369 loaded from the trainer's site by URL; on piano and mandolin), the measurements (tap to sound on the phone and the web, a head lit before it is heard, drift with the Metronome) and the closing questions, for the operator to fill in before session 73.
+
+### Session 73 — Write V10's sessions from Demo 10's feedback
+
+**Rolled back:**
+
+- 2026-12-06 — session 73 — Rollback to Start of This Session from the Work Explorer (operator)
