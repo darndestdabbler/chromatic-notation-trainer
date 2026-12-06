@@ -14,7 +14,7 @@ note's place on the fretboard.*
 ## A work in progress
 
 As of 2026-12-03 the trainer is unfinished and has **no release yet**. The
-first will be 1.0.0, at the end of slice V12 (see [The work ahead](#the-work-ahead)).
+first will be 1.0.0, at the end of slice V13 (see [The work ahead](#the-work-ahead)).
 
 What runs today:
 
@@ -90,9 +90,10 @@ date.
 | V7, the rest | Next greyed at the program's end and a Change button in à la carte; a jump to any series; rests, dots, ties and sixteenths; five later series. |
 | V8 | The rest of the whole curriculum: a song after each later series, the key lesson, and a map of the curriculum with progress. |
 | V9 | Notation packs built from the Configurator and hosted on the platform site, and a second notation loaded from it. |
-| V10 | More instruments: strings, brass, woodwinds and bells. |
-| V11 | Program files a teacher writes and a student opens from a file or a link. |
-| V12 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
+| V10 | The phone turned on its side: practice laid out for a wide screen, a song scrolling past as it is played, and an instrument to play on the screen. |
+| V11 | More instruments: strings, brass, woodwinds and bells. |
+| V12 | Program files a teacher writes and a student opens from a file or a link. |
+| V13 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
 
 The detail is in [`docs/sessions/session-plan.md`](docs/sessions/session-plan.md)
 and [`docs/planning/solution-plan.md`](docs/planning/solution-plan.md).
@@ -114,8 +115,8 @@ Nothing here runs on a server. What is handed over:
 
 | Artifact | Built from | Standard command | Hosted by |
 |---|---|---|---|
-| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V12) |
-| Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V12) |
+| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V13) |
+| Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V13) |
 | Notation packs | `packages/packs` | `node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>` | the platform site under `site/packs/` (V9) |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
 

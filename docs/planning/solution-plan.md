@@ -353,7 +353,13 @@ sessions from Demo 9's feedback. V9 is sessions 67–71: Demo 9's fixes —
 every place at about the same, large size (67), the song's staves labelled
 and the part change fixed (68), the first tap's sound on the web (69) —
 then the packs (70) and Oval-4-369 under the oracle with Demo 10 (71);
-session 72 writes V10's sessions from Demo 10's form.
+session 72 places what Demo 10's form asks for ahead of V10's sessions.
+V10 is sessions 73–80, written on 2026-12-06 from the operator's
+consultation (*Landscape, the scrolling song and the touch instrument*,
+below): the practice screen in landscape (73) and everything else in it
+(74), the tape (75), a song played through (76), the touch instrument in
+the core (77), on the screen (78) and played (79), and Demo 11 (80);
+session 81 writes V11's sessions from Demo 11's form.
 Session 63, inserted among them at the operator's request (2026-12-05),
 puts a Coming Soon page at the trainer's address,
 `notationtrainer.darndestdabbler.org`, on GitHub Pages.
@@ -372,22 +378,24 @@ Each later slice ends the same way, with a plan session writing the next.
 | V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
 | V8 The rest of the whole curriculum | 7 (58–62 and 64–65, session 63 the Coming Soon page), then plan session 66 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
 | V9 Demo 9's fixes, packs and the second notation | 5 (67–71), then plan session 72 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and handed to the umbrella; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
-| V10 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check | 11: one exercise on three borrowed instruments |
-| V11 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 12: a teacher's program opened on the phone and the web |
-| V12 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| V10 Landscape, the scrolling song and the touch instrument | 8 (73–80), then plan session 81 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph; a touch instrument of two whole-tone rows with three faces (heads on a staff, letters, large heads), played with several fingers, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the touch instrument on the phone and the web, tap to sound measured on it |
+| V11 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 12: one exercise on three borrowed instruments |
+| V12 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 13: a teacher's program opened on the phone and the web |
+| V13 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
 **Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
 each gated by its demo; session 24 starts only after Configurator session
 85 closes. V9 waits for the Configurator release that carries the reference
 notations (1.2.0, proposed there) and may follow V7 if that lands early.
-V10 may interleave with V8 and V9. V11 follows V8, whose curriculum and
-progress it builds on. V12 is last. Until V9, nothing is needed from the sibling
+V10 follows V9. V11, the instruments, follows V10, whose landscape strip
+its pictures are laid out for. V12 follows V8, whose curriculum and
+progress it builds on. V13 is last. Until V9, nothing is needed from the sibling
 repositories beyond the Configurator's fixtures (copied by a script that
 records the pinned ref) and the engine checkout for `core-oracle`. Pins:
 the Configurator ref that carries session 85, engine `v1.2.0`, or their
 `main` commits until tagged.
 
-**Releases.** Proposed: **1.0.0** at the end of V12 (the first public
+**Releases.** Proposed: **1.0.0** at the end of V13 (the first public
 release). No release before it; demos run from the working tree.
 
 ### Demo 1 feedback (2026-11-20, session 7)
@@ -1064,6 +1072,104 @@ What changed:
   sessions from Demo 10's completed form.
 - **The later slices keep their numbers**: V10 instruments to V12 the
   release, their demos 11 and 12.
+
+### Landscape, the scrolling song and the touch instrument (2026-12-06, the operator's consultation)
+
+The operator's ideas, after session 69, worked out in a consultation: drawn
+in rounds of mockups with the core's own renderer, and reviewed three
+times by Sol and Argon from written descriptions of them. What was settled
+is drawn in `docs/planning/mockups/landscape.svg` (ten frames of a 640 by
+360 phone) and becomes V10, sessions 73–80.
+
+**Why.** Two standing complaints, that two-bar groups and songs are drawn
+too small because the width limits them, and that there is too much
+pressing of **Next**; and a learner with no instrument at hand has nothing
+to play on. Music scrolling in landscape and an instrument on the screen
+are what a well-known language app's music course does; the trainer takes
+the first for songs and makes the second its own, not a piano keyboard.
+
+**Decided by the operator.**
+
+- **Landscape as well as portrait.** The orientation is unlocked. In a
+  wide window the transport is a column down the right, the top strip one
+  line, the instrument a strip along the bottom, and everything else (the
+  à la carte rows, the places, the instrument list, the menu) a sheet from
+  the right.
+- **One- and two-bar practice stands still, with Next.** The Listen and
+  Your turn loop is kept as it is. An exercise longer than two bars would
+  need a change of screen with no look ahead, so exercises stay at two
+  bars or fewer.
+- **A song scrolls, whole.** It runs in sequence past a fixed playhead,
+  22% from the left, with the rhythm graph on the same tape; cut into
+  groups a song loses its value.
+- **The app's part of a song is heard, not drawn.** Two drawn parts cost
+  too much height on a phone. Tried and dropped: both parts on one staff
+  with the app's at 30% opacity (the parts lie an octave apart, so the
+  one staff must span two and every head shrinks, and a faded head loses
+  the colour and the hollow that carry its pitch). The two staves of
+  sessions 67 and 68 go. An entry after a long note or a rest is cued by
+  ticks of the app's onsets on the rhythm graph (Sol's and Argon's point).
+- **The touch instrument is two rows of buttons in whole tones**: the
+  octave's even semitones below, its odd ones above and half a button
+  along (the operator's sketch). Seventeen notes, C4 to E5, take nine
+  button widths, 58 by 60 points each on a 640 by 360 phone, against 33
+  points a column in one row. It is the same in every key and every
+  notation, and every major scale is the same shape on it. The octaves are
+  set apart by a space four times the usual and by nothing else: no
+  label, no line.
+- **Three faces of the one layout**, chosen in the settings:
+  (a) *letters*, the pitch class's letter on a button of the head's
+  colour, filled for a solid head and outlined for a hollow one; a pack
+  whose heads have one colour takes Kite's sequence of colour and fill;
+  (b) *heads on a staff*, the default: the pack's head at its own height
+  on one of two slices of its staff that stand still, the octave's lower
+  six semitones and its upper six, so the heads step up along a row;
+  (c) *large heads*, the pack's head alone, with the letter in a corner
+  where the pack's twelve heads are not all different.
+- **The hint** (the button, or the fingering, of the note that sounds) is
+  shown in Listen and not in Your turn, so the staff is what is read
+  (Argon's point; the operator takes it for now).
+- **No grading for now**: a pressed button and its sound are all there is.
+  The brief's scope for 1.0 is unchanged.
+
+**Tried and dropped.** A second staff as the instrument, the scale
+climbing across it, in one row (17 columns of 33 points), and folded into
+rows a tritone or an octave apart; a bar line between its notes; the head
+centred on its button with the staff moved behind it, at the least window
+that tells the twelve apart and at a fixed 6 semitones (too subtle to
+read, and it teaches that the staff moves); dozenal digits on the buttons
+(thrown out for now); the three colours with no label (a button and the
+one a tritone from it are alike); Kite's heads as the buttons of another
+notation (a blue F on the staff against a black F on its button); a
+register number on each C and a line between the octaves.
+
+**Carried into the sessions from Sol and Argon.** Heads on a staff as
+every pack's default; the letters' spelling set once for an exercise or
+song and never changed while it plays; the instrument's range set before
+the count-in and never moved; a part that does not fit not offered with
+Touch, never transposed in silence; several fingers at once, each note
+ended by its own lift; and tap to sound gated: both asked for under 30 to
+35 ms on the phone before the instrument is built, against the 250 ms or
+more Demo 9 measured for the first note on the web. Demo 10 measures it on
+the phone, and session 72 holds sessions 78 and 79 to the figure the
+operator accepts.
+
+**Still the operator's to settle**, at Demo 10 and Demo 11: the tap to
+sound that is acceptable for a played instrument; whether Kite's sequence
+or the pack's own fill suits a pack with one colour that alternates solid
+and hollow; whether the scroll is smooth on the Samsung, which only the
+phone can show.
+
+What changed:
+
+- **V10 is this slice** (sessions 73–80, session 81 the plan session
+  after Demo 11), placed before the instruments so that each instrument's
+  picture is laid out once, for the landscape strip and the portrait
+  screen.
+- **The later slices move back by one**: the instruments V11, the teacher
+  program files V12 and the release V13, their demos 12 and 13. Sections
+  above written before this name them by their old numbers.
+- **No release in V10**; the first is still 1.0.0, at the end of V13.
 
 ## Open points for the operator
 

@@ -2074,11 +2074,212 @@ first.
    `sections[].fields[].value`), write a summary of its answers and
    measurements under Demo 10's heading in `docs/planning/feedback.md`,
    record in `docs/planning/solution-plan.md` what it changes and the
-   latency and drift measured, and append V10's numbered sessions to this
+   latency and drift measured, and place what Demo 10 asks for ahead of
+   V10's sessions, which are written below (73–81, from the operator's
+   consultation of 2026-12-06): where its feedback calls for fixes, write
+   them as sessions from 73 on (each at most three work steps, every test
+   run named by its suite) and move V10's sessions back by as many, their
+   text unchanged but for the session numbers they name. Then the gate on
+   the touch instrument: where the phone's tap to sound is longer than the
+   operator accepts for an instrument that is played (Sol asked for under
+   30 ms, Argon for under 35 ms), write a session that brings it down
+   before *Touch as an instrument on the screen*, which with *The touch
+   instrument plays* waits for it.
+   This session writes the plan and nothing else.
+
+### Session 73: The practice screen in landscape (V10 S1)
+
+V10 is landscape, the scrolling song and the touch instrument (sessions
+73–80), from the operator's consultation of 2026-12-06, mocked up in
+rounds and reviewed three times by Sol and Argon: *Landscape, the
+scrolling song and the touch instrument* in
+`docs/planning/solution-plan.md` records what was decided, and
+`docs/planning/mockups/landscape.svg` draws it. The slice makes no
+release. It grades nothing and listens to nothing: the brief's scope for
+1.0 is unchanged.
+
+The app is locked to portrait. One- and two-bar practice stays as it is,
+the bars standing still, Listen then Your turn, on with **Next**, but is
+drawn for a wide screen too.
+
+1. Register.
+2. `apps/trainer/app.json`: the orientation unlocked. App, new
+   `src/layout/landscape.ts`: whether a window is landscape, and the
+   landscape screen's regions from its size, as the mockup's frame 1 draws
+   them: a top bar of one line, the staff, the rhythm graph under it, the
+   instrument's strip, and the transport as a column down the right edge.
+   Jest tests in `apps/trainer/__tests__/landscape.test.ts` (suite
+   `app-check`): on 640 by 360 and on 800 by 360 the regions fill the
+   window and none overlaps another; a portrait window is not landscape.
+3. App `src/app/index.tsx` and `src/layout/fitMeasure.ts`: in a landscape
+   window the screen is laid out by those regions, the transport the
+   column, the banner, the instrument, the Metronome and the place on the
+   one line, the measure fitted to the staff's region; in a portrait window
+   nothing changes. Jest tests in `apps/trainer/__tests__/index.test.tsx`
+   and `fitMeasure.test.ts` (suite `app-check`): on 640 by 360 a two-bar
+   group is drawn wider than on 360 by 640, with every control of the
+   portrait screen present; on 360 by 640 the screen is as session 67's
+   guard holds it.
+
+### Session 74: Everything else in landscape (V10 S2)
+
+1. Register.
+2. App `src/app/index.tsx`: in landscape the à la carte rows, the places,
+   the instrument list and the menu open as one sheet from the right over
+   the stopped screen (the mockup's frame 10), and the scale card fills the
+   screen. Jest tests in `apps/trainer/__tests__/index.test.tsx` (suite
+   `app-check`): each opens and closes on 640 by 360; opening the sheet
+   stops playback, and closing it leaves the place where it was.
+3. App `src/app/settings.tsx`, `progress.tsx`, `about.tsx` and `pack.tsx`:
+   each read and scrolled on 640 by 360, nothing cut off at the right or
+   the bottom. Jest tests in each one's own file under
+   `apps/trainer/__tests__/` (suite `app-check`).
+
+### Session 75: The tape (V10 S3)
+
+A song is to run past a fixed playhead. Today the staff and the rhythm
+graph are SVG strings drawn again at every lit head and every playhead;
+a scroll that is smooth on an old phone draws them once and moves them.
+
+1. Register.
+2. Core, new `packages/core/src/notation/tape.ts`: for a phrase laid out
+   on one line, its x at any beat, between its onsets, and the line drawn
+   with no lit band in it. Tests in
+   `packages/core/test/notation/tape.test.ts` (suite `core-unit`): the x at
+   each onset is its head's; it never falls as the beat rises, across bar
+   lines and across a place a short note has widened; the drawing is the
+   same at every beat.
+3. App, new `src/layout/Tape.tsx`: the line and the rhythm graph under it
+   drawn once and moved by a native-driven transform, so the beat that
+   sounds is under a playhead fixed 22% from the left; the lit band and
+   the graph's ball are drawn over the tape at the playhead, not into it.
+   Jest tests in `apps/trainer/__tests__/Tape.test.tsx` (suite
+   `app-check`), with the fake audio clock: the tape's offset at a beat is
+   the core's x for it; across a pass the line's SVG is rendered once.
+
+### Session 76: A song played through (V10 S4)
+
+A song loses its value cut into two-bar groups: it is played whole, in
+sequence. On a phone two drawn parts cost too much height, so the app's
+part is heard and not drawn.
+
+1. Register.
+2. App `src/player/exercisePlayer.ts`: a song is one run from its first
+   bar to its last after its count-in, Listen then Your turn, the pass
+   count counting whole songs; **Next** goes on from the song, **Back** two
+   bars back, held to its start. A series is practised in groups as before.
+   Jest tests in `apps/trainer/__tests__/exercisePlayer.test.ts` (suite
+   `app-check`).
+3. App `src/app/index.tsx`: a song is drawn on the tape in both
+   orientations, the student's part alone, the app's part sounding as now;
+   the two staves and their **App** and **You** labels are removed. Core
+   `packages/core/src/notation/rhythmGraph.ts`: the app's part's onsets as
+   small ticks along the graph, so an entry after a long note or a rest is
+   seen coming. Tests in `packages/core/test/notation/rhythmGraph.test.ts`
+   (suite `core-unit`) and `apps/trainer/__tests__/index.test.tsx` (suite
+   `app-check`): each song in each part, on piano and mandolin, plays to
+   its end with one staff drawn and both parts sounding, a tick at each of
+   the app's onsets; session 67's guard holds the song's staff to its size.
+
+### Session 77: The touch instrument in the core (V10 S5)
+
+An instrument to play on the screen, for a learner with none at hand. It
+is not a piano keyboard, and it is one layout whatever it shows.
+
+1. Register.
+2. Core, new `packages/core/src/instruments/touch.ts`: the layout — two
+   rows of buttons in whole tones, the octave's even semitones below and
+   its odd ones above, half a button along; four times the usual space
+   between one octave and the next, and no other mark of the octave — as
+   the buttons of a range in a box, and the button at a point. Tests in
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`): C4
+   to E5 takes nine columns; every point of a button gives its pitch and a
+   point in a space gives none; the space before each C and the C sharp
+   over it is four times the others.
+3. The same file, the buttons drawn, as SVG from the pack, in three faces
+   (the mockup's frames 3 to 8): **heads on a staff**, the pack's head at
+   its own height on one of two slices of its staff that stand still, the
+   octave's lower six semitones and its upper six, the staff taken as
+   repeating by the octave; **letters**, the pitch class's letter, spelled
+   once from the phrase's key, on a button of the head's colour, filled for
+   a solid head and outlined for a hollow one, a pack whose heads have one
+   colour taking Kite's sequence of colour and fill, which the core holds;
+   **large heads**, the pack's head alone, with the letter in a corner
+   unless the pack's twelve heads all differ. A button can be drawn
+   pressed, and ringed as a hint. Tests in the same test file (suite
+   `core-unit`), in the four bundled notations: in every face no two pitch
+   classes' buttons are drawn alike; a slice's lines are the staff's own;
+   Oval-4-369's letters are on its colours and Oval-3-3579's on Kite's;
+   Kite's large heads carry no letter and Oval-4-369's do.
+
+### Session 78: Touch as an instrument on the screen (V10 S6)
+
+1. Register.
+2. App `src/settings/settingsStore.ts`: **Touch** as a choice beside the
+   instruments, sounding with the piano's bank, and its face kept, heads
+   on a staff by default. App `src/app/index.tsx`: with Touch chosen the
+   strip is the touch instrument in place of a fingering picture, its face
+   chosen in the sheet; its range is fitted to the exercise or the song
+   before the count-in and does not move while it plays, as many columns
+   as the window holds at the landscape button's width (C4 to E5 on 640 by
+   360, C4 to C5 on 360 by 640); a song's part that does not fit is not
+   offered with Touch, the screen saying to turn the phone where landscape
+   would hold it. Jest tests in
+   `apps/trainer/__tests__/settingsStore.test.ts` and `index.test.tsx`
+   (suite `app-check`).
+3. The hint, on the touch instrument and on the fingering pictures alike:
+   the note that sounds is marked in Listen and not in Your turn. Jest
+   tests in `apps/trainer/__tests__/index.test.tsx` (suite `app-check`).
+
+### Session 79: The touch instrument plays (V10 S7)
+
+1. Register.
+2. App, new `src/player/touches.ts`, and `src/app/index.tsx`: each finger
+   that comes down on a button sounds its note at once through the
+   `AudioPort` and draws the button pressed; lifting it, or sliding off the
+   button, ends the note; two fingers or more sound and end each on its
+   own. Jest tests in `apps/trainer/__tests__/touches.test.ts` (suite
+   `app-check`), with the fake audio clock: a touch is scheduled with no
+   delay; two touches down are two notes, each ended by its own lift.
+3. Nothing is graded: a pressed button is all the screen shows of what the
+   learner played. A Jest test in `apps/trainer/__tests__/index.test.tsx`
+   (suite `app-check`) holds the screen to that.
+
+### Session 80: Demo 11 (V10 S8)
+
+1. Register.
+2. Add a dated *Demo 11* heading to `docs/planning/feedback.md` (how to
+   run it, from `apps/trainer`, on the web and on the Samsung, which needs
+   a new development build for the unlocked orientation; what it shows:
+   sessions 73–79), and write `docs/planning/feedback/demo-11.form.json`
+   for the Form App, valid against its `schemas/form-schema.json`, as
+   *Demo feedback through the Form App* in
+   `docs/planning/solution-plan.md` says: a dozen to two dozen targeted
+   tests — one- and two-bar practice in landscape and in portrait; the
+   sheet; a song scrolling on the Samsung without a stutter, the head
+   under the playhead as it sounds; the app's part heard and its ticks
+   seen; the touch instrument's three faces in Kite 4-369 and in
+   Oval-4-369; two fingers at once; the hint in Listen and not in Your
+   turn — the measurements (tap to sound on the touch instrument on the
+   phone and the web, a head lit before it is heard, drift with the
+   Metronome) and the closing questions. The operator fills it in and
+   saves the completed copy before session 81.
+
+### Session 81: Write V11's sessions from Demo 11's feedback
+
+1. Register.
+2. Read Demo 11's completed form, `docs/planning/feedback/demo-11.form.json`
+   (its `status` `"submitted"`; each answer at
+   `sections[].fields[].value`), write a summary of its answers and
+   measurements under Demo 11's heading in `docs/planning/feedback.md`,
+   record in `docs/planning/solution-plan.md` what it changes and the
+   latency and drift measured, and append V11's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), ending with V10's demo, whose step adds Demo 11's heading
-   and writes `docs/planning/feedback/demo-11.form.json`, and a plan
-   session that writes V11's. Move V10 out of *Later slices*.
+   its suite), each instrument's picture laid out for the landscape strip
+   and the portrait screen alike, ending with V11's demo, whose step adds
+   Demo 12's heading and writes
+   `docs/planning/feedback/demo-12.form.json`, and a plan session that
+   writes V12's. Move V11 out of *Later slices*.
    This session writes the plan and nothing else.
 
 ---
@@ -2101,7 +2302,7 @@ and each later slice adds values to its rows (the larger note counts in
 landscape; more pitch domains, sequence types and rhythm types). The
 dozenal clef and the scale column on the practice staff, left out by the
 operator's choice until V8's key lesson. A suggested pace, from how
-well the learner keeps up, kept just below frustration. For V10, longer or
+well the learner keeps up, kept just below frustration. For V11, longer or
 looped samples for sustained instruments, so a slow pace does not cut
 them short.
 
@@ -2120,24 +2321,29 @@ moved out of this list: it is sessions 58–65 above, the slices below
 keeping their numbers. Demo 9's feedback, the first gathered through the
 Form App, opened V9 with its fixes (sessions 67–69), and V9 moved out of
 this list: it is sessions 67–71 above, the slices below keeping their
-numbers.
+numbers. The operator's consultation of 2026-12-06 put a new V10 before
+the instruments — landscape, the scrolling song and the touch instrument,
+sessions 73–80 above, so that each instrument's picture is laid out once
+for both orientations — and moved the slices below back by one: the
+instruments are V11, the teacher program files V12 and the release V13.
 
-**V10 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+**V11 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
-method-book check with the source noted. Baritone/euphonium is two
+method-book check with the source noted; each picture laid out for the
+landscape strip and the portrait screen. Baritone/euphonium is two
 instruments, bass clef at pitch and treble clef in Bb (the operator's
-answer, 2026-12-05). *Demo 11:* one exercise on three borrowed instruments.
+answer, 2026-12-05). *Demo 12:* one exercise on three borrowed instruments.
 
-**V11 — Teacher program files (about 2 sessions).** From Demo 3's
+**V12 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file
 — a title, named series whose steps are the generator's parameter sets,
 and the pass settings of V4's phase recipe — validated by the core, which
 a student opens from a file or a link (fetched and cached as a pack is),
 with progress kept per program on the device. No account, no student names
-in the file, no editor in the app. *Demo 12:* a teacher's program opened on
+in the file, no editor in the app. *Demo 13:* a teacher's program opened on
 the phone and the web.
 
-**V12 — Release (about 3 sessions, then the release).** Web export and
+**V13 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and
