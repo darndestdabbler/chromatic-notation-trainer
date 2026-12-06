@@ -1,64 +1,26 @@
 import {
+  BAR_SEMITONES,
   BEAT_NUMBER_PIXELS,
-  fitMeasure,
   GRAPH_SPACES,
   NUMBERS_ROW_PIXELS,
+  semitonePixels,
   STAFF_PIXELS,
   STAFF_SHARE,
+  staffSpacePixels,
+  TALLEST_SEMITONES,
   TWO_BAR_SHARE,
 } from '../src/layout/fitMeasure';
 
 const PAD = 16;
-/** A measure a little wider than tall, as a bar of the staff draws. */
-const ASPECT = 0.6;
-/** The title, the player's controls and the fingering picture, as a phone stacks them. */
-const ABOVE = 300;
-
-function expectInside(size: { width: number; height: number }, window: { width: number; height: number }) {
-  expect(size.width).toBeGreaterThan(0);
-  expect(size.width).toBeLessThanOrEqual(0.7 * (window.width - 2 * PAD));
-  expect(size.height).toBeLessThanOrEqual(window.height - ABOVE - 2 * PAD);
-  expect(size.height).toBeLessThanOrEqual(STAFF_PIXELS);
-  expect(size.height).toBeCloseTo(size.width * ASPECT);
-}
-
-test('a wide desktop window draws the measure at the staff cap', () => {
-  const window = { width: 1600, height: 900 };
-  const size = fitMeasure(window, ASPECT, ABOVE, PAD);
-  expectInside(size, window);
-  expect(size.height).toBeCloseTo(STAFF_PIXELS);
-});
 
 test('the staff cap is larger than the 320 pixels it was before session 34', () => {
   expect(STAFF_PIXELS).toBeGreaterThan(320);
-  const size = fitMeasure({ width: 1600, height: 1000 }, ASPECT, ABOVE, PAD);
-  expect(size.height).toBeGreaterThan(320);
 });
 
-test("a phone in portrait draws the measure across 70% of the column's inner width", () => {
+test("a bar takes 70% of the column's inner width, two bars more and less than the whole", () => {
   expect(STAFF_SHARE).toBe(0.7);
-  for (const window of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
-    const size = fitMeasure(window, ASPECT, 200, PAD);
-    expect(size.width).toBeCloseTo(0.7 * (window.width - 2 * PAD));
-    expect(size.height).toBeCloseTo(size.width * ASPECT);
-  }
-});
-
-test("a wide window holds the measure at 70% of the column's inner width, no taller than the staff cap", () => {
-  // The home screen's column is 480 pixels at most: on a wide, tall window the measure is 70% of its inner width.
-  const window = { width: 480, height: 2000 };
-  const size = fitMeasure(window, ASPECT, ABOVE, PAD);
-  expect(size.width).toBeCloseTo(0.7 * (480 - 2 * PAD));
-  expect(size.height).toBeLessThanOrEqual(STAFF_PIXELS);
-  // A short measure on a tall window is held at the cap's height, never taller.
-  expect(fitMeasure(window, 2, ABOVE, PAD).height).toBeCloseTo(STAFF_PIXELS);
-});
-
-test('a phone in landscape fits the measure in the height left below the content', () => {
-  const window = { width: 844, height: 390 };
-  const size = fitMeasure(window, ASPECT, ABOVE, PAD);
-  expectInside(size, window);
-  expect(size.height).toBeCloseTo(window.height - ABOVE - 2 * PAD);
+  expect(TWO_BAR_SHARE).toBeGreaterThan(STAFF_SHARE);
+  expect(TWO_BAR_SHARE).toBeLessThan(1);
 });
 
 test('the rhythm graph is 2½ staff spaces of waveform over a row of 14-pixel beat numbers', () => {
@@ -67,48 +29,56 @@ test('the rhythm graph is 2½ staff spaces of waveform over a row of 14-pixel be
   // The numbers' row a little taller than the numbers.
   expect(NUMBERS_ROW_PIXELS).toBeGreaterThan(14);
   expect(NUMBERS_ROW_PIXELS).toBeLessThan(1.5 * 14);
-  // A staff 20 spaces high and 21 wide, fitted with the waveform
-  // under it and the numbers' row left as content around it, as the home screen fits it: on a 360 by 640 phone the
-  // staff spans 70% of the column's 328 inner pixels, about 11 a space, and the waveform 2½ of them.
-  const SPACES_HIGH = 20;
-  const SPACES_WIDE = 21;
-  const size = fitMeasure({ width: 360, height: 640 }, (SPACES_HIGH + GRAPH_SPACES) / SPACES_WIDE, 150 + NUMBERS_ROW_PIXELS, PAD);
-  const space = size.width / SPACES_WIDE;
-  expect(space).toBeCloseTo(11, 0);
+  // On a 360 by 640 phone a 3-6-9 staff is about 11 pixels a space, and the graph under it 40 to 50 pixels high.
+  const space = staffSpacePixels({ width: 360, height: 640 }, 3, PAD);
   const graph = GRAPH_SPACES * space + NUMBERS_ROW_PIXELS;
   expect(graph).toBeGreaterThan(40);
   expect(graph).toBeLessThan(50);
 });
 
-test('a window with no room left draws nothing rather than a negative size', () => {
-  expect(fitMeasure({ width: 400, height: 200 }, ASPECT, ABOVE, PAD)).toEqual({ width: 0, height: 0 });
-});
-
-test("a song's two staves, their aspects summed, fitted at the two-bar share: the share's width where it binds, held to the height left where that binds", () => {
-  // The part with its graph and the app's voice over it, each a little wider than tall.
-  const both = ASPECT + 0.45;
+test("on a 360 by 640 phone a semitone is drawn so series 4's bar spans 70% of the column's inner width", () => {
   const phone = { width: 360, height: 640 };
-  const wide = fitMeasure(phone, both, 150, PAD, TWO_BAR_SHARE);
-  expect(wide.width).toBeCloseTo(TWO_BAR_SHARE * (phone.width - 2 * PAD));
-  expect(wide.height).toBeCloseTo(wide.width * both);
-  // With more of the screen taken above and below, the two staves' height binds: neither is cut.
-  const tight = fitMeasure(phone, both, 400, PAD, TWO_BAR_SHARE);
-  expect(tight.height).toBeCloseTo(phone.height - 400 - 2 * PAD);
-  expect(tight.width).toBeCloseTo(tight.height / both);
-  expect(tight.width).toBeLessThan(wide.width);
+  const semitone = semitonePixels(phone, PAD);
+  expect(semitone * BAR_SEMITONES).toBeCloseTo(STAFF_SHARE * (phone.width - 2 * PAD));
+  // About 11 pixels a staff space on a 3-6-9 staff, as session 38 drew it.
+  expect(staffSpacePixels(phone, 3, PAD)).toBeCloseTo(11, 0);
+  // The tallest place's drawing, its graph's numbers' row too, fits the window's height.
+  expect(semitone * TALLEST_SEMITONES + NUMBERS_ROW_PIXELS).toBeLessThanOrEqual(phone.height - 2 * PAD);
 });
 
-test("a two-bar group's larger share draws it wider where the width binds; the default share is unchanged", () => {
-  expect(TWO_BAR_SHARE).toBeGreaterThan(STAFF_SHARE);
-  expect(TWO_BAR_SHARE).toBeLessThan(1);
-  const window = { width: 360, height: 640 };
-  const one = fitMeasure(window, ASPECT, 200, PAD);
-  expect(fitMeasure(window, ASPECT, 200, PAD, STAFF_SHARE)).toEqual(one);
-  const two = fitMeasure(window, ASPECT, 200, PAD, TWO_BAR_SHARE);
-  expect(two.width).toBeCloseTo(TWO_BAR_SHARE * (window.width - 2 * PAD));
-  expect(two.width).toBeGreaterThan(one.width);
-  expect(two.height).toBeCloseTo(two.width * ASPECT);
-  // Where the height binds, the share changes nothing.
-  const landscape = { width: 844, height: 390 };
-  expect(fitMeasure(landscape, ASPECT, ABOVE, PAD, TWO_BAR_SHARE)).toEqual(fitMeasure(landscape, ASPECT, ABOVE, PAD));
+test('on a desktop window the column binds: the scale is the 480-pixel column’s, the tallest place fitting its height', () => {
+  const desktop = { width: 480, height: 900 };
+  const semitone = semitonePixels(desktop, PAD);
+  expect(semitone * BAR_SEMITONES).toBeCloseTo(STAFF_SHARE * (480 - 2 * PAD));
+  expect(semitone).toBeGreaterThan(semitonePixels({ width: 360, height: 640 }, PAD));
+  expect(semitone * TALLEST_SEMITONES + NUMBERS_ROW_PIXELS).toBeLessThanOrEqual(desktop.height - 2 * PAD);
+  // Each of the tallest place's two staves no taller than the staff cap.
+  expect((semitone * TALLEST_SEMITONES) / 2).toBeLessThanOrEqual(STAFF_PIXELS);
+});
+
+test('a semitone is one height whatever the notation: a staff space is the semitone times its semitones', () => {
+  for (const window of [{ width: 360, height: 640 }, { width: 480, height: 900 }]) {
+    const semitone = semitonePixels(window, PAD);
+    // 3-5-7-9, 3-6-9 and 4-8: two, three and four semitones a staff space.
+    for (const space of [2, 3, 4]) expect(staffSpacePixels(window, space, PAD)).toBeCloseTo(semitone * space);
+    // An octave as tall in every configuration.
+    expect(12 * (staffSpacePixels(window, 2, PAD) / 2)).toBeCloseTo(12 * (staffSpacePixels(window, 4, PAD) / 4));
+  }
+});
+
+test('the scale grows with the window up to its cap: the width, then the height, then the staff cap binds', () => {
+  const sizes = [240, 300, 360, 420, 480].map((width) => semitonePixels({ width, height: 2000 }, PAD));
+  for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]);
+  // A short window (a phone in landscape) holds the tallest place to its height, however wide the column.
+  const landscape = { width: 480, height: 390 };
+  expect(semitonePixels(landscape, PAD) * TALLEST_SEMITONES).toBeCloseTo(390 - 2 * PAD - NUMBERS_ROW_PIXELS);
+  expect(semitonePixels(landscape, PAD)).toBeLessThan(semitonePixels({ width: 480, height: 900 }, PAD));
+  // A column wider than the screen's is held to the staff cap, whatever the window's height.
+  expect(semitonePixels({ width: 4000, height: 4000 }, PAD)).toBeCloseTo((2 * STAFF_PIXELS) / TALLEST_SEMITONES);
+  expect(semitonePixels({ width: 8000, height: 8000 }, PAD)).toBe(semitonePixels({ width: 4000, height: 4000 }, PAD));
+});
+
+test('a window with no room left draws at no scale rather than a negative one', () => {
+  expect(semitonePixels({ width: 20, height: 640 }, PAD)).toBe(0);
+  expect(semitonePixels({ width: 360, height: 40 }, PAD)).toBe(0);
 });

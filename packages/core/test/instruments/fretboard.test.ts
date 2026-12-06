@@ -8,7 +8,7 @@ const FRETS = 12;
 
 /** The marks an SVG draws: string, fret, centre and whether filled. */
 function marks(svg: string) {
-  return [...svg.matchAll(/<circle data-string="(\d+)" data-fret="(\d+)" cx="([-\d.]+)" cy="([-\d.]+)"[^>]*fill="([^"]+)"/g)].map(
+  return [...svg.matchAll(/<circle id="fret-(\d+)-(\d+)" cx="([-\d.]+)" cy="([-\d.]+)"[^>]*fill="([^"]+)"/g)].map(
     (m) => ({ string: Number(m[1]), fret: Number(m[2]), x: Number(m[3]), y: Number(m[4]), filled: m[5] !== "none" }),
   );
 }

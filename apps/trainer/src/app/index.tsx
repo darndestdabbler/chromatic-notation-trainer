@@ -54,9 +54,9 @@ import { centreBar } from '@/layout/centreBar';
 import { metronomeSvg } from '@/icons/metronome';
 import {
   BEAT_NUMBER_PIXELS,
-  fitMeasure,
   GRAPH_SPACES,
   NUMBERS_ROW_PIXELS,
+  semitonePixels,
   STAFF_SHARE,
   TWO_BAR_SHARE,
 } from '@/layout/fitMeasure';
@@ -194,9 +194,6 @@ export default function PracticeScreen() {
   const windowSize = useWindowDimensions();
   // The screen's own height once laid out, else the window's.
   const [viewHeight, setViewHeight] = useState<number>();
-  // The height everything but the measure takes, above it and below it.
-  const [above, setAbove] = useState(0);
-  const [below, setBelow] = useState(0);
   const column = Math.min(windowSize.width, COLUMN_PIXELS);
   const height = viewHeight ?? windowSize.height;
 
@@ -221,59 +218,38 @@ export default function PracticeScreen() {
   const tune = song ? group.melody : undefined;
   // A group of two bars, a series' or a song's, is set closer and drawn wider than a bar, so it is drawn larger.
   const twoBars = phrase.bars.length > 1;
-  // A song's two staves' spacings, which make their bars as wide; a series' one staff's, the part's.
+  // Every staff is drawn at one scale, its pixels to a semitone, whatever its notation and wherever in the program: a
+  // staff of one configuration is one height on a window, and a semitone one height in every configuration.
+  const unit = semitonePixels({ width: column, height }, PAD);
+  const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
+  // The staves' spacings: a song's two make their bars as wide, a series' one staff's is the part's. The bars meet the
+  // share of the column they have by their spacing, set closer where they would be wider, never by a smaller staff: a
+  // one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their notes need more room than that at a bar's
+  // (a song's eighths), up to the whole column. A group wider than the column even so scrolls sideways under it, until
+  // the tape (sessions 77-78) runs a song past.
   const spacings = useMemo(() => {
-    const spacing = twoBars ? TWO_BAR_SPACING : 1;
-    return tune ? songSpacings(notation, phrase, tune, spacing) : { part: spacing, tune: spacing };
-  }, [notation, phrase, tune, twoBars]);
-  // A song's app voice's height in staff units, so the part leaves room for it.
-  const tuneHeight = useMemo(
-    () =>
-      tune &&
-      staffMeasure(notation, tune, (a, units) => ({ width: units, height: units * a }), false, false, spacings.tune).height,
-    [notation, tune, spacings],
+    const at = (spacing: number) => (tune ? songSpacings(notation, phrase, tune, spacing) : { part: spacing, tune: spacing });
+    const units = (spacing: number) => {
+      const { part, tune: voice } = at(spacing);
+      return Math.max(barsUnits(notation, phrase, part), tune ? barsUnits(notation, tune, voice) : 0);
+    };
+    const base = twoBars ? TWO_BAR_SPACING : 1;
+    const share = twoBars
+      ? Math.min(1, Math.max(TWO_BAR_SHARE, (STAFF_SHARE * units(base)) / oneBarUnits(notation, phrase)))
+      : STAFF_SHARE;
+    return at(fitSpacing(units, base, (share * (column - 2 * PAD)) / unit));
+  }, [notation, phrase, tune, twoBars, column, unit]);
+  const measure = useMemo(
+    // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
+    () => staffMeasure(notation, phrase, atUnit, true, !tune, spacings.part),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notation, phrase, unit, tune, spacings],
   );
-  const measure = useMemo(() => {
-    // A one-bar group's bars' width in units: two bars whose notes need more room than TWO_BAR_SHARE gives them at its
-    // scale (a song's eighths) take that room, up to the whole column.
-    const oneBar = twoBars ? oneBarUnits(notation, phrase) : 0;
-    return staffMeasure(
-      notation,
-      phrase,
-      // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it. The
-      // bars take their share of the column as before, and the clef and key signature their room on top of it; a
-      // song's app voice, at the part's scale, its height on top of the part's.
-      (aspect, units, lead) =>
-        fitMeasure(
-          { width: column, height },
-          aspect + (tuneHeight ? tuneHeight / units : 0),
-          above + below + NUMBERS_ROW_PIXELS,
-          PAD,
-          Math.min(
-            1,
-            ((twoBars ? Math.max(TWO_BAR_SHARE, (STAFF_SHARE * (units - lead)) / oneBar) : STAFF_SHARE) * units) /
-              (units - lead),
-          ),
-        ),
-      true,
-      // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
-      !tune,
-      spacings.part,
-    );
-  }, [notation, phrase, column, height, above, below, tune, tuneHeight, twoBars, spacings]);
   // The app voice's staff at the part's scale: their bars are as wide in units, so their bar lines line up.
   const melody = useMemo(
-    () =>
-      tune &&
-      staffMeasure(
-        notation,
-        tune,
-        (a, units) => ({ width: units * measure.unit, height: units * measure.unit * a }),
-        false,
-        false,
-        spacings.tune,
-      ),
-    [notation, tune, measure.unit, spacings],
+    () => tune && staffMeasure(notation, tune, atUnit, false, false, spacings.tune),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notation, tune, unit, spacings],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
@@ -493,7 +469,7 @@ export default function PracticeScreen() {
         contentContainerStyle={styles.screen}
         onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}>
         <View style={[styles.column, { width: column }]}>
-          <View onLayout={(e) => setAbove(e.nativeEvent.layout.height)}>
+          <View>
             <View style={styles.titleRow}>
               <Text style={styles.title}>{appTitle}</Text>
               <Pressable
@@ -641,11 +617,13 @@ export default function PracticeScreen() {
               range={range}
               speed={state.speed}
               width={column - 2 * PAD}
-              unit={measure.unit}
+              unit={unit}
               onStart={startSeries}
             />
           ) : (
             <>
+            {/* Every staff at one scale: a group wider than the column (a song's eighths) scrolls sideways. */}
+            <ScrollView horizontal contentContainerStyle={styles.measureRow}>
             <View style={styles.measure}>
               {/* A song's app voice (its melody, or for Melody its roots) over the student's part, its heads lit in their
                   own time; a tap plays one of its notes. Each of a song's staves is labelled at its top-left with who
@@ -701,8 +679,9 @@ export default function PracticeScreen() {
                 {digit && <CountInDigit {...digit} {...measure.graph} />}
               </View>
             </View>
+            </ScrollView>
 
-            <View onLayout={(e) => setBelow(e.nativeEvent.layout.height)}>
+            <View>
               <View style={styles.instructionRow}>
                 <Text style={styles.instruction}>{words}</Text>
               </View>
@@ -1131,15 +1110,14 @@ type Measure = {
  * The phrase's bars on one line, the pack's clef and key signature before
  * them where it enables them, its notes centred in each bar unless not
  * `centred` and set apart at `spacing` (phraseScene's, 1 unless given),
- * drawn at the size `fit` gives for its aspect, its width in units and the
- * units of it the clef and key signature take, with an outlined band behind
- * the heads of the note at the cursor; `withGraph`, fitted with room for the
- * rhythm graph's waveform under it (`fit` leaving room for its numbers' row).
+ * drawn at the size `fit` gives for its aspect and its width in units, with
+ * an outlined band behind the heads of the note at the cursor; `withGraph`,
+ * with room for the rhythm graph's waveform under it.
  */
 function staffMeasure(
   notation: Notation,
   phrase: Phrase,
-  fit: (aspect: number, units: number, lead: number) => { width: number; height: number },
+  fit: (aspect: number, units: number) => { width: number; height: number },
   withGraph = false,
   centred = true,
   spacing = 1,
@@ -1153,7 +1131,7 @@ function staffMeasure(
   const svg = phraseSceneToSvg({ lines: [line] }, notation);
   const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const room = withGraph ? GRAPH_SPACES * space : 0;
-  const fitted = fit((h + room) / w, w, lead);
+  const fitted = fit((h + room) / w, w);
   const scale = fitted.width / w;
   // The bars' width in pixels, from the first bar's start, after the clef and key signature, to the last bar line.
   const barsWidth = (line.barLines.at(-1)! - lead) * scale;
@@ -1202,9 +1180,31 @@ function songSpacings(notation: Notation, part: Phrase, tune: Phrase, spacing: n
  */
 function oneBarUnits(notation: Notation, phrase: Phrase): number {
   const quarter = { pitch: phrase.bars.flat().find((n) => n.pitch)?.pitch ?? null, base: 4, dots: 0, tie: false };
-  const bar = { ...phrase, time: { beats: 4, beatUnit: 4 }, bars: [[quarter, quarter, quarter, quarter]] };
-  const svg = phraseSceneToSvg(phraseScene(notation, bar, Infinity), notation);
-  return Number(svg.match(/viewBox="([^"]+)"/)![1].split(' ')[2]);
+  return barsUnits(notation, { ...phrase, time: { beats: 4, beatUnit: 4 }, bars: [[quarter, quarter, quarter, quarter]] });
+}
+
+/**
+ * The phrase's bars' width in units at `spacing` (1 unless given), laid on one line, the room the drawing leaves either
+ * side of them (a staff space) too, the clef and key signature left out: its drawing's width less theirs.
+ */
+function barsUnits(notation: Notation, phrase: Phrase, spacing = 1): number {
+  return phraseScene(notation, phrase, Infinity, spacing).lines[0].width + 2 * notation.staff.semitonesPerStaffSpace;
+}
+
+/**
+ * The largest spacing, up to `spacing`, at which `units` (a width at a spacing, which grows with it) is no more than
+ * `room`: `spacing` itself where it fits, else found by halving, to a millionth of it. Where the notes are wider than
+ * `room` even as close as they can stand (a song's eighths), `spacing` itself: closer would not make them fit.
+ */
+function fitSpacing(units: (spacing: number) => number, spacing: number, room: number): number {
+  if (units(spacing) <= room || units(0) > room) return spacing;
+  let [fits, wide] = [0, spacing];
+  while (wide - fits > spacing / 1e6) {
+    const mid = (fits + wide) / 2;
+    if (units(mid) <= room) fits = mid;
+    else wide = mid;
+  }
+  return fits;
 }
 
 /**
@@ -1411,6 +1411,8 @@ const styles = StyleSheet.create({
   place: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10 },
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.3)' },
   places: { maxHeight: '80%', borderRadius: 8, backgroundColor: '#ffffff' },
+  // The measure centred in the column where it fits, from the column's left where it is wider.
+  measureRow: { flexGrow: 1, justifyContent: 'center' },
   measure: { alignItems: 'center', padding: PAD },
   staffLabel: {
     position: 'absolute',

@@ -85,15 +85,17 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 71 | The packs on the trainer's own site (V9 S5) | no | 2026-12-06 |
 | 72 | Oval-4-369 under the oracle, and Demo 10 (V9 S6) | no | 2026-12-06 |
 | 73 | Write V10's sessions from Demo 10's feedback | no | 2026-12-06 |
-| 74 | The practice screen in landscape (V10 S1) | — | not declared |
-| 75 | Everything else in landscape (V10 S2) | — | not declared |
-| 76 | The tape (V10 S3) | — | not declared |
-| 77 | A song played through (V10 S4) | — | not declared |
-| 78 | The touch instrument in the core (V10 S5) | — | not declared |
-| 79 | Touch as an instrument on the screen (V10 S6) | — | not declared |
-| 80 | The touch instrument plays (V10 S7) | — | not declared |
-| 81 | Demo 11 (V10 S8) | — | not declared |
-| 82 | Write V11's sessions from Demo 11's feedback | — | not declared |
+| 74 | Every staff of a configuration at one height, and the fretboard's warning (from Demo 10's feedback) | no | 2026-12-06 |
+| 75 | The practice screen in landscape (V10 S1) | — | not declared |
+| 76 | Everything else in landscape (V10 S2) | — | not declared |
+| 77 | The tape (V10 S3) | — | not declared |
+| 78 | A song played through (V10 S4) | — | not declared |
+| 79 | The touch instrument in the core (V10 S5) | — | not declared |
+| 80 | The phone's tap to sound (from Demo 10's measurements) | — | not declared |
+| 81 | Touch as an instrument on the screen (V10 S6) | — | not declared |
+| 82 | The touch instrument plays (V10 S7) | — | not declared |
+| 83 | Demo 11 (V10 S8) | — | not declared |
+| 84 | Write V11's sessions from Demo 11's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -566,3 +568,13 @@ Write V10's sessions from Demo 10's feedback. Demo 10's form (docs/planning/feed
 **Rolled back:**
 
 - 2026-12-06 — session 73 — Rollback to Start of This Session from the Work Explorer (operator)
+
+### Session 74 — Every staff of a configuration at one height, and the fretboard's warning (from Demo 10's feedback)
+
+**Releasable: no.**
+
+Draw every staff of one configuration at one height, and end the fretboard's dataFret warning (Demo 10's items 2 and 3). In apps/trainer, a staff's scale (pixels to a staff space) is set by its notation and the window, no longer by the place: src/layout/fitMeasure.ts gains the function that gives it, a semitone's height the same, within about a tenth, across the four bundled notations, so the octave is no shorter from 4-8 to 3-6-9 to 3-5-7-9 and fits the window's tallest place; src/app/index.tsx draws every practice place's staves at that scale, its bars meeting their width by their spacing, up to the share they have, instead of shrinking the staff, while the key lesson's scale and tune keep their own size. Jest tests in __tests__/fitMeasure.test.ts and index.test.tsx (suite app-check) guard every place programPlaces() gives, on piano and mandolin, in the four notations, on a 360 by 640 window and a desktop one: each staff one height in pixels at every place of its notation, Kite 4-369's and Oval-4-369's the same height, a semitone's height within a tenth across the four, each head between its own bar lines with the graph's lit bar under it; this replaces session 67's within-a-tenth guard. In packages/core/src/instruments/fretboard.ts each mark carries its string and fret as id="fret-<string>-<fret>" with no data- attribute, its tests (suite core-unit) reading the id, and an app-check test holds that no picture the screen draws from the core carries a data- attribute.
+
+**Amended after acceptance:**
+
+- 2026-12-06 — step 'places-at-one-height': its files: index.tsx no longer fits a measure to a width, so fitMeasure() and its tests go, as step staff-scale's ask foresaw (keep fitMeasure only if index.tsx still needs it) (claude-code (anthropic, claude-opus-5-5))

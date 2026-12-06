@@ -112,7 +112,7 @@ const MANDOLIN_JSON = {
 
 /** The place an SVG's fretboard marks: string, fret and whether stopped (filled) or open (hollow). */
 function marked(svg: string) {
-  return [...svg.matchAll(/<circle data-string="(\d+)" data-fret="(\d+)"[^>]*fill="([^"]+)"/g)].map((m) => ({
+  return [...svg.matchAll(/<circle id="fret-(\d+)-(\d+)"[^>]*fill="([^"]+)"/g)].map((m) => ({
     string: Number(m[1]),
     fret: Number(m[2]),
     stopped: m[3] === MARK_COLOUR,

@@ -34,7 +34,13 @@ import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE } from '../sr
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
 import PracticeScreen, { COLUMN_PIXELS, MANUAL_TOUCH } from '../src/app/index';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
-import { BEAT_NUMBER_PIXELS, GRAPH_SPACES, NUMBERS_ROW_PIXELS, STAFF_SHARE } from '../src/layout/fitMeasure';
+import {
+  BEAT_NUMBER_PIXELS,
+  GRAPH_SPACES,
+  NUMBERS_ROW_PIXELS,
+  semitonePixels,
+  STAFF_SHARE,
+} from '../src/layout/fitMeasure';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
@@ -1058,7 +1064,7 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
   const fingering = screen.getByTestId('fingering').props as { xml: string; accessibilityLabel: string };
   expect(fingering.accessibilityLabel).toMatch(/^Mandolin fretboard/);
   expect(fingering.xml).toBe(fingeringSvg(mandolin, written));
-  expect(fingering.xml).toMatch(/<circle data-string="\d" data-fret="\d+"/);
+  expect(fingering.xml).toMatch(/<circle id="fret-\d-\d+"/);
   expect(fingering.xml).not.toMatch(/id="key-/);
 
   expect(preload.mock.calls.at(-1)![0]).toEqual(bankSamples('mandolin'));
@@ -1069,6 +1075,37 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
   expect(rate).not.toBeCloseTo(bankSample('piano', written).rate, 10);
   expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
 });
+
+test.each(['piano', 'mandolin'] as const)(
+  "on the %s no picture the screen draws from the core carries a data- attribute, which React on the web would warn of",
+  async (instrument) => {
+    await act(() => settings.update({ instrument }));
+    /** Every SVG drawn now, by its test ID. */
+    const drawn = () =>
+      screen
+        .queryAllByTestId(/./)
+        .filter((node) => typeof (node.props as Partial<Drawn>).xml === 'string')
+        .map((node) => [(node.props as { testID: string }).testID, (node.props as Drawn).xml] as const);
+    const seen = new Set<string>();
+    const check = () =>
+      drawn().forEach(([id, xml]) => {
+        seen.add(id.replace(/-\d+$/, ''));
+        expect({ id, data: /\sdata-/.test(xml) }).toEqual({ id, data: false });
+      });
+    // The key lesson before series 1: its scale and tunes, the metronome and the fingering.
+    await render(<PracticeScreen />);
+    check();
+    // Series 1's staff and rhythm graph.
+    await press('Start series 1');
+    check();
+    // A song's two staves.
+    await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 0 }));
+    check();
+    expect([...seen].sort()).toEqual(
+      ['fingering', 'lesson-tune', 'measure', 'melody', 'metronome', 'rhythm-graph', 'scale-card'].sort(),
+    );
+  },
+);
 
 test('choosing another instrument while playing pauses, so nothing scheduled with the old one sounds', async () => {
   await renderPractice();
@@ -1124,9 +1161,10 @@ test('on a wide window the measure is no wider than the column, its aspect kept'
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(width).toBeGreaterThan(0);
-  // Held at 70% of the column's inner width, and the key signature's room on top of it.
+  // Held at 70% of the column's inner width (within a pixel: Oval-4-369's bar is BAR_SEMITONES to a hundredth), and
+  // the key signature's room on top of it.
   const room = signatureRoom(fixedExercise()) * (width / boxWidth);
-  expect(width - room).toBeCloseTo(STAFF_SHARE * (COLUMN_PIXELS - 2 * 16));
+  expect(width - room).toBeCloseTo(STAFF_SHARE * (COLUMN_PIXELS - 2 * 16), 0);
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
   expect((screen.getByTestId('fingering').props as { width: number }).width).toBeLessThanOrEqual(COLUMN_PIXELS);
   await act(() => Dimensions.set(before));
@@ -1139,7 +1177,7 @@ test("on a 360 by 640 phone the measure spans 70% of the column's inner width, t
   await renderPractice();
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  expect(width - signatureRoom(fixedExercise()) * (width / boxWidth)).toBeCloseTo(0.7 * (360 - 2 * 16));
+  expect(width - signatureRoom(fixedExercise()) * (width / boxWidth)).toBeCloseTo(0.7 * (360 - 2 * 16), 0);
   expect(width).toBeLessThanOrEqual(360 - 2 * 16);
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
   await act(() => Dimensions.set(before));
@@ -1182,7 +1220,7 @@ test("on a 360 by 640 phone series 4's bar is drawn within a tenth of its size b
   await act(() => Dimensions.set(before));
 });
 
-test("on a 360 by 640 phone series 18's sixteenths are drawn at series 4's scale, within a tenth, the graph's lit bars under each note's head", async () => {
+test("on a 360 by 640 phone series 18's sixteenths are drawn at series 4's scale, the graph's lit bars under each note's head", async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
   Dimensions.set({ window: phone, screen: phone });
@@ -1228,9 +1266,8 @@ test("on a 360 by 640 phone series 18's sixteenths are drawn at series 4's scale
   await renderPractice();
   const sixteenths = await litUnderHeads(phrase);
 
-  // Drawn at series 4's size, or within a tenth of it.
-  expect(sixteenths.scale / quarters.scale).toBeGreaterThan(0.9);
-  expect(sixteenths.scale / quarters.scale).toBeLessThan(1.1);
+  // Drawn at series 4's scale: the staff is one height at every place.
+  expect(sixteenths.scale).toBeCloseTo(quarters.scale, 6);
   // Every head within its bar: over the graph, which runs from the bar's start to its bar line.
   for (const x of sixteenths.drawn.heads) {
     const px = (x - sixteenths.drawn.left) * sixteenths.drawn.scale;
@@ -1255,18 +1292,17 @@ test("on a 360 by 640 phone series 18's sixteenths are drawn at series 4's scale
   await act(() => Dimensions.set(before));
 });
 
-test("on a 360 by 640 phone a series' two-bar group is drawn larger than at a bar's spacing and share, each head in its own bar", async () => {
+test("on a 360 by 640 phone a series' two-bar group is drawn at a bar's scale across more of the column than a bar, each head in its own bar", async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
   Dimensions.set({ window: phone, screen: phone });
   const { notation } = BUNDLED_PACKS[1];
   const inner = 360 - 2 * 16;
-  /** The group's drawing's width in units at a one-bar group's spacing, and its first bar's heads there. */
-  const laidAsABar = (phrase: Phrase) => {
-    const scene = phraseScene(notation, phrase, Infinity);
-    const [, , boxWidth] = phraseSceneToSvg(scene, notation).match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-    return { boxWidth, firstBar: scene.lines[0].heads.filter((head) => head.bar === 0).length };
-  };
+  const unit = semitonePixels(phone, 16);
+  /** The group's first bar's heads, laid out on one line. */
+  const laidAsABar = (phrase: Phrase) => ({
+    firstBar: phraseScene(notation, phrase, Infinity).lines[0].heads.filter((head) => head.bar === 0).length,
+  });
   // Series 7's group, the C major scale's two bars of quarters; series 14's second, four quarters then a whole note.
   for (const [series, group] of [
     [7, 0],
@@ -1277,8 +1313,10 @@ test("on a 360 by 640 phone a series' two-bar group is drawn larger than at a ba
     const bars = fixedExercise(series).bars.slice(2 * group, 2 * group + 2);
     const old = laidAsABar({ ...fixedExercise(series), bars });
     const drawn = measure();
-    // At a one-bar group's spacing and share it was drawn at no more than STAFF_SHARE of the inner width: now half as large again, at least.
-    expect(drawn.scale).toBeGreaterThan((1.5 * (STAFF_SHARE * inner)) / old.boxWidth);
+    // At the window's scale, as a bar is, its bars across more of the column than a bar's share, within the column.
+    expect(drawn.scale).toBeCloseTo(unit, 6);
+    const across = drawnSvg('measure')!.width - signatureRoom({ ...fixedExercise(series), bars }) * drawn.scale;
+    expect(across).toBeGreaterThan(STAFF_SHARE * inner);
     expect(drawnSvg('measure')!.width).toBeLessThanOrEqual(inner);
     const [line1, line2] = [...drawn.xml.matchAll(/<line x1="([-\d.]+)" y1="[^"]+" x2="\1"/g)].map((m) => Number(m[1]));
     expect(drawn.heads.filter((x) => x > 0 && x < line1)).toHaveLength(old.firstBar);
@@ -1289,8 +1327,8 @@ test("on a 360 by 640 phone a series' two-bar group is drawn larger than at a ba
   await renderPractice();
   const one = measure();
   const room = signatureRoom(fixedExercise(3)) * one.scale;
-  expect(drawnSvg('measure')!.width - room).toBeCloseTo(STAFF_SHARE * inner);
-  expect(one.scale).toBeCloseTo((STAFF_SHARE * inner) / laidAsABar({ ...fixedExercise(3), bars: [fixedExercise(3).bars[2]] }).boxWidth);
+  expect(drawnSvg('measure')!.width - room).toBeCloseTo(STAFF_SHARE * inner, 0);
+  expect(one.scale).toBeCloseTo(unit, 6);
   await act(() => Dimensions.set(before));
 });
 
@@ -1667,7 +1705,8 @@ test("the chromatic card draws the thirteen as the whole scale's four bars where
 
 test('on a short window, where the practice measure is drawn small, the scale card draws the scale as one bar of eight', async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  const short = { width: 480, height: 100, scale: 1, fontScale: 1 };
+  // The tallest place fitted to a window 200 high: about a pixel and a half a semitone.
+  const short = { width: 480, height: 200, scale: 1, fontScale: 1 };
   Dimensions.set({ window: short, screen: short });
   await openScaleCard();
   const bars = cardBars();
@@ -1675,6 +1714,7 @@ test('on a short window, where the practice measure is drawn small, the scale ca
   expect(bars).toHaveLength(1);
   expect(bars[0].heads).toHaveLength(8);
   expect(barLines(bars[0].xml)).toBe(1);
+  expect(practice).toBeGreaterThan(0);
   expect(bars[0].scale).toBeCloseTo(practice);
   await act(() => Dimensions.set(before));
 });
@@ -1683,18 +1723,16 @@ test('a scale of eight exactly as wide as the card is one bar; a pixel wider, tw
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const [kite, oval4] = BUNDLED_PACKS;
   await act(() => packs.choose(kite));
-  // On the Kite staff, whose units are whole and whose staff space is 3: the practice bar, C4's whole note, is 29
-  // units high with its ledger line, 36.5 with the rhythm graph's waveform of GRAPH_SPACES (2.5) under it, and the
-  // scale's one bar 118 wide: at a window 159 high (the waveform's 109.5 pixels, the beat numbers' row and the
-  // padding) the practice measure is drawn at 3 pixels a unit, the scale's bar at 354 pixels, and a column of 386
-  // makes a card 354 wide.
-  expect(GRAPH_SPACES).toBe(2.5);
+  // On the Kite staff, whose units are whole: the scale's one bar is 118 wide. At a window 337.5 high (the tallest
+  // place's 96 semitones at 3 pixels, the beat numbers' row and the padding) a semitone is 3 pixels, the scale's bar
+  // 354, and a column of 386 makes a card 354 wide.
   expect(NUMBERS_ROW_PIXELS).toBe(17.5);
+  expect(semitonePixels({ width: 386, height: 337.5 }, 16)).toBeCloseTo(3);
   for (const [width, bars] of [
     [386, 1],
     [385, 2],
   ]) {
-    const size = { width, height: 159, scale: 1, fontScale: 1 };
+    const size = { width, height: 337.5, scale: 1, fontScale: 1 };
     await act(() => Dimensions.set({ window: size, screen: size }));
     await openScaleCard();
     expect(cardBars()).toHaveLength(bars);
@@ -2132,7 +2170,7 @@ test('the place dropdown lists each of the four songs right after its series', a
   expect(names.filter((n) => n?.startsWith('Song · '))).toHaveLength(4);
 });
 
-test("Yankee Doodle's eighths and Ode to Joy's dots are drawn at series 4's size, both staves at one scale, on the root and on Melody", async () => {
+test("Yankee Doodle's eighths and Ode to Joy's dots are drawn at series 4's scale, both staves at it, on the root and on Melody", async () => {
   await act(() => settings.update({ series: 4, group: 0 }));
   await renderPractice();
   const base = measure().scale;
@@ -2146,8 +2184,8 @@ test("Yankee Doodle's eighths and Ode to Joy's dots are drawn at series 4's size
       await act(() => settings.update({ series, song, group, songPart }));
       const part = measure();
       const voice = measure('melody');
-      expect(voice.scale).toBeCloseTo(part.scale);
-      expect(oneBarSize(base)).toMatchObject({ within: true });
+      expect(voice.scale).toBeCloseTo(part.scale, 6);
+      expect(part.scale).toBeCloseTo(base, 6);
       // The melody, on whichever staff, carries Ode to Joy's dot.
       const tune = songPart === 'melody' ? part : voice;
       if (song === 'ode-to-joy') expect(tune.xml).toContain('class="dot"');
@@ -2155,71 +2193,9 @@ test("Yankee Doodle's eighths and Ode to Joy's dots are drawn at series 4's size
   }
 });
 
-/**
- * The practice measure's scale over `base` (series 4's), and whether it is within a tenth of it or, where its bars need
- * more room than the column gives them at that scale (a song's eighths), drawn as large as fits: across the column's
- * whole inner width, no larger than a tenth over.
- */
-function oneBarSize(base: number) {
-  const ratio = measure().scale / base;
-  const inner = Math.min(Dimensions.get('window').width, COLUMN_PIXELS) - 2 * 16;
-  const whole = Math.abs(drawnSvg('measure')!.width - inner) < 1e-6;
-  return { ratio, whole, within: ratio < 1.1 && (ratio > 0.9 || whole) };
-}
-
 /** A drawn staff's bar lines' x, in pixels from its left. */
 const barLinesOf = (drawn: ReturnType<typeof measure>) =>
   [...drawn.xml.matchAll(/<line x1="([-\d.]+)" y1="[^"]+" x2="\1"/g)].map((m) => (Number(m[1]) - drawn.left) * drawn.scale);
-
-test("on a 360 by 640 phone and a desktop window every song, in each part, is drawn at series 4's scale within a tenth or as large as fits, its staves' bar lines lined up, each head in its own bar", async () => {
-  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  const { notation } = BUNDLED_PACKS[1];
-  for (const window of [
-    { width: 360, height: 640 },
-    { width: 1600, height: 900 },
-  ]) {
-    const size = { ...window, scale: 1, fontScale: 1 };
-    Dimensions.set({ window: size, screen: size });
-    await act(() => settings.update({ series: 4, group: 0 }));
-    await renderPractice();
-    const base = measure().scale;
-    for (const song of songs) {
-      for (const songPart of songParts(song.id)) {
-        await act(() => settings.update({ series: song.after, song: song.id, group: 0, songKey: 'C', songPart }));
-        const [group] = songGroups(song.id, 'C', songPart, piano);
-        const where = `${song.id}, ${songPart}, ${window.width} by ${window.height}`;
-        const part = measure();
-        const voice = measure('melody');
-        const size = oneBarSize(base);
-        expect({ where, ...size }).toMatchObject({ where, within: true });
-        // Only Yankee Doodle's eighths need the whole column, and are drawn the larger for it.
-        expect({ where, whole: size.whole }).toMatchObject({ where, whole: song.id === 'yankee-doodle' });
-        if (size.whole) expect(size.ratio).toBeGreaterThan(0.75);
-        expect(voice.scale).toBeCloseTo(part.scale);
-        // The app voice's bar lines over the part's.
-        const lines = barLinesOf(part);
-        expect(lines).toHaveLength(2);
-        barLinesOf(voice).forEach((x, i) => expect(x).toBeCloseTo(lines[i], 1));
-        // Each head between its own bar's start, after the clef and key signature, and its bar line.
-        const start = rhythmGraph(8).left;
-        for (const [drawn, phrase] of [
-          [part, group.phrase],
-          [voice, group.melody],
-        ] as const) {
-          const heads = phraseScene(notation, phrase, Infinity).lines[0].heads;
-          expect(heads).toHaveLength(drawn.heads.length);
-          drawn.heads.forEach((x, k) => {
-            const at = (x - drawn.left) * drawn.scale;
-            const [from, to] = heads[k].bar === 0 ? [start, lines[0]] : [lines[0], lines[1]];
-            expect({ where, at, inBar: at > from && at < to }).toMatchObject({ where, inBar: true });
-          });
-        }
-      }
-    }
-    await screen.unmount();
-  }
-  await act(() => Dimensions.set(before));
-});
 
 test.each(songs.map((song) => [song.title, song] as const))(
   "on a 360 by 640 phone %s's graph lights its bars under each of the part's heads as it is heard, in each part",
@@ -2304,35 +2280,82 @@ test.each(songs.map((song) => [song.title, song] as const))(
   },
 );
 
+/** A drawn staff's height in pixels: from its top staff line to its bottom one. */
+function staffHeight(drawn: ReturnType<typeof measure>) {
+  const ys = [...drawn.xml.matchAll(/<line x1="0" y1="([-\d.]+)" x2="[-\d.]+" y2="\1"/g)].map((m) => Number(m[1]));
+  return (Math.max(...ys) - Math.min(...ys)) * drawn.scale;
+}
+
 // The guard: every place of the program, walked from programPlaces() and songParts so a series or song added later
-// is held too, drawn at series 4's size in the same notation on the same instrument, within a tenth, or as large as
-// the column allows where its bars need more room (a song's eighths).
+// is held too, in each of the four bundled notations. Every staff of a notation, a song's two too, is drawn one height
+// at every place, Kite 4-369's and Oval-4-369's (both 3-6-9) the same height, and a semitone one height, within a
+// tenth, in all four; each head between its own bar lines, a song's two staves' bar lines lined up, and the rhythm
+// graph under the bars, from the first bar's start to the last bar line, so its lit bars fall under their heads.
 test.each(
-  BUNDLED_PACKS.flatMap((pack) =>
-    (['piano', 'mandolin'] as const).map((instrument) => [pack.manifest.id, instrument, pack] as const),
-  ),
-)("on a 360 by 640 phone every place of the program is drawn at series 4's size in %s on the %s", async (_, instrument, pack) => {
-  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
-  Dimensions.set({ window: phone, screen: phone });
-  await act(() => packs.choose(pack));
-  await act(() => settings.update({ instrument, series: 4, group: 0 }));
-  await renderPractice();
-  const base = measure().scale;
-  for (const place of programPlaces()) {
-    for (const songPart of place.song ? songParts(place.song) : [undefined]) {
-      await act(() =>
-        settings.update({ series: place.series, song: place.song ?? null, group: 0, ...(songPart && { songPart }) }),
-      );
-      // Past a scale card or key lesson, where one opens.
-      if (screen.queryByRole('button', { name: /^Start series/ })) await press(/^Start series/);
-      const where = `${place.name}${songPart ? `, ${songPart}` : ''}, ${pack.manifest.id}, ${instrument}`;
-      expect({ where, ...oneBarSize(base) }).toMatchObject({ where, within: true });
+  [
+    { width: 360, height: 640 },
+    { width: 1600, height: 900 },
+  ].flatMap((window) => [piano, mandolin].map((instrument) => [`${window.width} by ${window.height}`, instrument.id, window, instrument] as const)),
+)(
+  'on a %s window every staff of a notation is one height at every place of the program, on the %s',
+  async (_, __, window, instrument) => {
+    const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+    const size = { ...window, scale: 1, fontScale: 1 };
+    Dimensions.set({ window: size, screen: size });
+    const span = { lowest: Math.max(RANGE.lowest, instrument.range.lowest), highest: Math.min(RANGE.highest, instrument.range.highest) };
+    const songKey = instrument.keys[0];
+    const heights = new Map<string, number[]>();
+    const semitones = new Map<string, number[]>();
+    for (const pack of BUNDLED_PACKS) {
+      const id = pack.manifest.id;
+      heights.set(id, []);
+      semitones.set(id, []);
+      await act(() => packs.choose(pack));
+      await act(() => settings.update({ instrument: instrument.id, series: 4, group: 0 }));
+      await renderPractice();
+      for (const place of programPlaces()) {
+        for (const songPart of place.song ? songParts(place.song) : [undefined]) {
+          await act(() =>
+            settings.update({ series: place.series, song: place.song ?? null, group: 0, songKey, ...(songPart && { songPart }) }),
+          );
+          // Past a scale card or key lesson, where one opens.
+          if (screen.queryByRole('button', { name: /^Start series/ })) await press(/^Start series/);
+          const where = `${place.name}${songPart ? `, ${songPart}` : ''}, ${id}`;
+          const song = place.song ? songGroups(place.song, songKey, songPart!, instrument)[0] : undefined;
+          const part = measure();
+          const staves: [ReturnType<typeof measure>, Phrase][] = [[part, song?.phrase ?? seriesGroups(place.series, SEED, span)[0].phrase]];
+          if (song) staves.push([measure('melody'), song.melody]);
+          const lines = barLinesOf(part);
+          const graph = rhythmGraph(4);
+          // The graph under the bars: from the first bar's start, after the clef and key signature, to the last bar line.
+          expect({ where, end: graph.left + graph.width }).toMatchObject({ where, end: expect.closeTo(lines.at(-1)!, 1) });
+          for (const [drawn, phrase] of staves) {
+            heights.get(id)!.push(staffHeight(drawn));
+            semitones.get(id)!.push(drawn.scale);
+            // A song's app voice's bar lines over the part's.
+            barLinesOf(drawn).forEach((x, i) => expect({ where, x }).toMatchObject({ where, x: expect.closeTo(lines[i], 1) }));
+            const heads = phraseScene(pack.notation, phrase, Infinity).lines[0].heads;
+            expect({ where, heads: drawn.heads.length }).toEqual({ where, heads: heads.length });
+            drawn.heads.forEach((x, k) => {
+              const at = (x - drawn.left) * drawn.scale;
+              const bar = heads[k].bar;
+              const [from, to] = [bar === 0 ? graph.left : lines[bar - 1], lines[bar]];
+              expect({ where, at, inBar: at > from && at < to }).toMatchObject({ where, inBar: true });
+            });
+          }
+        }
+      }
+      await screen.unmount();
     }
-  }
-  await act(() => packs.choose(BUNDLED_PACKS[1]));
-  await act(() => Dimensions.set(before));
-});
+    for (const [id, all] of heights) expect({ id, spread: Math.max(...all) - Math.min(...all) }).toEqual({ id, spread: expect.closeTo(0, 6) });
+    expect(heights.get('kite-4-369')![0]).toBeCloseTo(heights.get('oval-4-369')![0], 6);
+    const all = [...semitones.values()].flat();
+    expect(Math.max(...all) / Math.min(...all)).toBeLessThan(1.1);
+    await act(() => packs.choose(BUNDLED_PACKS[1]));
+    await act(() => Dimensions.set(before));
+  },
+  300_000,
+);
 
 /** A series' name in the place dropdown. */
 const seriesPlace = (series: number) => `Series ${series} · ${curriculum.series[series - 1].name}`;

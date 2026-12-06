@@ -2,8 +2,9 @@ import { NUMBER_ROW } from '@cnt/core';
 
 /**
  * The home screen's staff height, in screen pixels: the largest a measure is
- * drawn. 320 until session 34, which grew it into the room the top row of beat
- * markers left (session 33).
+ * drawn, and since session 74 the largest each of the tallest place's two
+ * staves is drawn. 320 until session 34, which grew it into the room the top
+ * row of beat markers left (session 33).
  */
 export const STAFF_PIXELS = 400;
 
@@ -40,20 +41,46 @@ export const BEAT_NUMBER_PIXELS = 14;
 export const NUMBERS_ROW_PIXELS = NUMBER_ROW * BEAT_NUMBER_PIXELS;
 
 /**
- * The size to draw a measure of `aspect` (height over width) at: as wide as
- * it can be within `share` (STAFF_SHARE unless given) of the window's width
- * less `pad` either side, the height the content `above` it leaves less `pad`
- * above and below, and STAFF_PIXELS of height.
+ * A bar of four quarters, the room either side of it but not the clef and key
+ * signature before it, in semitones (a drawing's unit): series 4's bar laid
+ * out on one line in Oval-4-369 (62.004), the widest of the four bundled
+ * notations' (Kite 4-369's is 62, 3-5-7-9's 46 and 4-8's 50). The staff's
+ * scale is set so it spans STAFF_SHARE of the column's inner width, the size
+ * Oval-4-369's was drawn at before session 74, and no bundled notation's is
+ * set closer to fit.
  */
-export function fitMeasure(
+export const BAR_SEMITONES = 62.01;
+
+/**
+ * The tallest place's drawing, in semitones: a song's two staves, Yankee
+ * Doodle's roots under its melody in C on the piano in Oval-4-369 (86), and
+ * the rhythm graph's waveform under them (2½ staff spaces, 10 semitones at
+ * most); its beat numbers' row is in pixels.
+ */
+export const TALLEST_SEMITONES = 96;
+
+/**
+ * Since session 74, the pixels to a semitone every staff is drawn at in a
+ * column `window.width` wide (the screen's column, not the whole window) on a
+ * window `window.height` high: whatever its notation and wherever in the
+ * program, so a staff of one configuration is one height and a semitone (and an
+ * octave) one height in every configuration. The largest at which series 4's
+ * bar (BAR_SEMITONES) spans no more than STAFF_SHARE of the column's width less
+ * `pad` either side, the tallest place's drawing fits the window's height less
+ * `pad` above and below, and each of its two staves is no taller than
+ * STAFF_PIXELS. A place's bars meet their width by their spacing, not by this.
+ */
+export function semitonePixels(window: { width: number; height: number }, pad: number): number {
+  const byWidth = (STAFF_SHARE * (window.width - 2 * pad)) / BAR_SEMITONES;
+  const byHeight = (window.height - 2 * pad - NUMBERS_ROW_PIXELS) / TALLEST_SEMITONES;
+  return Math.max(0, Math.min(byWidth, byHeight, (2 * STAFF_PIXELS) / TALLEST_SEMITONES));
+}
+
+/** The pixels to a staff space of a notation of `semitonesPerStaffSpace`: semitonePixels' semitone times its space. */
+export function staffSpacePixels(
   window: { width: number; height: number },
-  aspect: number,
-  above: number,
+  semitonesPerStaffSpace: number,
   pad: number,
-  share = STAFF_SHARE,
-): { width: number; height: number } {
-  const maxHeight = Math.min(window.height - above - 2 * pad, STAFF_PIXELS);
-  const width = Math.max(0, Math.min(share * (window.width - 2 * pad), maxHeight / aspect));
-  // Held to maxHeight, which width * aspect can pass by a rounding error.
-  return { width, height: Math.max(0, Math.min(width * aspect, maxHeight)) };
+): number {
+  return semitonePixels(window, pad) * semitonesPerStaffSpace;
 }

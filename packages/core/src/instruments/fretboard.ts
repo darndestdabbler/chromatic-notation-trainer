@@ -3,7 +3,9 @@
 // written pitch marked: a filled mark between the frets on the stopped
 // string, or a hollow mark before the nut for an open one. A tuning is the
 // open strings' written MIDI numbers, low to high; a string is its index in
-// it. Each mark carries its string and fret as `data-string` and `data-fret`.
+// it. Each mark carries its string and fret as `id="fret-<string>-<fret>"`, as
+// the keyboard's keys carry their pitch (not as `data-` attributes, which
+// React on the web renames and warns about).
 
 // Since session 38 the strings 13 apart (from 16) and their names 12 high (from 10), after the operator's mockup:
 // the picture lower, the names larger, the marks and margins fitted to them.
@@ -67,7 +69,7 @@ export function fretboardSvg(tuning: number[], frets: number, written: number): 
       : `fill="${MARK_COLOUR}" stroke="#000000" stroke-width="1"`;
   const markX = fret === 0 ? NAME_WIDTH + OPEN_WIDTH / 2 : NUT + (fret - 0.5) * FRET_WIDTH;
   parts.push(
-    `<circle data-string="${string}" data-fret="${fret}" cx="${markX}" cy="${y(string)}" r="${MARK_RADIUS}" ${mark}/>`,
+    `<circle id="fret-${string}-${fret}" cx="${markX}" cy="${y(string)}" r="${MARK_RADIUS}" ${mark}/>`,
   );
   const width = right + MARGIN;
   const height = bottom + MARGIN;
