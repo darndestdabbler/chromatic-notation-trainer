@@ -12,9 +12,9 @@ import { useSyncExternalStore } from 'react';
 
 import type { KeyValueStorage } from '@/settings/settingsStore';
 
-const SITE = 'https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/';
+const SITE = 'https://notationtrainer.darndestdabbler.org/packs/';
 
-/** The packs the pack screen offers: the platform site's four, and the one tools/serve-packs.mjs serves. */
+/** The packs the pack screen offers: the four on the trainer's site, and the one tools/serve-packs.mjs serves. */
 export const PACK_URLS = [
   { name: 'Kite 4-369', url: `${SITE}kite-4-369/` },
   { name: 'Oval-4-369', url: `${SITE}oval-4-369/` },

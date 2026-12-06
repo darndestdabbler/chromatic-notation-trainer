@@ -82,17 +82,18 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 68 | The song's staves labelled, and the part change fixed (V9 S2, from Demo 9's feedback) | no | 2026-12-06 |
 | 69 | The first tap's sound on the web (V9 S3, from Demo 9's measurement) | no | 2026-12-06 |
 | 70 | The packs builder (V9 S4) | no | 2026-12-06 |
-| 71 | Oval-4-369 under the oracle, and Demo 10 (V9 S5) | — | not declared |
-| 72 | Write V10's sessions from Demo 10's feedback | — | not declared |
-| 73 | The practice screen in landscape (V10 S1) | — | not declared |
-| 74 | Everything else in landscape (V10 S2) | — | not declared |
-| 75 | The tape (V10 S3) | — | not declared |
-| 76 | A song played through (V10 S4) | — | not declared |
-| 77 | The touch instrument in the core (V10 S5) | — | not declared |
-| 78 | Touch as an instrument on the screen (V10 S6) | — | not declared |
-| 79 | The touch instrument plays (V10 S7) | — | not declared |
-| 80 | Demo 11 (V10 S8) | — | not declared |
-| 81 | Write V11's sessions from Demo 11's feedback | — | not declared |
+| 71 | The packs on the trainer's own site (V9 S5) | no | 2026-12-06 |
+| 72 | Oval-4-369 under the oracle, and Demo 10 (V9 S6) | — | not declared |
+| 73 | Write V10's sessions from Demo 10's feedback | — | not declared |
+| 74 | The practice screen in landscape (V10 S1) | — | not declared |
+| 75 | Everything else in landscape (V10 S2) | — | not declared |
+| 76 | The tape (V10 S3) | — | not declared |
+| 77 | A song played through (V10 S4) | — | not declared |
+| 78 | The touch instrument in the core (V10 S5) | — | not declared |
+| 79 | Touch as an instrument on the screen (V10 S6) | — | not declared |
+| 80 | The touch instrument plays (V10 S7) | — | not declared |
+| 81 | Demo 11 (V10 S8) | — | not declared |
+| 82 | Write V11's sessions from Demo 11's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -539,3 +540,13 @@ Find where the first tapped note's 250 ms or more goes on the web and remove wha
 **Releasable: no.**
 
 Build the four reference notation packs (Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48) from the Configurator's v1.2.0 release, which has now landed and carries all four. A new workspace, packages/packs, joins the root package.json's workspaces with build.mjs: it reads each notation's config and LilyPond export from the pinned release tag in the Configurator checkout with `git show` (as tools/copy-fixtures.mjs does, so the checkout's working tree does not matter) and writes each pack to packages/packs/built/<id>/ as manifest.json, <id>-config.json and <id>-from-configurator.ly. Each manifest records the release it was built from in its `built` member and has no date, so a build is reproducible and `--check` can prove the tracked packs are current. A release that lacks one of the four notations is refused, and the error names the notation and the release. The new suite packs-build in dabbler.yaml builds and then runs packages/packs/test/build.test.mjs, which checks that each built pack loads in the core's loadNotation, that Kite 4-369 and Oval-4-369 are built as the bundled fixtures are, and that v1.1.0 is refused, naming the notation it lacks. The platform repository is a separate repository, so this session does not write into it. Its brief (H1) says to commit the packs the trainer's builder produces under site/packs/<id>/ and to pin the trainer commit that built them. packages/packs/README.md tells how to do that handover. The pack screen already suggests the platform site's four URLs, and a Jest test proves that each suggested site URL loads its built pack through packStore.
+
+### Session 71 — The packs on the trainer's own site (V9 S5)
+
+**Releasable: no.**
+
+Move the reference notation packs from the exploration platform's site, which does not exist, to the trainer's own site, https://notationtrainer.darndestdabbler.org/, and take the exploration platform out of the trainer. The Pages workflow publishes packages/packs/built/ as packs/ beside the contents of site/, on a push to main that changes either and by hand, its comment saying the release's web export keeps packs/. The packs' site becomes https://notationtrainer.darndestdabbler.org/packs/: SITE in packages/packs/build.mjs, the rebuilt packs, the bundled manifests' homepage and the pack screen's suggestions follow, with their tests (each built manifest's homepage under the new site, each suggestion loading its built pack, a choice kept under an old platform URL still restored). The About screen links the Configurator, https://configurator.darndestdabbler.org/, as where to make a notation. The README, the packs README, the solution plan (Done when, the handoff table and a dated note of the move) and the brief stop naming the platform, so that git grep exploration-platform finds it only in the session plan's history, the transcripts and the session logs.
+
+**Amended after acceptance:**
+
+- 2026-12-06 — step 'docs': its files and checks: The session plan's own test (a choice kept under an old platform URL still restored, step app-suggestions) must name the old URL, so the grep allows apps/trainer/__tests__/packStore.test.ts; pages.yml's comment names the web export's slice V12, which is now V13. (claude-code (anthropic, claude-opus-5-5))

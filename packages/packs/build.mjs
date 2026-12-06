@@ -1,8 +1,8 @@
 // Builds the reference notation packs from a Configurator release: for each
 // notation, its config and LilyPond export read from the release tag, and a
 // manifest.json recording the release it was built from, written to
-// packages/packs/built/<id>/. The platform site serves these directories
-// (see README.md).
+// packages/packs/built/<id>/. The trainer's site serves these directories as
+// packs/<id>/, published by .github/workflows/pages.yml (see README.md).
 //
 //   node build.mjs [--configurator <path>] [--ref <tag>] [--check]
 //
@@ -17,7 +17,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REF = "v1.2.0";
-export const SITE = "https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/";
+export const SITE = "https://notationtrainer.darndestdabbler.org/packs/";
 export const NOTATIONS = [
   {
     id: "kite-4-369",

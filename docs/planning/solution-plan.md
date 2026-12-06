@@ -42,7 +42,7 @@ grading; accounts, sync or any server; chords and multi-voice exercises;
 harmonica and oboe; packs that carry songs or lessons; authoring
 notations (the Configurator does that).
 
-Done when: from the platform site's Kite 4-369 pack, on a phone and in a
+Done when: from the trainer's site's Kite 4-369 pack, on a phone and in a
 browser, a piano or mandolin beginner plays series 1–11 and every song with
 fingerings and sound; the same build pointed at Oval-4-369 (formerly 45deg-369) shows the same
 exercises with no code change; the oracle suite agrees with the engine on
@@ -50,7 +50,8 @@ notehead positions, colours and hollowness for a fixed phrase set in both
 notations on LilyPond 2.24.2 and 2.26.0; all twenty-one instruments have
 fingerings a teacher accepts and ranges and keys checked against a method
 book; iOS and Android builds are in TestFlight and Play internal testing
-and the web build is linked from the platform site.
+and the web build is hosted on the trainer's site,
+`notationtrainer.darndestdabbler.org`, beside the packs under `packs/`.
 
 ## Production split
 
@@ -72,8 +73,8 @@ bank) by URL.
 | Artifact | Built from | Standard command | Hosted by |
 |---|---|---|---|
 | iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud; the operator holds the Expo, Apple and Google accounts; no Mac needed) | TestFlight, Play internal testing |
-| Static web build | `apps/trainer` | `npx expo export --platform web` | the platform site, as a link |
-| Notation packs | `packages/packs` | `node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>` | the platform site under `site/packs/` |
+| Static web build | `apps/trainer` | `npx expo export --platform web` | the trainer's site, `notationtrainer.darndestdabbler.org`, keeping `packs/` |
+| Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site under `packs/`, published by `.github/workflows/pages.yml` |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs` (MIT soundfont → one sample every three semitones via `fluidsynth`, notice carried along) | bundled with the app |
 
 The easiest form to test, used from the first slice on, is
@@ -1171,6 +1172,28 @@ What changed:
   program files V12 and the release V13, their demos 12 and 13. Sections
   above written before this name them by their old numbers.
 - **No release in V10**; the first is still 1.0.0, at the end of V13.
+
+### The packs on the trainer's own site (2026-12-06, after session 70)
+
+Session 70 built the packs for the exploration platform's site, which does
+not exist: that repository is private and has no site, so the pack
+screen's suggested URLs loaded nothing. The operator would rather retire
+that repository. The trainer's own site,
+`https://notationtrainer.darndestdabbler.org/`, is live and GitHub Pages
+serves it with `Access-Control-Allow-Origin: *`, which the web build's
+fetch needs. What changed:
+
+- **session 71 (inserted)** — `.github/workflows/pages.yml` publishes
+  `packages/packs/built/` as `packs/` beside `site/`; the packs' homepage,
+  the bundled manifests and the pack screen's suggestions move to
+  `https://notationtrainer.darndestdabbler.org/packs/<id>/`; the About
+  screen links the Configurator as where to make a notation; the README,
+  the packs README, the brief and this plan follow.
+- **The trainer no longer needs the exploration platform**: nothing it
+  builds, hosts or links depends on it. Sections above written before this
+  name it as the packs' host or the web build's; the trainer's site is
+  both. The release's web export keeps `packs/` when it takes the address
+  over.
 
 ## Open points for the operator
 

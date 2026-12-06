@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadManifest, loadNotation } from "@cnt/core";
 
-import { BUILT, NOTATIONS, buildPacks } from "../build.mjs";
+import { BUILT, NOTATIONS, SITE, buildPacks } from "../build.mjs";
 
 const configurator = join(import.meta.dirname, "..", "..", "..", "..", "chromatic-notation-configurator");
 const bundled = join(import.meta.dirname, "..", "..", "core", "fixtures", "packs");
@@ -19,6 +19,12 @@ for (const { id } of NOTATIONS) {
     assert.ok(existsSync(join(BUILT, id, manifest.lilypondInclude)), manifest.lilypondInclude);
     const notation = loadNotation(JSON.parse(read(BUILT, id, manifest.config)));
     assert.ok(notation.staff, "a staff");
+  });
+
+  test(`the built ${id} pack's homepage is its place on the trainer's site`, () => {
+    assert.equal(SITE, "https://notationtrainer.darndestdabbler.org/packs/");
+    const manifest = JSON.parse(read(BUILT, id, "manifest.json"));
+    assert.equal(manifest.homepage, `${SITE}${id}/`);
   });
 }
 

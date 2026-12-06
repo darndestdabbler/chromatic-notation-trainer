@@ -9,7 +9,7 @@ declare const __dirname: string;
 const { readFileSync } = require('fs') as { readFileSync: (path: string, encoding: 'utf8') => string };
 
 const LOCAL = PACK_URLS.find((p) => p.name === 'Local Kite')!.url;
-/** The suggestions on the platform site, each a pack built by packages/packs at packs/<id>/. */
+/** The suggestions on the trainer's site, each a pack built by packages/packs at packs/<id>/. */
 const SITE_PACKS = PACK_URLS.filter((p) => p.url !== LOCAL).map((p) => ({ ...p, id: p.url.split('/').at(-2)! }));
 const builtFile = (id: string, name: string) =>
   JSON.parse(readFileSync(`${__dirname}/../../../packages/packs/built/${id}/${name}`, 'utf8'));
@@ -113,6 +113,7 @@ test('Kite is chosen with no fetch, and Oval-4-369 can be chosen back', async ()
 test('each suggested site URL is a built pack’s homepage and loads that pack through the store', async () => {
   expect(SITE_PACKS.map((p) => p.id)).toEqual(['kite-4-369', 'oval-4-369', 'oval-3-3579', 'oval-3-48']);
   for (const { name, url, id } of SITE_PACKS) {
+    expect(url).toBe(`https://notationtrainer.darndestdabbler.org/packs/${id}/`);
     expect(builtFile(id, 'manifest.json').homepage).toBe(url);
     await packs.load(url);
     expect(packs.get().error).toBeNull();

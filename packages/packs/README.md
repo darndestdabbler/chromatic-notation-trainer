@@ -25,16 +25,14 @@ of its working tree does not matter. A release that lacks one of the four
 notations is refused, and the error names the notation and the release. The
 suite `packs-build` builds the packs and then runs `test/build.test.mjs`.
 
-## Handing the packs to the platform site
+## Publishing the packs
 
-The platform repository (`chromatic-music-notation-exploration-platform`)
-hosts the packs and does not build them. Its brief (H1) says how it takes
-them:
-
-1. Copy each `packages/packs/built/<id>/` to the platform repository's
-   `site/packs/<id>/`.
-2. Pin the trainer commit that built them in the platform's `versions.json`.
+The packs are published with the trainer's own site. On a push to `main`
+that changes `built/` (or `site/`), `.github/workflows/pages.yml` deploys
+`site/` with each `built/<id>/` beside it as `packs/<id>/`, so nothing is
+handed over to another repository. GitHub Pages serves them with
+`Access-Control-Allow-Origin: *`, which the web build's fetch needs.
 
 Each manifest's `homepage` is the URL the site serves that pack at,
-`https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/<id>/`.
-The app's pack screen suggests those same four URLs.
+`https://notationtrainer.darndestdabbler.org/packs/<id>/` (`SITE` in
+`build.mjs`). The app's pack screen suggests those same four URLs.

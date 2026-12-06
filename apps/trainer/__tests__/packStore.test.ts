@@ -7,6 +7,9 @@ import type { KeyValueStorage } from '../src/settings/settingsStore';
 
 const LOCAL = 'http://localhost:8080/kite-4-369/';
 const BAD = 'http://localhost:8080/missing/';
+const TRAINER_SITE = 'https://notationtrainer.darndestdabbler.org/packs/';
+/** Where the packs were suggested before they moved to the trainer's site. */
+const OLD_SITE = 'https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/';
 
 /** The Kite pack as if loaded from `url`, under another name so it can be told from the bundled one. */
 const kiteAt = (url: string): Pack => ({
@@ -33,8 +36,11 @@ function fakeStorage() {
 
 beforeEach(() => load.mockClear());
 
-test('the pack screen offers the four platform-site packs and the local one', () => {
+test("the pack screen offers the four packs on the trainer's site and the local one", () => {
   expect(PACK_URLS.map((p) => p.name)).toEqual(['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48', 'Local Kite']);
+  expect(PACK_URLS.slice(0, 4).map((p) => p.url)).toEqual(
+    ['kite-4-369', 'oval-4-369', 'oval-3-3579', 'oval-3-48'].map((id) => `${TRAINER_SITE}${id}/`),
+  );
   expect(PACK_URLS[4].url).toBe(LOCAL);
 });
 
@@ -104,13 +110,14 @@ test('a restore that a load overtakes leaves the loaded pack current', async () 
 test('the app bundles Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48, Oval-4-369 the default', () => {
   expect(BUNDLED_PACKS.map((p) => p.manifest.name)).toEqual(['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48']);
   expect(BUNDLED_PACKS.map((p) => p.url)).toEqual(PACK_URLS.slice(0, 4).map((p) => p.url));
+  expect(BUNDLED_PACKS.every((p) => p.url.startsWith(TRAINER_SITE) && p.manifest.homepage === p.url)).toBe(true);
   expect(BUNDLED_PACK).toBe(BUNDLED_PACKS[1]);
 });
 
 test('a choice kept under the old name 45deg-369 restores as the bundled Oval-4-369', async () => {
   const { storage, items } = fakeStorage();
   items.pack = JSON.stringify({
-    url: 'https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/packs/45deg-369/',
+    url: `${OLD_SITE}45deg-369/`,
     manifest: { ...loadManifest(kiteManifest), id: '45deg-369', name: '45deg-369' },
     config: kiteConfig,
   });
@@ -118,6 +125,17 @@ test('a choice kept under the old name 45deg-369 restores as the bundled Oval-4-
   await restarted.restore();
   expect(restarted.get().pack).toBe(BUNDLED_PACKS[1]);
   expect(restarted.get().pack.manifest.name).toBe('Oval-4-369');
+});
+
+test("a choice of Kite kept under its old platform URL is still restored, as it was kept", async () => {
+  const { storage, items } = fakeStorage();
+  items.pack = JSON.stringify({ url: `${OLD_SITE}kite-4-369/`, manifest: kiteManifest, config: kiteConfig });
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(restarted.get().pack.url).toBe(`${OLD_SITE}kite-4-369/`);
+  expect(restarted.get().pack.manifest.id).toBe('kite-4-369');
+  expect(restarted.get().pack.notation).toEqual(BUNDLED_PACKS[0].notation);
+  expect(load).not.toHaveBeenCalled();
 });
 
 test('choosing a bundled pack makes it current and keeps it, with no fetch, and a restart restores it', async () => {

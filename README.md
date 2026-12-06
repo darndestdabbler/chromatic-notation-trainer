@@ -36,9 +36,8 @@ What runs today:
 - **Where it runs**: in a web browser, and on Android as a development
   build installed from this machine (see [Running it](#running-it)).
 
-What does not yet: the iPhone; store builds for either phone; notation
-packs fetched from the platform site; instruments other than the piano and
-the mandolin.
+What does not yet: the iPhone; store builds for either phone; instruments
+other than the piano and the mandolin.
 
 ## Where it fits
 
@@ -66,9 +65,10 @@ its web build is not hosted yet, so for now it is run from source (see
 <https://notationtrainer.darndestdabbler.org/>, which shows a Coming Soon
 page for now.
 
-Beside the four, `chromatic-music-notation-exploration-platform` is the
-landing page and the planned host of the notation packs (V9); it is not
-public yet.
+The four reference notation packs, built from a Configurator release, are
+hosted on the trainer's own site, at
+`https://notationtrainer.darndestdabbler.org/packs/<id>/`, and the pack
+screen suggests them.
 
 ## How it teaches
 
@@ -89,7 +89,7 @@ date.
 |---|---|
 | V7, the rest | Next greyed at the program's end and a Change button in à la carte; a jump to any series; rests, dots, ties and sixteenths; five later series. |
 | V8 | The rest of the whole curriculum: a song after each later series, the key lesson, and a map of the curriculum with progress. |
-| V9 | Notation packs built from the Configurator and hosted on the platform site, and a second notation loaded from it. |
+| V9 | Notation packs built from the Configurator and hosted on the trainer's site, and a second notation loaded from it. |
 | V10 | The phone turned on its side: practice laid out for a wide screen, a song scrolling past as it is played, and an instrument to play on the screen. |
 | V11 | More instruments: strings, brass, woodwinds and bells. |
 | V12 | Program files a teacher writes and a student opens from a file or a link. |
@@ -106,8 +106,7 @@ One npm workspace (the root `package.json`):
 |---|---|
 | `packages/core` (`@cnt/core`) | Every rule about music and notation. Pure TypeScript with no runtime dependencies, consumed as source (`exports` → `src/index.ts`); tested in Node with `node --test` through `tsx`. |
 | `apps/trainer` | The Expo app (TypeScript, Expo Router, SDK 58). Draws and plays only; reaches the core through the workspace dependency `@cnt/core`. |
-
-`packages/packs`, the pack builder, joins the workspace later (V9).
+| `packages/packs` | The pack builder: the four reference notation packs built from a Configurator release into `built/`, published with the site (see its [README](packages/packs/README.md)). |
 
 ## Handoff artifacts
 
@@ -117,11 +116,11 @@ Nothing here runs on a server. What is handed over:
 |---|---|---|---|
 | iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V13) |
 | Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V13) |
-| Notation packs | `packages/packs` | `node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>` | the platform site under `site/packs/` (V9) |
+| Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site under `packs/`, published by `.github/workflows/pages.yml` |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
 
-Only the app and the sound banks exist so far; the others arrive with the
-slices named beside them.
+The app, the notation packs and the sound banks exist so far; the store
+and web builds arrive with V13.
 
 ## Running it
 

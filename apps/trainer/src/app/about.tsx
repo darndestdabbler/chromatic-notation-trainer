@@ -1,11 +1,9 @@
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
-import { PACK_URLS } from '@/pack/packStore';
+/** The Chromatic Notation Configurator, where a notation is designed. */
+export const CONFIGURATOR_URL = 'https://configurator.darndestdabbler.org/';
 
-/** The platform site the pack screen's defaults come from: their URL up to `packs/`. */
-export const PLATFORM_URL = PACK_URLS[0].url.slice(0, PACK_URLS[0].url.indexOf('packs/'));
-
-/** What the trainer does, and where a custom notation is got or built. */
+/** What the trainer does, and where a notation of your own is made. */
 export default function AboutScreen() {
   return (
     <View style={styles.screen}>
@@ -30,11 +28,11 @@ export default function AboutScreen() {
         rhythm and the note count yourself. Switch between them in Settings.
       </Text>
       <Text style={styles.text}>
-        The trainer draws any notation pack. To get another notation, or to build your own, visit the chromatic music
-        notation exploration platform, then load the pack&apos;s URL on the pack screen:
+        The trainer draws any notation pack: choose one on the pack screen, or load another from its URL. To make a
+        notation of your own, design it in the Chromatic Notation Configurator:
       </Text>
-      <Text accessibilityRole="link" style={styles.link} onPress={() => void Linking.openURL(PLATFORM_URL)}>
-        {PLATFORM_URL}
+      <Text accessibilityRole="link" style={styles.link} onPress={() => void Linking.openURL(CONFIGURATOR_URL)}>
+        {CONFIGURATOR_URL}
       </Text>
     </View>
   );

@@ -1,15 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
-import AboutScreen, { PLATFORM_URL } from '../src/app/about';
-import { PACK_URLS } from '../src/pack/packStore';
+import AboutScreen, { CONFIGURATOR_URL } from '../src/app/about';
 
-test("the platform site is the one the pack screen's defaults name", () => {
-  expect(PLATFORM_URL).toBe('https://darndestdabbler.github.io/chromatic-music-notation-exploration-platform/');
-  expect(PACK_URLS.slice(0, 2).every((p) => p.url.startsWith(PLATFORM_URL))).toBe(true);
+test('the Configurator is linked at its own site', () => {
+  expect(CONFIGURATOR_URL).toBe('https://configurator.darndestdabbler.org/');
 });
 
-test('about says what the trainer does and links to the platform site', async () => {
+test('about says what the trainer does and links to the Configurator', async () => {
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await render(<AboutScreen />);
   expect(screen.getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
@@ -32,8 +30,10 @@ test('about says what the trainer does and links to the platform site', async ()
   expect(screen.getByText(/Tap a note to hear it: that goes into Manual Touch, where you tap any note, in any order/)).toBeTruthy();
   expect(screen.getByText(/Play goes back to playing the bars/)).toBeTruthy();
   expect(screen.queryByText(/round/)).toBeNull();
-  const link = screen.getByRole('link', { name: PLATFORM_URL });
+  expect(screen.getByText(/To make a\s+notation of your own, design it in the Chromatic Notation Configurator/)).toBeTruthy();
+  expect(screen.queryByText(/exploration platform/)).toBeNull();
+  const link = screen.getByRole('link', { name: CONFIGURATOR_URL });
   await fireEvent.press(link);
-  expect(open).toHaveBeenCalledWith(PLATFORM_URL);
+  expect(open).toHaveBeenCalledWith(CONFIGURATOR_URL);
   open.mockRestore();
 });

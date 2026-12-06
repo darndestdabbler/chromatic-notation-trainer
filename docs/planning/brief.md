@@ -11,18 +11,19 @@
 
 A cross-platform app (iPhone, Android and the web, one code base) that
 fetches a chromatic notation's configuration from a URL and teaches a
-student to play from that notation on their instrument. It is the fifth
-repository of the chromatic-notation platform, beside
+student to play from that notation on their instrument. It is one of the
+four main projects of the chromatic-notation work, beside
 `inkscape-music-glyph-toolkit` (shape authoring),
 `chromatic-notation-configurator` (notation design, JSON config and `.ly`
-export), `lilypond-chromatic-notation-base` (LilyPond engine) and
-`chromatic-music-notation-exploration-platform` (documentation home,
-notation sites, and the host of the notation packs this app fetches).
+export) and `lilypond-chromatic-notation-base` (LilyPond engine). The
+notation packs this app fetches are hosted on its own site,
+`https://notationtrainer.darndestdabbler.org/packs/` (2026-12-06, session
+71).
 
 What it does:
 
 - Loads a **notation pack** from a URL: the Configurator's JSON config,
-  its `.ly` export and metadata (format in §3). The platform site's
+  its `.ly` export and metadata (format in §3). The trainer's site's
   Kite 4-369 and 45deg-369 packs are the defaults.
 - Lets the student pick an **instrument** from twenty-one (§3), each with
   fingering pictures drawn from data, a transposition, a starting range
@@ -61,7 +62,7 @@ carry their own songs; authoring notations (that is the Configurator).
 
 Success:
 
-- From the platform site's Kite pack, on a phone and in a browser, a
+- From the trainer's site's Kite pack, on a phone and in a browser, a
   piano or mandolin beginner can play series 1 to 11 and every song, with
   fingerings and sound, without any step that needs a desktop.
 - The same build, pointed at the 45deg-369 pack, shows the same
@@ -73,7 +74,7 @@ Success:
   instrument accepts; the ranges and keys in §3 checked against a
   beginner method book.
 - iOS and Android builds in TestFlight and Play internal testing; the
-  web build linked from the platform site.
+  web build hosted on the trainer's site.
 
 ## 2. Production split and handoff
 
@@ -82,10 +83,10 @@ Three handoff artifacts and no API tier, no database:
 1. **The app**, from `apps/trainer`: iOS and Android binaries built with
    `eas build` (EAS Build, Expo's cloud build service; the operator holds
    the Expo, Apple and Google accounts), and a static web build from
-   `npx expo export --platform web`, hosted by the platform site.
+   `npx expo export --platform web`, hosted on the trainer's site.
 2. **The notation packs**, static directories from `packages/packs`
    (`node packages/packs/build.mjs <config.json> <export.ly> --out dist/packs/<id>`),
-   hosted by the platform site under `site/packs/`.
+   hosted on the trainer's site under `packs/`.
 3. **The sound banks**, built by `tools/build-bank.mjs` from an
    MIT-licensed soundfont, bundled with the app (or served from the same
    static host and cached).
@@ -240,7 +241,7 @@ fingering picture beside the staff follows the cursor.
 `manifest.json` and the config from a URL (or a directory), validate,
 cache; the first `manifest.json` for Kite written by hand into
 `packages/packs/fixtures/` and served locally. App: pack URL screen with
-the two platform-site defaults, instrument picker (piano only for now),
+the two site defaults, instrument picker (piano only for now),
 settings (tempo, colourblind-safe palette, metronome).
 `tools/build-bank.mjs`: soundfont preset → samples every three semitones
 via `fluidsynth`, the MIT notice carried along; the piano bank rebuilt
