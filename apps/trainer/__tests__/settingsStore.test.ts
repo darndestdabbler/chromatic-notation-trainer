@@ -1,0 +1,280 @@
+import {
+  DEFAULT_SETTINGS,
+  INSTRUMENTS,
+  isGotIt,
+  placeLabel,
+  readSettings,
+  settingsStore,
+  type KeyValueStorage,
+} from '../src/settings/settingsStore';
+
+function fakeStorage(items: Record<string, string> = {}) {
+  const storage: KeyValueStorage = {
+    getItem: async (key) => items[key] ?? null,
+    setItem: async (key, value) => void (items[key] = value),
+  };
+  return { storage, items };
+}
+
+const EIGHTHS = { notesPerMeasure: 4, rhythm: 'eighth', pitchDomain: 'chromatic', sequenceType: 'chromatic', rhythmType: 'uniform' } as const;
+
+test("the defaults are the program from its first bar, 1x, the pack's own colours, the click off, a full bar's lead-in and the piano", () => {
+  expect(DEFAULT_SETTINGS).toEqual({
+    mode: 'program',
+    alaCarte: EIGHTHS,
+    series: 1,
+    song: null,
+    group: 0,
+    songKey: 'C',
+    songPart: 'root',
+    speed: 1,
+    colourblindSafe: false,
+    click: false,
+    leadIn: 'full',
+    instrument: 'piano',
+    gotIt: [],
+  });
+  expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
+});
+
+test("update keeps the song after series 3, its group, key and part, and a restart restores them", async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  await store.update({ series: 3, song: 'frere-jacques', group: 3, songKey: 'F', songPart: 'root-and-fifth' });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({
+    ...DEFAULT_SETTINGS,
+    series: 3,
+    song: 'frere-jacques',
+    group: 3,
+    songKey: 'F',
+    songPart: 'root-and-fifth',
+  });
+});
+
+test("readSettings keeps a song after its own series and a group of its run, a key the instrument offers and a known part, else the defaults", () => {
+  const read = (kept: object) => readSettings(JSON.stringify(kept));
+  const place = (s: { series: number; song: string | null; group: number }) => [s.series, s.song, s.group];
+  // Frère Jacques follows series 3, in four groups of two bars.
+  expect(place(read({ series: 3, song: 'frere-jacques', group: 3 }))).toEqual([3, 'frere-jacques', 3]);
+  expect(place(read({ series: 3, song: 'frere-jacques', group: 4 }))).toEqual([3, 'frere-jacques', 0]);
+  expect(place(read({ series: 3, song: 'au-clair', group: 2 }))).toEqual([3, null, 2]);
+  expect(place(read({ series: 2, song: 'frere-jacques', group: 2 }))).toEqual([2, null, 2]);
+  expect(place(read({ series: 3, song: 7, group: 2 }))).toEqual([3, null, 2]);
+  // The key is one of the kept instrument's: the piano's C, G and F, the mandolin's G, D and A.
+  expect(read({ songKey: 'G' }).songKey).toBe('G');
+  expect(read({ songKey: 'D' }).songKey).toBe('C');
+  expect(read({ songKey: 'D', instrument: 'mandolin' }).songKey).toBe('D');
+  expect(read({ instrument: 'mandolin' }).songKey).toBe('G');
+  expect(read({ songKey: 'F', instrument: 'mandolin' }).songKey).toBe('G');
+  expect(read({ songPart: 'root-and-fifth' }).songPart).toBe('root-and-fifth');
+  expect(read({ songPart: 'fifth' }).songPart).toBe('root');
+});
+
+test("readSettings keeps any of the four parts with no song, and on a song a part it offers, else its root", () => {
+  const part = (kept: object) => readSettings(JSON.stringify(kept)).songPart;
+  // Mary Had a Little Lamb, after series 7, offers all four.
+  for (const songPart of ['roots', 'melody']) {
+    expect(part({ series: 7, song: 'mary-had-a-little-lamb', songPart })).toBe(songPart);
+    expect(part({ series: 7, songPart })).toBe(songPart);
+  }
+  // Frère Jacques offers the root and the root and fifth alone.
+  expect(part({ series: 3, song: 'frere-jacques', songPart: 'root-and-fifth' })).toBe('root-and-fifth');
+  expect(part({ series: 3, song: 'frere-jacques', songPart: 'melody' })).toBe('root');
+  expect(part({ series: 3, song: 'frere-jacques', songPart: 'roots' })).toBe('root');
+  expect(part({ series: 7, song: 'mary-had-a-little-lamb', songPart: 'fifth' })).toBe('root');
+});
+
+test('a new store holds the defaults, and restores them when nothing is kept', async () => {
+  const store = settingsStore(fakeStorage().storage);
+  expect(store.get()).toEqual(DEFAULT_SETTINGS);
+  expect(store.get().click).toBe(false);
+  await store.restore();
+  expect(store.get()).toEqual(DEFAULT_SETTINGS);
+});
+
+test('update changes the settings at once, tells subscribers and keeps them for the next start', async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  const listener = jest.fn();
+  store.subscribe(listener);
+  await store.update({ speed: 0.5, click: true });
+  expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, click: true });
+  expect(listener).toHaveBeenCalled();
+  await store.update({ colourblindSafe: true });
+
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, click: true, colourblindSafe: true });
+});
+
+test('the lead-in is a full bar by default; Two beats is kept across a restart, and an unknown value is read as a full bar', async () => {
+  const { storage, items } = fakeStorage();
+  const store = settingsStore(storage);
+  expect(store.get().leadIn).toBe('full');
+  await store.update({ leadIn: 'two' });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, leadIn: 'two' });
+  items.settings = JSON.stringify({ leadIn: 'three' });
+  const unknown = settingsStore(storage);
+  await unknown.restore();
+  expect(unknown.get().leadIn).toBe('full');
+  expect(readSettings(JSON.stringify({ leadIn: 2 })).leadIn).toBe('full');
+});
+
+test('update keeps the mode, the à la carte parameters and its key, the series and the group, and a restart restores them', async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  const gRandom = { ...EIGHTHS, notesPerMeasure: 3, rhythm: 'half' as const, pitchDomain: 'scale' as const, sequenceType: 'random' as const, key: 'G' };
+  await store.update({ mode: 'a-la-carte', alaCarte: gRandom, series: 2, group: 5 });
+
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, mode: 'a-la-carte', alaCarte: gRandom, series: 2, group: 5 });
+});
+
+test('readSettings takes the default for a bad mode and parameters the generator refuses', () => {
+  const read = (kept: object) => readSettings(JSON.stringify(kept));
+  expect(read({ mode: 'freestyle' }).mode).toBe('program');
+  expect(read({ mode: 'a-la-carte' }).mode).toBe('a-la-carte');
+  expect(read({ alaCarte: { ...EIGHTHS, notesPerMeasure: 9 } }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: { ...EIGHTHS, rhythm: 'sixteenth' } }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: 'eighths' }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: { ...EIGHTHS, notesPerMeasure: 5, extra: true } }).alaCarte).toEqual({ ...EIGHTHS, notesPerMeasure: 5 });
+  expect(read({ alaCarte: { ...EIGHTHS, key: 'G' } }).alaCarte).toEqual({ ...EIGHTHS, key: 'G' });
+  expect(read({ alaCarte: { ...EIGHTHS, key: 'H' } }).alaCarte).toEqual(EIGHTHS);
+  expect(read({ alaCarte: { ...EIGHTHS, pitchDomain: 'scale' } }).alaCarte).toEqual(EIGHTHS);
+});
+
+test("readSettings keeps a series the curriculum has and a group of its bars, else the series' first group or series 1", () => {
+  const read = (kept: object) => readSettings(JSON.stringify(kept));
+  const place = (s: { series: number; group: number }) => [s.series, s.group];
+  // Series 1 to 3 have eight groups, 4 to 6 four, 7 one; 8 to 10 thirteen, 11 to 13 four, 14 two; 15 to 19 four.
+  expect(place(read({ series: 1, group: 7 }))).toEqual([1, 7]);
+  expect(place(read({ series: 8, group: 12 }))).toEqual([8, 12]);
+  expect(place(read({ series: 14, group: 1 }))).toEqual([14, 1]);
+  expect(place(read({ series: 19, group: 3 }))).toEqual([19, 3]);
+  expect(place(read({ series: 19, group: 4 }))).toEqual([19, 0]);
+  expect(place(read({ group: 7 }))).toEqual([1, 7]);
+  expect(place(read({ series: 1, group: 8 }))).toEqual([1, 0]);
+  expect(place(read({ series: 4, group: 4 }))).toEqual([4, 0]);
+  expect(place(read({ series: 7, group: 1 }))).toEqual([7, 0]);
+  expect(place(read({ series: 3, group: -1 }))).toEqual([3, 0]);
+  expect(place(read({ series: 3, group: 1.5 }))).toEqual([3, 0]);
+  expect(place(read({ series: 3, group: '2' }))).toEqual([3, 0]);
+  expect(place(read({ series: 20, group: 2 }))).toEqual([1, 2]);
+  expect(place(read({ series: '2', group: 2 }))).toEqual([1, 2]);
+});
+
+test('a round kept by an older version is not read: the kept series and group stand, else the first', () => {
+  const read = (kept: object) => readSettings(JSON.stringify(kept));
+  expect(read({ series: 1, round: 'quarter' })).toEqual(DEFAULT_SETTINGS);
+  expect(read({ series: 2, round: 'eighth', metronome: true })).toEqual({ ...DEFAULT_SETTINGS, series: 2 });
+  expect(read({ series: 2, round: 'quarter', group: 5 })).toMatchObject({ series: 2, group: 5 });
+  expect(read({ round: 'half' })).toEqual(DEFAULT_SETTINGS);
+});
+
+test('an unsubscribed listener is not told', async () => {
+  const store = settingsStore(fakeStorage().storage);
+  const listener = jest.fn();
+  store.subscribe(listener)();
+  await store.update({ speed: 2 });
+  expect(listener).not.toHaveBeenCalled();
+});
+
+test('readSettings takes each kept value that is good and the default for each that is not', () => {
+  expect(readSettings(null)).toEqual(DEFAULT_SETTINGS);
+  expect(readSettings('not json')).toEqual(DEFAULT_SETTINGS);
+  expect(readSettings('[1]')).toEqual(DEFAULT_SETTINGS);
+  expect(readSettings(JSON.stringify({ speed: 3, colourblindSafe: 'yes', click: true, instrument: 'kazoo' }))).toEqual({
+    ...DEFAULT_SETTINGS,
+    click: true,
+  });
+  // A metronome kept before every pass clicked the beat is passed over.
+  expect(readSettings(JSON.stringify({ metronome: true }))).toEqual(DEFAULT_SETTINGS);
+  expect(readSettings(JSON.stringify({ click: 'on' })).click).toBe(false);
+  // Half speed first, kept by an older version, is ignored.
+  expect(readSettings(JSON.stringify({ halfSpeedFirst: false }))).toEqual(DEFAULT_SETTINGS);
+  expect(readSettings(JSON.stringify({ halfSpeedFirst: true, click: true }))).toEqual({ ...DEFAULT_SETTINGS, click: true });
+  expect(readSettings(JSON.stringify({ speed: 0.25 })).speed).toBe(0.25);
+  expect(readSettings(JSON.stringify({ instrument: 'mandolin' })).instrument).toBe('mandolin');
+});
+
+test('a restore that an update overtakes leaves the update in place', async () => {
+  let resolve!: (text: string | null) => void;
+  const storage: KeyValueStorage = {
+    getItem: () => new Promise((r) => (resolve = r)),
+    setItem: async () => {},
+  };
+  const store = settingsStore(storage);
+  const restoring = store.restore();
+  await store.update({ speed: 0.5 });
+  resolve(JSON.stringify({ ...DEFAULT_SETTINGS, speed: 1 }));
+  await restoring;
+  expect(store.get().speed).toBe(0.5);
+});
+
+test('the "got it" marks are kept and read back in the program\'s order', async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  const marks = [
+    { series: 3, song: 'frere-jacques' },
+    { series: 4, song: null },
+  ];
+  await store.update({ gotIt: marks });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, gotIt: marks });
+  expect(readSettings(JSON.stringify({ gotIt: [marks[1], marks[0]] })).gotIt).toEqual(marks);
+});
+
+test("readSettings drops a mark of a place the program does not have, a malformed one and a repeat", () => {
+  const read = (gotIt: unknown) => readSettings(JSON.stringify({ gotIt })).gotIt;
+  expect(read([{ series: 20, song: null }, { series: 4, song: null }])).toEqual([{ series: 4, song: null }]);
+  expect(read([{ series: 4, song: 'frere-jacques' }, { series: 3, song: 'au-clair' }])).toEqual([]);
+  expect(read([{ series: 4 }, { series: '4', song: null }, 4, null, 'series 4'])).toEqual([]);
+  expect(read([{ series: 4, song: null }, { series: 4, song: null }])).toEqual([{ series: 4, song: null }]);
+  expect(read('all')).toEqual([]);
+});
+
+test('isGotIt says whether a series or a song is marked', () => {
+  const marks = [
+    { series: 3, song: 'frere-jacques' },
+    { series: 4, song: null },
+  ];
+  expect(isGotIt(marks, { series: 4 })).toBe(true);
+  expect(isGotIt(marks, { series: 4, song: null })).toBe(true);
+  expect(isGotIt(marks, { series: 3 })).toBe(false);
+  expect(isGotIt(marks, { series: 3, song: 'frere-jacques' })).toBe(true);
+  expect(isGotIt([], { series: 4 })).toBe(false);
+});
+
+test('placeLabel names a series by its number and a song by its title', () => {
+  expect(placeLabel({ series: 12, name: 'Two halves, two pitches' })).toBe('Series 12 · Two halves, two pitches');
+  expect(placeLabel({ series: 3, song: 'frere-jacques', name: 'Frère Jacques' })).toBe('Song · Frère Jacques');
+});
+
+test('resetProgress clears the marks and puts the learner at series 1, keeping every other setting, across a restart', async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  const kept = { instrument: 'mandolin', songKey: 'D', songPart: 'root-and-fifth' as const, speed: 0.5 as const, click: true, colourblindSafe: true, leadIn: 'two' as const };
+  await store.update({ ...kept, series: 3, song: 'frere-jacques', group: 2, gotIt: [{ series: 1, song: null }] });
+  await store.resetProgress();
+  expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, ...kept });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, ...kept });
+});
+
+test('a storage that fails keeps the settings in use', async () => {
+  const storage: KeyValueStorage = {
+    getItem: () => Promise.reject(new Error('no storage')),
+    setItem: () => Promise.reject(new Error('no storage')),
+  };
+  const store = settingsStore(storage);
+  await store.restore();
+  await store.update({ speed: 1.5 });
+  expect(store.get().speed).toBe(1.5);
+});
