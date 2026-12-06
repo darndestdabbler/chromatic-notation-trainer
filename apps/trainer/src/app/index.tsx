@@ -279,8 +279,10 @@ export default function PracticeScreen() {
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
   const pass = practice(state);
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
-  // The note lit, else the group's first note (not a rest): the fingering picture shows it, of the song's part.
-  const cursor = state.head ?? { bar: 0, note: phrase.bars[0].findIndex((n) => n.pitch !== null) };
+  // The note lit when it is a note of the group's part, else the group's first note (not a rest): the fingering
+  // picture shows it, of the song's part.
+  const lit = state.head && phrase.bars[state.head.bar]?.[state.head.note]?.pitch;
+  const cursor = lit ? state.head! : { bar: 0, note: phrase.bars[0].findIndex((n) => n.pitch !== null) };
   const written = midiNumber(phrase.bars[cursor.bar][cursor.note].pitch!);
   // A song's keyboard spans the whole song, whose octave the instrument's range decides.
   const keys = useMemo(() => {
@@ -646,33 +648,46 @@ export default function PracticeScreen() {
             <>
             <View style={styles.measure}>
               {/* A song's app voice (its melody, or for Melody its roots) over the student's part, its heads lit in their
-                  own time; a tap plays one of its notes. */}
+                  own time; a tap plays one of its notes. Each of a song's staves is labelled at its top-left with who
+                  plays it, over the staff so it takes no room, and letting a tap through to it. */}
               {melody && (
+                <View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${bar}, ${songPart === 'melody' ? 'the roots' : 'the melody'}: tap a note to hear it`}
+                    onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
+                    <SvgXml
+                      testID="melody"
+                      xml={melody.svg(state.melodyHead)}
+                      width={melody.width}
+                      height={melody.height}
+                    />
+                  </Pressable>
+                  <Text testID="melody-label" pointerEvents="none" style={styles.staffLabel}>
+                    App
+                  </Text>
+                </View>
+              )}
+              <View>
+                {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${bar}, ${songPart === 'melody' ? 'the roots' : 'the melody'}: tap a note to hear it`}
-                  onPress={(e) => tapX(e, (x) => replayNote({ ...melody.noteAt(x), melody: true }))}>
+                  accessibilityLabel={`${bar}${song ? ', your part' : ''}: tap a note to hear it`}
+                  onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
+                  {/* A head is lit in its note's time, in Listen and in Your turn. */}
                   <SvgXml
-                    testID="melody"
-                    xml={melody.svg(state.melodyHead)}
-                    width={melody.width}
-                    height={melody.height}
+                    testID="measure"
+                    xml={measure.svg(state.head)}
+                    width={measure.width}
+                    height={measure.height}
                   />
                 </Pressable>
-              )}
-              {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${bar}${song ? ', your part' : ''}: tap a note to hear it`}
-                onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
-                {/* A head is lit in its note's time, in Listen and in Your turn. */}
-                <SvgXml
-                  testID="measure"
-                  xml={measure.svg(state.head)}
-                  width={measure.width}
-                  height={measure.height}
-                />
-              </Pressable>
+                {melody && (
+                  <Text testID="measure-label" pointerEvents="none" style={styles.staffLabel}>
+                    You
+                  </Text>
+                )}
+              </View>
               {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
                   and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
               <View style={{ width: measure.width, height: measure.graph.height }}>
@@ -1397,6 +1412,17 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.3)' },
   places: { maxHeight: '80%', borderRadius: 8, backgroundColor: '#ffffff' },
   measure: { alignItems: 'center', padding: PAD },
+  staffLabel: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    paddingHorizontal: 4,
+    borderRadius: 4,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#444444',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+  },
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
   instruction: { fontSize: 16, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },

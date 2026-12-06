@@ -576,6 +576,32 @@ test("a change of the song's key, part or instrument moves the song and, while p
   expect(reduce(SONG_START(), { type: 'setSongPart', part: 'root-and-fifth' })).toMatchObject({ songPart: 'root-and-fifth', pass: 0 });
 });
 
+test("a change of the song's key, part or instrument clears the lit note, stopped, in Manual Touch and playing", () => {
+  const start = initialState(5, { series: 7, song: MARY, songPart: 'melody' });
+  const head = { ...start, head: { bar: 1, note: 2 } };
+  const melodyHead = { ...start, melodyHead: { bar: 0, note: 0 } };
+  const lit: PlayerState[] = [
+    head,
+    melodyHead,
+    reduce(start, { type: 'replayNote', cursor: { bar: 1, note: 2 } }),
+    reduce(start, { type: 'replayNote', cursor: { bar: 0, note: 0, melody: true } }),
+    { ...head, status: 'playing' },
+    { ...melodyHead, status: 'playing' },
+  ];
+  const changes: Action[] = [
+    { type: 'setSongKey', key: 'G' },
+    { type: 'setSongPart', part: 'root' },
+    { type: 'setInstrument', instrument: mandolin },
+  ];
+  for (const state of lit) {
+    for (const change of changes) {
+      // Nothing lit, the status kept: a pass playing starts again, one stopped or touched starts no pass.
+      const pass = state.status === 'playing' ? state.pass + 1 : state.pass;
+      expect(reduce(state, change)).toMatchObject({ status: state.status, head: null, melodyHead: null, pass });
+    }
+  }
+});
+
 test("a song key the instrument does not offer is the instrument's first", () => {
   const state = initialState(5, { series: 3, song: SONG, instrument: mandolin, songKey: 'C' });
   expect(songKeyOf(state)).toBe('G');

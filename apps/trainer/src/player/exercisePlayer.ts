@@ -283,12 +283,13 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       return restart({ ...state, mode: action.mode, group: 0 });
     case 'setParams':
       return restart({ ...state, params: action.params, group: 0 });
+    // A new key, part or instrument can mean other notes: the lit note, of the old ones, is cleared, playing or not.
     case 'setSongKey':
-      return { ...state, songKey: action.key, ...again(state) };
+      return { ...state, songKey: action.key, ...UNLIT, ...again(state) };
     case 'setSongPart':
-      return { ...state, songPart: action.part, ...again(state) };
+      return { ...state, songPart: action.part, ...UNLIT, ...again(state) };
     case 'setInstrument':
-      return { ...state, instrument: action.instrument, ...again(state) };
+      return { ...state, instrument: action.instrument, ...UNLIT, ...again(state) };
   }
 }
 

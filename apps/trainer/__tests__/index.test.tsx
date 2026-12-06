@@ -2096,6 +2096,29 @@ test("with Melody the roots are drawn over the melody; Listen sounds both, Your 
   expect(measure('melody').highlighted).toEqual(rootLit);
 });
 
+test("a song's upper staff is labelled App and its lower You, in words at each staff's top-left, with Roots and with Melody; a series' staff is not", async () => {
+  /** The staves and their labels, top to bottom, each label after the staff it labels. */
+  const staves = () =>
+    screen.getAllByTestId(/^(melody|melody-label|measure|measure-label)$/).map((d) => d.props.testID as string);
+  const label = (testID: string) => {
+    const { props } = screen.getByTestId(testID);
+    return { words: props.children, at: StyleSheet.flatten(props.style), pointerEvents: props.pointerEvents };
+  };
+  const corner = { position: 'absolute', top: 0, left: 0 };
+  for (const songPart of ['roots', 'melody'] as const) {
+    await act(() => settings.update({ series: 7, song: MARY, group: 0, songPart }));
+    if (songPart === 'roots') await renderPractice();
+    const [group] = songGroups(MARY, 'C', songPart, piano);
+    // The app's voice is the upper staff: the melody with Roots, the roots with Melody.
+    expect(group.melody.bars.flat().length > group.phrase.bars.flat().length).toBe(songPart === 'roots');
+    expect(staves()).toEqual(['melody', 'melody-label', 'measure', 'measure-label']);
+    expect(label('melody-label')).toMatchObject({ words: 'App', at: corner, pointerEvents: 'none' });
+    expect(label('measure-label')).toMatchObject({ words: 'You', at: corner, pointerEvents: 'none' });
+  }
+  await act(() => settings.update({ series: 7, song: null, group: 0 }));
+  expect(staves()).toEqual(['measure']);
+});
+
 test('the place dropdown lists each of the four songs right after its series', async () => {
   await renderPractice();
   await openPlaces();
@@ -2245,6 +2268,40 @@ test.each(songs.map((song) => [song.title, song] as const))(
       await screen.unmount();
     }
     await act(() => Dimensions.set(before));
+  },
+);
+
+test.each(songs.map((song) => [song.title, song] as const))(
+  "on %s, a note of Melody (else the last part) lit by a tap or by Play and the Part changed to each other part, the fingering shows the new part's first note",
+  async (_, song) => {
+    const parts = songParts(song.id);
+    // Melody, where the song offers it, is the last part.
+    const from = parts.at(-1)!;
+    await act(() => settings.update({ series: song.after, song: song.id, group: 0, songKey: 'C', songPart: from }));
+    await renderPractice();
+    for (const to of parts.filter((p) => p !== from)) {
+      for (const how of ['tap', 'play'] as const) {
+        const where = `${song.id}, ${from} to ${to}, lit by ${how}`;
+        await act(() => settings.update({ songPart: from }));
+        if (how === 'tap') {
+          // The part's last note, the furthest into its bars, lit in Manual Touch.
+          const part = measure();
+          await fireEvent.press(button(/, your part: tap a note to hear it$/), tapAt((part.heads.at(-1)! - part.left) * part.scale));
+          expect({ where, touch: screen.queryByText(MANUAL_TOUCH) !== null }).toEqual({ where, touch: true });
+        } else {
+          // Late in Listen, a note of the part lit as it is heard.
+          await press('Play');
+          await advance(heard(7) + 20);
+        }
+        expect({ where, lit: measure().highlighted.length > 0 }).toEqual({ where, lit: true });
+        await act(() => settings.update({ songPart: to }));
+        const { phrase } = songGroups(song.id, 'C', to, piano)[0];
+        const first = phrase.bars[0].find((n) => n.pitch !== null)!;
+        expect({ where, pressed: pressedKeys() }).toEqual({ where, pressed: [midiNumber(first.pitch!)] });
+        expect({ where, lit: measure().highlighted }).toEqual({ where, lit: [] });
+        if (how === 'play') await press('Pause');
+      }
+    }
   },
 );
 
