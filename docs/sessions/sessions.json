@@ -1542,9 +1542,9 @@
     {
       "number": 71,
       "title": "The packs on the trainer's own site (V9 S5)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-06T09:24:35.308000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-06T09:35:12.063000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
