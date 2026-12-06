@@ -1,0 +1,15 @@
+{
+  "packVersion": 1,
+  "id": "kite-4-369",
+  "name": "Kite 4-369",
+  "description": "Kite noteheads pointing up or down, a three-colour cycle, alternating solid and hollow heads, staff lines at ±3, 6 and 9 semitones.",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "https://notationtrainer.darndestdabbler.org/packs/kite-4-369/",
+  "config": "kite-4-369-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "kite-4-369-from-configurator.ly",
+  "built": {
+    "configurator": "1.2.0"
+  }
+}
