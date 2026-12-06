@@ -12,6 +12,7 @@ jest.mock('react-native-audio-api', () => {
   const context = {
     currentTime: 0,
     sampleRate: 48000,
+    baseLatency: undefined as number | undefined,
     outputLatency: 0.02 as number | undefined,
     state: 'running',
     destination: { destination: true },
@@ -39,6 +40,7 @@ const context = () =>
     jest.requireMock('react-native-audio-api') as {
       fakeContext: {
         currentTime: number;
+        baseLatency: number | undefined;
         outputLatency: number | undefined;
         state: string;
         destination: unknown;
@@ -70,6 +72,8 @@ test('the first use makes one context and sets the session to sound with the sil
   audioApiPort.preload([1]);
   audioApiPort.play(1, 1);
   expect(Context).toHaveBeenCalledTimes(1);
+  // Made for interactive latency: the lowest output latency the platform offers.
+  expect(Context).toHaveBeenCalledWith({ latencyHint: 'interactive' });
   expect(setSystemOptions).toHaveBeenCalledTimes(1);
   expect(setSystemOptions).toHaveBeenCalledWith({ ios: { category: 'playback' } });
 });
@@ -104,6 +108,16 @@ test("a tap, a play with no delay, starts the sample at the clock's current time
   audioApiPort.play(301, 1);
   await settle();
   expect(sources[1].start).toHaveBeenCalledWith(10.5);
+});
+
+test("a tap's note takes no look-ahead: its source starts at the fake clock's current time, not the lead after it", async () => {
+  const ctx = context();
+  audioApiPort.preload([351]);
+  await settle();
+  ctx.currentTime = 13.25;
+  audioApiPort.play(351, 1);
+  await settle();
+  expect(sources[0].start).toHaveBeenCalledWith(13.25);
 });
 
 test('the lead is about 50 ms', () => {
@@ -210,6 +224,41 @@ test("once the samples are preloaded, the first tap's note is scheduled at the t
   const [first, later] = sources.map((s) => s.start.mock.calls[0][0] as number);
   expect(first).toBe(20);
   expect(first - 20).toBeLessThanOrEqual(later - 21);
+});
+
+test("tapToSound: none before a tap, then the last ten taps' average of each tap's scheduling delay plus the reported latency; a pass's sounds add nothing", async () => {
+  let port!: typeof import('../src/audio/audioApiPort');
+  // A port of its own, so no other test's taps are in its figure.
+  jest.isolateModules(() => {
+    port = require('../src/audio/audioApiPort') as typeof import('../src/audio/audioApiPort');
+  });
+  const ctx = context();
+  ctx.baseLatency = 0.01;
+  try {
+    expect(port.tapToSound()).toBeUndefined();
+    port.audioApiPort.preload([1101]);
+    await settle();
+    // A tap started at the clock's time: only the reported latency, 0.01 + 0.02.
+    port.audioApiPort.play(1101, 1);
+    await settle();
+    expect(port.tapToSound()!.seconds).toBeCloseTo(0.03, 10);
+    expect(port.tapToSound()!.taps).toBe(1);
+    // A pass's play adds nothing.
+    port.audioApiPort.play(1101, 1, 0.5);
+    await settle();
+    expect(port.tapToSound()!.taps).toBe(1);
+    // A tap whose decode settles after the clock moved on 0.05 counts that wait: 0.08, averaged with 0.03.
+    port.audioApiPort.play(1102, 1);
+    ctx.currentTime = 10.05;
+    await settle();
+    expect(port.tapToSound()!.seconds).toBeCloseTo((0.03 + 0.08) / 2, 10);
+    // Ten more taps at the clock's time: the slow one is no longer counted.
+    for (let i = 0; i < 10; i++) port.audioApiPort.play(1101, 1);
+    await settle();
+    expect(port.tapToSound()).toEqual({ seconds: expect.closeTo(0.03, 10), taps: 10 });
+  } finally {
+    ctx.baseLatency = undefined;
+  }
 });
 
 test('on a page, a context the browser keeps suspended is resumed on the first touch of the page, before any play', () => {

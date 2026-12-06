@@ -2,6 +2,34 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { Dimensions, Linking, StyleSheet } from 'react-native';
 
 import AboutScreen, { CONFIGURATOR_URL } from '../src/app/about';
+import { tapToSound } from '../src/audio/audioApiPort';
+
+jest.mock('../src/audio/audioApiPort', () => ({ tapToSound: jest.fn() }));
+
+const figure = tapToSound as jest.Mock;
+
+beforeEach(() => figure.mockReturnValue(undefined));
+
+test('before a tap the screen shows no tap to sound', async () => {
+  await render(<AboutScreen />);
+  expect(screen.queryByText(/Tap to sound/)).toBeNull();
+});
+
+test("the screen shows the last taps' tap to sound in whole milliseconds, and how many taps it is over", async () => {
+  figure.mockReturnValue({ seconds: 0.0234, taps: 7 });
+  await render(<AboutScreen />);
+  expect(
+    screen.getByText(
+      "Tap to sound: 23 ms, the average of the last 7 taps: from a tap to its note's start on the audio clock, with the output latency the device reports.",
+    ),
+  ).toBeTruthy();
+});
+
+test('after one tap the screen says the figure is of that one tap', async () => {
+  figure.mockReturnValue({ seconds: 0.0316, taps: 1 });
+  await render(<AboutScreen />);
+  expect(screen.getByText(/^Tap to sound: 32 ms, from the one tap so far: /)).toBeTruthy();
+});
 
 test('the Configurator is linked at its own site', () => {
   expect(CONFIGURATOR_URL).toBe('https://configurator.darndestdabbler.org/');

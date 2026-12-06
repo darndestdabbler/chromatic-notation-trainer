@@ -1385,3 +1385,21 @@ touch instrument waits for, has still never been measured. The closing
 questions (the one change that matters most, anything else) were left
 blank.
 
+**Session 80.** The app now measures its own tap to sound and shows it
+on the About screen, on the phone and the web: for each tap on a note,
+the time from the tap's handling to its note's start on the audio clock,
+plus the output latency the device reports (the audio context's base and
+output latency), averaged over the last ten taps; before a tap the
+screen shows none. It starts from the app's handling of the tap, so the
+touch system's own delay is not in it, and the output's latency is the
+one reported, not one measured at the speaker. Causes removed: the note
+sounded on the finger's lift, so the whole press was on the path, and
+now sounds on the touch's down (the exercise's bars and the scale
+card's); the audio context took its default latency, and is now made
+for interactive latency, the lowest output latency the platform offers.
+A tap's note already took no look-ahead: it starts at the audio clock's
+current time. The phone's figure was not read before the session
+closed: **Demo 11 reads the phone's tap to sound from the About screen**,
+after ten taps on notes, the figure sessions 81 and 82 wait for (under
+30 ms by Sol, under 35 ms by Argon).
+

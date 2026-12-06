@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text } from 'react-native';
+
+import { tapToSound } from '../audio/audioApiPort';
 
 /** The Chromatic Notation Configurator, where a notation is designed. */
 export const CONFIGURATOR_URL = 'https://configurator.darndestdabbler.org/';
 
 /** What the trainer does, and where a notation of your own is made; it scrolls, so a short window reads it all. */
 export default function AboutScreen() {
+  // The last taps' tap to sound, read as the screen opens; none before a tap.
+  const [figure] = useState(tapToSound);
   return (
     <ScrollView testID="about-screen" contentContainerStyle={styles.screen}>
       <Text style={styles.text}>
@@ -34,6 +39,13 @@ export default function AboutScreen() {
       <Text accessibilityRole="link" style={styles.link} onPress={() => void Linking.openURL(CONFIGURATOR_URL)}>
         {CONFIGURATOR_URL}
       </Text>
+      {figure && (
+        <Text style={styles.text}>
+          {`Tap to sound: ${Math.round(figure.seconds * 1000)} ms, ` +
+            (figure.taps === 1 ? 'from the one tap so far' : `the average of the last ${figure.taps} taps`) +
+            ": from a tap to its note's start on the audio clock, with the output latency the device reports."}
+        </Text>
+      )}
     </ScrollView>
   );
 }

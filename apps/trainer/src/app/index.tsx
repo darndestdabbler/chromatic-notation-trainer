@@ -636,11 +636,12 @@ export default function PracticeScreen() {
     <ScrollView horizontal contentContainerStyle={styles.measureRow}>
       <View style={[styles.measure, wide && styles.measureWide]}>
         <View>
-          {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. */}
+          {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. The note sounds on the
+              touch's down: taken on the release, the finger's whole stay on the glass was on the tap to sound. */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${bar}: tap a note to hear it`}
-            onPress={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
+            onPressIn={(e) => tapX(e, (x) => replayNote(measure.noteAt(x)))}>
             {/* A head is lit in its note's time, in Listen and in Your turn. */}
             <SvgXml testID="measure" xml={measure.svg(state.head)} width={measure.width} height={measure.height} />
           </Pressable>
@@ -1138,14 +1139,15 @@ function ScaleCard({
         {`Series ${series} to ${ids[last]} are in this scale: these ${major ? 'eight' : 'thirteen'} notes, ` +
           `${major ? 'from the tonic' : 'every semitone from C'} up to the ${tonic} an octave higher.`}
       </Text>
-      {/* The staff takes the card's width; only a drawn bar takes the tap, so a tap's x is from the bar's left. */}
+      {/* The staff takes the card's width; only a drawn bar takes the tap, so a tap's x is from the bar's left. The
+          note sounds on the touch's down, not its release, which put the finger's stay on the glass on its path. */}
       <View style={styles.cardStaff}>
         {lines.map((line, b) => (
           <Pressable
             key={b}
             accessibilityRole="button"
             accessibilityLabel={`The ${name}${lines.length > 1 ? `, bar ${b + 1}` : ''}: tap a note to hear it`}
-            onPress={(e) => tapX(e, (x) => tap({ bar: b, note: line.noteAt(x).note }))}>
+            onPressIn={(e) => tapX(e, (x) => tap({ bar: b, note: line.noteAt(x).note }))}>
             <SvgXml
               testID={`scale-card-${b + 1}`}
               xml={line.svg(lit.bar === b ? { bar: 0, note: lit.note } : null)}

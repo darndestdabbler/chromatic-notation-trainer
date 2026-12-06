@@ -13,6 +13,32 @@ let origin: number | undefined;
 const buffers = new Map<SampleAsset, Promise<AudioBuffer>>();
 
 /*
+ * The tap to sound the app can see. A tap's figure is the time from its play's
+ * call to its note's start on the audio clock (the scheduling delay, a decode's
+ * wait included) plus the latency the context reports for its output (its base
+ * and output latency, each 0 where the platform gives none). It starts at the
+ * play's call, not at the finger's arrival on the glass, so the touch system's
+ * own delay is not in it; and the output's latency is the one reported, not one
+ * measured at the speaker.
+ */
+/** How many of the last taps the figure is averaged over. */
+const TAPS_KEPT = 10;
+/** The last taps' figures in seconds, the oldest first. */
+const taps: number[] = [];
+
+/** The last taps' tap to sound: their average in seconds and how many they are; none before a tap. */
+export function tapToSound(): { seconds: number; taps: number } | undefined {
+  if (taps.length === 0) return undefined;
+  return { seconds: taps.reduce((a, b) => a + b, 0) / taps.length, taps: taps.length };
+}
+
+/** Keeps a tap's figure: its note's start less its play's call on the clock, plus the output latency reported. */
+function recordTap(ctx: AudioContext, called: number, start: number) {
+  taps.push(start - called + (ctx.baseLatency || 0) + (ctx.outputLatency || 0));
+  if (taps.length > TAPS_KEPT) taps.shift();
+}
+
+/*
  * The first tap's note on the web (Demo 9 measured 250 ms or more): a browser
  * makes the context suspended until the page is used, and it used to be resumed
  * only on the tap's own pointer-up, so the first note waited for the browser to
@@ -28,12 +54,26 @@ function wake() {
   if (context?.state === 'suspended') void context.resume();
 }
 
+/*
+ * The tap to sound on the phone (session 80): the touch instrument waits on it
+ * being under 30 ms. Causes found on a tap's path:
+ * - The context's own latency: made without a hint, a context may take a
+ *   larger output buffer than a tap needs. It is made for interactive
+ *   latency, the lowest output latency the platform offers.
+ * - Look-ahead: a pass's sounds are scheduled LEAD ahead so the first is not
+ *   late; a tap's note takes none, started at the clock's current time.
+ * - The press's release: the note sounded on the finger's lift, so the
+ *   whole stay on the glass was on the path. The screen takes a note tap on
+ *   the touch's down (src/app/index.tsx).
+ */
+
 /** The one audio context, made on first use, with the session set to sound with the silent switch on, and started. */
 function audio(): AudioContext {
   if (!context) {
     // Sound even with the phone's silent switch on: the student asked for it.
     AudioManager.setSystemOptions({ ios: { category: 'playback' } });
-    context = new AudioContext();
+    // The lowest output latency the platform offers: a tap's note is heard as soon as it can be.
+    context = new AudioContext({ latencyHint: 'interactive' });
     if (typeof document !== 'undefined') {
       for (const type of ['pointerdown', 'pointerup', 'keydown']) document.addEventListener(type, wake, true);
     }
@@ -86,7 +126,9 @@ export const audioApiPort: AudioPort = {
   },
   play(sample, rate, delay) {
     const ctx = audio();
-    const at = delay === undefined ? ctx.currentTime : now(ctx) + LEAD + delay;
+    const called = ctx.currentTime;
+    // A tap starts at the clock's current time, with no look-ahead; only a pass's sounds take the lead.
+    const at = delay === undefined ? called : now(ctx) + LEAD + delay;
     let source: ReturnType<AudioContext['createBufferSource']> | undefined;
     let cancelled = false;
     void bufferFor(sample).then((buffer) => {
@@ -96,7 +138,10 @@ export const audioApiPort: AudioPort = {
       source.playbackRate.value = rate;
       source.connect(ctx.destination);
       // A sample decoded after its time starts at once.
-      source.start(Math.max(at, ctx.currentTime));
+      const start = Math.max(at, ctx.currentTime);
+      source.start(start);
+      // Only a tap's note counts toward the tap to sound; a pass's sounds are scheduled ahead on purpose.
+      if (delay === undefined) recordTap(ctx, called, start);
     });
     return () => {
       cancelled = true;

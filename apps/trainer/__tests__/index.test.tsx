@@ -354,7 +354,7 @@ test("the whole scale's group is two bars of quarters side by side, its eight be
   expect(drawn.heads).toHaveLength(8);
   expect(rhythmGraph(8).ticks).toBe(9);
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
-  await fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), tapAt((drawn.heads.at(-1)! - drawn.left) * drawn.scale));
+  await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads.at(-1)! - drawn.left) * drawn.scale));
   expect(measure().highlighted).toEqual([drawn.heads.at(-1)]);
   expect(pressedKeys()).toEqual([midiNumber(fixedExercise(7).bars[1][3].pitch!)]);
   expect(pressedKeys()).toEqual([72]);
@@ -966,17 +966,33 @@ test("a tap on a head lights it and plays its note once", async () => {
   const pitch = midiNumber(fixedExercise(2).bars[0][1].pitch!);
   const before = measure();
   play.mockClear();
-  await fireEvent.press(button(/^Series 2 · bar 1 of 8:/), tapAt((before.heads.at(-1)! - before.left) * before.scale));
+  await fireEvent(button(/^Series 2 · bar 1 of 8:/), 'pressIn', tapAt((before.heads.at(-1)! - before.left) * before.scale));
   expect(measure().highlighted).toEqual(before.heads.slice(before.heads.length / 2));
   const { sample, rate } = bankSample('piano', pitch);
   expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+});
+
+test("a touch's down on a head plays its note at once, with no delay, before any release; the release plays nothing more", async () => {
+  await renderPractice();
+  await pressNext(HALF);
+  const pitch = midiNumber(fixedExercise(2).bars[0][1].pitch!);
+  const before = measure();
+  const target = button(/^Series 2 · bar 1 of 8:/);
+  const at = tapAt((before.heads.at(-1)! - before.left) * before.scale);
+  play.mockClear();
+  await fireEvent(target, 'pressIn', at);
+  const { sample, rate } = bankSample('piano', pitch);
+  expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+  await fireEvent(target, 'pressOut', at);
+  await fireEvent.press(target, at);
+  expect(play).toHaveBeenCalledTimes(1);
 });
 
 test('a tap on a note mid-pass goes into Manual Touch: the pass stops, the note sounds and is lit, and Play goes back', async () => {
   await renderQuarters();
   const drawn = measure();
   const tap = (head: number) =>
-    fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), tapAt((drawn.heads[head] - drawn.left) * drawn.scale));
+    fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads[head] - drawn.left) * drawn.scale));
   const scale = fixedExercise(7).bars.flat().map((n) => midiNumber(n.pitch!));
   await press('Play');
   const set = [...cancels];
@@ -1017,7 +1033,7 @@ test('a tap on the second, the third and the last note each goes into Manual Tou
   expect(screen.queryByText(MANUAL_TOUCH)).toBeNull();
   for (const head of [1, 2, 7]) {
     play.mockClear();
-    await fireEvent.press(button(/^Series 7 · bars 1–2 of 2:/), tapAt((drawn.heads[head] - drawn.left) * drawn.scale));
+    await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads[head] - drawn.left) * drawn.scale));
     expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
     expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', scale[head])), undefined]]);
     expect(measure().highlighted).toEqual([drawn.heads[head]]);
@@ -1703,7 +1719,7 @@ test("the chromatic card draws the thirteen as the whole scale's four bars where
   // The fourth bar is the upper C alone, held through the bar: any tap on it plays C5.
   expect(bars[3].heads.length).toBeGreaterThan(0);
   play.mockClear();
-  await fireEvent.press(button('The chromatic scale, bar 4: tap a note to hear it'), tapAt(0));
+  await fireEvent(button('The chromatic scale, bar 4: tap a note to hear it'), 'pressIn', tapAt(0));
   expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', 72)), undefined]]);
 });
 
@@ -1787,17 +1803,31 @@ test("a tap on a note of the scale card's scale lights it and plays it once", as
   await openScaleCard();
   play.mockClear();
   const second = cardBars()[1];
-  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), tapAt((second.heads[2] - second.left) * second.scale));
+  await fireEvent(button('The C major scale, bar 2: tap a note to hear it'), 'pressIn', tapAt((second.heads[2] - second.left) * second.scale));
   expect(cardLit()).toEqual([[1, 2]]);
   const { sample, rate } = bankSample('piano', 71);
   expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+});
+
+test("a touch's down on a scale card's bar plays its note at once, with no delay, before any release; the release plays nothing more", async () => {
+  await openScaleCard();
+  const second = cardBars()[1];
+  const target = button('The C major scale, bar 2: tap a note to hear it');
+  const at = tapAt((second.heads[2] - second.left) * second.scale);
+  play.mockClear();
+  await fireEvent(target, 'pressIn', at);
+  const { sample, rate } = bankSample('piano', 71);
+  expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
+  await fireEvent(target, 'pressOut', at);
+  await fireEvent.press(target, at);
+  expect(play).toHaveBeenCalledTimes(1);
 });
 
 test("a tap on the scale card's last note lights it and plays it", async () => {
   await openScaleCard();
   play.mockClear();
   const second = cardBars()[1];
-  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), tapAt((second.heads[3] - second.left) * second.scale));
+  await fireEvent(button('The C major scale, bar 2: tap a note to hear it'), 'pressIn', tapAt((second.heads[3] - second.left) * second.scale));
   expect(cardLit()).toEqual([[1, 3]]);
   const { sample, rate } = bankSample('piano', 72);
   expect(play.mock.calls).toEqual([[sample, rate, undefined]]);
@@ -1810,7 +1840,7 @@ test('a tap on a note while the scale plays stops the scale, and the tapped note
   expect(cardLit()).toEqual([[0, 2]]);
   play.mockClear();
   const second = cardBars()[1];
-  await fireEvent.press(button('The C major scale, bar 2: tap a note to hear it'), tapAt((second.heads[2] - second.left) * second.scale));
+  await fireEvent(button('The C major scale, bar 2: tap a note to hear it'), 'pressIn', tapAt((second.heads[2] - second.left) * second.scale));
   for (const cancel of scale) expect(cancel).toHaveBeenCalledTimes(1);
   await advance(10_000);
   expect(cardLit()).toEqual([[1, 2]]);
@@ -2739,7 +2769,7 @@ test("a tap on a rest's place on series 16's measure goes into Manual Touch on t
     const nearest = drawn.heads.reduce((a, b, k) => (Math.abs(b - x) < Math.abs(drawn.heads[a] - x) ? k : a), 0);
     const note = scene[nearest].note;
     play.mockClear();
-    await fireEvent.press(button(/^Series 16 · bar \d of 4:/), tapAt((x - drawn.left) * drawn.scale));
+    await fireEvent(button(/^Series 16 · bar \d of 4:/), 'pressIn', tapAt((x - drawn.left) * drawn.scale));
     expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
     expect(measure().highlighted).toEqual(headsOf(note));
     expect(measure().highlighted.length).toBeGreaterThan(0);
