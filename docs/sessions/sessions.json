@@ -1740,9 +1740,9 @@
     {
       "number": 80,
       "title": "The phone's tap to sound (from Demo 10's measurements)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-06T16:31:09.906000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-06T16:47:18.682000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
