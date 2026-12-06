@@ -62,6 +62,8 @@ export type {
   Tie,
 } from "./notation/scene";
 export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";
+export { tape } from "./notation/tape";
+export type { Tape } from "./notation/tape";
 export { colourblindSafe, OKABE_ITO } from "./notation/palette";
 export {
   BAR_PITCH,

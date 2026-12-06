@@ -88,7 +88,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 74 | Every staff of a configuration at one height, and the fretboard's warning (from Demo 10's feedback) | no | 2026-12-06 |
 | 75 | The practice screen in landscape (V10 S1) | no | 2026-12-06 |
 | 76 | Everything else in landscape (V10 S2) | no | 2026-12-06 |
-| 77 | The tape (V10 S3) | — | not declared |
+| 77 | The tape (V10 S3) | no | 2026-12-06 |
 | 78 | A song played through (V10 S4) | — | not declared |
 | 79 | The touch instrument in the core (V10 S5) | — | not declared |
 | 80 | The phone's tap to sound (from Demo 10's measurements) | — | not declared |
@@ -590,3 +590,9 @@ Draw the practice screen for a landscape window too (V10 S1), the one- and two-b
 **Releasable: no.**
 
 Bring everything else to a landscape window (V10 S2). In apps/trainer/src/app/index.tsx, on a landscape window, the à la carte rows, the program's places, the instrument list and the menu each open as one sheet from the right over the stopped screen, as frame 10 of docs/planning/mockups/landscape.svg draws it on a 640 by 360 phone: the sheet the window's height along its right edge, a header with its title and a ✕ that closes it; opening it pauses the pass, and closing it, by ✕ or by a choice that changes nothing, leaves the place where it was. The scale card fills the whole landscape window, scrolling, its own start moving on from it. A portrait window is laid out exactly as now. Jest tests in apps/trainer/__tests__/index.test.tsx (suite app-check) open and close each on 640 by 360 and hold that opening the sheet stops playback and closing it leaves the place as it was. The settings, progress, about and pack screens (src/app/settings.tsx, progress.tsx, about.tsx, pack.tsx) are each read and scrolled on 640 by 360, every control reachable and nothing cut off at the right or the bottom, with Jest tests in each one's own file under apps/trainer/__tests__/. No release; nothing is graded or listened to.
+
+### Session 77 — The tape (V10 S3)
+
+**Releasable: no.**
+
+Build the tape (V10 S3): a phrase drawn once on one line and moved past a fixed playhead, instead of SVG strings redrawn at every lit head and playhead. In the core, a new packages/core/src/notation/tape.ts gives, for a phrase laid out on one line (phraseScene at an unbounded width, with the pack's clef and key signature), the line, its SVG drawn once with no lit band in it, and its x at any beat: at each onset the onset's x, between onsets in proportion, and past the last onset on to the last bar line at the phrase's end; it is exported from the core's index and tested in packages/core/test/notation/tape.test.ts (suite core-unit). In the app, a new apps/trainer/src/layout/Tape.tsx draws the line and the rhythm graph under it once, inside an Animated.View whose translateX comes from the core's x through an Animated interpolation driven natively, so the beat that sounds stands under a playhead fixed 22% from the tape's left; the lit band and the graph's ball are small overlays drawn over the tape at the playhead, not into its SVG. Its Jest tests in apps/trainer/__tests__/Tape.test.tsx (suite app-check) drive it with the fake audio clock and hold that the tape's offset at a beat is the core's x for it and that across a pass the line's SVG is rendered once. Nothing is wired into the practice screen yet (session 78 does that); no release.
