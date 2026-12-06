@@ -4,7 +4,7 @@
   "formVersion": "1.0",
   "createdBy": "Claude (session 72)",
   "createdDate": "2026-12-06T00:00:00Z",
-  "status": "blank",
+  "status": "submitted",
   "configuration": {
     "activeTabs": {}
   },
@@ -111,6 +111,9 @@
               "value": "web",
               "label": "Web"
             }
+          ],
+          "value": [
+            "web"
           ]
         }
       ]
@@ -143,7 +146,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "size-series-notes",
@@ -154,7 +158,8 @@
           "visibleWhen": {
             "fieldId": "size-series",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "size-song",
@@ -179,7 +184,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "broken"
         },
         {
           "fieldId": "size-song-notes",
@@ -190,7 +196,8 @@
           "visibleWhen": {
             "fieldId": "size-song",
             "operator": "notEmpty"
-          }
+          },
+          "value": "I thought that I said that we should dispense with the two-part setup.  I think that it is too hard to fit everything on the screen with two parts -- unless they are combined on the same staff.  In some ways, it isn't bad, it is just a little small."
         },
         {
           "fieldId": "size-every-song",
@@ -215,7 +222,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "broken"
         },
         {
           "fieldId": "size-every-song-notes",
@@ -226,7 +234,8 @@
           "visibleWhen": {
             "fieldId": "size-every-song",
             "operator": "notEmpty"
-          }
+          },
+          "value": "See my comment for #2.  Ode to Joy looks a little better in terms of sizing, but I think that we should stick to a single part on this trainer.  Also, we really need to work on standardizing the sizes of the staffs.  All 3-6-9 staffs should be exactly the same height.  All 3-5-7-9 staffs should be exactly the same height.  All 4-8 staffs should be exactly the same height.  The vertical height of an octave can be slightly bigger when going from a 4-8 to a 3-6-9 staff and from a 3-6-9 staff to a 3-5-7-9 staff.  But generally speaking the vertical height of a semitone and an octave should be somewhat consistent across the different staff configurations."
         }
       ]
     },
@@ -258,7 +267,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "not-tested"
         },
         {
           "fieldId": "labels-roots-notes",
@@ -269,7 +279,8 @@
           "visibleWhen": {
             "fieldId": "labels-roots",
             "operator": "notEmpty"
-          }
+          },
+          "value": "See my comment for #2"
         },
         {
           "fieldId": "labels-melody",
@@ -294,7 +305,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "not-tested"
         },
         {
           "fieldId": "labels-melody-notes",
@@ -305,7 +317,8 @@
           "visibleWhen": {
             "fieldId": "labels-melody",
             "operator": "notEmpty"
-          }
+          },
+          "value": "See my comment for #2"
         },
         {
           "fieldId": "labels-series",
@@ -330,7 +343,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "labels-series-notes",
@@ -341,7 +355,8 @@
           "visibleWhen": {
             "fieldId": "labels-series",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -373,7 +388,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "part-change-stopped-notes",
@@ -384,7 +400,8 @@
           "visibleWhen": {
             "fieldId": "part-change-stopped",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "part-change-playing",
@@ -409,7 +426,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "part-change-playing-notes",
@@ -420,7 +438,8 @@
           "visibleWhen": {
             "fieldId": "part-change-playing",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -452,7 +471,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "first-tap-web-notes",
@@ -463,7 +483,8 @@
           "visibleWhen": {
             "fieldId": "first-tap-web",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -495,7 +516,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "pack-kite-notes",
@@ -506,7 +528,8 @@
           "visibleWhen": {
             "fieldId": "pack-kite",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "pack-kite-drawn",
@@ -531,7 +554,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "pack-kite-drawn-notes",
@@ -542,7 +566,8 @@
           "visibleWhen": {
             "fieldId": "pack-kite-drawn",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "pack-oval",
@@ -567,7 +592,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "pack-oval-notes",
@@ -578,7 +604,8 @@
           "visibleWhen": {
             "fieldId": "pack-oval",
             "operator": "notEmpty"
-          }
+          },
+          "value": "Occasionally I get a React error on the notation pack screen.  I've mentioned it before.\n\nReact does not recognize the `dataFret` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `datafret` instead. If you accidentally passed it from a parent component, remove it from the DOM element."
         },
         {
           "fieldId": "pack-oval-drawn",
@@ -603,7 +630,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "pack-oval-drawn-notes",
@@ -614,7 +642,8 @@
           "visibleWhen": {
             "fieldId": "pack-oval-drawn",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "pack-kept",
@@ -639,7 +668,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "pack-kept-notes",
@@ -650,7 +680,8 @@
           "visibleWhen": {
             "fieldId": "pack-kept",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -682,7 +713,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "mandolin-songs-notes",
@@ -693,7 +725,8 @@
           "visibleWhen": {
             "fieldId": "mandolin-songs",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -712,13 +745,15 @@
           "fieldId": "tap-to-sound-phone",
           "fieldLabel": "Tap to sound on the phone",
           "fieldType": "text",
-          "helpText": "The delay from a tap on a note to its sound, the first note after the app opens and a later one, e.g. \"first about 100 ms, later none noticeable\"."
+          "helpText": "The delay from a tap on a note to its sound, the first note after the app opens and a later one, e.g. \"first about 100 ms, later none noticeable\".",
+          "value": "not measured"
         },
         {
           "fieldId": "tap-to-sound-web",
           "fieldLabel": "Tap to sound on the web",
           "fieldType": "text",
-          "helpText": "As above, with a click or tap in the browser: the first note after the page opens, and a later one."
+          "helpText": "As above, with a click or tap in the browser: the first note after the page opens, and a later one.",
+          "value": "not measured"
         },
         {
           "fieldId": "lit-before-heard",
@@ -742,7 +777,8 @@
               "value": "not-checked",
               "label": "Did not check"
             }
-          ]
+          ],
+          "value": "not-checked"
         },
         {
           "fieldId": "lit-before-heard-notes",
@@ -756,19 +792,22 @@
               "sometimes",
               "often"
             ]
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "drift-phone",
           "fieldLabel": "Drift on the phone",
           "fieldType": "text",
-          "helpText": "With the Metronome on, over one minute at 1x (60 beats a minute), how far the clicks drift from a reference metronome started with them."
+          "helpText": "With the Metronome on, over one minute at 1x (60 beats a minute), how far the clicks drift from a reference metronome started with them.",
+          "value": "not measured"
         },
         {
           "fieldId": "drift-web",
           "fieldLabel": "Drift on the web",
           "fieldType": "text",
-          "helpText": "As above, in the browser."
+          "helpText": "As above, in the browser.",
+          "value": "not measured"
         }
       ]
     },
@@ -782,16 +821,21 @@
           "fieldLabel": "The one change that matters most next",
           "fieldType": "textarea",
           "rows": 3,
-          "helpText": "V10 brings landscape, the scrolling song and the touch instrument; say what should come first, or what must be fixed before it."
+          "helpText": "V10 brings landscape, the scrolling song and the touch instrument; say what should come first, or what must be fixed before it.",
+          "value": ""
         },
         {
           "fieldId": "anything-else",
           "fieldLabel": "Anything else",
           "fieldType": "textarea",
           "rows": 4,
-          "helpText": "Something not covered above, or an idea for later."
+          "helpText": "Something not covered above, or an idea for later.",
+          "value": ""
         }
       ]
     }
-  ]
+  ],
+  "submittedBy": "",
+  "submittedDate": "2026-12-06T15:08:41.527Z",
+  "branding": null
 }
