@@ -89,3 +89,5 @@ export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano } from "
 export type { Instrument, Template } from "./instruments/instrument";
 export { isBlackKey, KEY_COLOURS, keyboardSvg, PRESSED_STROKE } from "./instruments/keyboard";
 export { fretboardSvg, fretPosition, MARK_COLOUR } from "./instruments/fretboard";
+export { KITE_SEQUENCE, touchButtonAt, touchLayout, touchLetters, touchSvg } from "./instruments/touch";
+export type { TouchButton, TouchFace } from "./instruments/touch";
