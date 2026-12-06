@@ -194,3 +194,52 @@ test("latency is the context's output latency, 0 when the platform gives none", 
   expect(audioApiPort.latency()).toBe(0);
   ctx.outputLatency = 0.02;
 });
+
+test("once the samples are preloaded, the first tap's note is scheduled at the tap's clock time, no later than a later tap's, with nothing decoded on its path", async () => {
+  const ctx = context();
+  audioApiPort.preload([901, 902]);
+  await settle();
+  ctx.decodeAudioData.mockClear();
+  ctx.currentTime = 20;
+  audioApiPort.play(901, 1);
+  await settle();
+  ctx.currentTime = 21;
+  audioApiPort.play(902, 1);
+  await settle();
+  expect(ctx.decodeAudioData).not.toHaveBeenCalled();
+  const [first, later] = sources.map((s) => s.start.mock.calls[0][0] as number);
+  expect(first).toBe(20);
+  expect(first - 20).toBeLessThanOrEqual(later - 21);
+});
+
+test('on a page, a context the browser keeps suspended is resumed on the first touch of the page, before any play', () => {
+  const listeners = new Map<string, () => void>();
+  const addEventListener = jest.fn((type: string, listener: () => void, _capture: boolean) => listeners.set(type, listener));
+  const global = globalThis as { document?: unknown };
+  global.document = { addEventListener };
+  try {
+    jest.isolateModules(() => {
+      // A page's own port and context, made with the document there.
+      const { audioApiPort: port } = require('../src/audio/audioApiPort') as typeof import('../src/audio/audioApiPort');
+      const ctx = context();
+      ctx.state = 'suspended';
+      // The screen opens: its preload and prime come before any gesture, which the browser ignores.
+      port.preload([1001]);
+      port.prime();
+      ctx.resume.mockClear();
+      expect(addEventListener.mock.calls.map(([type, , capture]) => [type, capture])).toEqual([
+        ['pointerdown', true],
+        ['pointerup', true],
+        ['keydown', true],
+      ]);
+      listeners.get('pointerdown')!();
+      expect(ctx.resume).toHaveBeenCalledTimes(1);
+      ctx.state = 'running';
+      listeners.get('pointerup')!();
+      listeners.get('keydown')!();
+      expect(ctx.resume).toHaveBeenCalledTimes(1);
+    });
+  } finally {
+    delete global.document;
+  }
+});

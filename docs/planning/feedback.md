@@ -1252,3 +1252,21 @@ To act on:
 The phone was not tested; no word on a head lit before it is heard; no
 drift measured.
 
+**Session 69** looked for where the first note's time goes on the web.
+Not in decoding: the screen fetches and decodes the instrument's samples
+when it opens, in an offline context that needs no gesture, so none is
+decoded on a tap's path. The cause is the browser's autoplay rule: it
+keeps the audio context suspended until the page is used, and the screen
+resumed it only on a pointer-up — the tap's own — so the first note
+waited for the browser to start the audio output. Now the audio port
+(`audioApiPort.ts`) resumes a suspended context on the first touch of the
+page, a pointer-down included (a mouse press counts before it ends), and
+the screen preloads the bank by the bank's own list (`soundBank.ts`'s
+`bankSamples`), which its tests show holds every sample a note of the
+instrument's range or a click plays. The bound, for Demo 10 to measure:
+once the context runs, the first tap's note is scheduled at the tap's
+time on the audio clock, as any later tap's is, with nothing decoded on
+its path — so the first note's tap to sound should match a later note's.
+A first touch that is itself the first tap on a note may still pay part
+of the browser's start-up, less the length of the press.
+

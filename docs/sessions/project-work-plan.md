@@ -80,7 +80,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 66 | Write V9's sessions from Demo 9's feedback | no | 2026-12-05 |
 | 67 | Every place at about the same, large size (V9 S1, from Demo 9's feedback) | no | 2026-12-05 |
 | 68 | The song's staves labelled, and the part change fixed (V9 S2, from Demo 9's feedback) | no | 2026-12-06 |
-| 69 | The first tap's sound on the web (V9 S3, from Demo 9's measurement) | — | not declared |
+| 69 | The first tap's sound on the web (V9 S3, from Demo 9's measurement) | no | 2026-12-06 |
 | 70 | The packs builder (V9 S4) | — | not declared |
 | 71 | Oval-4-369 under the oracle, and Demo 10 (V9 S5) | — | not declared |
 | 72 | Write V10's sessions from Demo 10's feedback | — | not declared |
@@ -518,3 +518,9 @@ Draw every place of the program at about the same, large size (V9 S1, from Demo 
 **Releasable: no.**
 
 Fix the song's part change and label a song's two staves (V9 S2, from Demo 9's items 2 and 3). In apps/trainer/src/player/exercisePlayer.ts a change of part, key or instrument (setSongPart, setSongKey, setInstrument) clears the lit note (head and melodyHead), stopped, paused, in Manual Touch or playing, where today again() clears it only while playing, so the screen no longer reads the old part's bar and note index in the new part and throws "Cannot read properties of undefined (reading 'pitch')"; in apps/trainer/src/app/index.tsx the cursor the fingering picture shows falls back to the group's first note when the lit note is not a note of the part. Then in index.tsx each of a song's two staves is labelled in words with who plays it: "App" over the app's voice (the upper staff) and "You" over the student's part (the lower staff), in every part, so with Melody App is over the roots and You over the melody; a series' single staff is unlabelled. The labels are laid over the staves' top-left corner without taking room from them, so the staves stay at session 67's size. Jest tests (suite app-check) in apps/trainer/__tests__/exercisePlayer.test.ts and apps/trainer/__tests__/index.test.tsx.
+
+### Session 69 — The first tap's sound on the web (V9 S3, from Demo 9's measurement)
+
+**Releasable: no.**
+
+Find where the first tapped note's 250 ms or more goes on the web and remove what the cause allows. On the web the samples are fetched and decoded on the screen's opening (in an offline context, which needs no gesture), so decoding is not on the first tap's path; the cause is the browser's autoplay rule: the audio context is made suspended on opening, and the screen resumes it only on a pointer-up, the same moment as the first tap's press, so the first note waits for the browser to start the audio output. The port will listen, on a page, for the first touch anywhere (pointer-down, pointer-up or key-down, in the capture phase) and resume a suspended context then, so the output starts as the press begins or on any earlier touch, and the screen's own pointer-up handler goes. The sound bank gains the list of an instrument's samples (and the click) the screen preloads, tested to cover every sample a note of the instrument's range plays, so nothing is decoded on a tap's path once the bank is primed. Jest tests with the fake audio clock prove the first note after a tap is scheduled no later than a later one, nothing decoded on the tap's path, and a suspended page resumed on its first touch. A short note under Demo 9's summary in docs/planning/feedback.md says what was found and changed and the bound the first note is held to, for Demo 10 to measure.

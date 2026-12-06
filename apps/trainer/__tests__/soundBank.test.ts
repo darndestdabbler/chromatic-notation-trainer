@@ -1,7 +1,7 @@
 import { mandolin, piano } from '@cnt/core';
 
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
-import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
+import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
 
 const SEMITONE = 2 ** (1 / 12);
 
@@ -99,6 +99,17 @@ test('bankSample covers a semitone beyond each end of a bank and no further', ()
   expect(bankSample('mandolin', 84).sample).toBe(BANKS.mandolin[83]);
   expect(() => bankSample('mandolin', 54)).toThrow(RangeError);
   expect(() => bankSample('mandolin', 85)).toThrow(RangeError);
+});
+
+test("bankSamples holds every sample a note of the instrument's range or a click plays, so nothing is decoded on a tap's path once the bank is primed", () => {
+  for (const instrument of [piano, mandolin]) {
+    const primed = bankSamples(instrument.id);
+    const { port, calls } = fakePort();
+    for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) playNote(port, instrument.id, midi);
+    playClick(port, false);
+    playClick(port, true);
+    for (const [sample] of calls) expect(primed).toContain(sample);
+  }
 });
 
 test('bankSample throws a RangeError for an instrument with no bank', () => {

@@ -30,7 +30,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 
 import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
-import { ACCENT_RATE, BANKS, bankSample, CLICK_SAMPLE } from '../src/audio/soundBank';
+import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
 import PracticeScreen, { COLUMN_PIXELS, MANUAL_TOUCH } from '../src/app/index';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
@@ -639,11 +639,10 @@ test('a la carte keeps the program\'s place, and the program comes back to it', 
   expect(screen.getByText('Series 1 · bar 6 of 8')).toBeTruthy();
 });
 
-test('the screen primes the audio when it opens, and again on a touch, which a browser needs to start it', async () => {
+test("the screen primes the audio and preloads the instrument's bank when it opens, before the first tap", async () => {
   await renderPractice();
   expect(prime).toHaveBeenCalledTimes(1);
-  fireEvent(screen.root!, 'pointerUp');
-  expect(prime).toHaveBeenCalledTimes(2);
+  expect(preload).toHaveBeenCalledWith(bankSamples('piano'));
 });
 
 test('with a fake audio clock and an output latency, no head is lit before its note is heard and each is lit from then', async () => {
@@ -1062,7 +1061,7 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
   expect(fingering.xml).toMatch(/<circle data-string="\d" data-fret="\d+"/);
   expect(fingering.xml).not.toMatch(/id="key-/);
 
-  expect(preload.mock.calls.at(-1)![0]).toEqual([...Object.values(BANKS.mandolin), CLICK_SAMPLE]);
+  expect(preload.mock.calls.at(-1)![0]).toEqual(bankSamples('mandolin'));
   await press('Play');
   // The first note, at the start of Listen's bar, after its count-in.
   // The banks' samples fall between each other's, so the rate tells which bank sounded.

@@ -49,7 +49,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { LEAD as AUDIO_LEAD, type Cancel } from '@/audio/AudioPort';
 import { audioApiPort } from '@/audio/audioApiPort';
-import { BANKS, CLICK_SAMPLE, playClick, playNote } from '@/audio/soundBank';
+import { bankSamples, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
 import { metronomeSvg } from '@/icons/metronome';
 import {
@@ -294,9 +294,10 @@ export default function PracticeScreen() {
   const fingeringWidth = column - 2 * PAD;
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
-  useEffect(() => audioApiPort.preload([...Object.values(BANKS[instrument.id]), CLICK_SAMPLE]), [instrument.id]);
+  useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
 
-  // Start and prime the audio output on opening, so the first tap and the first pass pay no start-up.
+  // Start and prime the audio output on opening, so the first tap and the first pass pay no start-up. A browser
+  // keeps it suspended until the page is touched: the port resumes it on the first touch.
   useEffect(() => audioApiPort.prime(), []);
 
   // A new instrument can mean a new exercise (a song moved to its range and keys) and always a new bank: pause,
@@ -487,8 +488,7 @@ export default function PracticeScreen() {
 
   return (
     // With no native header, the screen keeps itself clear of the status bar, a notch and the home indicator.
-    // A browser starts audio only from a touch: any touch of the screen starts it.
-    <SafeAreaView style={styles.safe} onPointerUp={() => audioApiPort.prime()}>
+    <SafeAreaView style={styles.safe}>
       <ScrollView
         contentContainerStyle={styles.screen}
         onLayout={(e) => setViewHeight(e.nativeEvent.layout.height)}>

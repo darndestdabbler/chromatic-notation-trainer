@@ -65,6 +65,11 @@ export const CLICK_SAMPLE: SampleAsset = require('../../assets/sounds/click.wav'
 /** The rate of an accented click: a fifth above the plain one. */
 export const ACCENT_RATE = 1.5;
 
+/** Every sample an instrument's notes and the metronome play: what the screen decodes before the first tap, so none is decoded on a tap's path. */
+export function bankSamples(instrument: string): SampleAsset[] {
+  return [...Object.values(BANKS[instrument]), CLICK_SAMPLE];
+}
+
 /** Plays a metronome click, higher on an accent: in a pass, delay seconds into it; at once unless given. */
 export function playClick(port: AudioPort, accent: boolean, delay?: number): Cancel {
   return port.play(CLICK_SAMPLE, accent ? ACCENT_RATE : 1, delay);

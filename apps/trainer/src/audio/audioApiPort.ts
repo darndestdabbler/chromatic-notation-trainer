@@ -12,15 +12,33 @@ let origin: number | undefined;
 /** Each sample's buffer, decoded once on preload or first use and kept. */
 const buffers = new Map<SampleAsset, Promise<AudioBuffer>>();
 
+/*
+ * The first tap's note on the web (Demo 9 measured 250 ms or more): a browser
+ * makes the context suspended until the page is used, and it used to be resumed
+ * only on the tap's own pointer-up, so the first note waited for the browser to
+ * start the audio output. Decoding was never on that path: the web fetches and
+ * decodes each sample in an offline context, which needs no gesture, when the
+ * screen opens. So on a page the context is resumed on the first touch of it
+ * (pointer-down too, which a mouse press allows before the press ends), and the
+ * first note is scheduled as any later one is.
+ */
+
+/** Resumes the context if the browser has kept it suspended: on each touch of the page, the first the one that counts. */
+function wake() {
+  if (context?.state === 'suspended') void context.resume();
+}
+
 /** The one audio context, made on first use, with the session set to sound with the silent switch on, and started. */
 function audio(): AudioContext {
   if (!context) {
     // Sound even with the phone's silent switch on: the student asked for it.
     AudioManager.setSystemOptions({ ios: { category: 'playback' } });
     context = new AudioContext();
+    if (typeof document !== 'undefined') {
+      for (const type of ['pointerdown', 'pointerup', 'keydown']) document.addEventListener(type, wake, true);
+    }
   }
-  // A browser keeps a context suspended until the page has been used.
-  if (context.state === 'suspended') void context.resume();
+  wake();
   return context;
 }
 
