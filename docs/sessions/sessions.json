@@ -1476,9 +1476,9 @@
     {
       "number": 68,
       "title": "The song's staves labelled, and the part change fixed (V9 S2, from Demo 9's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-06T03:26:49.221000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-06T03:50:53.643000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
