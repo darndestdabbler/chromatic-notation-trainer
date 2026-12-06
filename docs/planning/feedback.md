@@ -1270,3 +1270,72 @@ its path — so the first note's tap to sound should match a later note's.
 A first touch that is itself the first tap on a note may still pay part
 of the browser's start-up, less the length of the press.
 
+## Demo 10 (2026-12-06)
+
+The end of V9, Demo 9's feedback put in and the packs moved to the
+trainer's own site: sessions 66–72 together — V9 planned from Demo 9's
+form (66); every place of the program, a song's two-bar group and its two
+staves included, drawn at about the same, large size (a one-bar group's,
+or within a tenth of it), with a guard in the tests over every place
+(67); a song's two staves labelled **App** and **You**, and a change of
+part, key or instrument clearing the lit note, so the part change on
+*Ode to Joy* no longer fails (68); the first tap's sound on the web, the
+audio started on the first touch of the page and the instrument's samples
+preloaded (69); the reference packs built by `packages/packs` (70) and
+published on the trainer's own site,
+<https://notationtrainer.darndestdabbler.org/packs/>, the pack screen
+suggesting their URLs and the About screen linking the Configurator (71);
+and Oval-4-369 under the oracle for every phrase (72, nothing new on the
+screen).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`;
+- on the operator's Samsung: the Android development build, as in Demo 9
+  (no native module has changed since session 22 — `apps/trainer/package.json`
+  was last changed in session 21 — so the installed build serves; rebuild
+  with `npx expo run:android --device` only if one has), then
+  `npx expo start` and open the app in the development build.
+
+**Look at and listen for.** On the phone and on the web, on the **piano**
+and then on the **mandolin**:
+
+- **Every place at about the same, large size** (Demo 9's item 1): a
+  one-bar group (series 4), a two-bar group (series 7) and each song, its
+  two staves together, drawn with their heads at about the same size, a
+  song's no smaller than a series'.
+- **App and You** (Demo 9's item 2): each of a song's two staves labelled,
+  **App** over the voice the app plays and **You** over the student's
+  part; with **Roots** App above and You below, with **Melody** the
+  labels following the voices; a series' single staff unlabelled.
+- **The part change** (Demo 9's item 3): on each song, a note lit (a tap
+  in Manual Touch, or while it plays), then the **Part** chip pressed
+  through every part, stopped and playing — nothing fails, and the
+  fingering picture shows the new part's note.
+- **The first tap's sound on the web** (Demo 9's measurement): the first
+  tap on a note, the page just opened, sounds as quickly as a later tap.
+- **The packs on the trainer's site**: in **Settings**, **Notation pack**;
+  under **Pack URL** press **Kite 4-369**, then **Load**, and the current
+  pack is Kite 4-369 loaded from its URL on the trainer's site; the same
+  with **Oval-4-369**. In each, the exercises and a song drawn in that
+  notation (Oval-4-369 with its key signature before the first bar), and
+  the key lesson's scale with its signature.
+
+**Measure**, on the phone and on the web: **tap to sound** (the delay
+from a tap on a note to its sound, the first note after the page opens
+and a later one); **lit before heard** (whether any head is lit before
+its note is heard); and **drift** (with the **Metronome** on, over one
+minute at 1x, 60 beats a minute, how far the clicks drift from a
+reference metronome started with them).
+
+**Feedback, through the Form App.** Demo 10's tests and measurements are
+in [`feedback/demo-10.form.json`](feedback/demo-10.form.json): targeted
+tests, each saying what to do and what to expect, with a result to
+choose, then the measurements and two open questions. Open
+<https://formapp.darndestdabbler.org/>, press **Choose a Form File**, pick
+the file, fill it in (saving and reopening as needed), press **Mark
+Feedback as Complete**, and save the completed copy over the form in the
+repository, or say where it was saved, before session 73, which reads the
+answers from it, writes their summary under this heading, and plans from
+them.
+

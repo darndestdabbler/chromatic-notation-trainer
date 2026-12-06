@@ -83,7 +83,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 69 | The first tap's sound on the web (V9 S3, from Demo 9's measurement) | no | 2026-12-06 |
 | 70 | The packs builder (V9 S4) | no | 2026-12-06 |
 | 71 | The packs on the trainer's own site (V9 S5) | no | 2026-12-06 |
-| 72 | Oval-4-369 under the oracle, and Demo 10 (V9 S6) | — | not declared |
+| 72 | Oval-4-369 under the oracle, and Demo 10 (V9 S6) | no | 2026-12-06 |
 | 73 | Write V10's sessions from Demo 10's feedback | — | not declared |
 | 74 | The practice screen in landscape (V10 S1) | — | not declared |
 | 75 | Everything else in landscape (V10 S2) | — | not declared |
@@ -550,3 +550,9 @@ Move the reference notation packs from the exploration platform's site, which do
 **Amended after acceptance:**
 
 - 2026-12-06 — step 'docs': its files and checks: The session plan's own test (a choice kept under an old platform URL still restored, step app-suggestions) must name the old URL, so the grep allows apps/trainer/__tests__/packStore.test.ts; pages.yml's comment names the web export's slice V12, which is now V13. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 72 — Oval-4-369 under the oracle, and Demo 10 (V9 S6)
+
+**Releasable: no.**
+
+Put Oval-4-369 under the oracle for every phrase, and write Demo 10 and its form (V9 S6). packages/core/oracle/oracle.test.ts (suite core-oracle) compares Oval-4-369 on every phrase Kite 4-369 and Oval-3-3579 are compared on (the chromatic sequence, the rhythm phrases, Frere Jacques' melody and parts and the later songs' melodies and parts in each of piano's keys), as well as on session 65's key-signature phrases (the key lesson's scale in C and its tunes in C and G), each engraved on LilyPond 2.24.2 and 2.26.0: every head's pitch, colour, hollowness and place on the staff, and the key signature the scene draws with `signature: true` in each phrase's key against the one the engine engraves. Suite core-unit runs unchanged. docs/planning/feedback.md gains a dated Demo 10 heading: how to run it from apps/trainer on the web and on the Samsung's development build, and what it shows from sessions 66-72; and docs/planning/feedback/demo-10.form.json, valid against the Form App's schemas/form-schema.json, carries a dozen to two dozen targeted tests (every place at about the same, large size, a song's two staves included; the staves labelled App and You; the part changed on each song with a note lit and nothing failing; the first tap's sound on the web; the exercises in Kite 4-369 and in Oval-4-369 loaded from the trainer's site by URL; on piano and mandolin), the measurements (tap to sound on the phone and the web, a head lit before it is heard, drift with the Metronome) and the closing questions, for the operator to fill in before session 73.

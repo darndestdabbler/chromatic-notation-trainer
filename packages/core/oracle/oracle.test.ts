@@ -12,16 +12,17 @@
 // beams, flags, ties and rests are engraved but not compared: a rest has no
 // notehead, so a bar's noteheads are matched to its pitched notes in order.
 // A repeat-mode note the scene draws as several heads is one engraved
-// notehead, so each of its heads is compared with that one. It runs for Kite 4-369 and for Oval-3-3579, whose
-// heads the engine places by their pitch point, not their centre. A Kite half
-// and whole note's heads are compared across, as offsets from the first head
-// in head widths.
+// notehead, so each of its heads is compared with that one. It runs for Kite
+// 4-369, for Oval-3-3579, whose heads the engine places by their pitch point,
+// not their centre, and for Oval-4-369, which also takes the key lesson's
+// phrases (its scale in C and its tune in C and G). A Kite half and whole
+// note's heads are compared across, as offsets from the first head in head
+// widths.
 //
 // The preamble too, against the scene drawn with `signature: true`: where
 // the pack enables the clef (Oval-3-3579's dozenal clef, on every phrase),
 // its digits' left edges, baselines and sizes; and where it enables the key
-// signature, Oval-4-369's on the key lesson's phrases in C and G (its scale
-// and its tune in both keys, under the oracle for these phrases alone), each
+// signature (Oval-4-369's, on every phrase, each in its own key), each
 // head's colour, hollowness, centre on the staff and place across in head
 // widths, and the separator's colour, ends and place across. Needs
 // LilyPond, the engine checkout and Python (see tools/oracle.mjs); suite
@@ -67,7 +68,7 @@ interface EngravedKeySignature {
   separator: { across: number; bottom: number; top: number; color: string } | null;
 }
 
-const PACKS = ["kite-4-369", "oval-3-3579"];
+const PACKS = ["kite-4-369", "oval-3-3579", "oval-4-369"];
 const SEED = 13;
 const RANGE = { lowest: 48, highest: 72 };
 /** How far, in semitones, an engraved head may sit from the scene's. */
@@ -136,10 +137,9 @@ const PHRASES: { name: string; phrase: Phrase }[] = [
 ];
 
 /**
- * The phrases whose key signature is compared, in the pack that enables one,
- * Oval-4-369: the key lesson's in C on piano, its scale in C and its tune in
- * C and G. Oval-4-369 is under the oracle for these alone; V9 widens it to
- * every phrase.
+ * The key lesson's phrases in C on piano, its scale in C and its tune in C
+ * and G, compared in the pack whose key signature they teach, Oval-4-369,
+ * beside every phrase.
  */
 const KEY_SIGNATURE_PACK = "oval-4-369";
 const KEY_SIGNATURE_PHRASES: { name: string; phrase: Phrase }[] = (() => {
@@ -150,11 +150,11 @@ const KEY_SIGNATURE_PHRASES: { name: string; phrase: Phrase }[] = (() => {
   ];
 })();
 
-for (const id of [...PACKS, KEY_SIGNATURE_PACK]) {
+for (const id of PACKS) {
   const pack = join(import.meta.dirname, "..", "fixtures", "packs", id);
   const manifest = JSON.parse(readFileSync(join(pack, "manifest.json"), "utf8"));
   const notation = loadNotation(JSON.parse(readFileSync(join(pack, manifest.config), "utf8")));
-  const phrases = id === KEY_SIGNATURE_PACK ? KEY_SIGNATURE_PHRASES : PHRASES;
+  const phrases = id === KEY_SIGNATURE_PACK ? [...PHRASES, ...KEY_SIGNATURE_PHRASES] : PHRASES;
   for (const { name, phrase } of phrases) comparePhrase(pack, manifest.name, notation, name, phrase);
 }
 
