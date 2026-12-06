@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 063 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 063 transcript</h1>
+<p class="stamp">Rendered 2026-12-05T20:16:50.492Z by dabbler-ai-router 3.42.2 at c98766058ae60daa22f409bc6471b148993fb5e4.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-05T15:13:06.824-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 63: A Coming Soon page at notationtrainer.darndestdabbler.org</h3>
+<p>Inserted after session 62 by the operator's choice (2026-12-05). The trainer's address is settled, <code>notationtrainer.darndestdabbler.org</code>, and the operator's blog post &quot;The Notion of a New Notation&quot;, which is about to be pointed out on the Music Notation Project's forum, can link it now and keep the link when V12's web export takes the address over. Until then the address serves one static page. Nothing in the app changes.</p>
+<ol><li>Register.</li><li><code>site/index.html</code>, with <code>site/trainer.png</code> a copy of <code>docs/images/trainer.png</code>: one page with no script, readable on a phone and in light and dark, that says the Chromatic Notation Trainer is coming soon, says in a sentence what it is (from the README's opening), shows the practice screen with the README's caption and alt text, and links the source on GitHub and the Configurator at <code>https://configurator.darndestdabbler.org/</code>.</li><li><code>.github/workflows/pages.yml</code>, after the Configurator's: deploys <code>site/</code> to GitHub Pages by hand and on a push to <code>main</code> that changes <code>site/**</code>, with a comment that V12's web export session deploys the web build in its place. The README's paragraph saying the web build is not hosted yet gains the address and that it shows a Coming Soon page for now.</li></ol>
+<p>After the session lands, the operator turns Pages on with GitHub Actions as its source and <code>notationtrainer.darndestdabbler.org</code> as its custom domain (a workflow-deployed site takes its domain from that setting, not from a <code>CNAME</code> file), runs the workflow, adds a CNAME record at DreamHost from <code>notationtrainer</code> to <code>darndestdabbler.github.io</code>, and turns on Enforce HTTPS once GitHub's certificate is issued.</p>
+<h2>Work Plan</h2>
+<p>Serve a static Coming Soon page at notationtrainer.darndestdabbler.org until V12's web export takes the address over. Add site/index.html, one script-free page readable on a phone and in light and dark, that says the Chromatic Notation Trainer is coming soon, says what it is in a sentence from the README's opening, shows the practice screen (site/trainer.png, a copy of docs/images/trainer.png) with the README's caption and alt text, and links the source on GitHub and the Configurator. Add .github/workflows/pages.yml, modelled on the Configurator's, deploying site/ to GitHub Pages by hand and on a push to main that changes site/**, with a comment that V12's web export session deploys the web build in its place. The README's paragraph saying the web build is not hosted yet gains the address and says it shows a Coming Soon page for now. Nothing in the app changes.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/462ecf8f45495d9fd3a63d05ce220528401c4841"><code>462ecf8f45495d9fd3a63d05ce220528401c4841</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Coming soon page</td><td><p>Write site/index.html: one static page with no script, a viewport meta, light and dark colours through prefers-color-scheme, readable at phone width. It says the Chromatic Notation Trainer is coming soon, says in a sentence what it is (from the README's opening), shows site/trainer.png with the README's alt text and caption, and links the source at https://github.com/darndestdabbler/chromatic-notation-trainer and the Configurator at https://configurator.darndestdabbler.org/. Copy docs/images/trainer.png to site/trainer.png byte for byte.</p></td><td><span class="mono">site/index.html</span><br><span class="mono">site/trainer.png</span></td><td><code>git diff --no-index --quiet docs/images/trainer.png site/trainer.png</code><br><code>node -e const s=require('fs').readFileSync('site/index.html','utf8').toLowerCase();const need=['&lt;!doctype html&gt;','viewport','prefers-color-scheme: dark','coming soon','oval-4-369','https://github.com/darndestdabbler/chromatic-notation-trainer','https://configurator.darndestdabbler.org/'];for(const n of need){if(!s.includes(n))throw new Error('missing '+n);}if(!/&lt;img[^&gt;]+src=.?trainer\.png/.test(s))throw new Error('missing trainer.png img');if(/&lt;script/.test(s))throw new Error('page has a script');</code></td><td>yes</td></tr>
+<tr><td>Pages workflow</td><td><p>Write .github/workflows/pages.yml after the Configurator's: on workflow_dispatch and on a push to main whose paths include site/**, check out, configure Pages, upload site/ as the Pages artifact and deploy it, with pages: write, id-token: write and contents: read, and the pages concurrency group. Its header comment says it serves the Coming Soon page at https://notationtrainer.darndestdabbler.org/ and that V12's web export session deploys the web build in its place.</p></td><td><span class="mono">.github/workflows/pages.yml</span></td><td><code>node -e const s=require('fs').readFileSync('.github/workflows/pages.yml','utf8');const need=['workflow_dispatch','branches: [main]','site/**','actions/configure-pages@v5','actions/upload-pages-artifact@v4','path: site','actions/deploy-pages@v4','pages: write','id-token: write','V12','notationtrainer.darndestdabbler.org'];for(const n of need){if(!s.includes(n))throw new Error('missing '+n);}if(/\t/.test(s))throw new Error('tab in YAML');</code></td><td>yes</td></tr>
+<tr><td>Readme address</td><td><p>In README.md, the paragraph saying the trainer's web build is not hosted yet gains the address https://notationtrainer.darndestdabbler.org/ and says it shows a Coming Soon page for now; the rest of the paragraph stays.</p></td><td><span class="mono">README.md</span></td><td><code>node -e const s=require('fs').readFileSync('README.md','utf8');if(!s.includes('https://notationtrainer.darndestdabbler.org/'))throw new Error('missing address');if(!/coming soon/i.test(s))throw new Error('missing Coming Soon');</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[20:13:06]</span> <span class="muted">run-started</span> session=063 mode=pull</div>
+<div class="line"><span class="at">[20:13:06]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[20:13:45]</span> <span class="muted">run-resumed</span> session=063 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[20:13:45]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[20:13:45]</span> <span class="muted">plan-accepted</span> steps=[&quot;coming-soon-page&quot;,&quot;pages-workflow&quot;,&quot;readme-address&quot;]</div>
+<div class="line"><span class="at">[20:13:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[20:13:46]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=coming-soon-page</div>
+<div class="line"><span class="at">[20:14:11]</span> <span class="muted">run-resumed</span> session=063 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:14:11]</span> <span class="muted">answer-taken</span> seq=2 step=coming-soon-page status=done notes=Static Coming Soon page, no script, light/dark via prefers-color-scheme, README opening, screenshot with caption and alt text, links to GitHub and the Configurator; trainer.png copied byte for byte.</div>
+<div class="line"><span class="at">[20:14:11]</span> <span class="muted">check-started</span> step=coming-soon-page argv=[&quot;git&quot;,&quot;diff&quot;,&quot;--no-index&quot;,&quot;--quiet&quot;,&quot;docs/images/trainer.png&quot;,&quot;site/trainer.png&quot;]</div>
+<div class="line"><span class="at">[20:14:11]</span> <span class="muted">check-ended</span> step=coming-soon-page argv=[&quot;git&quot;,&quot;diff&quot;,&quot;--no-index&quot;,&quot;--quiet&quot;,&quot;docs/images/trainer.png&quot;,&quot;site/trainer.png&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[20:14:11]</span> <span class="muted">check-started</span> step=coming-soon-page argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('site/index.html','utf8').toLowerCase();const need=['&lt;!doctype html&gt;','viewport','prefers-color-scheme: dark','coming soon','oval-4-369','https://github.com/darndestdabbler/chromatic-notation-trainer','https://configurator.darndestdabbler.org/'];for(const n of need){if(!s.includes(n))throw new Error('missing '+n);}if(!/&lt;img[^&gt;]+src=.?trainer\\.png/.test(s))throw new Error('missing trainer.png img');if(/&lt;script/.test(s))throw new Error('page has a script');&quot;]</div>
+<div class="line"><span class="at">[20:14:12]</span> <span class="muted">check-ended</span> step=coming-soon-page argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('site/index.html','utf8').toLowerCase();const need=['&lt;!doctype html&gt;','viewport','prefers-color-scheme: dark','coming soon','oval-4-369','https://github.com/darndestdabbler/chromatic-notation-trainer','https://configurator.darndestdabbler.org/'];for(const n of need){if(!s.includes(n))throw new Error('missing '+n);}if(!/&lt;img[^&gt;]+src=.?trainer\\.png/.test(s))throw new Error('missing trainer.png img');if(/&lt;script/.test(s))throw new Error('page has a script');&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:14:12]</span> <span class="muted">report-accepted</span> seq=2 step=coming-soon-page files=[&quot;site/index.html&quot;,&quot;site/trainer.png&quot;] notes=Static Coming Soon page, no script, light/dark via prefers-color-scheme, README opening, screenshot with caption and alt text, links to GitHub and the Configurator; trainer.png copied byte for byte.</div>
+<div class="line"><span class="at">[20:14:12]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=pages-workflow</div>
+<div class="line"><span class="at">[20:14:23]</span> <span class="muted">run-resumed</span> session=063 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:14:23]</span> <span class="muted">answer-taken</span> seq=3 step=pages-workflow status=done notes=Pages workflow after the Configurator's: deploys site/ on workflow_dispatch and on push to main touching site/**; header names the address and V12's replacement.</div>
+<div class="line"><span class="at">[20:14:24]</span> <span class="muted">check-started</span> step=pages-workflow argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('.github/workflows/pages.yml','utf8');const need=['workflow_dispatch','branches: [main]','site/**','actions/configure-pages@v5','actions/upload-pages-artifact@v4','path: site','actions/deploy-pages@v4','pages: write','id-token: write','V12','notationtrainer.darndestdabbler.org'];for(const n of need){if(!s.includes(n))throw new Error('missing '+n);}if(/\\t/.test(s))throw new Error('tab in YAML');&quot;]</div>
+<div class="line"><span class="at">[20:14:24]</span> <span class="muted">check-ended</span> step=pages-workflow argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('.github/workflows/pages.yml','utf8');const need=['workflow_dispatch','branches: [main]','site/**','actions/configure-pages@v5','actions/upload-pages-artifact@v4','path: site','actions/deploy-pages@v4','pages: write','id-token: write','V12','notationtrainer.darndestdabbler.org'];for(const n of need){if(!s.includes(n))throw new Error('missing '+n);}if(/\\t/.test(s))throw new Error('tab in YAML');&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:14:25]</span> <span class="muted">report-accepted</span> seq=3 step=pages-workflow files=[&quot;.github/workflows/pages.yml&quot;] notes=Pages workflow after the Configurator's: deploys site/ on workflow_dispatch and on push to main touching site/**; header names the address and V12's replacement.</div>
+<div class="line"><span class="at">[20:14:25]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=readme-address</div>
+<div class="line"><span class="at">[20:14:33]</span> <span class="muted">run-resumed</span> session=063 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:14:33]</span> <span class="muted">answer-taken</span> seq=4 step=readme-address status=done notes=README's hosting paragraph names https://notationtrainer.darndestdabbler.org/ and says it shows a Coming Soon page for now.</div>
+<div class="line"><span class="at">[20:14:33]</span> <span class="muted">check-started</span> step=readme-address argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('README.md','utf8');if(!s.includes('https://notationtrainer.darndestdabbler.org/'))throw new Error('missing address');if(!/coming soon/i.test(s))throw new Error('missing Coming Soon');&quot;]</div>
+<div class="line"><span class="at">[20:14:34]</span> <span class="muted">check-ended</span> step=readme-address argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('README.md','utf8');if(!s.includes('https://notationtrainer.darndestdabbler.org/'))throw new Error('missing address');if(!/coming soon/i.test(s))throw new Error('missing Coming Soon');&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:14:34]</span> <span class="muted">report-accepted</span> seq=4 step=readme-address files=[&quot;README.md&quot;] notes=README's hosting paragraph names https://notationtrainer.darndestdabbler.org/ and says it shows a Coming Soon page for now.</div>
+<div class="line"><span class="at">[20:14:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[20:14:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[20:14:35]</span> <span class="muted">job-started</span> name=verification pid=52096 log=.dabbler/runs/s63/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:15:09]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s63/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:15:09]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[20:15:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[20:15:09]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[20:15:10]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=7612 log=.dabbler/runs/s63/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:15:19]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s63/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:15:20]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[20:15:20]</span> <span class="muted">job-started</span> name=run of record: app-check pid=29552 log=.dabbler/runs/s63/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:16:03]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s63/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:16:04]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[20:16:04]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=29256 log=.dabbler/runs/s63/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:16:37]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s63/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:16:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[20:16:38]</span> <span class="muted">committing</span> subject=Session 63: A Coming Soon page at notationtrainer.darndestdabbler.org</div>
+<div class="line"><span class="at">[20:16:39]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[20:16:41]</span> <span class="muted">landed</span> commit=462ecf8f45495d9fd3a63d05ce220528401c4841</div>
+<div class="line"><span class="at">[20:16:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[20:16:41]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[20:16:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[20:16:42]</span> <span class="muted">job-started</span> name=close pid=2372 log=.dabbler/runs/s63/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:16:50]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s63/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:16:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[20:16:50]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>42s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>31s</td><td>218</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
