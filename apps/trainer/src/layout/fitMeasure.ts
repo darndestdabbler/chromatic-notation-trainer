@@ -1,0 +1,86 @@
+import { NUMBER_ROW } from '@cnt/core';
+
+/**
+ * The home screen's staff height, in screen pixels: the largest a measure is
+ * drawn, and since session 74 the largest each of the tallest place's two
+ * staves is drawn. 320 until session 34, which grew it into the room the top
+ * row of beat markers left (session 33).
+ */
+export const STAFF_PIXELS = 400;
+
+/**
+ * The most of the column's inner width a measure is drawn across: since
+ * session 38, after the operator's mockup, the staff shrunk whole to 70% of
+ * it, which leaves room beside it for a clef and key and time signatures.
+ */
+export const STAFF_SHARE = 0.7;
+
+/**
+ * The most of the column's inner width a two-bar group is drawn across: a
+ * series' since session 49 (Demo 7's two-bar groups drawn too small), and a
+ * song's, both its staves, since session 67 (Demo 9's songs drawn too
+ * small). More than a one-bar group's, as its two bars need the room for a
+ * clef and signatures only once, before its first bar. It is the least such a
+ * group takes: two bars whose notes need more room than it gives them at a
+ * one-bar group's scale (a song's eighths) take that room, up to the whole
+ * column (the operator's choice, Demo 9).
+ */
+export const TWO_BAR_SHARE = 0.85;
+
+/**
+ * The rhythm graph's waveform under the measure, in staff spaces at the
+ * measure's scale: 2½ since session 38 (11 pixels a space on a 360 by 640
+ * phone), up from the 1.25 Demo 5's point 3 compressed it to.
+ */
+export const GRAPH_SPACES = 2.5;
+
+/** The rhythm graph's beat numbers' size, in pixels, whatever the measure's scale. */
+export const BEAT_NUMBER_PIXELS = 14;
+
+/** The beat numbers' row under the waveform, in pixels: a little taller than the numbers, as the graph draws it. */
+export const NUMBERS_ROW_PIXELS = NUMBER_ROW * BEAT_NUMBER_PIXELS;
+
+/**
+ * A bar of four quarters, the room either side of it but not the clef and key
+ * signature before it, in semitones (a drawing's unit): series 4's bar laid
+ * out on one line in Oval-4-369 (62.004), the widest of the four bundled
+ * notations' (Kite 4-369's is 62, 3-5-7-9's 46 and 4-8's 50). The staff's
+ * scale is set so it spans STAFF_SHARE of the column's inner width, the size
+ * Oval-4-369's was drawn at before session 74, and no bundled notation's is
+ * set closer to fit.
+ */
+export const BAR_SEMITONES = 62.01;
+
+/**
+ * The tallest place's drawing, in semitones: a song's two staves, Yankee
+ * Doodle's roots under its melody in C on the piano in Oval-4-369 (86), and
+ * the rhythm graph's waveform under them (2½ staff spaces, 10 semitones at
+ * most); its beat numbers' row is in pixels.
+ */
+export const TALLEST_SEMITONES = 96;
+
+/**
+ * Since session 74, the pixels to a semitone every staff is drawn at in a
+ * column `window.width` wide (the screen's column, not the whole window) on a
+ * window `window.height` high: whatever its notation and wherever in the
+ * program, so a staff of one configuration is one height and a semitone (and an
+ * octave) one height in every configuration. The largest at which series 4's
+ * bar (BAR_SEMITONES) spans no more than STAFF_SHARE of the column's width less
+ * `pad` either side, the tallest place's drawing fits the window's height less
+ * `pad` above and below, and each of its two staves is no taller than
+ * STAFF_PIXELS. A place's bars meet their width by their spacing, not by this.
+ */
+export function semitonePixels(window: { width: number; height: number }, pad: number): number {
+  const byWidth = (STAFF_SHARE * (window.width - 2 * pad)) / BAR_SEMITONES;
+  const byHeight = (window.height - 2 * pad - NUMBERS_ROW_PIXELS) / TALLEST_SEMITONES;
+  return Math.max(0, Math.min(byWidth, byHeight, (2 * STAFF_PIXELS) / TALLEST_SEMITONES));
+}
+
+/** The pixels to a staff space of a notation of `semitonesPerStaffSpace`: semitonePixels' semitone times its space. */
+export function staffSpacePixels(
+  window: { width: number; height: number },
+  semitonesPerStaffSpace: number,
+  pad: number,
+): number {
+  return semitonePixels(window, pad) * semitonesPerStaffSpace;
+}
