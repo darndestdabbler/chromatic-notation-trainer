@@ -596,6 +596,13 @@
       "dateTime": "2026-12-06T09:51:40.737000-05:00",
       "reason": "Rollback to Start of This Session from the Work Explorer",
       "by": "operator"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 73,
+      "dateTime": "2026-12-06T10:43:51.018000-05:00",
+      "task": "Write V10's sessions from Demo 10's feedback. Demo 10's form (docs/planning/feedback/demo-10.form.json) came back submitted (2026-12-06), tested on the web only: 11 of its 15 tests work (a one- and a two-bar group at one size, a series' staff unlabelled, the part change stopped and playing, the first tap's sound on the web, Kite 4-369 and Oval-4-369 loaded from the trainer's site and their exercises, the loaded pack kept, the songs on the mandolin); tests 2-3 (a song's two staves) are reported broken, the operator asking again to drop the two-part setup and keep one part on this trainer, which V10's 'A song played through' already does, and asking that every staff of one configuration be exactly one height (3-6-9, 3-5-7-9 and 4-8 each), the semitone's and the octave's height about the same across configurations, the octave a little taller from 4-8 to 3-6-9 to 3-5-7-9; tests 4-5 (App and You) not tested for the same reason; test 12 reports React's warning that it does not recognise the `dataFret` prop, raised by the mandolin fretboard's data-string and data-fret attributes, as data-midi was before; nothing was measured (tap to sound on the phone and the web, a head lit before it is heard, drift), and the two open questions were left blank. Write a summary of those answers and measurements under Demo 10's heading in docs/planning/feedback.md; record in docs/planning/solution-plan.md what Demo 10 changes and that no latency or drift was measured; and in docs/sessions/session-plan.md place a new session 74 ahead of V10 for Demo 10's fixes (every staff of a configuration at one height, the semitone's height near alike across configurations, with a guard over every place and bundled notation; the fretboard's marks without data- attributes, with a guard that no picture the core draws carries one), move V10's sessions back by one, their text unchanged but for the session numbers they name, and, since the phone's tap to sound has never been measured, insert before 'Touch as an instrument on the screen' a session that measures the phone's tap to sound in the app and brings it under 30 ms where the path allows, 'Touch as an instrument on the screen' and 'The touch instrument plays' waiting for the operator to accept the figure. V10 then runs 75-83 with the gate at 80 and V11's plan session at 84. This session writes the plan and nothing else.",
+      "releasable": false
     }
   ]
 }

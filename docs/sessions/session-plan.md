@@ -2135,10 +2135,54 @@ opens in a browser.
    instrument plays* waits for it.
    This session writes the plan and nothing else.
 
-### Session 74: The practice screen in landscape (V10 S1)
+### Session 74: Every staff of a configuration at one height, and the fretboard's warning (from Demo 10's feedback)
+
+Demo 10's items 2 and 3 (`docs/planning/feedback.md`). The operator asks
+that every staff of one configuration be exactly one height (every 3-6-9
+staff one height, every 3-5-7-9 staff one, every 4-8 staff one), the
+semitone's and the octave's height about the same across configurations,
+the octave allowed a little taller from 4-8 to 3-6-9 to 3-5-7-9. Today
+`apps/trainer/src/app/index.tsx`'s `staffMeasure` scales a place's whole
+drawing to the width `fitMeasure` gives it, so the staff's height moves
+from place to place, within the tenth session 67 allows. And React warns
+on the web that it does not recognise the `dataFret` prop: the mandolin
+fretboard's marks carry `data-string` and `data-fret`
+(`packages/core/src/instruments/fretboard.ts`), which the SVG library
+renames, as it did the keyboard's `data-midi` before session 23's fix.
+Demo 11 (session 83) tests both. Item 1, one part on the trainer, is
+session 78's.
+
+1. Register.
+2. App `src/app/index.tsx` and `src/layout/fitMeasure.ts`: a staff's
+   scale (pixels to a staff space) set by its notation and the window,
+   not by the place: every staff of one configuration drawn at one height
+   in every place of the program on a given window, a semitone's height
+   within about a tenth across the four bundled notations, the octave no
+   shorter from 4-8 to 3-6-9 to 3-5-7-9; a place's bars meeting their
+   width by their spacing, up to the share they have, not by shrinking the
+   staff. The key lesson's scale and tune keep their own size. Jest tests
+   in `apps/trainer/__tests__/fitMeasure.test.ts` and `index.test.tsx`
+   (suite `app-check`), the guard over every place `programPlaces()`
+   gives, on piano and mandolin, in the four bundled notations, on a 360
+   by 640 window and a desktop one: each staff's height in pixels the same
+   at every place of its notation; Kite 4-369's and Oval-4-369's staves
+   the same height; a semitone's height within a tenth across the four;
+   every head between its own bar lines and the graph's lit bar under it,
+   as session 67's guard held, which this guard replaces.
+3. Core `packages/core/src/instruments/fretboard.ts`: each mark carries
+   its string and fret in its id (`id="fret-<string>-<fret>"`), as the
+   keyboard's keys carry their pitch, with no `data-` attribute. Tests in
+   `packages/core/test/instruments/fretboard.test.ts` and
+   `instrument.test.ts` (suite `core-unit`) read the id. A Jest test in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`): on piano
+   and mandolin, no picture the screen draws from the core (the staff,
+   the rhythm graph, the fingering, the metronome, the key lesson's)
+   carries a `data-` attribute, so the warning cannot come back.
+
+### Session 75: The practice screen in landscape (V10 S1)
 
 V10 is landscape, the scrolling song and the touch instrument (sessions
-74–81), from the operator's consultation of 2026-12-06, mocked up in
+75–83), from the operator's consultation of 2026-12-06, mocked up in
 rounds and reviewed three times by Sol and Argon: *Landscape, the
 scrolling song and the touch instrument* in
 `docs/planning/solution-plan.md` records what was decided, and
@@ -2169,7 +2213,7 @@ drawn for a wide screen too.
    portrait screen present; on 360 by 640 the screen is as session 67's
    guard holds it.
 
-### Session 75: Everything else in landscape (V10 S2)
+### Session 76: Everything else in landscape (V10 S2)
 
 1. Register.
 2. App `src/app/index.tsx`: in landscape the à la carte rows, the places,
@@ -2183,7 +2227,7 @@ drawn for a wide screen too.
    the bottom. Jest tests in each one's own file under
    `apps/trainer/__tests__/` (suite `app-check`).
 
-### Session 76: The tape (V10 S3)
+### Session 77: The tape (V10 S3)
 
 A song is to run past a fixed playhead. Today the staff and the rhythm
 graph are SVG strings drawn again at every lit head and every playhead;
@@ -2205,7 +2249,7 @@ a scroll that is smooth on an old phone draws them once and moves them.
    `app-check`), with the fake audio clock: the tape's offset at a beat is
    the core's x for it; across a pass the line's SVG is rendered once.
 
-### Session 77: A song played through (V10 S4)
+### Session 78: A song played through (V10 S4)
 
 A song loses its value cut into two-bar groups: it is played whole, in
 sequence. On a phone two drawn parts cost too much height, so the app's
@@ -2229,7 +2273,7 @@ part is heard and not drawn.
    its end with one staff drawn and both parts sounding, a tick at each of
    the app's onsets; session 67's guard holds the song's staff to its size.
 
-### Session 78: The touch instrument in the core (V10 S5)
+### Session 79: The touch instrument in the core (V10 S5)
 
 An instrument to play on the screen, for a learner with none at hand. It
 is not a piano keyboard, and it is one layout whatever it shows.
@@ -2260,7 +2304,40 @@ is not a piano keyboard, and it is one layout whatever it shows.
    Oval-4-369's letters are on its colours and Oval-3-3579's on Kite's;
    Kite's large heads carry no letter and Oval-4-369's do.
 
-### Session 79: Touch as an instrument on the screen (V10 S6)
+### Session 80: The phone's tap to sound (from Demo 10's measurements)
+
+The consultation gated the touch instrument on the phone's tap to sound,
+the delay from a tap to its note's sound (Sol asked for under 30 ms,
+Argon for under 35 ms). Demo 10 measured nothing, and the phone's figure
+has never been measured, so this session has the app measure it and
+brings it down. Sessions 81 and 82 wait for the operator to accept the
+figure; this session's report names it.
+
+1. Register.
+2. App `src/audio/audioApiPort.ts` (and `src/app/about.tsx`, where the
+   figure is shown): the tap to sound the app can see — the time from a
+   touch's down to its note's start on the audio clock, with the audio
+   output's reported latency (the context's base and output latency where
+   the platform gives them) — measured over the last taps and shown on the
+   About screen, on the phone and the web. Jest tests in
+   `apps/trainer/__tests__/audioApiPort.test.ts` and `about.test.tsx`
+   (suite `app-check`), with the fake audio clock: a tap's figure is its
+   scheduling delay plus the reported latency; the screen shows the last
+   taps' figure, and none before a tap.
+3. App `src/audio/audioApiPort.ts` and `src/app/index.tsx`: the path
+   brought under 30 ms where it allows — the note sounded on the touch's
+   down, not its release, scheduled at the audio clock's current time with
+   no look-ahead, the context created for interactive latency (the lowest
+   output latency the phone offers) — each cause found written in the
+   file's comments, and the figure the phone shows written under Demo 10
+   in `docs/planning/feedback.md` by the operator's reading, or left for
+   Demo 11 to measure where it cannot be read before the session closes.
+   Jest tests in `apps/trainer/__tests__/audioApiPort.test.ts` and
+   `index.test.tsx` (suite `app-check`): a touch's note is scheduled at
+   its down with no delay on the fake clock; the context asks for
+   interactive latency.
+
+### Session 81: Touch as an instrument on the screen (V10 S6)
 
 1. Register.
 2. App `src/settings/settingsStore.ts`: **Touch** as a choice beside the
@@ -2279,7 +2356,7 @@ is not a piano keyboard, and it is one layout whatever it shows.
    the note that sounds is marked in Listen and not in Your turn. Jest
    tests in `apps/trainer/__tests__/index.test.tsx` (suite `app-check`).
 
-### Session 80: The touch instrument plays (V10 S7)
+### Session 82: The touch instrument plays (V10 S7)
 
 1. Register.
 2. App, new `src/player/touches.ts`, and `src/app/index.tsx`: each finger
@@ -2293,13 +2370,13 @@ is not a piano keyboard, and it is one layout whatever it shows.
    learner played. A Jest test in `apps/trainer/__tests__/index.test.tsx`
    (suite `app-check`) holds the screen to that.
 
-### Session 81: Demo 11 (V10 S8)
+### Session 83: Demo 11 (V10 S8)
 
 1. Register.
 2. Add a dated *Demo 11* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung, which needs
    a new development build for the unlocked orientation; what it shows:
-   sessions 74–80), and write `docs/planning/feedback/demo-11.form.json`
+   sessions 74–82), and write `docs/planning/feedback/demo-11.form.json`
    for the Form App, valid against its `schemas/form-schema.json`, as
    *Demo feedback through the Form App* in
    `docs/planning/solution-plan.md` says: a dozen to two dozen targeted
@@ -2311,9 +2388,9 @@ is not a piano keyboard, and it is one layout whatever it shows.
    turn — the measurements (tap to sound on the touch instrument on the
    phone and the web, a head lit before it is heard, drift with the
    Metronome) and the closing questions. The operator fills it in and
-   saves the completed copy before session 82.
+   saves the completed copy before session 84.
 
-### Session 82: Write V11's sessions from Demo 11's feedback
+### Session 84: Write V11's sessions from Demo 11's feedback
 
 1. Register.
 2. Read Demo 11's completed form, `docs/planning/feedback/demo-11.form.json`
@@ -2372,9 +2449,12 @@ this list: it is sessions 67–72 above (session 71, the packs on the
 trainer's own site, inserted by the operator's choice), the slices below
 keeping their numbers. The operator's consultation of 2026-12-06 put a new V10 before
 the instruments — landscape, the scrolling song and the touch instrument,
-sessions 74–81 above, so that each instrument's picture is laid out once
+sessions 75–83 above, so that each instrument's picture is laid out once
 for both orientations — and moved the slices below back by one: the
 instruments are V11, the teacher program files V12 and the release V13.
+Demo 10's feedback put its fixes before V10 (session 74) and the phone's
+tap to sound inside it (session 80), the slices below keeping their
+numbers.
 
 **V11 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a

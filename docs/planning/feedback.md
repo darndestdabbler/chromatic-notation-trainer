@@ -1339,3 +1339,49 @@ repository, or say where it was saved, before session 73, which reads the
 answers from it, writes their summary under this heading, and plans from
 them.
 
+**Read in session 73.** The form came back submitted (2026-12-06),
+tested on the web only. What works, by the form's tests: 1, a one-bar and
+a two-bar group at one size; 6, a series' staff unlabelled; 7–8, the part
+changed with a note lit, stopped and playing; 9, the first tap's sound on
+the web; 10–11, Kite 4-369 loaded from the trainer's site and its
+exercises; 13–14, Oval-4-369's exercises and the loaded pack kept; 15,
+the songs on the mandolin.
+
+To act on:
+
+1. **A single part on this trainer.** Tests 2 and 3, a song's two staves,
+   are reported broken: "I thought that I said that we should dispense
+   with the two-part setup. I think that it is too hard to fit everything
+   on the screen with two parts — unless they are combined on the same
+   staff. In some ways, it isn't bad, it is just a little small." *Ode to
+   Joy* looks a little better in size, "but I think that we should stick
+   to a single part on this trainer." V10's *A song played through*
+   already does this: the student's part alone drawn, the app's part
+   heard. Tests 4 and 5 (App and You) were not tested for the same reason.
+2. **Every staff of one configuration at one height.** In the operator's
+   words: "we really need to work on standardizing the sizes of the
+   staffs. All 3-6-9 staffs should be exactly the same height. All
+   3-5-7-9 staffs should be exactly the same height. All 4-8 staffs should
+   be exactly the same height. The vertical height of an octave can be
+   slightly bigger when going from a 4-8 to a 3-6-9 staff and from a 3-6-9
+   staff to a 3-5-7-9 staff. But generally speaking the vertical height of
+   a semitone and an octave should be somewhat consistent across the
+   different staff configurations." Today a place's staff is scaled with
+   the width its bars are fitted to, so its height moves from place to
+   place, within the tenth session 67 allows.
+3. **A console warning on the web.** Test 12, Oval-4-369 from the
+   trainer's site: "Occasionally I get a React error on the notation pack
+   screen. I've mentioned it before": React does not recognise the
+   `dataFret` prop on a DOM element. The mandolin's fretboard marks carry
+   `data-string` and `data-fret` (`packages/core/src/instruments/fretboard.ts`),
+   which the SVG library renames on the web, as it did the keyboard's
+   `data-midi` (Demo 3's item 2, fixed then for the keyboard only, its
+   keys carrying their pitch in their id).
+
+**Measured.** Nothing: tap to sound on the phone and on the web, a head
+lit before it is heard, and drift on the phone and on the web are all
+"not measured" or "not checked". The phone's tap to sound, which the
+touch instrument waits for, has still never been measured. The closing
+questions (the one change that matters most, anything else) were left
+blank.
+

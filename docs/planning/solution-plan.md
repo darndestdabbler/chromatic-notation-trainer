@@ -1167,7 +1167,9 @@ What changed:
 - **V10 is this slice** (sessions 74–81, session 82 the plan session
   after Demo 11), placed before the instruments so that each instrument's
   picture is laid out once, for the landscape strip and the portrait
-  screen.
+  screen. (Session 73 moved V10 back to sessions 75–83, with a session
+  inserted before it and one at 80: *Demo 10 feedback* below. This section
+  names V10's sessions by their old numbers.)
 - **The later slices move back by one**: the instruments V11, the teacher
   program files V12 and the release V13, their demos 12 and 13. Sections
   above written before this name them by their old numbers.
@@ -1194,6 +1196,60 @@ fetch needs. What changed:
   name it as the packs' host or the web build's; the trainer's site is
   both. The release's web export keeps `packs/` when it takes the address
   over.
+
+### Demo 10 feedback (2026-12-06, session 73)
+
+From Demo 10's form (`docs/planning/feedback/demo-10.form.json`,
+submitted, tested on the web only), summarised under Demo 10's heading in
+`docs/planning/feedback.md`. Eleven of its fifteen tests work: a one- and
+a two-bar group at one size, a series' staff unlabelled, the part change
+stopped and playing, the first tap's sound on the web, both packs loaded
+from the trainer's site with their exercises, the loaded pack kept, and
+the songs on the mandolin. What it says:
+
+1. **One part on this trainer.** A song's two staves are reported broken,
+   "a little small", and the operator asks again for one part only. That is
+   already V10's *A song played through*: the student's part drawn alone,
+   the app's part heard, the two staves and their App and You labels gone.
+   Nothing new is planned for it; App and You went untested.
+2. **Every staff of one configuration at one height.** Every 3-6-9 staff
+   exactly one height, every 3-5-7-9 staff one height, every 4-8 staff one
+   height; the semitone's and the octave's height about the same across
+   configurations, the octave allowed a little taller from 4-8 to 3-6-9 to
+   3-5-7-9. Today a place's staff is scaled with the width its bars are
+   fitted to, so its height moves from place to place within the tenth
+   session 67 allows.
+3. **The `dataFret` warning.** React's warning that it does not recognise
+   the `dataFret` prop, seen occasionally on the web: the mandolin
+   fretboard's marks carry `data-string` and `data-fret`, which the SVG
+   library renames, as the keyboard's `data-midi` was before Demo 3's fix.
+
+**Measured.** Nothing: tap to sound, a head lit before it is heard and
+drift, on the phone and on the web, all not measured. The phone's tap to
+sound has still never been measured, so the gate the consultation set on
+the touch instrument (under 30 ms by Sol, under 35 ms by Argon) is still
+open.
+
+What changed:
+
+- **Session 74 is inserted ahead of V10** for Demo 10's fixes: every
+  staff of a configuration drawn at one height in every place, a bar's
+  width met by its spacing rather than by shrinking the staff, with a
+  guard over every place and the four bundled notations; and the
+  fretboard's marks carrying their string and fret in their id, with a
+  guard that no picture the core draws for the screen carries a `data-`
+  attribute.
+- **V10 moves back by one**, to sessions 75–83, its text unchanged but for
+  the session numbers it names.
+- **The gate on the touch instrument becomes a session**: session 80,
+  between *The touch instrument in the core* (79) and *Touch as an
+  instrument on the screen* (81), has the app show the phone's tap to
+  sound (a touch's down to its note's start on the audio clock, with the
+  audio output's reported latency) and brings it under 30 ms where the
+  path allows. Sessions 81 and *The touch instrument plays* (82) wait for
+  the operator to accept the figure.
+- **V11's plan session is 84**, after Demo 11 (83). The later slices keep
+  their numbers.
 
 ## Open points for the operator
 
