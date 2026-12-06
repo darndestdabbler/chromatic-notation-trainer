@@ -1442,7 +1442,29 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "3ed7a61bfb8b58ec8117be2fc9803a2a2e5d6ab7",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.42.2",
+      "startCommit": "3ed7a61bfb8b58ec8117be2fc9803a2a2e5d6ab7"
+    },
+    {
+      "number": 67,
+      "title": "Every place at about the same, large size (V9 S1, from Demo 9's feedback)",
+      "status": "in-progress",
+      "startedAt": "2026-12-05T18:40:41.264000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "0127e167c9adbe5ca2a9da04356978a967ccf15a",
       "frameworkVersion": "3.42.2",
       "verification": {
         "rounds": 1,
@@ -1450,6 +1472,51 @@
         "verifierProvider": "google",
         "transport": "api"
       }
+    },
+    {
+      "number": 68,
+      "title": "The song's staves labelled, and the part change fixed (V9 S2, from Demo 9's feedback)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 69,
+      "title": "The first tap's sound on the web (V9 S3, from Demo 9's measurement)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 70,
+      "title": "The packs builder (V9 S4)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 71,
+      "title": "Oval-4-369 under the oracle, and Demo 10 (V9 S5)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 72,
+      "title": "Write V10's sessions from Demo 10's feedback",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
     }
   ]
 }

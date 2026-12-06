@@ -15,10 +15,14 @@ export const STAFF_PIXELS = 400;
 export const STAFF_SHARE = 0.7;
 
 /**
- * The most of the column's inner width a series' two-bar group is drawn
- * across, since session 49 (Demo 7's two-bar groups drawn too small): more
- * than a one-bar group's, as its two bars need the room for a clef and
- * signatures only once, before its first bar.
+ * The most of the column's inner width a two-bar group is drawn across: a
+ * series' since session 49 (Demo 7's two-bar groups drawn too small), and a
+ * song's, both its staves, since session 67 (Demo 9's songs drawn too
+ * small). More than a one-bar group's, as its two bars need the room for a
+ * clef and signatures only once, before its first bar. It is the least such a
+ * group takes: two bars whose notes need more room than it gives them at a
+ * one-bar group's scale (a song's eighths) take that room, up to the whole
+ * column (the operator's choice, Demo 9).
  */
 export const TWO_BAR_SHARE = 0.85;
 

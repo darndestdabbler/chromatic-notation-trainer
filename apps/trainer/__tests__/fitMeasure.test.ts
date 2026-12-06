@@ -84,6 +84,20 @@ test('a window with no room left draws nothing rather than a negative size', () 
   expect(fitMeasure({ width: 400, height: 200 }, ASPECT, ABOVE, PAD)).toEqual({ width: 0, height: 0 });
 });
 
+test("a song's two staves, their aspects summed, fitted at the two-bar share: the share's width where it binds, held to the height left where that binds", () => {
+  // The part with its graph and the app's voice over it, each a little wider than tall.
+  const both = ASPECT + 0.45;
+  const phone = { width: 360, height: 640 };
+  const wide = fitMeasure(phone, both, 150, PAD, TWO_BAR_SHARE);
+  expect(wide.width).toBeCloseTo(TWO_BAR_SHARE * (phone.width - 2 * PAD));
+  expect(wide.height).toBeCloseTo(wide.width * both);
+  // With more of the screen taken above and below, the two staves' height binds: neither is cut.
+  const tight = fitMeasure(phone, both, 400, PAD, TWO_BAR_SHARE);
+  expect(tight.height).toBeCloseTo(phone.height - 400 - 2 * PAD);
+  expect(tight.width).toBeCloseTo(tight.height / both);
+  expect(tight.width).toBeLessThan(wide.width);
+});
+
 test("a two-bar group's larger share draws it wider where the width binds; the default share is unchanged", () => {
   expect(TWO_BAR_SHARE).toBeGreaterThan(STAFF_SHARE);
   expect(TWO_BAR_SHARE).toBeLessThan(1);

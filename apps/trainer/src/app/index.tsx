@@ -93,8 +93,9 @@ const METRONOME_PIXELS = 32;
 /** The scale card's padding. */
 const CARD_PAD = 12;
 /**
- * The spacing a series' two-bar group's notes are set at, a fraction of a one-bar group's (Demo 7): closer, so its
- * two bars are drawn larger in the room. The core holds it no closer than keeps the notes clear of each other.
+ * The spacing a two-bar group's notes are set at, a series' (Demo 7) or a song's (Demo 9), a fraction of a one-bar
+ * group's: closer, so its two bars are drawn larger in the room. The core holds it no closer than keeps the notes clear
+ * of each other.
  */
 const TWO_BAR_SPACING = 0.6;
 
@@ -218,38 +219,61 @@ export default function PracticeScreen() {
   /** The song played, in the program: the app's voice is drawn over the student's part. */
   const song = state.mode === 'program' && state.song ? songs.find((s) => s.id === state.song) : undefined;
   const tune = song ? group.melody : undefined;
-  // A song's app voice's height over its width, drawn at a unit a staff unit, so the part leaves room for it.
-  const tuneAspect = useMemo(
-    () => (tune ? staffMeasure(notation, tune, (a, units) => ({ width: units, height: units * a }), false, false) : undefined),
-    [notation, tune],
+  // A group of two bars, a series' or a song's, is set closer and drawn wider than a bar, so it is drawn larger.
+  const twoBars = phrase.bars.length > 1;
+  // A song's two staves' spacings, which make their bars as wide; a series' one staff's, the part's.
+  const spacings = useMemo(() => {
+    const spacing = twoBars ? TWO_BAR_SPACING : 1;
+    return tune ? songSpacings(notation, phrase, tune, spacing) : { part: spacing, tune: spacing };
+  }, [notation, phrase, tune, twoBars]);
+  // A song's app voice's height in staff units, so the part leaves room for it.
+  const tuneHeight = useMemo(
+    () =>
+      tune &&
+      staffMeasure(notation, tune, (a, units) => ({ width: units, height: units * a }), false, false, spacings.tune).height,
+    [notation, tune, spacings],
   );
   const measure = useMemo(() => {
-    // A series' group of two bars is set closer and drawn wider than a bar, so it is drawn larger.
-    const twoBars = !tune && phrase.bars.length > 1;
+    // A one-bar group's bars' width in units: two bars whose notes need more room than TWO_BAR_SHARE gives them at its
+    // scale (a song's eighths) take that room, up to the whole column.
+    const oneBar = twoBars ? oneBarUnits(notation, phrase) : 0;
     return staffMeasure(
       notation,
       phrase,
       // The graph's beat numbers' row is a fixed height under the waveform, fitted like the content around it. The
-      // bars take their share of the column as before, and the clef and key signature their room on top of it.
+      // bars take their share of the column as before, and the clef and key signature their room on top of it; a
+      // song's app voice, at the part's scale, its height on top of the part's.
       (aspect, units, lead) =>
         fitMeasure(
           { width: column, height },
-          aspect + (tuneAspect ? tuneAspect.height / tuneAspect.width : 0),
+          aspect + (tuneHeight ? tuneHeight / units : 0),
           above + below + NUMBERS_ROW_PIXELS,
           PAD,
-          Math.min(1, ((twoBars ? TWO_BAR_SHARE : STAFF_SHARE) * units) / (units - lead)),
+          Math.min(
+            1,
+            ((twoBars ? Math.max(TWO_BAR_SHARE, (STAFF_SHARE * (units - lead)) / oneBar) : STAFF_SHARE) * units) /
+              (units - lead),
+          ),
         ),
       true,
       // A song's two staves are drawn in time, uncentred, so their bars and the graph line up.
       !tune,
-      twoBars ? TWO_BAR_SPACING : 1,
+      spacings.part,
     );
-  }, [notation, phrase, column, height, above, below, tune, tuneAspect]);
-  // The app voice's staff at the part's width: both are its bars' width in units, so one scale.
+  }, [notation, phrase, column, height, above, below, tune, tuneHeight, twoBars, spacings]);
+  // The app voice's staff at the part's scale: their bars are as wide in units, so their bar lines line up.
   const melody = useMemo(
     () =>
-      tune && staffMeasure(notation, tune, (a) => ({ width: measure.width, height: measure.width * a }), false, false),
-    [notation, tune, measure.width],
+      tune &&
+      staffMeasure(
+        notation,
+        tune,
+        (a, units) => ({ width: units * measure.unit, height: units * measure.unit * a }),
+        false,
+        false,
+        spacings.tune,
+      ),
+    [notation, tune, measure.unit, spacings],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
@@ -1118,12 +1142,12 @@ function staffMeasure(
   const scale = fitted.width / w;
   // The bars' width in pixels, from the first bar's start, after the clef and key signature, to the last bar line.
   const barsWidth = (line.barLines.at(-1)! - lead) * scale;
-  // A bar whose notes are set apart by their time alone is graphed as before, its beats even; in a bar where a short
-  // note has widened its place, each onset is under its head or rest.
+  // A bar whose notes are set apart by their time alone is graphed as before, its beats even; in a bar where short
+  // notes have widened their places (one, or all alike, as a bar of eighths), each onset is under its head or rest.
   const beatWidth = barsWidth / (phrase.bars.length * phrase.time.beats);
   const places = line.onsets.map((onset) => {
     const bar = line.onsets.filter((o) => o.bar === onset.bar);
-    return { beat: onset.beat, x: byTime(bar) ? onset.beat * beatWidth : (onset.x - lead) * scale };
+    return { beat: onset.beat, x: byTime(bar, beatWidth / scale) ? onset.beat * beatWidth : (onset.x - lead) * scale };
   });
   return {
     width: fitted.width,
@@ -1145,12 +1169,36 @@ function staffMeasure(
   };
 }
 
-/** True when a bar's onsets stand apart in proportion to their time: no short note has widened its place. */
-function byTime(bar: PhraseLine['onsets']): boolean {
-  const [first, second] = bar;
-  if (!second) return true;
-  const rate = (second.x - first.x) / (second.beat - first.beat);
-  return bar.every((o) => Math.abs(o.x - first.x - rate * (o.beat - first.beat)) < 1e-6 * Math.max(1, Math.abs(o.x)));
+/**
+ * A song's two staves' spacings, the student's part's and the app voice's: each `spacing`, but where one's bars come
+ * out narrower than the other's (its notes set by time alone, the other's widened by its short notes), that one's at
+ * the spacing that makes its bars as wide, so their bar lines line up.
+ */
+function songSpacings(notation: Notation, part: Phrase, tune: Phrase, spacing: number): { part: number; tune: number } {
+  const barsWidth = (phrase: Phrase) => phraseScene(notation, phrase, Infinity, spacing).lines[0].width;
+  const p = barsWidth(part);
+  const t = barsWidth(tune);
+  return { part: p < t ? (spacing * t) / p : spacing, tune: t < p ? (spacing * p) / t : spacing };
+}
+
+/**
+ * A one-bar group's width in units, its clef and key signature left out: a 4/4 bar of four quarters (series 4's), in
+ * the phrase's key, of one of its pitches.
+ */
+function oneBarUnits(notation: Notation, phrase: Phrase): number {
+  const quarter = { pitch: phrase.bars.flat().find((n) => n.pitch)?.pitch ?? null, base: 4, dots: 0, tie: false };
+  const bar = { ...phrase, time: { beats: 4, beatUnit: 4 }, bars: [[quarter, quarter, quarter, quarter]] };
+  const svg = phraseSceneToSvg(phraseScene(notation, bar, Infinity), notation);
+  return Number(svg.match(/viewBox="([^"]+)"/)![1].split(' ')[2]);
+}
+
+/**
+ * True when a bar's onsets stand apart by their time alone, `perBeat` units a beat: no short note has widened its
+ * place, nor all of them alike.
+ */
+function byTime(bar: PhraseLine['onsets'], perBeat: number): boolean {
+  const [first] = bar;
+  return bar.every((o) => Math.abs(o.x - first.x - perBeat * (o.beat - first.beat)) < 1e-6 * Math.max(1, Math.abs(o.x)));
 }
 
 /** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side; with no cursor, none. */
