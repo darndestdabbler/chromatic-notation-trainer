@@ -5,13 +5,28 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import PackScreen from '../src/app/pack';
 import { BUNDLED_PACK, BUNDLED_PACKS, PACK_URLS, packs } from '../src/pack/packStore';
 
-const LOCAL = PACK_URLS.find((p) => p.name === 'Local Kite')!.url;
+declare const __dirname: string;
+const { readFileSync } = require('fs') as { readFileSync: (path: string, encoding: 'utf8') => string };
 
-/** A fetch serving the Kite pack, renamed, at the local URL; anything else is a 404. */
+const LOCAL = PACK_URLS.find((p) => p.name === 'Local Kite')!.url;
+/** The suggestions on the platform site, each a pack built by packages/packs at packs/<id>/. */
+const SITE_PACKS = PACK_URLS.filter((p) => p.url !== LOCAL).map((p) => ({ ...p, id: p.url.split('/').at(-2)! }));
+const builtFile = (id: string, name: string) =>
+  JSON.parse(readFileSync(`${__dirname}/../../../packages/packs/built/${id}/${name}`, 'utf8'));
+
+/**
+ * A fetch serving the Kite pack, renamed, at the local URL, and each built
+ * pack at its suggested site URL; anything else is a 404.
+ */
 const files: Record<string, unknown> = {
   [`${LOCAL}manifest.json`]: { ...kiteManifest, name: 'Kite served locally' },
   [`${LOCAL}kite-4-369-config.json`]: kiteConfig,
 };
+for (const { url, id } of SITE_PACKS) {
+  const manifest = builtFile(id, 'manifest.json');
+  files[`${url}manifest.json`] = manifest;
+  files[`${url}${manifest.config}`] = builtFile(id, manifest.config);
+}
 const fetchMock = jest.fn(async (url: string) => {
   const body = files[url];
   return { ok: body !== undefined, status: body === undefined ? 404 : 200, text: async () => JSON.stringify(body) };
@@ -93,4 +108,15 @@ test('Kite is chosen with no fetch, and Oval-4-369 can be chosen back', async ()
   await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
   expect(packs.get().pack).toBe(BUNDLED_PACK);
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('each suggested site URL is a built pack’s homepage and loads that pack through the store', async () => {
+  expect(SITE_PACKS.map((p) => p.id)).toEqual(['kite-4-369', 'oval-4-369', 'oval-3-3579', 'oval-3-48']);
+  for (const { name, url, id } of SITE_PACKS) {
+    expect(builtFile(id, 'manifest.json').homepage).toBe(url);
+    await packs.load(url);
+    expect(packs.get().error).toBeNull();
+    expect(packs.get().pack.url).toBe(url);
+    expect(packs.get().pack.manifest).toMatchObject({ id, name, built: { configurator: '1.2.0' } });
+  }
 });

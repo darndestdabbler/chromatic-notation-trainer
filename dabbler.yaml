@@ -18,7 +18,10 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # on LilyPond 2.24.2 on PATH and once on 2.26.0 via CNB_LILYPOND_2_26, and
 # needs the engine checkout (CNB_ENGINE, else ../lilypond-chromatic-notation-base)
 # and Python. It is kept apart from core-unit so the run of record needs only
-# Node.
+# Node. packs-build builds the reference notation packs
+# (packages/packs/build.mjs) from the pinned Configurator release and runs
+# their tests; it needs the Configurator checkout
+# (../chromatic-notation-configurator), as core-oracle needs the engine.
 testing:
   suites:
     - name: core-unit
@@ -40,6 +43,12 @@ testing:
                packages/core/oracle/, tools/oracle.mjs]
       test_roots: [packages/core/oracle]
       test_glob: "*.test.ts"
+    - name: packs-build
+      command: npm run check -w packages/packs
+      expensive: true
+      covers: [packages/packs/]
+      test_roots: [packages/packs/test]
+      test_glob: "*.test.mjs"
 
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never
