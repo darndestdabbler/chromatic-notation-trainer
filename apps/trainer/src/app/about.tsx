@@ -1,12 +1,12 @@
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text } from 'react-native';
 
 /** The Chromatic Notation Configurator, where a notation is designed. */
 export const CONFIGURATOR_URL = 'https://configurator.darndestdabbler.org/';
 
-/** What the trainer does, and where a notation of your own is made. */
+/** What the trainer does, and where a notation of your own is made; it scrolls, so a short window reads it all. */
 export default function AboutScreen() {
   return (
-    <View style={styles.screen}>
+    <ScrollView testID="about-screen" contentContainerStyle={styles.screen}>
       <Text style={styles.text}>
         The Chromatic Notation Trainer teaches you to read music written in a chromatic notation, where each of the
         twelve semitones has its own place on the staff.
@@ -34,12 +34,12 @@ export default function AboutScreen() {
       <Text accessibilityRole="link" style={styles.link} onPress={() => void Linking.openURL(CONFIGURATOR_URL)}>
         {CONFIGURATOR_URL}
       </Text>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, gap: 12, padding: 16 },
+  screen: { gap: 12, padding: 16 },
   text: { fontSize: 16, lineHeight: 22 },
   link: { fontSize: 16, color: '#1e63b5', textDecorationLine: 'underline' },
 });

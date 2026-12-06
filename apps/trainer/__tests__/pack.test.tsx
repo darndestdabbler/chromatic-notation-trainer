@@ -1,6 +1,7 @@
 import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
 import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import PackScreen from '../src/app/pack';
 import { BUNDLED_PACK, BUNDLED_PACKS, PACK_URLS, packs } from '../src/pack/packStore';
@@ -120,4 +121,37 @@ test('each suggested site URL is a built pack’s homepage and loads that pack t
     expect(packs.get().pack.url).toBe(url);
     expect(packs.get().pack.manifest).toMatchObject({ id, name, built: { configurator: '1.2.0' } });
   }
+});
+
+/** A host element of the rendered tree: its props and its children. */
+type Host = { props: { style?: unknown }; children: (Host | string)[] };
+/** Every width in pixels a style under `node` sets. */
+const widths = (node: Host): number[] => [
+  StyleSheet.flatten(node.props.style as never)?.width,
+  ...node.children.flatMap((c) => (typeof c === 'string' ? [] : widths(c))),
+].filter((w): w is number => typeof w === 'number');
+/** A phone on its side. */
+const LANDSCAPE = { width: 640, height: 360, scale: 1, fontScale: 1 };
+/** Runs `body` on a 640 by 360 window, and puts the window back after it, whether or not it passes. */
+async function onLandscape(body: () => Promise<void>) {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  Dimensions.set({ window: LANDSCAPE, screen: LANDSCAPE });
+  try {
+    await body();
+  } finally {
+    await act(() => Dimensions.set(before));
+  }
+}
+
+test('on a 640 by 360 window the pack screen scrolls, every pack, the field, the URLs and Load on it, no width wider than the window', async () => {
+  await onLandscape(async () => {
+    await render(<PackScreen />);
+    const scroll = screen.getByTestId('pack-screen');
+    expect(scroll.props.horizontal).toBeFalsy();
+    for (const p of BUNDLED_PACKS) expect(within(scroll).getByRole('button', { name: `Use ${p.manifest.name}` })).toBeTruthy();
+    for (const p of PACK_URLS) expect(within(scroll).getByRole('button', { name: p.name })).toBeTruthy();
+    expect(within(scroll).getByLabelText('Pack URL')).toBeTruthy();
+    expect(within(scroll).getByRole('button', { name: /^(Load|Loading…)$/ })).toBeTruthy();
+    for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
+  });
 });

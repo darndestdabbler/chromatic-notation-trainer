@@ -1,7 +1,7 @@
 import Slider from '@react-native-community/slider';
 import { router } from 'expo-router';
 import type { LeadIn } from '@cnt/core';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { SPEEDS } from '@/player/exercisePlayer';
 import { INSTRUMENTS, settings, useSettings, type Mode } from '@/settings/settingsStore';
@@ -18,13 +18,14 @@ const LEAD_INS: [LeadIn, string][] = [
 /**
  * The settings this device keeps: the practice mode, the instrument, the
  * player's speed, the count-in's length and the palette, and the way to the
- * pack screen.
+ * pack screen. It scrolls, so a short window (a phone on its side) reaches
+ * every setting.
  */
 export default function SettingsScreen() {
   const { mode, instrument, speed, leadIn, colourblindSafe } = useSettings();
 
   return (
-    <View style={styles.screen}>
+    <ScrollView testID="settings-screen" contentContainerStyle={styles.screen}>
       <View style={styles.row}>
         <Text style={styles.label}>Practise</Text>
         {MODES.map(([value, label]) => (
@@ -83,7 +84,7 @@ export default function SettingsScreen() {
         <Text style={styles.label}>Notation</Text>
         <Choice label="Notation pack" onPress={() => router.push('/pack')} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -101,7 +102,7 @@ function Choice({ label, selected = false, onPress }: { label: string; selected?
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, gap: 20, padding: 16 },
+  screen: { gap: 20, padding: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   label: { fontSize: 16, minWidth: 120 },
   slider: { width: 180, height: 40 },

@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { Dimensions, Linking, StyleSheet } from 'react-native';
 
 import AboutScreen, { CONFIGURATOR_URL } from '../src/app/about';
 
@@ -36,4 +36,36 @@ test('about says what the trainer does and links to the Configurator', async () 
   await fireEvent.press(link);
   expect(open).toHaveBeenCalledWith(CONFIGURATOR_URL);
   open.mockRestore();
+});
+
+/** A host element of the rendered tree: its props and its children. */
+type Host = { props: { style?: unknown }; children: (Host | string)[] };
+/** Every width in pixels a style under `node` sets. */
+const widths = (node: Host): number[] => [
+  StyleSheet.flatten(node.props.style as never)?.width,
+  ...node.children.flatMap((c) => (typeof c === 'string' ? [] : widths(c))),
+].filter((w): w is number => typeof w === 'number');
+/** A phone on its side. */
+const LANDSCAPE = { width: 640, height: 360, scale: 1, fontScale: 1 };
+/** Runs `body` on a 640 by 360 window, and puts the window back after it, whether or not it passes. */
+async function onLandscape(body: () => Promise<void>) {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  Dimensions.set({ window: LANDSCAPE, screen: LANDSCAPE });
+  try {
+    await body();
+  } finally {
+    await act(() => Dimensions.set(before));
+  }
+}
+
+test("on a 640 by 360 window about scrolls, its words and the Configurator's link on it, no width wider than the window", async () => {
+  await onLandscape(async () => {
+    await render(<AboutScreen />);
+    const scroll = screen.getByTestId('about-screen');
+    expect(scroll.props.horizontal).toBeFalsy();
+    expect(within(scroll).getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
+    expect(within(scroll).getByText(/Switch between them in Settings/)).toBeTruthy();
+    expect(within(scroll).getByRole('link', { name: CONFIGURATOR_URL })).toBeTruthy();
+    for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
+  });
 });

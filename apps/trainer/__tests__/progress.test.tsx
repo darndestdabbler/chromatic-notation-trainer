@@ -1,6 +1,7 @@
 import { curriculum, programPlaces } from '@cnt/core';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import ProgressScreen from '../src/app/progress';
 import { DEFAULT_SETTINGS, placeLabel, settings } from '../src/settings/settingsStore';
@@ -85,4 +86,36 @@ test('Reset asks first; Cancel keeps everything, and Reset clears the marks and 
   expect(screen.queryByText('✓')).toBeNull();
   expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
   expect(button(seriesPlace(1)).props.accessibilityState.selected).toBe(true);
+});
+
+/** A host element of the rendered tree: its props and its children. */
+type Host = { props: { style?: unknown }; children: (Host | string)[] };
+/** Every width in pixels a style under `node` sets. */
+const widths = (node: Host): number[] => [
+  StyleSheet.flatten(node.props.style as never)?.width,
+  ...node.children.flatMap((c) => (typeof c === 'string' ? [] : widths(c))),
+].filter((w): w is number => typeof w === 'number');
+/** A phone on its side. */
+const LANDSCAPE = { width: 640, height: 360, scale: 1, fontScale: 1 };
+/** Runs `body` on a 640 by 360 window, and puts the window back after it, whether or not it passes. */
+async function onLandscape(body: () => Promise<void>) {
+  const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  Dimensions.set({ window: LANDSCAPE, screen: LANDSCAPE });
+  try {
+    await body();
+  } finally {
+    await act(() => Dimensions.set(before));
+  }
+}
+
+test('on a 640 by 360 window progress scrolls, every place of the map and Reset progress on it, no width wider than the window', async () => {
+  await onLandscape(async () => {
+    await render(<ProgressScreen />);
+    const scroll = screen.getByTestId('progress-screen');
+    expect(scroll.props.horizontal).toBeFalsy();
+    expect(within(scroll).getByText('Series 1 · bar 1 of 8')).toBeTruthy();
+    for (const place of programPlaces()) expect(within(scroll).getByRole('button', { name: placeLabel(place) })).toBeTruthy();
+    expect(within(scroll).getByRole('button', { name: 'Reset progress' })).toBeTruthy();
+    for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
+  });
 });

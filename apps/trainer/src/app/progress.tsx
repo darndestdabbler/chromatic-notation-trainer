@@ -30,7 +30,7 @@ export default function ProgressScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScrollView testID="progress-screen" contentContainerStyle={styles.screen}>
       <Text style={styles.heading}>Training program</Text>
       <Text style={styles.place}>{groupInWords(groups, group, series.id)}</Text>
       <Text style={styles.detail}>

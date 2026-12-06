@@ -94,6 +94,8 @@ const PAD = 16;
 const METRONOME_PIXELS = 32;
 /** The scale card's padding. */
 const CARD_PAD = 12;
+/** The landscape sheet's share of the window's width: frame 10 of docs/planning/mockups/landscape.svg, 280 of 640 pixels. */
+export const SHEET_SHARE = 280 / 640;
 /**
  * The spacing a two-bar group's notes are set at, a series' (Demo 7) or a song's (Demo 9), a fraction of a one-bar
  * group's: closer, so its two bars are drawn larger in the room. The core holds it no closer than keeps the notes clear
@@ -474,6 +476,24 @@ export default function PracticeScreen() {
     setMenuOpen(false);
     router.push(path);
   };
+  /**
+   * Opens the menu, the instruments, the rows or the places by `show`. In landscape they open one at a time in the
+   * sheet, over a stopped screen: opening one pauses and closes any other.
+   */
+  const openList = (show: () => void) => {
+    if (wide) {
+      dispatch({ type: 'pause' });
+      closeSheet();
+    }
+    show();
+  };
+  /** Closes the sheet, whichever is open in it, leaving the place where it was. */
+  const closeSheet = () => {
+    setMenuOpen(false);
+    setChoosingInstrument(false);
+    setRowsOpen(false);
+    setChoosingPlace(false);
+  };
 
   // The screen's parts, laid out as a column in portrait and by the landscape regions in a wide window.
   const menuList = menuOpen && (
@@ -488,19 +508,19 @@ export default function PracticeScreen() {
       accessibilityRole="button"
       accessibilityLabel="Menu"
       accessibilityState={{ expanded: menuOpen }}
-      onPress={() => setMenuOpen(!menuOpen)}
+      onPress={() => (menuOpen ? setMenuOpen(false) : openList(() => setMenuOpen(true)))}
       style={[styles.menuButton, wide && styles.compactButton]}>
       <Text style={styles.glyph}>☰</Text>
     </Pressable>
   );
-  const openRows = () => setRowsOpen(true);
+  const openRows = () => openList(() => setRowsOpen(true));
   const rows = <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={() => setRowsOpen(false)} />;
   const instrumentChip = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Instrument: ${instrument.name}`}
       accessibilityState={{ expanded: choosingInstrument }}
-      onPress={() => setChoosingInstrument(!choosingInstrument)}
+      onPress={() => (choosingInstrument ? setChoosingInstrument(false) : openList(() => setChoosingInstrument(true)))}
       style={[styles.chip, wide && styles.chipCompact]}>
       <Text style={styles.chipText}>{instrument.name} ▾</Text>
     </Pressable>
@@ -529,7 +549,7 @@ export default function PracticeScreen() {
         accessibilityLabel={`Place: ${bar}`}
         accessibilityHint="Opens the program's series and songs"
         accessibilityState={{ expanded: choosingPlace }}
-        onPress={() => setChoosingPlace(true)}
+        onPress={() => openList(() => setChoosingPlace(true))}
         style={[styles.place, wide && styles.placeCompact]}>
         <Text style={styles.bar}>{bar}</Text>
         <Text style={styles.bar}>▾</Text>
@@ -586,7 +606,8 @@ export default function PracticeScreen() {
       series={card}
       range={range}
       speed={state.speed}
-      width={column - 2 * PAD}
+      // In landscape the card fills the window.
+      width={(regions ? (view ?? windowSize).width : column) - 2 * PAD}
       unit={unit}
       onStart={startSeries}
     />
@@ -690,9 +711,19 @@ export default function PracticeScreen() {
       />
     </View>
   );
-  // The program's places over the screen, the current one marked; a press outside the list closes it.
+  // The program's places, the current one marked.
+  const placeList = PLACES.map((place) => (
+    <ListItem
+      key={placeLabel(place)}
+      label={placeLabel(place)}
+      selected={place.series === state.series && (place.song ?? null) === (state.song ?? null)}
+      marked={isGotIt(stored.gotIt, place)}
+      onPress={() => goToPlace(place)}
+    />
+  ));
+  // In portrait the places open over the screen; a press outside the list closes it. In landscape they open in the sheet.
   const places = (
-    <Modal transparent visible={choosingPlace} animationType="none" onRequestClose={() => setChoosingPlace(false)}>
+    <Modal transparent visible={choosingPlace && !wide} animationType="none" onRequestClose={() => setChoosingPlace(false)}>
       <View style={styles.overlay}>
         <Pressable
           accessibilityRole="button"
@@ -701,17 +732,7 @@ export default function PracticeScreen() {
           style={StyleSheet.absoluteFill}
         />
         <View style={[styles.places, { width: Math.min(column, COLUMN_PIXELS) - 2 * PAD }]}>
-          <ScrollView>
-            {PLACES.map((place) => (
-              <ListItem
-                key={placeLabel(place)}
-                label={placeLabel(place)}
-                selected={place.series === state.series && (place.song ?? null) === (state.song ?? null)}
-                marked={isGotIt(stored.gotIt, place)}
-                onPress={() => goToPlace(place)}
-              />
-            ))}
-          </ScrollView>
+          <ScrollView>{placeList}</ScrollView>
         </View>
       </View>
     </Modal>
@@ -738,28 +759,38 @@ export default function PracticeScreen() {
       </Text>
     );
     const { topBar, staff, graph: graphRegion, instrument: strip, transport: side } = regions;
-    const sheetOpen = menuOpen || choosingInstrument || (alaCarte && rowsOpen);
+    // The one sheet and what is open in it: the menu, the instruments, the exercise's rows or the program's places.
+    const [sheetTitle, sheetBody] = menuOpen
+      ? ['Menu', menuList]
+      : choosingInstrument
+        ? ['Instrument', instrumentList]
+        : alaCarte && rowsOpen
+          ? ['Exercise', rows]
+          : choosingPlace
+            ? ['Places', placeList]
+            : [undefined, undefined];
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.wide} onLayout={(e) => setView(e.nativeEvent.layout)}>
-          <View style={{ width: topBar.width }}>
-            {/* The top line: the banner's title, the place, the pass's words and the screen's chips, scrolling sideways where it is wider. */}
-            <ScrollView horizontal style={{ height: topBar.height, flexGrow: 0 }} contentContainerStyle={styles.topBar}>
-              {banner}
-              {place}
-              {card === undefined && instruction}
-              {instrumentChip}
-              {metronome}
-              {gotItChip}
-              {newChip}
-              {alaCarte && <Chip label="Change" compact onPress={openRows} />}
-              {songChips}
-              {menuButton}
-            </ScrollView>
-            {card !== undefined ? (
-              <ScrollView style={{ height: staff.height + graphRegion.height + strip.height }}>{scaleCard}</ScrollView>
-            ) : (
-              <>
+          {card !== undefined ? (
+            // The scale card fills the window; its own start moves on from it.
+            <ScrollView contentContainerStyle={styles.cardWide}>{scaleCard}</ScrollView>
+          ) : (
+            <>
+              <View style={{ width: topBar.width }}>
+                {/* The top line: the banner's title, the place, the pass's words and the screen's chips, scrolling sideways where it is wider. */}
+                <ScrollView horizontal style={{ height: topBar.height, flexGrow: 0 }} contentContainerStyle={styles.topBar}>
+                  {banner}
+                  {place}
+                  {instruction}
+                  {instrumentChip}
+                  {metronome}
+                  {gotItChip}
+                  {newChip}
+                  {alaCarte && <Chip label="Change" compact onPress={openRows} />}
+                  {songChips}
+                  {menuButton}
+                </ScrollView>
                 {/* The staff and its graph under it; a song's two staves, taller than one, scroll. */}
                 <ScrollView
                   style={{ height: staff.height + graphRegion.height, flexGrow: 0 }}
@@ -767,18 +798,27 @@ export default function PracticeScreen() {
                   {staves}
                 </ScrollView>
                 <View style={[styles.strip, styles.stripWide, { height: strip.height }]}>{fingeringPicture}</View>
-              </>
-            )}
-            {/* The menu, the instruments and the rows open under the top line, over the screen. */}
-            {sheetOpen && (
-              <ScrollView style={[styles.sheet, { top: topBar.height, maxHeight: staff.height + graphRegion.height + strip.height }]}>
-                {menuList}
-                {instrumentList}
-                {alaCarte && rowsOpen && rows}
-              </ScrollView>
-            )}
-          </View>
-          <View style={{ width: side.width }}>{transport}</View>
+              </View>
+              <View style={{ width: side.width }}>{transport}</View>
+            </>
+          )}
+          {/* The sheet from the right over the stopped screen, the transport too (the mockup's frame 10). */}
+          {sheetTitle && (
+            <>
+              <View style={styles.scrim} />
+              <View testID="sheet" style={[styles.sheet, { width: (view ?? windowSize).width * SHEET_SHARE }]}>
+                <View style={styles.sheetHeader}>
+                  <Text testID="sheet-title" style={styles.sheetTitle}>
+                    {sheetTitle}
+                  </Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={closeSheet} style={styles.sheetClose}>
+                    <Text style={styles.glyph}>✕</Text>
+                  </Pressable>
+                </View>
+                <ScrollView>{sheetBody}</ScrollView>
+              </View>
+            </>
+          )}
         </View>
         {places}
       </SafeAreaView>
@@ -1570,14 +1610,12 @@ const styles = StyleSheet.create({
   measureWide: { paddingVertical: 0 },
   stavesWide: { flexGrow: 1, justifyContent: 'center' },
   stripWide: { alignItems: 'center', justifyContent: 'center' },
-  sheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    paddingVertical: 8,
-    backgroundColor: '#ffffff',
-    borderBottomWidth: 1,
-    borderColor: '#cccccc',
-  },
+  cardWide: { paddingBottom: PAD },
+  // The sheet from the right, the window's height, over the screen dimmed by the scrim (the mockup's frame 10).
+  scrim: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(0, 0, 0, 0.28)' },
+  sheet: { position: 'absolute', top: 0, bottom: 0, right: 0, backgroundColor: '#ffffff' },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: PAD, paddingRight: 4 },
+  sheetTitle: { fontSize: 15, fontWeight: '700' },
+  sheetClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   transportColumn: { flex: 1, alignItems: 'center', justifyContent: 'space-evenly', paddingVertical: 4 },
 });

@@ -1,18 +1,20 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { BUNDLED_PACKS, PACK_URLS, packs, usePack } from '@/pack/packStore';
 
 /**
  * Choose the notation pack: one bundled with the app, or one loaded by URL;
- * a pack that fails to load leaves the current one in use.
+ * a pack that fails to load leaves the current one in use. It scrolls, so a
+ * short window reaches Load and the error under it; a tap on a button reaches
+ * it with the field's keyboard up.
  */
 export default function PackScreen() {
   const { pack, error, loading } = usePack();
   const [url, setUrl] = useState(pack.url);
 
   return (
-    <View style={styles.screen}>
+    <ScrollView testID="pack-screen" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.screen}>
       <Text style={styles.current}>Current pack: {pack.manifest.name}</Text>
       <Text style={styles.detail}>{pack.url}</Text>
 
@@ -55,7 +57,7 @@ export default function PackScreen() {
           Could not load that pack: {error}
         </Text>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -73,7 +75,7 @@ function Button({ label, disabled, onPress }: { label: string; disabled?: boolea
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, gap: 12, padding: 16 },
+  screen: { gap: 12, padding: 16 },
   current: { fontSize: 20, fontWeight: '600' },
   detail: { fontSize: 14, color: '#555555' },
   heading: { fontSize: 16, fontWeight: '600', marginTop: 12 },

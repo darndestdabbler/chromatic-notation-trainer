@@ -32,7 +32,7 @@ import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
-import PracticeScreen, { COLUMN_PIXELS, MANUAL_TOUCH } from '../src/app/index';
+import PracticeScreen, { COLUMN_PIXELS, MANUAL_TOUCH, SHEET_SHARE } from '../src/app/index';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
 import {
   BEAT_NUMBER_PIXELS,
@@ -1728,14 +1728,13 @@ test('a scale of eight exactly as wide as the card is one bar; a pixel wider, tw
   await act(() => packs.choose(kite));
   // On the Kite staff, whose units are whole: the scale's one bar is 118 wide. A window this short is landscape (session
   // 75): at 880/3 high the staff region is 108 high, the tallest one-staff place's 36 semitones at 3 pixels, so a
-  // semitone is 3 pixels and the scale's bar 354; a window 450 wide leaves the staff region 386, a card 354 wide.
+  // semitone is 3 pixels and the scale's bar 354; in landscape the card fills the window (session 76), so a window 386
+  // wide makes a card 354 wide.
   const height = 880 / 3;
-  const { staff } = landscapeRegions({ width: 450, height });
-  expect(staff.width).toBeCloseTo(386);
-  expect(landscapeSemitonePixels(staff, 16)).toBeCloseTo(3);
+  for (const width of [386, 385]) expect(landscapeSemitonePixels(landscapeRegions({ width, height }).staff, 16)).toBeCloseTo(3);
   for (const [width, bars] of [
-    [450, 1],
-    [449, 2],
+    [386, 1],
+    [385, 2],
   ]) {
     const size = { width, height, scale: 1, fontScale: 1 };
     await act(() => Dimensions.set({ window: size, screen: size }));
@@ -2422,7 +2421,7 @@ test('on a 640 by 360 phone every control of the portrait screen is there, the t
     expect(boxAround('Menu', transport.width)).toBeUndefined();
     expect(StyleSheet.flatten(column.parent!.props.style)).toMatchObject({ flexDirection: 'row' });
     expect(column.parent!.children.at(-1)).toBe(column);
-    // The menu opens under the top line.
+    // The menu opens in the sheet.
     await press('Menu');
     expect(button('Settings')).toBeTruthy();
     await screen.unmount();
@@ -2437,6 +2436,90 @@ test('on a 640 by 360 phone every control of the portrait screen is there, the t
     expect(button('New')).toBeTruthy();
     await press('Change');
     expect(screen.getByText('Note count')).toBeTruthy();
+  });
+});
+
+/** The landscape sheet's title, checked at the right edge, the window's height and SHEET_SHARE of its width. */
+function sheetTitle() {
+  const sheet = screen.getByTestId('sheet');
+  expect(StyleSheet.flatten(sheet.props.style)).toMatchObject({
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: 0,
+    width: LANDSCAPE.width * SHEET_SHARE,
+  });
+  return screen.getByTestId('sheet-title').props.children;
+}
+
+test('on a 640 by 360 phone the Menu, the instrument, the place and Change each open the sheet at the right, its title on it, and its ✕ closes it', async () => {
+  await onWindow(LANDSCAPE, async () => {
+    await act(() => settings.update({ series: 5, group: 2 }));
+    await renderPractice();
+    const opens: [string | RegExp, string, string][] = [
+      ['Menu', 'Menu', 'Settings'],
+      ['Instrument: Piano', 'Instrument', 'Mandolin'],
+      [/^Place: /, 'Places', seriesPlace(12)],
+    ];
+    for (const [name, title, inside] of opens) {
+      expect(screen.queryByTestId('sheet')).toBeNull();
+      await press(name);
+      expect(sheetTitle()).toBe(title);
+      expect(button(inside)).toBeTruthy();
+      await press('Close');
+      expect(screen.queryByTestId('sheet')).toBeNull();
+      expect(screen.queryByRole('button', { name: inside })).toBeNull();
+    }
+    // The places open in the sheet, not over the screen as in portrait.
+    expect(screen.queryByRole('button', { name: 'Close the places' })).toBeNull();
+    // One at a time: the instrument, opened with the menu open, takes the menu's place.
+    await press('Menu');
+    await press('Instrument: Piano');
+    expect(sheetTitle()).toBe('Instrument');
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+    await screen.unmount();
+    // À la carte's Change opens the exercise's rows.
+    await renderAlaCarte();
+    await press('Change');
+    expect(sheetTitle()).toBe('Exercise');
+    expect(button('Beamed eighths')).toBeTruthy();
+    await press('Close');
+    expect(screen.queryByTestId('sheet')).toBeNull();
+  });
+});
+
+test('on a 640 by 360 phone opening the sheet while playing pauses, and closing it by ✕ leaves the place as it was', async () => {
+  await onWindow(LANDSCAPE, async () => {
+    await act(() => settings.update({ series: 5, group: 2 }));
+    await renderPractice();
+    for (const name of ['Menu', 'Instrument: Piano', /^Place: /]) {
+      await press('Play');
+      expect(button('Pause')).toBeTruthy();
+      await press(name);
+      // The transport is under the sheet, and shows Play: the screen is stopped.
+      expect(button('Play')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+      await press('Close');
+      expect(screen.getByText('Series 5 · bar 3 of 4')).toBeTruthy();
+      expect(settings.get()).toMatchObject({ series: 5, song: null, group: 2 });
+    }
+  });
+});
+
+test('on a 640 by 360 phone the scale card, reached by Next, fills the window with no top line or transport; its start moves on', async () => {
+  await onWindow(LANDSCAPE, async () => {
+    await renderMarysEnd();
+    await press('Next');
+    const title = screen.getByText('The chromatic scale');
+    let card = title.parent;
+    while (card && StyleSheet.flatten(card.props.style)?.width === undefined) card = card.parent;
+    expect(StyleSheet.flatten(card!.props.style).width).toBe(LANDSCAPE.width - 2 * 16);
+    for (const name of ['Menu', 'Play', 'Back', /^Passes: /, /^Speed /]) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+    await press('Start series 8');
+    expect(screen.getByText('Series 8 · bar 1 of 13')).toBeTruthy();
+    expect(button('Play')).toBeTruthy();
   });
 });
 
