@@ -1784,9 +1784,9 @@
     {
       "number": 82,
       "title": "The guiano in the core (V10 S7)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-06T20:38:32.374000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-06T20:49:07.712000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
