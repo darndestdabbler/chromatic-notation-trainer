@@ -21,6 +21,7 @@ import {
   songIn as songInCore,
   songParts,
   songs,
+  tape as tapeOf,
   type ExerciseParams,
   type Part,
   type Phrase,
@@ -33,7 +34,14 @@ import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
-import PracticeScreen, { COLUMN_PIXELS, MANUAL_TOUCH, SHEET_SHARE } from '../src/app/index';
+import PracticeScreen, {
+  COLUMN_PIXELS,
+  MANUAL_TOUCH,
+  SHEET_SHARE,
+  songSpacing,
+  TWO_BAR_SPACING,
+} from '../src/app/index';
+import { PLAYHEAD_SHARE } from '../src/layout/Tape';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
 import {
   BEAT_NUMBER_PIXELS,
@@ -2809,45 +2817,36 @@ test("a la carte the rhythm row offers the later series' rhythm types: each draw
   expect(button('Fewer notes').props.accessibilityState.disabled).toBeFalsy();
   expect(button('More notes').props.accessibilityState.disabled).toBeFalsy();
 });
-/** The touch instrument's buttons, by written pitch, low to high; none where it is not drawn. */
-function touchKeys(): number[] {
-  const drawn = screen.queryByTestId('touch');
-  if (!drawn) return [];
-  return [...(drawn.props as Drawn).xml.matchAll(/<g id="touch-(\d+)"/g)].map((m) => Number(m[1]));
+/** The guiano's drawing, or none where it is not drawn. */
+const guiano = () => (screen.queryByTestId('touch')?.props as Drawn | undefined)?.xml;
+/** The guiano's buttons' pitch classes and its strings' Cs, as drawn. */
+function guianoParts(): { buttons: number[]; strings: number[] } {
+  const xml = guiano() ?? '';
+  return {
+    buttons: [...xml.matchAll(/<g id="guiano-(\d+)"/g)].map((m) => Number(m[1])),
+    strings: [...xml.matchAll(/<g id="guiano-string-(\d+)"/g)].map((m) => Number(m[1])),
+  };
 }
 const PORTRAIT = { width: 360, height: 640 };
 
-test.each([
-  ['640 by 360', LANDSCAPE, 76],
-  ['360 by 640', PORTRAIT, 72],
-] as const)('with Touch chosen on a %s phone the strip is the touch instrument from C4, not a fingering picture', async (_, window, highest) => {
-  await onWindow(window, async () => {
+test('with Touch chosen on a 360 by 640 phone the strip is the guiano, twelve buttons and three strings, not a fingering picture', async () => {
+  await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
     expect(button('Instrument: Touch')).toBeTruthy();
     expect(screen.queryByTestId('fingering')).toBeNull();
-    const keys = touchKeys();
-    expect(keys[0]).toBe(60);
-    expect(keys.at(-1)).toBe(highest);
-    expect(keys).toHaveLength(highest - 60 + 1);
+    expect(screen.queryByTestId('touch-turn')).toBeNull();
+    expect(guianoParts()).toEqual({ buttons: Array.from({ length: 12 }, (_, pc) => pc), strings: [48, 60, 72] });
   });
 });
 
-test("Touch's range is set before the count-in and stays through the pass", async () => {
-  await onWindow(PORTRAIT, async () => {
+test('with Touch chosen on a 640 by 360 phone the strip says to turn the phone to portrait, and draws no guiano', async () => {
+  await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
-    await renderQuarters();
-    const before = touchKeys();
-    expect(before).toEqual(Array.from({ length: 13 }, (_, i) => 60 + i));
-    await press('Play');
-    const lit = new Set<string>();
-    for (let t = 0; t < (IN + 8) * 1000; t += 250) {
-      await advance(250);
-      lit.add(measure().xml);
-      expect(touchKeys()).toEqual(before);
-    }
-    // The pass lit its notes one after another while the range stood still.
-    expect(lit.size).toBeGreaterThan(4);
+    await renderPractice();
+    expect(guiano()).toBeUndefined();
+    expect(screen.queryByTestId('fingering')).toBeNull();
+    expect(screen.getByTestId('touch-turn').props.children).toBe('Turn the phone to portrait to play Touch');
   });
 });
 
@@ -2861,7 +2860,7 @@ test("Touch sounds and preloads the piano's bank", async () => {
   expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
 });
 
-test("Touch's faces are offered in the instrument list with Touch chosen, and each redraws the strip", async () => {
+test("Touch's faces are offered in the instrument list with Touch chosen, and each redraws the guiano", async () => {
   await renderPractice();
   await press('Instrument: Piano');
   expect(button('Touch')).toBeTruthy();
@@ -2869,8 +2868,8 @@ test("Touch's faces are offered in the instrument list with Touch chosen, and ea
   await press('Touch');
   expect(settings.get().instrument).toBe('touch');
   // Heads on a staff by default: each button clipped to its slice of the staff.
-  const xml = () => (screen.getByTestId('touch').props as Drawn).xml;
-  expect(xml()).toMatch(/clip-path="url\(#touch-button\)"/);
+  const xml = () => guiano()!;
+  expect(xml()).toMatch(/clip-path="url\(#guiano-button\)"/);
   const faces: [string, (svg: string) => boolean][] = [
     ['Letters', (svg) => svg.includes('class="colour"') && !svg.includes('clip-path')],
     ['Large heads', (svg) => !svg.includes('class="colour"') && !svg.includes('clip-path')],
@@ -2888,7 +2887,7 @@ test("Touch's faces are offered in the instrument list with Touch chosen, and ea
   expect(settings.get().touchFace).toBe('staff');
 });
 
-test("on a 640 by 360 phone Touch's faces are chosen in the sheet", async () => {
+test("on a 640 by 360 phone Touch's faces are still chosen in the sheet", async () => {
   await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ instrument: 'touch', series: 5, group: 2 }));
     await renderPractice();
@@ -2897,41 +2896,32 @@ test("on a 640 by 360 phone Touch's faces are chosen in the sheet", async () => 
     await press('Letters');
     expect(screen.queryByTestId('sheet')).toBeNull();
     expect(settings.get().touchFace).toBe('letters');
-    expect((screen.getByTestId('touch').props as Drawn).xml).toMatch(/class="colour"/);
   });
 });
 
-test("under Touch a song's part the strip does not hold is not offered, and the screen says to turn the phone where landscape holds it", async () => {
-  // Mary had a little lamb in G: the root on G3 fits from C3 in portrait; the fifth's D4, the roots' and the
-  // melody's (G4 to D5) do not, and landscape holds each.
+test("under Touch every part of a song is offered, and Yankee Doodle's melody in G is drawn on the guiano", async () => {
+  // Mary had a little lamb in G: the Part chip steps through all four parts, as for any instrument.
   await act(() => settings.update({ instrument: 'touch', series: 7, song: MARY, group: 0, songKey: 'G', songPart: 'root' }));
   await onWindow(PORTRAIT, async () => {
     await renderPractice();
-    expect(touchKeys()[0]).toBe(48);
-    await press('Part: Root');
-    expect(settings.get().songPart).toBe('root');
-    expect(button('Part: Root')).toBeTruthy();
-    // The melody kept, the part in hand: never transposed, the strip says to turn the phone.
-    await act(() => settings.update({ songPart: 'melody' }));
-    expect(button('Part: Melody')).toBeTruthy();
-    expect(screen.queryByTestId('touch')).toBeNull();
-    expect(screen.getByTestId('touch-unfit').props.children).toBe('Turn the phone to landscape to play this part on Touch');
+    for (const [caption, next] of [
+      ['Root', 'root-and-fifth'],
+      ['Root and fifth', 'roots'],
+      ['Roots (I, IV, V)', 'melody'],
+      ['Melody', 'root'],
+    ] as const) {
+      await press(`Part: ${caption}`);
+      expect(settings.get().songPart).toBe(next);
+    }
     await screen.unmount();
   });
-  await onWindow(LANDSCAPE, async () => {
-    await renderPractice();
-    expect(touchKeys()).toEqual(Array.from({ length: 17 }, (_, i) => 60 + i));
-    await press('Part: Melody');
-    expect(settings.get().songPart).toBe('root');
-    await press('Part: Root');
-    expect(settings.get().songPart).toBe('root-and-fifth');
-    await screen.unmount();
-  });
-  // Yankee Doodle's melody in C, E3 to F4, from C3 is wider than either strip.
-  await act(() => settings.update({ series: 15, song: 'yankee-doodle', songKey: 'C', songPart: 'melody' }));
+  // Yankee Doodle's melody in G, B3 to C5, which session 81's strip could not hold.
+  await act(() => settings.update({ series: 15, song: 'yankee-doodle', songKey: 'G', songPart: 'melody' }));
   await onWindow(PORTRAIT, async () => {
     await renderPractice();
-    expect(screen.getByTestId('touch-unfit').props.children).toBe('This part is too wide for Touch');
+    expect(button('Part: Melody')).toBeTruthy();
+    expect(guianoParts().strings).toEqual([48, 60, 72]);
+    expect(screen.queryByTestId('touch-turn')).toBeNull();
   });
 });
 
@@ -2946,13 +2936,15 @@ const fingeringMarked = () => {
   const { xml } = screen.getByTestId('fingering').props as { xml: string };
   return xml.includes(`fill="${KEY_COLOURS.pressed}"`) || /<circle id="fret-/.test(xml);
 };
-/** The touch buttons ringed as the hint, by written pitch. */
+/** The guiano's buttons and strings ringed as the hint, by their ids (a pitch class, or string-<its C>). */
 const touchHinted = () =>
-  (screen.getByTestId('touch').props as Drawn).xml
-    .split('<g id="touch-')
+  guiano()!
+    .split('<g id="guiano-')
     .slice(1)
-    .filter((button) => button.includes('class="hint"'))
-    .map((button) => parseInt(button, 10));
+    .filter((cell) => cell.includes('class="hint"'))
+    .map((cell) => cell.slice(0, cell.indexOf('"')));
+/** A written pitch's ring on the guiano: its pitch class's button and its octave's string. */
+const ringFor = (midi: number) => [String(midi % 12), `string-${midi - (midi % 12)}`];
 /**
  * From just after beat `beat` of Listen's bars is heard, on to just after Your turn's first beat is heard: a second at
  * a time, so the screen renders Your turn's pass before its frames tick it.
@@ -2986,18 +2978,33 @@ test.each(['piano', 'mandolin'] as const)(
   },
 );
 
-test('under Touch the button of the note heard is ringed in Listen, and none in Your turn', async () => {
+test("under Touch the guiano rings the note heard's button and its octave's string in Listen, and nothing in Your turn", async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderQuarters();
     await press('Play');
     await advance(scaleHeard(0, 3) + 20);
     expect(instruction().props.children).toBe('Listen');
-    expect(touchHinted()).toEqual([SCALE()[3]]);
+    expect(touchHinted()).toEqual(ringFor(SCALE()[3]));
     await toYourTurn(3);
     expect(instruction().props.children).toBe('Your turn');
     expect(measure().highlighted).toHaveLength(1);
     expect(touchHinted()).toEqual([]);
+  });
+});
+
+test("under Touch a tap in Your turn goes into Manual Touch and rings the tapped note's button and string", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderQuarters();
+    const drawn = measure();
+    await press('Play');
+    await advance(scaleHeard(0, 0) + 20);
+    await toYourTurn(0);
+    expect(touchHinted()).toEqual([]);
+    await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads[5] - drawn.left) * drawn.scale));
+    expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
+    expect(touchHinted()).toEqual(ringFor(SCALE()[5]));
   });
 });
 
@@ -3012,4 +3019,78 @@ test('a tap in Your turn goes into Manual Touch and marks the tapped note', asyn
   await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads[5] - drawn.left) * drawn.scale));
   expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
   expect(pressedKeys()).toEqual([SCALE()[5]]);
+});
+
+/** The widths of the tape line's bars, in pixels, from one bar line to the next (each bar after the first). */
+function tapeBars(): number[] {
+  const line = measure('tape-line');
+  const barLines = [...line.xml.matchAll(/<line x1="([-\d.e]+)" y1="[^"]+" x2="([-\d.e]+)"/g)]
+    .filter((m) => m[1] === m[2])
+    .map((m) => Number(m[1]));
+  return barLines.slice(1).map((x, i) => (x - barLines[i]) * line.scale);
+}
+
+test.each(songs.map((song) => [song.title, song] as const))(
+  'on a 360 by 640 phone %s, every part, keeps its widest bar in the room right of the playhead: one full bar ahead',
+  async (_, song) => {
+    const room = (1 - PLAYHEAD_SHARE) * Math.min(PORTRAIT.width, COLUMN_PIXELS);
+    await onWindow(PORTRAIT, async () => {
+      for (const songPart of songParts(song.id)) {
+        await act(() => settings.update({ series: song.after, song: song.id, group: 0, songKey: 'C', songPart }));
+        await renderPractice();
+        const bars = tapeBars();
+        expect(bars.length).toBeGreaterThan(0);
+        expect({ part: songPart, widest: Math.max(...bars) <= room + 1e-6 }).toEqual({ part: songPart, widest: true });
+        await screen.unmount();
+      }
+    });
+  },
+);
+
+test("on a 640 by 360 phone a song's tape keeps its two-bar spacing", async () => {
+  await onWindow(LANDSCAPE, async () => {
+    await act(() => settings.update({ series: 15, song: 'yankee-doodle', group: 0, songKey: 'C', songPart: 'melody' }));
+    await renderPractice();
+    const { phrase } = wholeSong('yankee-doodle', 'C', 'melody');
+    expect(measure('tape-line').xml).toBe(tapeOf(BUNDLED_PACKS[1].notation, phrase, TWO_BAR_SPACING).svg);
+  });
+});
+
+/** A tape's drawing's width, in its own units. */
+const tapeUnits = (xml: string) => Number(xml.match(/viewBox="([^"]+)"/)![1].split(' ')[2]);
+
+test("on a 360 by 640 phone Yankee Doodle's melody, the widest bars of any song, keeps two bars' spacing, its staff at one height", async () => {
+  await onWindow(PORTRAIT, async () => {
+    // Series 15's measure, then its song: a semitone is the same height on both.
+    await act(() => settings.update({ series: 15, song: null, group: 0 }));
+    await renderPractice();
+    const { scale } = measure();
+    await act(() => settings.update({ series: 15, song: 'yankee-doodle', group: 0, songKey: 'C', songPart: 'melody' }));
+    const line = measure('tape-line');
+    expect(line.scale).toBeCloseTo(scale, 9);
+    // Its widest bar already fits right of the playhead, so it is set no closer.
+    const { phrase } = wholeSong('yankee-doodle', 'C', 'melody');
+    expect(tapeUnits(line.xml)).toBeCloseTo(tapeUnits(tapeOf(BUNDLED_PACKS[1].notation, phrase, TWO_BAR_SPACING).svg), 9);
+  });
+});
+
+test('songSpacing is two bars\' spacing where the widest bar fits, and else as close as it must be and no closer', () => {
+  const notation = BUNDLED_PACKS[1].notation;
+  // Frère Jacques's root: long notes, whose bars close up with the spacing (a bar of eighths does not).
+  const { phrase } = songIn();
+  const widest = (spacing: number) =>
+    Math.max(...phrase.bars.map((bar) => phraseScene(notation, { ...phrase, bars: [bar] }, Infinity, spacing).lines[0].width));
+  const pad = 2 * notation.staff.semitonesPerStaffSpace;
+  const atTwoBars = widest(TWO_BAR_SPACING) + pad;
+  expect(songSpacing(notation, phrase, atTwoBars)).toBe(TWO_BAR_SPACING);
+  expect(songSpacing(notation, phrase, 2 * atTwoBars)).toBe(TWO_BAR_SPACING);
+  // Room halfway between the widest bar as close as its notes can stand and at two bars' spacing: set closer, the
+  // widest bar then just fitting.
+  const tightest = widest(0) + pad;
+  expect(tightest).toBeLessThan(atTwoBars);
+  const room = (tightest + atTwoBars) / 2;
+  const closer = songSpacing(notation, phrase, room);
+  expect(closer).toBeLessThan(TWO_BAR_SPACING);
+  expect(widest(closer) + pad).toBeLessThanOrEqual(room);
+  expect(widest(closer) + pad).toBeGreaterThan(0.999 * room);
 });

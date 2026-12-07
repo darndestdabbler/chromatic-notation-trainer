@@ -1,17 +1,15 @@
-// The touch instrument: an instrument played on the screen, not a piano
-// keyboard, and one layout whatever it shows. Two rows of buttons in whole
-// tones: the octave's even semitones (C D E F# G# A#) in the lower row, one
-// to a column, and its odd ones (C# D# F G A B) in the upper row, each half a
-// button along to the right of the even semitone below it, so every major
-// scale is the same shape in every key. The octaves are set apart by a space
-// four times the usual before each C and the C sharp over it, and by nothing
-// else. Pitches are written MIDI numbers (60 is middle C).
+// The touch instrument, the guiano: the operator's instrument for two hands
+// (2026-12-06), played on the screen, not a piano keyboard. Twelve buttons of
+// the pitch classes for the left hand, and octave strings for the right
+// thumb: the buttons pick the note's name and a string its octave, as a head
+// gives the pitch class and the staff the octave. It replaced session 79's
+// two rows of buttons in whole tones, whose range had to fit the window.
+// Pitches are written MIDI numbers (60 is middle C).
 //
 // The buttons are drawn from the pack in one of three faces (the mockup's
-// frames 3 to 8): heads on a staff, letters, and large heads. Each button is
-// a `<g id="touch-<midi>">` moved to its place, its drawing in its own
-// units, so a button's drawing is the same wherever it is.
-import type { PitchRange } from "../curriculum/generator";
+// frames 3 to 8): heads on a staff, letters, and large heads. Each button and
+// string is a `<g>` moved to its place, its drawing in its own units, so a
+// drawing is the same wherever it is.
 import type { Key } from "../music/phrase";
 import type { Notation } from "../pack/notation";
 import { quarterNoteScene, resolveHead, type ResolvedHead } from "../notation/scene";
@@ -19,68 +17,12 @@ import { KEY_COLOURS, PRESSED_STROKE } from "./keyboard";
 
 /** The usual space between two buttons, as a share of a button's width: 3 points to 58 (the mockup's). */
 const GAP = 3 / 58;
-/** The space before each C and the C sharp over it: four times the usual. */
-const OCTAVE_GAP = 4 * GAP;
-
-/** One button of the instrument, in the box's units, y growing downwards. */
-export interface TouchButton {
-  midi: number;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+/** The space before the strings: four times the usual. */
+const STRINGS_GAP = 4 * GAP;
 
 const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 
-/**
- * The buttons of the range's pitches fitted to a box: the drawn buttons fill
- * its width, and the two rows, with the usual space between them, its
- * height. A range that is empty or not of whole pitches throws a RangeError.
- */
-export function touchLayout(range: PitchRange, box: { width: number; height: number }): TouchButton[] {
-  const { lowest, highest } = range;
-  if (!Number.isInteger(lowest) || !Number.isInteger(highest) || lowest > highest) {
-    throw new RangeError(`no pitches to lay out: ${lowest} to ${highest}`);
-  }
-  // Each pitch's left edge in button widths, from the column of the even semitone at or below the lowest.
-  const left = new Map<number, number>();
-  const first = lowest - (pitchClass(lowest) % 2);
-  let column = 0;
-  for (let even = first; even <= highest; even += 2) {
-    if (even > first) column += 1 + (pitchClass(even) === 0 ? OCTAVE_GAP : GAP);
-    if (even >= lowest) left.set(even, column);
-    if (even + 1 >= lowest && even + 1 <= highest) left.set(even + 1, column + 0.5);
-  }
-  const edges = [...left.values()];
-  const start = Math.min(...edges);
-  const scale = box.width / (Math.max(...edges) + 1 - start);
-  const rowGap = GAP * scale;
-  const height = (box.height - rowGap) / 2;
-  return [...left.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([midi, x]) => ({
-      midi,
-      x: (x - start) * scale,
-      y: pitchClass(midi) % 2 === 0 ? height + rowGap : 0,
-      width: scale,
-      height,
-    }));
-}
-
-/** The pitch of the button a point is in, or undefined for a point in a space or outside the buttons. */
-export function touchButtonAt(buttons: TouchButton[], point: { x: number; y: number }): number | undefined {
-  return buttons.find(
-    (b) => point.x >= b.x && point.x < b.x + b.width && point.y >= b.y && point.y < b.y + b.height,
-  )?.midi;
-}
-
-// ---- The guiano -------------------------------------------------------------
-// The operator's instrument for two hands (2026-12-06): twelve buttons of the
-// pitch classes for the left hand, and octave strings for the right thumb.
-// The buttons pick the note's name and a string its octave, as a head gives
-// the pitch class and the staff the octave. It replaces the two rows above,
-// which stay only until the app's strip moves to it (session 83).
+// ---- The guiano laid out ----------------------------------------------------
 
 /** The default strings, each by the C it starts on: C3-B3, C4-B4 and C5-B5. */
 export const GUIANO_STRINGS: readonly number[] = [48, 60, 72];
@@ -111,7 +53,7 @@ export interface Guiano {
  * widths wide, one for each C given, the lowest at the bottom.
  */
 export function guianoLayout(box: { width: number; height: number }, strings: readonly number[] = GUIANO_STRINGS): Guiano {
-  const scale = box.width / (GRID.columns + (GRID.columns - 1) * GAP + OCTAVE_GAP + STRINGS_WIDTH);
+  const scale = box.width / (GRID.columns + (GRID.columns - 1) * GAP + STRINGS_GAP + STRINGS_WIDTH);
   const gap = GAP * scale;
   const height = (box.height - (GRID.rows - 1) * gap) / GRID.rows;
   const buttons = Array.from({ length: 12 }, (_, pitchClass) => {
@@ -119,7 +61,7 @@ export function guianoLayout(box: { width: number; height: number }, strings: re
     const row = Math.floor(pitchClass / GRID.columns);
     return { pitchClass, x: column * (scale + gap), y: (GRID.rows - 1 - row) * (height + gap), width: scale, height };
   });
-  const x = GRID.columns * scale + (GRID.columns - 1) * gap + OCTAVE_GAP * scale;
+  const x = GRID.columns * scale + (GRID.columns - 1) * gap + STRINGS_GAP * scale;
   const stringHeight = (box.height - (strings.length - 1) * gap) / strings.length;
   const sorted = [...strings].sort((a, b) => a - b);
   return {
@@ -340,34 +282,6 @@ function svgOf(cells: Cell[], defs: string, drawn: string[]): string {
   );
 }
 
-/**
- * The laid-out buttons drawn as one SVG in a face, from the pack: heads on
- * a staff, each pitch class's crotchet head at its height on one of two
- * slices of the staff that stand still (the octave's lower six semitones
- * and its upper six); letters, the pitch class's letter spelled once from
- * the key on a button of the head's colour, filled for a solid head and
- * outlined for a hollow one, or of KITE_SEQUENCE's where the pack's heads
- * have one colour; or large heads, the head alone, with its letter in a
- * corner unless the pack's twelve heads all differ. A pressed button has
- * the pressed fill behind it and a heavier outline, and the hint is ringed.
- */
-export function touchSvg(
-  buttons: TouchButton[],
-  notation: Notation,
-  face: TouchFace,
-  options: { key: Key; pressed?: number[]; hint?: number },
-): string {
-  const draw = buttonDrawer(notation, face, options.key, "touch-button");
-  const pressed = new Set(options.pressed ?? []);
-  const drawn = buttons.map(
-    (b) =>
-      `<g id="touch-${b.midi}" transform="translate(${n(b.x)} ${n(b.y)})">` +
-      draw(pitchClass(b.midi), b.width, b.height, pressed.has(b.midi), b.midi === options.hint) +
-      "</g>",
-  );
-  return svgOf(buttons, clipFor(face, "touch-button", buttons[0]), drawn);
-}
-
 /** A string's line, and its colour. */
 const STRING_COLOUR = "#6f5a3a";
 const STRING_LINE = 3;
@@ -379,9 +293,15 @@ const octaveName = (lowest: number) => {
 };
 
 /**
- * The guiano drawn as one SVG from the pack: its buttons as touchSvg draws a
- * button of their pitch class in the face, and each string its cell with a
- * line across it and its octave's name in a corner. A pressed button or
+ * The guiano drawn as one SVG from the pack, its buttons in a face: heads on
+ * a staff, each pitch class's crotchet head at its height on one of two
+ * slices of the staff that stand still (the octave's lower six semitones and
+ * its upper six); letters, the pitch class's letter spelled once from the key
+ * on a button of the head's colour, filled for a solid head and outlined for
+ * a hollow one, or of KITE_SEQUENCE's where the pack's heads have one colour;
+ * or large heads, the head alone, with its letter in a corner unless the
+ * pack's twelve heads all differ. Each string is its cell with a line across
+ * it and its octave's name in a corner. A pressed button or
  * string has the pressed fill and the heavier outline. The hint, a written
  * pitch, rings its pitch class's button and the string whose octave holds
  * it, where one does.

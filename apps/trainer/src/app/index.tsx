@@ -20,8 +20,8 @@ import {
   rhythmGraphSvg,
   songParts,
   songs,
-  touchLayout,
-  touchSvg,
+  guianoLayout,
+  guianoSvg,
   type ExerciseParams,
   type Instrument,
   type Notation,
@@ -65,8 +65,7 @@ import {
   TWO_BAR_SHARE,
 } from '@/layout/fitMeasure';
 import { isLandscape, landscapeRegions } from '@/layout/landscape';
-import { Tape } from '@/layout/Tape';
-import { touchRange } from '@/layout/touchStrip';
+import { PLAYHEAD_SHARE, Tape } from '@/layout/Tape';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   BASE_BPM,
@@ -106,7 +105,7 @@ export const SHEET_SHARE = 280 / 640;
  * group's: closer, so its two bars are drawn larger in the room. The core holds it no closer than keeps the notes clear
  * of each other.
  */
-const TWO_BAR_SPACING = 0.6;
+export const TWO_BAR_SPACING = 0.6;
 
 /** The training program's places, in its order: the place dropdown's list. */
 const PLACES = programPlaces();
@@ -150,13 +149,8 @@ const TOUCH_FACES: [TouchFace, string][] = [
   ['letters', 'Letters'],
   ['heads', 'Large heads'],
 ];
-/** The touch instrument's height in portrait, in button widths: two rows of the mockup's 58 by 60 buttons, 3 apart. */
-const TOUCH_ROWS = (2 * 60 + 3) / 58;
-/** The written pitches a part's phrases span. */
-function spanOf(phrases: Phrase[]): PitchRange {
-  const midis = phrases.flatMap((p) => p.bars.flat().flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : [])));
-  return { lowest: Math.min(...midis), highest: Math.max(...midis) };
-}
+/** The guiano's height as a share of its width: 256 by 328, the operator's canvas, buttons and strings 48 or more each way. */
+const GUIANO_HEIGHT = 256 / 328;
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
@@ -164,7 +158,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
- * (or, with Touch chosen, the touch instrument) marking the lit note in Listen and not
+ * (or, with Touch chosen, the guiano in portrait) marking the lit note in Listen and not
  * in Your turn, and the transport. A song after its series runs
  * whole on the tape, the student's part alone drawn and the app's voice heard,
  * with chips for the part (only those the song offers) and the key. In a landscape window
@@ -259,16 +253,18 @@ export default function PracticeScreen() {
   // The staff's spacing. A group's bars meet the share of the column they have by their spacing, set closer where they
   // would be wider, never by a smaller staff: a one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their
   // notes need more room than that at a bar's, up to the whole column. A song runs past on the tape at a two-bar
-  // group's spacing.
+  // group's spacing; in portrait closer, as close as it must be and no closer, so that the room right of the playhead
+  // holds its widest bar: one full bar ahead is always in view (the operator's goal, 2026-12-06).
   const spacing = useMemo(() => {
-    if (song) return TWO_BAR_SPACING;
+    if (song && wide) return TWO_BAR_SPACING;
+    if (song) return songSpacing(notation, phrase, ((1 - PLAYHEAD_SHARE) * column) / unit);
     const units = (spacing: number) => barsUnits(notation, phrase, spacing);
     const base = twoBars ? TWO_BAR_SPACING : 1;
     const share = twoBars
       ? Math.min(1, Math.max(TWO_BAR_SHARE, (STAFF_SHARE * units(base)) / oneBarUnits(notation, phrase)))
       : STAFF_SHARE;
     return fitSpacing(units, base, (share * (column - 2 * PAD)) / unit);
-  }, [notation, phrase, song, twoBars, column, unit]);
+  }, [notation, phrase, song, wide, twoBars, column, unit]);
   const measure = useMemo(
     () => staffMeasure(notation, phrase, atUnit, true, true, spacing),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -302,29 +298,19 @@ export default function PracticeScreen() {
     ? Math.max(0, Math.min(regions.instrument.width - 2 * PAD, (regions.instrument.height - PAD) / aspect(fingering)))
     : column - 2 * PAD;
 
-  // The touch instrument, with Touch chosen: across the strip, the landscape instrument region's or the portrait
-  // column's, its range fitted to the student's part, a song's whole, from its first bar. The range follows only the
-  // part and the window, so it is set before the count-in and never moves while the part plays.
-  const stripWidth = (regions ? regions.instrument.width : column) - 2 * PAD;
-  /** The strip a landscape window, this one turned, would give. */
-  const turnedWidth = landscapeRegions({ width: windowSize.height, height: windowSize.width }).instrument.width - 2 * PAD;
-  const partSpan = useMemo(() => spanOf(song ? groups.map((g) => g.phrase) : [phrase]), [song, groups, phrase]);
-  const touchFits = (part: PitchRange) => touchRange(part, stripWidth, wide);
-  const touchKeys = useMemo(
-    () => touchFits(partSpan),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [partSpan.lowest, partSpan.highest, stripWidth, wide],
+  // The guiano, with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column, its
+  // twelve buttons and three octave strings, every note of every part within them, so nothing is fitted to the part.
+  const guianoWidth = column - 2 * PAD;
+  const touchXml = useMemo(
+    () =>
+      touch && !wide
+        ? guianoSvg(guianoLayout({ width: guianoWidth, height: GUIANO_HEIGHT * guianoWidth }), notation, stored.touchFace, {
+            key: phrase.key,
+            hint: hint ? written : undefined,
+          })
+        : undefined,
+    [touch, wide, guianoWidth, notation, stored.touchFace, phrase.key, hint, written],
   );
-  const touchXml = useMemo(() => {
-    if (!touch || !touchKeys) return undefined;
-    const button = touchLayout(touchKeys, { width: stripWidth, height: 0 })[0].width;
-    const box = { width: stripWidth, height: regions ? regions.instrument.height - PAD : button * TOUCH_ROWS };
-    return touchSvg(touchLayout(touchKeys, box), notation, stored.touchFace, {
-      key: phrase.key,
-      hint: hint ? written : undefined,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [touch, touchKeys, stripWidth, regions?.instrument.height, notation, stored.touchFace, phrase.key, hint, written]);
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
@@ -472,14 +458,9 @@ export default function PracticeScreen() {
     : groupInWords(groups, state.group, alaCarte ? undefined : series.id);
   const songKey = songKeyOf(state);
   const nextKey = instrument.keys[(instrument.keys.indexOf(songKey) + 1) % instrument.keys.length];
-  // The Part chip steps on through the parts the song offers, in its order; under Touch only those the strip holds,
-  // never one transposed to fit.
+  // The Part chip steps on through the parts the song offers, in its order.
   const songPart = songPartOf(state);
-  const songOffers = song ? songParts(song.id) : [songPart];
-  const fitting = touch
-    ? songOffers.filter((p) => touchFits(spanOf(playerGroups({ ...state, songPart: p }, range).map((g) => g.phrase))))
-    : songOffers;
-  const offered = fitting.length > 0 ? fitting : [songPart];
+  const offered = song ? songParts(song.id) : [songPart];
   const nextPart = offered[(offered.indexOf(songPart) + 1) % offered.length];
   /** Out of the scale card into its series from its first group, which the player follows. */
   const startSeries = () => {
@@ -745,23 +726,20 @@ export default function PracticeScreen() {
       />
     </View>
   );
-  // With Touch chosen, the touch instrument in the fingering picture's place; a part it does not hold is not
-  // transposed: the strip says to turn the phone where landscape would hold it.
+  // With Touch chosen, the guiano in the fingering picture's place in portrait; in landscape, the word to turn the phone.
   const touchPicture = touchXml ? (
     <View style={styles.fingering}>
       <SvgXml
         testID="touch"
-        accessibilityLabel="Touch: two rows of buttons in whole tones, the odd semitones above"
+        accessibilityLabel="Touch: twelve note buttons on the left and three octave strings on the right"
         xml={touchXml}
-        width={stripWidth}
-        height={stripWidth * aspect(touchXml)}
+        width={guianoWidth}
+        height={guianoWidth * aspect(touchXml)}
       />
     </View>
   ) : (
-    <Text testID="touch-unfit" style={[styles.instruction, styles.fingering]}>
-      {!wide && touchRange(partSpan, turnedWidth, true)
-        ? 'Turn the phone to landscape to play this part on Touch'
-        : 'This part is too wide for Touch'}
+    <Text testID="touch-turn" style={[styles.instruction, styles.fingering]}>
+      Turn the phone to portrait to play Touch
     </Text>
   );
   const stripPicture = touch ? touchPicture : fingeringPicture;
@@ -1407,6 +1385,15 @@ function oneBarUnits(notation: Notation, phrase: Phrase): number {
  */
 function barsUnits(notation: Notation, phrase: Phrase, spacing = 1): number {
   return phraseScene(notation, phrase, Infinity, spacing).lines[0].width + 2 * notation.staff.semitonesPerStaffSpace;
+}
+
+/**
+ * A song's spacing on the tape in portrait: the largest, up to TWO_BAR_SPACING, at which its widest bar (each bar's
+ * width as barsUnits gives it) fits in `room` units, the room right of the playhead, so one full bar ahead is in view.
+ */
+export function songSpacing(notation: Notation, phrase: Phrase, room: number): number {
+  const widest = (s: number) => Math.max(...phrase.bars.map((bar) => barsUnits(notation, { ...phrase, bars: [bar] }, s)));
+  return fitSpacing(widest, TWO_BAR_SPACING, room);
 }
 
 /**
