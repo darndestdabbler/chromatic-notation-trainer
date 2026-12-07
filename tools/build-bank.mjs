@@ -4,7 +4,7 @@
 // mono mp3s with a fade-out, each named by its MIDI number, and LICENSE.md,
 // which says how they were made and carries the soundfont's notice verbatim.
 //
-//   node tools/build-bank.mjs --instrument <piano|mandolin> [--soundfont <path.sf2|.sf3>]
+//   node tools/build-bank.mjs --instrument <piano|mandolin|guitar> [--soundfont <path.sf2|.sf3>]
 //       build the bank
 //   node tools/build-bank.mjs --check --instrument <id> [--soundfont <path>]
 //       write nothing; exit 1 if a sample is missing or empty, a sample is
@@ -16,7 +16,7 @@
 // it, as MuseScore ships it. The default soundfont is MuseScore 4's MS Basic
 // (MuseScore General 0.2, from FluidR3, MIT).
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +46,15 @@ const INSTRUMENTS = {
     count: "Ten mandolin",
     lowest: "A♭3",
     highest: "B5",
+  },
+  guitar: {
+    preset: { bank: 0, program: 24, name: "Nylon String Guitar" },
+    keys: every3(49, 82), // every pitch of the guiano's strings, C3 (48) to B5 (83), within a semitone of one
+    gain: 3,
+    title: "Guitar",
+    count: "Twelve guitar",
+    lowest: "C♯3",
+    highest: "B♭5",
   },
 };
 const VELOCITY = 100;
@@ -124,6 +133,7 @@ function build() {
   }
   const fluidsynth = process.env.FLUIDSYNTH ?? "fluidsynth";
   const ffmpeg = process.env.FFMPEG ?? "ffmpeg";
+  mkdirSync(OUT, { recursive: true });
   const work = mkdtempSync(join(tmpdir(), "build-bank-"));
   try {
     for (const key of KEYS) {

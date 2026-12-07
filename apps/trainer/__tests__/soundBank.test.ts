@@ -14,6 +14,7 @@ function fakePort() {
       calls.push([sample, rate, delay]);
       return cancel;
     },
+    hold: () => cancel,
     preload: () => {},
     prime: () => {},
     now: () => 0,
@@ -53,6 +54,21 @@ test('the mandolin bank has ten samples, one every three semitones from 56 to 83
   expect(keys('mandolin')).toEqual([56, 59, 62, 65, 68, 71, 74, 77, 80, 83]);
 });
 
+test('the guitar bank has twelve samples, one every three semitones from 49 to 82', () => {
+  expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82]);
+});
+
+test("every pitch of the guiano's strings, C3 (48) to B5 (83), has a guitar sample within a semitone, and 47 and 84 have none", () => {
+  for (let midi = 48; midi <= 83; midi++) expect(() => bankSample('guitar', midi)).not.toThrow();
+  expect(() => bankSample('guitar', 47)).toThrow(RangeError);
+  expect(() => bankSample('guitar', 84)).toThrow(RangeError);
+});
+
+test("the guitar's samples fall between the piano's and the mandolin's", () => {
+  const others = [...keys('piano'), ...keys('mandolin')].map((k) => k % 3);
+  for (const key of keys('guitar')) expect(others).not.toContain(key % 3);
+});
+
 test("every pitch of each instrument's range has a sample within a semitone in its own bank", () => {
   for (const instrument of [piano, mandolin]) {
     for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) {
@@ -62,7 +78,7 @@ test("every pitch of each instrument's range has a sample within a semitone in i
 });
 
 test('playNote plays each sample of each bank at once at its own pitch at rate 1', () => {
-  for (const instrument of ['piano', 'mandolin']) {
+  for (const instrument of ['piano', 'mandolin', 'guitar']) {
     for (const key of keys(instrument)) {
       const { port, calls } = fakePort();
       playNote(port, instrument, key);

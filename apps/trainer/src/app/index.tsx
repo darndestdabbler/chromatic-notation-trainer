@@ -20,6 +20,7 @@ import {
   rhythmGraphSvg,
   songParts,
   songs,
+  guianoAt,
   guianoLayout,
   guianoSvg,
   type ExerciseParams,
@@ -52,7 +53,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { LEAD as AUDIO_LEAD, type Cancel } from '@/audio/AudioPort';
 import { audioApiPort } from '@/audio/audioApiPort';
-import { bankSamples, playClick, playNote } from '@/audio/soundBank';
+import { BANKS, bankSamples, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
 import { metronomeSvg } from '@/icons/metronome';
 import {
@@ -89,6 +90,7 @@ import {
   type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
+import { guianoTouches } from '@/player/touches';
 import { CHOICES, isGotIt, placeLabel, playedInstrument, settings, TOUCH, useSettings } from '@/settings/settingsStore';
 
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
@@ -301,19 +303,42 @@ export default function PracticeScreen() {
   // The guiano, with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column, its
   // twelve buttons and three octave strings, every note of every part within them, so nothing is fitted to the part.
   const guianoWidth = column - 2 * PAD;
+  const guiano = useMemo(
+    () => (touch && !wide ? guianoLayout({ width: guianoWidth, height: GUIANO_HEIGHT * guianoWidth }) : undefined),
+    [touch, wide, guianoWidth],
+  );
+  // The guiano played (src/player/touches.ts): what is held is drawn pressed, and nothing of it is graded.
+  const touches = useMemo(() => guianoTouches(audioApiPort), []);
+  const [held, setHeld] = useState(() => touches.pressed());
   const touchXml = useMemo(
     () =>
-      touch && !wide
-        ? guianoSvg(guianoLayout({ width: guianoWidth, height: GUIANO_HEIGHT * guianoWidth }), notation, stored.touchFace, {
-            key: phrase.key,
-            hint: hint ? written : undefined,
-          })
-        : undefined,
-    [touch, wide, guianoWidth, notation, stored.touchFace, phrase.key, hint, written],
+      guiano &&
+      guianoSvg(guiano, notation, stored.touchFace, { key: phrase.key, pressed: held, hint: hint ? written : undefined }),
+    [guiano, notation, stored.touchFace, phrase.key, held, hint, written],
   );
+  /** Each finger that lands on the guiano or lifts from it, by its identifier: a note sounds on the touch's down. */
+  const touchGuiano = (e: GestureResponderEvent, lift: boolean) => {
+    if (!guiano || !touchXml) return;
+    // The drawing's units per pixel, from its frame, which has a margin round the layout for a pressed outline.
+    const [left, top, frame] = viewBox(touchXml);
+    const units = frame / guianoWidth;
+    for (const t of e.nativeEvent.changedTouches) {
+      const id = Number(t.identifier);
+      if (lift) touches.up(id);
+      else {
+        const target = guianoAt(guiano, { x: left + t.locationX * units, y: top + t.locationY * units });
+        if (target) touches.down(id, target);
+      }
+    }
+    setHeld(touches.pressed());
+  };
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
+  // With Touch, the guitar's too, the guiano's plucked notes.
+  useEffect(() => {
+    if (touch) audioApiPort.preload(Object.values(BANKS.guitar));
+  }, [touch]);
 
   // Start and prime the audio output on opening, so the first tap and the first pass pay no start-up. A browser
   // keeps it suspended until the page is touched: the port resumes it on the first touch.
@@ -729,13 +754,21 @@ export default function PracticeScreen() {
   // With Touch chosen, the guiano in the fingering picture's place in portrait; in landscape, the word to turn the phone.
   const touchPicture = touchXml ? (
     <View style={styles.fingering}>
-      <SvgXml
+      {/* The view takes every finger's touch itself, so each touch's place is from the guiano's top left. */}
+      <View
+        testID="guiano"
+        pointerEvents="box-only"
+        onTouchStart={(e) => touchGuiano(e, false)}
+        onTouchEnd={(e) => touchGuiano(e, true)}
+        onTouchCancel={(e) => touchGuiano(e, true)}>
+        <SvgXml
         testID="touch"
         accessibilityLabel="Touch: twelve note buttons on the left and three octave strings on the right"
-        xml={touchXml}
-        width={guianoWidth}
-        height={guianoWidth * aspect(touchXml)}
-      />
+          xml={touchXml}
+          width={guianoWidth}
+          height={guianoWidth * aspect(touchXml)}
+        />
+      </View>
     </View>
   ) : (
     <Text testID="touch-turn" style={[styles.instruction, styles.fingering]}>
@@ -1446,8 +1479,13 @@ function tapX(e: GestureResponderEvent, use: (x: number) => void) {
 
 /** An SVG's height over its width, from its viewBox. */
 function aspect(svg: string): number {
-  const [, , w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  const [, , w, h] = viewBox(svg);
   return h / w;
+}
+
+/** An svg's frame: its viewBox's left, top, width and height. */
+function viewBox(svg: string): number[] {
+  return svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
 }
 
 function TransportButton({

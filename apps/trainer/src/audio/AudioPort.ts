@@ -4,6 +4,9 @@ export type SampleAsset = number;
 /** Cancels a sound that has not yet started; one already sounding is left to ring. */
 export type Cancel = () => void;
 
+/** Ends a held note, whether it has started or is sounding. */
+export type Stop = () => void;
+
 /** Seconds a pass is scheduled ahead of now, so its first sound is not late. */
 export const LEAD = 0.05;
 
@@ -19,6 +22,8 @@ export interface AudioPort {
    * one task keep their times.
    */
   play(sample: SampleAsset, rate: number, delay?: number): Cancel;
+  /** Starts the sample at once, as a tap's play does, and sounds it until it ends or its Stop is called. */
+  hold(sample: SampleAsset, rate: number): Stop;
   /** Decodes each sample now, so its first `play` sounds without delay. */
   preload(samples: SampleAsset[]): void;
   /** Starts the audio output and, the first time, primes it, so the first sound pays no start-up. */

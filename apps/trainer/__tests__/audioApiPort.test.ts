@@ -144,6 +144,36 @@ test('cancel stops a sound not yet started and leaves one already started', asyn
   expect(sources[1].stop).not.toHaveBeenCalled();
 });
 
+test("hold starts the sample at the clock's current time at its rate, with no look-ahead", async () => {
+  const ctx = context();
+  audioApiPort.preload([1201]);
+  await settle();
+  ctx.currentTime = 14.5;
+  audioApiPort.hold(1201, 1.25);
+  await settle();
+  expect(sources).toHaveLength(1);
+  expect(sources[0].buffer).toEqual({ decodedFrom: 1201 });
+  expect(sources[0].playbackRate.value).toBe(1.25);
+  expect(sources[0].start).toHaveBeenCalledWith(14.5);
+});
+
+test("a held note's Stop stops it while it sounds", async () => {
+  const ctx = context();
+  const stop = audioApiPort.hold(1301, 1);
+  await settle();
+  ctx.currentTime = 11;
+  expect(sources[0].stop).not.toHaveBeenCalled();
+  stop();
+  expect(sources[0].stop).toHaveBeenCalledTimes(1);
+});
+
+test("a held note stopped before its sample is decoded never starts", async () => {
+  const stop = audioApiPort.hold(1401, 1);
+  stop();
+  await settle();
+  expect(sources).toHaveLength(0);
+});
+
 test('the plays of one task share one origin on the clock, however far it moves between them; a later task reads it again', async () => {
   const ctx = context();
   audioApiPort.preload([701, 702]);

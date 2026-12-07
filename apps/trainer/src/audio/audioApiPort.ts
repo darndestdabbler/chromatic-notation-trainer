@@ -2,7 +2,7 @@ import { Asset } from 'expo-asset';
 import { Platform } from 'react-native';
 import { AudioContext, AudioManager, type AudioBuffer } from 'react-native-audio-api';
 
-import { LEAD, type AudioPort, type SampleAsset } from './AudioPort';
+import { LEAD, type AudioPort, type Cancel, type SampleAsset } from './AudioPort';
 
 let context: AudioContext | undefined;
 /** Whether the silent primer has been played. */
@@ -125,27 +125,38 @@ export const audioApiPort: AudioPort = {
     return audio().outputLatency || 0;
   },
   play(sample, rate, delay) {
-    const ctx = audio();
-    const called = ctx.currentTime;
-    // A tap starts at the clock's current time, with no look-ahead; only a pass's sounds take the lead.
-    const at = delay === undefined ? called : now(ctx) + LEAD + delay;
-    let source: ReturnType<AudioContext['createBufferSource']> | undefined;
-    let cancelled = false;
-    void bufferFor(sample).then((buffer) => {
-      if (cancelled) return;
-      source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.playbackRate.value = rate;
-      source.connect(ctx.destination);
-      // A sample decoded after its time starts at once.
-      const start = Math.max(at, ctx.currentTime);
-      source.start(start);
-      // Only a tap's note counts toward the tap to sound; a pass's sounds are scheduled ahead on purpose.
-      if (delay === undefined) recordTap(ctx, called, start);
-    });
-    return () => {
-      cancelled = true;
-      if (source && ctx.currentTime < at) source.stop();
-    };
+    return startSource(sample, rate, delay, false);
+  },
+  hold(sample, rate) {
+    return startSource(sample, rate, undefined, true);
   },
 };
+
+/**
+ * Starts a source of the sample: at once with no delay (a tap's or a held note), else `delay` into the task's pass.
+ * What it returns stops a sound not yet started and, if `held`, one already sounding too.
+ */
+function startSource(sample: SampleAsset, rate: number, delay: number | undefined, held: boolean): Cancel {
+  const ctx = audio();
+  const called = ctx.currentTime;
+  // A tap starts at the clock's current time, with no look-ahead; only a pass's sounds take the lead.
+  const at = delay === undefined ? called : now(ctx) + LEAD + delay;
+  let source: ReturnType<AudioContext['createBufferSource']> | undefined;
+  let cancelled = false;
+  void bufferFor(sample).then((buffer) => {
+    if (cancelled) return;
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    source.connect(ctx.destination);
+    // A sample decoded after its time starts at once.
+    const start = Math.max(at, ctx.currentTime);
+    source.start(start);
+    // Only a tap's note counts toward the tap to sound; a pass's sounds are scheduled ahead on purpose.
+    if (delay === undefined) recordTap(ctx, called, start);
+  });
+  return () => {
+    cancelled = true;
+    if (source && (held || ctx.currentTime < at)) source.stop();
+  };
+}

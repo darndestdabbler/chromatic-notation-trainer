@@ -61,6 +61,7 @@ jest.mock('../src/audio/audioApiPort', () => ({
   // The fake audio clock is the fake timers' clock, in seconds: advancing the timers moves it.
   audioApiPort: {
     play: jest.fn(),
+    hold: jest.fn(),
     preload: jest.fn(),
     prime: jest.fn(),
     now: jest.fn(() => Date.now() / 1000),
@@ -88,8 +89,11 @@ const play = audioApiPort.play as jest.Mock;
 const preload = audioApiPort.preload as jest.Mock;
 const prime = audioApiPort.prime as jest.Mock;
 const latency = audioApiPort.latency as jest.Mock;
+const hold = audioApiPort.hold as jest.Mock;
 /** The cancel each play returned, in the order of the plays. */
 let cancels: jest.Mock[];
+/** The stop each held note returned, in the order of the holds. */
+let stops: jest.Mock[];
 
 let random: jest.SpyInstance;
 
@@ -101,6 +105,13 @@ beforeEach(() => {
     const cancel = jest.fn();
     cancels.push(cancel);
     return cancel;
+  });
+  hold.mockClear();
+  stops = [];
+  hold.mockImplementation(() => {
+    const stop = jest.fn();
+    stops.push(stop);
+    return stop;
   });
   preload.mockClear();
   prime.mockClear();
@@ -2853,7 +2864,7 @@ test('with Touch chosen on a 640 by 360 phone the strip says to turn the phone t
 test("Touch sounds and preloads the piano's bank", async () => {
   await act(() => settings.update({ instrument: 'touch' }));
   await renderPractice();
-  expect(preload.mock.calls.at(-1)![0]).toEqual(bankSamples('piano'));
+  expect(preload.mock.calls).toContainEqual([bankSamples('piano')]);
   await press('Play');
   const written = midiNumber(fixedExercise().bars[0][0].pitch!);
   const { sample, rate } = bankSample('piano', written);
@@ -3005,6 +3016,113 @@ test("under Touch a tap in Your turn goes into Manual Touch and rings the tapped
     await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads[5] - drawn.left) * drawn.scale));
     expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
     expect(touchHinted()).toEqual(ringFor(SCALE()[5]));
+  });
+});
+
+/**
+ * A finger's touch event on the guiano, as the platform gives it: its identifier, and its place in pixels from the
+ * guiano's top left, a little inside a cell by its id (a pitch class, or string-<its C>).
+ */
+function guianoTouch(id: number, cell: string) {
+  const { xml, width } = screen.getByTestId('touch').props as Drawn & { width: number };
+  const [left, top, frame] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  const [, x, y] = xml.match(new RegExp(`<g id="guiano-${cell}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`))!;
+  const pixels = width / frame;
+  const inside = 5;
+  return {
+    nativeEvent: {
+      changedTouches: [
+        { identifier: id, locationX: (Number(x) + inside - left) * pixels, locationY: (Number(y) + inside - top) * pixels },
+      ],
+    },
+  };
+}
+const fingerDown = (id: number, cell: string) => fireEvent(screen.getByTestId('guiano'), 'touchStart', guianoTouch(id, cell));
+const fingerUp = (id: number, cell: string) => fireEvent(screen.getByTestId('guiano'), 'touchEnd', guianoTouch(id, cell));
+/** The guiano's cells drawn pressed, by their ids: the pressed colour's heavier outline. */
+const guianoPressed = () =>
+  guiano()!
+    .split('<g id="guiano-')
+    .slice(1)
+    .filter((cell) => cell.includes(`stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"`))
+    .map((cell) => cell.slice(0, cell.indexOf('"')));
+/** Each held note as the port was given it: its sample and rate. */
+const held = () => hold.mock.calls.map(([sample, rate]) => [sample, rate]);
+const heldNote = (instrument: string, midi: number) => {
+  const { sample, rate } = bankSample(instrument, midi);
+  return [sample, rate];
+};
+
+test("under Touch a button then a string plucks a guitar note at once, and the guitar's bank is preloaded", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    expect(preload.mock.calls).toContainEqual([Object.values(BANKS.guitar)]);
+    await fingerDown(1, '4');
+    expect(held()).toEqual([]);
+    await fingerDown(2, 'string-60');
+    expect(held()).toEqual([heldNote('guitar', 64)]);
+    // Held through the port at once: no play, and none with a delay.
+    expect(play).not.toHaveBeenCalled();
+    // Lifting the string leaves it ringing; lifting the button stops it.
+    await fingerUp(2, 'string-60');
+    expect(stops[0]).not.toHaveBeenCalled();
+    await fingerUp(1, '4');
+    expect(stops[0]).toHaveBeenCalledTimes(1);
+  });
+});
+
+test('under Touch a string then a button strikes a piano note at once, and lifting the button stops it', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    await fingerDown(1, 'string-48');
+    await fingerDown(2, '7');
+    expect(held()).toEqual([heldNote('piano', 55)]);
+    expect(play).not.toHaveBeenCalled();
+    await fingerUp(2, '7');
+    expect(stops[0]).toHaveBeenCalledTimes(1);
+    // With the string still held, another button strikes in its octave.
+    await fingerDown(3, '0');
+    expect(held()).toEqual([heldNote('piano', 55), heldNote('piano', 48)]);
+  });
+});
+
+test('under Touch each held button and string is drawn pressed, and nothing once lifted', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    expect(guianoPressed()).toEqual([]);
+    await fingerDown(1, '4');
+    await fingerDown(2, '7');
+    await fingerDown(3, 'string-72');
+    expect(guianoPressed()).toEqual(['4', '7', 'string-72']);
+    await fingerUp(1, '4');
+    await fingerUp(3, 'string-72');
+    expect(guianoPressed()).toEqual(['7']);
+    await fingerUp(2, '7');
+    expect(guianoPressed()).toEqual([]);
+  });
+});
+
+test('under Touch playing the guiano in Your turn grades nothing: the pass, the words and the hint are as they were', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderQuarters();
+    await press('Play');
+    await advance(scaleHeard(0, 0) + 20);
+    await toYourTurn(0);
+    const before = { highlighted: measure().highlighted, plays: play.mock.calls.length };
+    await fingerDown(1, '0');
+    await fingerDown(2, 'string-60');
+    await fingerUp(1, '0');
+    await fingerUp(2, 'string-60');
+    expect(held()).toEqual([heldNote('guitar', 60)]);
+    expect(instruction().props.children).toBe('Your turn');
+    expect(screen.queryByText(MANUAL_TOUCH)).toBeNull();
+    expect(measure().highlighted).toEqual(before.highlighted);
+    expect(play.mock.calls.length).toBe(before.plays);
+    expect(touchHinted()).toEqual([]);
   });
 });
 
