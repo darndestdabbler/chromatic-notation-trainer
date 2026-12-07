@@ -380,7 +380,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
 | V8 The rest of the whole curriculum | 7 (58–62 and 64–65, session 63 the Coming Soon page), then plan session 66 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
 | V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
-| V10 Landscape, the scrolling song and the touch instrument | 8 (74–81), then plan session 82 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph; a touch instrument of two whole-tone rows with three faces (heads on a staff, letters, large heads), played with several fingers, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the touch instrument on the phone and the web, tap to sound measured on it |
+| V10 Landscape, the scrolling song and the touch instrument | 12 (74–85), then plan session 86 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
 | V11 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 12: one exercise on three borrowed instruments |
 | V12 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 13: a teacher's program opened on the phone and the web |
 | V13 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
@@ -1250,6 +1250,53 @@ What changed:
   the operator to accept the figure.
 - **V11's plan session is 84**, after Demo 11 (83). The later slices keep
   their numbers.
+
+### The guiano in place of the two-row strip (2026-12-06, after session 81)
+
+Session 81 put session 79's two rows on the screen, the range fitted from
+the C at or below a part's lowest note. A part wider than the window does
+not fit in any key: Yankee Doodle's melody in G, B3 to C5, needs C3 to C5,
+which the strip holds in neither orientation (C4–E5 in landscape, C4–C5 in
+portrait). The operator weighed transposing (it fits in landscape only,
+in A♭, A, B♭ or B major), landscape only, and three accordion-like rows
+(24 notes in landscape, 19 in portrait, but 41-point buttons in landscape,
+and still a note short for Yankee Doodle). All were drawn at the strips'
+real sizes on the operator's design canvas.
+
+**Decided by the operator.**
+
+- **The guiano**, the operator's name, an idea of theirs from before the
+  consultation: twelve buttons of the pitch classes for the left hand,
+  octave strings for the right thumb. The left hand picks the note's name
+  and the thumb its octave, as a head gives the pitch class and the staff
+  the octave. Its range does not depend on the window's width.
+- **Portrait, with the buttons in a grid three wide and four high.** Of the
+  arrangements drawn (the grid, and the staff's two slices of six side by
+  side), the grid's buttons are the largest, about 66 by 60 points on a
+  360-wide phone. In landscape the screen asks for portrait.
+- **It replaces the two rows.** A learner learns one layout. Session 81's
+  fitting, its Part chip's filter and its messages go.
+- **Struck or plucked.** A note sounds on the touch that completes a button
+  and a string, in either order. If that touch is a button, the note is
+  struck, like a piano key; if it is a string, plucked, like a guitar.
+  Lifting the button stops the note; lifting the string lets it ring on.
+- **One full bar ahead.** In portrait, a song's tape is set close enough
+  that the song's widest bar always fits between the playhead and the
+  window's right edge. The staff keeps its height: scores scroll and never
+  shrink.
+
+- **Three strings, configurable.** By default, and throughout V10, three
+  strings, C3 to B5: every part of every song in every key lies within C3
+  to D5, and the piano's range in the app starts at C3. The layout takes
+  the strings' octaves, so V11's instruments (a bass-clef part below C3, a
+  violin's above B5) can add or shift strings for an instrument, while the
+  buttons and the hands stay where they are.
+
+The plucked sound is a guitar bank, built as the piano's was, since the
+mandolin's starts at A♭3; a classical guitar sounds E2 to B5. What
+changed: *The touch instrument plays* (82) became sessions 82–84, the
+guiano in the core, on the screen and played; Demo 11 moved to 85 and
+V11's plan session to 86.
 
 ## Open points for the operator
 

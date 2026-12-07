@@ -2356,41 +2356,115 @@ figure; this session's report names it.
    the note that sounds is marked in Listen and not in Your turn. Jest
    tests in `apps/trainer/__tests__/index.test.tsx` (suite `app-check`).
 
-### Session 82: The touch instrument plays (V10 S7)
+### Session 82: The guiano in the core (V10 S7)
+
+The operator's choice of 2026-12-06, after session 81 (*The guiano in
+place of the two-row strip* in `docs/planning/solution-plan.md`): Touch
+becomes the **guiano**, an instrument for two hands in portrait. Twelve
+buttons of the pitch classes on the left; on the right, octave strings
+under the thumb. The left hand picks the note's name and the thumb its
+octave, as a head's shape and colour give its pitch class and its place on
+the staff its octave. It replaces session 79's two rows: a learner learns
+one layout.
 
 1. Register.
-2. App, new `src/player/touches.ts`, and `src/app/index.tsx`: each finger
-   that comes down on a button sounds its note at once through the
-   `AudioPort` and draws the button pressed; lifting it, or sliding off the
-   button, ends the note; two fingers or more sound and end each on its
-   own. Jest tests in `apps/trainer/__tests__/touches.test.ts` (suite
-   `app-check`), with the fake audio clock: a touch is scheduled with no
-   delay; two touches down are two notes, each ended by its own lift.
-3. Nothing is graded: a pressed button is all the screen shows of what the
-   learner played. A Jest test in `apps/trainer/__tests__/index.test.tsx`
-   (suite `app-check`) holds the screen to that.
+2. Core `packages/core/src/instruments/touch.ts`: the guiano's layout,
+   fitted to a box, in place of the two rows (`touchLayout` goes). The
+   twelve buttons are a grid three wide and four high, C at the bottom
+   left, rising along each row and then up a row (C C♯ D, D♯ E F, F♯ G G♯,
+   A A♯ B). To their right is a column of octave strings, the lowest at
+   the bottom. The strings are configurable: the layout takes their
+   octaves, so V11 can add or shift strings for an instrument while the
+   buttons and the hands stay where they are. The default, and all V10
+   uses, is three strings, C3–B3, C4–B4 and C5–B5 (the operator's choice,
+   2026-12-06): every part of every song in every key lies within C3 to
+   D5. The layout also gives the button or string at a point. Tests in
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`): on
+   a 360-wide phone's box, every button and every string of the default is
+   at least 48 points each way; every point of a button or a string gives
+   it, and a point in a space gives nothing; the strings' octaves, bottom
+   to top, for the default and for four strings from C2.
+3. The same file, the guiano drawn as SVG from the pack: the buttons in the
+   three faces as now (heads on a staff, letters, large heads), and each
+   string a line across its own cell named by its octave (C4–B4). A button
+   and a string can each be drawn pressed and ringed as a hint. Tests in
+   the same test file (suite `core-unit`), in the four bundled notations:
+   in every face no two buttons are drawn alike; the hint rings one button
+   and one string.
 
-### Session 83: Demo 11 (V10 S8)
+### Session 83: The guiano on the screen (V10 S8)
+
+1. Register.
+2. App `src/app/index.tsx`: with Touch chosen, the guiano stands in
+   portrait where the fingering picture is, its face chosen in the
+   instrument list as now; in landscape the screen says to turn the phone
+   to portrait. Session 81's fitting goes: `src/layout/touchStrip.ts` and
+   its tests are removed, every part of a song is offered with Touch, and
+   nothing says a part is too wide. The hint rings the button and the
+   string of the note that sounds, in Listen and in Manual Touch, and
+   nothing in Your turn. Jest tests in `apps/trainer/__tests__/index.test.tsx`
+   (suite `app-check`): the guiano in portrait and the message in
+   landscape; Yankee Doodle's melody in G offered; the hint's button and
+   string in Listen and none in Your turn.
+3. App `src/app/index.tsx` (and `src/layout/Tape.tsx` where it must): one
+   full bar ahead in portrait (the operator's goal, 2026-12-06). A song's
+   tape in a portrait window is set closer, as close as it must be and no
+   closer, so that the room from the playhead to the window's right edge
+   always holds the song's widest bar. The staff keeps its height, and
+   landscape keeps its spacing. Jest tests in
+   `apps/trainer/__tests__/index.test.tsx` (suite `app-check`): on 360 by
+   640, every song's widest bar fits right of the playhead; on 640 by 360
+   the spacing is unchanged.
+
+### Session 84: The guiano plays (V10 S9)
+
+1. Register.
+2. A plucked bank: `tools/build-bank.mjs` builds a guitar bank,
+   `apps/trainer/assets/sounds/guitar/`, from MS Basic's nylon guitar, one
+   sample every three semitones over C3 to B5, as it builds the piano's
+   (the mandolin's starts at A♭3, too high for the lowest string), and
+   `src/audio/soundBank.ts` carries it. Its `--check` run and a Jest test
+   in `apps/trainer/__tests__/soundBank.test.ts` (suite `app-check`):
+   every pitch from C3 to B5 is within a semitone of a sample.
+3. App, new `src/player/touches.ts`, and `src/app/index.tsx`, the
+   operator's rules. A note sounds at once through the `AudioPort` on the
+   touch that completes a button and a string, in either order. If that
+   touch is a button, the note is struck, with the piano's bank; if it is
+   a string, the note is plucked, with the guitar's. Lifting the button
+   ends the note. Lifting the string does not: the note rings on, as a
+   plucked string does, until the button lifts or the sample ends. With a
+   string held, each button pressed sounds a struck note in its octave;
+   with a button held, each string touched sounds a plucked one. Every
+   held button sounds with every held string, and each touch is drawn
+   pressed. Nothing is graded: what is pressed is all the screen shows of
+   what the learner played. Jest tests in
+   `apps/trainer/__tests__/touches.test.ts` and `index.test.tsx` (suite
+   `app-check`), with the fake audio clock: each rule above; a touch
+   scheduled with no delay; nothing graded.
+
+### Session 85: Demo 11 (V10 S10)
 
 1. Register.
 2. Add a dated *Demo 11* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung, which needs
    a new development build for the unlocked orientation; what it shows:
-   sessions 74–82), and write `docs/planning/feedback/demo-11.form.json`
+   sessions 74–84), and write `docs/planning/feedback/demo-11.form.json`
    for the Form App, valid against its `schemas/form-schema.json`, as
    *Demo feedback through the Form App* in
    `docs/planning/solution-plan.md` says: a dozen to two dozen targeted
    tests — one- and two-bar practice in landscape and in portrait; the
    sheet; a song scrolling on the Samsung without a stutter, the head
-   under the playhead as it sounds; the app's part heard and its ticks
-   seen; the touch instrument's three faces in Kite 4-369 and in
-   Oval-4-369; two fingers at once; the hint in Listen and not in Your
-   turn — the measurements (tap to sound on the touch instrument on the
+   under the playhead as it sounds, a full bar ahead in portrait; the
+   app's part heard and its ticks seen; the guiano in portrait, its three
+   faces in Kite 4-369 and in Oval-4-369; a struck note and a plucked one,
+   a pluck ringing on after the thumb lifts, a tune tapped with the thumb
+   resting on a string; the message in landscape; the hint in Listen and
+   not in Your turn — the measurements (tap to sound on the guiano on the
    phone and the web, a head lit before it is heard, drift with the
    Metronome) and the closing questions. The operator fills it in and
-   saves the completed copy before session 84.
+   saves the completed copy before session 86.
 
-### Session 84: Write V11's sessions from Demo 11's feedback
+### Session 86: Write V11's sessions from Demo 11's feedback
 
 1. Register.
 2. Read Demo 11's completed form, `docs/planning/feedback/demo-11.form.json`
@@ -2454,6 +2528,9 @@ for both orientations — and moved the slices below back by one: the
 instruments are V11, the teacher program files V12 and the release V13.
 Demo 10's feedback put its fixes before V10 (session 74) and the phone's
 tap to sound inside it (session 80), the slices below keeping their
+numbers. The operator's choice of 2026-12-06, after session 81, put the
+guiano in place of the two-row strip (sessions 82–84), and Demo 11 and
+V11's plan session moved to 85 and 86, the slices below keeping their
 numbers.
 
 **V11 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
