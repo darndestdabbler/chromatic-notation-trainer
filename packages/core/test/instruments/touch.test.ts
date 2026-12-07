@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  GUIANO_STRINGS,
+  guianoAt,
+  guianoLayout,
+  guianoSvg,
   KITE_SEQUENCE,
   SLICE_WINDOW,
   touchButtonAt,
@@ -124,6 +128,79 @@ test("touchButtonAt gives no pitch for a point in a space or outside the buttons
   }
   assert.equal(touchButtonAt(buttons, { x: -1, y: 1 }), undefined);
   assert.equal(touchButtonAt(buttons, { x: BOX.width + 1, y: BOX.height - 1 }), undefined);
+});
+
+// ---- The guiano -------------------------------------------------------------
+
+/** A 360-wide phone's box for the guiano, less its padding. */
+const PHONE = { width: 328, height: 256 };
+const cells = (g: ReturnType<typeof guianoLayout>) => [...g.buttons, ...g.strings];
+
+test("guianoLayout gives every button and string of the default at least 48 points each way, inside the box", () => {
+  const guiano = guianoLayout(PHONE);
+  assert.equal(guiano.buttons.length, 12);
+  assert.equal(guiano.strings.length, GUIANO_STRINGS.length);
+  for (const c of cells(guiano)) {
+    assert.ok(c.width >= 48 && c.height >= 48, `${c.width} by ${c.height}`);
+    assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.width <= PHONE.width + 1e-9 && c.y + c.height <= PHONE.height + 1e-9);
+  }
+  const right = Math.max(...cells(guiano).map((c) => c.x + c.width));
+  const bottom = Math.max(...cells(guiano).map((c) => c.y + c.height));
+  assert.ok(close(right, PHONE.width) && close(bottom, PHONE.height), "the guiano fills the box");
+});
+
+test("guianoLayout puts C C# D along the bottom row and A A# B along the top, the strings to the right", () => {
+  const guiano = guianoLayout(PHONE);
+  const rows = new Map<number, number[]>();
+  for (const b of [...guiano.buttons].sort((a, b) => a.x - b.x)) rows.set(b.y, [...(rows.get(b.y) ?? []), b.pitchClass]);
+  const topToBottom = [...rows.entries()].sort(([a], [b]) => a - b).map(([, pcs]) => pcs);
+  assert.deepEqual(topToBottom, [
+    [9, 10, 11],
+    [6, 7, 8],
+    [3, 4, 5],
+    [0, 1, 2],
+  ]);
+  const gridRight = Math.max(...guiano.buttons.map((b) => b.x + b.width));
+  assert.ok(guiano.strings.every((s) => s.x > gridRight));
+});
+
+test("guianoLayout's strings run C3, C4, C5 bottom to top by default, and C2 to C5 when four are given", () => {
+  const bottomToTop = (strings: number[]) =>
+    [...guianoLayout(PHONE, strings).strings].sort((a, b) => b.y - a.y).map((s) => s.lowest);
+  assert.deepEqual(bottomToTop([...GUIANO_STRINGS]), [48, 60, 72]);
+  assert.deepEqual(bottomToTop([36, 48, 60, 72]), [36, 48, 60, 72]);
+});
+
+test("guianoAt gives every point of a button its pitch class and of a string its C", () => {
+  const guiano = guianoLayout(PHONE);
+  const inset = 0.01;
+  for (const c of cells(guiano)) {
+    const expected = "pitchClass" in c ? { pitchClass: c.pitchClass } : { string: c.lowest };
+    for (const point of [
+      { x: c.x + c.width / 2, y: c.y + c.height / 2 },
+      { x: c.x + inset, y: c.y + inset },
+      { x: c.x + c.width - inset, y: c.y + inset },
+      { x: c.x + inset, y: c.y + c.height - inset },
+      { x: c.x + c.width - inset, y: c.y + c.height - inset },
+    ]) {
+      assert.deepEqual(guianoAt(guiano, point), expected, `${JSON.stringify(expected)} at ${point.x},${point.y}`);
+    }
+  }
+});
+
+test("guianoAt gives nothing for a point in a space or outside the guiano", () => {
+  const guiano = guianoLayout(PHONE);
+  const button = (pc: number) => guiano.buttons.find((b) => b.pitchClass === pc)!;
+  const [c, cSharp, dSharp] = [button(0), button(1), button(3)];
+  const spaces = [
+    { x: (c.x + c.width + cSharp.x) / 2, y: c.y + c.height / 2 }, // between two buttons in a row
+    { x: c.x + c.width / 2, y: (dSharp.y + dSharp.height + c.y) / 2 }, // between two rows
+    { x: (button(2).x + button(2).width + guiano.strings[0].x) / 2, y: c.y + c.height / 2 }, // before the strings
+    { x: guiano.strings[0].x + 1, y: (guiano.strings[1].y + guiano.strings[1].height + guiano.strings[0].y) / 2 },
+    { x: -1, y: 1 },
+    { x: PHONE.width + 1, y: 1 },
+  ];
+  for (const point of spaces) assert.equal(guianoAt(guiano, point), undefined, `${point.x},${point.y}`);
 });
 
 // ---- The buttons drawn ------------------------------------------------------
@@ -250,6 +327,80 @@ test("touchSvg draws a pressed and a hinted button apart from a plain one, and c
       if (midi === 64) continue;
       assert.equal(pressed.get(midi), plain.get(midi), `${face}, ${midi}`);
       assert.equal(hinted.get(midi), plain.get(midi), `${face}, ${midi}`);
+    }
+  }
+});
+
+// ---- The guiano drawn -------------------------------------------------------
+
+const GUIANO = guianoLayout(PHONE);
+
+/** Each of the guiano's drawings by its id (a pitch class, or string-<its C>), its id and place taken out. */
+function guianoDrawings(svg: string): Map<string, string> {
+  return new Map(
+    [...svg.matchAll(/<g id="guiano-([\w-]+)" transform="translate\([^)]*\)">(.*?)<\/g>(?=<g id="guiano-|<\/svg>)/g)].map(
+      (m) => [m[1], m[2]],
+    ),
+  );
+}
+
+test("guianoSvg draws every button and string once, no two buttons alike, in every face and every bundled notation", () => {
+  for (const id of PACKS) {
+    for (const face of FACES) {
+      const drawn = guianoDrawings(guianoSvg(GUIANO, notation(id), face, { key: C }));
+      assert.deepEqual([...drawn.keys()].sort(), [...range(0, 11).map(String), "string-48", "string-60", "string-72"].sort());
+      const buttons = range(0, 11).map((pc) => drawn.get(String(pc)));
+      assert.equal(new Set(buttons).size, 12, `${id}, ${face}`);
+    }
+  }
+});
+
+test("guianoSvg draws a button as touchSvg draws one of its pitch class and size", () => {
+  const n = notation("oval-4-369");
+  const g = GUIANO.buttons[7];
+  for (const face of FACES) {
+    const touch = touchSvg([{ midi: 67, x: 0, y: 0, width: g.width, height: g.height }], n, face, { key: C });
+    const one = drawings(touch).get(67)!.replaceAll("touch-button", "guiano-button");
+    assert.equal(guianoDrawings(guianoSvg(GUIANO, n, face, { key: C })).get("7"), one, face);
+  }
+});
+
+test("guianoSvg names the strings by their octaves, C3–B3, C4–B4 and C5–B5", () => {
+  const drawn = guianoDrawings(guianoSvg(GUIANO, notation("kite-4-369"), "staff", { key: C }));
+  for (const [c, name] of [
+    [48, "C3–B3"],
+    [60, "C4–B4"],
+    [72, "C5–B5"],
+  ] as const) {
+    assert.match(drawn.get(`string-${c}`)!, new RegExp(`<text[^>]*>${name}</text>`));
+    assert.match(drawn.get(`string-${c}`)!, /<line class="string"/);
+  }
+});
+
+test("guianoSvg's hint rings its pitch class's button and its octave's string, and its button only outside the strings", () => {
+  for (const id of PACKS) {
+    const ringed = (hint: number) =>
+      [...guianoDrawings(guianoSvg(GUIANO, notation(id), "staff", { key: C, hint })).entries()]
+        .filter(([, d]) => d.includes('class="hint"'))
+        .map(([key]) => key)
+        .sort();
+    assert.deepEqual(ringed(67), ["7", "string-60"], id);
+    assert.deepEqual(ringed(84), ["0"], id);
+    assert.deepEqual(ringed(47), ["11"], id);
+  }
+});
+
+test("guianoSvg draws a pressed button and a pressed string apart from plain ones, and changes nothing else", () => {
+  for (const id of PACKS) {
+    for (const face of FACES) {
+      const plain = guianoDrawings(guianoSvg(GUIANO, notation(id), face, { key: C }));
+      const pressed = guianoDrawings(
+        guianoSvg(GUIANO, notation(id), face, { key: C, pressed: { pitchClasses: [4], strings: [60] } }),
+      );
+      for (const [key, drawing] of plain) {
+        if (key === "4" || key === "string-60") assert.notEqual(pressed.get(key), drawing, `${id}, ${face}, ${key}`);
+        else assert.equal(pressed.get(key), drawing, `${id}, ${face}, ${key}`);
+      }
     }
   }
 });

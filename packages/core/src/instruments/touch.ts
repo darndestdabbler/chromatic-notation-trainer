@@ -75,6 +75,78 @@ export function touchButtonAt(buttons: TouchButton[], point: { x: number; y: num
   )?.midi;
 }
 
+// ---- The guiano -------------------------------------------------------------
+// The operator's instrument for two hands (2026-12-06): twelve buttons of the
+// pitch classes for the left hand, and octave strings for the right thumb.
+// The buttons pick the note's name and a string its octave, as a head gives
+// the pitch class and the staff the octave. It replaces the two rows above,
+// which stay only until the app's strip moves to it (session 83).
+
+/** The default strings, each by the C it starts on: C3-B3, C4-B4 and C5-B5. */
+export const GUIANO_STRINGS: readonly number[] = [48, 60, 72];
+/** The grid of buttons: three wide and four high. */
+const GRID = { columns: 3, rows: 4 } as const;
+/** The strings' column's width, in button widths. */
+const STRINGS_WIDTH = 1.75;
+
+/** A cell of the guiano, in the box's units, y growing downwards. */
+interface Cell {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The guiano laid out: its twelve buttons and its strings. */
+export interface Guiano {
+  buttons: (Cell & { pitchClass: number })[];
+  /** Each string by the C it starts on, the lowest at the bottom. */
+  strings: (Cell & { lowest: number })[];
+}
+
+/**
+ * The guiano fitted to a box: the buttons in a grid three wide and four high,
+ * C at the bottom left, rising along each row and then up a row; to their
+ * right, past four times the usual space, a column of strings 1.75 button
+ * widths wide, one for each C given, the lowest at the bottom.
+ */
+export function guianoLayout(box: { width: number; height: number }, strings: readonly number[] = GUIANO_STRINGS): Guiano {
+  const scale = box.width / (GRID.columns + (GRID.columns - 1) * GAP + OCTAVE_GAP + STRINGS_WIDTH);
+  const gap = GAP * scale;
+  const height = (box.height - (GRID.rows - 1) * gap) / GRID.rows;
+  const buttons = Array.from({ length: 12 }, (_, pitchClass) => {
+    const column = pitchClass % GRID.columns;
+    const row = Math.floor(pitchClass / GRID.columns);
+    return { pitchClass, x: column * (scale + gap), y: (GRID.rows - 1 - row) * (height + gap), width: scale, height };
+  });
+  const x = GRID.columns * scale + (GRID.columns - 1) * gap + OCTAVE_GAP * scale;
+  const stringHeight = (box.height - (strings.length - 1) * gap) / strings.length;
+  const sorted = [...strings].sort((a, b) => a - b);
+  return {
+    buttons,
+    strings: sorted.map((lowest, i) => ({
+      lowest,
+      x,
+      y: (sorted.length - 1 - i) * (stringHeight + gap),
+      width: box.width - x,
+      height: stringHeight,
+    })),
+  };
+}
+
+const inside = (c: Cell, p: { x: number; y: number }) => p.x >= c.x && p.x < c.x + c.width && p.y >= c.y && p.y < c.y + c.height;
+
+/** The button or the string a point is in, or undefined for a point in a space or outside the guiano. */
+export function guianoAt(
+  guiano: Guiano,
+  point: { x: number; y: number },
+): { pitchClass: number } | { string: number } | undefined {
+  const button = guiano.buttons.find((b) => inside(b, point));
+  if (button) return { pitchClass: button.pitchClass };
+  const string = guiano.strings.find((s) => inside(s, point));
+  return string && { string: string.lowest };
+}
+
 // ---- The buttons drawn ------------------------------------------------------
 
 /** Heads on a staff, letters, or large heads. */
@@ -195,6 +267,79 @@ const letter = (text: string, x: number, y: number, size: number, fill: string, 
   `<text class="letter" x="${n(x)}" y="${n(y)}" font-family="sans-serif" font-size="${n(size)}" font-weight="600" ` +
   `text-anchor="${anchor}" fill="${fill}">${text}</text>`;
 
+/** A cell's face, `width` by `height` in its own units. */
+const cellFace = (w: number, h: number, fill: string) =>
+  `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(CORNER * w)}" fill="${fill}"/>`;
+
+/** A cell's outline over its drawing, heavier when pressed, and the hint's ring inside it. */
+function cellEdge(w: number, h: number, pressed: boolean, hinted: boolean): string {
+  const radius = n(CORNER * w);
+  const edge =
+    `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${radius}" fill="none" ` +
+    (pressed ? `stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"/>` : `stroke="${OUTLINE}" stroke-width="1"/>`);
+  if (!hinted) return edge;
+  const half = HINT_STROKE / 2;
+  return (
+    edge +
+    `<rect class="hint" x="${n(half)}" y="${n(half)}" width="${n(w - HINT_STROKE)}" height="${n(h - HINT_STROKE)}" ` +
+    `rx="${radius}" fill="none" stroke="${HINT_COLOUR}" stroke-width="${HINT_STROKE}"/>`
+  );
+}
+
+/**
+ * A pitch class's button drawer for a face, from the pack: what the face takes
+ * from the pack and the key is worked out once, and each button is drawn in
+ * its own units, `clip` naming the clip a staff's slice is cut to.
+ */
+function buttonDrawer(notation: Notation, face: TouchFace, key: Key, clip: string) {
+  const heads = Array.from({ length: 12 }, (_, pc) => resolveHead(notation, pc, "crotchet"));
+  const oneColour = new Set(heads.map((h) => h.color.toLowerCase())).size === 1;
+  const allDiffer = new Set(heads.map((h) => `${h.shape} ${h.hollow} ${h.color.toLowerCase()}`)).size === 12;
+  const letters = touchLetters(key);
+  return (pc: number, w: number, h: number, pressed: boolean, hinted: boolean): string => {
+    const parts = [cellFace(w, h, pressed ? PRESSED_FILL : pc % 2 === 0 ? FACE.even : FACE.odd)];
+    if (face === "staff") {
+      parts.push(`<g clip-path="url(#${clip})">${onStaff(notation, pc, w, h)}</g>`);
+    } else if (face === "letters") {
+      const { color, hollow } = oneColour ? KITE_SEQUENCE[pc] : heads[pc];
+      const inset = LETTER_INSET + (hollow ? LETTER_OUTLINE / 2 : 0);
+      parts.push(
+        `<rect class="colour" x="${n(inset)}" y="${n(inset)}" width="${n(w - 2 * inset)}" height="${n(h - 2 * inset)}" ` +
+          `rx="${n(CORNER * w)}" ` +
+          (hollow ? `fill="#ffffff" stroke="${color}" stroke-width="${LETTER_OUTLINE}"/>` : `fill="${color}"/>`),
+        letter(letters[pc], w / 2, h / 2 + 0.16 * h, 0.45 * h, !hollow && dark(color) ? "#ffffff" : "#000000", "middle"),
+      );
+    } else {
+      const shape = notation.shapes[heads[pc].shape];
+      const scale = Math.min((LARGE_HEAD * h) / shape.naturalHeight, (LARGE_HEAD_WIDTH * w) / shape.naturalWidth);
+      parts.push(head(notation, heads[pc], w / 2, h / 2, scale));
+      if (!allDiffer) parts.push(letter(letters[pc], 0.08 * w, 0.28 * h, 0.24 * h, "#000000", "start"));
+    }
+    parts.push(cellEdge(w, h, pressed, hinted));
+    return parts.join("");
+  };
+}
+
+/** One clip in a button's own units, for a staff's slices: the buttons share one size. */
+const clipFor = (face: TouchFace, id: string, button: { width: number; height: number } | undefined) =>
+  face === "staff" && button
+    ? `<defs><clipPath id="${id}"><rect x="0" y="0" width="${n(button.width)}" height="${n(button.height)}" ` +
+      `rx="${n(CORNER * button.width)}"/></clipPath></defs>`
+    : "";
+
+/** Cells drawn in their places as one self-contained SVG, with room around them for a pressed outline. */
+function svgOf(cells: Cell[], defs: string, drawn: string[]): string {
+  const margin = PRESSED_STROKE / 2;
+  const width = Math.max(0, ...cells.map((c) => c.x + c.width)) + 2 * margin;
+  const height = Math.max(0, ...cells.map((c) => c.y + c.height)) + 2 * margin;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(-margin)} ${n(width)} ${n(height)}">` +
+    defs +
+    drawn.join("") +
+    "</svg>"
+  );
+}
+
 /**
  * The laid-out buttons drawn as one SVG in a face, from the pack: heads on
  * a staff, each pitch class's crotchet head at its height on one of two
@@ -212,68 +357,68 @@ export function touchSvg(
   face: TouchFace,
   options: { key: Key; pressed?: number[]; hint?: number },
 ): string {
-  const heads = Array.from({ length: 12 }, (_, pc) => resolveHead(notation, pc, "crotchet"));
-  const oneColour = new Set(heads.map((h) => h.color.toLowerCase())).size === 1;
-  const allDiffer = new Set(heads.map((h) => `${h.shape} ${h.hollow} ${h.color.toLowerCase()}`)).size === 12;
-  const letters = touchLetters(options.key);
+  const draw = buttonDrawer(notation, face, options.key, "touch-button");
   const pressed = new Set(options.pressed ?? []);
-
-  const drawn = buttons.map((b) => {
-    const pc = pitchClass(b.midi);
-    const { width: w, height: h } = b;
-    const radius = n(CORNER * w);
-    const isPressed = pressed.has(b.midi);
-    const parts = [
-      `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${radius}" ` +
-        `fill="${isPressed ? PRESSED_FILL : pc % 2 === 0 ? FACE.even : FACE.odd}"/>`,
-    ];
-    if (face === "staff") {
-      parts.push(`<g clip-path="url(#touch-button)">${onStaff(notation, pc, w, h)}</g>`);
-    } else if (face === "letters") {
-      const { color, hollow } = oneColour ? KITE_SEQUENCE[pc] : heads[pc];
-      const inset = LETTER_INSET + (hollow ? LETTER_OUTLINE / 2 : 0);
-      parts.push(
-        `<rect class="colour" x="${n(inset)}" y="${n(inset)}" width="${n(w - 2 * inset)}" height="${n(h - 2 * inset)}" ` +
-          `rx="${radius}" ` +
-          (hollow ? `fill="#ffffff" stroke="${color}" stroke-width="${LETTER_OUTLINE}"/>` : `fill="${color}"/>`),
-        letter(letters[pc], w / 2, h / 2 + 0.16 * h, 0.45 * h, !hollow && dark(color) ? "#ffffff" : "#000000", "middle"),
-      );
-    } else {
-      const shape = notation.shapes[heads[pc].shape];
-      const scale = Math.min((LARGE_HEAD * h) / shape.naturalHeight, (LARGE_HEAD_WIDTH * w) / shape.naturalWidth);
-      parts.push(head(notation, heads[pc], w / 2, h / 2, scale));
-      if (!allDiffer) parts.push(letter(letters[pc], 0.08 * w, 0.28 * h, 0.24 * h, "#000000", "start"));
-    }
-    parts.push(
-      `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${radius}" fill="none" ` +
-        (isPressed
-          ? `stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"/>`
-          : `stroke="${OUTLINE}" stroke-width="1"/>`),
-    );
-    if (b.midi === options.hint) {
-      const half = HINT_STROKE / 2;
-      parts.push(
-        `<rect class="hint" x="${n(half)}" y="${n(half)}" width="${n(w - HINT_STROKE)}" height="${n(h - HINT_STROKE)}" ` +
-          `rx="${radius}" fill="none" stroke="${HINT_COLOUR}" stroke-width="${HINT_STROKE}"/>`,
-      );
-    }
-    return `<g id="touch-${b.midi}" transform="translate(${n(b.x)} ${n(b.y)})">${parts.join("")}</g>`;
-  });
-
-  // The buttons share one size, so one clip in a button's own units serves them all.
-  const [first] = buttons;
-  const clip =
-    face === "staff" && first
-      ? `<defs><clipPath id="touch-button"><rect x="0" y="0" width="${n(first.width)}" height="${n(first.height)}" ` +
-        `rx="${n(CORNER * first.width)}"/></clipPath></defs>`
-      : "";
-  const margin = PRESSED_STROKE / 2;
-  const width = Math.max(0, ...buttons.map((b) => b.x + b.width)) + 2 * margin;
-  const height = Math.max(0, ...buttons.map((b) => b.y + b.height)) + 2 * margin;
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(-margin)} ${n(width)} ${n(height)}">` +
-    clip +
-    drawn.join("") +
-    "</svg>"
+  const drawn = buttons.map(
+    (b) =>
+      `<g id="touch-${b.midi}" transform="translate(${n(b.x)} ${n(b.y)})">` +
+      draw(pitchClass(b.midi), b.width, b.height, pressed.has(b.midi), b.midi === options.hint) +
+      "</g>",
   );
+  return svgOf(buttons, clipFor(face, "touch-button", buttons[0]), drawn);
 }
+
+/** A string's line, and its colour. */
+const STRING_COLOUR = "#6f5a3a";
+const STRING_LINE = 3;
+
+/** An octave's name in letters, by the C it starts on: C4–B4 for 60. */
+const octaveName = (lowest: number) => {
+  const octave = Math.floor(lowest / 12) - 1;
+  return `C${octave}–B${octave}`;
+};
+
+/**
+ * The guiano drawn as one SVG from the pack: its buttons as touchSvg draws a
+ * button of their pitch class in the face, and each string its cell with a
+ * line across it and its octave's name in a corner. A pressed button or
+ * string has the pressed fill and the heavier outline. The hint, a written
+ * pitch, rings its pitch class's button and the string whose octave holds
+ * it, where one does.
+ */
+export function guianoSvg(
+  guiano: Guiano,
+  notation: Notation,
+  face: TouchFace,
+  options: { key: Key; pressed?: { pitchClasses?: number[]; strings?: number[] }; hint?: number },
+): string {
+  const draw = buttonDrawer(notation, face, options.key, "guiano-button");
+  const pressedButtons = new Set(options.pressed?.pitchClasses ?? []);
+  const pressedStrings = new Set(options.pressed?.strings ?? []);
+  const hint = options.hint;
+  const buttons = guiano.buttons.map(
+    (b) =>
+      `<g id="guiano-${b.pitchClass}" transform="translate(${n(b.x)} ${n(b.y)})">` +
+      draw(b.pitchClass, b.width, b.height, pressedButtons.has(b.pitchClass), hint !== undefined && pitchClass(hint) === b.pitchClass) +
+      "</g>",
+  );
+  const strings = guiano.strings.map((s) => {
+    const { width: w, height: h } = s;
+    const pressed = pressedStrings.has(s.lowest);
+    const hinted = hint !== undefined && hint >= s.lowest && hint < s.lowest + 12;
+    return (
+      `<g id="guiano-string-${s.lowest}" transform="translate(${n(s.x)} ${n(s.y)})">` +
+      cellFace(w, h, pressed ? PRESSED_FILL : FACE.even) +
+      `<line class="string" x1="${n(0.08 * w)}" y1="${n(0.62 * h)}" x2="${n(0.92 * w)}" y2="${n(0.62 * h)}" ` +
+      `stroke="${STRING_COLOUR}" stroke-width="${STRING_LINE}"/>` +
+      letter(octaveName(s.lowest), 0.08 * w, 0.34 * h, Math.min(0.24 * h, 0.18 * w), "#000000", "start") +
+      cellEdge(w, h, pressed, hinted) +
+      "</g>"
+    );
+  });
+  return svgOf([...guiano.buttons, ...guiano.strings], clipFor(face, "guiano-button", guiano.buttons[0]), [
+    ...buttons,
+    ...strings,
+  ]);
+}
+

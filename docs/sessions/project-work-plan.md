@@ -93,9 +93,11 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 79 | The touch instrument in the core (V10 S5) | no | 2026-12-06 |
 | 80 | The phone's tap to sound (from Demo 10's measurements) | no | 2026-12-06 |
 | 81 | Touch as an instrument on the screen (V10 S6) | no | 2026-12-06 |
-| 82 | The touch instrument plays (V10 S7) | — | not declared |
-| 83 | Demo 11 (V10 S8) | — | not declared |
-| 84 | Write V11's sessions from Demo 11's feedback | — | not declared |
+| 82 | The guiano in the core (V10 S7) | no | 2026-12-06 |
+| 83 | The guiano on the screen (V10 S8) | — | not declared |
+| 84 | The guiano plays (V10 S9) | — | not declared |
+| 85 | Demo 11 (V10 S10) | — | not declared |
+| 86 | Write V11's sessions from Demo 11's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -620,3 +622,9 @@ Measure the phone's tap to sound and bring it down. The app's audio port (apps/t
 **Releasable: no.**
 
 Put the touch instrument (session 79's core) on the practice screen as an instrument the learner chooses, and show the hint in Listen only. In apps/trainer/src/settings/settingsStore.ts, Touch becomes a choice beside the piano and the mandolin (the instrument list on the practice screen and on the Settings screen); it plays as the piano (the piano's bank, range and keys), and its face (heads on a staff, letters or large heads) is kept, heads on a staff by default. A new apps/trainer/src/layout/touchStrip.ts fits Touch's range: it starts at the C at or below the lowest note of the exercise's group or of the song's part, and holds as many pitches as the strip's width holds at a minimum button width. That width is the landscape button's (about 56 pixels, so C4 to E5 on 640 by 360) and narrower in portrait (about 43 pixels, so C4 to C5 on 360 by 640), by the operator's choice of 2026-12-06 because one width cannot give both of the plan's examples. In apps/trainer/src/app/index.tsx, with Touch chosen, the strip draws the touch instrument (the core's touchLayout and touchSvg, its letters spelled from the phrase's key) in place of the fingering picture. Its face is chosen in the instrument list, in the sheet in landscape. Its range is set from the group or the whole song before the count-in and never moves while it plays. A song's Part chip offers only the parts the range holds. Where the part in hand does not fit, the strip says to turn the phone to landscape if landscape would hold it, and otherwise that the part is too wide for Touch; it is never transposed. The hint: the core's fingering pictures (keyboardSvg, fretboardSvg, fingeringSvg) can be drawn with no note marked. The practice screen marks the note that sounds (the fingering's mark, or the touch button's ring) in Listen and in Manual Touch, and marks nothing in Your turn. Jest tests in apps/trainer/__tests__/settingsStore.test.ts, settings.test.tsx, touchStrip.test.ts and index.test.tsx (suite app-check), and core tests in packages/core/test/instruments/keyboard.test.ts, fretboard.test.ts and instrument.test.ts (suite core-unit). No release.
+
+### Session 82 — The guiano in the core (V10 S7)
+
+**Releasable: no.**
+
+Build the guiano in the core (V10 S7), the operator's choice of 2026-12-06, in packages/core/src/instruments/touch.ts beside session 79's two rows, exported from packages/core/src/index.ts. First its layout fitted to a box: the twelve pitch-class buttons in a grid three wide and four high, C at the bottom left, rising along each row and then up a row (C C# D, D# E F, F# G G#, A A# B); to their right, past a wider space, a column of octave strings, the lowest at the bottom, each named by the C it starts on. The strings are configurable (the layout takes their Cs), with three by default, C3-B3, C4-B4 and C5-B5, which is all V10 uses. The layout gives the button or string at a point, and nothing for a point in a space. Then the guiano drawn as SVG from the pack: its buttons in the three faces the two rows have now (heads on a staff, letters, large heads), drawn by the same code, and each string a line across its own cell named by its octave (C4-B4); a button and a string can each be drawn pressed, and the hint (a written pitch) rings its pitch class's button and the string of its octave. Tested in packages/core/test/instruments/touch.test.ts (suite core-unit). The two rows (touchLayout, touchButtonAt, touchSvg) stay for now: the app's strip still uses them, and session 83, which puts the guiano on the screen and removes the strip, removes them with it. No app change and no release.
