@@ -2469,7 +2469,11 @@ one layout.
 1. Register.
 2. Read Demo 11's completed form, `docs/planning/feedback/demo-11.form.json`
    (its `status` `"submitted"`; each answer at
-   `sections[].fields[].value`), write a summary of its answers and
+   `sections[].fields[].value`), and the operator's consultation of
+   2026-12-07 (*The guiano for two thumbs* in
+   `docs/planning/solution-plan.md`: the two prototypes to compare on the
+   phone, the two assistance settings, and what is still open). Write a
+   summary of the form's answers and
    measurements under Demo 11's heading in `docs/planning/feedback.md`,
    record in `docs/planning/solution-plan.md` what it changes and the
    latency and drift measured, and append V11's numbered sessions to this

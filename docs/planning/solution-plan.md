@@ -1298,6 +1298,99 @@ changed: *The touch instrument plays* (82) became sessions 82–84, the
 guiano in the core, on the screen and played; Demo 11 moved to 85 and
 V11's plan session to 86.
 
+### The guiano for two thumbs (2026-12-07, the operator's consultation)
+
+After Demo 11 on the phone, the operator reworked the guiano around how a
+phone's keyboard is used in portrait: two thumbs, as in texting, "but a
+little more forgiving". Their mockups are
+`docs/planning/mockups/guiano-two-thumbs-portrait.svg` and
+`guiano-two-thumbs-landscape.svg`. They show relative sizes, not real ones,
+and their letters stand in for the pack's heads: the buttons keep their
+three faces. Sol and Argon were asked for a review, and the operator chose
+after reading both.
+
+**Decided by the operator.**
+
+- **Two thumbs, in portrait.** The guiano takes about the room a phone's
+  keyboard takes, the score above it. The left thumb plays the buttons on
+  the left and the right thumb those on the right. When one thumb plays a
+  button, the other works the strings, as one hand holds Shift while the
+  other types the letter.
+- **The buttons in a loop.** A semitone is always the next button, and B is
+  beside C: no row ends between them. Nothing divides B from C; a small
+  triangle marks where the next octave begins.
+- **Six buttons to a thumb.** The loop is split in two by a small gap, in
+  both orientations, so no button is shared between the thumbs.
+- **Two prototypes, compared on the phone**, before either replaces
+  session 82's grid:
+  - *The hollow loop*, the operator's mockup. Five buttons along the bottom
+    (A♯ B, the gap, C C♯ D), D♯ up the right side, five along the top
+    (E F, the gap, F♯ G G♯, read from the right), A down the left side, the
+    middle empty. Pitch rises anticlockwise. The left thumb has F♯ to B and
+    the right C to F. Octave strings stand in a column on each outer edge,
+    the same strings on both.
+  - *The two rows of six*, Sol's: C C♯ D, the gap, D♯ E F along the top,
+    and B A♯ A, the gap, G♯ G F♯ beneath them. It is the same loop with the
+    middle closed. The top row rises from the left, and the left thumb has
+    C, C♯, D, A, A♯ and B.
+- **A circle was set aside.** The operator drew the twelve as a ring first.
+  Its wedges are small and each lies at its own angle, and a half ring
+  bends against the thumb's sweep.
+- **Assistance is two settings, not levels**, each chosen by itself:
+  - the buttons: all lit; the buttons outside the song's key dimmed; or
+    only the next note's button enabled;
+  - the octave: chosen by hand, or chosen for the learner from the next
+    note. Demo 11's ringed string, the hint, lies between the two.
+- **Landscape waits** until portrait shows a need for it. The operator's
+  sketch is kept: three strings on each edge, A and D♯ moved outwards, the
+  two rows almost touching, and a wide gap in the middle, as a split
+  keyboard has.
+
+**Advised by Sol and Argon, for session 86 to weigh.** Where they agree:
+
+- The empty middle spends the thumbs' reach. Both would close it.
+- Strings at the very edge meet the phone's back gesture, a case and the
+  palm. Sol would set them in from the edge; Argon would put them in a row
+  above or below the buttons.
+- The octave is a setting that stays, not a Shift held for one note. In a
+  run across B and C the octave changes between two taps. Sol's rule: a
+  note takes the octave that is set when its button goes down, and a note
+  that is held is never retuned.
+- Add a setting that marks the next note's button and leaves every button
+  playable. With only the next button enabled and the octave chosen for
+  the learner, what is practised is rhythm, and the setting should say so.
+- A touch never moves to another button because of the score. A touch in
+  an empty space may go to the nearest button, by a fixed amount.
+- What to try on the phone: playing with the eyes on the score; B4 C5 D5
+  C5 B4 at 90 to 120 beats a minute with the octave chosen by hand; the
+  edge strings with a case and without, in one hand and in two; a short
+  unfamiliar phrase with every aid off.
+
+They differ on one thing. Argon holds that low notes belong on the left
+and should rise to the right, and offered two rows of whole tones (C D E
+F♯ G♯ A♯ under C♯ D♯ F G A B). Sol holds that C to F under the right thumb
+is no fault in itself. The two rows of six answer Argon's point, and the
+whole-tone rows put B a full width from C, which the loop was drawn to
+avoid.
+
+**Still open, for session 86 and the operator.**
+
+- The sizes. Session 82's floor is 48 points each way on a 360-wide
+  phone. The hollow loop with a string column on each edge is seven
+  columns, 51 points each with no gaps. The two rows of six with the same
+  strings are eight columns, 45 points each, under the floor; with the
+  strings in a row of their own they are six, 60 points each.
+- Where the strings stand: on both edges, or in a row.
+- How many strings. The portrait mockup shows four, octaves 3 to 6; V10's
+  default is three, C3 to B5.
+- How the two prototypes are offered side by side for one demo, and what
+  becomes of the grid's tests when one is chosen.
+- Whether this work is part of V11, the instruments, or a slice before it.
+
+Session 86 plans this with Demo 11's own answers: the piano and guitar
+modes, the held string that stops, the rhythm modes, the octave hint and
+the hint's lag.
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):
