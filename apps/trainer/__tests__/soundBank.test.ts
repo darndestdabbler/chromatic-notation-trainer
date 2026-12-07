@@ -1,0 +1,133 @@
+import { mandolin, piano } from '@cnt/core';
+
+import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
+import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
+
+const SEMITONE = 2 ** (1 / 12);
+
+/** A port that records each play as its sample, rate and delay. */
+function fakePort() {
+  const calls: [SampleAsset, number, number | undefined][] = [];
+  const cancel = () => {};
+  const port: AudioPort = {
+    play: (sample, rate, delay) => {
+      calls.push([sample, rate, delay]);
+      return cancel;
+    },
+    hold: () => cancel,
+    preload: () => {},
+    prime: () => {},
+    now: () => 0,
+    latency: () => 0,
+  };
+  return { port, calls, cancel };
+}
+
+const keys = (instrument: string) => Object.keys(BANKS[instrument]).map(Number);
+
+test('playClick plays the click at once at rate 1, and higher on an accent', () => {
+  const { port, calls } = fakePort();
+  playClick(port, false);
+  playClick(port, true);
+  expect(calls).toEqual([
+    [CLICK_SAMPLE, 1, undefined],
+    [CLICK_SAMPLE, ACCENT_RATE, undefined],
+  ]);
+  expect(ACCENT_RATE).toBeGreaterThan(1);
+});
+
+test('playNote and playClick pass the delay to the port and return its cancel', () => {
+  const { port, calls, cancel } = fakePort();
+  expect(playNote(port, 'piano', 60, 1.5)).toBe(cancel);
+  expect(playClick(port, true, 2.25)).toBe(cancel);
+  expect(calls).toEqual([
+    [BANKS.piano[60], 1, 1.5],
+    [CLICK_SAMPLE, ACCENT_RATE, 2.25],
+  ]);
+});
+
+test('the piano bank has sixteen samples, one every three semitones from 39 to 84', () => {
+  expect(keys('piano')).toEqual([39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84]);
+});
+
+test('the mandolin bank has ten samples, one every three semitones from 56 to 83', () => {
+  expect(keys('mandolin')).toEqual([56, 59, 62, 65, 68, 71, 74, 77, 80, 83]);
+});
+
+test('the guitar bank has twelve samples, one every three semitones from 49 to 82', () => {
+  expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82]);
+});
+
+test("every pitch of the guiano's strings, C3 (48) to B5 (83), has a guitar sample within a semitone, and 47 and 84 have none", () => {
+  for (let midi = 48; midi <= 83; midi++) expect(() => bankSample('guitar', midi)).not.toThrow();
+  expect(() => bankSample('guitar', 47)).toThrow(RangeError);
+  expect(() => bankSample('guitar', 84)).toThrow(RangeError);
+});
+
+test("the guitar's samples fall between the piano's and the mandolin's", () => {
+  const others = [...keys('piano'), ...keys('mandolin')].map((k) => k % 3);
+  for (const key of keys('guitar')) expect(others).not.toContain(key % 3);
+});
+
+test("every pitch of each instrument's range has a sample within a semitone in its own bank", () => {
+  for (const instrument of [piano, mandolin]) {
+    for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) {
+      expect(() => bankSample(instrument.id, midi)).not.toThrow();
+    }
+  }
+});
+
+test('playNote plays each sample of each bank at once at its own pitch at rate 1', () => {
+  for (const instrument of ['piano', 'mandolin', 'guitar']) {
+    for (const key of keys(instrument)) {
+      const { port, calls } = fakePort();
+      playNote(port, instrument, key);
+      expect(calls).toEqual([[BANKS[instrument][key], 1, undefined]]);
+    }
+  }
+});
+
+test("the banks' samples fall between each other's, so a pitch never takes the same rate from both", () => {
+  for (let midi = 55; midi <= 84; midi++) {
+    expect(bankSample('mandolin', midi).rate).not.toBeCloseTo(bankSample('piano', midi).rate, 10);
+  }
+  expect(bankSample('mandolin', 57)).toEqual({ sample: BANKS.mandolin[56], rate: expect.closeTo(SEMITONE, 10) });
+  expect(bankSample('piano', 57)).toEqual({ sample: BANKS.piano[57], rate: 1 });
+});
+
+test('bankSample shifts the nearest sample up or down a semitone', () => {
+  const up = bankSample('piano', 61);
+  expect(up.sample).toBe(BANKS.piano[60]);
+  expect(up.rate).toBeCloseTo(SEMITONE, 10);
+  const down = bankSample('mandolin', 61);
+  expect(down.sample).toBe(BANKS.mandolin[62]);
+  expect(down.rate).toBeCloseTo(1 / SEMITONE, 10);
+});
+
+test('bankSample covers a semitone beyond each end of a bank and no further', () => {
+  expect(bankSample('piano', 38).sample).toBe(BANKS.piano[39]);
+  expect(bankSample('piano', 38).rate).toBeCloseTo(1 / SEMITONE, 10);
+  expect(bankSample('piano', 85).sample).toBe(BANKS.piano[84]);
+  expect(bankSample('piano', 85).rate).toBeCloseTo(SEMITONE, 10);
+  expect(() => bankSample('piano', 37)).toThrow(RangeError);
+  expect(() => bankSample('piano', 86)).toThrow(RangeError);
+  expect(bankSample('mandolin', 55).sample).toBe(BANKS.mandolin[56]);
+  expect(bankSample('mandolin', 84).sample).toBe(BANKS.mandolin[83]);
+  expect(() => bankSample('mandolin', 54)).toThrow(RangeError);
+  expect(() => bankSample('mandolin', 85)).toThrow(RangeError);
+});
+
+test("bankSamples holds every sample a note of the instrument's range or a click plays, so nothing is decoded on a tap's path once the bank is primed", () => {
+  for (const instrument of [piano, mandolin]) {
+    const primed = bankSamples(instrument.id);
+    const { port, calls } = fakePort();
+    for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) playNote(port, instrument.id, midi);
+    playClick(port, false);
+    playClick(port, true);
+    for (const [sample] of calls) expect(primed).toContain(sample);
+  }
+});
+
+test('bankSample throws a RangeError for an instrument with no bank', () => {
+  expect(() => bankSample('kazoo', 60)).toThrow(RangeError);
+});
