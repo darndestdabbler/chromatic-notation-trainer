@@ -1403,3 +1403,97 @@ closed: **Demo 11 reads the phone's tap to sound from the About screen**,
 after ten taps on notes, the figure sessions 81 and 82 wait for (under
 30 ms by Sol, under 35 ms by Argon).
 
+## Demo 11 (2026-12-07)
+
+The end of V10, landscape, the scrolling song and the touch instrument:
+sessions 74–84 together — every staff of one configuration drawn at one
+height in every place of the program, a semitone about one height across
+the four bundled notations, and the fretboard's `dataFret` warning gone
+(74); the practice screen in landscape, the transport a column down the
+right edge (75), and everything else in landscape, the menu, the
+instruments, the rows and the places opening as one sheet from the right,
+the scale card filling the screen and the settings screens scrolling
+(76); the tape, a song drawn once and moved past a playhead fixed 22% from
+the left (77); a song played through from its first bar to its last, the
+student's part alone drawn and the app's part heard, its onsets small
+ticks along the rhythm graph (78); the touch instrument in the core (79);
+the phone's tap to sound measured and shown on the About screen, the
+note sounded on the touch's down (80); **Touch** in the instrument list,
+with the hint marked in Listen and not in Your turn (81); and the
+**guiano** — twelve pitch-class buttons on the left, C at the bottom left,
+and three octave strings on the right, C3–B3, C4–B4 and C5–B5 — in the
+core (82), on the screen in portrait, with *Turn the phone to portrait to
+play Touch* in landscape and a song set so that one full bar is always
+ahead in portrait (83), and playing: a note struck with the piano's bank
+when a button completes it, plucked with the new guitar bank when a
+string does, a pluck ringing on after the string lifts until the button
+lifts or the sample ends (84).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`. The guiano is played with two
+  fingers at once, a button and a string, so on the web it needs a touch
+  screen; with a mouse alone it cannot be played;
+- on the operator's Samsung: **a new Android development build**,
+  `npx expo run:android --device`, with the phone connected. Session 75
+  unlocked the orientation in `apps/trainer/app.json`, a native setting
+  the installed build (session 22's) does not carry, so without the new
+  build the app stays in portrait. Then `npx expo start` and open the app
+  in the new build, with the phone's auto-rotate on.
+
+**Look at and listen for.** On the phone and on the web, on the piano
+unless an item says otherwise; the strip's place (*Series 1 · bar 1 of
+8*, or the song's) opens every place of the program:
+
+- **One- and two-bar practice in both orientations**: series 4 (one bar)
+  and series 7 (two bars) in portrait and turned to landscape, the bars
+  standing still, Listen then Your turn, on with **Next**; in landscape
+  the chips, the place and the pass's words on one top line and the
+  transport a column down the right. Every staff of one configuration one
+  height (Demo 10's item 2), from place to place and in Kite 4-369 and
+  Oval-4-369 alike.
+- **The sheet**: in landscape the menu (☰), the instrument chip and the
+  place each open one sheet from the right over the screen, playback
+  stopped, and **✕** closes it, the place where it was.
+- **A song played through**: *Mary Had a Little Lamb*, *Frère Jacques*,
+  *Yankee Doodle* and *Ode to Joy* each run from their first bar to their
+  last on the tape — on the Samsung without a stutter, the head under the
+  playhead as it sounds, and in portrait the whole of the next bar always
+  in view right of the playhead. Only the student's part is drawn (Demo
+  10's item 1); the app's part is heard, and its onsets are ticks along
+  the rhythm graph, so an entry after a long note or a rest is seen
+  coming.
+- **The guiano**: choose **Touch** in the instrument list (the instrument
+  chip), and the guiano stands where the fingering picture was, in
+  portrait; its faces, **Heads on a staff**, **Letters** and **Large
+  heads**, are chosen in the same list, in **Kite 4-369** and in
+  **Oval-4-369** (Menu, **Settings**, **Notation pack**, *Use …*). A
+  button pressed with a string held is struck (the piano); a string
+  touched with a button held is plucked (the guitar), and rings on after
+  the thumb lifts until the button lifts. A tune is tapped on the buttons
+  with the thumb resting on a string. In landscape the strip says *Turn
+  the phone to portrait to play Touch*. The hint rings the button and the
+  string of the note that sounds in Listen and in Manual Touch, and
+  nothing in Your turn; the piano's and the mandolin's fingering pictures
+  likewise.
+
+**Measure**, on the phone and on the web: **tap to sound** on the guiano,
+read from the About screen (Menu, **About**, *Tap to sound: … ms*) after
+ten notes played on it — the figure sessions 81 and 82 were gated on,
+under 30 ms by Sol and under 35 ms by Argon, which Demo 10 left
+unmeasured; **lit before heard** (whether any head is lit before its note
+is heard, on the songs above all); and **drift** (with the **Metronome**
+on, over one minute at 1x, 60 beats a minute, how far the clicks drift
+from a reference metronome started with them).
+
+**Feedback, through the Form App.** Demo 11's tests and measurements are
+in [`feedback/demo-11.form.json`](feedback/demo-11.form.json): targeted
+tests, each saying what to do and what to expect, with a result to
+choose, then the measurements and two open questions. Open
+<https://formapp.darndestdabbler.org/>, press **Choose a Form File**, pick
+the file, fill it in (saving and reopening as needed), press **Mark
+Feedback as Complete**, and save the completed copy over the form in the
+repository, or say where it was saved, before session 86, which reads the
+answers from it, writes their summary under this heading, and plans V11
+from them.
+
