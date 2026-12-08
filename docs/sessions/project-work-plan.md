@@ -97,7 +97,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 83 | The guiano on the screen (V10 S8) | no | 2026-12-06 |
 | 84 | The guiano plays (V10 S9) | no | 2026-12-07 |
 | 85 | Demo 11 (V10 S10) | no | 2026-12-07 |
-| 86 | Write V11's sessions from Demo 11's feedback | — | not declared |
+| 86 | The two-thumb guiano in the core (V11 S1) | no | 2026-12-07 |
+| 87 | Piano mode on the screen (V11 S2) | — | not declared |
+| 88 | Guitar mode, the crisper hint and the pass's toggle (V11 S3) | — | not declared |
+| 89 | Assistance on the guiano (V11 S4) | — | not declared |
+| 90 | Adaptive rhythm on the guiano (V11 S5) | — | not declared |
+| 91 | Demo 12 (V11 S6) | — | not declared |
+| 92 | Write V12's sessions from Demo 11's and Demo 12's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -646,3 +652,9 @@ The guiano plays (V10 S9). A plucked bank first: tools/build-bank.mjs gains a gu
 **Releasable: no.**
 
 Write Demo 11 (V10 S10). docs/planning/feedback.md gains a dated Demo 11 heading in Demo 10's style: what it shows from sessions 74-84 (every staff of a configuration at one height and the fretboard's warning gone (74); the practice screen and everything else in landscape (75-76); the tape and a song played through, the student's part alone drawn and the app's part heard, its onsets as ticks on the graph (77-78); the touch instrument in the core and on the screen, the phone's tap to sound measured on the About screen (79-81); the guiano in the core, on the screen with one full bar ahead in portrait, and playing, struck with the piano's bank and plucked with the guitar's (82-84)); how to run it from apps/trainer on the web and on the Samsung, which needs a new development build (npx expo run:android --device) because session 75 unlocked the orientation in app.json; what to look at; what to measure; and the Form App paragraph pointing to the form, to be completed before session 86. docs/planning/feedback/demo-11.form.json, laid out as demo-10.form.json is and valid against the Form App's schemas/form-schema.json, carries a dozen to two dozen targeted tests (one- and two-bar practice in landscape and portrait; the sheet; a song scrolling on the Samsung without a stutter, the head under the playhead as it sounds, a full bar ahead in portrait; the app's part heard and its ticks seen; the guiano in portrait and its three faces in Kite 4-369 and Oval-4-369; a struck and a plucked note, a pluck ringing on after the thumb lifts, a tune tapped with the thumb resting on a string; the message in landscape; the hint in Listen and not in Your turn), the measurements (tap to sound on the guiano on the phone and the web, read from the About screen, a head lit before it is heard, drift with the Metronome) and the two closing questions.
+
+### Session 86 — The two-thumb guiano in the core (V11 S1)
+
+**Releasable: no.**
+
+The two-thumb guiano in the core (V11 S1), from the operator's consultation of 2026-12-07 (The guiano for two thumbs in docs/planning/solution-plan.md). In packages/core/src/instruments/touch.ts, guianoLayout takes a layout, `loop` (the operator's hollow loop, three rows, a column of the same strings on each outer edge) or `rows` (Sol's two rows of six over one row of strings), in place of session 82's grid: in both the twelve buttons run in a loop, each beside the next and B beside C, split six and six by a gap a quarter of a button wide, and the layout gives the place of the octave mark at the meeting of B and C. The default strings become four, C3-B3 to C6-B6. guianoAt gives a point to the nearest button or string within a quarter of a button's width, and nothing beyond. guianoSvg draws both layouts from the pack, the buttons in the three faces as now, each string round and named by its octave's number, the octave mark a small triangle, and beside pressed and the hint's ring a string drawn set (every cell of it) and a button drawn dimmed (faint, its outline and head still seen). Tests in packages/core/test/instruments/touch.test.ts replace the grid's. The app (apps/trainer/src/app/index.tsx) keeps drawing and playing the guiano on the new core, in the `loop` layout until session 87 makes the layout a setting, its tests in apps/trainer/__tests__/index.test.tsx following the four strings and the loop's two columns of them.

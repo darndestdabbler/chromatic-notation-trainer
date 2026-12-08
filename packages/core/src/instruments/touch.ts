@@ -1,9 +1,10 @@
-// The touch instrument, the guiano: the operator's instrument for two hands
-// (2026-12-06), played on the screen, not a piano keyboard. Twelve buttons of
-// the pitch classes for the left hand, and octave strings for the right
-// thumb: the buttons pick the note's name and a string its octave, as a head
-// gives the pitch class and the staff the octave. It replaced session 79's
-// two rows of buttons in whole tones, whose range had to fit the window.
+// The touch instrument, the guiano: the operator's instrument (2026-12-06),
+// played on the screen, not a piano keyboard. Twelve buttons of the pitch
+// classes and octave strings: the buttons pick the note's name and a string
+// its octave, as a head gives the pitch class and the staff the octave. Since
+// the consultation of 2026-12-07 it is played with two thumbs, six buttons to
+// a thumb, in one of two layouts to be compared on the phone; they replaced
+// session 82's grid.
 // Pitches are written MIDI numbers (60 is middle C).
 //
 // The buttons are drawn from the pack in one of three faces (the mockup's
@@ -15,21 +16,53 @@ import type { Notation } from "../pack/notation";
 import { quarterNoteScene, resolveHead, type ResolvedHead } from "../notation/scene";
 import { KEY_COLOURS, PRESSED_STROKE } from "./keyboard";
 
-/** The usual space between two buttons, as a share of a button's width: 3 points to 58 (the mockup's). */
-const GAP = 3 / 58;
-/** The space before the strings: four times the usual. */
-const STRINGS_GAP = 4 * GAP;
+/** The gap that splits the buttons six and six, as a share of a button's width. */
+const GAP = 1 / 4;
+/** How far from a button or string a touch still reaches it, as a share of a button's width. */
+const REACH = 1 / 4;
 
 const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 
 // ---- The guiano laid out ----------------------------------------------------
 
-/** The default strings, each by the C it starts on: C3-B3, C4-B4 and C5-B5. */
-export const GUIANO_STRINGS: readonly number[] = [48, 60, 72];
-/** The grid of buttons: three wide and four high. */
-const GRID = { columns: 3, rows: 4 } as const;
-/** The strings' column's width, in button widths. */
-const STRINGS_WIDTH = 1.75;
+/** The default strings, each by the C it starts on: C3-B3 to C6-B6 (the exercises reach C6). */
+export const GUIANO_STRINGS: readonly number[] = [48, 60, 72, 84];
+
+/**
+ * The two layouts for two thumbs (the operator's consultation of 2026-12-07),
+ * to be compared on the phone: `loop`, the operator's hollow loop, and `rows`,
+ * Sol's two rows of six.
+ */
+export type GuianoLayoutName = "loop" | "rows";
+
+/**
+ * Each layout's buttons by row, top first, as [column, pitch class] in button
+ * widths, the gap counted in, and its width in button widths. In both the
+ * twelve run in a loop, each beside the next and B beside C, the gap between
+ * the left thumb's six and the right's.
+ */
+const LAYOUTS: Record<GuianoLayoutName, { width: number; rows: [number, number][][] }> = {
+  // Along the top, from the right, E F, the gap, F# G G#; A and D# in the
+  // middle row at the edges, the middle empty; along the bottom A# B, the gap,
+  // C C# D. A column of strings on each outer edge, one button wide.
+  loop: {
+    width: 7 + GAP,
+    rows: [
+      [[1, 8], [2, 7], [3, 6], [4 + GAP, 5], [5 + GAP, 4]],
+      [[1, 9], [5 + GAP, 3]],
+      [[1, 10], [2, 11], [3 + GAP, 0], [4 + GAP, 1], [5 + GAP, 2]],
+    ],
+  },
+  // C C# D, the gap, D# E F along the top; B A# A, the gap, G# G F# beneath
+  // them; a row of strings beneath those.
+  rows: {
+    width: 6 + GAP,
+    rows: [
+      [[0, 0], [1, 1], [2, 2], [3 + GAP, 3], [4 + GAP, 4], [5 + GAP, 5]],
+      [[0, 11], [1, 10], [2, 9], [3 + GAP, 8], [4 + GAP, 7], [5 + GAP, 6]],
+    ],
+  },
+};
 
 /** A cell of the guiano, in the box's units, y growing downwards. */
 interface Cell {
@@ -39,54 +72,72 @@ interface Cell {
   height: number;
 }
 
-/** The guiano laid out: its twelve buttons and its strings. */
+/** The guiano laid out: its twelve buttons, its strings and the octave mark. */
 export interface Guiano {
   buttons: (Cell & { pitchClass: number })[];
-  /** Each string by the C it starts on, the lowest at the bottom. */
+  /** Each cell of a string by the C it starts on; in the loop each string has two, one on each edge. */
   strings: (Cell & { lowest: number })[];
+  /** The octave mark's place, at the meeting of B and C, where the next octave begins. */
+  mark: { x: number; y: number };
 }
 
 /**
- * The guiano fitted to a box: the buttons in a grid three wide and four high,
- * C at the bottom left, rising along each row and then up a row; to their
- * right, past four times the usual space, a column of strings 1.75 button
- * widths wide, one for each C given, the lowest at the bottom.
+ * The guiano fitted to a box in a layout: `loop`, three rows of buttons round
+ * an empty middle, with a column of strings on each outer edge, the same
+ * strings in both, the lowest at the bottom; or `rows`, two rows of six
+ * buttons over a row of strings, the lowest at the left. One string for each
+ * C given.
  */
-export function guianoLayout(box: { width: number; height: number }, strings: readonly number[] = GUIANO_STRINGS): Guiano {
-  const scale = box.width / (GRID.columns + (GRID.columns - 1) * GAP + STRINGS_GAP + STRINGS_WIDTH);
-  const gap = GAP * scale;
-  const height = (box.height - (GRID.rows - 1) * gap) / GRID.rows;
-  const buttons = Array.from({ length: 12 }, (_, pitchClass) => {
-    const column = pitchClass % GRID.columns;
-    const row = Math.floor(pitchClass / GRID.columns);
-    return { pitchClass, x: column * (scale + gap), y: (GRID.rows - 1 - row) * (height + gap), width: scale, height };
-  });
-  const x = GRID.columns * scale + (GRID.columns - 1) * gap + STRINGS_GAP * scale;
-  const stringHeight = (box.height - (strings.length - 1) * gap) / strings.length;
+export function guianoLayout(
+  box: { width: number; height: number },
+  layout: GuianoLayoutName,
+  strings: readonly number[] = GUIANO_STRINGS,
+): Guiano {
+  const { width: columns, rows } = LAYOUTS[layout];
+  const w = box.width / columns;
+  const h = box.height / (layout === "loop" ? rows.length : rows.length + 1);
+  const buttons = rows.flatMap((row, r) =>
+    row.map(([column, pitchClass]) => ({ pitchClass, x: column * w, y: r * h, width: w, height: h })),
+  );
   const sorted = [...strings].sort((a, b) => a - b);
-  return {
-    buttons,
-    strings: sorted.map((lowest, i) => ({
-      lowest,
-      x,
-      y: (sorted.length - 1 - i) * (stringHeight + gap),
-      width: box.width - x,
-      height: stringHeight,
-    })),
-  };
+  const placed =
+    layout === "loop"
+      ? [0, box.width - w].flatMap((x) => {
+          const height = box.height / sorted.length;
+          return sorted.map((lowest, i) => ({ lowest, x, y: (sorted.length - 1 - i) * height, width: w, height }));
+        })
+      : sorted.map((lowest, i) => {
+          const width = box.width / sorted.length;
+          return { lowest, x: i * width, y: 2 * h, width, height: h };
+        });
+  const b = buttons.find((c) => c.pitchClass === 11)!;
+  const c = buttons.find((c) => c.pitchClass === 0)!;
+  // In the loop B faces C across the gap; in the rows B lies under C.
+  const mark = layout === "loop" ? { x: (b.x + b.width + c.x) / 2, y: b.y + h / 2 } : { x: c.x + w / 2, y: b.y };
+  return { buttons, strings: placed, mark };
 }
 
-const inside = (c: Cell, p: { x: number; y: number }) => p.x >= c.x && p.x < c.x + c.width && p.y >= c.y && p.y < c.y + c.height;
+/** How far a point lies from a cell: 0 inside it. */
+const distance = (c: Cell, p: { x: number; y: number }) =>
+  Math.hypot(Math.max(c.x - p.x, 0, p.x - (c.x + c.width)), Math.max(c.y - p.y, 0, p.y - (c.y + c.height)));
 
-/** The button or the string a point is in, or undefined for a point in a space or outside the guiano. */
+/**
+ * The button or the string a point is in, or the nearest within a quarter of a
+ * button's width of it, or undefined for a point farther from every one.
+ */
 export function guianoAt(
   guiano: Guiano,
   point: { x: number; y: number },
 ): { pitchClass: number } | { string: number } | undefined {
-  const button = guiano.buttons.find((b) => inside(b, point));
-  if (button) return { pitchClass: button.pitchClass };
-  const string = guiano.strings.find((s) => inside(s, point));
-  return string && { string: string.lowest };
+  let nearest: Guiano["buttons"][number] | Guiano["strings"][number] | undefined;
+  let best = REACH * guiano.buttons[0].width;
+  for (const cell of [...guiano.buttons, ...guiano.strings]) {
+    const d = distance(cell, point);
+    if (d < best) [nearest, best] = [cell, d];
+    if (d === 0) break;
+  }
+  if (!nearest) return undefined;
+  return "pitchClass" in nearest ? { pitchClass: nearest.pitchClass } : { string: nearest.lowest };
 }
 
 // ---- The buttons drawn ------------------------------------------------------
@@ -113,6 +164,8 @@ export const SLICE_WINDOW = [-3, 8] as const;
 const FACE = { even: "#ececec", odd: "#ffffff" } as const;
 const OUTLINE = "#8d8d8d";
 const PRESSED_FILL = "#bbdefb";
+/** A dimmed button's drawing, over its face, under its outline. */
+const DIMMED_OPACITY = 0.3;
 const HINT_COLOUR = "#ffd54f";
 const HINT_STROKE = 5;
 /** A button's corner, as a share of its width. */
@@ -209,22 +262,21 @@ const letter = (text: string, x: number, y: number, size: number, fill: string, 
   `<text class="letter" x="${n(x)}" y="${n(y)}" font-family="sans-serif" font-size="${n(size)}" font-weight="600" ` +
   `text-anchor="${anchor}" fill="${fill}">${text}</text>`;
 
-/** A cell's face, `width` by `height` in its own units. */
-const cellFace = (w: number, h: number, fill: string) =>
-  `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(CORNER * w)}" fill="${fill}"/>`;
+/** A cell's face, `width` by `height` in its own units, its corners `radius`. */
+const cellFace = (w: number, h: number, fill: string, radius = CORNER * w) =>
+  `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(radius)}" fill="${fill}"/>`;
 
 /** A cell's outline over its drawing, heavier when pressed, and the hint's ring inside it. */
-function cellEdge(w: number, h: number, pressed: boolean, hinted: boolean): string {
-  const radius = n(CORNER * w);
+function cellEdge(w: number, h: number, pressed: boolean, hinted: boolean, radius = CORNER * w): string {
   const edge =
-    `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${radius}" fill="none" ` +
+    `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(radius)}" fill="none" ` +
     (pressed ? `stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"/>` : `stroke="${OUTLINE}" stroke-width="1"/>`);
   if (!hinted) return edge;
   const half = HINT_STROKE / 2;
   return (
     edge +
     `<rect class="hint" x="${n(half)}" y="${n(half)}" width="${n(w - HINT_STROKE)}" height="${n(h - HINT_STROKE)}" ` +
-    `rx="${radius}" fill="none" stroke="${HINT_COLOUR}" stroke-width="${HINT_STROKE}"/>`
+    `rx="${n(Math.max(0, radius - half))}" fill="none" stroke="${HINT_COLOUR}" stroke-width="${HINT_STROKE}"/>`
   );
 }
 
@@ -238,18 +290,20 @@ function buttonDrawer(notation: Notation, face: TouchFace, key: Key, clip: strin
   const oneColour = new Set(heads.map((h) => h.color.toLowerCase())).size === 1;
   const allDiffer = new Set(heads.map((h) => `${h.shape} ${h.hollow} ${h.color.toLowerCase()}`)).size === 12;
   const letters = touchLetters(key);
-  return (pc: number, w: number, h: number, pressed: boolean, hinted: boolean): string => {
-    const parts = [cellFace(w, h, pressed ? PRESSED_FILL : pc % 2 === 0 ? FACE.even : FACE.odd)];
+  return (pc: number, w: number, h: number, pressed: boolean, hinted: boolean, dimmed: boolean): string => {
+    const parts: string[] = [];
     if (face === "staff") {
       parts.push(`<g clip-path="url(#${clip})">${onStaff(notation, pc, w, h)}</g>`);
     } else if (face === "letters") {
       const { color, hollow } = oneColour ? KITE_SEQUENCE[pc] : heads[pc];
       const inset = LETTER_INSET + (hollow ? LETTER_OUTLINE / 2 : 0);
+      // Two letters, as G#, fit across the button.
+      const size = Math.min(0.45 * h, 0.42 * w);
       parts.push(
         `<rect class="colour" x="${n(inset)}" y="${n(inset)}" width="${n(w - 2 * inset)}" height="${n(h - 2 * inset)}" ` +
           `rx="${n(CORNER * w)}" ` +
           (hollow ? `fill="#ffffff" stroke="${color}" stroke-width="${LETTER_OUTLINE}"/>` : `fill="${color}"/>`),
-        letter(letters[pc], w / 2, h / 2 + 0.16 * h, 0.45 * h, !hollow && dark(color) ? "#ffffff" : "#000000", "middle"),
+        letter(letters[pc], w / 2, h / 2 + 0.35 * size, size, !hollow && dark(color) ? "#ffffff" : "#000000", "middle"),
       );
     } else {
       const shape = notation.shapes[heads[pc].shape];
@@ -257,8 +311,8 @@ function buttonDrawer(notation: Notation, face: TouchFace, key: Key, clip: strin
       parts.push(head(notation, heads[pc], w / 2, h / 2, scale));
       if (!allDiffer) parts.push(letter(letters[pc], 0.08 * w, 0.28 * h, 0.24 * h, "#000000", "start"));
     }
-    parts.push(cellEdge(w, h, pressed, hinted));
-    return parts.join("");
+    const drawing = dimmed ? `<g opacity="${DIMMED_OPACITY}">${parts.join("")}</g>` : parts.join("");
+    return cellFace(w, h, pressed ? PRESSED_FILL : pc % 2 === 0 ? FACE.even : FACE.odd) + drawing + cellEdge(w, h, pressed, hinted);
   };
 }
 
@@ -282,15 +336,10 @@ function svgOf(cells: Cell[], defs: string, drawn: string[]): string {
   );
 }
 
-/** A string's line, and its colour. */
-const STRING_COLOUR = "#6f5a3a";
-const STRING_LINE = 3;
-
-/** An octave's name in letters, by the C it starts on: C4–B4 for 60. */
-const octaveName = (lowest: number) => {
-  const octave = Math.floor(lowest / 12) - 1;
-  return `C${octave}–B${octave}`;
-};
+/** The set string's fill, the octave chosen. */
+const SET_FILL = "#6f5a3a";
+/** The octave mark's half width, as a share of a button's width. */
+const MARK = 0.1;
 
 /**
  * The guiano drawn as one SVG from the pack, its buttons in a face: heads on
@@ -300,45 +349,69 @@ const octaveName = (lowest: number) => {
  * on a button of the head's colour, filled for a solid head and outlined for
  * a hollow one, or of KITE_SEQUENCE's where the pack's heads have one colour;
  * or large heads, the head alone, with its letter in a corner unless the
- * pack's twelve heads all differ. Each string is its cell with a line across
- * it and its octave's name in a corner. A pressed button or
- * string has the pressed fill and the heavier outline. The hint, a written
- * pitch, rings its pitch class's button and the string whose octave holds
- * it, where one does.
+ * pack's twelve heads all differ. Each cell of a string is round, named by
+ * its octave's number; the octave mark is a small triangle where B meets C.
+ * A pressed button or string has the pressed fill and the heavier outline;
+ * the set string, the octave chosen, a dark fill on every cell of it; a
+ * dimmed button its drawing faint, its face and outline as they are. The
+ * hint, a written pitch, rings its pitch class's button and every cell of
+ * the string whose octave holds it, where one does.
  */
 export function guianoSvg(
   guiano: Guiano,
   notation: Notation,
   face: TouchFace,
-  options: { key: Key; pressed?: { pitchClasses?: number[]; strings?: number[] }; hint?: number },
+  options: {
+    key: Key;
+    pressed?: { pitchClasses?: number[]; strings?: number[] };
+    hint?: number;
+    /** The set string, by the C it starts on. */
+    set?: number;
+    /** The pitch classes whose buttons are dimmed. */
+    dimmed?: number[];
+  },
 ): string {
   const draw = buttonDrawer(notation, face, options.key, "guiano-button");
   const pressedButtons = new Set(options.pressed?.pitchClasses ?? []);
   const pressedStrings = new Set(options.pressed?.strings ?? []);
+  const dimmed = new Set(options.dimmed ?? []);
   const hint = options.hint;
   const buttons = guiano.buttons.map(
     (b) =>
       `<g id="guiano-${b.pitchClass}" transform="translate(${n(b.x)} ${n(b.y)})">` +
-      draw(b.pitchClass, b.width, b.height, pressedButtons.has(b.pitchClass), hint !== undefined && pitchClass(hint) === b.pitchClass) +
+      draw(
+        b.pitchClass,
+        b.width,
+        b.height,
+        pressedButtons.has(b.pitchClass),
+        hint !== undefined && pitchClass(hint) === b.pitchClass,
+        dimmed.has(b.pitchClass),
+      ) +
       "</g>",
   );
   const strings = guiano.strings.map((s) => {
     const { width: w, height: h } = s;
+    const radius = Math.min(w, h) / 2;
     const pressed = pressedStrings.has(s.lowest);
+    const set = options.set === s.lowest;
     const hinted = hint !== undefined && hint >= s.lowest && hint < s.lowest + 12;
+    const size = 0.45 * Math.min(w, h);
     return (
       `<g id="guiano-string-${s.lowest}" transform="translate(${n(s.x)} ${n(s.y)})">` +
-      cellFace(w, h, pressed ? PRESSED_FILL : FACE.even) +
-      `<line class="string" x1="${n(0.08 * w)}" y1="${n(0.62 * h)}" x2="${n(0.92 * w)}" y2="${n(0.62 * h)}" ` +
-      `stroke="${STRING_COLOUR}" stroke-width="${STRING_LINE}"/>` +
-      letter(octaveName(s.lowest), 0.08 * w, 0.34 * h, Math.min(0.24 * h, 0.18 * w), "#000000", "start") +
-      cellEdge(w, h, pressed, hinted) +
+      cellFace(w, h, pressed ? PRESSED_FILL : set ? SET_FILL : FACE.even, radius) +
+      letter(String(Math.floor(s.lowest / 12) - 1), w / 2, h / 2 + 0.35 * size, size, set && !pressed ? "#ffffff" : "#000000", "middle") +
+      cellEdge(w, h, pressed, hinted, radius) +
       "</g>"
     );
   });
+  const m = MARK * guiano.buttons[0].width;
+  const mark =
+    `<g id="guiano-mark" transform="translate(${n(guiano.mark.x)} ${n(guiano.mark.y)})">` +
+    `<path class="mark" d="M ${n(-m)} ${n(m)} L ${n(m)} ${n(m)} L 0 ${n(-m)} Z" fill="#000000"/></g>`;
   return svgOf([...guiano.buttons, ...guiano.strings], clipFor(face, "guiano-button", guiano.buttons[0]), [
     ...buttons,
     ...strings,
+    mark,
   ]);
 }
 

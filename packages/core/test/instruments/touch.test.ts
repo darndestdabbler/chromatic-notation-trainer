@@ -10,6 +10,7 @@ import {
   KITE_SEQUENCE,
   SLICE_WINDOW,
   touchLetters,
+  type GuianoLayoutName,
   type TouchFace,
 } from "../../src/instruments/touch.ts";
 import { loadNotation, type Notation } from "../../src/pack/notation.ts";
@@ -23,73 +24,144 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 
 /** A 360-wide phone's box for the guiano, less its padding. */
 const PHONE = { width: 328, height: 256 };
-const cells = (g: ReturnType<typeof guianoLayout>) => [...g.buttons, ...g.strings];
+const LAYOUTS: GuianoLayoutName[] = ["loop", "rows"];
+type Laid = ReturnType<typeof guianoLayout>;
+type Cell = Laid["buttons"][number] | Laid["strings"][number];
+const cells = (g: Laid): Cell[] => [...g.buttons, ...g.strings];
+const within = (c: Cell, p: { x: number; y: number }) =>
+  p.x >= c.x && p.x <= c.x + c.width && p.y >= c.y && p.y <= c.y + c.height;
+/** How far two spans overlap: negative where they are apart. */
+const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.min(a1, b1) - Math.max(a0, b0);
 
-test("guianoLayout gives every button and string of the default at least 48 points each way, inside the box", () => {
-  const guiano = guianoLayout(PHONE);
-  assert.equal(guiano.buttons.length, 12);
-  assert.equal(guiano.strings.length, GUIANO_STRINGS.length);
-  for (const c of cells(guiano)) {
-    assert.ok(c.width >= 48 && c.height >= 48, `${c.width} by ${c.height}`);
-    assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.width <= PHONE.width + 1e-9 && c.y + c.height <= PHONE.height + 1e-9);
-  }
-  const right = Math.max(...cells(guiano).map((c) => c.x + c.width));
-  const bottom = Math.max(...cells(guiano).map((c) => c.y + c.height));
-  assert.ok(close(right, PHONE.width) && close(bottom, PHONE.height), "the guiano fills the box");
-});
-
-test("guianoLayout puts C C# D along the bottom row and A A# B along the top, the strings to the right", () => {
-  const guiano = guianoLayout(PHONE);
-  const rows = new Map<number, number[]>();
-  for (const b of [...guiano.buttons].sort((a, b) => a.x - b.x)) rows.set(b.y, [...(rows.get(b.y) ?? []), b.pitchClass]);
-  const topToBottom = [...rows.entries()].sort(([a], [b]) => a - b).map(([, pcs]) => pcs);
-  assert.deepEqual(topToBottom, [
-    [9, 10, 11],
-    [6, 7, 8],
-    [3, 4, 5],
-    [0, 1, 2],
-  ]);
-  const gridRight = Math.max(...guiano.buttons.map((b) => b.x + b.width));
-  assert.ok(guiano.strings.every((s) => s.x > gridRight));
-});
-
-test("guianoLayout's strings run C3, C4, C5 bottom to top by default, and C2 to C5 when four are given", () => {
-  const bottomToTop = (strings: number[]) =>
-    [...guianoLayout(PHONE, strings).strings].sort((a, b) => b.y - a.y).map((s) => s.lowest);
-  assert.deepEqual(bottomToTop([...GUIANO_STRINGS]), [48, 60, 72]);
-  assert.deepEqual(bottomToTop([36, 48, 60, 72]), [36, 48, 60, 72]);
-});
-
-test("guianoAt gives every point of a button its pitch class and of a string its C", () => {
-  const guiano = guianoLayout(PHONE);
-  const inset = 0.01;
-  for (const c of cells(guiano)) {
-    const expected = "pitchClass" in c ? { pitchClass: c.pitchClass } : { string: c.lowest };
-    for (const point of [
-      { x: c.x + c.width / 2, y: c.y + c.height / 2 },
-      { x: c.x + inset, y: c.y + inset },
-      { x: c.x + c.width - inset, y: c.y + inset },
-      { x: c.x + inset, y: c.y + c.height - inset },
-      { x: c.x + c.width - inset, y: c.y + c.height - inset },
-    ]) {
-      assert.deepEqual(guianoAt(guiano, point), expected, `${JSON.stringify(expected)} at ${point.x},${point.y}`);
+test("guianoLayout gives every button and string of rows 48 points each way and of loop 44 wide and 48 high, inside the box", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    assert.equal(guiano.buttons.length, 12);
+    assert.deepEqual(guiano.buttons.map((b) => b.pitchClass).sort((a, b) => a - b), range(0, 11));
+    const wide = layout === "rows" ? 48 : 44;
+    for (const c of cells(guiano)) {
+      assert.ok(c.width >= wide && c.height >= 48, `${layout}: ${c.width} by ${c.height}`);
+      assert.ok(c.x >= -1e-9 && c.y >= -1e-9 && c.x + c.width <= PHONE.width + 1e-9 && c.y + c.height <= PHONE.height + 1e-9);
+    }
+    for (const [i, a] of cells(guiano).entries()) {
+      for (const b of cells(guiano).slice(i + 1)) {
+        const apart = overlap(a.x, a.x + a.width, b.x, b.x + b.width) <= 1e-9 || overlap(a.y, a.y + a.height, b.y, b.y + b.height) <= 1e-9;
+        assert.ok(apart, `${layout}: two cells overlap`);
+      }
     }
   }
 });
 
-test("guianoAt gives nothing for a point in a space or outside the guiano", () => {
-  const guiano = guianoLayout(PHONE);
-  const button = (pc: number) => guiano.buttons.find((b) => b.pitchClass === pc)!;
-  const [c, cSharp, dSharp] = [button(0), button(1), button(3)];
-  const spaces = [
-    { x: (c.x + c.width + cSharp.x) / 2, y: c.y + c.height / 2 }, // between two buttons in a row
-    { x: c.x + c.width / 2, y: (dSharp.y + dSharp.height + c.y) / 2 }, // between two rows
-    { x: (button(2).x + button(2).width + guiano.strings[0].x) / 2, y: c.y + c.height / 2 }, // before the strings
-    { x: guiano.strings[0].x + 1, y: (guiano.strings[1].y + guiano.strings[1].height + guiano.strings[0].y) / 2 },
-    { x: -1, y: 1 },
-    { x: PHONE.width + 1, y: 1 },
-  ];
-  for (const point of spaces) assert.equal(guianoAt(guiano, point), undefined, `${point.x},${point.y}`);
+test("guianoLayout runs the buttons in a loop, each beside the next or facing it across the gap, B and C included", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    const button = (pc: number) => guiano.buttons.find((b) => b.pitchClass === pc)!;
+    const gap = guiano.buttons[0].width / 4;
+    for (let pc = 0; pc < 12; pc++) {
+      const [a, b] = [button(pc), button((pc + 1) % 12)];
+      const across = overlap(a.y, a.y + a.height, b.y, b.y + b.height);
+      const along = overlap(a.x, a.x + a.width, b.x, b.x + b.width);
+      const side = close(a.x + a.width, b.x) || close(b.x + b.width, a.x);
+      const faces = close(a.x + a.width + gap, b.x) || close(b.x + b.width + gap, a.x);
+      const end = close(a.y + a.height, b.y) || close(b.y + b.height, a.y);
+      assert.ok((across > 1e-9 && (side || faces)) || (along > 1e-9 && end), `${layout}: ${pc} and ${(pc + 1) % 12}`);
+    }
+  }
+});
+
+test("guianoLayout puts six buttons left of the middle and six right, F# to B left in loop and C to D with A to B left in rows", () => {
+  const left = (layout: GuianoLayoutName) =>
+    guianoLayout(PHONE, layout)
+      .buttons.filter((b) => b.x + b.width / 2 < PHONE.width / 2)
+      .map((b) => b.pitchClass)
+      .sort((a, b) => a - b);
+  assert.deepEqual(left("loop"), [6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(left("rows"), [0, 1, 2, 9, 10, 11]);
+});
+
+test("guianoLayout gives each string twice in loop, on its outer edges, lowest at the bottom, and once in rows, lowest at the left", () => {
+  for (const strings of [[...GUIANO_STRINGS], [48, 60, 72]]) {
+    const loop = guianoLayout(PHONE, "loop", strings);
+    const edge = (x: number) =>
+      loop.strings
+        .filter((s) => close(s.x, x))
+        .sort((a, b) => b.y - a.y)
+        .map((s) => s.lowest);
+    assert.equal(loop.strings.length, 2 * strings.length);
+    assert.deepEqual(edge(0), strings);
+    assert.deepEqual(edge(PHONE.width - loop.strings[0].width), strings);
+    const buttons = { left: Math.min(...loop.buttons.map((b) => b.x)), right: Math.max(...loop.buttons.map((b) => b.x + b.width)) };
+    assert.ok(loop.strings.every((s) => s.x + s.width <= buttons.left + 1e-9 || s.x >= buttons.right - 1e-9));
+    const rows = guianoLayout(PHONE, "rows", strings);
+    const lowest = Math.max(...rows.buttons.map((b) => b.y + b.height));
+    assert.deepEqual(
+      [...rows.strings].sort((a, b) => a.x - b.x).map((s) => s.lowest),
+      strings,
+    );
+    assert.ok(rows.strings.every((s) => s.y >= lowest - 1e-9));
+  }
+  assert.deepEqual([...GUIANO_STRINGS], [48, 60, 72, 84]);
+});
+
+test("guianoLayout puts the octave mark at the meeting of B and C", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    const [b, c] = [11, 0].map((pc) => guiano.buttons.find((x) => x.pitchClass === pc)!);
+    const near = (cell: Cell) => Math.hypot(
+      Math.max(cell.x - guiano.mark.x, 0, guiano.mark.x - cell.x - cell.width),
+      Math.max(cell.y - guiano.mark.y, 0, guiano.mark.y - cell.y - cell.height),
+    );
+    assert.ok(near(b) <= b.width / 4 && near(c) <= c.width / 4, layout);
+  }
+});
+
+test("guianoAt gives every point of a button its pitch class and of a string its C", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    const inset = 0.01;
+    for (const c of cells(guiano)) {
+      const expected = "pitchClass" in c ? { pitchClass: c.pitchClass } : { string: c.lowest };
+      for (const point of [
+        { x: c.x + c.width / 2, y: c.y + c.height / 2 },
+        { x: c.x + inset, y: c.y + inset },
+        { x: c.x + c.width - inset, y: c.y + inset },
+        { x: c.x + inset, y: c.y + c.height - inset },
+        { x: c.x + c.width - inset, y: c.y + c.height - inset },
+      ]) {
+        assert.deepEqual(guianoAt(guiano, point), expected, `${layout}: ${JSON.stringify(expected)} at ${point.x},${point.y}`);
+      }
+    }
+  }
+});
+
+test("guianoAt gives a point just outside a button that button, and nothing beyond a quarter of a button or in the hollow", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    const w = guiano.buttons[0].width;
+    let outside = 0;
+    for (const b of guiano.buttons) {
+      const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2];
+      for (const point of [
+        { x: b.x - 0.1 * w, y: cy },
+        { x: b.x + b.width + 0.1 * w, y: cy },
+        { x: cx, y: b.y - 0.1 * w },
+        { x: cx, y: b.y + b.height + 0.1 * w },
+      ]) {
+        if (cells(guiano).some((c) => within(c, point))) continue;
+        assert.deepEqual(guianoAt(guiano, point), { pitchClass: b.pitchClass }, `${layout}: ${point.x},${point.y}`);
+        outside++;
+      }
+    }
+    assert.ok(outside >= 6, `${layout}: ${outside} points outside a button`);
+    for (const point of [
+      { x: -0.3 * w, y: 1 },
+      { x: PHONE.width + 0.3 * w, y: PHONE.height / 2 },
+      { x: PHONE.width / 2, y: PHONE.height + 0.3 * w },
+    ]) {
+      assert.equal(guianoAt(guiano, point), undefined, `${layout}: ${point.x},${point.y}`);
+    }
+  }
+  assert.equal(guianoAt(guianoLayout(PHONE, "loop"), { x: PHONE.width / 2, y: PHONE.height / 2 }), undefined, "the hollow");
 });
 
 // ---- The guiano drawn -------------------------------------------------------
@@ -101,28 +173,34 @@ const notation = (id: string): Notation =>
   );
 const FACES: TouchFace[] = ["staff", "letters", "heads"];
 const C = majorKey("C");
-const GUIANO = guianoLayout(PHONE);
+const GUIANO = guianoLayout(PHONE, "loop");
 
-/** Each of the guiano's drawings by its id (a pitch class, or string-<its C>), its id and place taken out. */
-function guianoDrawings(svg: string): Map<string, string> {
-  return new Map(
-    [...svg.matchAll(/<g id="guiano-([\w-]+)" transform="translate\([^)]*\)">(.*?)<\/g>(?=<g id="guiano-|<\/svg>)/g)].map(
-      (m) => [m[1], m[2]],
-    ),
+/**
+ * Each of the guiano's drawings in order, with its id (a pitch class, string-<its C>, or mark), its id and place taken
+ * out: the loop's strings come twice.
+ */
+function guianoDrawings(svg: string): [string, string][] {
+  return [...svg.matchAll(/<g id="guiano-([\w-]+)" transform="translate\([^)]*\)">(.*?)<\/g>(?=<g id="guiano-|<\/svg>)/g)].map(
+    (m) => [m[1], m[2]],
   );
 }
 /** The buttons' drawings alone, by pitch class. */
 const buttonDrawings = (svg: string) =>
   new Map([...guianoDrawings(svg)].filter(([id]) => /^\d+$/.test(id)).map(([id, d]) => [Number(id), d]));
 
-test("guianoSvg draws every button and string once, in one self-contained SVG, no two buttons alike, in every face and every bundled notation", () => {
-  for (const id of PACKS) {
-    for (const face of FACES) {
-      const svg = guianoSvg(GUIANO, notation(id), face, { key: C });
-      assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[^"]+">.*<\/svg>$/);
-      const drawn = guianoDrawings(svg);
-      assert.deepEqual([...drawn.keys()].sort(), [...range(0, 11).map(String), "string-48", "string-60", "string-72"].sort());
-      assert.equal(new Set(buttonDrawings(svg).values()).size, 12, `${id}, ${face}`);
+test("guianoSvg draws every button once, every cell of a string and the mark once, in one self-contained SVG, no two buttons alike, in both layouts, every face and every bundled notation", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    const strings = GUIANO_STRINGS.flatMap((c) => (layout === "loop" ? [c, c] : [c])).map((c) => `string-${c}`);
+    for (const id of PACKS) {
+      for (const face of FACES) {
+        const svg = guianoSvg(guiano, notation(id), face, { key: C });
+        assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[^"]+">.*<\/svg>$/);
+        const ids = guianoDrawings(svg).map(([key]) => key);
+        assert.deepEqual(ids.sort(), [...range(0, 11).map(String), ...strings, "mark"].sort(), `${layout}, ${id}, ${face}`);
+        assert.equal(svg.match(/class="mark"/g)?.length, 1, `${layout}, ${id}, ${face}`);
+        assert.equal(new Set(buttonDrawings(svg).values()).size, 12, `${layout}, ${id}, ${face}`);
+      }
     }
   }
 });
@@ -196,45 +274,74 @@ test("touchLetters spells once from the key: flats in F, sharps in G and C", () 
   assert.match(drawn.get(10)!, />Bb<\/text>/);
 });
 
-test("guianoSvg names the strings by their octaves, C3–B3, C4–B4 and C5–B5", () => {
-  const drawn = guianoDrawings(guianoSvg(GUIANO, notation("kite-4-369"), "staff", { key: C }));
-  for (const [c, name] of [
-    [48, "C3–B3"],
-    [60, "C4–B4"],
-    [72, "C5–B5"],
-  ] as const) {
-    assert.match(drawn.get(`string-${c}`)!, new RegExp(`<text[^>]*>${name}</text>`));
-    assert.match(drawn.get(`string-${c}`)!, /<line class="string"/);
+test("guianoSvg draws each cell of a string round and names it by its octave's number, 3 to 6", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    const drawn = guianoDrawings(guianoSvg(guiano, notation("kite-4-369"), "staff", { key: C }));
+    for (const s of guiano.strings) {
+      const [, drawing] = drawn.find(([key]) => key === `string-${s.lowest}`)!;
+      assert.match(drawing, new RegExp(`<text[^>]*>${Math.floor(s.lowest / 12) - 1}</text>`), `${layout}, ${s.lowest}`);
+      const rx = Number(drawing.match(/<rect [^>]*rx="([\d.]+)"/)![1]);
+      assert.ok(Math.abs(rx - Math.min(s.width, s.height) / 2) < 1e-3, `${layout}, ${s.lowest}: rx ${rx}`);
+    }
+    assert.deepEqual(
+      [...new Set(drawn.filter(([key]) => key.startsWith("string-")).map(([, d]) => d.match(/>(\d)<\/text>/)![1]))].sort(),
+      ["3", "4", "5", "6"],
+    );
   }
 });
 
-test("guianoSvg's hint rings its pitch class's button and its octave's string, and its button only outside the strings", () => {
-  for (const id of PACKS) {
-    const ringed = (hint: number) =>
-      [...guianoDrawings(guianoSvg(GUIANO, notation(id), "staff", { key: C, hint })).entries()]
-        .filter(([, d]) => d.includes('class="hint"'))
-        .map(([key]) => key)
-        .sort();
-    assert.deepEqual(ringed(67), ["7", "string-60"], id);
-    assert.deepEqual(ringed(84), ["0"], id);
-    assert.deepEqual(ringed(47), ["11"], id);
+test("guianoSvg's hint rings one button and every cell of its octave's string, and its button only outside the strings", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    const twice = layout === "loop" ? 2 : 1;
+    for (const id of PACKS) {
+      const ringed = (hint: number) =>
+        guianoDrawings(guianoSvg(guiano, notation(id), "staff", { key: C, hint }))
+          .filter(([, d]) => d.includes('class="hint"'))
+          .map(([key]) => key)
+          .sort();
+      assert.deepEqual(ringed(67), ["7", ...Array(twice).fill("string-60")], `${layout}, ${id}`);
+      assert.deepEqual(ringed(84), ["0", ...Array(twice).fill("string-84")], `${layout}, ${id}`);
+      assert.deepEqual(ringed(96), ["0"], `${layout}, ${id}`);
+      assert.deepEqual(ringed(47), ["11"], `${layout}, ${id}`);
+    }
   }
 });
 
-test("guianoSvg draws a pressed and a hinted button apart from a plain one and each other, and a pressed string apart, changing nothing else", () => {
-  for (const id of PACKS) {
-    for (const face of FACES) {
-      const plain = guianoDrawings(guianoSvg(GUIANO, notation(id), face, { key: C }));
-      const pressed = guianoDrawings(
-        guianoSvg(GUIANO, notation(id), face, { key: C, pressed: { pitchClasses: [4], strings: [60] } }),
-      );
-      for (const [key, drawing] of plain) {
-        if (key === "4" || key === "string-60") assert.notEqual(pressed.get(key), drawing, `${id}, ${face}, ${key}`);
-        else assert.equal(pressed.get(key), drawing, `${id}, ${face}, ${key}`);
+test("guianoSvg draws a pressed, a hinted and a dimmed button and a pressed and a set string apart, changing nothing else", () => {
+  for (const layout of LAYOUTS) {
+    const guiano = guianoLayout(PHONE, layout);
+    for (const id of PACKS) {
+      const n = notation(id);
+      for (const face of FACES) {
+        const plain = guianoDrawings(guianoSvg(guiano, n, face, { key: C }));
+        /** The drawings that differ from the plain guiano's, by id, and whether every other is the same. */
+        const changed = (options: Omit<Parameters<typeof guianoSvg>[3], "key">) => {
+          const drawn = guianoDrawings(guianoSvg(guiano, n, face, { key: C, ...options }));
+          assert.deepEqual(drawn.map(([key]) => key), plain.map(([key]) => key));
+          return drawn.filter(([, d], i) => d !== plain[i][1]).map(([key]) => key);
+        };
+        const where = `${layout}, ${id}, ${face}`;
+        const strings = layout === "loop" ? 2 : 1;
+        assert.deepEqual(changed({ pressed: { pitchClasses: [4], strings: [60] } }), ["4", ...Array(strings).fill("string-60")], where);
+        assert.deepEqual(changed({ set: 72 }), Array(strings).fill("string-72"), where);
+        assert.deepEqual(changed({ dimmed: [4, 9] }), ["4", "9"], where);
+        const pressed = guianoDrawings(guianoSvg(guiano, n, face, { key: C, pressed: { pitchClasses: [4] } }));
+        const hinted = guianoDrawings(guianoSvg(guiano, n, face, { key: C, hint: 64 }));
+        const four = (drawn: [string, string][]) => drawn.find(([key]) => key === "4")![1];
+        assert.notEqual(four(hinted), four(plain), where);
+        assert.notEqual(four(hinted), four(pressed), where);
+        // A set string unlike a pressed one, and a dimmed button still drawn with its head or its letter.
+        const setDrawn = guianoDrawings(guianoSvg(guiano, n, face, { key: C, set: 60 }));
+        const pressedString = guianoDrawings(guianoSvg(guiano, n, face, { key: C, pressed: { strings: [60] } }));
+        const sixty = (drawn: [string, string][]) => drawn.find(([key]) => key === "string-60")![1];
+        assert.notEqual(sixty(setDrawn), sixty(pressedString), where);
+        const dimmed = four(guianoDrawings(guianoSvg(guiano, n, face, { key: C, dimmed: [4] })));
+        const head = n.shapes[resolveHead(n, 4, "crotchet").shape].svgPath;
+        if (face === "letters") assert.match(dimmed, />E<\/text>/, where);
+        else assert.ok(dimmed.includes(head), where);
       }
-      const hinted = guianoDrawings(guianoSvg(GUIANO, notation(id), face, { key: C, hint: 64 }));
-      assert.notEqual(hinted.get("4"), plain.get("4"), `${id}, ${face}`);
-      assert.notEqual(hinted.get("4"), pressed.get("4"), `${id}, ${face}`);
     }
   }
 });

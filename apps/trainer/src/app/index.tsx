@@ -151,7 +151,7 @@ const TOUCH_FACES: [TouchFace, string][] = [
   ['letters', 'Letters'],
   ['heads', 'Large heads'],
 ];
-/** The guiano's height as a share of its width: 256 by 328, the operator's canvas, buttons and strings 48 or more each way. */
+/** The guiano's height as a share of its width: 256 by 328, the operator's canvas, every button and string 48 or more high. */
 const GUIANO_HEIGHT = 256 / 328;
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
@@ -301,10 +301,11 @@ export default function PracticeScreen() {
     : column - 2 * PAD;
 
   // The guiano, with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column, its
-  // twelve buttons and three octave strings, every note of every part within them, so nothing is fitted to the part.
+  // twelve buttons and four octave strings, every note of every part within them, so nothing is fitted to the part.
+  // The hollow loop until session 87 makes the layout a setting.
   const guianoWidth = column - 2 * PAD;
   const guiano = useMemo(
-    () => (touch && !wide ? guianoLayout({ width: guianoWidth, height: GUIANO_HEIGHT * guianoWidth }) : undefined),
+    () => (touch && !wide ? guianoLayout({ width: guianoWidth, height: GUIANO_HEIGHT * guianoWidth }, 'loop') : undefined),
     [touch, wide, guianoWidth],
   );
   // The guiano played (src/player/touches.ts): what is held is drawn pressed, and nothing of it is graded.

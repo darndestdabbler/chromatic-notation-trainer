@@ -2840,14 +2840,16 @@ function guianoParts(): { buttons: number[]; strings: number[] } {
 }
 const PORTRAIT = { width: 360, height: 640 };
 
-test('with Touch chosen on a 360 by 640 phone the strip is the guiano, twelve buttons and three strings, not a fingering picture', async () => {
+test('with Touch chosen on a 360 by 640 phone the strip is the guiano in the loop, twelve buttons and four strings on each edge, not a fingering picture', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
     expect(button('Instrument: Touch')).toBeTruthy();
     expect(screen.queryByTestId('fingering')).toBeNull();
     expect(screen.queryByTestId('touch-turn')).toBeNull();
-    expect(guianoParts()).toEqual({ buttons: Array.from({ length: 12 }, (_, pc) => pc), strings: [48, 60, 72] });
+    const { buttons, strings } = guianoParts();
+    expect([...buttons].sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, pc) => pc));
+    expect(strings).toEqual([48, 60, 72, 84, 48, 60, 72, 84]);
   });
 });
 
@@ -2931,7 +2933,7 @@ test("under Touch every part of a song is offered, and Yankee Doodle's melody in
   await onWindow(PORTRAIT, async () => {
     await renderPractice();
     expect(button('Part: Melody')).toBeTruthy();
-    expect(guianoParts().strings).toEqual([48, 60, 72]);
+    expect(guianoParts().strings).toEqual([48, 60, 72, 84, 48, 60, 72, 84]);
     expect(screen.queryByTestId('touch-turn')).toBeNull();
   });
 });
@@ -2954,8 +2956,8 @@ const touchHinted = () =>
     .slice(1)
     .filter((cell) => cell.includes('class="hint"'))
     .map((cell) => cell.slice(0, cell.indexOf('"')));
-/** A written pitch's ring on the guiano: its pitch class's button and its octave's string. */
-const ringFor = (midi: number) => [String(midi % 12), `string-${midi - (midi % 12)}`];
+/** A written pitch's ring on the guiano: its pitch class's button and both cells of its octave's string. */
+const ringFor = (midi: number) => [String(midi % 12), ...Array(2).fill(`string-${midi - (midi % 12)}`)];
 /**
  * From just after beat `beat` of Listen's bars is heard, on to just after Your turn's first beat is heard: a second at
  * a time, so the screen renders Your turn's pass before its frames tick it.
@@ -3096,7 +3098,8 @@ test('under Touch each held button and string is drawn pressed, and nothing once
     await fingerDown(1, '4');
     await fingerDown(2, '7');
     await fingerDown(3, 'string-72');
-    expect(guianoPressed()).toEqual(['4', '7', 'string-72']);
+    // Drawn in the loop's order, G before E, and the string on both edges.
+    expect(guianoPressed()).toEqual(['7', '4', 'string-72', 'string-72']);
     await fingerUp(1, '4');
     await fingerUp(3, 'string-72');
     expect(guianoPressed()).toEqual(['7']);
