@@ -2660,14 +2660,26 @@ No touch is ever moved to another button because of them.
    setting's buttons at a note in the key and at one outside it; a dimmed
    button sounding in *In the key* and silent in *Next note only*; nothing
    marked in *All*.
-4. The octave's setting, one of three. *By hand*: as now. *Hinted*: the
-   next note's string is ringed when its octave is not the one set.
-   *Automatic*: in piano mode the octave is set from the next note, the
-   strings drawn so, and a string's touch changes nothing. In both guitar
-   modes *Automatic* does as *Hinted* does, the string to pluck ringed. Jest
-   tests in the same files (suite `app-check`): each setting across a run
-   over B and C; in *Automatic* a button sounds the next note's octave
-   with no string touched.
+4. The octave's setting, one of three, listed in the order a learner
+   moves through them (the operator, 2026-12-08: *The octave's aids on by
+   default* in `docs/planning/solution-plan.md`). *Automatic*: in piano
+   mode the octave is set from the next note, as LilyPond's relative
+   pitches read an octave from context; the strings are still drawn, the
+   octave set drawn set and the next note's string ringed, and a string's
+   touch changes nothing: a string of another octave is outlined in red,
+   and a toast says the octave is automatic, so the strings are off. In
+   both guitar modes *Automatic* draws the row of strings as one strum
+   line across the bottom, each string's octave number grey behind it
+   about where its string stands; a touch anywhere on the line plucks in
+   the next note's octave, and the line has no side and locks nothing.
+   *Hinted*, the default: the next note's string is ringed when its octave
+   is not the one set. *By hand*: as now. Jest tests in the same files
+   (suite `app-check`): *Hinted* by default and a setting not understood
+   read as *Hinted*; each setting across a run over B and C; in
+   *Automatic* a button sounds the next note's octave with no string
+   touched, and a string touched is outlined in red, changes nothing and
+   brings the toast; in a guitar mode's *Automatic* a touch at either end
+   of the line plucks in the next note's octave, the grey numbers drawn.
 
 ### Session 91: Adaptive rhythm on the guiano (V11 S6)
 
@@ -2718,7 +2730,8 @@ learner from adaptive to fixed and faster, are for a later slice.
    in one hand and in two; a short unfamiliar phrase with every aid off,
    after practice with them on. Then piano mode, guitar mode and guitar chords; the lockout (a run
    passing between the thumbs, a same-side slip ignored); each of
-   the buttons' settings and the octave's; the hint in Listen, on the
+   the buttons' settings and the octave's, with whether *Hinted* or
+   *Automatic* is the better start for a beginner; the hint in Listen, on the
    note; the pass's words tapped; a tune in adaptive rhythm. The
    measurements (tap to sound on the guiano, on the phone and the web; a
    button ringed before its note is heard) and the closing questions:

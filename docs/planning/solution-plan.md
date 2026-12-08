@@ -1483,6 +1483,39 @@ own row of strings 3 to 6, so neither thumb shares a string.
 **For a later slice.** Piano mode sounding as a guitar's chimes (natural
 harmonics), when configured so; not built now.
 
+### The octave's aids on by default (2026-12-08, the operator, after session 87)
+
+The guiano is not an instrument for the concert hall: it is for learning
+the notation, and for playing a little music without an instrument. The
+operator expects beginners to like piano mode with the octave chosen for
+them, and the guitar chords' mix of single notes and chords. Choosing the
+octave by hand is the hard step: two buttons to find instead of one, and
+nothing in a head to show the octave the way its shape shows the pitch
+class. The idea of an automatic octave came from LilyPond's relative
+pitches, where a note's octave is read from the note before it, by
+context.
+
+**Decided by the operator.**
+
+- **The hint by default.** The octave's setting, session 90's, starts on
+  *Hinted*: the next note's string ringed when its octave is not the one
+  set, so a new player sees the octave without opening a setting. The
+  setting lists its three choices in the order a learner moves through
+  them: *Automatic*, *Hinted*, *By hand*.
+- **Piano mode, Automatic: the strings stay.** They are still drawn, the
+  octave set drawn set and the next note's string ringed, but a touch on
+  a string does not change the octave: a string of the wrong octave is
+  outlined in red, and a toast says that the octave is automatic, so the
+  strings are off.
+- **The guitar modes, Automatic: one strum line.** The row of strings is
+  drawn as one line across the bottom, and a touch anywhere on it plucks
+  in the next note's octave. Each string's octave number is drawn in grey
+  behind the line, about where its string stands, so the player sees that
+  another octave is played and moving to *By hand* is easier. The line
+  has no side, as the middle string has none, and locks nothing.
+- **Demo 12 asks** whether the hint or the automatic octave is the better
+  start for a beginner.
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):
