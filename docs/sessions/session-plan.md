@@ -2588,15 +2588,18 @@ operator sees as a lesson in itself.
    on after the string lifts, until its button lifts or its sample ends.
    Session 87's lockout holds, its side rule turned about: while a button
    on one side is held, that side's strings are ignored, the string being
-   the other thumb's. *Guitar chords*: a button's touch toggles its fret,
-   any number at once, and sounds nothing; a string's touch plucks every
+   the other thumb's. *Guitar chords*: a button's touch toggles its fret
+   on or off, as many times as the player likes before the strum, so a
+   fret set by mistake is taken off again; any number are fretted at
+   once, and a fret sounds nothing; a string's touch plucks every
    fretted note in that string's octave and clears every fret; the notes
    ring until their samples end or the next pluck; no lockout. Nothing
    rests on a held string in any mode, so Demo 11's held string that
    stopped after some seconds has no rule left to break. Jest tests in
    `apps/trainer/__tests__/touches.test.ts` (suite `app-check`), with the
    fake audio clock: each rule of both modes; a chord of three plucked
-   together; the frets clear after a pluck; a second pluck ends the first
+   together; a fret toggled on and off again not plucked; the frets clear
+   after a pluck; a second pluck ends the first
    chord.
 4. App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the mode,
    one of *Piano*, *Guitar* and *Guitar chords*, a stored setting chosen
@@ -2673,13 +2676,17 @@ kept.
 2. App `src/player/exercisePlayer.ts`: the rhythm is fixed, as now, or
    adaptive. An adaptive Your turn has no clock: it stands on the part's
    first note, lit, and each note played on the guiano that is the note
-   it stands on (in *Guitar chords*, among the notes a pluck sounds), pitch class and octave, moves it to the next, rests
-   passed over; any other note changes nothing. After the last note the
+   it stands on, pitch class and octave, moves it to the next, rests
+   passed over (in *Guitar chords*, a pluck that sounds that note and no
+   other: strict, the operator's word; a wrong fret is toggled off and
+   the string plucked again); any other note changes nothing. After the last note the
    pass ends as a fixed one does and the loop carries on. It has no
    count-in and no click, and a song's other voice is not heard. Listen
    is always fixed. Jest tests in `exercisePlayer.test.ts` (suite
    `app-check`): the right note, a wrong one, the right pitch class in
-   the wrong octave, a rest, the last note, and a fixed pass unchanged.
+   the wrong octave, a rest, the last note, a pluck in *Guitar chords*
+   with the right note and a wrong fret moving nothing, and a fixed pass
+   unchanged.
 3. App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the rhythm
    is a stored setting, offered with Touch alone. Each note the guiano
    sounds is given to the player; the rhythm graph's playhead and a

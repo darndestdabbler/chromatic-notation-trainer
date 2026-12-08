@@ -1450,12 +1450,21 @@ does not have the fault, each edge carrying every string.
   from a touch to its sound (the operator asked for under 60 ms).
 - **Two guitar modes.** *Guitar*, one note at a time under the lockout,
   as session 88 had it. *Guitar chords*: a button's touch toggles its
-  fret, any number at once; a pluck sounds every fretted note in its
+  fret on or off, as many times as wanted before the strum, so a fret set
+  by mistake is taken off; any number at once; a pluck sounds every fretted note in its
   string's octave and clears the fretboard, so each chord is built afresh
   before the strum, which the operator sees as a lesson in itself and as
   the more advanced mode. Its notes ring until their samples end or the
   next pluck (set in writing the session, for the operator to strike or
   keep).
+- **Adaptive rhythm with chords: strict or loose** (the operator,
+  2026-12-08). Strict: the pluck must sound exactly the notes waited for,
+  the player fixing the frets before going on. Loose: most of the frets
+  right is enough, and never one of three. Every part in the curriculum
+  is a line of single notes, so the two differ only once parts with
+  chords exist: session 91 builds strict, and loose waits for those
+  parts, with the rule to be settled then (as written: more than half of
+  the chord's notes fretted, and more than half of the frets the chord's).
 - **The sessions.** Session 87 adds the mirrored strings, each cell's
   side and the lockout to piano mode; session 88 is the two guitar modes
   and the banks to B6; the crisper hint and the pass's toggle move to a
