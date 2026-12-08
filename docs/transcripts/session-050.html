@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 050 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 050 transcript</h1>
+<p class="stamp">Rendered 2026-12-03T17:08:45.388Z by dabbler-ai-router 3.42.0 at 0e2a98245c15e61d67eea5f6f5a1ce9cfd00e2b1.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-03T07:31:11.304-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 50: The README, with the screenshot, the platform and the road ahead (from the operator's request)</h3>
+<p>The operator's request (2026-12-03, in a consultation after session 49): the README says little, and its status still reads slice V2. It is to show the trainer, place it among the platform's projects, say plainly that it is a work in progress, and give an overview of the work ahead. Inserted before V7's remaining sessions, which become 51–57. This session writes the README and adds its picture, and changes no code.</p>
+<ol><li>Register.</li><li>Copy the operator's screenshot, <code>D:\chromatic-notation-trainer.png</code> (655 by 890: the practice screen on series 4, *Two halves, two pitches*, the mandolin, Oval-4-369, the rhythm graph and the fretboard), to <code>docs/images/trainer.png</code>, unchanged. If it is not there, report the step blocked and say so; never draw or generate one in its place.</li><li><code>README.md</code> rewritten, keeping *Layout*, *Handoff artifacts*, *Running it* and the licence line, each corrected where the code and this plan have moved on (<code>packages/packs</code> joins in V9, not V5; the status line), and saying nothing the code does not do today. In this order:</li></ol>
+<ul><li><strong>The title and what it is</strong>, in a short paragraph: an app for the phone and the web that takes a chromatic notation's configuration and teaches a student to play from that notation on their own instrument.</li><li><strong>The screenshot</strong>, <code>docs/images/trainer.png</code>, with alt text and a caption naming what it shows.</li><li><strong>A work in progress</strong>, said near the top and dated: no release yet, the first being 1.0.0 at the end of V12; what runs today (the training program's fourteen series with their scale cards and *Frère Jacques* in three keys, and à la carte; piano and mandolin; the bundled notations Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48; Listen then Your turn with the count-in, the Metronome, the rhythm graph and Manual Touch; the web and an Android development build), each checked against the code before it is written; and what does not yet (the iPhone, the store builds, packs fetched from the platform site, the other instruments).</li><li><strong>Where it fits</strong>: the trainer as one of the <strong>four main projects</strong> that together make it easier to create a custom chromatic notation for music and to help people learn it — the Music Glyph Toolkit for Inkscape (draw the notehead and clef shapes), the Chromatic Notation Configurator (design the notation in a browser, and export it), the ChromaticNotationBase engine for LilyPond (engrave music in it) and this trainer (learn to play from it) — four, never &quot;the fifth repository&quot;; each linked to its public repository under <code>github.com/darndestdabbler</code>, with the flow from one to the next (annotated SVG, then the config, then engraved music and the notation pack the trainer reads). Where each is hosted, as found on 2026-12-03 and checked again before it is written: the Configurator runs on GitHub Pages at <code>https://configurator.darndestdabbler.org/</code>, linked as the place to try it; the trainer's source is public on GitHub and its web build is not yet hosted, so the README says to run it from source for now and that the trainer will be live on GitHub later (the operator, 2026-12-03), with no link to a running trainer until one answers. <code>chromatic-music-notation-exploration-platform</code> is not one of the four: at most one sentence names it as the landing page and the planned host of the notation packs (V9), with no link while its repository is private. A sentence on what a chromatic notation is — the twelve pitches of the octave each given a place of its own on the staff, with no sharps or flats — for the reader who arrives here first.</li><li><strong>How it teaches</strong>, briefly: short series that each add one thing, a bar group at a time, heard first and then played, with the fingering shown on the instrument's own picture; then a song.</li><li><strong>The work ahead</strong>, a table of the slices from this plan's *Later slices*, one line each and none promised by date: the rest of V7 (Next greyed at the program's end and à la carte's Change; a jump to any series; rests, dots, ties and sixteenths; five later series), V8 the rest of the whole curriculum, V9 packs and the second notation, V10 instruments, V11 teacher program files, V12 the release, with a pointer to <code>docs/sessions/session-plan.md</code> and <code>docs/planning/solution-plan.md</code> for the detail. No test is written or changed: suites <code>core-unit</code> and <code>app-check</code> run unchanged. Every link in the README resolves, and the picture's path is the file step 2 added.</li></ul>
+<h2>Work Plan</h2>
+<p>Rewrite the README so that it shows the trainer, places it among the four main projects of the chromatic-notation work, says plainly that it is a work in progress, and gives an overview of the work ahead. The operator's screenshot D:\chromatic-notation-trainer.png is copied unchanged to docs/images/trainer.png, and README.md is rewritten in the order the session plan gives (what it is, the screenshot, a dated work-in-progress status checked against the code, where it fits with the hosting of each project, how it teaches, the work ahead as a table of slices V7 to V12), keeping Layout, Handoff artifacts, Running it and the licence line, corrected where the code and plan have moved on. No code and no test changes.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/e08063ede90b1fcdae69df7ab9b026464e1e7609"><code>e08063ede90b1fcdae69df7ab9b026464e1e7609</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Screenshot</td><td><p>Copy the operator's screenshot D:\chromatic-notation-trainer.png, byte for byte, to docs/images/trainer.png. If the source is missing, report the step blocked; never draw or generate a picture in its place.</p></td><td><span class="mono">docs/images/trainer.png</span></td><td><code>node -e const b=require('fs').readFileSync('docs/images/trainer.png');const sig='89504e470d0a1a0a';if(b.subarray(0,8).toString('hex')!==sig||b.readUInt32BE(16)!==655||b.readUInt32BE(20)!==890){console.error('not the 655x890 PNG');process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Readme</td><td><p>Rewrite README.md as the session plan lays out: the title and what it is; the screenshot docs/images/trainer.png with alt text and a caption; a dated work-in-progress section (no release yet, 1.0.0 at the end of V12; what runs today, each item checked against the code; what does not yet); where it fits among the four main projects (Music Glyph Toolkit, Chromatic Notation Configurator, ChromaticNotationBase, this trainer), each linked to its public repository under github.com/darndestdabbler, the flow between them, the Configurator's hosting at https://configurator.darndestdabbler.org/, the trainer run from source for now and live on GitHub later, at most one unlinked sentence on chromatic-music-notation-exploration-platform, and a sentence on what a chromatic notation is; how it teaches; the work ahead as a table of slices; then Layout (packages/packs joins in V9), Handoff artifacts, Running it and the licence line, corrected. Every link resolves; nothing is claimed that the code does not do today.</p></td><td><span class="mono">README.md</span></td><td><code>node -e const fs=require('fs'),path=require('path');const t=fs.readFileSync('README.md','utf8');let bad=[];for(const m of t.matchAll(/\]\(([^)\s]+)\)/g)){const u=m[1];if(/^(https?:|mailto:|#)/.test(u))continue;if(!fs.existsSync(path.join('.',u.split('#')[0])))bad.push(u)}if(!t.includes('docs/images/trainer.png'))bad.push('screenshot not referenced');for(const s of ['Configurator','ChromaticNotationBase','Music Glyph Toolkit','V12','Licence'])if(!t.includes(s))bad.push('missing '+s);if(/fifth repository/i.test(t))bad.push('fifth repository');if(bad.length){console.error(bad.join('\n'));process.exit(1)}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[12:31:11]</span> <span class="muted">run-started</span> session=050 mode=pull</div>
+<div class="line"><span class="at">[12:31:11]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[12:31:34]</span> <span class="muted">run-resumed</span> session=050 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[12:31:34]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[12:31:34]</span> <span class="muted">plan-accepted</span> steps=[&quot;screenshot&quot;,&quot;readme&quot;]</div>
+<div class="line"><span class="at">[12:31:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[12:31:35]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=screenshot</div>
+<div class="line"><span class="at">[12:31:44]</span> <span class="muted">run-resumed</span> session=050 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:31:44]</span> <span class="muted">answer-taken</span> seq=2 step=screenshot status=done notes=Copied D:\chromatic-notation-trainer.png byte for byte (hashes match) to docs/images/trainer.png</div>
+<div class="line"><span class="at">[12:31:45]</span> <span class="muted">check-started</span> step=screenshot argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const b=require('fs').readFileSync('docs/images/trainer.png');const sig='89504e470d0a1a0a';if(b.subarray(0,8).toString('hex')!==sig||b.readUInt32BE(16)!==655||b.readUInt32BE(20)!==890){console.error('not the 655x890 PNG');process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[12:31:46]</span> <span class="muted">check-ended</span> step=screenshot argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const b=require('fs').readFileSync('docs/images/trainer.png');const sig='89504e470d0a1a0a';if(b.subarray(0,8).toString('hex')!==sig||b.readUInt32BE(16)!==655||b.readUInt32BE(20)!==890){console.error('not the 655x890 PNG');process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[12:31:47]</span> <span class="muted">report-accepted</span> seq=2 step=screenshot files=[&quot;docs/images/trainer.png&quot;] notes=Copied D:\chromatic-notation-trainer.png byte for byte (hashes match) to docs/images/trainer.png</div>
+<div class="line"><span class="at">[12:31:47]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=readme</div>
+<div class="line"><span class="at">[17:06:18]</span> <span class="muted">run-resumed</span> session=050 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:06:18]</span> <span class="muted">answer-taken</span> seq=3 step=readme status=done notes=README rewritten per plan; claims checked against code; all links resolve, Configurator at configurator.darndestdabbler.org confirmed 200 before linking</div>
+<div class="line"><span class="at">[17:06:19]</span> <span class="muted">check-started</span> step=readme argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'),path=require('path');const t=fs.readFileSync('README.md','utf8');let bad=[];for(const m of t.matchAll(/\\]\\(([^)\\s]+)\\)/g)){const u=m[1];if(/^(https?:|mailto:|#)/.test(u))continue;if(!fs.existsSync(path.join('.',u.split('#')[0])))bad.push(u)}if(!t.includes('docs/images/trainer.png'))bad.push('screenshot not referenced');for(const s of ['Configurator','ChromaticNotationBase','Music Glyph Toolkit','V12','Licence'])if(!t.includes(s))bad.push('missing '+s);if(/fifth repository/i.test(t))bad.push('fifth repository');if(bad.length){console.error(bad.join('\\n'));process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[17:06:19]</span> <span class="muted">check-ended</span> step=readme argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'),path=require('path');const t=fs.readFileSync('README.md','utf8');let bad=[];for(const m of t.matchAll(/\\]\\(([^)\\s]+)\\)/g)){const u=m[1];if(/^(https?:|mailto:|#)/.test(u))continue;if(!fs.existsSync(path.join('.',u.split('#')[0])))bad.push(u)}if(!t.includes('docs/images/trainer.png'))bad.push('screenshot not referenced');for(const s of ['Configurator','ChromaticNotationBase','Music Glyph Toolkit','V12','Licence'])if(!t.includes(s))bad.push('missing '+s);if(/fifth repository/i.test(t))bad.push('fifth repository');if(bad.length){console.error(bad.join('\\n'));process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[17:06:20]</span> <span class="muted">report-accepted</span> seq=3 step=readme files=[&quot;README.md&quot;] notes=README rewritten per plan; claims checked against code; all links resolve, Configurator at configurator.darndestdabbler.org confirmed 200 before linking</div>
+<div class="line"><span class="at">[17:06:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[17:06:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[17:06:20]</span> <span class="muted">job-started</span> name=verification pid=62812 log=.dabbler/runs/s50/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[17:07:10]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s50/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[17:07:10]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[17:07:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[17:07:10]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[17:07:10]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=34056 log=.dabbler/runs/s50/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[17:07:19]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s50/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[17:07:20]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[17:07:20]</span> <span class="muted">job-started</span> name=run of record: app-check pid=51468 log=.dabbler/runs/s50/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[17:07:59]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s50/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[17:07:59]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[17:07:59]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=70964 log=.dabbler/runs/s50/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[17:08:32]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s50/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[17:08:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[17:08:33]</span> <span class="muted">committing</span> subject=Session 50: The README, with the screenshot, the platform and the road…</div>
+<div class="line"><span class="at">[17:08:34]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[17:08:37]</span> <span class="muted">landed</span> commit=e08063ede90b1fcdae69df7ab9b026464e1e7609</div>
+<div class="line"><span class="at">[17:08:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[17:08:37]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[17:08:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[17:08:37]</span> <span class="muted">job-started</span> name=close pid=65820 log=.dabbler/runs/s50/driver/jobs/close.log</div>
+<div class="line"><span class="at">[17:08:45]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s50/driver/jobs/close.log</div>
+<div class="line"><span class="at">[17:08:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[17:08:45]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>236</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>38s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>32s</td><td>200</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

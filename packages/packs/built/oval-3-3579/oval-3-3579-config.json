@@ -1,0 +1,257 @@
+{
+  "version": "1.0",
+  "shapes": {
+    "oval-3-3579": {
+      "displayName": "Oval 3-3579",
+      "svgPath": "M 122.641 -122.641 C 170.34 -74.942 154.099 18.634 86.367 86.367 C 18.634 154.099 -74.942 170.34 -122.641 122.641 C -170.34 74.942 -154.099 -18.634 -86.367 -86.367 C -18.634 -154.099 74.942 -170.34 122.641 -122.641 Z",
+      "svgHollowPath": "M 101.547 -101.547 C 126.112 -76.982 100.562 -11.604 44.479 44.479 C -11.604 100.562 -76.982 126.112 -101.547 101.547 C -126.112 76.982 -100.562 11.604 -44.479 -44.479 C 11.604 -100.562 76.982 -126.112 101.547 -101.547 Z",
+      "naturalHeight": 300.025,
+      "naturalWidth": 300.025,
+      "semitoneHeight": 3,
+      "anchors": {
+        "crotchetUp": {
+          "x": 0,
+          "y": -81.484
+        },
+        "crotchetDown": {
+          "x": 0,
+          "y": 81.484
+        },
+        "minimUp": {
+          "x": 0,
+          "y": -81.484
+        },
+        "minimDown": {
+          "x": 0,
+          "y": 81.484
+        }
+      },
+      "lilypondPath": "'(\n    (moveto 1.2264 1.2264)\n    (curveto 1.7034 0.7494 1.541 -0.1863 0.8637 -0.8637)\n    (curveto 0.1863 -1.541 -0.7494 -1.7034 -1.2264 -1.2264)\n    (curveto -1.7034 -0.7494 -1.541 0.1863 -0.8637 0.8637)\n    (curveto -0.1863 1.541 0.7494 1.7034 1.2264 1.2264)\n    (closepath))",
+      "lilypondHollowPath": "'(\n    (moveto 1.0155 1.0155)\n    (curveto 1.2611 0.7698 1.0056 0.116 0.4448 -0.4448)\n    (curveto -0.116 -1.0056 -0.7698 -1.2611 -1.0155 -1.0155)\n    (curveto -1.2611 -0.7698 -1.0056 -0.116 -0.4448 0.4448)\n    (curveto 0.116 1.0056 0.7698 1.2611 1.0155 1.0155)\n    (closepath))",
+      "lilypondAnchors": {
+        "crotchetUp": {
+          "x": 0,
+          "y": 0.8148
+        },
+        "crotchetDown": {
+          "x": 0,
+          "y": -0.8148
+        },
+        "minimUp": {
+          "x": 0,
+          "y": 0.8148
+        },
+        "minimDown": {
+          "x": 0,
+          "y": -0.8148
+        }
+      },
+      "reference": {
+        "x": 0,
+        "y": -50
+      }
+    }
+  },
+  "staff": {
+    "semitonePattern": [
+      3,
+      5,
+      7,
+      9
+    ],
+    "midpoint": 12,
+    "semitonesPerStaffSpace": 2
+  },
+  "ledgers": {
+    "templates": [
+      {
+        "semiWithinOctave": 11,
+        "triggerPCs": [
+          0
+        ],
+        "triggerMode": "override"
+      },
+      {
+        "semiWithinOctave": 1,
+        "triggerPCs": [
+          1
+        ],
+        "triggerMode": "override"
+      }
+    ],
+    "proximityRule": true
+  },
+  "noteheadRules": [
+    {
+      "name": "Default (oval-3-3579, solid)",
+      "priority": 0,
+      "match": {
+        "pitchClasses": "all",
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "shape": "oval-3-3579",
+        "hollow": false,
+        "color": null,
+        "offKeyMark": false
+      }
+    },
+    {
+      "name": "Every other pitch is hollow",
+      "priority": 1,
+      "match": {
+        "pitchClasses": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11
+        ],
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "hollow": true
+      }
+    }
+  ],
+  "display": {
+    "pxPerSemi": 16,
+    "label": {
+      "fontFamily": "Oswald",
+      "fontSize": 22,
+      "fontWeight": 400,
+      "color": "#555555",
+      "marginTop": 14,
+      "marginBottom": 14,
+      "padding": 6,
+      "sharpStyle": {
+        "fontSize": 0.75,
+        "raise": -0.15
+      }
+    },
+    "column": {
+      "paddingH": 16
+    },
+    "card": {
+      "background": "#FFFFFF",
+      "borderRadius": 6,
+      "shadow": "0 2px 12px rgba(0,0,0,0.12)"
+    },
+    "debugGrid": false
+  },
+  "durations": {
+    "definitions": [
+      {
+        "name": "crotchet",
+        "displayName": "Crotchet (Quarter)",
+        "lilypondDuration": 3,
+        "defaultShape": "crotchet-minim",
+        "defaultHollow": false,
+        "hasStem": true
+      },
+      {
+        "name": "minim",
+        "displayName": "Minim (Half)",
+        "lilypondDuration": 2,
+        "defaultShape": "crotchet-minim",
+        "defaultHollow": true,
+        "hasStem": true
+      },
+      {
+        "name": "semibreve",
+        "displayName": "Semibreve (Whole)",
+        "lilypondDuration": 1,
+        "defaultShape": "semibreve",
+        "defaultHollow": false,
+        "hasStem": false
+      },
+      {
+        "name": "breve",
+        "displayName": "Breve (Double Whole)",
+        "lilypondDuration": 0,
+        "defaultShape": "breve",
+        "defaultHollow": false,
+        "hasStem": false
+      }
+    ],
+    "representationMode": "repeat",
+    "repeatOverlap": 0.3333333333333333
+  },
+  "keys": {
+    "enabled": false,
+    "definitions": [],
+    "offKeyMark": {},
+    "keySignature": {
+      "enabled": false,
+      "notes": "all",
+      "upperTonic": true,
+      "looks": {
+        "all": {},
+        "natural": {},
+        "flat": {},
+        "sharp": {},
+        "line": {},
+        "space": {},
+        "spelled": {}
+      },
+      "columnGap": 0,
+      "stacking": "degrees",
+      "heights": "window",
+      "window": {
+        "sharp": 0,
+        "flat": 0
+      },
+      "alternate": {},
+      "columns": "right",
+      "placement": {
+        "rule": "scale-from-tonic",
+        "tonicOctave": null,
+        "position": "middle"
+      },
+      "separator": {
+        "enabled": true,
+        "color": "#ffd42a",
+        "thicknessPct": 160,
+        "extentSemis": 12,
+        "shareThickness": true
+      },
+      "signs": {
+        "heightSemis": null
+      }
+    }
+  },
+  "clef": {
+    "enabled": true,
+    "active": "dozenal",
+    "glyphs": {
+      "dozenal": {
+        "kind": "dozenal",
+        "displayName": "Dozenal",
+        "semitoneHeight": null
+      }
+    },
+    "gutter": {
+      "paddingH": 12
+    }
+  },
+  "engine": {
+    "lilypondVersion": "2.24.2",
+    "falseHollow": false,
+    "defaultMagnify": "7/4",
+    "indent": 0,
+    "collisionThreshold": 2
+  },
+  "meta": {
+    "configName": "Oval-3-3579",
+    "fileSuffix": "-Oval-3-3579",
+    "notationLabel": "Oval-3-3579",
+    "notationFootnote": "*Oval-3-3579 Notation: 3-semitone ovals tilted 45°, the pitch 2/3 of the way up the head; staff lines at +/- 3, 5, 7 & 9 semitones",
+    "author": "",
+    "description": "Oval-3-3579, the operator's third reference notation (session 83): 3-semitone ovals with axes 1.42 : 1 tilted 45°, the pitch 2/3 of the way up the head, solid and hollow by turns, black, staff lines at +/- 3, 5, 7 and 9 semitones, ledgers as drawn (C takes B's, C♯ its own), the dozenal clef.",
+    "created": null,
+    "modified": null
+  }
+}
