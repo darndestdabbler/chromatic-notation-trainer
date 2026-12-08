@@ -3,10 +3,11 @@ import type { AudioPort, Cancel, SampleAsset } from './AudioPort';
 /**
  * Each instrument's bank, by its id, then by sounding MIDI number: one sample
  * every three semitones, built from MS Basic by tools/build-bank.mjs (see each
- * bank's LICENSE.md). The piano's runs from E♭2 (39) to C6 (84), so every
- * pitch from 38 to 85 is within a semitone of one; the mandolin's from A♭3
+ * bank's LICENSE.md). The piano's runs from E♭2 (39) to C7 (96), so every
+ * pitch from 38 to 97 is within a semitone of one; the mandolin's from A♭3
  * (56) to B5 (83), covering 55 to 84; the guitar's, the guiano's plucked
- * notes, from C♯3 (49) to B♭5 (82), covering its strings' 48 to 83.
+ * notes, from C♯3 (49) to B♭6 (94), covering its strings' 48 to 95. Both the
+ * piano's and the guitar's cover every pitch of the guiano's strings, C3 to B6.
  */
 export const BANKS: Readonly<Record<string, Readonly<Record<number, SampleAsset>>>> = {
   piano: {
@@ -26,6 +27,10 @@ export const BANKS: Readonly<Record<string, Readonly<Record<number, SampleAsset>
     78: require('../../assets/sounds/piano/78.mp3'),
     81: require('../../assets/sounds/piano/81.mp3'),
     84: require('../../assets/sounds/piano/84.mp3'),
+    87: require('../../assets/sounds/piano/87.mp3'),
+    90: require('../../assets/sounds/piano/90.mp3'),
+    93: require('../../assets/sounds/piano/93.mp3'),
+    96: require('../../assets/sounds/piano/96.mp3'),
   },
   mandolin: {
     56: require('../../assets/sounds/mandolin/56.mp3'),
@@ -52,6 +57,10 @@ export const BANKS: Readonly<Record<string, Readonly<Record<number, SampleAsset>
     76: require('../../assets/sounds/guitar/76.mp3'),
     79: require('../../assets/sounds/guitar/79.mp3'),
     82: require('../../assets/sounds/guitar/82.mp3'),
+    85: require('../../assets/sounds/guitar/85.mp3'),
+    88: require('../../assets/sounds/guitar/88.mp3'),
+    91: require('../../assets/sounds/guitar/91.mp3'),
+    94: require('../../assets/sounds/guitar/94.mp3'),
   },
 };
 

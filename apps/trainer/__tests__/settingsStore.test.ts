@@ -10,6 +10,7 @@ import {
   readSettings,
   settingsStore,
   TOUCH,
+  TOUCH_MODES,
   type KeyValueStorage,
 } from '../src/settings/settingsStore';
 
@@ -38,6 +39,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     leadIn: 'full',
     instrument: 'piano',
     touchFace: 'staff',
+    touchMode: 'piano',
     gotIt: [],
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
@@ -64,6 +66,24 @@ test("Touch and each face are kept and read back; an unknown face is heads on a 
   }
   expect(readSettings(JSON.stringify({ touchFace: 'keys' })).touchFace).toBe('staff');
   expect(readSettings(JSON.stringify({ touchFace: 3 })).touchFace).toBe('staff');
+});
+
+test("each of Touch's modes is kept and read back; Piano by default, and a mode not understood is Piano", async () => {
+  expect(TOUCH_MODES).toEqual([
+    { id: 'piano', name: 'Piano' },
+    { id: 'guitar', name: 'Guitar' },
+    { id: 'guitar-chords', name: 'Guitar chords' },
+  ]);
+  for (const touchMode of ['piano', 'guitar', 'guitar-chords'] as const) {
+    const { storage, items } = fakeStorage();
+    await settingsStore(storage).update({ instrument: TOUCH, touchMode });
+    const restarted = settingsStore(fakeStorage(items).storage);
+    await restarted.restore();
+    expect(restarted.get()).toMatchObject({ instrument: TOUCH, touchMode });
+  }
+  expect(readSettings(null).touchMode).toBe('piano');
+  expect(readSettings(JSON.stringify({ touchMode: 'banjo' })).touchMode).toBe('piano');
+  expect(readSettings(JSON.stringify({ touchMode: 1 })).touchMode).toBe('piano');
 });
 
 test("under Touch a song key is checked against the piano's keys", () => {

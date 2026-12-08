@@ -91,7 +91,16 @@ import {
   type Speed,
 } from '@/player/exercisePlayer';
 import { guianoTouches } from '@/player/touches';
-import { CHOICES, isGotIt, placeLabel, playedInstrument, settings, TOUCH, useSettings } from '@/settings/settingsStore';
+import {
+  CHOICES,
+  isGotIt,
+  placeLabel,
+  playedInstrument,
+  settings,
+  TOUCH,
+  TOUCH_MODES,
+  useSettings,
+} from '@/settings/settingsStore';
 
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
@@ -308,10 +317,11 @@ export default function PracticeScreen() {
     () => (touch && !wide ? guianoLayout({ width: guianoWidth, height: GUIANO_HEIGHT }) : undefined),
     [touch, wide, guianoWidth],
   );
-  // The guiano played in piano mode (src/player/touches.ts): what is held is drawn pressed, the octave set drawn set,
-  // and nothing of it is graded.
-  const touches = useMemo(() => guianoTouches(audioApiPort), []);
+  // The guiano played in the mode chosen (src/player/touches.ts), made anew when it changes: what is held, or in
+  // Guitar chords fretted until the pluck, is drawn pressed, the octave set drawn set, and nothing of it is graded.
+  const touches = useMemo(() => guianoTouches(audioApiPort, stored.touchMode), [stored.touchMode]);
   const [held, setHeld] = useState(() => touches.pressed());
+  useEffect(() => setHeld(touches.pressed()), [touches]);
   // The hint rings the lit note's button, and its string only where its octave is not the one set: a hint of the
   // pitch class alone, a MIDI number under every string, rings the button alone.
   const touchHint = hint ? (written - (written % 12) === held.octave ? written % 12 : written) : undefined;
@@ -645,7 +655,7 @@ export default function PracticeScreen() {
       <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
     </>
   );
-  // The instruments and Touch; with Touch chosen, its faces after them.
+  // The instruments and Touch; with Touch chosen, its faces and then its modes after them.
   const instrumentList = choosingInstrument && (
     <View style={styles.list}>
       {CHOICES.map((i) => (
@@ -668,6 +678,19 @@ export default function PracticeScreen() {
             onPress={() => {
               setChoosingInstrument(false);
               void settings.update({ touchFace: face });
+            }}
+          />
+        ))}
+      {touch &&
+        TOUCH_MODES.map((m) => (
+          <ListItem
+            key={m.id}
+            // "Piano mode", not "Piano": the list also offers the piano itself.
+            label={`${m.name} mode`}
+            selected={m.id === stored.touchMode}
+            onPress={() => {
+              setChoosingInstrument(false);
+              void settings.update({ touchMode: m.id });
             }}
           />
         ))}

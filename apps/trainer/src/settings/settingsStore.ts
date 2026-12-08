@@ -18,6 +18,7 @@ import {
 import { useSyncExternalStore } from 'react';
 
 import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
+import type { TouchMode } from '@/player/touches';
 
 /** The instruments with their own banks. */
 export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
@@ -35,6 +36,13 @@ export const CHOICES: readonly { id: string; name: string }[] = [
 export const playedInstrument = (id: string): Instrument => INSTRUMENTS.find((i) => i.id === id) ?? piano;
 
 const TOUCH_FACES: readonly TouchFace[] = ['staff', 'letters', 'heads'];
+
+/** How the guiano plays, each with its name in the instrument list. */
+export const TOUCH_MODES: readonly { id: TouchMode; name: string }[] = [
+  { id: 'piano', name: 'Piano' },
+  { id: 'guitar', name: 'Guitar' },
+  { id: 'guitar-chords', name: 'Guitar chords' },
+];
 
 /** Follow the training program's series, or set the exercise's parameters directly. */
 export type Mode = 'program' | 'a-la-carte';
@@ -103,6 +111,8 @@ export interface Settings {
   instrument: string;
   /** The touch instrument's face: heads on a staff, letters or large heads. */
   touchFace: TouchFace;
+  /** How the guiano plays: struck like a piano, or fretted and plucked like a guitar, one note or a chord at a time. */
+  touchMode: TouchMode;
   /** The places the learner has marked "got it", in the program's order. */
   gotIt: Mark[];
 }
@@ -126,6 +136,7 @@ export const DEFAULT_SETTINGS: Settings = {
   leadIn: 'full',
   instrument: piano.id,
   touchFace: 'staff',
+  touchMode: 'piano',
   gotIt: [],
 };
 
@@ -158,6 +169,7 @@ export function readSettings(text: string | null): Settings {
     leadIn,
     instrument,
     touchFace,
+    touchMode,
     gotIt,
   } = stored;
   // A series the curriculum does not have is the first; a song is kept only after its own series.
@@ -183,6 +195,7 @@ export function readSettings(text: string | null): Settings {
     leadIn: LEAD_INS.includes(leadIn as LeadIn) ? (leadIn as LeadIn) : DEFAULT_SETTINGS.leadIn,
     instrument: chosen,
     touchFace: TOUCH_FACES.includes(touchFace as TouchFace) ? (touchFace as TouchFace) : DEFAULT_SETTINGS.touchFace,
+    touchMode: TOUCH_MODES.find((m) => m.id === touchMode)?.id ?? DEFAULT_SETTINGS.touchMode,
     gotIt: readMarks(gotIt),
   };
 }

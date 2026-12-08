@@ -1,7 +1,7 @@
 # Piano bank
 
-Sixteen piano samples, one every three semitones from MIDI 39 (E♭2) to
-84 (C6), built by `tools/build-bank.mjs` from **MS Basic.sf3** as
+Twenty piano samples, one every three semitones from MIDI 39 (E♭2) to
+96 (C7), built by `tools/build-bank.mjs` from **MS Basic.sf3** as
 shipped with MuseScore 4 (MuseScore General 0.2), preset 0, bank
 0 (*Grand Piano*), at velocity 100: each key rendered by fluidsynth
 without reverb or chorus, held 1.8 seconds, and encoded by ffmpeg as a

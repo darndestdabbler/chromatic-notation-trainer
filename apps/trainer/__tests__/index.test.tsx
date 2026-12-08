@@ -3136,6 +3136,70 @@ test('under Touch each held button and string is drawn pressed, and nothing once
   });
 });
 
+test("Touch's modes are offered in the instrument list with Touch chosen, Piano mode chosen at first, and the mode chosen is kept", async () => {
+  await renderPractice();
+  await press('Instrument: Piano');
+  expect(screen.queryByRole('button', { name: 'Guitar mode' })).toBeNull();
+  await press('Touch');
+  await press('Instrument: Touch');
+  for (const name of ['Piano mode', 'Guitar mode', 'Guitar chords mode']) {
+    expect(button(name).props.accessibilityState).toMatchObject({ selected: name === 'Piano mode' });
+  }
+  await press('Guitar chords mode');
+  expect(settings.get().touchMode).toBe('guitar-chords');
+  await press('Instrument: Touch');
+  expect(button('Guitar chords mode').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Piano mode').props.accessibilityState).toMatchObject({ selected: false });
+});
+
+test('under Touch in Guitar mode a held button frets and a string plucks its note from the guitar bank', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await renderPractice();
+    // E by the right thumb, C3-B3's left cell by the left.
+    await fingerDown(1, '4');
+    expect(held()).toEqual([]);
+    await fingerDown(2, 'string-48');
+    await fingerUp(2, 'string-48');
+    expect(held()).toEqual([heldNote('guitar', 52)]);
+    expect(stops[0]).not.toHaveBeenCalled();
+    await fingerUp(1, '4');
+    expect(stops[0]).toHaveBeenCalledTimes(1);
+  });
+});
+
+test('under Touch in Guitar chords a chord is fretted and drawn pressed, plucked by a string from the guitar bank, and cleared; the next pluck ends it', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar-chords' }));
+    await renderPractice();
+    // C, E and G fretted, each tapped and lifted: drawn pressed, and nothing sounds.
+    for (const [id, cell] of ['0', '4', '7'].entries()) {
+      await fingerDown(id, cell);
+      await fingerUp(id, cell);
+    }
+    expect([...guianoPressed()].sort()).toEqual(['0', '4', '7']);
+    expect(held()).toEqual([]);
+    // E tapped again is taken off.
+    await fingerDown(3, '4');
+    await fingerUp(3, '4');
+    expect([...guianoPressed()].sort()).toEqual(['0', '7']);
+    await fingerDown(3, '4');
+    await fingerUp(3, '4');
+    // Strummed on C3-B3: the chord sounds together and the frets clear.
+    await fingerDown(4, 'string-48');
+    expect(held()).toEqual([heldNote('guitar', 48), heldNote('guitar', 55), heldNote('guitar', 52)]);
+    expect(play).not.toHaveBeenCalled();
+    await fingerUp(4, 'string-48');
+    expect(guianoPressed()).toEqual([]);
+    for (const stop of stops) expect(stop).not.toHaveBeenCalled();
+    // A second chord, A alone on C5-B5, ends the first.
+    await fingerDown(5, '9');
+    await fingerDown(6, 'string-72');
+    expect(held().at(-1)).toEqual(heldNote('guitar', 81));
+    for (const stop of stops.slice(0, 3)) expect(stop).toHaveBeenCalledTimes(1);
+  });
+});
+
 test('under Touch playing the guiano in Your turn grades nothing: the pass, the words and the hint are as they were', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));

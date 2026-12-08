@@ -1,7 +1,7 @@
 # Guitar bank
 
-Twelve guitar samples, one every three semitones from MIDI 49 (C♯3) to
-82 (B♭5), built by `tools/build-bank.mjs` from **MS Basic.sf3** as
+Sixteen guitar samples, one every three semitones from MIDI 49 (C♯3) to
+94 (B♭6), built by `tools/build-bank.mjs` from **MS Basic.sf3** as
 shipped with MuseScore 4 (MuseScore General 0.2), preset 24, bank
 0 (*Nylon String Guitar*), at velocity 100: each key rendered by fluidsynth
 without reverb or chorus, held 1.8 seconds, and encoded by ffmpeg as a

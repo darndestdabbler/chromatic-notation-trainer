@@ -46,22 +46,27 @@ test('playNote and playClick pass the delay to the port and return its cancel', 
   ]);
 });
 
-test('the piano bank has sixteen samples, one every three semitones from 39 to 84', () => {
-  expect(keys('piano')).toEqual([39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84]);
+test('the piano bank has twenty samples, one every three semitones from 39 to 96', () => {
+  expect(keys('piano')).toEqual([39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96]);
 });
 
 test('the mandolin bank has ten samples, one every three semitones from 56 to 83', () => {
   expect(keys('mandolin')).toEqual([56, 59, 62, 65, 68, 71, 74, 77, 80, 83]);
 });
 
-test('the guitar bank has twelve samples, one every three semitones from 49 to 82', () => {
-  expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82]);
+test('the guitar bank has sixteen samples, one every three semitones from 49 to 94', () => {
+  expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]);
 });
 
-test("every pitch of the guiano's strings, C3 (48) to B5 (83), has a guitar sample within a semitone, and 47 and 84 have none", () => {
-  for (let midi = 48; midi <= 83; midi++) expect(() => bankSample('guitar', midi)).not.toThrow();
+test("every pitch of the guiano's four strings, C3 (48) to B6 (95), has a sample within a semitone in both the piano's and the guitar's bank", () => {
+  for (const instrument of ['piano', 'guitar']) {
+    for (let midi = 48; midi <= 95; midi++) expect(() => bankSample(instrument, midi)).not.toThrow();
+  }
+});
+
+test('the guitar bank covers nothing below 48 or above 95', () => {
   expect(() => bankSample('guitar', 47)).toThrow(RangeError);
-  expect(() => bankSample('guitar', 84)).toThrow(RangeError);
+  expect(() => bankSample('guitar', 96)).toThrow(RangeError);
 });
 
 test("the guitar's samples fall between the piano's and the mandolin's", () => {
@@ -107,10 +112,10 @@ test('bankSample shifts the nearest sample up or down a semitone', () => {
 test('bankSample covers a semitone beyond each end of a bank and no further', () => {
   expect(bankSample('piano', 38).sample).toBe(BANKS.piano[39]);
   expect(bankSample('piano', 38).rate).toBeCloseTo(1 / SEMITONE, 10);
-  expect(bankSample('piano', 85).sample).toBe(BANKS.piano[84]);
-  expect(bankSample('piano', 85).rate).toBeCloseTo(SEMITONE, 10);
+  expect(bankSample('piano', 97).sample).toBe(BANKS.piano[96]);
+  expect(bankSample('piano', 97).rate).toBeCloseTo(SEMITONE, 10);
   expect(() => bankSample('piano', 37)).toThrow(RangeError);
-  expect(() => bankSample('piano', 86)).toThrow(RangeError);
+  expect(() => bankSample('piano', 98)).toThrow(RangeError);
   expect(bankSample('mandolin', 55).sample).toBe(BANKS.mandolin[56]);
   expect(bankSample('mandolin', 84).sample).toBe(BANKS.mandolin[83]);
   expect(() => bankSample('mandolin', 54)).toThrow(RangeError);

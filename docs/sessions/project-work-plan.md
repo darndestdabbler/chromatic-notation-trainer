@@ -99,7 +99,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 85 | Demo 11 (V10 S10) | no | 2026-12-07 |
 | 86 | The two-thumb guiano in the core (V11 S1) | no | 2026-12-07 |
 | 87 | Piano mode on the screen, the thumbs' strings and the lockout (V11 S2) | no | 2026-12-08 |
-| 88 | Guitar mode, single notes and chords (V11 S3) | — | not declared |
+| 88 | Guitar mode, single notes and chords (V11 S3) | no | 2026-12-08 |
 | 89 | The crisper hint and the pass's toggle (V11 S4) | — | not declared |
 | 90 | Assistance on the guiano (V11 S5) | — | not declared |
 | 91 | Adaptive rhythm on the guiano (V11 S6) | — | not declared |
@@ -669,3 +669,9 @@ Piano mode on the screen, the thumbs' strings and the lockout (V11 S2), from the
 **Rolled back:**
 
 - 2026-12-08 — session 87 — Rollback to Start of This Session from the Work Explorer (operator)
+
+### Session 88 — Guitar mode, single notes and chords (V11 S3)
+
+**Releasable: no.**
+
+Guitar mode, single notes and chords (V11 S3), the operator's choice of 2026-12-08. tools/build-bank.mjs builds the piano's bank up to C7 (96) and the guitar's up to B♭6 (94), so every pitch of the fourth string, C6-B6, is within a semitone of a sample in both; the new samples are built and listed in apps/trainer/src/audio/soundBank.ts. In apps/trainer/src/player/touches.ts the guiano gains two modes beside piano mode. Guitar: a held button frets its pitch class and sounds nothing; a string's touch plucks the fretted note in that string's octave from the guitar's bank, which rings after the string lifts until its button lifts (or gives way to the other thumb's) or its sample ends; session 87's lockout holds, a held button locking its side's strings. Guitar chords: a button's touch toggles its fret, any number fretted at once and none sounding; a string's touch plucks every fretted note in its octave together and clears the frets; the chord rings until its samples end or the next pluck ends it; no lockout. Nothing rests on a held string in any mode. The mode, Piano, Guitar or Guitar chords, is a stored setting (apps/trainer/src/settings/settingsStore.ts), Piano by default and a mode not understood read as Piano, chosen in the instrument list with Touch chosen; apps/trainer/src/app/index.tsx plays the guiano in it and draws a fretted button pressed until the pluck. Jest tests (app-check) in soundBank.test.ts, touches.test.ts, settingsStore.test.ts and index.test.tsx.
