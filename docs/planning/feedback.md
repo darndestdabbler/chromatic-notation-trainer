@@ -1499,3 +1499,90 @@ heading. (Until the operator's consultation of 2026-12-07 this was
 session 86. The guiano for two thumbs, sessions 86–91, now comes first,
 and answers this form's tests of the guiano's grid.)
 
+## Demo 12 (2026-12-08)
+
+The end of V11, the PitchOct for two thumbs: sessions 86–92 together —
+the two-thumb instrument in the core, twelve pitch-class buttons in two
+rows of six split by a gap, C C♯ D, the gap, D♯ E F along the top and B A♯
+A, the gap, G♯ G F♯ beneath, so each button is beside the next and B
+beside C, with a small triangle, the octave mark, where B meets C, and
+four octave strings, C3–B3 to C6–B6 (86); the hollow loop dropped, the
+strings mirrored under the buttons, 3 4 5 6 5 4 3, so that each thumb has
+its own; piano mode, a string's touch setting the octave (C4–B4 at
+first) and a button's touch sounding its note at once; the **lockout**, a
+same-side touch ignored while a thumb holds a button or a string, and a
+button on the other side ending the held note and sounding its own, so a
+run passing between the thumbs drops no note; the instrument across the
+window's whole width, the octave set drawn set and the hint ringing the
+string only when its octave is not the one set (87); the guitar modes,
+single notes fretted and plucked and chords fretted and strummed, the
+piano's and the guitar's banks built up to B6 for the fourth string (88);
+the instrument named the **PitchOct** in code, one thumb giving the pitch
+class and the other the octave, and still **Touch** on the screen (89);
+the crisper hint, the ring drawn over a standing picture in the note's
+own time; the pass's words a toggle, a tap going from Listen to Your turn
+or back; and the modes named by what the thumbs do, **Strike** (like a
+piano, one note at a time), **Pluck** (like a unitar: fret a note, pluck
+a string) and **Strum** (like a guitar: fret a chord, strum it) (90); the
+two assistance settings for Your turn, **Buttons** (*All*, *In the key*,
+*Next note marked*, *Next note only (rhythm practice)*) and **Octave**
+(*Automatic*, *Hinted*, the default, and *By hand*) (91); and **Adaptive
+rhythm**, an adaptive Your turn with no clock that stands on each note,
+lit, until it is played, pitch class and octave (92).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`. The PitchOct is played with two
+  thumbs at once, so on the web it needs a touch screen; with a mouse
+  alone it cannot be played;
+- on the operator's Samsung: `npx expo start`, and open the app in Demo
+  11's development build, which still serves: `apps/trainer/app.json`
+  has not changed since session 75, and the banks and the code reach the
+  build through Metro. (A new build, `npx expo run:android --device`, is
+  needed only if the app will not open in it.)
+
+**Look at and listen for.** On the phone in portrait, unless an item says
+otherwise. Choose **Touch** in the instrument list (the instrument chip);
+with Touch chosen the same list offers its faces, its modes
+(*Strike (like a piano, one note at a time)*, *Pluck (…)*, *Strum (…)*),
+**Buttons: …**, **Octave: …**, and *Fixed rhythm* or *Adaptive rhythm*.
+
+- **The two rows of six, with one tune**: played with the eyes on the
+  score rather than the buttons; B4 C5 D5 C5 B4 at 90 to 120 beats a
+  minute with **Octave: By hand**, the octave changed by a string between
+  B and C; the strings with the phone's case on and off, held in one hand
+  and in two; a short unfamiliar phrase with every aid off (*Buttons:
+  All*, *Octave: By hand*), after practice with them on.
+- **The modes**: in *Strike* a button sounds at once in the octave set; in
+  *Pluck* a held button frets its note and a string plucks it, ringing on
+  until the button lifts; in *Strum* buttons toggle frets, any number,
+  and a string strums them all and clears them.
+- **The lockout**: a run passing between the thumbs (B with the left, C
+  with the right before B lifts) drops no note; a second button touched
+  by the same thumb's side while one is held is ignored.
+- **The settings**: each of *Buttons* and *Octave* in Your turn, and
+  whether *Hinted* or *Automatic* is the better start for a beginner;
+  *Automatic*'s red outline and its toast, *The octave is automatic, so
+  the strings are off*, when a string of another octave is touched.
+- **The practice loop**: the hint in Listen, ringing the note's button as
+  the note sounds; the pass's words tapped, going from Listen to Your turn
+  and back; a tune in *Adaptive rhythm*, Your turn waiting on each note
+  until it is played and moving the rhythm graph's playhead, or a song's
+  tape, as it is.
+
+**Measure**, on the phone and on the web: **tap to sound** on the
+PitchOct, read from the About screen (Menu, **About**, *Tap to sound: …
+ms*) after ten notes played on it; and **ringed before heard** (whether
+any button is ringed before its note is heard, in Listen above all).
+
+**Feedback, through the Form App.** Demo 12's tests, measurements and
+closing questions (the two rows kept as they are or changed; three
+strings or four; whether landscape is wanted, the rows split in two with
+a row of strings 3 to 6 under each half) are in
+[`feedback/demo-12.form.json`](feedback/demo-12.form.json). Open
+<https://formapp.darndestdabbler.org/>, press **Choose a Form File**, pick
+the file, fill it in (saving and reopening as needed), press **Mark
+Feedback as Complete**, and save the completed copy over the form in the
+repository, or say where it was saved, before session 94, which reads it
+with Demo 11's and writes their summaries under their headings.
+
