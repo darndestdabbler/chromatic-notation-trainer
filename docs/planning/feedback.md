@@ -1493,7 +1493,9 @@ choose, then the measurements and two open questions. Open
 <https://formapp.darndestdabbler.org/>, press **Choose a Form File**, pick
 the file, fill it in (saving and reopening as needed), press **Mark
 Feedback as Complete**, and save the completed copy over the form in the
-repository, or say where it was saved, before session 86, which reads the
-answers from it, writes their summary under this heading, and plans V11
-from them.
+repository, or say where it was saved, before session 92, which reads the
+answers from it with Demo 12's and writes their summary under this
+heading. (Until the operator's consultation of 2026-12-07 this was
+session 86. The guiano for two thumbs, sessions 86–91, now comes first,
+and answers this form's tests of the guiano's grid.)
 

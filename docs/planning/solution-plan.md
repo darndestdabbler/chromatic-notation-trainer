@@ -380,18 +380,20 @@ Each later slice ends the same way, with a plan session writing the next.
 | V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
 | V8 The rest of the whole curriculum | 7 (58–62 and 64–65, session 63 the Coming Soon page), then plan session 66 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
 | V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
-| V10 Landscape, the scrolling song and the touch instrument | 12 (74–85), then plan session 86 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
-| V11 Instruments | 5 | strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 12: one exercise on three borrowed instruments |
-| V12 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 13: a teacher's program opened on the phone and the web |
-| V13 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 92 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
+| V11 The guiano for two thumbs | 6 (86–91), then plan session 92 | two layouts for two thumbs to compare, the hollow loop and two rows of six, four octave strings; piano mode by default, the strings setting the octave, and guitar mode; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two layouts compared on the phone, the modes, the assistance and adaptive rhythm |
+| V12 Instruments | 5 | the guiano kept in the layout chosen at Demo 12; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 13: one exercise on three borrowed instruments |
+| V13 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 14: a teacher's program opened on the phone and the web |
+| V14 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
 **Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
 each gated by its demo; session 24 starts only after Configurator session
 85 closes. V9 waits for the Configurator release that carries the reference
 notations (1.2.0, proposed there) and may follow V7 if that lands early.
-V10 follows V9. V11, the instruments, follows V10, whose landscape strip
-its pictures are laid out for. V12 follows V8, whose curriculum and
-progress it builds on. V13 is last. Until V9, nothing is needed from the sibling
+V10 follows V9. V11, the guiano for two thumbs, follows V10. V12, the
+instruments, follows V11, and V10's landscape strip is what its pictures
+are laid out for. V13 follows V8, whose curriculum and
+progress it builds on. V14 is last. Until V9, nothing is needed from the sibling
 repositories beyond the Configurator's fixtures (copied by a script that
 records the pinned ref) and the engine checkout for `core-oracle`. Pins:
 the Configurator ref that carries session 85, engine `v1.2.0`, or their
@@ -1321,8 +1323,8 @@ after reading both.
   triangle marks where the next octave begins.
 - **Six buttons to a thumb.** The loop is split in two by a small gap, in
   both orientations, so no button is shared between the thumbs.
-- **Two prototypes, compared on the phone**, before either replaces
-  session 82's grid:
+- **Two prototypes, compared on the phone**, in place of session 82's
+  grid, before one of them is kept:
   - *The hollow loop*, the operator's mockup. Five buttons along the bottom
     (A♯ B, the gap, C C♯ D), D♯ up the right side, five along the top
     (E F, the gap, F♯ G G♯, read from the right), A down the left side, the
@@ -1373,23 +1375,51 @@ is no fault in itself. The two rows of six answer Argon's point, and the
 whole-tone rows put B a full width from C, which the loop was drawn to
 avoid.
 
-**Still open, for session 86 and the operator.**
+**Decided by the operator the same day: built before the next demo.**
 
-- The sizes. Session 82's floor is 48 points each way on a 360-wide
-  phone. The hollow loop with a string column on each edge is seven
-  columns, 51 points each with no gaps. The two rows of six with the same
-  strings are eight columns, 45 points each, under the floor; with the
-  strings in a row of their own they are six, 60 points each.
-- Where the strings stand: on both edges, or in a row.
-- How many strings. The portrait mockup shows four, octaves 3 to 6; V10's
-  default is three, C3 to B5.
-- How the two prototypes are offered side by side for one demo, and what
-  becomes of the grid's tests when one is chosen.
-- Whether this work is part of V11, the instruments, or a slice before it.
+- **A slice of its own, before the instruments.** V11 is the guiano for
+  two thumbs, sessions 86–91, its demo Demo 12, and plan session 92. The
+  sessions were written in the consultation, not by a plan session. The
+  instruments are V12, the teacher program files V13 and the release V14,
+  their demos 13 and 14.
+- **In the slice**, with the two layouts and piano mode as the default:
+  the two assistance settings, with Sol's and Argon's marked next note as
+  a fourth choice for the buttons; the hint on its note and the pass's
+  words a toggle; adaptive rhythm; guitar mode.
+- **Adaptive rhythm changes *nothing is graded*.** The guiano may wait
+  for the right note. Nothing is scored and nothing is kept. Scoring, and
+  moving a learner from adaptive to fixed and faster, wait for a later
+  slice.
+- **Demo 11's form is read with Demo 12's**, by session 92. Its answers
+  about the grid and about struck and plucked notes are answered by V11.
 
-Session 86 plans this with Demo 11's own answers: the piano and guitar
-modes, the held string that stops, the rhythm modes, the octave hint and
-the hint's lag.
+**Set in writing the sessions, for the operator to strike or keep.**
+
+- The sizes. On a 360-wide phone the hollow loop is seven columns and the
+  gap, about 47 points a column across the whole width, so its floor is 44
+  points wide and 48 high; a keyboard's key is about 36. The two rows of
+  six keep 48 each way.
+- The strings stand on both edges in the hollow loop, as drawn, and in a
+  row beneath the buttons in the two rows of six, where columns on the
+  edges would leave the buttons 45 points. Demo 12 so compares the two
+  places as well as the two layouts.
+- Four strings, C3 to B6, as the portrait mockup shows and because the
+  exercises reach C6. The piano's and the guitar's banks are built up to
+  B6.
+- The guiano takes the window's whole width, as a keyboard does. Sol's
+  and Argon's warning about the edge is one of Demo 12's tests.
+- The grid goes in session 86. The layout is a setting in the instrument
+  list, the hollow loop by default, until Demo 12 chooses.
+- A touch in a space goes to the nearest button or string within a
+  quarter of a button's width, whatever is lit. The middle of the hollow
+  gives nothing.
+- In a fixed pass the next note is the one whose start is nearest, so the
+  octave is ready before the tap.
+- Today's rule, a note on the touch that completes a pair in either
+  order, goes. It may come back as an expert mode.
+
+**Still open, for Demo 12.** Which layout stays; the strings on the edges
+or in a row; three strings or four; whether landscape is wanted.
 
 ## Open points for the operator
 
