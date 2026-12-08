@@ -1982,9 +1982,9 @@
     {
       "number": 91,
       "title": "Assistance on the PitchOct (V11 S6)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-08T16:12:38.850000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-08T16:43:19.275000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
