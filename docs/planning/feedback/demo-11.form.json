@@ -1,0 +1,896 @@
+{
+  "formTitle": "Chromatic Notation Trainer: Demo 11",
+  "formDescription": "The end of V10 (sessions 74–84): every staff of a configuration at one height, landscape, a song played through on the tape with the app's part heard, and the guiano, struck and plucked. 18 short tests, the measurements and two open questions. Save as you go; press Mark Feedback as Complete when done, and tell Claude where you saved the file.",
+  "formVersion": "1.0",
+  "createdBy": "Claude (session 85)",
+  "createdDate": "2026-12-07T00:00:00Z",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "navigation": {
+    "navigationTitle": "Demo 11",
+    "groups": [
+      {
+        "groupId": "setup",
+        "groupLabel": "Before you start",
+        "target": {
+          "sectionId": "setup",
+          "fieldId": "tested-on"
+        }
+      },
+      {
+        "groupId": "practice",
+        "groupLabel": "Practice in both orientations",
+        "target": {
+          "sectionId": "practice",
+          "fieldId": "practice-portrait"
+        }
+      },
+      {
+        "groupId": "sheet",
+        "groupLabel": "The sheet",
+        "target": {
+          "sectionId": "sheet",
+          "fieldId": "sheet"
+        }
+      },
+      {
+        "groupId": "song",
+        "groupLabel": "A song played through",
+        "target": {
+          "sectionId": "song",
+          "fieldId": "song-scroll"
+        }
+      },
+      {
+        "groupId": "guiano",
+        "groupLabel": "The guiano",
+        "target": {
+          "sectionId": "guiano",
+          "fieldId": "guiano-portrait"
+        }
+      },
+      {
+        "groupId": "hint",
+        "groupLabel": "The hint",
+        "target": {
+          "sectionId": "hint",
+          "fieldId": "hint-listen"
+        }
+      },
+      {
+        "groupId": "measurements",
+        "groupLabel": "Measurements",
+        "target": {
+          "sectionId": "measurements",
+          "fieldId": "tap-to-sound-phone"
+        }
+      },
+      {
+        "groupId": "overall",
+        "groupLabel": "Overall",
+        "target": {
+          "sectionId": "overall",
+          "fieldId": "most-important"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "setup",
+      "sectionTitle": "Before you start",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "how-to-run",
+          "fieldLabel": "How to run Demo 11",
+          "fieldType": "html-block",
+          "questionHtml": "<p>From <code>apps/trainer</code>:</p><ul><li><strong>Web:</strong> <code>npx expo start --web</code>. The guiano is played with two fingers at once (a button and a string), so on the web it needs a touch screen; with a mouse alone, mark its tests <em>Did not test</em>.</li><li><strong>Phone:</strong> a <strong>new</strong> Android development build first, <code>npx expo run:android --device</code> with the Samsung connected: session 75 unlocked the orientation, which the installed build does not carry. Then <code>npx expo start</code>, open the app in the new build, and turn auto-rotate on.</li></ul><p>Each test below says what to do and what should happen. Choose a result for each; <em>Did not test</em> is fine. Use the piano unless a test says otherwise. The place (\"Series 1 · bar 1 of 8\", or the song's) opens a list of every place, to jump straight to one.</p>"
+        },
+        {
+          "fieldId": "tested-on",
+          "fieldLabel": "Where did you test?",
+          "fieldType": "checkbox-group",
+          "required": true,
+          "options": [
+            {
+              "value": "phone",
+              "label": "Phone (new development build)"
+            },
+            {
+              "value": "web",
+              "label": "Web"
+            },
+            {
+              "value": "web-touch",
+              "label": "Web on a touch screen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "practice",
+      "sectionTitle": "One- and two-bar practice",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "practice-portrait",
+          "fieldLabel": "1. One- and two-bar practice in portrait",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>1. One- and two-bar practice in portrait</strong></p><p><strong>Do:</strong> Holding the phone upright (or in a narrow browser window), jump to Series 4 and press <strong>Play</strong>; then jump to Series 7.</p><p><strong>Expect:</strong> Series 4's one bar and series 7's two bars stand still while they play, Listen then Your turn, and <strong>Next</strong> moves on to the next group, as before.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "practice-portrait-notes",
+          "fieldLabel": "1. One- and two-bar practice in portrait: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "practice-portrait",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "practice-landscape",
+          "fieldLabel": "2. One- and two-bar practice in landscape",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>2. One- and two-bar practice in landscape</strong></p><p><strong>Do:</strong> Turn the phone on its side (or widen the browser window) on Series 4, then Series 7, and press <strong>Play</strong>.</p><p><strong>Expect:</strong> The screen turns with it: the title, the place, the pass's words and the chips on one line at the top, the bars and their rhythm graph under it, wider than in portrait, the fingering picture below, and Back, Play, Next, the passes and the speed in a column down the right edge. Every control of the portrait screen is there.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "practice-landscape-notes",
+          "fieldLabel": "2. One- and two-bar practice in landscape: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "practice-landscape",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "staff-heights",
+          "fieldLabel": "3. Every staff of one configuration at one height",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>3. Every staff of one configuration at one height</strong></p><p><strong>Do:</strong> Jump from place to place — Series 4, Series 7, a song — and then use <strong>Kite 4-369</strong> and <strong>Oval-4-369</strong> in turn (Menu, Settings, Notation pack, <em>Use …</em>).</p><p><strong>Expect:</strong> In one orientation a staff's height does not change from place to place, Kite 4-369's and Oval-4-369's staves are the same height, and a semitone is about the same height in every notation (Demo 10's item 2).</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "staff-heights-notes",
+          "fieldLabel": "3. Every staff of one configuration at one height: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "staff-heights",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "sheet",
+      "sectionTitle": "The sheet in landscape",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "sheet",
+          "fieldLabel": "4. The sheet from the right",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>4. The sheet from the right</strong></p><p><strong>Do:</strong> In landscape, press <strong>Play</strong>, then the menu (☰); close it with <strong>✕</strong>. Do the same with the instrument chip and with the place.</p><p><strong>Expect:</strong> Each opens one sheet from the right over the screen, titled Menu, Instrument or Places, and playback stops; ✕ closes it, the place where it was.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "sheet-notes",
+          "fieldLabel": "4. The sheet from the right: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "sheet",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "song",
+      "sectionTitle": "A song played through",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "song-scroll",
+          "fieldLabel": "5. A song scrolling on the Samsung without a stutter",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>5. A song scrolling on the Samsung without a stutter</strong></p><p><strong>Do:</strong> On the phone, jump to <em>Mary Had a Little Lamb</em> (after series 7) and press <strong>Play</strong>; then <em>Ode to Joy</em> (after series 17), in portrait and in landscape.</p><p><strong>Expect:</strong> The song runs from its first bar to its last, the staff and its graph gliding smoothly to the left past a fixed playhead, with no stutter or jump.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "song-scroll-notes",
+          "fieldLabel": "5. A song scrolling on the Samsung without a stutter: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "song-scroll",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "song-playhead",
+          "fieldLabel": "6. The head under the playhead as it sounds",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>6. The head under the playhead as it sounds</strong></p><p><strong>Do:</strong> Watch the playhead (about a fifth of the way from the left) while a song plays.</p><p><strong>Expect:</strong> Each head is lit as it reaches the playhead, at the moment its note is heard — not before and not after.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "song-playhead-notes",
+          "fieldLabel": "6. The head under the playhead as it sounds: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "song-playhead",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "song-bar-ahead",
+          "fieldLabel": "7. A full bar ahead in portrait",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>7. A full bar ahead in portrait</strong></p><p><strong>Do:</strong> In portrait, play each song: <em>Mary Had a Little Lamb</em>, <em>Frère Jacques</em>, <em>Yankee Doodle</em> and <em>Ode to Joy</em>.</p><p><strong>Expect:</strong> Right of the playhead, the whole of the next bar is always in view, the staff no smaller than a series'.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "song-bar-ahead-notes",
+          "fieldLabel": "7. A full bar ahead in portrait: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "song-bar-ahead",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "song-app-part",
+          "fieldLabel": "8. The app's part heard and its ticks seen",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>8. The app's part heard and its ticks seen</strong></p><p><strong>Do:</strong> On each song, press the <strong>Part</strong> chip through its parts and play each.</p><p><strong>Expect:</strong> Only your part is drawn, one staff with no App or You labels (Demo 10's item 1); the app's part is heard with it, and small ticks along the rhythm graph show where the app's notes start, so an entry after a long note or a rest is seen coming.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "song-app-part-notes",
+          "fieldLabel": "8. The app's part heard and its ticks seen: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "song-app-part",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "guiano",
+      "sectionTitle": "The guiano",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "guiano-portrait",
+          "fieldLabel": "9. The guiano in portrait",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>9. The guiano in portrait</strong></p><p><strong>Do:</strong> In portrait, open the instrument chip and choose <strong>Touch</strong>.</p><p><strong>Expect:</strong> The guiano stands where the fingering picture was: twelve note buttons on the left, three wide and four high, C at the bottom left; three octave strings on the right, C3–B3 at the bottom, C4–B4, C5–B5 at the top; every button and string large enough to hit with a finger or the thumb.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-portrait-notes",
+          "fieldLabel": "9. The guiano in portrait: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-portrait",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "guiano-faces-kite",
+          "fieldLabel": "10. Its three faces in Kite 4-369",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>10. Its three faces in Kite 4-369</strong></p><p><strong>Do:</strong> With Kite 4-369 in use (Settings, Notation pack, <em>Use Kite 4-369</em>), choose each of <strong>Heads on a staff</strong>, <strong>Letters</strong> and <strong>Large heads</strong> in the instrument list.</p><p><strong>Expect:</strong> Heads on a staff: each button shows Kite's head at its height on a short slice of its staff. Letters: the note's letter on a button of the head's colour, filled for a solid head and outlined for a hollow one. Large heads: Kite's head alone, no letter. No two buttons look alike in any face.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-faces-kite-notes",
+          "fieldLabel": "10. Its three faces in Kite 4-369: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-faces-kite",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "guiano-faces-oval",
+          "fieldLabel": "11. Its three faces in Oval-4-369",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>11. Its three faces in Oval-4-369</strong></p><p><strong>Do:</strong> Use <em>Oval-4-369</em> and choose each face again.</p><p><strong>Expect:</strong> The same three faces drawn in Oval-4-369's heads and colours; with Large heads each button carries its letter in a corner. No two buttons look alike in any face.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-faces-oval-notes",
+          "fieldLabel": "11. Its three faces in Oval-4-369: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-faces-oval",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "guiano-struck",
+          "fieldLabel": "12. A struck note",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>12. A struck note</strong></p><p><strong>Do:</strong> Rest the thumb on the middle string (C4–B4), then press a note button.</p><p><strong>Expect:</strong> The note sounds at once, struck, in the piano's sound, in the fourth octave; it stops when the button is lifted. The button and the string are drawn pressed.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-struck-notes",
+          "fieldLabel": "12. A struck note: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-struck",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "guiano-plucked",
+          "fieldLabel": "13. A plucked note",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>13. A plucked note</strong></p><p><strong>Do:</strong> Hold a note button, then touch a string with the thumb.</p><p><strong>Expect:</strong> The note sounds at once, plucked, in a guitar's sound, in that string's octave.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-plucked-notes",
+          "fieldLabel": "13. A plucked note: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-plucked",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "guiano-ring",
+          "fieldLabel": "14. A pluck rings on after the thumb lifts",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>14. A pluck rings on after the thumb lifts</strong></p><p><strong>Do:</strong> Hold a note button, pluck a string, and lift the thumb while still holding the button.</p><p><strong>Expect:</strong> The note rings on after the thumb lifts, as a plucked string does, until the button is lifted (or the sound dies away).</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-ring-notes",
+          "fieldLabel": "14. A pluck rings on after the thumb lifts: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-ring",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "guiano-tune",
+          "fieldLabel": "15. A tune with the thumb resting on a string",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>15. A tune with the thumb resting on a string</strong></p><p><strong>Do:</strong> Rest the thumb on a string and tap a simple tune on the buttons (the opening of <em>Mary Had a Little Lamb</em>, say: E D C D E E E).</p><p><strong>Expect:</strong> Every tap sounds at once, struck, in the string's octave, and the tune can be played at its tempo without a note missed or late.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-tune-notes",
+          "fieldLabel": "15. A tune with the thumb resting on a string: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-tune",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "guiano-landscape",
+          "fieldLabel": "16. The message in landscape",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>16. The message in landscape</strong></p><p><strong>Do:</strong> With Touch chosen, turn the phone on its side.</p><p><strong>Expect:</strong> In place of the guiano the screen says <em>Turn the phone to portrait to play Touch</em>; turned back, the guiano returns.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "guiano-landscape-notes",
+          "fieldLabel": "16. The message in landscape: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "guiano-landscape",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "hint",
+      "sectionTitle": "The hint",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "hint-listen",
+          "fieldLabel": "17. The hint in Listen",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>17. The hint in Listen</strong></p><p><strong>Do:</strong> With Touch chosen, press <strong>Play</strong> on Series 4 and watch the guiano during Listen; then tap a note on the staff (Manual Touch). Do the same with the piano and with the mandolin.</p><p><strong>Expect:</strong> In Listen, and in Manual Touch, the button and the string of the note that sounds are ringed; on the piano and the mandolin the fingering picture marks the note heard.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "hint-listen-notes",
+          "fieldLabel": "17. The hint in Listen: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "hint-listen",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "hint-your-turn",
+          "fieldLabel": "18. No hint in Your turn",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>18. No hint in Your turn</strong></p><p><strong>Do:</strong> Let the pass go on into <strong>Your turn</strong>, with Touch, then with the piano.</p><p><strong>Expect:</strong> Nothing is ringed or marked on the guiano or the fingering picture in Your turn: the staff is what is read.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "hint-your-turn-notes",
+          "fieldLabel": "18. No hint in Your turn: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), orientation and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "hint-your-turn",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "measurements",
+      "sectionTitle": "Measurements",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "measure-how",
+          "fieldLabel": "What to measure",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Rough figures are fine, and so is leaving one blank. For tap to sound, play ten notes on the guiano, then open the menu, <strong>About</strong>, and read <em>Tap to sound: … ms</em>. The touch instrument was gated on this figure: under 30 ms (Sol) or 35 ms (Argon). Demo 10 measured nothing.</p>"
+        },
+        {
+          "fieldId": "tap-to-sound-phone",
+          "fieldLabel": "Tap to sound on the guiano, on the phone",
+          "fieldType": "text",
+          "helpText": "The About screen's figure after ten notes on the guiano, e.g. \"24 ms\"; and whether it feels immediate."
+        },
+        {
+          "fieldId": "tap-to-sound-web",
+          "fieldLabel": "Tap to sound on the guiano, on the web",
+          "fieldType": "text",
+          "helpText": "As above, in the browser on a touch screen; or a tap on a note of the staff if there is no touch screen (say which)."
+        },
+        {
+          "fieldId": "lit-before-heard",
+          "fieldLabel": "Is any head lit before its note is heard?",
+          "fieldType": "radio",
+          "helpText": "On the songs above all, as they scroll.",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "sometimes",
+              "label": "Sometimes"
+            },
+            {
+              "value": "often",
+              "label": "Often"
+            },
+            {
+              "value": "not-checked",
+              "label": "Did not check"
+            }
+          ]
+        },
+        {
+          "fieldId": "lit-before-heard-notes",
+          "fieldLabel": "Where a head was lit early",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "lit-before-heard",
+            "operator": "in",
+            "value": [
+              "sometimes",
+              "often"
+            ]
+          }
+        },
+        {
+          "fieldId": "drift-phone",
+          "fieldLabel": "Drift on the phone",
+          "fieldType": "text",
+          "helpText": "With the Metronome on, over one minute at 1x (60 beats a minute), how far the clicks drift from a reference metronome started with them."
+        },
+        {
+          "fieldId": "drift-web",
+          "fieldLabel": "Drift on the web",
+          "fieldType": "text",
+          "helpText": "As above, in the browser."
+        }
+      ]
+    },
+    {
+      "sectionId": "overall",
+      "sectionTitle": "Overall",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "most-important",
+          "fieldLabel": "The one change that matters most next",
+          "fieldType": "textarea",
+          "rows": 3,
+          "helpText": "V11 lays out each instrument for the landscape strip and the portrait screen; say what should come first, or what must be fixed before it.",
+          "value": "Guiano modes, with piano mode by default. Moving between the piano sound and the guitar sound was awkward; that might be because I am still learning, but people will have to ramp up, so it should stay a piano sound at first.\n\n- Piano mode (default, easiest): the strings are an octave toggle set (one lit, it stays until another is tapped) and the pitch buttons create the sound, with the piano. The hint shows when there is an octave change: it rings the octave the next note needs.\n- Guitar mode (more advanced, later): the pitch buttons are like depressed frets and the strings play the sound. This is the mode where string bending would go.\n- Expert mode (maybe, later): switching back and forth, as the guiano does today."
+        },
+        {
+          "fieldId": "anything-else",
+          "fieldLabel": "Anything else",
+          "fieldType": "textarea",
+          "rows": 4,
+          "helpText": "Something not covered above, or an idea for later.",
+          "value": "On the phone it isn't too bad; it needs refining a little. Most other things look pretty good.\n\n1. Holding a string down works for several seconds, but then I have to press it again. (Claude's guess, unconfirmed: the portrait screen scrolls, and the scroll view takes over a held thumb that drifts.)\n2. In Listen with the guiano there is a bit of a lag between when the note is played and when the note and octave are highlighted. It needs to be crisper.\n3. Speed of scrolling is an issue. For the guiano, two rhythm modes: fixed, and adaptive, which pauses until I hit the right note. Ideally adaptive mode keeps score of how accurately I played the notes and the rhythm, and when I am really close, switches to fixed mode at a slow speed and then faster and faster. (Claude: this changes the brief's 'grades nothing' scope for 1.0, so session 86 should put it to me for approval.)\n4. Nit: there is no way to toggle between Listen and Your turn. Maybe the label should be a toggle.\n5. Bug: switching to the mandolin on Mary Had a Little Lamb raised an error, '48 is outside Mandolin's range'. (Claude found the cause: for one render the song's notes are still the piano's while the fingering picture is the mandolin's, apps/trainer/src/app/index.tsx.)\n6. Bug: on the phone, a toast at start-up: 'Uncaught (in promise, id: 0) Error: Cannot decode audio data: unsupported or invalid audio format'. The notes played and I heard the sound. (Claude: all 38 sample files are valid; one of the roughly 30 decodes started at once fails in the library, and that sample stays failed until restart.)\n7. Later, not now: bending strings by nudging buttons up or down, in guitar mode; a pretty cool guitar effect.\n\nSetup note: the phone's development build failed at first on Windows' path-length limit (react-native-audio-api's native build, CMake 3.22.1's ninja). It built with CMake 4.1.2, set as cmake.dir in apps/trainer/android/local.properties. The README's phone steps should say so."
+        }
+      ]
+    }
+  ]
+}

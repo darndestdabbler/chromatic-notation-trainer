@@ -1,0 +1,841 @@
+{
+  "formTitle": "Chromatic Notation Trainer: Demo 10",
+  "formDescription": "The end of V9 (sessions 66–72): every place at about the same, large size, a song's staves labelled App and You, the part change fixed, the first tap's sound on the web, and the packs loaded from the trainer's own site. 15 short tests, the measurements and two open questions. Save as you go; press Mark Feedback as Complete when done, and tell Claude where you saved the file.",
+  "formVersion": "1.0",
+  "createdBy": "Claude (session 72)",
+  "createdDate": "2026-12-06T00:00:00Z",
+  "status": "submitted",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "navigation": {
+    "navigationTitle": "Demo 10",
+    "groups": [
+      {
+        "groupId": "setup",
+        "groupLabel": "Before you start",
+        "target": {
+          "sectionId": "setup",
+          "fieldId": "tested-on"
+        }
+      },
+      {
+        "groupId": "sizes",
+        "groupLabel": "Every place at about the same size",
+        "target": {
+          "sectionId": "sizes",
+          "fieldId": "size-series"
+        }
+      },
+      {
+        "groupId": "labels",
+        "groupLabel": "App and You",
+        "target": {
+          "sectionId": "labels",
+          "fieldId": "labels-roots"
+        }
+      },
+      {
+        "groupId": "part-change",
+        "groupLabel": "The part change",
+        "target": {
+          "sectionId": "part-change",
+          "fieldId": "part-change-stopped"
+        }
+      },
+      {
+        "groupId": "first-tap",
+        "groupLabel": "The first tap on the web",
+        "target": {
+          "sectionId": "first-tap",
+          "fieldId": "first-tap-web"
+        }
+      },
+      {
+        "groupId": "packs",
+        "groupLabel": "The packs on the trainer's site",
+        "target": {
+          "sectionId": "packs",
+          "fieldId": "pack-kite"
+        }
+      },
+      {
+        "groupId": "mandolin",
+        "groupLabel": "On the mandolin",
+        "target": {
+          "sectionId": "mandolin",
+          "fieldId": "mandolin-songs"
+        }
+      },
+      {
+        "groupId": "measurements",
+        "groupLabel": "Measurements",
+        "target": {
+          "sectionId": "measurements",
+          "fieldId": "tap-to-sound-phone"
+        }
+      },
+      {
+        "groupId": "overall",
+        "groupLabel": "Overall",
+        "target": {
+          "sectionId": "overall",
+          "fieldId": "most-important"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "setup",
+      "sectionTitle": "Before you start",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "how-to-run",
+          "fieldLabel": "How to run Demo 10",
+          "fieldType": "html-block",
+          "questionHtml": "<p>From <code>apps/trainer</code>:</p><ul><li><strong>Web:</strong> <code>npx expo start --web</code></li><li><strong>Phone:</strong> the Android development build already installed on the Samsung (no native module has changed since session 22, so no rebuild), then <code>npx expo start</code> and open the app in the development build.</li></ul><p>Each test below says what to do and what should happen. Choose a result for each; <em>Did not test</em> is fine. Use the piano unless a test says otherwise. The strip's place (\"Series 1 · bar 1 of 8\") opens a list of every place, to jump straight to one.</p>"
+        },
+        {
+          "fieldId": "tested-on",
+          "fieldLabel": "Where did you test?",
+          "fieldType": "checkbox-group",
+          "required": true,
+          "options": [
+            {
+              "value": "phone",
+              "label": "Phone (development build)"
+            },
+            {
+              "value": "web",
+              "label": "Web"
+            }
+          ],
+          "value": [
+            "web"
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "sizes",
+      "sectionTitle": "Every place at about the same size",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "size-series",
+          "fieldLabel": "1. A one-bar and a two-bar group at one size",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>1. A one-bar and a two-bar group at one size</strong></p><p><strong>Do:</strong> Jump to Series 4 and note the size of its heads; then jump to Series 7, whose groups are two bars.</p><p><strong>Expect:</strong> Series 7's heads are about as large as series 4's, both bars on the screen, every note inside its own bar.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "size-series-notes",
+          "fieldLabel": "1. A one-bar and a two-bar group at one size: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "size-series",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "size-song",
+          "fieldLabel": "2. A song's two staves at the series' size",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>2. A song's two staves at the series' size</strong></p><p><strong>Do:</strong> Jump to <em>Mary Had a Little Lamb</em> (after series 7).</p><p><strong>Expect:</strong> Both of the song's staves are on the screen, neither cut, their heads about as large as series 4's — not the half size Demo 9 showed.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "broken"
+        },
+        {
+          "fieldId": "size-song-notes",
+          "fieldLabel": "2. A song's two staves at the series' size: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "size-song",
+            "operator": "notEmpty"
+          },
+          "value": "I thought that I said that we should dispense with the two-part setup.  I think that it is too hard to fit everything on the screen with two parts -- unless they are combined on the same staff.  In some ways, it isn't bad, it is just a little small."
+        },
+        {
+          "fieldId": "size-every-song",
+          "fieldLabel": "3. Every song, every part",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>3. Every song, every part</strong></p><p><strong>Do:</strong> Open <em>Frère Jacques</em>, <em>Yankee Doodle</em> (after series 15) and <em>Ode to Joy</em> (after series 17), pressing the <strong>Part</strong> chip through each part.</p><p><strong>Expect:</strong> Every song in every part is drawn at that same, large size, its rhythm graph under its heads.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "broken"
+        },
+        {
+          "fieldId": "size-every-song-notes",
+          "fieldLabel": "3. Every song, every part: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "size-every-song",
+            "operator": "notEmpty"
+          },
+          "value": "See my comment for #2.  Ode to Joy looks a little better in terms of sizing, but I think that we should stick to a single part on this trainer.  Also, we really need to work on standardizing the sizes of the staffs.  All 3-6-9 staffs should be exactly the same height.  All 3-5-7-9 staffs should be exactly the same height.  All 4-8 staffs should be exactly the same height.  The vertical height of an octave can be slightly bigger when going from a 4-8 to a 3-6-9 staff and from a 3-6-9 staff to a 3-5-7-9 staff.  But generally speaking the vertical height of a semitone and an octave should be somewhat consistent across the different staff configurations."
+        }
+      ]
+    },
+    {
+      "sectionId": "labels",
+      "sectionTitle": "App and You",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "labels-roots",
+          "fieldLabel": "4. App and You with Roots",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>4. App and You with Roots</strong></p><p><strong>Do:</strong> On <em>Mary Had a Little Lamb</em>, set the Part to <strong>Roots (I, IV, V)</strong>.</p><p><strong>Expect:</strong> The upper staff (the melody) is labelled <strong>App</strong> and the lower staff (the roots) <strong>You</strong>, in words.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "not-tested"
+        },
+        {
+          "fieldId": "labels-roots-notes",
+          "fieldLabel": "4. App and You with Roots: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "labels-roots",
+            "operator": "notEmpty"
+          },
+          "value": "See my comment for #2"
+        },
+        {
+          "fieldId": "labels-melody",
+          "fieldLabel": "5. The labels follow the voices with Melody",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>5. The labels follow the voices with Melody</strong></p><p><strong>Do:</strong> Set the Part to <strong>Melody</strong>; then to <strong>Root</strong> and <strong>Root and fifth</strong>.</p><p><strong>Expect:</strong> With Melody the roots are above, labelled App, and the melody below, labelled You; with every part the staff you play is the one labelled You. <strong>Your turn</strong> lights the You staff's heads.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "not-tested"
+        },
+        {
+          "fieldId": "labels-melody-notes",
+          "fieldLabel": "5. The labels follow the voices with Melody: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "labels-melody",
+            "operator": "notEmpty"
+          },
+          "value": "See my comment for #2"
+        },
+        {
+          "fieldId": "labels-series",
+          "fieldLabel": "6. A series' staff unlabelled",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>6. A series' staff unlabelled</strong></p><p><strong>Do:</strong> Jump to any series (series 4, say).</p><p><strong>Expect:</strong> Its single staff carries no App or You label, and is drawn as before.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "labels-series-notes",
+          "fieldLabel": "6. A series' staff unlabelled: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "labels-series",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "part-change",
+      "sectionTitle": "The part change",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "part-change-stopped",
+          "fieldLabel": "7. Ode to Joy: the part changed with a note lit, stopped",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>7. Ode to Joy: the part changed with a note lit, stopped</strong></p><p><strong>Do:</strong> On <em>Ode to Joy</em> with the Part on <strong>Melody</strong>, tap a note late in the bar (Manual Touch) so it is lit; then, stopped, press the Part chip to each other part.</p><p><strong>Expect:</strong> Nothing fails (Demo 9 raised \"Cannot read properties of undefined\"); the fingering picture shows the new part's first note.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "part-change-stopped-notes",
+          "fieldLabel": "7. Ode to Joy: the part changed with a note lit, stopped: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "part-change-stopped",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "part-change-playing",
+          "fieldLabel": "8. Every song: the part changed while playing",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>8. Every song: the part changed while playing</strong></p><p><strong>Do:</strong> On each song, press Play and, while a note is lit, press the Part chip; do it through every part.</p><p><strong>Expect:</strong> Nothing fails; the new part plays on, its notes lit in their time.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "part-change-playing-notes",
+          "fieldLabel": "8. Every song: the part changed while playing: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "part-change-playing",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "first-tap",
+      "sectionTitle": "The first tap on the web",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "first-tap-web",
+          "fieldLabel": "9. The first tap's sound on the web",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>9. The first tap's sound on the web</strong></p><p><strong>Do:</strong> On the web, reload the page, then tap (or click) a note at once, before anything else; then tap a few more.</p><p><strong>Expect:</strong> The first note sounds as quickly as the later ones — not the 250 ms or more Demo 9 measured. (A very first touch may still be a little late; say if it is.)</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "first-tap-web-notes",
+          "fieldLabel": "9. The first tap's sound on the web: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "first-tap-web",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "packs",
+      "sectionTitle": "The packs on the trainer's site",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "pack-kite",
+          "fieldLabel": "10. Kite 4-369 from the trainer's site",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>10. Kite 4-369 from the trainer's site</strong></p><p><strong>Do:</strong> Open the menu, <strong>Settings</strong>, <strong>Notation pack</strong>; under <strong>Pack URL</strong> press <strong>Kite 4-369</strong> (the box shows https://notationtrainer.darndestdabbler.org/packs/kite-4-369/), then <strong>Load</strong>.</p><p><strong>Expect:</strong> \"Current pack: Kite 4-369\", its URL on the trainer's site under it, and no error.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "pack-kite-notes",
+          "fieldLabel": "10. Kite 4-369 from the trainer's site: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "pack-kite",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "pack-kite-drawn",
+          "fieldLabel": "11. Exercises in the loaded Kite 4-369",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>11. Exercises in the loaded Kite 4-369</strong></p><p><strong>Do:</strong> With Kite 4-369 loaded from its URL, go back to the practice screen; look at series 4, series 7 and a song.</p><p><strong>Expect:</strong> They are drawn in Kite 4-369, as with the bundled Kite, at the same large size.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "pack-kite-drawn-notes",
+          "fieldLabel": "11. Exercises in the loaded Kite 4-369: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "pack-kite-drawn",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "pack-oval",
+          "fieldLabel": "12. Oval-4-369 from the trainer's site",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>12. Oval-4-369 from the trainer's site</strong></p><p><strong>Do:</strong> In the pack screen press <strong>Oval-4-369</strong> under Pack URL, then <strong>Load</strong>.</p><p><strong>Expect:</strong> \"Current pack: Oval-4-369\", its URL on the trainer's site under it, and no error.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "pack-oval-notes",
+          "fieldLabel": "12. Oval-4-369 from the trainer's site: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "pack-oval",
+            "operator": "notEmpty"
+          },
+          "value": "Occasionally I get a React error on the notation pack screen.  I've mentioned it before.\n\nReact does not recognize the `dataFret` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `datafret` instead. If you accidentally passed it from a parent component, remove it from the DOM element."
+        },
+        {
+          "fieldId": "pack-oval-drawn",
+          "fieldLabel": "13. Exercises in the loaded Oval-4-369",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>13. Exercises in the loaded Oval-4-369</strong></p><p><strong>Do:</strong> With Oval-4-369 loaded from its URL, look at series 4, a song, and the key lesson before series 8 (its scale and its tune in two keys).</p><p><strong>Expect:</strong> They are drawn in Oval-4-369's ovals, its key signature before the first bar on the practice staff and on the key lesson's staves, each tune with its own key's signature.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "pack-oval-drawn-notes",
+          "fieldLabel": "13. Exercises in the loaded Oval-4-369: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "pack-oval-drawn",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "pack-kept",
+          "fieldLabel": "14. The loaded pack kept",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>14. The loaded pack kept</strong></p><p><strong>Do:</strong> With a pack loaded from its URL, close the app (or reload the web page) and open it again.</p><p><strong>Expect:</strong> The same pack is still in use, without loading it again.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "pack-kept-notes",
+          "fieldLabel": "14. The loaded pack kept: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "pack-kept",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "mandolin",
+      "sectionTitle": "On the mandolin",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "mandolin-songs",
+          "fieldLabel": "15. The songs on the mandolin",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>15. The songs on the mandolin</strong></p><p><strong>Do:</strong> In Settings choose the <strong>mandolin</strong>; open each song and press the Part chip through its parts, Play and a tap included.</p><p><strong>Expect:</strong> The same large size, the App and You labels following the voices, the mandolin's fingering picture, and nothing failing on a part change.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "mandolin-songs-notes",
+          "fieldLabel": "15. The songs on the mandolin: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) and instrument if it matters.",
+          "visibleWhen": {
+            "fieldId": "mandolin-songs",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "measurements",
+      "sectionTitle": "Measurements",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "measure-how",
+          "fieldLabel": "What to measure",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Rough figures are fine, and so is leaving one blank. Demo 9 measured 250 ms or more for the first note on the web; session 69 aimed to bring the first note to a later note's delay.</p>"
+        },
+        {
+          "fieldId": "tap-to-sound-phone",
+          "fieldLabel": "Tap to sound on the phone",
+          "fieldType": "text",
+          "helpText": "The delay from a tap on a note to its sound, the first note after the app opens and a later one, e.g. \"first about 100 ms, later none noticeable\".",
+          "value": "not measured"
+        },
+        {
+          "fieldId": "tap-to-sound-web",
+          "fieldLabel": "Tap to sound on the web",
+          "fieldType": "text",
+          "helpText": "As above, with a click or tap in the browser: the first note after the page opens, and a later one.",
+          "value": "not measured"
+        },
+        {
+          "fieldId": "lit-before-heard",
+          "fieldLabel": "Is any head lit before its note is heard?",
+          "fieldType": "radio",
+          "helpText": "On the songs and series 15–19 above all.",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "sometimes",
+              "label": "Sometimes"
+            },
+            {
+              "value": "often",
+              "label": "Often"
+            },
+            {
+              "value": "not-checked",
+              "label": "Did not check"
+            }
+          ],
+          "value": "not-checked"
+        },
+        {
+          "fieldId": "lit-before-heard-notes",
+          "fieldLabel": "Where a head was lit early",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "lit-before-heard",
+            "operator": "in",
+            "value": [
+              "sometimes",
+              "often"
+            ]
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "drift-phone",
+          "fieldLabel": "Drift on the phone",
+          "fieldType": "text",
+          "helpText": "With the Metronome on, over one minute at 1x (60 beats a minute), how far the clicks drift from a reference metronome started with them.",
+          "value": "not measured"
+        },
+        {
+          "fieldId": "drift-web",
+          "fieldLabel": "Drift on the web",
+          "fieldType": "text",
+          "helpText": "As above, in the browser.",
+          "value": "not measured"
+        }
+      ]
+    },
+    {
+      "sectionId": "overall",
+      "sectionTitle": "Overall",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "most-important",
+          "fieldLabel": "The one change that matters most next",
+          "fieldType": "textarea",
+          "rows": 3,
+          "helpText": "V10 brings landscape, the scrolling song and the touch instrument; say what should come first, or what must be fixed before it.",
+          "value": ""
+        },
+        {
+          "fieldId": "anything-else",
+          "fieldLabel": "Anything else",
+          "fieldType": "textarea",
+          "rows": 4,
+          "helpText": "Something not covered above, or an idea for later.",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "submittedBy": "",
+  "submittedDate": "2026-12-06T15:08:41.527Z",
+  "branding": null
+}
