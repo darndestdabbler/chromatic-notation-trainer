@@ -2520,22 +2520,27 @@ The operator's consultation of 2026-12-08, after session 86: in the two
 rows of six a thumb on a button covers the strings below it, so the other
 thumb would cross it to reach them. The row of strings is mirrored, so
 each thumb has its own; and while a thumb holds a button or a string, a
-touch it cannot be making is ignored.
+touch it cannot be making is ignored. The operator dropped the hollow
+loop the same day: the two rows of six are the guiano, with no layout to
+choose.
 
 1. Register.
-2. Core `packages/core/src/instruments/touch.ts`: the strings of `rows`
-   run mirrored, the lowest at both outer edges and the highest once in
+2. Core `packages/core/src/instruments/touch.ts`: the hollow loop goes,
+   with `GuianoLayoutName` and the layout argument of `guianoLayout`, and
+   the two rows of six are its only layout. Their strings run mirrored, the lowest at both outer edges and the highest once in
    the middle (3 4 5 6 5 4 3 for the default four). Every button and
    every cell of a string has a side, left or right of the gap, and the
    middle string has none: a thumb's own cells. Tests in
-   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`), in
-   place of `rows`' single row: on a 360-wide phone's box every string of
-   `rows` at least 44 points wide and 48 high; each string but the highest
-   twice in `rows`, the lowest at the edges, and the highest once in the
-   middle; for the default and for three from C3; the six buttons left of
-   the gap on the left side and the six right of it on the right, in both
-   layouts; the loop's strings on their own edge's side; the middle string
-   of `rows` on neither.
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`), the
+   loop's tests removed and every test on the two rows alone: on a
+   360-wide phone's box every button at least 48 points each way and every
+   string at least 44 wide and 48 high; each string but the highest twice,
+   the lowest at the edges, and the highest once in the middle; for the
+   default and for three from C3; the six buttons left of the gap on the
+   left side and the six right of it on the right; the middle string on
+   neither. The app's one call of `guianoLayout` (`src/app/index.tsx`) and
+   its guiano tests in `index.test.tsx` follow: the strings drawn
+   3 4 5 6 5 4 3.
 3. App `src/player/touches.ts`: piano mode, the operator's default
    (Demo 11), and the lockout. A string's touch sets the octave, which
    stays set until another string is touched; C4–B4 is set at first. A
@@ -2554,17 +2559,15 @@ touch it cannot be making is ignored.
    `app-check`), with the fake audio clock: each rule above; B held by the
    left thumb and C touched by the right before B lifts, C sounding and B
    ended; a touch scheduled with no delay.
-4. App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the layout
-   is a stored setting, `loop` by default, chosen in the instrument list
-   beside the face. In portrait the guiano takes the window's whole width,
+4. App `src/app/index.tsx`. In portrait the guiano takes the window's whole width,
    as a keyboard does, about a keyboard's height, the score above it; the
    set string is drawn set. In landscape the screen still asks for
    portrait. The hint, in Listen and in Manual Touch, rings the lit
    note's button, and its string only when its octave is not the one set
    (the operator's octave hint, Demo 11). Each touch is given its cell's
-   side. Jest tests in `apps/trainer/__tests__/settingsStore.test.ts` and
-   `index.test.tsx` (suite `app-check`): each layout drawn from its
-   setting, a setting not understood read as `loop`; a string tapped and
+   side. Jest tests in `apps/trainer/__tests__/index.test.tsx` (suite
+   `app-check`): the two rows drawn across the window's width; a string
+   tapped and
    then a button sounds the note in that octave; a same-side button
    ignored while one is held; the string ringed only when the octave
    differs; the message in landscape.
@@ -2709,7 +2712,7 @@ learner from adaptive to fixed and faster, are for a later slice.
    `docs/planning/feedback/demo-12.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
-   dozen targeted tests. Each layout in turn, with the same tune: played
+   dozen targeted tests. The two rows of six, with one tune: played
    with the eyes on the score; B4 C5 D5 C5 B4 at 90 to 120 beats a minute
    with the octave by hand; the strings with the phone's case on and off,
    in one hand and in two; a short unfamiliar phrase with every aid off,
@@ -2719,8 +2722,9 @@ learner from adaptive to fixed and faster, are for a later slice.
    note; the pass's words tapped; a tune in adaptive rhythm. The
    measurements (tap to sound on the guiano, on the phone and the web; a
    button ringed before its note is heard) and the closing questions:
-   which layout stays; the strings on the edges or in a row; three
-   strings or four; whether landscape is wanted. The operator fills it
+   the two rows kept as they are or changed; three strings or four;
+   whether landscape is wanted, the rows split in two with a row of
+   strings 3 to 6 under each half. The operator fills it
    in and saves the completed copy before session 93. `README.md`'s table
    of slices is brought up to date: V11 the guiano for two thumbs, the
    instruments V12, the program files V13 and the release V14.
@@ -2737,8 +2741,7 @@ learner from adaptive to fixed and faster, are for a later slice.
    in `docs/planning/solution-plan.md` what they change and the latency
    and drift measured, and append V12's numbered sessions to this file in
    full (each at most three work steps, every test run named by its
-   suite): first the guiano kept in the layout the operator chose, the
-   other removed with its tests, and whatever else the forms ask for;
+   suite): first whatever the forms ask of the guiano;
    then the instruments, each picture laid out for the landscape strip
    and the portrait screen alike; ending with V12's demo, whose step adds
    Demo 13's heading and writes
@@ -2805,15 +2808,15 @@ with Demo 12's, by session 93. The operator's consultation of 2026-12-08,
 after session 86, mirrored the two rows' strings and added the lockout
 (session 87) and the chord guitar mode (session 88), moving the crisper
 hint and the pass's toggle to session 89 and the sessions after it on by
-one.
+one; the same day the operator dropped the hollow loop, the two rows of six
+being the guiano.
 
 **V12 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
 method-book check with the source noted; each picture laid out for the
 landscape strip and the portrait screen. Baritone/euphonium is two
 instruments, bass clef at pitch and treble clef in Bb (the operator's
-answer, 2026-12-05). It opens with the guiano kept in the layout chosen at
-Demo 12. *Demo 13:* one exercise on three borrowed instruments.
+answer, 2026-12-05). It opens with what Demo 12 asks of the guiano. *Demo 13:* one exercise on three borrowed instruments.
 
 **V13 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file
