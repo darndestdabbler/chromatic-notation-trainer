@@ -103,7 +103,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 89 | The instrument named PitchOct in code (V11 S4) | no | 2026-12-08 |
 | 90 | The crisper hint and the pass's toggle (V11 S5) | no | 2026-12-08 |
 | 91 | Assistance on the PitchOct (V11 S6) | no | 2026-12-08 |
-| 92 | Adaptive rhythm on the PitchOct (V11 S7) | — | not declared |
+| 92 | Adaptive rhythm on the PitchOct (V11 S7) | no | 2026-12-08 |
 | 93 | Demo 12 (V11 S8) | — | not declared |
 | 94 | Write V12's sessions from Demo 11's and Demo 12's feedback | — | not declared |
 
@@ -698,3 +698,9 @@ Three changes from Demo 11 and the operator's choice of 2026-12-08. First, the c
 **Releasable: no.**
 
 Assistance on the PitchOct: two settings, each chosen by itself in the instrument list with Touch chosen, acting in Your turn while Listen and Manual Touch keep the hint, and never moving a touch to another button. The core gains packages/core/src/instruments/assist.ts: the next note of a part at a playhead (the note whose start is nearest, so a tap near a note's start belongs to it and its octave is ready before the tap) and the pitch classes of a key's scale; and the PitchOct's marks and layout gain what the settings draw (a string ringed with no button, a string outlined in red, and the strings as one strum line). The buttons' setting is one of four: All (as now), In the key (buttons outside the key's scale dimmed and still sounding, the next note's never dimmed), Next note marked (its button ringed, every button sounding) and Next note only (every other button dimmed and silent, fretting nothing, named in the list as rhythm practice). The octave's setting is one of three in the order a learner moves through them: Automatic (in Strike the octave set from the next note, the strings drawn with the set string set and the next note's ringed, a string's touch changing nothing, outlined in red, with a toast that the octave is automatic; in Pluck and Strum the strings drawn as one strum line with each octave's number grey behind it, a touch anywhere on it plucking in the next note's octave, with no side and no lock), Hinted, the default (the next note's string ringed when its octave is not the one set) and By hand (as now). Tests follow in assist.test.ts and touch.test.ts (core-unit) and settingsStore.test.ts, touches.test.ts and index.test.tsx (app-check).
+
+### Session 92 — Adaptive rhythm on the PitchOct (V11 S7)
+
+**Releasable: no.**
+
+Adaptive rhythm on the PitchOct: the player's rhythm is fixed, as now, or adaptive, a stored setting offered with Touch alone. An adaptive Your turn has no clock: it stands on the part's first note, lit, and each note the PitchOct plays that is that note, pitch class and octave, moves it to the next, rests passed over (in Guitar chords only a pluck sounding that note and no other); any other note changes nothing. After the last note the pass ends as a fixed one does and the loop carries on. It has no count-in and no click, and a song's other voice is not heard; Listen is always fixed. The PitchOct tells the screen each note (or chord) it sounds, the screen gives it to the player, and the rhythm graph's playhead, a song's tape and session 91's next note stand at the note waited for. Nothing is scored and nothing is kept. Tests follow in exercisePlayer.test.ts, touches.test.ts, settingsStore.test.ts and index.test.tsx (app-check).

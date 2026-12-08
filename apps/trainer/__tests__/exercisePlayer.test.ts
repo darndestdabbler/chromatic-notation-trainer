@@ -11,6 +11,7 @@ import {
 } from '@cnt/core';
 
 import {
+  adaptive,
   countIn,
   DIGIT_FADE,
   groups,
@@ -24,6 +25,7 @@ import {
   songKeyOf,
   songPartOf,
   soundAt,
+  spanOf,
   timeline,
   type Action,
   type Entry,
@@ -986,3 +988,114 @@ test('reached counts the entries a fake audio clock has come to: none before its
   expect(lit(start + latency + IN + 1)).toEqual({ bar: 0, note: 1 });
   expect(lit(start + latency + IN + 4)).toEqual({ bar: 1, note: 0 });
 });
+
+/** The state's Your turn, adaptive: its Listen played to its end on the piano. */
+const adaptiveTurn = (state: PlayerState) =>
+  tickPass(run(state, { type: 'setRhythm', rhythm: 'adaptive' }, { type: 'play' }), piano);
+
+/** Plays one strike of the pitches given, or of the note waited for. */
+const strike = (state: PlayerState, midis = [soundAt(state, RANGE, state.head!)]) =>
+  reduce(state, { type: 'played', midis });
+
+test('the rhythm is fixed unless given, and set by setRhythm', () => {
+  expect(initialState(5).rhythm).toBe('fixed');
+  expect(initialState(5, { rhythm: 'adaptive' }).rhythm).toBe('adaptive');
+  expect(reduce(initialState(5), { type: 'setRhythm', rhythm: 'adaptive' }).rhythm).toBe('adaptive');
+});
+
+test("the exercises' span on an instrument is RANGE kept to its range", () => {
+  expect(spanOf(piano)).toEqual(RANGE);
+  expect(spanOf({ ...piano, range: { lowest: 55, highest: 76 } })).toEqual({ lowest: 60, highest: 76 });
+});
+
+test('an adaptive Your turn has no clock: nothing in its timeline, no count-in, its first note lit and the playhead at it', () => {
+  const turn = adaptiveTurn(initialState(5, { ...QUARTERS }));
+  expect(practice(turn).phase).toBe('your-turn');
+  expect(adaptive(turn)).toBe(true);
+  expect(turn).toMatchObject({ status: 'playing', head: { bar: 0, note: 0 } });
+  expect(timeline(turn, piano, RANGE)).toEqual([]);
+  for (const position of [0, 2, IN, IN + 3]) {
+    expect(countIn(turn, RANGE, position)).toBeNull();
+    expect(playhead(turn, RANGE, position)).toBe(0);
+  }
+  // A song's melody is not heard in it either, and its part waits on its first note.
+  const song = adaptiveTurn(SONG_START());
+  expect(timeline(song, piano, RANGE)).toEqual([]);
+  expect(song.head).toEqual({ bar: 0, note: 0 });
+});
+
+test('in an adaptive Your turn the note waited for moves it on, and the playhead with it', () => {
+  const turn = adaptiveTurn(initialState(5, { ...QUARTERS }));
+  const on = strike(turn);
+  expect(on.head).toEqual({ bar: 0, note: 1 });
+  expect(playhead(on, RANGE, 0)).toBe(1);
+  // On into the second bar.
+  const second = [0, 1, 2, 3].reduce((s) => strike(s), turn);
+  expect(second.head).toEqual({ bar: 1, note: 0 });
+  expect(playhead(second, RANGE, 0)).toBe(4);
+});
+
+test('in an adaptive Your turn a wrong note, the right pitch class in another octave, and a chord holding it change nothing', () => {
+  const turn = adaptiveTurn(initialState(5, { ...QUARTERS }));
+  const midi = soundAt(turn, RANGE, turn.head!);
+  for (const midis of [[midi + 1], [midi - 1], [midi + 12], [midi - 12], [midi, midi + 4], [midi + 4, midi], []]) {
+    expect(strike(turn, midis)).toBe(turn);
+  }
+});
+
+test('in an adaptive Your turn a rest is passed over, and a tied note is waited on once', () => {
+  const withRest = playingWhere(16, (bar) => bar.some((n, i) => n.pitch === null && i > 0 && bar[i - 1].pitch !== null && i < bar.length - 1));
+  const bar = groups(withRest, RANGE)[withRest.group].phrase.bars[0];
+  const rest = bar.findIndex((n, i) => n.pitch === null && i > 0 && bar[i - 1].pitch !== null);
+  const next = bar.findIndex((n, i) => i > rest && n.pitch !== null);
+  let state = adaptiveTurn(withRest);
+  while (state.head!.note < rest - 1) state = strike(state);
+  expect(state.head).toEqual({ bar: 0, note: rest - 1 });
+  expect(strike(state).head).toEqual({ bar: 0, note: next });
+
+  const withTie = playingWhere(19, (bar) => bar.some((n) => n.tie));
+  const tiedBar = groups(withTie, RANGE)[withTie.group].phrase.bars[0];
+  const tied = tiedBar.findIndex((n) => n.tie);
+  state = adaptiveTurn(withTie);
+  while (state.head!.note < tied) state = strike(state);
+  expect(state.head).toEqual({ bar: 0, note: tied });
+  expect(strike(state).head).toEqual({ bar: 0, note: tied + 2 });
+});
+
+test('in an adaptive Your turn the last note ends the pass as a fixed one ends, and the loop carries on', () => {
+  const turn = adaptiveTurn(initialState(5, { ...QUARTERS }));
+  const last = [...Array(7)].reduce((s: PlayerState) => strike(s), turn);
+  expect(last.head).toEqual({ bar: 1, note: 3 });
+  const ended = strike(last);
+  expect(ended).toMatchObject({ status: 'playing', played: 2, head: null, melodyHead: null, pass: last.pass + 1 });
+  expect(practice(ended).phase).toBe('listen');
+  expect(timeline(ended, piano, RANGE).length).toBeGreaterThan(0);
+  // Its Listen played, the next Your turn waits on the first note again.
+  expect(tickPass(ended, piano).head).toEqual({ bar: 0, note: 0 });
+  // With one pair to play, stopped on the group.
+  const once = adaptiveTurn(reduce(initialState(5, { ...QUARTERS }), { type: 'setPasses', passes: 1 }));
+  const stopped = [...Array(8)].reduce((s: PlayerState) => strike(s), once);
+  expect(stopped).toMatchObject({ status: 'stopped', played: 0, head: null });
+});
+
+test('Listen is always fixed, and a fixed pass is unchanged: played changes neither', () => {
+  const adaptiveListen = run(initialState(5, { ...QUARTERS, rhythm: 'adaptive' }), { type: 'play' });
+  const fixedListen = run(initialState(5, { ...QUARTERS }), { type: 'play' });
+  expect(adaptive(adaptiveListen)).toBe(false);
+  expect(adaptiveListen.head).toBeNull();
+  expect(timeline(adaptiveListen, piano, RANGE)).toEqual(timeline(fixedListen, piano, RANGE));
+  expect(playhead(adaptiveListen, RANGE, IN + 1)).toBe(1);
+  const first = soundAt(fixedListen, RANGE, { bar: 0, note: 0 });
+  expect(reduce(adaptiveListen, { type: 'played', midis: [first] })).toBe(adaptiveListen);
+
+  const fixedTurn = tickPass(fixedListen, piano);
+  expect(practice(fixedTurn).phase).toBe('your-turn');
+  expect(adaptive(fixedTurn)).toBe(false);
+  expect(fixedTurn.head).toBeNull();
+  expect(kinds(timeline(fixedTurn, piano, RANGE)).heads).toHaveLength(8);
+  expect(reduce(fixedTurn, { type: 'played', midis: [first] })).toBe(fixedTurn);
+  // Not playing, nothing moves either.
+  const paused = reduce(adaptiveTurn(initialState(5, { ...QUARTERS })), { type: 'pause' });
+  expect(strike(paused)).toBe(paused);
+});
+

@@ -3600,6 +3600,100 @@ test("in Pluck's Automatic the strings are one strum line, the octaves' numbers 
   });
 });
 
+// ---- Adaptive rhythm on the PitchOct (session 92) ---------------------------
+
+const RHYTHM_NAMES = ['Fixed rhythm', 'Adaptive rhythm'];
+/** Under Touch with the rhythm adaptive, Your turn of series 7's C major scale, playing: waiting on its first note. */
+async function adaptiveTurn() {
+  await act(() => settings.update({ instrument: 'touch', touchRhythm: 'adaptive' }));
+  await renderQuarters();
+  await press('Listen');
+  await press('Play');
+  expect(instruction().props.children).toBe('Your turn');
+}
+/** A button tapped on the PitchOct: down and up. */
+async function tapButton(id: number, pitchClass: number) {
+  await fingerDown(id, String(pitchClass));
+  await fingerUp(id, String(pitchClass));
+}
+/** The index of the measure's lit head among its heads, or -1. */
+const litHead = () => {
+  const drawn = measure();
+  expect(drawn.highlighted).toHaveLength(1);
+  return drawn.heads.indexOf(drawn.highlighted[0]);
+};
+
+test('the rhythm is offered with Touch alone, Fixed at first, and the one chosen is kept', async () => {
+  await renderPractice();
+  await press('Instrument: Piano');
+  for (const name of RHYTHM_NAMES) expect(screen.queryByRole('button', { name })).toBeNull();
+  await press('Mandolin');
+  await press('Instrument: Mandolin');
+  for (const name of RHYTHM_NAMES) expect(screen.queryByRole('button', { name })).toBeNull();
+  await press('Touch');
+  await press('Instrument: Touch');
+  for (const name of RHYTHM_NAMES) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === RHYTHM_NAMES[0] });
+  await press('Adaptive rhythm');
+  expect(settings.get().touchRhythm).toBe('adaptive');
+  expect(settings.get().touchOctave).toBe('hinted');
+});
+
+test('with the rhythm kept adaptive and the piano chosen, Your turn keeps time on the clock', async () => {
+  await act(() => settings.update({ touchRhythm: 'adaptive' }));
+  await renderQuarters();
+  await press('Listen');
+  await press('Play');
+  await advance(heard(1) + 20);
+  expect(instruction().props.children).toBe('Your turn');
+  expect(litHead()).toBe(1);
+});
+
+test('in an adaptive Your turn a tune played note by note at any pace reaches its end, the playhead at each note waited for', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await adaptiveTurn();
+    const scale = SCALE();
+    expect(scale).toEqual([60, 62, 64, 65, 67, 69, 71, 72]);
+    // No clock: however long it waits, the first note stays lit, with no count-in and nothing sounded.
+    await advance(30_000);
+    expect(litHead()).toBe(0);
+    expect(digit()).toBeNull();
+    expect(play).not.toHaveBeenCalled();
+    expect(rhythmGraph(8).playhead).toBeCloseTo(0, 0);
+    const paces = [0, 50, 3000, 12_000, 400, 0, 7000];
+    for (const [i, midi] of scale.entries()) {
+      if (i === 7) {
+        // C5: its octave set first, as the hint rings it.
+        await fingerDown(9, 'string-72');
+        await fingerUp(9, 'string-72');
+      }
+      await tapButton(i + 1, midi % 12);
+      expect(held().at(-1)).toEqual(heldNote('piano', midi));
+      if (i === 7) break;
+      expect(litHead()).toBe(i + 1);
+      expect(rhythmGraph(8).playhead).toBeCloseTo(i + 1, 0);
+      await advance(paces[i]);
+    }
+    // The last note played, the pass ends as a fixed one does, and the loop carries on into Listen.
+    expect(instruction().props.children).toBe('Listen');
+    expect(button('Pause')).toBeTruthy();
+  });
+});
+
+test('in an adaptive Your turn a wrong note sounds and moves nothing, nor the right pitch class in another octave', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await adaptiveTurn();
+    await tapButton(1, 1);
+    expect(held()).toEqual([heldNote('piano', 61)]);
+    expect(litHead()).toBe(0);
+    await fingerDown(2, 'string-72');
+    await fingerUp(2, 'string-72');
+    await tapButton(3, 0);
+    expect(held().at(-1)).toEqual(heldNote('piano', 72));
+    expect(litHead()).toBe(0);
+    expect(instruction().props.children).toBe('Your turn');
+  });
+});
+
 /** A touch a little inside the strum line's left or right end. */
 function lineEnd(id: number, end: 'left' | 'right') {
   const event = pitchOctTouch(id, 'string-48');

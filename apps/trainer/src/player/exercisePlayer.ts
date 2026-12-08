@@ -43,6 +43,13 @@ import type { Mode } from '@/settings/settingsStore';
 // before the bar heard; a series and à la carte are played in groups. A rest lights nothing
 // through its time; a tied note's heads are lit once, at its attack, and stay
 // lit through the note it is tied to.
+//
+// The rhythm is fixed, as above, or adaptive (the operator's choice of
+// 2026-12-07): an adaptive Your turn has no clock and nothing in its timeline,
+// no count-in, no click and no song melody. It stands on the pass's first note,
+// lit, and each note played that is exactly that note's pitch, alone, moves it
+// to the next, rests and a tied note's continuation passed over; after the last
+// the pass ends as a fixed one does. Listen is always fixed.
 
 /** Stopped, playing (Play mode), paused, or in Manual Touch (`touch`): no pass played, the touched note lit. */
 export type Status = 'stopped' | 'playing' | 'paused' | 'touch';
@@ -62,6 +69,9 @@ export type Speed = (typeof SPEEDS)[number];
 
 /** Quarter-note beats a minute for a pass at 1x. */
 export const BASE_BPM = 60;
+
+/** Your turn on the clock, or waiting on each note in turn. */
+export type Rhythm = 'fixed' | 'adaptive';
 
 export interface PlayerState {
   status: Status;
@@ -93,7 +103,9 @@ export interface PlayerState {
   click: boolean;
   /** How long the count-in before every pass is: a full bar, or the bar's last two beats. */
   leadIn: LeadIn;
-  /** The note whose heads are lit, or none: of the group's bars (a song's part), or the touched melody note. */
+  /** How Your turn keeps time: on the clock, or waiting on each note in turn. */
+  rhythm: Rhythm;
+  /** The note whose heads are lit, or none: of the group's bars (a song's part), or the touched melody note; in an adaptive Your turn the note waited for. */
   head: Cursor | null;
   /** A song's melody note whose heads are lit in a pass, or none. */
   melodyHead: Cursor | null;
@@ -131,6 +143,9 @@ export type Action =
   | { type: 'setSpeed'; speed: Speed }
   | { type: 'setClick'; click: boolean }
   | { type: 'setLeadIn'; leadIn: LeadIn }
+  | { type: 'setRhythm'; rhythm: Rhythm }
+  /** The sounding pitches of one strike or pluck of the instrument played: in an adaptive Your turn, the note waited for or not. */
+  | { type: 'played'; midis: number[] }
   | { type: 'newSeed'; seed: number }
   /** To a group of a series of the program, or with `song` of the song after it. */
   | { type: 'goTo'; series: number; group: number; song?: string | null }
@@ -146,6 +161,14 @@ export type Action =
  */
 export const RANGE: PitchRange = { lowest: 60, highest: 84 };
 
+/** The exercises' range on an instrument: RANGE kept to what it plays, so every note has a fingering. */
+export function spanOf(instrument: Instrument): PitchRange {
+  return {
+    lowest: Math.max(RANGE.lowest, instrument.range.lowest),
+    highest: Math.min(RANGE.highest, instrument.range.highest),
+  };
+}
+
 /** Seconds below which two times computed different ways are the same time. */
 const EPSILON = 1e-9;
 
@@ -155,9 +178,9 @@ const EPSILON = 1e-9;
  * (its first unless given), or the given song after it, with the given à la
  * carte parameters (series 1's preset unless given), at the given speed (1x
  * unless given), with the click off unless turned on and a full bar's
- * count-in unless given; a song in the given key and part (the instrument's
- * first key and the root unless given) on the given instrument (the piano
- * unless given).
+ * count-in unless given, in the given rhythm (fixed unless given); a song in
+ * the given key and part (the instrument's first key and the root unless
+ * given) on the given instrument (the piano unless given).
  */
 export function initialState(
   seed: number,
@@ -165,6 +188,7 @@ export function initialState(
     speed = 1,
     click = false,
     leadIn = 'full',
+    rhythm = 'fixed',
     mode = 'program',
     params,
     series = 1,
@@ -177,6 +201,7 @@ export function initialState(
     speed?: Speed;
     click?: boolean;
     leadIn?: LeadIn;
+    rhythm?: Rhythm;
     mode?: Mode;
     params?: ExerciseParams;
     series?: number;
@@ -204,6 +229,7 @@ export function initialState(
     speed,
     click,
     leadIn,
+    rhythm,
     head: null,
     melodyHead: null,
     pass: 0,
@@ -226,7 +252,19 @@ export function songPartOf(state: PlayerState): Part {
 
 const playing = (state: PlayerState) => state.status === 'playing';
 
+/** Whether the state's pass is an adaptive Your turn: no clock, waiting on each note in turn. */
+export function adaptive(state: PlayerState): boolean {
+  return state.rhythm === 'adaptive' && practice(state).phase === 'your-turn';
+}
+
 export function reduce(state: PlayerState, action: Action): PlayerState {
+  const next = act(state, action);
+  // An adaptive Your turn being played stands on its first note, lit, from its start.
+  if (!playing(next) || !adaptive(next) || next.head !== null) return next;
+  return { ...next, head: struck(next)[0]?.cursor ?? null };
+}
+
+function act(state: PlayerState, action: Action): PlayerState {
   switch (action.type) {
     case 'play':
       return playing(state) ? state : { ...state, status: 'playing', ...UNLIT, pass: state.pass + 1 };
@@ -274,19 +312,21 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
     case 'tick': {
       const { entry } = action;
       if (entry.pass !== state.pass || !playing(state)) return state;
-      if (entry.end) {
-        // On to the group's next pass, or with a count set, stopped on the group once it has played its pairs; a
-        // song's next pass from its first bar.
-        const played = state.played + 1;
-        const done = state.passes !== null && played >= 2 * state.passes;
-        return done
-          ? { ...state, status: 'stopped', played: 0, from: 0, ...UNLIT, pass: state.pass + 1 }
-          : { ...state, played, from: 0, ...UNLIT, pass: state.pass + 1 };
-      }
+      if (entry.end) return ended(state);
       if (entry.rest) return { ...state, head: null };
       if (entry.head === null) return state;
       const { melody, ...head } = entry.head;
       return melody ? { ...state, melodyHead: head } : { ...state, head };
+    }
+    case 'played': {
+      // The note waited for, alone, moves it on; anything else changes nothing.
+      const { head } = state;
+      if (!playing(state) || !adaptive(state) || head === null) return state;
+      if (action.midis.length !== 1 || action.midis[0] !== soundAt(state, spanOf(state.instrument), head)) return state;
+      const notes = struck(state);
+      const at = notes.findIndex((n) => n.cursor.bar === head.bar && n.cursor.note === head.note);
+      const next = notes[at + 1];
+      return next ? { ...state, head: next.cursor } : ended(state);
     }
     case 'setPasses':
       return { ...state, passes: action.passes };
@@ -296,6 +336,8 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       return { ...state, click: action.click, ...again(state) };
     case 'setLeadIn':
       return { ...state, leadIn: action.leadIn, ...again(state) };
+    case 'setRhythm':
+      return { ...state, rhythm: action.rhythm, ...again(state) };
     case 'newSeed':
       return restart({ ...state, seed: action.seed, group: 0 });
     case 'goTo':
@@ -312,6 +354,42 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
     case 'setInstrument':
       return { ...state, instrument: action.instrument, ...UNLIT, ...again(state) };
   }
+}
+
+/**
+ * The pass played to its end: on to the group's next pass, or with a count
+ * set, stopped on the group once it has played its pairs; a song's next pass
+ * from its first bar.
+ */
+function ended(state: PlayerState): PlayerState {
+  const played = state.played + 1;
+  const done = state.passes !== null && played >= 2 * state.passes;
+  return done
+    ? { ...state, status: 'stopped', played: 0, from: 0, ...UNLIT, pass: state.pass + 1 }
+    : { ...state, played, from: 0, ...UNLIT, pass: state.pass + 1 };
+}
+
+/**
+ * The notes struck in the pass heard, in order, rests and a tied note's
+ * continuation passed over: each its cursor, naming a song's whole bars, and
+ * its start in beats from the group's first bar.
+ */
+function struck(state: PlayerState): { cursor: Cursor; beat: number }[] {
+  const { time, bars } = heard(state, spanOf(state.instrument)).phrase;
+  const notes: { cursor: Cursor; beat: number }[] = [];
+  let elapsed = duration(0, 1);
+  let tied = false;
+  bars.forEach((bar, b) =>
+    bar.forEach((n, note) => {
+      if (n.pitch !== null && !tied) {
+        const beat = state.from * time.beats + (elapsed.num * time.beatUnit) / elapsed.den;
+        notes.push({ cursor: { bar: state.from + b, note }, beat });
+      }
+      tied = n.tie;
+      elapsed = add(elapsed, noteDuration(n));
+    }),
+  );
+  return notes;
 }
 
 /**
@@ -410,9 +488,14 @@ function passBeat(state: PlayerState, range: PitchRange, position: number): numb
  * pass, up to the group's beats: where the rhythm graph is played to, counted
  * from a song's first bar when the pass starts from a later one. Before the
  * bars the pass starts from through the count-in. None when not playing, or
- * before the pass is heard.
+ * before the pass is heard. In an adaptive Your turn, whatever the clock, the
+ * start of the note waited for.
  */
 export function playhead(state: PlayerState, range: PitchRange, position: number): number | null {
+  if (playing(state) && adaptive(state)) {
+    const { head } = state;
+    return struck(state).find((n) => n.cursor.bar === head?.bar && n.cursor.note === head.note)?.beat ?? null;
+  }
   const beat = passBeat(state, range, position);
   if (beat === null) return null;
   return beat + state.from * groups(state, range)[state.group].phrase.time.beats;
@@ -425,13 +508,14 @@ export const DIGIT_FADE = 0.35;
  * The count-in digit `position` seconds into the current pass: the count whose
  * click has been heard (in 4/4, 1 2 3 4, or 3 4) and the beats `since` it,
  * the last count kept DIGIT_FADE beats into the bars as it fades. None outside
- * the count-in.
+ * the count-in, and none in an adaptive Your turn, which has none.
  */
 export function countIn(
   state: PlayerState,
   range: PitchRange,
   position: number,
 ): { count: number; since: number } | null {
+  if (adaptive(state)) return null;
   const beat = passBeat(state, range, position);
   if (beat === null || beat >= DIGIT_FADE) return null;
   const { beats } = groups(state, range)[state.group].phrase.time;
@@ -447,10 +531,11 @@ export function countIn(
  * unlighting its head from the rest's start, then the end. A song's melody
  * sounds in both passes, its heads lit in its own notes' time. Played at the
  * state's speed; a song's from the bar the pass starts from to its last, its
- * heads naming the whole song's bars.
+ * heads naming the whole song's bars. Nothing in an adaptive Your turn, which
+ * has no clock.
  */
 export function timeline(state: PlayerState, instrument: Instrument, range: PitchRange): Entry[] {
-  if (!playing(state)) return [];
+  if (!playing(state) || adaptive(state)) return [];
   const group = heard(state, range);
   const { from } = state;
   const { phase } = practice(state);

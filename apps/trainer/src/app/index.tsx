@@ -72,6 +72,7 @@ import { isLandscape, landscapeRegions } from '@/layout/landscape';
 import { PLAYHEAD_SHARE, Tape } from '@/layout/Tape';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
+  adaptive,
   BASE_BPM,
   countIn,
   DIGIT_FADE,
@@ -86,6 +87,7 @@ import {
   songKeyOf,
   songPartOf,
   soundAt,
+  spanOf,
   SPEEDS,
   timeline,
   type Cursor,
@@ -104,6 +106,7 @@ import {
   TOUCH_BUTTONS,
   TOUCH_MODES,
   TOUCH_OCTAVES,
+  TOUCH_RHYTHMS,
   useSettings,
 } from '@/settings/settingsStore';
 
@@ -190,6 +193,8 @@ export default function PracticeScreen() {
   const instrument = playedInstrument(stored.instrument);
   const touch = stored.instrument === TOUCH;
   const choice = CHOICES.find((c) => c.id === stored.instrument) ?? instrument;
+  // The rhythm is offered with Touch alone (session 92): the piano and the mandolin keep time on the clock.
+  const rhythm = touch ? stored.touchRhythm : 'fixed';
   const notation = useMemo(
     () => (stored.colourblindSafe ? colourblindSafe(pack.notation) : pack.notation),
     [pack, stored.colourblindSafe],
@@ -199,6 +204,7 @@ export default function PracticeScreen() {
       speed: stored.speed,
       click: stored.click,
       leadIn: stored.leadIn,
+      rhythm,
       mode: stored.mode,
       params: stored.alaCarte,
       series: stored.series,
@@ -225,7 +231,7 @@ export default function PracticeScreen() {
       : undefined,
   );
   /** The beats of the pass heard so far, the rhythm graph's playhead; none before a pass is heard or out of one. */
-  const [playhead, setPlayhead] = useState<number | null>(null);
+  const [clockPlayhead, setPlayhead] = useState<number | null>(null);
   /** The count-in digit at the playhead: the count heard and the beats since its click; none outside the count-in. */
   const [digit, setDigit] = useState<{ count: number; since: number } | null>(null);
   /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
@@ -242,13 +248,7 @@ export default function PracticeScreen() {
   const height = view?.height ?? windowSize.height;
 
   // The exercises' range, kept to what the instrument plays, so every note has a fingering; the keyboard spans it.
-  const span = useMemo(
-    () => ({
-      lowest: Math.max(RANGE.lowest, instrument.range.lowest),
-      highest: Math.min(RANGE.highest, instrument.range.highest),
-    }),
-    [instrument],
-  );
+  const span = useMemo(() => spanOf(instrument), [instrument]);
   // Every exercise, the program's series and their scale cards too, is drawn from the span: each scale from C4.
   const range = span;
   const groups = useMemo(
@@ -257,6 +257,8 @@ export default function PracticeScreen() {
   );
   const group = groups[state.group];
   const phrase = group.phrase;
+  // In an adaptive Your turn there is no clock: the playhead, and a song's tape with it, stands at the note waited for.
+  const playhead = adaptive(state) ? playheadAt(state, range, 0) : clockPlayhead;
   /** The song played, in the program: the student's whole part runs past on the tape, the app's voice heard only. */
   const song = state.mode === 'program' && state.song ? songs.find((s) => s.id === state.song) : undefined;
   const tune = song ? group.melody : undefined;
@@ -330,8 +332,10 @@ export default function PracticeScreen() {
   // The aids act in Your turn (session 91): the next note is the one whose start is nearest the playhead, so a tap a
   // little early or late belongs to it. In the key dims the buttons off the key's scale, which still sound, never the
   // next note's; Next note marked rings its button; Next note only dims every other button, and they sound nothing.
+  // In an adaptive Your turn, the next note is the note waited for.
   const yourTurn = !hint;
-  const coming = yourTurn ? nextNote(phrase, playhead) : undefined;
+  const waitedFor = adaptive(state) && state.status === 'playing' ? state.head : undefined;
+  const coming = yourTurn ? (waitedFor ?? nextNote(phrase, playhead)) : undefined;
   const nextPitch = coming && midiNumber(phrase.bars[coming.bar][coming.note].pitch!);
   const nextClass = nextPitch === undefined ? undefined : nextPitch % 12;
   const buttonsAid = yourTurn && touch ? stored.touchButtons : 'all';
@@ -365,6 +369,8 @@ export default function PracticeScreen() {
         refused: (string) => {
           if (string !== assist.current.given) setRefused(string);
         },
+        // Each note sounded is given to the player: in an adaptive Your turn the note waited for moves it on.
+        played: (midis) => dispatch({ type: 'played', midis }),
       }),
     [stored.touchMode],
   );
@@ -455,9 +461,10 @@ export default function PracticeScreen() {
     if (stored.leadIn !== state.leadIn) dispatch({ type: 'setLeadIn', leadIn: stored.leadIn });
     if (stored.songKey !== state.songKey) dispatch({ type: 'setSongKey', key: stored.songKey });
     if (stored.songPart !== state.songPart) dispatch({ type: 'setSongPart', part: stored.songPart });
+    if (rhythm !== state.rhythm) dispatch({ type: 'setRhythm', rhythm });
     // Only a change of the stored values is followed; the player's own changes are stored first.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.speed, stored.click, stored.leadIn, stored.songKey, stored.songPart]);
+  }, [stored.speed, stored.click, stored.leadIn, stored.songKey, stored.songPart, rhythm]);
 
   // Follow the stored mode, à la carte parameters and program's place: each is stored first, then followed here.
   useEffect(() => {
@@ -792,6 +799,18 @@ export default function PracticeScreen() {
             onPress={() => {
               setChoosingInstrument(false);
               void settings.update({ touchOctave: o.id });
+            }}
+          />
+        ))}
+      {touch &&
+        TOUCH_RHYTHMS.map((r) => (
+          <ListItem
+            key={r.id}
+            label={r.name}
+            selected={r.id === stored.touchRhythm}
+            onPress={() => {
+              setChoosingInstrument(false);
+              void settings.update({ touchRhythm: r.id });
             }}
           />
         ))}

@@ -34,6 +34,10 @@
 // with the octave's setting Automatic: in piano a button sounds in it and a
 // string's touch changes nothing, reported refused; in guitar and guitar
 // chords the strum line (a string with no side, locking nothing) plucks in it.
+//
+// Adaptive rhythm (session 92): each time the PitchOct sounds, the notes of
+// that strike or pluck are told to `played`, a chord as one; a touch that
+// sounds nothing tells it nothing.
 import type { PitchOctSide } from '@cnt/core';
 import type { AudioPort, Stop } from '@/audio/AudioPort';
 import { bankSample } from '@/audio/soundBank';
@@ -65,6 +69,8 @@ export interface PitchOctAssist {
   octave?: () => number | undefined;
   /** Told of a string touched in piano where the octave is given, which changes nothing. */
   refused?: (string: number) => void;
+  /** Told the MIDI notes of each strike or pluck that sounds, together. */
+  played?: (midis: number[]) => void;
 }
 
 export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assist: PitchOctAssist = {}): PitchOctTouches {
@@ -78,6 +84,9 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assi
   const sound = (instrument: string, midi: number) => {
     const { sample, rate } = bankSample(instrument, midi);
     return port.hold(sample, rate);
+  };
+  const told = (midis: number[]) => {
+    if (midis.length > 0) assist.played?.(midis);
   };
   const release = (id: number) => {
     held.delete(id);
@@ -100,8 +109,10 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assi
         held.set(id, target);
         octave = given ?? target.string;
         chord.forEach((stop) => stop());
-        chord = [...frets].map((pitchClass) => sound('guitar', octave + pitchClass));
+        const midis = [...frets].map((pitchClass) => octave + pitchClass);
+        chord = midis.map((midi) => sound('guitar', midi));
         frets.clear();
+        told(midis);
         return;
       }
       const button = 'pitchClass' in target;
@@ -113,16 +124,23 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assi
       }
       held.set(id, target);
       if ('pitchClass' in target) {
-        if (mode === 'piano') notes.set(id, sound('piano', (given ?? octave) + target.pitchClass));
+        if (mode === 'piano') {
+          const midi = (given ?? octave) + target.pitchClass;
+          notes.set(id, sound('piano', midi));
+          told([midi]);
+        }
       } else {
         octave = given ?? target.string;
         // Guitar: the string plucks the fretted note in its octave, a note the button already rang ending.
         if (mode === 'guitar') {
+          const midis: number[] = [];
           for (const [fret, t] of held) {
             if (!('pitchClass' in t)) continue;
             notes.get(fret)?.();
+            midis.push(octave + t.pitchClass);
             notes.set(fret, sound('guitar', octave + t.pitchClass));
           }
+          told(midis);
         }
       }
     },

@@ -13,6 +13,7 @@ import {
   TOUCH_BUTTONS,
   TOUCH_MODES,
   TOUCH_OCTAVES,
+  TOUCH_RHYTHMS,
   type KeyValueStorage,
 } from '../src/settings/settingsStore';
 
@@ -44,6 +45,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     touchMode: 'piano',
     touchButtons: 'all',
     touchOctave: 'hinted',
+    touchRhythm: 'fixed',
     gotIt: [],
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
@@ -131,6 +133,23 @@ test("each of the octave's settings is kept and read back, in the order a learne
   expect(readSettings(null).touchOctave).toBe('hinted');
   expect(readSettings(JSON.stringify({ touchOctave: 'relative' })).touchOctave).toBe('hinted');
   expect(readSettings(JSON.stringify({ touchOctave: true })).touchOctave).toBe('hinted');
+});
+
+test('each rhythm is kept and read back; Fixed by default, and a rhythm not understood is Fixed', async () => {
+  expect(TOUCH_RHYTHMS).toEqual([
+    { id: 'fixed', name: 'Fixed rhythm' },
+    { id: 'adaptive', name: 'Adaptive rhythm' },
+  ]);
+  for (const touchRhythm of ['fixed', 'adaptive'] as const) {
+    const { storage, items } = fakeStorage();
+    await settingsStore(storage).update({ instrument: TOUCH, touchRhythm });
+    const restarted = settingsStore(fakeStorage(items).storage);
+    await restarted.restore();
+    expect(restarted.get()).toMatchObject({ instrument: TOUCH, touchRhythm });
+  }
+  expect(readSettings(null).touchRhythm).toBe('fixed');
+  expect(readSettings(JSON.stringify({ touchRhythm: 'rubato' })).touchRhythm).toBe('fixed');
+  expect(readSettings(JSON.stringify({ touchRhythm: 1 })).touchRhythm).toBe('fixed');
 });
 
 test("under Touch a song key is checked against the piano's keys", () => {

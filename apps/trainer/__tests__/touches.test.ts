@@ -409,3 +409,59 @@ test('with the octave given, the strum line plucks the fretted chord in it in gu
   touches.down(3, LINE);
   expect(held).toEqual([note('guitar', 72), note('guitar', 79)]);
 });
+
+// ---- Adaptive rhythm (session 92) -------------------------------------------
+
+test('in piano each strike is told to played, one note in the octave it sounds in', () => {
+  const { port } = fakePort();
+  const played = jest.fn();
+  const touches = pitchOctTouches(port, 'piano', { played });
+  touches.down(1, E);
+  touches.up(1);
+  touches.down(2, C3Left);
+  expect(played.mock.calls).toEqual([[[64]]]);
+  touches.up(2);
+  touches.down(3, G);
+  expect(played.mock.calls).toEqual([[[64]], [[55]]]);
+});
+
+test('in guitar a fret tells played nothing, and the string\'s pluck tells it the note plucked', () => {
+  const { port } = fakePort();
+  const played = jest.fn();
+  const touches = pitchOctTouches(port, 'guitar', { played });
+  touches.down(1, E);
+  expect(played).not.toHaveBeenCalled();
+  touches.down(2, C3Left);
+  expect(played.mock.calls).toEqual([[[52]]]);
+  // A string with nothing fretted sounds nothing and tells nothing.
+  touches.up(1);
+  touches.up(2);
+  touches.down(3, C5Left);
+  expect(played).toHaveBeenCalledTimes(1);
+});
+
+test('in guitar chords a pluck tells played its chord as one, and a toggled fret or an empty pluck nothing', () => {
+  const { port } = fakePort();
+  const played = jest.fn();
+  const touches = pitchOctTouches(port, 'guitar-chords', { played });
+  touches.down(1, C);
+  touches.down(2, G);
+  touches.down(3, G);
+  expect(played).not.toHaveBeenCalled();
+  touches.down(4, E);
+  touches.down(5, C5Left);
+  expect(played.mock.calls).toEqual([[[72, 76]]]);
+  touches.down(6, C5Right);
+  expect(played).toHaveBeenCalledTimes(1);
+});
+
+test('a silenced button and a refused string tell played nothing', () => {
+  const { port } = fakePort();
+  const played = jest.fn();
+  const touches = pitchOctTouches(port, 'piano', { silent: (pc) => pc === 7, octave: () => 72, played });
+  touches.down(1, G);
+  touches.down(2, C3Left);
+  expect(played).not.toHaveBeenCalled();
+  touches.down(3, E);
+  expect(played.mock.calls).toEqual([[[76]]]);
+});

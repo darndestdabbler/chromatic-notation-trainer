@@ -17,7 +17,7 @@ import {
 } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
-import { RANGE, SPEEDS, type Speed } from '@/player/exercisePlayer';
+import { RANGE, SPEEDS, type Rhythm, type Speed } from '@/player/exercisePlayer';
 import type { TouchMode } from '@/player/touches';
 
 /** The instruments with their own banks. */
@@ -70,6 +70,15 @@ export const TOUCH_OCTAVES: readonly { id: TouchOctave; name: string }[] = [
   { id: 'automatic', name: 'Automatic' },
   { id: 'hinted', name: 'Hinted' },
   { id: 'manual', name: 'By hand' },
+];
+
+/**
+ * How Your turn keeps time on the PitchOct (session 92): on the clock, as before; or adaptive, waiting on each note
+ * until it is played. Nothing is scored.
+ */
+export const TOUCH_RHYTHMS: readonly { id: Rhythm; name: string }[] = [
+  { id: 'fixed', name: 'Fixed rhythm' },
+  { id: 'adaptive', name: 'Adaptive rhythm' },
 ];
 
 /** Follow the training program's series, or set the exercise's parameters directly. */
@@ -145,6 +154,8 @@ export interface Settings {
   touchButtons: TouchButtons;
   /** How the PitchOct's octave is set: Hinted unless the learner chooses otherwise. */
   touchOctave: TouchOctave;
+  /** How Your turn keeps time on the PitchOct: fixed unless the learner chooses adaptive. */
+  touchRhythm: Rhythm;
   /** The places the learner has marked "got it", in the program's order. */
   gotIt: Mark[];
 }
@@ -171,6 +182,7 @@ export const DEFAULT_SETTINGS: Settings = {
   touchMode: 'piano',
   touchButtons: 'all',
   touchOctave: 'hinted',
+  touchRhythm: 'fixed',
   gotIt: [],
 };
 
@@ -206,6 +218,7 @@ export function readSettings(text: string | null): Settings {
     touchMode,
     touchButtons,
     touchOctave,
+    touchRhythm,
     gotIt,
   } = stored;
   // A series the curriculum does not have is the first; a song is kept only after its own series.
@@ -234,6 +247,7 @@ export function readSettings(text: string | null): Settings {
     touchMode: TOUCH_MODES.find((m) => m.id === touchMode)?.id ?? DEFAULT_SETTINGS.touchMode,
     touchButtons: TOUCH_BUTTONS.find((b) => b.id === touchButtons)?.id ?? DEFAULT_SETTINGS.touchButtons,
     touchOctave: TOUCH_OCTAVES.find((o) => o.id === touchOctave)?.id ?? DEFAULT_SETTINGS.touchOctave,
+    touchRhythm: TOUCH_RHYTHMS.find((r) => r.id === touchRhythm)?.id ?? DEFAULT_SETTINGS.touchRhythm,
     gotIt: readMarks(gotIt),
   };
 }
