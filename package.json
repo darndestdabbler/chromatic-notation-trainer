@@ -1,0 +1,9 @@
+{
+  "name": "chromatic-notation-trainer",
+  "private": true,
+  "workspaces": [
+    "packages/core",
+    "packages/packs",
+    "apps/trainer"
+  ]
+}

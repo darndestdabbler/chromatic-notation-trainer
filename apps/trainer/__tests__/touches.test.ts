@@ -1,0 +1,317 @@
+import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
+import { bankSample } from '../src/audio/soundBank';
+import { pitchOctTouches } from '../src/player/touches';
+
+/** A port that records each held note, whether it was stopped, and that nothing is played with a delay. */
+function fakePort() {
+  const held: { sample: SampleAsset; rate: number; stopped: boolean }[] = [];
+  const port: AudioPort = {
+    play: jest.fn(() => () => {}),
+    hold: (sample, rate) => {
+      const note = { sample, rate, stopped: false };
+      held.push(note);
+      return () => {
+        note.stopped = true;
+      };
+    },
+    preload: () => {},
+    prime: () => {},
+    now: () => 0,
+    latency: () => 0,
+  };
+  return { port, held };
+}
+
+/** A note as the port would hold it: the instrument's sample of the pitch, not stopped. */
+const note = (instrument: string, midi: number, stopped = false) => ({ ...bankSample(instrument, midi), stopped });
+
+// The two rows' sides: C C# D and B A# A on the left, D# E F and G# G F# on the right; the strings mirrored, the
+// highest, C6, in the middle on neither.
+const C = { pitchClass: 0, side: 'left' } as const;
+const B = { pitchClass: 11, side: 'left' } as const;
+const A = { pitchClass: 9, side: 'left' } as const;
+const E = { pitchClass: 4, side: 'right' } as const;
+const G = { pitchClass: 7, side: 'right' } as const;
+const C3Left = { string: 48, side: 'left' } as const;
+const C3Right = { string: 48, side: 'right' } as const;
+const C5Left = { string: 72, side: 'left' } as const;
+const C5Right = { string: 72, side: 'right' } as const;
+const C6 = { string: 84 };
+
+test('a button alone strikes its note at once in C4, from the piano bank, through hold and with no delayed play', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, E);
+  expect(held).toEqual([note('piano', 64)]);
+  expect(port.play).not.toHaveBeenCalled();
+});
+
+test('a string then a button sounds in the string\'s octave, and the octave stays set after the string lifts', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, C3Left);
+  expect(held).toEqual([]);
+  touches.up(1);
+  touches.down(2, G);
+  touches.up(2);
+  touches.down(3, C);
+  expect(held).toEqual([note('piano', 55, true), note('piano', 48)]);
+  expect(touches.pressed().octave).toBe(48);
+});
+
+test('a string touched while a button is held changes no sounding note, and sets the octave for the next', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, E);
+  touches.down(2, C3Left);
+  expect(held).toEqual([note('piano', 64)]);
+  touches.up(1);
+  touches.down(3, G);
+  expect(held).toEqual([note('piano', 64, true), note('piano', 55)]);
+});
+
+test('lifting the button ends its note', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, E);
+  touches.up(1);
+  expect(held).toEqual([note('piano', 64, true)]);
+});
+
+test('a button touched while another on its side is held is ignored, its lift too', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, C);
+  touches.down(2, A);
+  expect(held).toEqual([note('piano', 60)]);
+  touches.up(2);
+  expect(held).toEqual([note('piano', 60)]);
+  expect(touches.pressed().pitchClasses).toEqual([0]);
+});
+
+test("while a string on one side is held that side's buttons are ignored, and the other side's sound", () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, C5Left);
+  touches.down(2, C);
+  expect(held).toEqual([]);
+  touches.down(3, E);
+  expect(held).toEqual([note('piano', 76)]);
+});
+
+test('a string touched while another on its side is held is ignored; one on the other side takes over', () => {
+  const { port } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, C3Left);
+  touches.down(2, C5Left);
+  expect(touches.pressed()).toMatchObject({ strings: [48], octave: 48 });
+  touches.down(3, C5Right);
+  expect(touches.pressed()).toMatchObject({ strings: [72], octave: 72 });
+  // A button on the side of the string that gave way is free again.
+  touches.down(4, C);
+  expect(touches.pressed().pitchClasses).toEqual([0]);
+});
+
+test('a string touched while a button on its side is held is ignored', () => {
+  const { port } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, E);
+  touches.down(2, C3Right);
+  expect(touches.pressed()).toMatchObject({ strings: [], octave: 60 });
+});
+
+test('the middle string belongs to neither side and locks nothing', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  // Touched while the right thumb holds E, and held while the left thumb strikes C (which ends E, as ever).
+  touches.down(1, E);
+  touches.down(2, C6);
+  expect(touches.pressed()).toMatchObject({ strings: [84], octave: 84 });
+  expect(held).toEqual([note('piano', 64)]);
+  touches.down(3, C);
+  expect(held).toEqual([note('piano', 64, true), note('piano', 84)]);
+  expect(touches.pressed()).toMatchObject({ pitchClasses: [0], strings: [84] });
+});
+
+test('a run passing from one thumb to the other drops no note: D held by the left, D# touched by the right before D lifts, D# sounds and D ends', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  // In the two rows B and C are both left of the gap, so the thumbs meet at D and D#, and at A and G#.
+  const D = { pitchClass: 2, side: 'left' } as const;
+  const DSharp = { pitchClass: 3, side: 'right' } as const;
+  touches.down(1, D);
+  touches.down(2, DSharp);
+  expect(held).toEqual([note('piano', 62, true), note('piano', 63)]);
+  expect(touches.pressed().pitchClasses).toEqual([3]);
+  // D's lift, after, ends nothing more.
+  touches.up(1);
+  expect(held).toEqual([note('piano', 62, true), note('piano', 63)]);
+});
+
+test('B held and C touched, both left of the gap, is one thumb: C is ignored', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port);
+  touches.down(1, B);
+  touches.down(2, C);
+  expect(held).toEqual([note('piano', 71)]);
+});
+
+test('pressed lists the held pitch classes and strings and the octave set, C4 at first, and nothing once lifted', () => {
+  const { port } = fakePort();
+  const touches = pitchOctTouches(port);
+  expect(touches.pressed()).toEqual({ pitchClasses: [], strings: [], octave: 60 });
+  touches.down(1, C5Left);
+  touches.down(2, E);
+  expect(touches.pressed()).toEqual({ pitchClasses: [4], strings: [72], octave: 72 });
+  touches.up(1);
+  touches.up(2);
+  expect(touches.pressed()).toEqual({ pitchClasses: [], strings: [], octave: 72 });
+});
+
+// Guitar: a held button frets, a string plucks.
+
+test('in guitar a button alone frets and sounds nothing', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, E);
+  expect(held).toEqual([]);
+  expect(port.play).not.toHaveBeenCalled();
+  expect(touches.pressed()).toEqual({ pitchClasses: [4], strings: [], octave: 60 });
+});
+
+test("in guitar a string plucks the fretted note in its octave from the guitar's bank, at once and through hold", () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, E);
+  touches.down(2, C3Left);
+  expect(held).toEqual([note('guitar', 52)]);
+  expect(port.play).not.toHaveBeenCalled();
+  expect(touches.pressed()).toEqual({ pitchClasses: [4], strings: [48], octave: 48 });
+});
+
+test('in guitar a string with nothing fretted plucks nothing', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, C5Left);
+  expect(held).toEqual([]);
+});
+
+test('in guitar the plucked note rings on after the string lifts, until its button lifts', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, G);
+  touches.down(2, C5Left);
+  touches.up(2);
+  expect(held).toEqual([note('guitar', 79)]);
+  touches.up(1);
+  expect(held).toEqual([note('guitar', 79, true)]);
+});
+
+test('in guitar a second pluck of the same fret ends the first note and sounds it again, in the new string\'s octave', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, G);
+  touches.down(2, C5Left);
+  touches.up(2);
+  touches.down(3, C3Left);
+  expect(held).toEqual([note('guitar', 79, true), note('guitar', 55)]);
+});
+
+test('in guitar the middle string plucks too and locks nothing', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, C);
+  touches.down(2, C6);
+  expect(held).toEqual([note('guitar', 84)]);
+});
+
+test("in guitar, while a button on one side is held, that side's strings are ignored: the string is the other thumb's", () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, E);
+  touches.down(2, C3Right);
+  expect(held).toEqual([]);
+  expect(touches.pressed()).toEqual({ pitchClasses: [4], strings: [], octave: 60 });
+  touches.down(3, C3Left);
+  expect(held).toEqual([note('guitar', 52)]);
+});
+
+test('in guitar a button touched while another on its side is held is ignored, and one on the other side takes over the fret, ending the held note', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar');
+  touches.down(1, C);
+  touches.down(2, A);
+  expect(touches.pressed().pitchClasses).toEqual([0]);
+  touches.down(3, C5Right);
+  expect(held).toEqual([note('guitar', 72)]);
+  touches.up(3);
+  touches.down(4, E);
+  expect(held).toEqual([note('guitar', 72, true)]);
+  expect(touches.pressed().pitchClasses).toEqual([4]);
+  touches.down(5, C5Left);
+  expect(held).toEqual([note('guitar', 72, true), note('guitar', 76)]);
+});
+
+// Guitar chords: frets toggled, a string strums them and clears them.
+
+test('in guitar chords a button toggles its fret and sounds nothing, any number fretted at once, with no lockout', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords');
+  // C and A on the same side, E on the other: all fretted.
+  touches.down(1, C);
+  touches.down(2, A);
+  touches.up(1);
+  touches.up(2);
+  touches.down(3, E);
+  expect(held).toEqual([]);
+  expect(touches.pressed().pitchClasses).toEqual([0, 9, 4]);
+});
+
+test('in guitar chords a chord of three is plucked together in the string\'s octave, and the frets clear', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords');
+  for (const [id, button] of [C, E, G].entries()) {
+    touches.down(id, button);
+    touches.up(id);
+  }
+  touches.down(9, C3Left);
+  expect(held).toEqual([note('guitar', 48), note('guitar', 52), note('guitar', 55)]);
+  expect(port.play).not.toHaveBeenCalled();
+  expect(touches.pressed()).toEqual({ pitchClasses: [], strings: [48], octave: 48 });
+  touches.up(9);
+  expect(touches.pressed()).toEqual({ pitchClasses: [], strings: [], octave: 48 });
+});
+
+test('in guitar chords a fret toggled on and off again is not plucked', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords');
+  touches.down(1, C);
+  touches.down(2, E);
+  touches.down(3, E);
+  expect(touches.pressed().pitchClasses).toEqual([0]);
+  touches.down(4, C6);
+  expect(held).toEqual([note('guitar', 84)]);
+});
+
+test('in guitar chords the notes ring after the string and the buttons lift, and a second pluck ends the first chord', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords');
+  touches.down(1, C);
+  touches.down(2, E);
+  touches.down(3, C5Left);
+  for (const id of [1, 2, 3]) touches.up(id);
+  expect(held).toEqual([note('guitar', 72), note('guitar', 76)]);
+  // A new chord, G alone, strummed on C3-B3.
+  touches.down(4, G);
+  touches.down(5, C3Right);
+  expect(held).toEqual([note('guitar', 72, true), note('guitar', 76, true), note('guitar', 55)]);
+});
+
+test('in guitar chords a pluck with nothing fretted ends the chord ringing and sounds nothing', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords');
+  touches.down(1, E);
+  touches.down(2, C5Left);
+  touches.down(3, C5Right);
+  expect(held).toEqual([note('guitar', 76, true)]);
+});
