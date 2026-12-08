@@ -98,12 +98,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 84 | The guiano plays (V10 S9) | no | 2026-12-07 |
 | 85 | Demo 11 (V10 S10) | no | 2026-12-07 |
 | 86 | The two-thumb guiano in the core (V11 S1) | no | 2026-12-07 |
-| 87 | Piano mode on the screen (V11 S2) | — | not declared |
-| 88 | Guitar mode, the crisper hint and the pass's toggle (V11 S3) | — | not declared |
-| 89 | Assistance on the guiano (V11 S4) | — | not declared |
-| 90 | Adaptive rhythm on the guiano (V11 S5) | — | not declared |
-| 91 | Demo 12 (V11 S6) | — | not declared |
-| 92 | Write V12's sessions from Demo 11's and Demo 12's feedback | — | not declared |
+| 87 | Piano mode on the screen, the thumbs' strings and the lockout (V11 S2) | no | 2026-12-08 |
+| 88 | Guitar mode, single notes and chords (V11 S3) | — | not declared |
+| 89 | The crisper hint and the pass's toggle (V11 S4) | — | not declared |
+| 90 | Assistance on the guiano (V11 S5) | — | not declared |
+| 91 | Adaptive rhythm on the guiano (V11 S6) | — | not declared |
+| 92 | Demo 12 (V11 S7) | — | not declared |
+| 93 | Write V12's sessions from Demo 11's and Demo 12's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -659,7 +660,11 @@ Write Demo 11 (V10 S10). docs/planning/feedback.md gains a dated Demo 11 heading
 
 The two-thumb guiano in the core (V11 S1), from the operator's consultation of 2026-12-07 (The guiano for two thumbs in docs/planning/solution-plan.md). In packages/core/src/instruments/touch.ts, guianoLayout takes a layout, `loop` (the operator's hollow loop, three rows, a column of the same strings on each outer edge) or `rows` (Sol's two rows of six over one row of strings), in place of session 82's grid: in both the twelve buttons run in a loop, each beside the next and B beside C, split six and six by a gap a quarter of a button wide, and the layout gives the place of the octave mark at the meeting of B and C. The default strings become four, C3-B3 to C6-B6. guianoAt gives a point to the nearest button or string within a quarter of a button's width, and nothing beyond. guianoSvg draws both layouts from the pack, the buttons in the three faces as now, each string round and named by its octave's number, the octave mark a small triangle, and beside pressed and the hint's ring a string drawn set (every cell of it) and a button drawn dimmed (faint, its outline and head still seen). Tests in packages/core/test/instruments/touch.test.ts replace the grid's. The app (apps/trainer/src/app/index.tsx) keeps drawing and playing the guiano on the new core, in the `loop` layout until session 87 makes the layout a setting, its tests in apps/trainer/__tests__/index.test.tsx following the four strings and the loop's two columns of them.
 
-### Session 87 — Piano mode on the screen (V11 S2)
+### Session 87 — Piano mode on the screen, the thumbs' strings and the lockout (V11 S2)
+
+**Releasable: no.**
+
+Piano mode on the screen, the thumbs' strings and the lockout (V11 S2), from the operator's consultation of 2026-12-08 after session 86. In packages/core/src/instruments/touch.ts the hollow loop goes, with GuianoLayoutName and guianoLayout's layout argument: the two rows of six are the guiano's only layout, their strings run mirrored beneath them (the lowest at both outer edges, the highest once in the middle: 3 4 5 6 5 4 3 for the default four), and every button and string cell has a side, left or right of the gap, the middle string none; guianoAt gives a touch's side with its target. In apps/trainer/src/player/touches.ts the guiano plays in piano mode: a string's touch sets the octave (C4-B4 at first) until another string is touched, a button's touch sounds its note at once, struck, from the piano's bank, in the octave set as it lands, and lifting it ends the note; a string touched while a button is held changes no sounding note; session 84's pair rules go. The lockout is checked as each touch lands: a button touched while another on its side is held is ignored, one on the other side ends the held note and sounds its own, strings alike, and while a string on one side is held that side's buttons are ignored; the middle string locks nothing. In apps/trainer/src/app/index.tsx the guiano in portrait takes the window's whole width, about a keyboard's height, the score above it, the set string drawn set; landscape still asks for portrait; the hint rings the lit note's button, and its string only when its octave is not the one set; each touch is given its cell's side. Tests follow in touch.test.ts (core-unit), touches.test.ts and index.test.tsx (app-check).
 
 **Rolled back:**
 

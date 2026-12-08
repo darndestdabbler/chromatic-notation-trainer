@@ -3,8 +3,8 @@
 // classes and octave strings: the buttons pick the note's name and a string
 // its octave, as a head gives the pitch class and the staff the octave. Since
 // the consultation of 2026-12-07 it is played with two thumbs, six buttons to
-// a thumb, in one of two layouts to be compared on the phone; they replaced
-// session 82's grid.
+// a thumb, in two rows of six over a row of strings; since 2026-12-08 the
+// strings run mirrored, so each thumb has its own.
 // Pitches are written MIDI numbers (60 is middle C).
 //
 // The buttons are drawn from the pack in one of three faces (the mockup's
@@ -28,41 +28,21 @@ const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 /** The default strings, each by the C it starts on: C3-B3 to C6-B6 (the exercises reach C6). */
 export const GUIANO_STRINGS: readonly number[] = [48, 60, 72, 84];
 
+/** Sol's two rows of six, in button widths, the gap counted in: six columns and the gap. */
+const COLUMNS = 6 + GAP;
 /**
- * The two layouts for two thumbs (the operator's consultation of 2026-12-07),
- * to be compared on the phone: `loop`, the operator's hollow loop, and `rows`,
- * Sol's two rows of six.
+ * The buttons by row, top first, as [column, pitch class]: C C# D, the gap,
+ * D# E F along the top; B A# A, the gap, G# G F# beneath them. The twelve run
+ * in a loop, each beside the next and B beside C, the gap between the left
+ * thumb's six and the right's.
  */
-export type GuianoLayoutName = "loop" | "rows";
+const ROWS: [number, number][][] = [
+  [[0, 0], [1, 1], [2, 2], [3 + GAP, 3], [4 + GAP, 4], [5 + GAP, 5]],
+  [[0, 11], [1, 10], [2, 9], [3 + GAP, 8], [4 + GAP, 7], [5 + GAP, 6]],
+];
 
-/**
- * Each layout's buttons by row, top first, as [column, pitch class] in button
- * widths, the gap counted in, and its width in button widths. In both the
- * twelve run in a loop, each beside the next and B beside C, the gap between
- * the left thumb's six and the right's.
- */
-const LAYOUTS: Record<GuianoLayoutName, { width: number; rows: [number, number][][] }> = {
-  // Along the top, from the right, E F, the gap, F# G G#; A and D# in the
-  // middle row at the edges, the middle empty; along the bottom A# B, the gap,
-  // C C# D. A column of strings on each outer edge, one button wide.
-  loop: {
-    width: 7 + GAP,
-    rows: [
-      [[1, 8], [2, 7], [3, 6], [4 + GAP, 5], [5 + GAP, 4]],
-      [[1, 9], [5 + GAP, 3]],
-      [[1, 10], [2, 11], [3 + GAP, 0], [4 + GAP, 1], [5 + GAP, 2]],
-    ],
-  },
-  // C C# D, the gap, D# E F along the top; B A# A, the gap, G# G F# beneath
-  // them; a row of strings beneath those.
-  rows: {
-    width: 6 + GAP,
-    rows: [
-      [[0, 0], [1, 1], [2, 2], [3 + GAP, 3], [4 + GAP, 4], [5 + GAP, 5]],
-      [[0, 11], [1, 10], [2, 9], [3 + GAP, 8], [4 + GAP, 7], [5 + GAP, 6]],
-    ],
-  },
-};
+/** Which thumb a cell is under: left or right of the gap (the consultation of 2026-12-08). */
+export type GuianoSide = "left" | "right";
 
 /** A cell of the guiano, in the box's units, y growing downwards. */
 interface Cell {
@@ -74,47 +54,52 @@ interface Cell {
 
 /** The guiano laid out: its twelve buttons, its strings and the octave mark. */
 export interface Guiano {
-  buttons: (Cell & { pitchClass: number })[];
-  /** Each cell of a string by the C it starts on; in the loop each string has two, one on each edge. */
-  strings: (Cell & { lowest: number })[];
+  buttons: (Cell & { pitchClass: number; side: GuianoSide })[];
+  /**
+   * Each cell of a string by the C it starts on, left to right: mirrored, so
+   * each string but the highest has a cell on each side, and the highest one
+   * in the middle, on neither.
+   */
+  strings: (Cell & { lowest: number; side?: GuianoSide })[];
   /** The octave mark's place, at the meeting of B and C, where the next octave begins. */
   mark: { x: number; y: number };
 }
 
 /**
- * The guiano fitted to a box in a layout: `loop`, three rows of buttons round
- * an empty middle, with a column of strings on each outer edge, the same
- * strings in both, the lowest at the bottom; or `rows`, two rows of six
- * buttons over a row of strings, the lowest at the left. One string for each
- * C given.
+ * The guiano fitted to a box: two rows of six buttons over a row of strings,
+ * mirrored so each thumb has its own, the lowest at both outer edges and the
+ * highest once in the middle (3 4 5 6 5 4 3 for the default four). One string
+ * for each C given.
  */
-export function guianoLayout(
-  box: { width: number; height: number },
-  layout: GuianoLayoutName,
-  strings: readonly number[] = GUIANO_STRINGS,
-): Guiano {
-  const { width: columns, rows } = LAYOUTS[layout];
-  const w = box.width / columns;
-  const h = box.height / (layout === "loop" ? rows.length : rows.length + 1);
-  const buttons = rows.flatMap((row, r) =>
-    row.map(([column, pitchClass]) => ({ pitchClass, x: column * w, y: r * h, width: w, height: h })),
+export function guianoLayout(box: { width: number; height: number }, strings: readonly number[] = GUIANO_STRINGS): Guiano {
+  const w = box.width / COLUMNS;
+  const h = box.height / (ROWS.length + 1);
+  const buttons = ROWS.flatMap((row, r) =>
+    row.map(([column, pitchClass]) => ({
+      pitchClass,
+      side: (column < 3 ? "left" : "right") as GuianoSide,
+      x: column * w,
+      y: r * h,
+      width: w,
+      height: h,
+    })),
   );
   const sorted = [...strings].sort((a, b) => a - b);
-  const placed =
-    layout === "loop"
-      ? [0, box.width - w].flatMap((x) => {
-          const height = box.height / sorted.length;
-          return sorted.map((lowest, i) => ({ lowest, x, y: (sorted.length - 1 - i) * height, width: w, height }));
-        })
-      : sorted.map((lowest, i) => {
-          const width = box.width / sorted.length;
-          return { lowest, x: i * width, y: 2 * h, width, height: h };
-        });
+  const top = sorted.length - 1;
+  const mirrored = [...sorted, ...sorted.slice(0, top).reverse()];
+  const width = box.width / mirrored.length;
+  const placed = mirrored.map((lowest, i) => ({
+    lowest,
+    ...(i !== top && { side: (i < top ? "left" : "right") as GuianoSide }),
+    x: i * width,
+    y: ROWS.length * h,
+    width,
+    height: h,
+  }));
   const b = buttons.find((c) => c.pitchClass === 11)!;
   const c = buttons.find((c) => c.pitchClass === 0)!;
-  // In the loop B faces C across the gap; in the rows B lies under C.
-  const mark = layout === "loop" ? { x: (b.x + b.width + c.x) / 2, y: b.y + h / 2 } : { x: c.x + w / 2, y: b.y };
-  return { buttons, strings: placed, mark };
+  // B lies under C.
+  return { buttons, strings: placed, mark: { x: c.x + w / 2, y: b.y } };
 }
 
 /** How far a point lies from a cell: 0 inside it. */
@@ -123,12 +108,13 @@ const distance = (c: Cell, p: { x: number; y: number }) =>
 
 /**
  * The button or the string a point is in, or the nearest within a quarter of a
- * button's width of it, or undefined for a point farther from every one.
+ * button's width of it, with the cell's side (none for the middle string), or
+ * undefined for a point farther from every one.
  */
 export function guianoAt(
   guiano: Guiano,
   point: { x: number; y: number },
-): { pitchClass: number } | { string: number } | undefined {
+): ({ pitchClass: number } | { string: number }) & { side?: GuianoSide } | undefined {
   let nearest: Guiano["buttons"][number] | Guiano["strings"][number] | undefined;
   let best = REACH * guiano.buttons[0].width;
   for (const cell of [...guiano.buttons, ...guiano.strings]) {
@@ -137,7 +123,8 @@ export function guianoAt(
     if (d === 0) break;
   }
   if (!nearest) return undefined;
-  return "pitchClass" in nearest ? { pitchClass: nearest.pitchClass } : { string: nearest.lowest };
+  const side = nearest.side && { side: nearest.side };
+  return "pitchClass" in nearest ? { pitchClass: nearest.pitchClass, ...side } : { string: nearest.lowest, ...side };
 }
 
 // ---- The buttons drawn ------------------------------------------------------

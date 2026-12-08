@@ -710,6 +710,13 @@
       "dateTime": "2026-12-08T03:41:48.506000-05:00",
       "reason": "Rollback to Start of This Session from the Work Explorer",
       "by": "operator"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 87,
+      "dateTime": "2026-12-08T03:47:55.623000-05:00",
+      "task": "Piano mode on the screen, the thumbs' strings and the lockout (V11 S2), from the operator's consultation of 2026-12-08 after session 86. In packages/core/src/instruments/touch.ts the hollow loop goes, with GuianoLayoutName and guianoLayout's layout argument: the two rows of six are the guiano's only layout, their strings run mirrored beneath them (the lowest at both outer edges, the highest once in the middle: 3 4 5 6 5 4 3 for the default four), and every button and string cell has a side, left or right of the gap, the middle string none; guianoAt gives a touch's side with its target. In apps/trainer/src/player/touches.ts the guiano plays in piano mode: a string's touch sets the octave (C4-B4 at first) until another string is touched, a button's touch sounds its note at once, struck, from the piano's bank, in the octave set as it lands, and lifting it ends the note; a string touched while a button is held changes no sounding note; session 84's pair rules go. The lockout is checked as each touch lands: a button touched while another on its side is held is ignored, one on the other side ends the held note and sounds its own, strings alike, and while a string on one side is held that side's buttons are ignored; the middle string locks nothing. In apps/trainer/src/app/index.tsx the guiano in portrait takes the window's whole width, about a keyboard's height, the score above it, the set string drawn set; landscape still asks for portrait; the hint rings the lit note's button, and its string only when its octave is not the one set; each touch is given its cell's side. Tests follow in touch.test.ts (core-unit), touches.test.ts and index.test.tsx (app-check).",
+      "releasable": false
     }
   ]
 }
