@@ -2612,11 +2612,43 @@ operator sees as a lesson in itself.
    mode kept and read back, a mode not understood read as *Piano*; a chord
    fretted, drawn, plucked and cleared on the screen.
 
-### Session 89: The crisper hint and the pass's toggle (V11 S4)
+### Session 89: The instrument named PitchOct in code (V11 S4)
+
+The operator's choice of 2026-12-08, after session 88, with Sol's and
+Argon's advice: the two-thumb instrument is the **PitchOct** (one thumb
+gives the pitch class, the other the octave, true of every mode), not the
+guiano, which calls to mind a guitar with piano keys, plays like neither
+and is a surname. Players still see it as *Touch*: nothing on the screen
+changes. Nothing is released, so the code takes the name now. Behaviour
+is unchanged; every test passes as before under the new names.
 
 1. Register.
-2. The crisper hint (Demo 11: on the guiano a note's button and string
-   lit visibly after it sounded). Core `touch.ts`: the guiano's drawing
+2. Core `packages/core/src/instruments/touch.ts` and
+   `packages/core/src/index.ts`: every name of the instrument becomes
+   PitchOct's (`Guiano` to `PitchOct`, `GuianoSide` to `PitchOctSide`,
+   `guianoLayout`, `guianoAt` and `guianoSvg` to `pitchOctLayout`,
+   `pitchOctAt` and `pitchOctSvg`, `GUIANO_STRINGS` to
+   `PITCH_OCT_STRINGS`, and the rest alike), the drawing's ids
+   `guiano-…` becoming `pitch-oct-…`, and its comments. Tests in
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`)
+   follow the names, and no name, id or comment in the core says guiano.
+3. App: `src/player/touches.ts` (`GuianoTarget`, `GuianoTouches` and
+   `guianoTouches` to PitchOct's), `src/app/index.tsx` (its uses, the
+   view's `testID` and style, its comments), and the comments in
+   `src/audio/soundBank.ts`, `src/settings/settingsStore.ts` and
+   `tools/build-bank.mjs`. Jest tests in `touches.test.ts`,
+   `index.test.tsx` and `soundBank.test.ts` (suite `app-check`) follow
+   the names, and no name, id or comment in the app or `tools/` says
+   guiano. What a player sees and hears is as it was. The records of
+   sessions before this one, their transcripts, the feedback forms and
+   the decisions written in `docs/planning/solution-plan.md` keep the
+   old word, as history.
+
+### Session 90: The crisper hint and the pass's toggle (V11 S5)
+
+1. Register.
+2. The crisper hint (Demo 11: on the PitchOct a note's button and string
+   lit visibly after it sounded). Core `touch.ts`: the PitchOct's drawing
    no longer changes with what is pressed, set, ringed or dimmed; a second
    function gives those marks alone, to be drawn over it. App
    `src/app/index.tsx` draws the marks over the standing drawing, the ring
@@ -2625,7 +2657,7 @@ operator sees as a lesson in itself.
    drawing is the same whatever is pressed, set, ringed or dimmed, and
    the marks hold each. Jest tests in `index.test.tsx` (suite
    `app-check`), with the fake audio clock: through a Listen pass the
-   guiano's drawing is given to the screen once, and the ring is on each
+   PitchOct's drawing is given to the screen once, and the ring is on each
    note's button at that note's time.
 3. The pass's words a toggle (Demo 11: no way to change between Listen
    and Your turn by hand). App `src/player/exercisePlayer.ts` and
@@ -2648,7 +2680,7 @@ operator sees as a lesson in itself.
    `app-check`) follow the names, and each stored value still reads back
    as its mode.
 
-### Session 90: Assistance on the guiano (V11 S5)
+### Session 91: Assistance on the PitchOct (V11 S6)
 
 Two settings, each chosen by itself in the instrument list (the operator,
 2026-12-07). They act in Your turn; Listen and Manual Touch keep the hint.
@@ -2694,16 +2726,16 @@ No touch is ever moved to another button because of them.
    brings the toast; in a guitar mode's *Automatic* a touch at either end
    of the line plucks in the next note's octave, the grey numbers drawn.
 
-### Session 91: Adaptive rhythm on the guiano (V11 S6)
+### Session 92: Adaptive rhythm on the PitchOct (V11 S7)
 
 The operator's choice of 2026-12-07, which changes *nothing is graded*:
-the guiano may wait for the right note. Nothing is scored and nothing is
+the PitchOct may wait for the right note. Nothing is scored and nothing is
 kept.
 
 1. Register.
 2. App `src/player/exercisePlayer.ts`: the rhythm is fixed, as now, or
    adaptive. An adaptive Your turn has no clock: it stands on the part's
-   first note, lit, and each note played on the guiano that is the note
+   first note, lit, and each note played on the PitchOct that is the note
    it stands on, pitch class and octave, moves it to the next, rests
    passed over (in *Guitar chords*, a pluck that sounds that note and no
    other: strict, the operator's word; a wrong fret is toggled off and
@@ -2716,10 +2748,10 @@ kept.
    with the right note and a wrong fret moving nothing, and a fixed pass
    unchanged.
 3. App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the rhythm
-   is a stored setting, offered with Touch alone. Each note the guiano
+   is a stored setting, offered with Touch alone. Each note the PitchOct
    sounds is given to the player; the rhythm graph's playhead and a
    song's tape stand at the note waited for and move as it is played;
-   session 90's next note is the note waited for. Jest tests in
+   session 91's next note is the note waited for. Jest tests in
    `settingsStore.test.ts` and `index.test.tsx` (suite `app-check`): a tune
    played note by note at any pace reaches its end; a wrong note sounds
    and moves nothing; the setting is not offered with the piano or the
@@ -2728,12 +2760,12 @@ kept.
 Scoring how well the notes and the rhythm were played, and moving a
 learner from adaptive to fixed and faster, are for a later slice.
 
-### Session 92: Demo 12 (V11 S7)
+### Session 93: Demo 12 (V11 S8)
 
 1. Register.
 2. Add a dated *Demo 12* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung; what it
-   shows: sessions 86–91), and write
+   shows: sessions 86–92), and write
    `docs/planning/feedback/demo-12.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -2746,28 +2778,28 @@ learner from adaptive to fixed and faster, are for a later slice.
    the buttons' settings and the octave's, with whether *Hinted* or
    *Automatic* is the better start for a beginner; the hint in Listen, on the
    note; the pass's words tapped; a tune in adaptive rhythm. The
-   measurements (tap to sound on the guiano, on the phone and the web; a
+   measurements (tap to sound on the PitchOct, on the phone and the web; a
    button ringed before its note is heard) and the closing questions:
    the two rows kept as they are or changed; three strings or four;
    whether landscape is wanted, the rows split in two with a row of
    strings 3 to 6 under each half. The operator fills it
-   in and saves the completed copy before session 93. `README.md`'s table
-   of slices is brought up to date: V11 the guiano for two thumbs, the
+   in and saves the completed copy before session 94. `README.md`'s table
+   of slices is brought up to date: V11 the PitchOct for two thumbs, the
    instruments V12, the program files V13 and the release V14.
 
-### Session 93: Write V12's sessions from Demo 11's and Demo 12's feedback
+### Session 94: Write V12's sessions from Demo 11's and Demo 12's feedback
 
 1. Register.
 2. Read the two completed forms, `docs/planning/feedback/demo-11.form.json`
    and `demo-12.form.json` (each with its `status` `"submitted"`; each
    answer at `sections[].fields[].value`). Demo 11's answers about the
-   guiano's grid and its struck and plucked notes are answered by V11 and
+   PitchOct's grid and its struck and plucked notes are answered by V11 and
    are summarised as such. Write a summary of each form's answers and
    measurements under its heading in `docs/planning/feedback.md`, record
    in `docs/planning/solution-plan.md` what they change and the latency
    and drift measured, and append V12's numbered sessions to this file in
    full (each at most three work steps, every test run named by its
-   suite): first whatever the forms ask of the guiano;
+   suite): first whatever the forms ask of the PitchOct;
    then the instruments, each picture laid out for the landscape strip
    and the portrait screen alike; ending with V12's demo, whose step adds
    Demo 13's heading and writes
@@ -2827,15 +2859,18 @@ guiano in place of the two-row strip (sessions 82–84), and Demo 11 and
 V11's plan session moved to 85 and 86, the slices below keeping their
 numbers. The operator's consultation of 2026-12-07, after Demo 11 on the
 phone, put a new V11 before the instruments — the guiano for two thumbs,
-sessions 86–93 above, written in the consultation with Sol's and Argon's
+sessions 86–94 above, written in the consultation with Sol's and Argon's
 advice — and moved the slices below back by one: the instruments are V12,
 the teacher program files V13 and the release V14. Demo 11's form is read
-with Demo 12's, by session 93. The operator's consultation of 2026-12-08,
+with Demo 12's, by session 94. The operator's consultation of 2026-12-08,
 after session 86, mirrored the two rows' strings and added the lockout
 (session 87) and the chord guitar mode (session 88), moving the crisper
 hint and the pass's toggle to session 89 and the sessions after it on by
 one; the same day the operator dropped the hollow loop, the two rows of six
-being the guiano.
+being the guiano. After session 88 the operator named the instrument the
+PitchOct in code, *Touch* still on the screen, in a session of its own
+(89), moving the crisper hint and the pass's toggle to 90 and the sessions
+after it on by one, to 91–94.
 
 **V12 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a

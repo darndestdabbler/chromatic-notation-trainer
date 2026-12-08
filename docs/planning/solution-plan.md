@@ -380,8 +380,8 @@ Each later slice ends the same way, with a plan session writing the next.
 | V7 Demo 7's fixes and the later rhythms | 8 (49–56, session 50 the README), then plan session 57 | a two-bar group drawn in time, each bar's notes within its own bar lines, and larger with less space between notes; Next greyed on the program's last group; a **Change** button opening à la carte's rows; the strip's place a dropdown jumping to any series or to *Frère Jacques* (all from Demo 7's feedback); rests, dots, ties and sixteenths drawn, heard and graphed; the later series that use them, after series 14; the oracle over the new rhythms | 8: Demo 7's fixes and the later series, piano and mandolin, latency and drift measured again |
 | V8 The rest of the whole curriculum | 7 (58–62 and 64–65, session 63 the Coming Soon page), then plan session 66 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
 | V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
-| V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 92 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
-| V11 The guiano for two thumbs | 7 (86–92), then plan session 93 | the two rows of six for two thumbs (the hollow loop built in session 86 and dropped), four octave strings, mirrored so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two rows on the phone, the modes, the assistance and adaptive rhythm |
+| V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 94 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
+| V11 The guiano for two thumbs (the PitchOct) | 8 (86–93), then plan session 94 | the two rows of six for two thumbs (the hollow loop built in session 86 and dropped), four octave strings, mirrored so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two rows on the phone, the modes, the assistance and adaptive rhythm |
 | V12 Instruments | 5 | what Demo 12 asks of the guiano; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 13: one exercise on three borrowed instruments |
 | V13 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 14: a teacher's program opened on the phone and the web |
 | V14 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
@@ -1515,6 +1515,39 @@ context.
   has no side, as the middle string has none, and locks nothing.
 - **Demo 12 asks** whether the hint or the automatic octave is the better
   start for a beginner.
+
+### The modes' names and the PitchOct (2026-12-08, the operator, after session 88)
+
+Session 88 built the two guitar modes. The operator saw that its *Guitar*,
+one fretted note plucked at a time, plays like a one-string instrument (a
+unitar or a diddley bow), and that the piano mode, one note at a time, is
+like a monophonic synthesizer.
+
+**Decided by the operator.**
+
+- **The modes are named by what the thumbs do** (session 90's step 4):
+  *Strike* (like a piano, one note at a time), *Pluck* (like a unitar:
+  fret a note, pluck a string) and *Strum* (like a guitar: fret a chord,
+  strum it). No product's name is used. The stored values stay
+  `'piano'`, `'guitar'` and `'guitar-chords'`, so a kept setting reads
+  back the same.
+- **The instrument is the PitchOct in code**, *Touch* still on the screen
+  (session 89). The candidates were the guiano (catchy, but it calls to
+  mind a guitar with piano keys, plays like neither and is a surname),
+  the PitchOct (one thumb the pitch class, the other the octave, true of
+  every mode; unlikely to be a trademark or a surname), the
+  Strike-Pluck-Strum and the PluStr (whose *Str* is both Strike and
+  Strum). Sol recommended the PitchOct in code and Touch on the screen;
+  Argon, Touch on the screen and the guiano kept in code, for its
+  shortness and to spare a rename. Both said a code name is needed apart
+  from *touch*, which already means the finger's events, and neither
+  checked any name against a trademark register. Their own suggestions:
+  ThumbTone, NoteShift, Octave Rail (Sol); Thumbharp, Octachord,
+  ChromaPad, Notegrid (Argon). Nothing is released, so the rename is
+  made now, in a session of its own before the next behaviour; the
+  crisper hint and the pass's toggle move to session 90, and the
+  sessions after it on by one, to 91–94. The records and decisions
+  written before it keep the old word, as history.
 
 ## Open points for the operator
 
