@@ -27,6 +27,13 @@
 // thumb to the other drops no note, and a string on the other side takes over
 // from the held string alike. The middle string has no side: it is never
 // ignored and locks nothing.
+//
+// Assistance (session 91): a button may be silenced, with the buttons' setting
+// Next note only, and its touch is then ignored: it strikes nothing and frets
+// nothing, and no touch is moved to another button. The octave may be given,
+// with the octave's setting Automatic: in piano a button sounds in it and a
+// string's touch changes nothing, reported refused; in guitar and guitar
+// chords the strum line (a string with no side, locking nothing) plucks in it.
 import type { PitchOctSide } from '@cnt/core';
 import type { AudioPort, Stop } from '@/audio/AudioPort';
 import { bankSample } from '@/audio/soundBank';
@@ -50,7 +57,17 @@ export interface PitchOctTouches {
   pressed(): { pitchClasses: number[]; strings: number[]; octave: number };
 }
 
-export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano'): PitchOctTouches {
+/** What the settings' aids tell the touches, asked as each touch lands. */
+export interface PitchOctAssist {
+  /** Whether a button sounds nothing (nor frets): its touch is ignored. */
+  silent?: (pitchClass: number) => boolean;
+  /** The octave given, by its C, where it is automatic: a string's touch does not set it. */
+  octave?: () => number | undefined;
+  /** Told of a string touched in piano where the octave is given, which changes nothing. */
+  refused?: (string: number) => void;
+}
+
+export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assist: PitchOctAssist = {}): PitchOctTouches {
   const held = new Map<number, PitchOctTarget>();
   /** In piano and guitar, each held button's touch's note. */
   const notes = new Map<number, Stop>();
@@ -69,13 +86,19 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano'): Pit
   };
   return {
     down(id, target) {
+      if ('pitchClass' in target && assist.silent?.(target.pitchClass)) return;
+      const given = assist.octave?.();
+      if ('string' in target && given !== undefined && mode === 'piano') {
+        assist.refused?.(target.string);
+        return;
+      }
       if (mode === 'guitar-chords') {
         if ('pitchClass' in target) {
           if (!frets.delete(target.pitchClass)) frets.add(target.pitchClass);
           return;
         }
         held.set(id, target);
-        octave = target.string;
+        octave = given ?? target.string;
         chord.forEach((stop) => stop());
         chord = [...frets].map((pitchClass) => sound('guitar', octave + pitchClass));
         frets.clear();
@@ -90,9 +113,9 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano'): Pit
       }
       held.set(id, target);
       if ('pitchClass' in target) {
-        if (mode === 'piano') notes.set(id, sound('piano', octave + target.pitchClass));
+        if (mode === 'piano') notes.set(id, sound('piano', (given ?? octave) + target.pitchClass));
       } else {
-        octave = target.string;
+        octave = given ?? target.string;
         // Guitar: the string plucks the fretted note in its octave, a note the button already rang ending.
         if (mode === 'guitar') {
           for (const [fret, t] of held) {
@@ -110,7 +133,7 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano'): Pit
         pitchClasses:
           mode === 'guitar-chords' ? [...frets] : targets.flatMap((t) => ('pitchClass' in t ? [t.pitchClass] : [])),
         strings: targets.flatMap((t) => ('string' in t ? [t.string] : [])),
-        octave,
+        octave: assist.octave?.() ?? octave,
       };
     },
   };

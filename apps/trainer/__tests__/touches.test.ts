@@ -315,3 +315,97 @@ test('in guitar chords a pluck with nothing fretted ends the chord ringing and s
   touches.down(3, C5Right);
   expect(held).toEqual([note('guitar', 76, true)]);
 });
+
+// ---- Assistance (session 91) ------------------------------------------------
+
+test('a silenced button strikes nothing in piano, is not held, and moves no touch to another button', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'piano', { silent: (pc) => pc !== 4 });
+  touches.down(1, G);
+  expect(held).toEqual([]);
+  expect(touches.pressed().pitchClasses).toEqual([]);
+  // Ignored, it locks nothing: E on the same side still strikes.
+  touches.down(2, E);
+  expect(held).toEqual([note('piano', 64)]);
+});
+
+test('a silenced button frets nothing in guitar: the string plucks only the button that sounds', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar', { silent: (pc) => pc === 0 });
+  touches.down(1, C);
+  touches.down(2, C5Right);
+  expect(held).toEqual([]);
+  touches.up(2);
+  touches.down(3, A);
+  touches.down(4, C5Right);
+  expect(held).toEqual([note('guitar', 81)]);
+});
+
+test('a silenced button frets nothing in guitar chords: the strum sounds the others alone', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords', { silent: (pc) => pc === 7 });
+  touches.down(1, C);
+  touches.down(2, G);
+  expect(touches.pressed().pitchClasses).toEqual([0]);
+  touches.down(3, C6);
+  expect(held).toEqual([note('guitar', 84)]);
+});
+
+test('the silencing is asked as each touch lands, so it follows the next note', () => {
+  const { port, held } = fakePort();
+  let next = 4;
+  const touches = pitchOctTouches(port, 'piano', { silent: (pc) => pc !== next });
+  touches.down(1, B);
+  expect(held).toEqual([]);
+  next = 11;
+  touches.down(2, B);
+  expect(held).toEqual([note('piano', 71)]);
+});
+
+test('with the octave given, a button strikes in it in piano, and a string changes nothing and is reported refused', () => {
+  const { port, held } = fakePort();
+  const refused = jest.fn();
+  let given: number | undefined = 72;
+  const touches = pitchOctTouches(port, 'piano', { octave: () => given, refused });
+  touches.down(1, E);
+  expect(held).toEqual([note('piano', 76)]);
+  touches.up(1);
+  touches.down(2, C3Left);
+  expect(refused).toHaveBeenCalledWith(48);
+  expect(touches.pressed()).toEqual({ pitchClasses: [], strings: [], octave: 72 });
+  // The string set nothing: with the octave no longer given, C4-B4 is still the one set.
+  given = undefined;
+  touches.down(3, E);
+  expect(held.at(-1)).toEqual(note('piano', 64));
+  expect(refused).toHaveBeenCalledTimes(1);
+});
+
+/** The strum line as pitchOctAt gives it: the lowest string, with no side. */
+const LINE = { string: 48 };
+
+test('with the octave given, the strum line plucks the fretted note in it in guitar, and locks nothing', () => {
+  const { port, held } = fakePort();
+  const refused = jest.fn();
+  const touches = pitchOctTouches(port, 'guitar', { octave: () => 72, refused });
+  // The line has no side: held first, it locks neither side, and a button on either is taken.
+  touches.down(1, LINE);
+  touches.down(2, E);
+  expect(touches.pressed()).toEqual({ pitchClasses: [4], strings: [48], octave: 72 });
+  touches.up(1);
+  touches.down(3, LINE);
+  expect(held).toEqual([note('guitar', 76)]);
+  // Plucked again, E's note restarts in C5-B5.
+  touches.up(3);
+  touches.down(4, LINE);
+  expect(held).toEqual([note('guitar', 76, true), note('guitar', 76)]);
+  expect(refused).not.toHaveBeenCalled();
+});
+
+test('with the octave given, the strum line plucks the fretted chord in it in guitar chords', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords', { octave: () => 72 });
+  touches.down(1, C);
+  touches.down(2, G);
+  touches.down(3, LINE);
+  expect(held).toEqual([note('guitar', 72), note('guitar', 79)]);
+});

@@ -24,6 +24,8 @@ import {
   pitchOctLayout,
   pitchOctMarks,
   pitchOctSvg,
+  nextNote,
+  scalePitchClasses,
   type ExerciseParams,
   type Instrument,
   type Notation,
@@ -99,7 +101,9 @@ import {
   playedInstrument,
   settings,
   TOUCH,
+  TOUCH_BUTTONS,
   TOUCH_MODES,
+  TOUCH_OCTAVES,
   useSettings,
 } from '@/settings/settingsStore';
 
@@ -290,7 +294,8 @@ export default function PracticeScreen() {
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
   // The note lit when it is a note of the group's part, else the group's first note (not a rest): the fingering
   // picture marks it, of the song's part, and the touch instrument rings its button, as a hint in Listen and in
-  // Manual Touch, where it sounds; in Your turn nothing is marked, so the staff is what is read.
+  // Manual Touch, where it sounds; in Your turn nothing is marked, so the staff is what is read, but for the PitchOct's
+  // aids the learner chooses.
   const hint = pass.phase === 'listen' || state.status === 'touch';
   const lit = state.head && phrase.bars[state.head.bar]?.[state.head.note]?.pitch;
   const cursor = lit ? state.head! : { bar: 0, note: phrase.bars[0].findIndex((n) => n.pitch !== null) };
@@ -314,18 +319,77 @@ export default function PracticeScreen() {
   // width, as a keyboard is, about a keyboard's height, its twelve buttons in two rows of six over four octave
   // strings, mirrored, every note of every part within them, so nothing is fitted to the part.
   const pitchOctWidth = column;
+  // The octave's setting (session 91): Automatic in Pluck and Strum draws the strings as one strum line.
+  const automatic = touch && stored.touchOctave === 'automatic';
+  const strumLine = automatic && stored.touchMode !== 'piano';
   const pitchOct = useMemo(
-    () => (touch && !wide ? pitchOctLayout({ width: pitchOctWidth, height: PITCH_OCT_HEIGHT }) : undefined),
-    [touch, wide, pitchOctWidth],
+    () =>
+      touch && !wide ? pitchOctLayout({ width: pitchOctWidth, height: PITCH_OCT_HEIGHT }, undefined, { strumLine }) : undefined,
+    [touch, wide, pitchOctWidth, strumLine],
   );
+  // The aids act in Your turn (session 91): the next note is the one whose start is nearest the playhead, so a tap a
+  // little early or late belongs to it. In the key dims the buttons off the key's scale, which still sound, never the
+  // next note's; Next note marked rings its button; Next note only dims every other button, and they sound nothing.
+  const yourTurn = !hint;
+  const coming = yourTurn ? nextNote(phrase, playhead) : undefined;
+  const nextPitch = coming && midiNumber(phrase.bars[coming.bar][coming.note].pitch!);
+  const nextClass = nextPitch === undefined ? undefined : nextPitch % 12;
+  const buttonsAid = yourTurn && touch ? stored.touchButtons : 'all';
+  const dimmed = useMemo(() => {
+    if (nextClass === undefined || buttonsAid === 'all' || buttonsAid === 'marked') return undefined;
+    const kept = buttonsAid === 'key' ? scalePitchClasses(phrase.key) : [];
+    return Array.from({ length: 12 }, (_, pc) => pc).filter((pc) => pc !== nextClass && !kept.includes(pc));
+  }, [buttonsAid, nextClass, phrase.key]);
+  // The note aimed at, whose octave the octave's setting reads: in Your turn the next note, elsewhere the hint's.
+  const aimed = yourTurn ? nextPitch : written;
+  const aimedOctave = aimed === undefined ? undefined : aimed - (aimed % 12);
+  // Automatic: the octave is the aimed note's, as LilyPond's relative pitches read an octave from context.
+  const given = automatic ? aimedOctave : undefined;
+  // Read as each touch lands, so the touches follow the next note without being made anew.
+  const assist = useRef({ silent: [] as number[], given });
+  assist.current = { silent: buttonsAid === 'only' ? (dimmed ?? []) : [], given };
+  // A string touched of another octave where the octave is automatic: outlined in red, with the toast, a while.
+  const [refused, setRefused] = useState<number>();
+  useEffect(() => {
+    if (refused === undefined) return;
+    const timer = setTimeout(() => setRefused(undefined), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [refused]);
   // The PitchOct played in the mode chosen (src/player/touches.ts), made anew when it changes: what is held, or in
   // Strum fretted until the strum, is drawn pressed, the octave set drawn set, and nothing of it is graded.
-  const touches = useMemo(() => pitchOctTouches(audioApiPort, stored.touchMode), [stored.touchMode]);
+  const touches = useMemo(
+    () =>
+      pitchOctTouches(audioApiPort, stored.touchMode, {
+        silent: (pc) => assist.current.silent.includes(pc),
+        octave: () => assist.current.given,
+        refused: (string) => {
+          if (string !== assist.current.given) setRefused(string);
+        },
+      }),
+    [stored.touchMode],
+  );
   const [held, setHeld] = useState(() => touches.pressed());
   useEffect(() => setHeld(touches.pressed()), [touches]);
+  const octaveSet = given ?? held.octave;
   // The hint rings the lit note's button, and its string only where its octave is not the one set: a hint of the
-  // pitch class alone, a MIDI number under every string, rings the button alone.
-  const touchHint = hint ? (written - (written % 12) === held.octave ? written % 12 : written) : undefined;
+  // pitch class alone, a MIDI number under every string, rings the button alone. In Your turn, Next note marked rings
+  // the next note's button.
+  const touchHint = hint
+    ? written - (written % 12) === octaveSet
+      ? written % 12
+      : written
+    : buttonsAid === 'marked'
+      ? nextClass
+      : undefined;
+  // The aimed note's string: ringed where the octave is automatic, and Hinted in Your turn where it is not the one set;
+  // By hand, nothing more. The strum line has no string to ring or set.
+  const ringedString = strumLine
+    ? undefined
+    : automatic
+      ? aimedOctave
+      : yourTurn && stored.touchOctave === 'hinted' && aimedOctave !== octaveSet
+        ? aimedOctave
+        : undefined;
   // The PitchOct's drawing stands, made anew only for its layout, pack, face or key; what is pressed, set and ringed is
   // drawn over it, a small drawing of its own, so as a head is lit the ring moves in the note's own time (Demo 11).
   const touchXml = useMemo(
@@ -333,8 +397,17 @@ export default function PracticeScreen() {
     [pitchOct, notation, stored.touchFace, phrase.key],
   );
   const marksXml = useMemo(
-    () => pitchOct && pitchOctMarks(pitchOct, { pressed: held, set: held.octave, hint: touchHint }),
-    [pitchOct, held, touchHint],
+    () =>
+      pitchOct &&
+      pitchOctMarks(pitchOct, {
+        pressed: held,
+        set: strumLine ? undefined : octaveSet,
+        hint: touchHint,
+        ringedString,
+        dimmed,
+        refused,
+      }),
+    [pitchOct, held, strumLine, octaveSet, touchHint, ringedString, dimmed, refused],
   );
   /** Each finger that lands on the PitchOct or lifts from it, by its identifier, with its cell's side for the lockout. */
   const touchPitchOct = (e: GestureResponderEvent, lift: boolean) => {
@@ -698,6 +771,30 @@ export default function PracticeScreen() {
             }}
           />
         ))}
+      {touch &&
+        TOUCH_BUTTONS.map((b) => (
+          <ListItem
+            key={b.id}
+            label={`Buttons: ${b.name}`}
+            selected={b.id === stored.touchButtons}
+            onPress={() => {
+              setChoosingInstrument(false);
+              void settings.update({ touchButtons: b.id });
+            }}
+          />
+        ))}
+      {touch &&
+        TOUCH_OCTAVES.map((o) => (
+          <ListItem
+            key={o.id}
+            label={`Octave: ${o.name}`}
+            selected={o.id === stored.touchOctave}
+            onPress={() => {
+              setChoosingInstrument(false);
+              void settings.update({ touchOctave: o.id });
+            }}
+          />
+        ))}
     </View>
   );
   const scaleCard = card !== undefined && (
@@ -820,6 +917,11 @@ export default function PracticeScreen() {
           height={pitchOctWidth * aspect(touchXml)}
         />
       </View>
+      {refused !== undefined && (
+        <Text testID="touch-toast" style={styles.toast} accessibilityLiveRegion="polite">
+          {AUTOMATIC_TOAST}
+        </Text>
+      )}
     </View>
   ) : (
     <Text testID="touch-turn" style={[styles.instruction, styles.fingering]}>
@@ -1578,6 +1680,10 @@ function TransportButton({
   );
 }
 
+/** The toast for a string touched where the octave is automatic (session 91), and how long it stays. */
+export const AUTOMATIC_TOAST = 'The octave is automatic, so the strings are off';
+const TOAST_MS = 2000;
+
 /** The instruction line in Manual Touch, a tap on a note's mode: no pass is played, and Play goes back to Play mode. */
 export const MANUAL_TOUCH = 'Manual Touch: tap any note to hear it, or Play';
 
@@ -1713,6 +1819,16 @@ const styles = StyleSheet.create({
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   pitchOct: { alignItems: 'center' },
   touchMarks: { position: 'absolute', left: 0, top: 0 },
+  toast: {
+    position: 'absolute',
+    bottom: 8,
+    alignSelf: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: '#323232',
+    color: '#ffffff',
+  },
   graph: { position: 'absolute', top: 0 },
   digit: {
     position: 'absolute',

@@ -334,3 +334,67 @@ test("pitchOctMarks holds a pressed, a hinted and a dimmed button and a pressed 
   assert.match(set, /fill="#ffffff"[^>]*>4<\/text>/);
   assert.match(pressedString, />4<\/text>/);
 });
+
+// ---- Assistance: a string ringed alone, a string refused, the strum line (session 91) ----
+
+test("pitchOctMarks rings a string alone, every cell of it, and no button", () => {
+  const ringed = (options: Parameters<typeof pitchOctMarks>[1]) =>
+    pitchOctDrawings(pitchOctMarks(PITCH_OCT, options))
+      .filter(([, d]) => d.includes('class="hint"'))
+      .map(([key]) => key)
+      .sort();
+  assert.deepEqual(ringed({ ringedString: 72 }), ["string-72", "string-72"]);
+  assert.deepEqual(ringed({ ringedString: 84 }), ["string-84"]);
+  // Beside the set string, the ring is drawn on the set cell.
+  assert.deepEqual(ringed({ ringedString: 60, set: 60 }), ["string-60", "string-60"]);
+});
+
+test("pitchOctMarks outlines a refused string in red, every cell of it, and nothing else", () => {
+  assert.deepEqual(markedCells({ refused: 48 }), ["string-48", "string-48"]);
+  const drawn = pitchOctDrawings(pitchOctMarks(PITCH_OCT, { refused: 48 }));
+  for (const [, d] of drawn) assert.match(d, /class="refused"[^>]*stroke="#d32f2f"/);
+  assert.ok(!pitchOctMarks(PITCH_OCT, { set: 48 }).includes('class="refused"'));
+});
+
+const LINE = pitchOctLayout(PHONE, undefined, { strumLine: true });
+
+test("pitchOctLayout's strum line is one cell across the whole bottom row, on neither side, the buttons as before", () => {
+  assert.deepEqual(LINE.buttons, PITCH_OCT.buttons);
+  assert.equal(LINE.strings.length, 1);
+  const [line] = LINE.strings;
+  assert.equal(line.side, undefined);
+  assert.equal(line.lowest, 48);
+  assert.ok(close(line.x, 0) && close(line.width, PHONE.width));
+  assert.ok(close(line.y, PITCH_OCT.strings[0].y) && close(line.height, PITCH_OCT.strings[0].height));
+  // Each string's octave kept where its string stands, mirrored as the strings are.
+  assert.deepEqual(LINE.behind!.map((b) => b.lowest), [48, 60, 72, 84, 72, 60, 48]);
+  LINE.behind!.forEach((b, i) => assert.ok(close(b.x, PITCH_OCT.strings[i].x + PITCH_OCT.strings[i].width / 2)));
+  assert.equal(PITCH_OCT.behind, undefined);
+});
+
+test("pitchOctAt gives a touch anywhere on the strum line, either end too, as the line, with no side", () => {
+  const bottom = PHONE.height - 1;
+  for (const x of [1, PHONE.width / 4, PHONE.width / 2, PHONE.width - 1]) {
+    assert.deepEqual(pitchOctAt(LINE, { x, y: bottom }), { string: 48 }, `${x}`);
+  }
+  assert.deepEqual(pitchOctAt(LINE, { x: 1, y: 1 }), { pitchClass: 0, side: "left" });
+});
+
+test("pitchOctSvg draws the strum line once, round, each octave's number grey behind it where its string stands", () => {
+  const drawn = pitchOctDrawings(pitchOctSvg(LINE, notation("kite-4-369"), "staff", { key: C }));
+  const lines = drawn.filter(([key]) => key.startsWith("string-"));
+  assert.deepEqual(lines.map(([key]) => key), ["string-48"]);
+  const [, drawing] = lines[0];
+  const numbers = [...drawing.matchAll(/<text[^>]* x="([-\d.]+)"[^>]*fill="([^"]+)">(\d)<\/text>/g)];
+  assert.deepEqual(numbers.map((m) => m[3]), ["3", "4", "5", "6", "5", "4", "3"]);
+  for (const [i, m] of numbers.entries()) {
+    assert.equal(m[2], "#b0b0b0");
+    assert.ok(Math.abs(Number(m[1]) - LINE.behind![i].x) < 1e-3);
+  }
+  const rx = Number(drawing.match(/<rect [^>]*rx="([\d.]+)"/)![1]);
+  assert.ok(Math.abs(rx - LINE.strings[0].height / 2) < 1e-3);
+  // Pressed, the line keeps its grey numbers.
+  const pressed = pitchOctDrawings(pitchOctMarks(LINE, { pressed: { strings: [48] } }));
+  assert.deepEqual(pressed.map(([key]) => key), ["string-48"]);
+  assert.equal(pressed[0][1].match(/fill="#b0b0b0"/g)?.length, 7);
+});

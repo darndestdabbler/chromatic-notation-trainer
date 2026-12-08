@@ -10,7 +10,9 @@ import {
   readSettings,
   settingsStore,
   TOUCH,
+  TOUCH_BUTTONS,
   TOUCH_MODES,
+  TOUCH_OCTAVES,
   type KeyValueStorage,
 } from '../src/settings/settingsStore';
 
@@ -40,6 +42,8 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     instrument: 'piano',
     touchFace: 'staff',
     touchMode: 'piano',
+    touchButtons: 'all',
+    touchOctave: 'hinted',
     gotIt: [],
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
@@ -90,6 +94,43 @@ test("each of Touch's modes is kept and read back; Strike by default, and a mode
   expect(readSettings(null).touchMode).toBe('piano');
   expect(readSettings(JSON.stringify({ touchMode: 'banjo' })).touchMode).toBe('piano');
   expect(readSettings(JSON.stringify({ touchMode: 1 })).touchMode).toBe('piano');
+});
+
+test("each of the buttons' settings is kept and read back; All by default, and a setting not understood is All", async () => {
+  expect(TOUCH_BUTTONS).toEqual([
+    { id: 'all', name: 'All' },
+    { id: 'key', name: 'In the key' },
+    { id: 'marked', name: 'Next note marked' },
+    { id: 'only', name: 'Next note only (rhythm practice)' },
+  ]);
+  for (const touchButtons of ['all', 'key', 'marked', 'only'] as const) {
+    const { storage, items } = fakeStorage();
+    await settingsStore(storage).update({ instrument: TOUCH, touchButtons });
+    const restarted = settingsStore(fakeStorage(items).storage);
+    await restarted.restore();
+    expect(restarted.get()).toMatchObject({ instrument: TOUCH, touchButtons });
+  }
+  expect(readSettings(null).touchButtons).toBe('all');
+  expect(readSettings(JSON.stringify({ touchButtons: 'some' })).touchButtons).toBe('all');
+  expect(readSettings(JSON.stringify({ touchButtons: 2 })).touchButtons).toBe('all');
+});
+
+test("each of the octave's settings is kept and read back, in the order a learner moves through them; Hinted by default, and a setting not understood is Hinted", async () => {
+  expect(TOUCH_OCTAVES).toEqual([
+    { id: 'automatic', name: 'Automatic' },
+    { id: 'hinted', name: 'Hinted' },
+    { id: 'manual', name: 'By hand' },
+  ]);
+  for (const touchOctave of ['automatic', 'hinted', 'manual'] as const) {
+    const { storage, items } = fakeStorage();
+    await settingsStore(storage).update({ instrument: TOUCH, touchOctave });
+    const restarted = settingsStore(fakeStorage(items).storage);
+    await restarted.restore();
+    expect(restarted.get()).toMatchObject({ instrument: TOUCH, touchOctave });
+  }
+  expect(readSettings(null).touchOctave).toBe('hinted');
+  expect(readSettings(JSON.stringify({ touchOctave: 'relative' })).touchOctave).toBe('hinted');
+  expect(readSettings(JSON.stringify({ touchOctave: true })).touchOctave).toBe('hinted');
 });
 
 test("under Touch a song key is checked against the piano's keys", () => {

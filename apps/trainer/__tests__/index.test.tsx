@@ -35,6 +35,7 @@ import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE } from '../src/audio/soundBank';
 import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
 import PracticeScreen, {
+  AUTOMATIC_TOAST,
   COLUMN_PIXELS,
   MANUAL_TOUCH,
   SHEET_SHARE,
@@ -55,7 +56,8 @@ import { landscapeRegions } from '../src/layout/landscape';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
-import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
+import { DEFAULT_SETTINGS, settings, type TouchButtons, type TouchOctave } from '../src/settings/settingsStore';
+import type { TouchMode } from '../src/player/touches';
 
 jest.mock('../src/audio/audioApiPort', () => ({
   // The fake audio clock is the fake timers' clock, in seconds: advancing the timers moves it.
@@ -3000,7 +3002,7 @@ test.each(['piano', 'mandolin'] as const)(
   },
 );
 
-test("under Touch the PitchOct rings the note heard's button in Listen, its string only when its octave is not the one set, and nothing in Your turn", async () => {
+test("under Touch the PitchOct rings the note heard's button in Listen, its string only when its octave is not the one set, and in Your turn, Hinted, the next note's string alone", async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderQuarters();
@@ -3025,7 +3027,8 @@ test("under Touch the PitchOct rings the note heard's button in Listen, its stri
     await toYourTurn(3);
     expect(instruction().props.children).toBe('Your turn');
     expect(measure().highlighted).toHaveLength(1);
-    expect(touchHinted()).toEqual([]);
+    // The octave Hinted by default: the next note, C4, is off C5-B5, so its string alone is ringed.
+    expect(touchHinted()).toEqual(['string-60', 'string-60']);
   });
 });
 
@@ -3371,3 +3374,240 @@ test('songSpacing is two bars\' spacing where the widest bar fits, and else as c
   expect(widest(closer) + pad).toBeLessThanOrEqual(room);
   expect(widest(closer) + pad).toBeGreaterThan(0.999 * room);
 });
+
+// ---- Assistance on the PitchOct: the buttons' setting (session 91) -----------
+
+/** À la carte's chromatic quarters from C4: a bar a group, C C# D D# first, in C major. */
+const CHROMATIC_QUARTERS: ExerciseParams = { ...FOUR_EIGHTHS, rhythm: 'quarter', sequenceType: 'whole-scale' };
+/** The PitchOct's buttons drawn dimmed, by pitch class: the face over the drawing (touch.ts's DIMMED_OPACITY). */
+const touchDimmed = () =>
+  pitchOctMarks()
+    .split('<g id="pitch-oct-')
+    .slice(1)
+    .filter((cell) => cell.includes('fill-opacity="0.7"'))
+    .map((cell) => Number(cell.slice(0, cell.indexOf('"'))))
+    .sort((a, b) => a - b);
+/** Every pitch class but these, in order. */
+const allBut = (...kept: number[]) => Array.from({ length: 12 }, (_, pc) => pc).filter((pc) => !kept.includes(pc));
+/**
+ * Under Touch, with the buttons' setting given, Your turn on the chromatic quarters: stopped, its next note C (in the
+ * key), then playing, just after C#'s beat is heard, C# next (outside it); `at` checks each.
+ */
+async function buttonsAt(touchButtons: TouchButtons, at: (next: number) => Promise<void> | void) {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchButtons }));
+    await renderAlaCarte(CHROMATIC_QUARTERS);
+    await press('Listen');
+    expect(instruction().props.children).toBe('Your turn');
+    await at(0);
+    await press('Play');
+    for (let left = heard(1) + 20; left > 0; left -= 1000) await advance(Math.min(1000, left));
+    expect(instruction().props.children).toBe('Your turn');
+    await at(1);
+  });
+}
+
+test("the buttons' four settings are offered in the instrument list with Touch chosen, All at first, and the one chosen is kept", async () => {
+  const names = ['All', 'In the key', 'Next note marked', 'Next note only (rhythm practice)'].map((n) => `Buttons: ${n}`);
+  await renderPractice();
+  await press('Instrument: Piano');
+  expect(screen.queryByRole('button', { name: names[1] })).toBeNull();
+  await press('Touch');
+  await press('Instrument: Touch');
+  for (const name of names) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === names[0] });
+  await press(names[3]);
+  expect(settings.get().touchButtons).toBe('only');
+  await press('Instrument: Touch');
+  expect(button(names[3]).props.accessibilityState).toMatchObject({ selected: true });
+  // The mode stays as it was: each is chosen by itself.
+  expect(settings.get().touchMode).toBe('piano');
+});
+
+test('with the buttons at All nothing is dimmed or ringed in Your turn, at a note in the key or outside it', async () => {
+  await buttonsAt('all', () => {
+    expect(touchDimmed()).toEqual([]);
+    expect(touchHinted()).toEqual([]);
+  });
+});
+
+test("with the buttons In the key the buttons off C major's scale are dimmed, never the next note's, and nothing is ringed", async () => {
+  await buttonsAt('key', (next) => {
+    expect(touchDimmed()).toEqual([1, 3, 6, 8, 10].filter((pc) => pc !== next));
+    expect(touchHinted()).toEqual([]);
+  });
+});
+
+test("with the buttons at Next note marked the next note's button alone is ringed, and nothing dimmed", async () => {
+  await buttonsAt('marked', (next) => {
+    expect(touchHinted()).toEqual([String(next)]);
+    expect(touchDimmed()).toEqual([]);
+  });
+});
+
+test("with the buttons at Next note only every button but the next note's is dimmed, and nothing ringed", async () => {
+  await buttonsAt('only', (next) => {
+    expect(touchDimmed()).toEqual(allBut(next));
+    expect(touchHinted()).toEqual([]);
+  });
+});
+
+test('a dimmed button still sounds In the key, and sounds nothing at Next note only, where the next note sounds', async () => {
+  await buttonsAt('key', async (next) => {
+    if (next !== 0) return;
+    // C# is dimmed, C next: it still strikes.
+    await fingerDown(1, '1');
+    expect(held()).toEqual([heldNote('piano', 61)]);
+    await fingerUp(1, '1');
+  });
+  hold.mockClear();
+  await buttonsAt('only', async (next) => {
+    if (next !== 0) return;
+    await fingerDown(1, '1');
+    expect(held()).toEqual([]);
+    expect(pitchOctPressed()).toEqual([]);
+    await fingerUp(1, '1');
+    await fingerDown(2, '0');
+    expect(held()).toEqual([heldNote('piano', 60)]);
+    await fingerUp(2, '0');
+  });
+});
+
+test('the buttons\' settings leave Listen as it was: the note heard ringed, nothing dimmed, every button sounding', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchButtons: 'only' }));
+    await renderAlaCarte(CHROMATIC_QUARTERS);
+    await press('Play');
+    for (let left = heard(1) + 20; left > 0; left -= 1000) await advance(Math.min(1000, left));
+    expect(instruction().props.children).toBe('Listen');
+    expect(touchHinted()).toEqual(['1']);
+    expect(touchDimmed()).toEqual([]);
+    await fingerDown(1, '4');
+    expect(held()).toEqual([heldNote('piano', 64)]);
+  });
+});
+
+
+// ---- Assistance on the PitchOct: the octave's setting (session 91) ------------
+
+/** The PitchOct's cells carrying a mark, by their ids: the set string's fill, or the refused string's red. */
+const touchCells = (mark: string) =>
+  pitchOctMarks()
+    .split('<g id="pitch-oct-')
+    .slice(1)
+    .filter((cell) => cell.includes(mark))
+    .map((cell) => cell.slice(0, cell.indexOf('"')));
+const SET = 'fill="#6f5a3a"';
+const RED = 'class="refused"';
+/** The toast for a string touched where the octave is automatic, or none. */
+const toast = () => screen.queryByTestId('touch-toast')?.props.children;
+/** Under Touch with the octave's setting given and the mode, Your turn of series 7's C major scale, stopped. */
+async function yourTurnWith(touchOctave: TouchOctave, touchMode: TouchMode = 'piano') {
+  await act(() => settings.update({ instrument: 'touch', touchOctave, touchMode }));
+  await renderQuarters();
+  await press('Listen');
+  expect(instruction().props.children).toBe('Your turn');
+}
+/** On from Play in Your turn to just after beat `beat` of its bars is heard, a second at a time. */
+async function playTo(beat: number) {
+  await press('Play');
+  for (let left = scaleHeard(0, beat) + 20; left > 0; left -= 1000) await advance(Math.min(1000, left));
+  expect(instruction().props.children).toBe('Your turn');
+}
+
+test("the octave's three settings are offered in the instrument list with Touch chosen, in the order a learner moves through them, Hinted at first", async () => {
+  const names = ['Automatic', 'Hinted', 'By hand'].map((n) => `Octave: ${n}`);
+  await renderPractice();
+  await press('Instrument: Piano');
+  expect(screen.queryByRole('button', { name: names[0] })).toBeNull();
+  await press('Touch');
+  await press('Instrument: Touch');
+  const listed = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel).filter((l) => names.includes(l));
+  expect(listed).toEqual(names);
+  for (const name of names) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === names[1] });
+  await press(names[0]);
+  expect(settings.get().touchOctave).toBe('automatic');
+  expect(settings.get().touchButtons).toBe('all');
+});
+
+test.each([
+  // [setting, at B4 (next note in C4-B4, the one set), at C5]: the strings ringed and set.
+  ['manual', { ringed: [], set: 60 }, { ringed: [], set: 60 }],
+  ['hinted', { ringed: [], set: 60 }, { ringed: ['string-72', 'string-72'], set: 60 }],
+  ['automatic', { ringed: ['string-60', 'string-60'], set: 60 }, { ringed: ['string-72', 'string-72'], set: 72 }],
+] as const)("the octave's setting %s across the scale's run over B4 and C5 in Your turn", async (touchOctave, atB, atC) => {
+  await onWindow(PORTRAIT, async () => {
+    await yourTurnWith(touchOctave);
+    expect(SCALE().slice(6)).toEqual([71, 72]);
+    await playTo(6);
+    expect(touchHinted()).toEqual(atB.ringed);
+    expect(touchCells(SET)).toEqual([`string-${atB.set}`, `string-${atB.set}`]);
+    await advance(1000);
+    expect(touchHinted()).toEqual(atC.ringed);
+    expect(touchCells(SET)).toEqual([`string-${atC.set}`, `string-${atC.set}`]);
+  });
+});
+
+test("in Automatic a button sounds the next note's octave with no string touched", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await yourTurnWith('automatic');
+    await playTo(7);
+    await fingerDown(1, '0');
+    expect(held().at(-1)).toEqual(heldNote('piano', 72));
+    await fingerUp(1, '0');
+  });
+});
+
+test('in Automatic a string touched of another octave is outlined in red, changes nothing and brings the toast, a while', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await yourTurnWith('automatic');
+    // Stopped, the next note is the first, C4: its own string touched changes nothing and says nothing.
+    await fingerDown(1, 'string-60');
+    await fingerUp(1, 'string-60');
+    expect(touchCells(RED)).toEqual([]);
+    expect(toast()).toBeUndefined();
+    await fingerDown(2, 'string-72');
+    expect(touchCells(RED)).toEqual(['string-72', 'string-72']);
+    expect(toast()).toBe(AUTOMATIC_TOAST);
+    expect(AUTOMATIC_TOAST).toBe('The octave is automatic, so the strings are off');
+    expect(pitchOctPressed()).toEqual([]);
+    await fingerUp(2, 'string-72');
+    // Nothing changed: the octave is still the next note's, and a button sounds in it.
+    expect(touchCells(SET)).toEqual(['string-60', 'string-60']);
+    await fingerDown(3, '4');
+    expect(held()).toEqual([heldNote('piano', 64)]);
+    await fingerUp(3, '4');
+    await advance(2100);
+    expect(toast()).toBeUndefined();
+    expect(touchCells(RED)).toEqual([]);
+  });
+});
+
+test("in Pluck's Automatic the strings are one strum line, the octaves' numbers grey behind it, and a touch at either end plucks in the next note's octave", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await yourTurnWith('automatic', 'guitar');
+    expect(pitchOctParts().strings).toEqual([48]);
+    expect(pitchOct()!.match(/fill="#b0b0b0">\d</g)).toHaveLength(7);
+    await playTo(7);
+    // E fretted by the right thumb; the line touched at its left end, then at its right.
+    await fingerDown(1, '4');
+    await fingerDown(2, 'string-48');
+    expect(held()).toEqual([heldNote('guitar', 76)]);
+    await fingerUp(2, 'string-48');
+    await fireEvent(screen.getByTestId('pitchOct'), 'touchStart', lineEnd(3, 'right'));
+    expect(held()).toEqual([heldNote('guitar', 76), heldNote('guitar', 76)]);
+    expect(touchCells(RED)).toEqual([]);
+    expect(toast()).toBeUndefined();
+  });
+});
+
+/** A touch a little inside the strum line's left or right end. */
+function lineEnd(id: number, end: 'left' | 'right') {
+  const event = pitchOctTouch(id, 'string-48');
+  if (end === 'left') return event;
+  const { xml, width } = screen.getByTestId('touch').props as Drawn & { width: number };
+  const frame = Number(xml.match(/viewBox="([^"]+)"/)![1].split(' ')[2]);
+  const line = xml.slice(xml.indexOf('<g id="pitch-oct-string-48"'));
+  const lineWidth = Number(line.match(/<rect x="0" y="0" width="([\d.]+)"/)![1]);
+  const touch = event.nativeEvent.changedTouches[0];
+  return { nativeEvent: { changedTouches: [{ ...touch, locationX: touch.locationX + (lineWidth - 10) * (width / frame) }] } };
+}

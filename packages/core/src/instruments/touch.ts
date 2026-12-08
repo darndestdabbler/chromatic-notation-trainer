@@ -60,9 +60,12 @@ export interface PitchOct {
   /**
    * Each cell of a string by the C it starts on, left to right: mirrored, so
    * each string but the highest has a cell on each side, and the highest one
-   * in the middle, on neither.
+   * in the middle, on neither. With the strum line, one cell across the
+   * whole row, by the lowest string's C, on neither side.
    */
   strings: (Cell & { lowest: number; side?: PitchOctSide })[];
+  /** With the strum line, each string by its C and the middle of the place it would stand at, its number drawn grey behind the line. */
+  behind?: { lowest: number; x: number }[];
   /** The octave mark's place, at the meeting of B and C, where the next octave begins. */
   mark: { x: number; y: number };
 }
@@ -71,9 +74,15 @@ export interface PitchOct {
  * The PitchOct fitted to a box: two rows of six buttons over a row of strings,
  * mirrored so each thumb has its own, the lowest at both outer edges and the
  * highest once in the middle (3 4 5 6 5 4 3 for the default four). One string
- * for each C given.
+ * for each C given. With `strumLine` (Pluck and Strum with the octave
+ * automatic, session 91) the row is one strum line with no side, each string's
+ * octave kept behind it about where its string stands.
  */
-export function pitchOctLayout(box: { width: number; height: number }, strings: readonly number[] = PITCH_OCT_STRINGS): PitchOct {
+export function pitchOctLayout(
+  box: { width: number; height: number },
+  strings: readonly number[] = PITCH_OCT_STRINGS,
+  options: { strumLine?: boolean } = {},
+): PitchOct {
   const w = box.width / COLUMNS;
   const h = box.height / (ROWS.length + 1);
   const buttons = ROWS.flatMap((row, r) =>
@@ -101,7 +110,10 @@ export function pitchOctLayout(box: { width: number; height: number }, strings: 
   const b = buttons.find((c) => c.pitchClass === 11)!;
   const c = buttons.find((c) => c.pitchClass === 0)!;
   // B lies under C.
-  return { buttons, strings: placed, mark: { x: c.x + w / 2, y: b.y } };
+  const mark = { x: c.x + w / 2, y: b.y };
+  if (!options.strumLine) return { buttons, strings: placed, mark };
+  const line = { lowest: sorted[0], x: 0, y: ROWS.length * h, width: box.width, height: h };
+  return { buttons, strings: [line], behind: placed.map((s) => ({ lowest: s.lowest, x: s.x + s.width / 2 })), mark };
 }
 
 /** How far a point lies from a cell: 0 inside it. */
@@ -110,8 +122,9 @@ const distance = (c: Cell, p: { x: number; y: number }) =>
 
 /**
  * The button or the string a point is in, or the nearest within a quarter of a
- * button's width of it, with the cell's side (none for the middle string), or
- * undefined for a point farther from every one.
+ * button's width of it, with the cell's side (none for the middle string, nor
+ * the strum line, given as its lowest string), or undefined for a point
+ * farther from every one.
  */
 export function pitchOctAt(
   pitchOct: PitchOct,
@@ -334,16 +347,33 @@ const PRESSED_TINT = 0.5;
 /** The octave mark's half width, as a share of a button's width. */
 const MARK = 0.1;
 
-/** A string's cell in its own units: round, its fill, and its octave's number. */
-function stringCell(s: PitchOct["strings"][number], fill: string, numberFill: string, pressed: boolean, hinted: boolean): string {
+/** The grey of the octaves' numbers behind the strum line. */
+const BEHIND_FILL = "#b0b0b0";
+/** The outline of a string refused, touched where the octave is automatic. */
+const REFUSED_COLOUR = "#d32f2f";
+
+/** An octave's number, by its C. */
+const octaveNumber = (lowest: number) => String(Math.floor(lowest / 12) - 1);
+
+/**
+ * A string's cell in its own units: round, its fill, and its octave's number;
+ * the strum line (`behind` given) each octave's number in grey where its string would stand.
+ */
+function stringCell(
+  s: PitchOct["strings"][number],
+  behind: PitchOct["behind"],
+  fill: string,
+  numberFill: string,
+  pressed: boolean,
+  hinted: boolean,
+): string {
   const { width: w, height: h } = s;
   const radius = Math.min(w, h) / 2;
   const size = 0.45 * Math.min(w, h);
-  return (
-    cellFace(w, h, fill, radius) +
-    letter(String(Math.floor(s.lowest / 12) - 1), w / 2, h / 2 + 0.35 * size, size, numberFill, "middle") +
-    cellEdge(w, h, pressed, hinted, radius)
-  );
+  const numbers = behind
+    ? behind.map((b) => letter(octaveNumber(b.lowest), b.x - s.x, h / 2 + 0.35 * size, size, BEHIND_FILL, "middle"))
+    : [letter(octaveNumber(s.lowest), w / 2, h / 2 + 0.35 * size, size, numberFill, "middle")];
+  return cellFace(w, h, fill, radius) + numbers.join("") + cellEdge(w, h, pressed, hinted, radius);
 }
 
 /** A cell's drawing in its place, by its id: a pitch class, or string-<its C>. */
@@ -359,14 +389,17 @@ const placed = (id: string, cell: Cell, drawing: string) =>
  * a hollow one, or of KITE_SEQUENCE's where the pack's heads have one colour;
  * or large heads, the head alone, with its letter in a corner unless the
  * pack's twelve heads all differ. Each cell of a string is round, named by
- * its octave's number; the octave mark is a small triangle where B meets C.
+ * its octave's number, or the strum line one long round cell with each
+ * octave's number grey behind it; the octave mark is a small triangle where B meets C.
  * The drawing stands: what is pressed, set, ringed or dimmed is drawn over it
  * by pitchOctMarks.
  */
 export function pitchOctSvg(pitchOct: PitchOct, notation: Notation, face: TouchFace, options: { key: Key }): string {
   const draw = buttonDrawer(notation, face, options.key, "pitch-oct-button");
   const buttons = pitchOct.buttons.map((b) => placed(String(b.pitchClass), b, draw(b.pitchClass, b.width, b.height)));
-  const strings = pitchOct.strings.map((s) => placed(`string-${s.lowest}`, s, stringCell(s, FACE.even, "#000000", false, false)));
+  const strings = pitchOct.strings.map((s) =>
+    placed(`string-${s.lowest}`, s, stringCell(s, pitchOct.behind, FACE.even, "#000000", false, false)),
+  );
   const m = MARK * pitchOct.buttons[0].width;
   const mark =
     `<g id="pitch-oct-mark" transform="translate(${n(pitchOct.mark.x)} ${n(pitchOct.mark.y)})">` +
@@ -386,23 +419,29 @@ export function pitchOctSvg(pitchOct: PitchOct, notation: Notation, face: TouchF
  * the set string, the octave chosen, a dark fill on every cell of it, its
  * number in white; a dimmed button its face over its drawing, so the drawing
  * shows faint. The hint, a written pitch, rings its pitch class's button and
- * every cell of the string whose octave holds it, where one does.
+ * every cell of the string whose octave holds it, where one does; a string
+ * ringed alone rings every cell of it and no button. A refused string, touched
+ * where the octave is automatic, has every cell of it outlined in red.
  */
 export function pitchOctMarks(
   pitchOct: PitchOct,
   options: {
     pressed?: { pitchClasses?: number[]; strings?: number[] };
     hint?: number;
+    /** A string ringed with no button, by the C it starts on. */
+    ringedString?: number;
     /** The set string, by the C it starts on. */
     set?: number;
     /** The pitch classes whose buttons are dimmed. */
     dimmed?: number[];
+    /** A string refused, by the C it starts on: outlined in red. */
+    refused?: number;
   },
 ): string {
   const pressedButtons = new Set(options.pressed?.pitchClasses ?? []);
   const pressedStrings = new Set(options.pressed?.strings ?? []);
   const dimmed = new Set(options.dimmed ?? []);
-  const { hint } = options;
+  const { hint, ringedString, refused } = options;
   const buttons = pitchOct.buttons.flatMap((b) => {
     const pc = b.pitchClass;
     const [pressed, hinted, dim] = [pressedButtons.has(pc), hint !== undefined && pitchClass(hint) === pc, dimmed.has(pc)];
@@ -419,13 +458,21 @@ export function pitchOctMarks(
   const strings = pitchOct.strings.flatMap((s) => {
     const pressed = pressedStrings.has(s.lowest);
     const set = options.set === s.lowest;
-    const hinted = hint !== undefined && hint >= s.lowest && hint < s.lowest + 12;
-    if (!pressed && !set && !hinted) return [];
+    const hinted = (hint !== undefined && hint >= s.lowest && hint < s.lowest + 12) || ringedString === s.lowest;
+    const refusedHere = refused === s.lowest;
+    if (!pressed && !set && !hinted && !refusedHere) return [];
+    const radius = Math.min(s.width, s.height) / 2;
     const drawing =
       pressed || set
-        ? stringCell(s, pressed ? PRESSED_FILL : SET_FILL, pressed ? "#000000" : "#ffffff", pressed, hinted)
-        : cellEdge(s.width, s.height, false, true, Math.min(s.width, s.height) / 2);
-    return [placed(`string-${s.lowest}`, s, drawing)];
+        ? stringCell(s, pitchOct.behind, pressed ? PRESSED_FILL : SET_FILL, pressed ? "#000000" : "#ffffff", pressed, hinted)
+        : hinted
+          ? cellEdge(s.width, s.height, false, true, radius)
+          : "";
+    const red = refusedHere
+      ? `<rect class="refused" x="0" y="0" width="${n(s.width)}" height="${n(s.height)}" rx="${n(radius)}" fill="none" ` +
+        `stroke="${REFUSED_COLOUR}" stroke-width="${PRESSED_STROKE}"/>`
+      : "";
+    return [placed(`string-${s.lowest}`, s, drawing + red)];
   });
   return svgOf([...pitchOct.buttons, ...pitchOct.strings], "", [...buttons, ...strings]);
 }

@@ -47,6 +47,31 @@ export const TOUCH_MODES: readonly { id: TouchMode; name: string; like: string }
   { id: 'guitar-chords', name: 'Strum', like: 'like a guitar: fret a chord, strum it' },
 ];
 
+/**
+ * What the PitchOct's buttons give in Your turn (session 91): every button, as before; the key's scale, the others
+ * dimmed and still sounding; the next note's button ringed; or the next note's button alone, every other dimmed and
+ * silent, for rhythm practice. No touch is ever moved to another button.
+ */
+export type TouchButtons = 'all' | 'key' | 'marked' | 'only';
+export const TOUCH_BUTTONS: readonly { id: TouchButtons; name: string }[] = [
+  { id: 'all', name: 'All' },
+  { id: 'key', name: 'In the key' },
+  { id: 'marked', name: 'Next note marked' },
+  { id: 'only', name: 'Next note only (rhythm practice)' },
+];
+
+/**
+ * How the PitchOct's octave is set (session 91), in the order a learner moves through them: from the next note, as
+ * LilyPond's relative pitches read an octave from context, the strings off (in Pluck and Strum one strum line); by
+ * hand with the next note's string ringed when its octave is not the one set, the default; or by hand alone.
+ */
+export type TouchOctave = 'automatic' | 'hinted' | 'manual';
+export const TOUCH_OCTAVES: readonly { id: TouchOctave; name: string }[] = [
+  { id: 'automatic', name: 'Automatic' },
+  { id: 'hinted', name: 'Hinted' },
+  { id: 'manual', name: 'By hand' },
+];
+
 /** Follow the training program's series, or set the exercise's parameters directly. */
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
@@ -116,6 +141,10 @@ export interface Settings {
   touchFace: TouchFace;
   /** How the PitchOct plays: Strike, one note at a time; Pluck, a note fretted and plucked; or Strum, a chord fretted and strummed. */
   touchMode: TouchMode;
+  /** What the PitchOct's buttons give in Your turn: all of them, unless the learner chooses an aid. */
+  touchButtons: TouchButtons;
+  /** How the PitchOct's octave is set: Hinted unless the learner chooses otherwise. */
+  touchOctave: TouchOctave;
   /** The places the learner has marked "got it", in the program's order. */
   gotIt: Mark[];
 }
@@ -140,6 +169,8 @@ export const DEFAULT_SETTINGS: Settings = {
   instrument: piano.id,
   touchFace: 'staff',
   touchMode: 'piano',
+  touchButtons: 'all',
+  touchOctave: 'hinted',
   gotIt: [],
 };
 
@@ -173,6 +204,8 @@ export function readSettings(text: string | null): Settings {
     instrument,
     touchFace,
     touchMode,
+    touchButtons,
+    touchOctave,
     gotIt,
   } = stored;
   // A series the curriculum does not have is the first; a song is kept only after its own series.
@@ -199,6 +232,8 @@ export function readSettings(text: string | null): Settings {
     instrument: chosen,
     touchFace: TOUCH_FACES.includes(touchFace as TouchFace) ? (touchFace as TouchFace) : DEFAULT_SETTINGS.touchFace,
     touchMode: TOUCH_MODES.find((m) => m.id === touchMode)?.id ?? DEFAULT_SETTINGS.touchMode,
+    touchButtons: TOUCH_BUTTONS.find((b) => b.id === touchButtons)?.id ?? DEFAULT_SETTINGS.touchButtons,
+    touchOctave: TOUCH_OCTAVES.find((o) => o.id === touchOctave)?.id ?? DEFAULT_SETTINGS.touchOctave,
     gotIt: readMarks(gotIt),
   };
 }

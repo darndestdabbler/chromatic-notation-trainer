@@ -102,7 +102,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 88 | Guitar mode, single notes and chords (V11 S3) | no | 2026-12-08 |
 | 89 | The instrument named PitchOct in code (V11 S4) | no | 2026-12-08 |
 | 90 | The crisper hint and the pass's toggle (V11 S5) | no | 2026-12-08 |
-| 91 | Assistance on the PitchOct (V11 S6) | — | not declared |
+| 91 | Assistance on the PitchOct (V11 S6) | no | 2026-12-08 |
 | 92 | Adaptive rhythm on the PitchOct (V11 S7) | — | not declared |
 | 93 | Demo 12 (V11 S8) | — | not declared |
 | 94 | Write V12's sessions from Demo 11's and Demo 12's feedback | — | not declared |
@@ -692,3 +692,9 @@ Three changes from Demo 11 and the operator's choice of 2026-12-08. First, the c
 **Amended after acceptance:**
 
 - 2026-12-08 — step 'app-marks': its files: touches.ts's comment names pitchOctSvg's pressed option, which is now pitchOctMarks' (claude-code (anthropic, claude-opus-5-5))
+
+### Session 91 — Assistance on the PitchOct (V11 S6)
+
+**Releasable: no.**
+
+Assistance on the PitchOct: two settings, each chosen by itself in the instrument list with Touch chosen, acting in Your turn while Listen and Manual Touch keep the hint, and never moving a touch to another button. The core gains packages/core/src/instruments/assist.ts: the next note of a part at a playhead (the note whose start is nearest, so a tap near a note's start belongs to it and its octave is ready before the tap) and the pitch classes of a key's scale; and the PitchOct's marks and layout gain what the settings draw (a string ringed with no button, a string outlined in red, and the strings as one strum line). The buttons' setting is one of four: All (as now), In the key (buttons outside the key's scale dimmed and still sounding, the next note's never dimmed), Next note marked (its button ringed, every button sounding) and Next note only (every other button dimmed and silent, fretting nothing, named in the list as rhythm practice). The octave's setting is one of three in the order a learner moves through them: Automatic (in Strike the octave set from the next note, the strings drawn with the set string set and the next note's ringed, a string's touch changing nothing, outlined in red, with a toast that the octave is automatic; in Pluck and Strum the strings drawn as one strum line with each octave's number grey behind it, a touch anywhere on it plucking in the next note's octave, with no side and no lock), Hinted, the default (the next note's string ringed when its octave is not the one set) and By hand (as now). Tests follow in assist.test.ts and touch.test.ts (core-unit) and settingsStore.test.ts, touches.test.ts and index.test.tsx (app-check).

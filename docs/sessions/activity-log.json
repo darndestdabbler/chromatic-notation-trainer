@@ -746,6 +746,13 @@
       "what": "step 'app-marks': its files",
       "reason": "touches.ts's comment names pitchOctSvg's pressed option, which is now pitchOctMarks'",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 91,
+      "dateTime": "2026-12-08T16:14:17.148000-05:00",
+      "task": "Assistance on the PitchOct: two settings, each chosen by itself in the instrument list with Touch chosen, acting in Your turn while Listen and Manual Touch keep the hint, and never moving a touch to another button. The core gains packages/core/src/instruments/assist.ts: the next note of a part at a playhead (the note whose start is nearest, so a tap near a note's start belongs to it and its octave is ready before the tap) and the pitch classes of a key's scale; and the PitchOct's marks and layout gain what the settings draw (a string ringed with no button, a string outlined in red, and the strings as one strum line). The buttons' setting is one of four: All (as now), In the key (buttons outside the key's scale dimmed and still sounding, the next note's never dimmed), Next note marked (its button ringed, every button sounding) and Next note only (every other button dimmed and silent, fretting nothing, named in the list as rhythm practice). The octave's setting is one of three in the order a learner moves through them: Automatic (in Strike the octave set from the next note, the strings drawn with the set string set and the next note's ringed, a string's touch changing nothing, outlined in red, with a toast that the octave is automatic; in Pluck and Strum the strings drawn as one strum line with each octave's number grey behind it, a touch anywhere on it plucking in the next note's octave, with no side and no lock), Hinted, the default (the next note's string ringed when its octave is not the one set) and By hand (as now). Tests follow in assist.test.ts and touch.test.ts (core-unit) and settingsStore.test.ts, touches.test.ts and index.test.tsx (app-check).",
+      "releasable": false
     }
   ]
 }
