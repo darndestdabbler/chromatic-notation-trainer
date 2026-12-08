@@ -2634,6 +2634,15 @@ operator sees as a lesson in itself.
    tests in `exercisePlayer.test.ts` and `index.test.tsx` (suite
    `app-check`): the tap from each pass, stopped and playing; the loop
    carries on from the pass chosen.
+4. Guitar mode renamed *Unitar* (the operator's choice of 2026-12-08,
+   after session 88: one fretted note plucked at a time is a one-string
+   instrument's way, and only *Guitar chords* plays as a guitar does).
+   App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the mode's
+   name, and its entry in the instrument list, *Unitar*; it keeps the
+   guitar's bank, and its stored value `'guitar'`, so a setting already
+   kept reads back the same. Jest tests in `settingsStore.test.ts` and
+   `index.test.tsx` (suite `app-check`) follow the name, and a stored
+   `'guitar'` still reads back as Unitar.
 
 ### Session 90: Assistance on the guiano (V11 S5)
 
