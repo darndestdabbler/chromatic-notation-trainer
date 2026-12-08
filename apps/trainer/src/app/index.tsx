@@ -20,9 +20,9 @@ import {
   rhythmGraphSvg,
   songParts,
   songs,
-  guianoAt,
-  guianoLayout,
-  guianoSvg,
+  pitchOctAt,
+  pitchOctLayout,
+  pitchOctSvg,
   type ExerciseParams,
   type Instrument,
   type Notation,
@@ -90,7 +90,7 @@ import {
   type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
-import { guianoTouches } from '@/player/touches';
+import { pitchOctTouches } from '@/player/touches';
 import {
   CHOICES,
   isGotIt,
@@ -160,8 +160,8 @@ const TOUCH_FACES: [TouchFace, string][] = [
   ['letters', 'Letters'],
   ['heads', 'Large heads'],
 ];
-/** The guiano's height, about a keyboard's: its two rows of buttons and one of strings, each 48 high. */
-const GUIANO_HEIGHT = 3 * 48;
+/** The PitchOct's height, about a keyboard's: its two rows of buttons and one of strings, each 48 high. */
+const PITCH_OCT_HEIGHT = 3 * 48;
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
@@ -169,7 +169,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
- * (or, with Touch chosen, the guiano in portrait) marking the lit note in Listen and not
+ * (or, with Touch chosen, the PitchOct in portrait) marking the lit note in Listen and not
  * in Your turn, and the transport. A song after its series runs
  * whole on the tape, the student's part alone drawn and the app's voice heard,
  * with chips for the part (only those the song offers) and the key. In a landscape window
@@ -309,17 +309,17 @@ export default function PracticeScreen() {
     ? Math.max(0, Math.min(regions.instrument.width - 2 * PAD, (regions.instrument.height - PAD) / aspect(fingering)))
     : column - 2 * PAD;
 
-  // The guiano, with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole
+  // The PitchOct, with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole
   // width, as a keyboard is, about a keyboard's height, its twelve buttons in two rows of six over four octave
   // strings, mirrored, every note of every part within them, so nothing is fitted to the part.
-  const guianoWidth = column;
-  const guiano = useMemo(
-    () => (touch && !wide ? guianoLayout({ width: guianoWidth, height: GUIANO_HEIGHT }) : undefined),
-    [touch, wide, guianoWidth],
+  const pitchOctWidth = column;
+  const pitchOct = useMemo(
+    () => (touch && !wide ? pitchOctLayout({ width: pitchOctWidth, height: PITCH_OCT_HEIGHT }) : undefined),
+    [touch, wide, pitchOctWidth],
   );
-  // The guiano played in the mode chosen (src/player/touches.ts), made anew when it changes: what is held, or in
+  // The PitchOct played in the mode chosen (src/player/touches.ts), made anew when it changes: what is held, or in
   // Guitar chords fretted until the pluck, is drawn pressed, the octave set drawn set, and nothing of it is graded.
-  const touches = useMemo(() => guianoTouches(audioApiPort, stored.touchMode), [stored.touchMode]);
+  const touches = useMemo(() => pitchOctTouches(audioApiPort, stored.touchMode), [stored.touchMode]);
   const [held, setHeld] = useState(() => touches.pressed());
   useEffect(() => setHeld(touches.pressed()), [touches]);
   // The hint rings the lit note's button, and its string only where its octave is not the one set: a hint of the
@@ -327,21 +327,21 @@ export default function PracticeScreen() {
   const touchHint = hint ? (written - (written % 12) === held.octave ? written % 12 : written) : undefined;
   const touchXml = useMemo(
     () =>
-      guiano &&
-      guianoSvg(guiano, notation, stored.touchFace, { key: phrase.key, pressed: held, set: held.octave, hint: touchHint }),
-    [guiano, notation, stored.touchFace, phrase.key, held, touchHint],
+      pitchOct &&
+      pitchOctSvg(pitchOct, notation, stored.touchFace, { key: phrase.key, pressed: held, set: held.octave, hint: touchHint }),
+    [pitchOct, notation, stored.touchFace, phrase.key, held, touchHint],
   );
-  /** Each finger that lands on the guiano or lifts from it, by its identifier, with its cell's side for the lockout. */
-  const touchGuiano = (e: GestureResponderEvent, lift: boolean) => {
-    if (!guiano || !touchXml) return;
+  /** Each finger that lands on the PitchOct or lifts from it, by its identifier, with its cell's side for the lockout. */
+  const touchPitchOct = (e: GestureResponderEvent, lift: boolean) => {
+    if (!pitchOct || !touchXml) return;
     // The drawing's units per pixel, from its frame, which has a margin round the layout for a pressed outline.
     const [left, top, frame] = viewBox(touchXml);
-    const units = frame / guianoWidth;
+    const units = frame / pitchOctWidth;
     for (const t of e.nativeEvent.changedTouches) {
       const id = Number(t.identifier);
       if (lift) touches.up(id);
       else {
-        const target = guianoAt(guiano, { x: left + t.locationX * units, y: top + t.locationY * units });
+        const target = pitchOctAt(pitchOct, { x: left + t.locationX * units, y: top + t.locationY * units });
         if (target) touches.down(id, target);
       }
     }
@@ -350,7 +350,7 @@ export default function PracticeScreen() {
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
-  // With Touch, the guitar's too, for the guiano's plucked notes (none in piano mode; the guitar modes pluck).
+  // With Touch, the guitar's too, for the PitchOct's plucked notes (none in piano mode; the guitar modes pluck).
   useEffect(() => {
     if (touch) audioApiPort.preload(Object.values(BANKS.guitar));
   }, [touch]);
@@ -779,23 +779,23 @@ export default function PracticeScreen() {
       />
     </View>
   );
-  // With Touch chosen, the guiano in the fingering picture's place in portrait, across the whole column; in landscape,
+  // With Touch chosen, the PitchOct in the fingering picture's place in portrait, across the whole column; in landscape,
   // the word to turn the phone.
   const touchPicture = touchXml ? (
-    <View style={styles.guiano}>
-      {/* The view takes every finger's touch itself, so each touch's place is from the guiano's top left. */}
+    <View style={styles.pitchOct}>
+      {/* The view takes every finger's touch itself, so each touch's place is from the PitchOct's top left. */}
       <View
-        testID="guiano"
+        testID="pitchOct"
         pointerEvents="box-only"
-        onTouchStart={(e) => touchGuiano(e, false)}
-        onTouchEnd={(e) => touchGuiano(e, true)}
-        onTouchCancel={(e) => touchGuiano(e, true)}>
+        onTouchStart={(e) => touchPitchOct(e, false)}
+        onTouchEnd={(e) => touchPitchOct(e, true)}
+        onTouchCancel={(e) => touchPitchOct(e, true)}>
         <SvgXml
           testID="touch"
           accessibilityLabel="Touch: twelve note buttons in two rows of six, over the octave strings"
           xml={touchXml}
-          width={guianoWidth}
-          height={guianoWidth * aspect(touchXml)}
+          width={pitchOctWidth}
+          height={pitchOctWidth * aspect(touchXml)}
         />
       </View>
     </View>
@@ -1689,7 +1689,7 @@ const styles = StyleSheet.create({
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
   instruction: { fontSize: 16, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
-  guiano: { alignItems: 'center' },
+  pitchOct: { alignItems: 'center' },
   graph: { position: 'absolute', top: 0 },
   digit: {
     position: 'absolute',

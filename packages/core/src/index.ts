@@ -89,5 +89,5 @@ export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano } from "
 export type { Instrument, Template } from "./instruments/instrument";
 export { isBlackKey, KEY_COLOURS, keyboardSvg, PRESSED_STROKE } from "./instruments/keyboard";
 export { fretboardSvg, fretPosition, MARK_COLOUR } from "./instruments/fretboard";
-export { GUIANO_STRINGS, guianoAt, guianoLayout, guianoSvg, KITE_SEQUENCE, touchLetters } from "./instruments/touch";
-export type { Guiano, GuianoSide, TouchFace } from "./instruments/touch";
+export { PITCH_OCT_STRINGS, pitchOctAt, pitchOctLayout, pitchOctSvg, KITE_SEQUENCE, touchLetters } from "./instruments/touch";
+export type { PitchOct, PitchOctSide, TouchFace } from "./instruments/touch";

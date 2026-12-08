@@ -1,5 +1,7 @@
-// The touch instrument, the guiano: the operator's instrument (2026-12-06),
-// played on the screen, not a piano keyboard. Twelve buttons of the pitch
+// The touch instrument, the PitchOct (Touch on the screen): the operator's
+// instrument (2026-12-06), named for its two thumbs, one giving the pitch
+// class and the other the octave (2026-12-08), played on the screen, not a
+// piano keyboard. Twelve buttons of the pitch
 // classes and octave strings: the buttons pick the note's name and a string
 // its octave, as a head gives the pitch class and the staff the octave. Since
 // the consultation of 2026-12-07 it is played with two thumbs, six buttons to
@@ -23,10 +25,10 @@ const REACH = 1 / 4;
 
 const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 
-// ---- The guiano laid out ----------------------------------------------------
+// ---- The PitchOct laid out --------------------------------------------------
 
 /** The default strings, each by the C it starts on: C3-B3 to C6-B6 (the exercises reach C6). */
-export const GUIANO_STRINGS: readonly number[] = [48, 60, 72, 84];
+export const PITCH_OCT_STRINGS: readonly number[] = [48, 60, 72, 84];
 
 /** Sol's two rows of six, in button widths, the gap counted in: six columns and the gap. */
 const COLUMNS = 6 + GAP;
@@ -42,9 +44,9 @@ const ROWS: [number, number][][] = [
 ];
 
 /** Which thumb a cell is under: left or right of the gap (the consultation of 2026-12-08). */
-export type GuianoSide = "left" | "right";
+export type PitchOctSide = "left" | "right";
 
-/** A cell of the guiano, in the box's units, y growing downwards. */
+/** A cell of the PitchOct, in the box's units, y growing downwards. */
 interface Cell {
   x: number;
   y: number;
@@ -52,32 +54,32 @@ interface Cell {
   height: number;
 }
 
-/** The guiano laid out: its twelve buttons, its strings and the octave mark. */
-export interface Guiano {
-  buttons: (Cell & { pitchClass: number; side: GuianoSide })[];
+/** The PitchOct laid out: its twelve buttons, its strings and the octave mark. */
+export interface PitchOct {
+  buttons: (Cell & { pitchClass: number; side: PitchOctSide })[];
   /**
    * Each cell of a string by the C it starts on, left to right: mirrored, so
    * each string but the highest has a cell on each side, and the highest one
    * in the middle, on neither.
    */
-  strings: (Cell & { lowest: number; side?: GuianoSide })[];
+  strings: (Cell & { lowest: number; side?: PitchOctSide })[];
   /** The octave mark's place, at the meeting of B and C, where the next octave begins. */
   mark: { x: number; y: number };
 }
 
 /**
- * The guiano fitted to a box: two rows of six buttons over a row of strings,
+ * The PitchOct fitted to a box: two rows of six buttons over a row of strings,
  * mirrored so each thumb has its own, the lowest at both outer edges and the
  * highest once in the middle (3 4 5 6 5 4 3 for the default four). One string
  * for each C given.
  */
-export function guianoLayout(box: { width: number; height: number }, strings: readonly number[] = GUIANO_STRINGS): Guiano {
+export function pitchOctLayout(box: { width: number; height: number }, strings: readonly number[] = PITCH_OCT_STRINGS): PitchOct {
   const w = box.width / COLUMNS;
   const h = box.height / (ROWS.length + 1);
   const buttons = ROWS.flatMap((row, r) =>
     row.map(([column, pitchClass]) => ({
       pitchClass,
-      side: (column < 3 ? "left" : "right") as GuianoSide,
+      side: (column < 3 ? "left" : "right") as PitchOctSide,
       x: column * w,
       y: r * h,
       width: w,
@@ -90,7 +92,7 @@ export function guianoLayout(box: { width: number; height: number }, strings: re
   const width = box.width / mirrored.length;
   const placed = mirrored.map((lowest, i) => ({
     lowest,
-    ...(i !== top && { side: (i < top ? "left" : "right") as GuianoSide }),
+    ...(i !== top && { side: (i < top ? "left" : "right") as PitchOctSide }),
     x: i * width,
     y: ROWS.length * h,
     width,
@@ -111,13 +113,13 @@ const distance = (c: Cell, p: { x: number; y: number }) =>
  * button's width of it, with the cell's side (none for the middle string), or
  * undefined for a point farther from every one.
  */
-export function guianoAt(
-  guiano: Guiano,
+export function pitchOctAt(
+  pitchOct: PitchOct,
   point: { x: number; y: number },
-): ({ pitchClass: number } | { string: number }) & { side?: GuianoSide } | undefined {
-  let nearest: Guiano["buttons"][number] | Guiano["strings"][number] | undefined;
-  let best = REACH * guiano.buttons[0].width;
-  for (const cell of [...guiano.buttons, ...guiano.strings]) {
+): ({ pitchClass: number } | { string: number }) & { side?: PitchOctSide } | undefined {
+  let nearest: PitchOct["buttons"][number] | PitchOct["strings"][number] | undefined;
+  let best = REACH * pitchOct.buttons[0].width;
+  for (const cell of [...pitchOct.buttons, ...pitchOct.strings]) {
     const d = distance(cell, point);
     if (d < best) [nearest, best] = [cell, d];
     if (d === 0) break;
@@ -329,7 +331,7 @@ const SET_FILL = "#6f5a3a";
 const MARK = 0.1;
 
 /**
- * The guiano drawn as one SVG from the pack, its buttons in a face: heads on
+ * The PitchOct drawn as one SVG from the pack, its buttons in a face: heads on
  * a staff, each pitch class's crotchet head at its height on one of two
  * slices of the staff that stand still (the octave's lower six semitones and
  * its upper six); letters, the pitch class's letter spelled once from the key
@@ -344,8 +346,8 @@ const MARK = 0.1;
  * hint, a written pitch, rings its pitch class's button and every cell of
  * the string whose octave holds it, where one does.
  */
-export function guianoSvg(
-  guiano: Guiano,
+export function pitchOctSvg(
+  pitchOct: PitchOct,
   notation: Notation,
   face: TouchFace,
   options: {
@@ -358,14 +360,14 @@ export function guianoSvg(
     dimmed?: number[];
   },
 ): string {
-  const draw = buttonDrawer(notation, face, options.key, "guiano-button");
+  const draw = buttonDrawer(notation, face, options.key, "pitch-oct-button");
   const pressedButtons = new Set(options.pressed?.pitchClasses ?? []);
   const pressedStrings = new Set(options.pressed?.strings ?? []);
   const dimmed = new Set(options.dimmed ?? []);
   const hint = options.hint;
-  const buttons = guiano.buttons.map(
+  const buttons = pitchOct.buttons.map(
     (b) =>
-      `<g id="guiano-${b.pitchClass}" transform="translate(${n(b.x)} ${n(b.y)})">` +
+      `<g id="pitch-oct-${b.pitchClass}" transform="translate(${n(b.x)} ${n(b.y)})">` +
       draw(
         b.pitchClass,
         b.width,
@@ -376,7 +378,7 @@ export function guianoSvg(
       ) +
       "</g>",
   );
-  const strings = guiano.strings.map((s) => {
+  const strings = pitchOct.strings.map((s) => {
     const { width: w, height: h } = s;
     const radius = Math.min(w, h) / 2;
     const pressed = pressedStrings.has(s.lowest);
@@ -384,18 +386,18 @@ export function guianoSvg(
     const hinted = hint !== undefined && hint >= s.lowest && hint < s.lowest + 12;
     const size = 0.45 * Math.min(w, h);
     return (
-      `<g id="guiano-string-${s.lowest}" transform="translate(${n(s.x)} ${n(s.y)})">` +
+      `<g id="pitch-oct-string-${s.lowest}" transform="translate(${n(s.x)} ${n(s.y)})">` +
       cellFace(w, h, pressed ? PRESSED_FILL : set ? SET_FILL : FACE.even, radius) +
       letter(String(Math.floor(s.lowest / 12) - 1), w / 2, h / 2 + 0.35 * size, size, set && !pressed ? "#ffffff" : "#000000", "middle") +
       cellEdge(w, h, pressed, hinted, radius) +
       "</g>"
     );
   });
-  const m = MARK * guiano.buttons[0].width;
+  const m = MARK * pitchOct.buttons[0].width;
   const mark =
-    `<g id="guiano-mark" transform="translate(${n(guiano.mark.x)} ${n(guiano.mark.y)})">` +
+    `<g id="pitch-oct-mark" transform="translate(${n(pitchOct.mark.x)} ${n(pitchOct.mark.y)})">` +
     `<path class="mark" d="M ${n(-m)} ${n(m)} L ${n(m)} ${n(m)} L 0 ${n(-m)} Z" fill="#000000"/></g>`;
-  return svgOf([...guiano.buttons, ...guiano.strings], clipFor(face, "guiano-button", guiano.buttons[0]), [
+  return svgOf([...pitchOct.buttons, ...pitchOct.strings], clipFor(face, "pitch-oct-button", pitchOct.buttons[0]), [
     ...buttons,
     ...strings,
     mark,

@@ -1,4 +1,4 @@
-// The guiano's touches in its three modes (the operator's choices of 2026-12-08).
+// The PitchOct's touches in its three modes (the operator's choices of 2026-12-08).
 //
 // Piano (Demo 11): a string's touch sets the octave, which stays set until
 // another string is touched, C4-B4 at first; a button's touch strikes its note
@@ -27,31 +27,31 @@
 // thumb to the other drops no note, and a string on the other side takes over
 // from the held string alike. The middle string has no side: it is never
 // ignored and locks nothing.
-import type { GuianoSide } from '@cnt/core';
+import type { PitchOctSide } from '@cnt/core';
 import type { AudioPort, Stop } from '@/audio/AudioPort';
 import { bankSample } from '@/audio/soundBank';
 
-/** What a touch of the guiano holds, as guianoAt gives it: a button's pitch class or a string by its lowest C, with its side. */
-export type GuianoTarget = ({ pitchClass: number } | { string: number }) & { side?: GuianoSide };
+/** What a touch of the PitchOct holds, as pitchOctAt gives it: a button's pitch class or a string by its lowest C, with its side. */
+export type PitchOctTarget = ({ pitchClass: number } | { string: number }) & { side?: PitchOctSide };
 
 /** The octave set before any string is touched: C4-B4. */
 const FIRST_OCTAVE = 60;
 
-/** How the guiano plays: struck like a piano, or fretted and plucked like a guitar, one note or a chord at a time. */
+/** How the PitchOct plays: struck like a piano, or fretted and plucked like a guitar, one note or a chord at a time. */
 export type TouchMode = 'piano' | 'guitar' | 'guitar-chords';
 
-/** The guiano's touches, each by its identifier, sounding through the port. */
-export interface GuianoTouches {
+/** The PitchOct's touches, each by its identifier, sounding through the port. */
+export interface PitchOctTouches {
   /** A touch lands on a button or a string, as the mode has it; ignored where locked out. */
-  down(id: number, target: GuianoTarget): void;
+  down(id: number, target: PitchOctTarget): void;
   /** A touch lifts: in piano and guitar a button's ends its note. */
   up(id: number): void;
-  /** The held (in guitar chords, fretted) pitch classes and the held strings, as guianoSvg's pressed option takes them, and the octave set. */
+  /** The held (in guitar chords, fretted) pitch classes and the held strings, as pitchOctSvg's pressed option takes them, and the octave set. */
   pressed(): { pitchClasses: number[]; strings: number[]; octave: number };
 }
 
-export function guianoTouches(port: AudioPort, mode: TouchMode = 'piano'): GuianoTouches {
-  const held = new Map<number, GuianoTarget>();
+export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano'): PitchOctTouches {
+  const held = new Map<number, PitchOctTarget>();
   /** In piano and guitar, each held button's touch's note. */
   const notes = new Map<number, Stop>();
   /** In guitar chords, the fretted pitch classes, and the last pluck's notes. */

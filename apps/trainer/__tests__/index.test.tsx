@@ -2828,37 +2828,37 @@ test("a la carte the rhythm row offers the later series' rhythm types: each draw
   expect(button('Fewer notes').props.accessibilityState.disabled).toBeFalsy();
   expect(button('More notes').props.accessibilityState.disabled).toBeFalsy();
 });
-/** The guiano's drawing, or none where it is not drawn. */
-const guiano = () => (screen.queryByTestId('touch')?.props as Drawn | undefined)?.xml;
-/** The guiano's buttons' pitch classes and its strings' Cs, as drawn. */
-function guianoParts(): { buttons: number[]; strings: number[] } {
-  const xml = guiano() ?? '';
+/** The PitchOct's drawing, or none where it is not drawn. */
+const pitchOct = () => (screen.queryByTestId('touch')?.props as Drawn | undefined)?.xml;
+/** The PitchOct's buttons' pitch classes and its strings' Cs, as drawn. */
+function pitchOctParts(): { buttons: number[]; strings: number[] } {
+  const xml = pitchOct() ?? '';
   return {
-    buttons: [...xml.matchAll(/<g id="guiano-(\d+)"/g)].map((m) => Number(m[1])),
-    strings: [...xml.matchAll(/<g id="guiano-string-(\d+)"/g)].map((m) => Number(m[1])),
+    buttons: [...xml.matchAll(/<g id="pitch-oct-(\d+)"/g)].map((m) => Number(m[1])),
+    strings: [...xml.matchAll(/<g id="pitch-oct-string-(\d+)"/g)].map((m) => Number(m[1])),
   };
 }
 const PORTRAIT = { width: 360, height: 640 };
 
-test("with Touch chosen on a 360 by 640 phone the strip is the guiano in two rows across the window's width, twelve buttons over its strings mirrored, 3 4 5 6 5 4 3, not a fingering picture", async () => {
+test("with Touch chosen on a 360 by 640 phone the strip is the PitchOct in two rows across the window's width, twelve buttons over its strings mirrored, 3 4 5 6 5 4 3, not a fingering picture", async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
     expect(button('Instrument: Touch')).toBeTruthy();
     expect(screen.queryByTestId('fingering')).toBeNull();
     expect(screen.queryByTestId('touch-turn')).toBeNull();
-    const { buttons, strings } = guianoParts();
+    const { buttons, strings } = pitchOctParts();
     expect([...buttons].sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, pc) => pc));
     expect(strings).toEqual([48, 60, 72, 84, 72, 60, 48]);
     expect((screen.getByTestId('touch').props as { width: number }).width).toBe(PORTRAIT.width);
   });
 });
 
-test('with Touch chosen on a 640 by 360 phone the strip says to turn the phone to portrait, and draws no guiano', async () => {
+test('with Touch chosen on a 640 by 360 phone the strip says to turn the phone to portrait, and draws no PitchOct', async () => {
   await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
-    expect(guiano()).toBeUndefined();
+    expect(pitchOct()).toBeUndefined();
     expect(screen.queryByTestId('fingering')).toBeNull();
     expect(screen.getByTestId('touch-turn').props.children).toBe('Turn the phone to portrait to play Touch');
   });
@@ -2874,7 +2874,7 @@ test("Touch sounds and preloads the piano's bank", async () => {
   expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
 });
 
-test("Touch's faces are offered in the instrument list with Touch chosen, and each redraws the guiano", async () => {
+test("Touch's faces are offered in the instrument list with Touch chosen, and each redraws the PitchOct", async () => {
   await renderPractice();
   await press('Instrument: Piano');
   expect(button('Touch')).toBeTruthy();
@@ -2882,8 +2882,8 @@ test("Touch's faces are offered in the instrument list with Touch chosen, and ea
   await press('Touch');
   expect(settings.get().instrument).toBe('touch');
   // Heads on a staff by default: each button clipped to its slice of the staff.
-  const xml = () => guiano()!;
-  expect(xml()).toMatch(/clip-path="url\(#guiano-button\)"/);
+  const xml = () => pitchOct()!;
+  expect(xml()).toMatch(/clip-path="url\(#pitch-oct-button\)"/);
   const faces: [string, (svg: string) => boolean][] = [
     ['Letters', (svg) => svg.includes('class="colour"') && !svg.includes('clip-path')],
     ['Large heads', (svg) => !svg.includes('class="colour"') && !svg.includes('clip-path')],
@@ -2913,7 +2913,7 @@ test("on a 640 by 360 phone Touch's faces are still chosen in the sheet", async 
   });
 });
 
-test("under Touch every part of a song is offered, and Yankee Doodle's melody in G is drawn on the guiano", async () => {
+test("under Touch every part of a song is offered, and Yankee Doodle's melody in G is drawn on the PitchOct", async () => {
   // Mary had a little lamb in G: the Part chip steps through all four parts, as for any instrument.
   await act(() => settings.update({ instrument: 'touch', series: 7, song: MARY, group: 0, songKey: 'G', songPart: 'root' }));
   await onWindow(PORTRAIT, async () => {
@@ -2934,7 +2934,7 @@ test("under Touch every part of a song is offered, and Yankee Doodle's melody in
   await onWindow(PORTRAIT, async () => {
     await renderPractice();
     expect(button('Part: Melody')).toBeTruthy();
-    expect(guianoParts().strings).toEqual([48, 60, 72, 84, 72, 60, 48]);
+    expect(pitchOctParts().strings).toEqual([48, 60, 72, 84, 72, 60, 48]);
     expect(screen.queryByTestId('touch-turn')).toBeNull();
   });
 });
@@ -2950,15 +2950,15 @@ const fingeringMarked = () => {
   const { xml } = screen.getByTestId('fingering').props as { xml: string };
   return xml.includes(`fill="${KEY_COLOURS.pressed}"`) || /<circle id="fret-/.test(xml);
 };
-/** The guiano's buttons and strings ringed as the hint, by their ids (a pitch class, or string-<its C>). */
+/** The PitchOct's buttons and strings ringed as the hint, by their ids (a pitch class, or string-<its C>). */
 const touchHinted = () =>
-  guiano()!
-    .split('<g id="guiano-')
+  pitchOct()!
+    .split('<g id="pitch-oct-')
     .slice(1)
     .filter((cell) => cell.includes('class="hint"'))
     .map((cell) => cell.slice(0, cell.indexOf('"')));
 /**
- * A written pitch's ring on the guiano: its pitch class's button, and every cell of its octave's string (the highest
+ * A written pitch's ring on the PitchOct: its pitch class's button, and every cell of its octave's string (the highest
  * has one) only where that octave is not the one set, C4 at first.
  */
 const ringFor = (midi: number, set = 60) => {
@@ -2998,7 +2998,7 @@ test.each(['piano', 'mandolin'] as const)(
   },
 );
 
-test("under Touch the guiano rings the note heard's button in Listen, its string only when its octave is not the one set, and nothing in Your turn", async () => {
+test("under Touch the PitchOct rings the note heard's button in Listen, its string only when its octave is not the one set, and nothing in Your turn", async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderQuarters();
@@ -3014,8 +3014,8 @@ test("under Touch the guiano rings the note heard's button in Listen, its string
     expect(touchHinted()).toEqual(['5', 'string-60', 'string-60']);
     expect(touchHinted()).toEqual(ringFor(65, 72));
     // The set string's dark fill (touch.ts's SET_FILL), on both its cells and nowhere else.
-    const set = guiano()!
-      .split('<g id="guiano-')
+    const set = pitchOct()!
+      .split('<g id="pitch-oct-')
       .slice(1)
       .filter((cell) => cell.includes('fill="#6f5a3a"'))
       .map((cell) => cell.slice(0, cell.indexOf('"')));
@@ -3043,13 +3043,13 @@ test("under Touch a tap in Your turn goes into Manual Touch and rings the tapped
 });
 
 /**
- * A finger's touch event on the guiano, as the platform gives it: its identifier, and its place in pixels from the
- * guiano's top left, a little inside a cell by its id (a pitch class, or string-<its C>).
+ * A finger's touch event on the PitchOct, as the platform gives it: its identifier, and its place in pixels from the
+ * PitchOct's top left, a little inside a cell by its id (a pitch class, or string-<its C>).
  */
-function guianoTouch(id: number, cell: string) {
+function pitchOctTouch(id: number, cell: string) {
   const { xml, width } = screen.getByTestId('touch').props as Drawn & { width: number };
   const [left, top, frame] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  const [, x, y] = xml.match(new RegExp(`<g id="guiano-${cell}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`))!;
+  const [, x, y] = xml.match(new RegExp(`<g id="pitch-oct-${cell}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`))!;
   const pixels = width / frame;
   const inside = 5;
   return {
@@ -3060,12 +3060,12 @@ function guianoTouch(id: number, cell: string) {
     },
   };
 }
-const fingerDown = (id: number, cell: string) => fireEvent(screen.getByTestId('guiano'), 'touchStart', guianoTouch(id, cell));
-const fingerUp = (id: number, cell: string) => fireEvent(screen.getByTestId('guiano'), 'touchEnd', guianoTouch(id, cell));
-/** The guiano's cells drawn pressed, by their ids: the pressed colour's heavier outline. */
-const guianoPressed = () =>
-  guiano()!
-    .split('<g id="guiano-')
+const fingerDown = (id: number, cell: string) => fireEvent(screen.getByTestId('pitchOct'), 'touchStart', pitchOctTouch(id, cell));
+const fingerUp = (id: number, cell: string) => fireEvent(screen.getByTestId('pitchOct'), 'touchEnd', pitchOctTouch(id, cell));
+/** The PitchOct's cells drawn pressed, by their ids: the pressed colour's heavier outline. */
+const pitchOctPressed = () =>
+  pitchOct()!
+    .split('<g id="pitch-oct-')
     .slice(1)
     .filter((cell) => cell.includes(`stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"`))
     .map((cell) => cell.slice(0, cell.indexOf('"')));
@@ -3114,7 +3114,7 @@ test('under Touch a button touched while another on its side is held is ignored'
     await fingerDown(1, '4');
     await fingerDown(2, '7');
     expect(held()).toEqual([heldNote('piano', 64)]);
-    expect(guianoPressed()).toEqual(['4']);
+    expect(pitchOctPressed()).toEqual(['4']);
     await fingerUp(2, '7');
     expect(stops[0]).not.toHaveBeenCalled();
   });
@@ -3124,15 +3124,15 @@ test('under Touch each held button and string is drawn pressed, and nothing once
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
-    expect(guianoPressed()).toEqual([]);
+    expect(pitchOctPressed()).toEqual([]);
     // E by the right thumb, C5-B5's left cell by the left.
     await fingerDown(1, '4');
     await fingerDown(2, 'string-72');
-    expect(guianoPressed()).toEqual(['4', 'string-72', 'string-72']);
+    expect(pitchOctPressed()).toEqual(['4', 'string-72', 'string-72']);
     await fingerUp(2, 'string-72');
-    expect(guianoPressed()).toEqual(['4']);
+    expect(pitchOctPressed()).toEqual(['4']);
     await fingerUp(1, '4');
-    expect(guianoPressed()).toEqual([]);
+    expect(pitchOctPressed()).toEqual([]);
   });
 });
 
@@ -3177,12 +3177,12 @@ test('under Touch in Guitar chords a chord is fretted and drawn pressed, plucked
       await fingerDown(id, cell);
       await fingerUp(id, cell);
     }
-    expect([...guianoPressed()].sort()).toEqual(['0', '4', '7']);
+    expect([...pitchOctPressed()].sort()).toEqual(['0', '4', '7']);
     expect(held()).toEqual([]);
     // E tapped again is taken off.
     await fingerDown(3, '4');
     await fingerUp(3, '4');
-    expect([...guianoPressed()].sort()).toEqual(['0', '7']);
+    expect([...pitchOctPressed()].sort()).toEqual(['0', '7']);
     await fingerDown(3, '4');
     await fingerUp(3, '4');
     // Strummed on C3-B3: the chord sounds together and the frets clear.
@@ -3190,7 +3190,7 @@ test('under Touch in Guitar chords a chord is fretted and drawn pressed, plucked
     expect(held()).toEqual([heldNote('guitar', 48), heldNote('guitar', 55), heldNote('guitar', 52)]);
     expect(play).not.toHaveBeenCalled();
     await fingerUp(4, 'string-48');
-    expect(guianoPressed()).toEqual([]);
+    expect(pitchOctPressed()).toEqual([]);
     for (const stop of stops) expect(stop).not.toHaveBeenCalled();
     // A second chord, A alone on C5-B5, ends the first.
     await fingerDown(5, '9');
@@ -3200,7 +3200,7 @@ test('under Touch in Guitar chords a chord is fretted and drawn pressed, plucked
   });
 });
 
-test('under Touch playing the guiano in Your turn grades nothing: the pass, the words and the hint are as they were', async () => {
+test('under Touch playing the PitchOct in Your turn grades nothing: the pass, the words and the hint are as they were', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderQuarters();
