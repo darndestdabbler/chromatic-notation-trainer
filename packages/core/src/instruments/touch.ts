@@ -269,6 +269,9 @@ function cellEdge(w: number, h: number, pressed: boolean, hinted: boolean, radiu
   );
 }
 
+/** A button's face, by its pitch class. */
+const faceOf = (pc: number) => (pc % 2 === 0 ? FACE.even : FACE.odd);
+
 /**
  * A pitch class's button drawer for a face, from the pack: what the face takes
  * from the pack and the key is worked out once, and each button is drawn in
@@ -279,7 +282,7 @@ function buttonDrawer(notation: Notation, face: TouchFace, key: Key, clip: strin
   const oneColour = new Set(heads.map((h) => h.color.toLowerCase())).size === 1;
   const allDiffer = new Set(heads.map((h) => `${h.shape} ${h.hollow} ${h.color.toLowerCase()}`)).size === 12;
   const letters = touchLetters(key);
-  return (pc: number, w: number, h: number, pressed: boolean, hinted: boolean, dimmed: boolean): string => {
+  return (pc: number, w: number, h: number): string => {
     const parts: string[] = [];
     if (face === "staff") {
       parts.push(`<g clip-path="url(#${clip})">${onStaff(notation, pc, w, h)}</g>`);
@@ -300,8 +303,7 @@ function buttonDrawer(notation: Notation, face: TouchFace, key: Key, clip: strin
       parts.push(head(notation, heads[pc], w / 2, h / 2, scale));
       if (!allDiffer) parts.push(letter(letters[pc], 0.08 * w, 0.28 * h, 0.24 * h, "#000000", "start"));
     }
-    const drawing = dimmed ? `<g opacity="${DIMMED_OPACITY}">${parts.join("")}</g>` : parts.join("");
-    return cellFace(w, h, pressed ? PRESSED_FILL : pc % 2 === 0 ? FACE.even : FACE.odd) + drawing + cellEdge(w, h, pressed, hinted);
+    return cellFace(w, h, faceOf(pc)) + parts.join("") + cellEdge(w, h, false, false);
   };
 }
 
@@ -327,8 +329,26 @@ function svgOf(cells: Cell[], defs: string, drawn: string[]): string {
 
 /** The set string's fill, the octave chosen. */
 const SET_FILL = "#6f5a3a";
+/** How much of a pressed button's drawing the pressed fill over it hides. */
+const PRESSED_TINT = 0.5;
 /** The octave mark's half width, as a share of a button's width. */
 const MARK = 0.1;
+
+/** A string's cell in its own units: round, its fill, and its octave's number. */
+function stringCell(s: PitchOct["strings"][number], fill: string, numberFill: string, pressed: boolean, hinted: boolean): string {
+  const { width: w, height: h } = s;
+  const radius = Math.min(w, h) / 2;
+  const size = 0.45 * Math.min(w, h);
+  return (
+    cellFace(w, h, fill, radius) +
+    letter(String(Math.floor(s.lowest / 12) - 1), w / 2, h / 2 + 0.35 * size, size, numberFill, "middle") +
+    cellEdge(w, h, pressed, hinted, radius)
+  );
+}
+
+/** A cell's drawing in its place, by its id: a pitch class, or string-<its C>. */
+const placed = (id: string, cell: Cell, drawing: string) =>
+  `<g id="pitch-oct-${id}" transform="translate(${n(cell.x)} ${n(cell.y)})">${drawing}</g>`;
 
 /**
  * The PitchOct drawn as one SVG from the pack, its buttons in a face: heads on
@@ -340,59 +360,13 @@ const MARK = 0.1;
  * or large heads, the head alone, with its letter in a corner unless the
  * pack's twelve heads all differ. Each cell of a string is round, named by
  * its octave's number; the octave mark is a small triangle where B meets C.
- * A pressed button or string has the pressed fill and the heavier outline;
- * the set string, the octave chosen, a dark fill on every cell of it; a
- * dimmed button its drawing faint, its face and outline as they are. The
- * hint, a written pitch, rings its pitch class's button and every cell of
- * the string whose octave holds it, where one does.
+ * The drawing stands: what is pressed, set, ringed or dimmed is drawn over it
+ * by pitchOctMarks.
  */
-export function pitchOctSvg(
-  pitchOct: PitchOct,
-  notation: Notation,
-  face: TouchFace,
-  options: {
-    key: Key;
-    pressed?: { pitchClasses?: number[]; strings?: number[] };
-    hint?: number;
-    /** The set string, by the C it starts on. */
-    set?: number;
-    /** The pitch classes whose buttons are dimmed. */
-    dimmed?: number[];
-  },
-): string {
+export function pitchOctSvg(pitchOct: PitchOct, notation: Notation, face: TouchFace, options: { key: Key }): string {
   const draw = buttonDrawer(notation, face, options.key, "pitch-oct-button");
-  const pressedButtons = new Set(options.pressed?.pitchClasses ?? []);
-  const pressedStrings = new Set(options.pressed?.strings ?? []);
-  const dimmed = new Set(options.dimmed ?? []);
-  const hint = options.hint;
-  const buttons = pitchOct.buttons.map(
-    (b) =>
-      `<g id="pitch-oct-${b.pitchClass}" transform="translate(${n(b.x)} ${n(b.y)})">` +
-      draw(
-        b.pitchClass,
-        b.width,
-        b.height,
-        pressedButtons.has(b.pitchClass),
-        hint !== undefined && pitchClass(hint) === b.pitchClass,
-        dimmed.has(b.pitchClass),
-      ) +
-      "</g>",
-  );
-  const strings = pitchOct.strings.map((s) => {
-    const { width: w, height: h } = s;
-    const radius = Math.min(w, h) / 2;
-    const pressed = pressedStrings.has(s.lowest);
-    const set = options.set === s.lowest;
-    const hinted = hint !== undefined && hint >= s.lowest && hint < s.lowest + 12;
-    const size = 0.45 * Math.min(w, h);
-    return (
-      `<g id="pitch-oct-string-${s.lowest}" transform="translate(${n(s.x)} ${n(s.y)})">` +
-      cellFace(w, h, pressed ? PRESSED_FILL : set ? SET_FILL : FACE.even, radius) +
-      letter(String(Math.floor(s.lowest / 12) - 1), w / 2, h / 2 + 0.35 * size, size, set && !pressed ? "#ffffff" : "#000000", "middle") +
-      cellEdge(w, h, pressed, hinted, radius) +
-      "</g>"
-    );
-  });
+  const buttons = pitchOct.buttons.map((b) => placed(String(b.pitchClass), b, draw(b.pitchClass, b.width, b.height)));
+  const strings = pitchOct.strings.map((s) => placed(`string-${s.lowest}`, s, stringCell(s, FACE.even, "#000000", false, false)));
   const m = MARK * pitchOct.buttons[0].width;
   const mark =
     `<g id="pitch-oct-mark" transform="translate(${n(pitchOct.mark.x)} ${n(pitchOct.mark.y)})">` +
@@ -402,5 +376,57 @@ export function pitchOctSvg(
     ...strings,
     mark,
   ]);
+}
+
+/**
+ * What is pressed, set, ringed or dimmed on the PitchOct, alone, as one SVG of
+ * pitchOctSvg's frame to be drawn over its drawing; a cell with no mark is not
+ * drawn. A pressed button has the pressed fill over its drawing and the
+ * heavier outline; a pressed string the pressed fill and the heavier outline;
+ * the set string, the octave chosen, a dark fill on every cell of it, its
+ * number in white; a dimmed button its face over its drawing, so the drawing
+ * shows faint. The hint, a written pitch, rings its pitch class's button and
+ * every cell of the string whose octave holds it, where one does.
+ */
+export function pitchOctMarks(
+  pitchOct: PitchOct,
+  options: {
+    pressed?: { pitchClasses?: number[]; strings?: number[] };
+    hint?: number;
+    /** The set string, by the C it starts on. */
+    set?: number;
+    /** The pitch classes whose buttons are dimmed. */
+    dimmed?: number[];
+  },
+): string {
+  const pressedButtons = new Set(options.pressed?.pitchClasses ?? []);
+  const pressedStrings = new Set(options.pressed?.strings ?? []);
+  const dimmed = new Set(options.dimmed ?? []);
+  const { hint } = options;
+  const buttons = pitchOct.buttons.flatMap((b) => {
+    const pc = b.pitchClass;
+    const [pressed, hinted, dim] = [pressedButtons.has(pc), hint !== undefined && pitchClass(hint) === pc, dimmed.has(pc)];
+    if (!pressed && !hinted && !dim) return [];
+    const { width: w, height: h } = b;
+    // Dimmed, the face (the pressed fill when pressed) hides all but DIMMED_OPACITY of the drawing; pressed, the pressed fill tints it.
+    const cover = dim
+      ? `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(CORNER * w)}" fill="${pressed ? PRESSED_FILL : faceOf(pc)}" fill-opacity="${n(1 - DIMMED_OPACITY)}"/>`
+      : pressed
+        ? `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(CORNER * w)}" fill="${PRESSED_FILL}" fill-opacity="${PRESSED_TINT}"/>`
+        : "";
+    return [placed(String(pc), b, cover + cellEdge(w, h, pressed, hinted))];
+  });
+  const strings = pitchOct.strings.flatMap((s) => {
+    const pressed = pressedStrings.has(s.lowest);
+    const set = options.set === s.lowest;
+    const hinted = hint !== undefined && hint >= s.lowest && hint < s.lowest + 12;
+    if (!pressed && !set && !hinted) return [];
+    const drawing =
+      pressed || set
+        ? stringCell(s, pressed ? PRESSED_FILL : SET_FILL, pressed ? "#000000" : "#ffffff", pressed, hinted)
+        : cellEdge(s.width, s.height, false, true, Math.min(s.width, s.height) / 2);
+    return [placed(`string-${s.lowest}`, s, drawing)];
+  });
+  return svgOf([...pitchOct.buttons, ...pitchOct.strings], "", [...buttons, ...strings]);
 }
 

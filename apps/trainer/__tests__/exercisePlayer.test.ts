@@ -123,6 +123,36 @@ test('a group plays Listen, then Your turn, in turn, on every instrument and rhy
   expect(practice(tickPass(quarters))).toEqual({ phase: 'your-turn', words: 'Your turn' });
 });
 
+test("togglePass stops on the group's other pass, from Listen and from Your turn, stopped and playing, and the loop carries on from it", () => {
+  const stopped = initialState(5, { ...QUARTERS });
+  // Stopped on Listen: to Your turn, still stopped, a new pass; and back.
+  const toYourTurn = run(stopped, { type: 'togglePass' });
+  expect(toYourTurn).toMatchObject({ status: 'stopped', group: 0, head: null, pass: stopped.pass + 1 });
+  expect(practice(toYourTurn).phase).toBe('your-turn');
+  expect(practice(run(toYourTurn, { type: 'togglePass' })).phase).toBe('listen');
+  // Playing Listen, a head lit: stopped on Your turn, nothing lit, the pass playing ended; Play plays Your turn, then Listen.
+  const listening = tickUntil(run(stopped, { type: 'play' }), IN + 1.5);
+  expect(listening.head).not.toBeNull();
+  const fromListen = run(listening, { type: 'togglePass' });
+  expect(fromListen).toMatchObject({ status: 'stopped', head: null, melodyHead: null, pass: listening.pass + 1 });
+  expect(practice(fromListen).phase).toBe('your-turn');
+  expect(timeline(fromListen, mandolin, RANGE)).toEqual([]);
+  expect(passesOf(run(fromListen, { type: 'play' }), 3)).toEqual(['your-turn', 'listen', 'your-turn']);
+  // Playing Your turn: stopped on Listen; Play plays Listen, then Your turn.
+  const yourTurn = tickPass(run(stopped, { type: 'play' }));
+  expect(practice(yourTurn).phase).toBe('your-turn');
+  const fromYourTurn = run(yourTurn, { type: 'togglePass' });
+  expect(fromYourTurn.status).toBe('stopped');
+  expect(practice(fromYourTurn).phase).toBe('listen');
+  expect(passesOf(run(fromYourTurn, { type: 'play' }), 3)).toEqual(['listen', 'your-turn', 'listen']);
+  // Paused and in Manual Touch it stops too.
+  expect(run(listening, { type: 'pause' }, { type: 'togglePass' }).status).toBe('stopped');
+  expect(run(stopped, { type: 'replayNote', cursor: { bar: 0, note: 1 } }, { type: 'togglePass' })).toMatchObject({
+    status: 'stopped',
+    head: null,
+  });
+});
+
 test('Listen sounds the notes and lights their heads in time, at full speed, with no beat markers', () => {
   // Two bars of quarters at 1x: a beat a second.
   let state = run(initialState(5, { ...QUARTERS }), { type: 'play' });

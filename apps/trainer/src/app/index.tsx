@@ -22,6 +22,7 @@ import {
   songs,
   pitchOctAt,
   pitchOctLayout,
+  pitchOctMarks,
   pitchOctSvg,
   type ExerciseParams,
   type Instrument,
@@ -318,18 +319,22 @@ export default function PracticeScreen() {
     [touch, wide, pitchOctWidth],
   );
   // The PitchOct played in the mode chosen (src/player/touches.ts), made anew when it changes: what is held, or in
-  // Guitar chords fretted until the pluck, is drawn pressed, the octave set drawn set, and nothing of it is graded.
+  // Strum fretted until the strum, is drawn pressed, the octave set drawn set, and nothing of it is graded.
   const touches = useMemo(() => pitchOctTouches(audioApiPort, stored.touchMode), [stored.touchMode]);
   const [held, setHeld] = useState(() => touches.pressed());
   useEffect(() => setHeld(touches.pressed()), [touches]);
   // The hint rings the lit note's button, and its string only where its octave is not the one set: a hint of the
   // pitch class alone, a MIDI number under every string, rings the button alone.
   const touchHint = hint ? (written - (written % 12) === held.octave ? written % 12 : written) : undefined;
+  // The PitchOct's drawing stands, made anew only for its layout, pack, face or key; what is pressed, set and ringed is
+  // drawn over it, a small drawing of its own, so as a head is lit the ring moves in the note's own time (Demo 11).
   const touchXml = useMemo(
-    () =>
-      pitchOct &&
-      pitchOctSvg(pitchOct, notation, stored.touchFace, { key: phrase.key, pressed: held, set: held.octave, hint: touchHint }),
-    [pitchOct, notation, stored.touchFace, phrase.key, held, touchHint],
+    () => pitchOct && pitchOctSvg(pitchOct, notation, stored.touchFace, { key: phrase.key }),
+    [pitchOct, notation, stored.touchFace, phrase.key],
+  );
+  const marksXml = useMemo(
+    () => pitchOct && pitchOctMarks(pitchOct, { pressed: held, set: held.octave, hint: touchHint }),
+    [pitchOct, held, touchHint],
   );
   /** Each finger that lands on the PitchOct or lifts from it, by its identifier, with its cell's side for the lockout. */
   const touchPitchOct = (e: GestureResponderEvent, lift: boolean) => {
@@ -350,7 +355,7 @@ export default function PracticeScreen() {
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
-  // With Touch, the guitar's too, for the PitchOct's plucked notes (none in piano mode; the guitar modes pluck).
+  // With Touch, the guitar's too, for the PitchOct's plucked notes (none in Strike; Pluck and Strum sound the guitar).
   useEffect(() => {
     if (touch) audioApiPort.preload(Object.values(BANKS.guitar));
   }, [touch]);
@@ -685,8 +690,7 @@ export default function PracticeScreen() {
         TOUCH_MODES.map((m) => (
           <ListItem
             key={m.id}
-            // "Piano mode", not "Piano": the list also offers the piano itself.
-            label={`${m.name} mode`}
+            label={`${m.name} (${m.like})`}
             selected={m.id === stored.touchMode}
             onPress={() => {
               setChoosingInstrument(false);
@@ -763,7 +767,17 @@ export default function PracticeScreen() {
       </View>
     </ScrollView>
   );
-  const instruction = <Text style={styles.instruction}>{words}</Text>;
+  // The pass's words change the pass at a tap, Listen to Your turn or back, stopping what is playing (Demo 11).
+  const other = practice(reduce(state, { type: 'togglePass' })).words;
+  const instruction = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={words}
+      accessibilityHint={`Stops and changes to ${other}`}
+      onPress={() => dispatch({ type: 'togglePass' })}>
+      <Text style={styles.instruction}>{words}</Text>
+    </Pressable>
+  );
   const fingeringPicture = (
     <View style={styles.fingering}>
       <SvgXml
@@ -794,6 +808,14 @@ export default function PracticeScreen() {
           testID="touch"
           accessibilityLabel="Touch: twelve note buttons in two rows of six, over the octave strings"
           xml={touchXml}
+          width={pitchOctWidth}
+          height={pitchOctWidth * aspect(touchXml)}
+        />
+        {/* The marks over the drawing, the same frame and size; the view above takes their touches. */}
+        <SvgXml
+          testID="touch-marks"
+          style={styles.touchMarks}
+          xml={marksXml!}
           width={pitchOctWidth}
           height={pitchOctWidth * aspect(touchXml)}
         />
@@ -1690,6 +1712,7 @@ const styles = StyleSheet.create({
   instruction: { fontSize: 16, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   pitchOct: { alignItems: 'center' },
+  touchMarks: { position: 'absolute', left: 0, top: 0 },
   graph: { position: 'absolute', top: 0 },
   digit: {
     position: 'absolute',

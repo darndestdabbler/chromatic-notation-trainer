@@ -6,6 +6,7 @@ import {
   PITCH_OCT_STRINGS,
   pitchOctAt,
   pitchOctLayout,
+  pitchOctMarks,
   pitchOctSvg,
   KITE_SEQUENCE,
   SLICE_WINDOW,
@@ -274,50 +275,62 @@ test("pitchOctSvg draws each cell of a string round and names it by its octave's
   );
 });
 
-test("pitchOctSvg's hint rings one button and every cell of its octave's string, and its button only outside the strings", () => {
+test("pitchOctSvg's drawing stands: the same whatever is pressed, set, ringed or dimmed, which it does not take", () => {
   for (const id of PACKS) {
-    const ringed = (hint: number) =>
-      pitchOctDrawings(pitchOctSvg(PITCH_OCT, notation(id), "staff", { key: C, hint }))
-        .filter(([, d]) => d.includes('class="hint"'))
-        .map(([key]) => key)
-        .sort();
-    assert.deepEqual(ringed(67), ["7", "string-60", "string-60"], id);
-    assert.deepEqual(ringed(84), ["0", "string-84"], id);
-    assert.deepEqual(ringed(96), ["0"], id);
-    assert.deepEqual(ringed(47), ["11"], id);
+    for (const face of FACES) {
+      const plain = pitchOctSvg(PITCH_OCT, notation(id), face, { key: C });
+      const marked = { key: C, pressed: { pitchClasses: [4], strings: [60] }, set: 72, hint: 64, dimmed: [9] };
+      // @ts-expect-error -- the drawing takes the key alone; the marks are pitchOctMarks'.
+      assert.equal(pitchOctSvg(PITCH_OCT, notation(id), face, marked), plain, `${id}, ${face}`);
+      assert.ok(!plain.includes('class="hint"'), `${id}, ${face}`);
+    }
   }
 });
 
-test("pitchOctSvg draws a pressed, a hinted and a dimmed button and a pressed and a set string apart, changing nothing else", () => {
-  for (const id of PACKS) {
-    const n = notation(id);
-    for (const face of FACES) {
-      const plain = pitchOctDrawings(pitchOctSvg(PITCH_OCT, n, face, { key: C }));
-      /** The drawings that differ from the plain PitchOct's, by id, and whether every other is the same. */
-      const changed = (options: Omit<Parameters<typeof pitchOctSvg>[3], "key">) => {
-        const drawn = pitchOctDrawings(pitchOctSvg(PITCH_OCT, n, face, { key: C, ...options }));
-        assert.deepEqual(drawn.map(([key]) => key), plain.map(([key]) => key));
-        return drawn.filter(([, d], i) => d !== plain[i][1]).map(([key]) => key);
-      };
-      const where = `${id}, ${face}`;
-      assert.deepEqual(changed({ pressed: { pitchClasses: [4], strings: [60] } }), ["4", "string-60", "string-60"], where);
-      assert.deepEqual(changed({ set: 72 }), ["string-72", "string-72"], where);
-      assert.deepEqual(changed({ set: 84 }), ["string-84"], where);
-      assert.deepEqual(changed({ dimmed: [4, 9] }), ["4", "9"], where);
-      const pressed = pitchOctDrawings(pitchOctSvg(PITCH_OCT, n, face, { key: C, pressed: { pitchClasses: [4] } }));
-      const hinted = pitchOctDrawings(pitchOctSvg(PITCH_OCT, n, face, { key: C, hint: 64 }));
-      const four = (drawn: [string, string][]) => drawn.find(([key]) => key === "4")![1];
-      assert.notEqual(four(hinted), four(plain), where);
-      assert.notEqual(four(hinted), four(pressed), where);
-      // A set string unlike a pressed one, and a dimmed button still drawn with its head or its letter.
-      const setDrawn = pitchOctDrawings(pitchOctSvg(PITCH_OCT, n, face, { key: C, set: 60 }));
-      const pressedString = pitchOctDrawings(pitchOctSvg(PITCH_OCT, n, face, { key: C, pressed: { strings: [60] } }));
-      const sixty = (drawn: [string, string][]) => drawn.find(([key]) => key === "string-60")![1];
-      assert.notEqual(sixty(setDrawn), sixty(pressedString), where);
-      const dimmed = four(pitchOctDrawings(pitchOctSvg(PITCH_OCT, n, face, { key: C, dimmed: [4] })));
-      const head = n.shapes[resolveHead(n, 4, "crotchet").shape].svgPath;
-      if (face === "letters") assert.match(dimmed, />E<\/text>/, where);
-      else assert.ok(dimmed.includes(head), where);
-    }
-  }
+/** The cells pitchOctMarks draws for some marks, by id, sorted. */
+const markedCells = (options: Parameters<typeof pitchOctMarks>[1]) =>
+  pitchOctDrawings(pitchOctMarks(PITCH_OCT, options))
+    .map(([key]) => key)
+    .sort();
+
+test("pitchOctMarks draws nothing when given nothing, in pitchOctSvg's own frame", () => {
+  const marks = pitchOctMarks(PITCH_OCT, {});
+  assert.deepEqual(pitchOctDrawings(marks), []);
+  const frame = (svg: string) => svg.match(/viewBox="([^"]+)"/)![1];
+  assert.equal(frame(marks), frame(pitchOctSvg(PITCH_OCT, notation("kite-4-369"), "staff", { key: C })));
+});
+
+test("pitchOctMarks' hint rings one button and every cell of its octave's string, and its button only outside the strings", () => {
+  const ringed = (hint: number) =>
+    pitchOctDrawings(pitchOctMarks(PITCH_OCT, { hint }))
+      .filter(([, d]) => d.includes('class="hint"'))
+      .map(([key]) => key)
+      .sort();
+  assert.deepEqual(ringed(67), ["7", "string-60", "string-60"]);
+  assert.deepEqual(ringed(84), ["0", "string-84"]);
+  assert.deepEqual(ringed(96), ["0"]);
+  assert.deepEqual(ringed(47), ["11"]);
+});
+
+test("pitchOctMarks holds a pressed, a hinted and a dimmed button and a pressed and a set string, each apart, and nothing else", () => {
+  assert.deepEqual(markedCells({ pressed: { pitchClasses: [4], strings: [60] } }), ["4", "string-60", "string-60"]);
+  assert.deepEqual(markedCells({ set: 72 }), ["string-72", "string-72"]);
+  assert.deepEqual(markedCells({ set: 84 }), ["string-84"]);
+  assert.deepEqual(markedCells({ dimmed: [4, 9] }), ["4", "9"]);
+  const cell = (options: Parameters<typeof pitchOctMarks>[1], id: string) =>
+    pitchOctDrawings(pitchOctMarks(PITCH_OCT, options)).find(([key]) => key === id)![1];
+  // A pressed button has the heavier outline and a hinted one the ring; a dimmed one its face over its drawing.
+  const pressed = cell({ pressed: { pitchClasses: [4] } }, "4");
+  const hinted = cell({ hint: 64 }, "4");
+  const dimmed = cell({ dimmed: [4] }, "4");
+  assert.notEqual(pressed, hinted);
+  assert.ok(!pressed.includes('class="hint"') && hinted.includes('class="hint"'));
+  assert.match(dimmed, /fill="#ececec" fill-opacity="0\.7"/);
+  assert.notEqual(dimmed, pressed);
+  // A set string, dark with its number in white, unlike a pressed one; both keep the octave's number.
+  const set = cell({ set: 60 }, "string-60");
+  const pressedString = cell({ pressed: { strings: [60] } }, "string-60");
+  assert.notEqual(set, pressedString);
+  assert.match(set, /fill="#ffffff"[^>]*>4<\/text>/);
+  assert.match(pressedString, />4<\/text>/);
 });

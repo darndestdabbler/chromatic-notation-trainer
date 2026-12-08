@@ -68,12 +68,18 @@ test("Touch and each face are kept and read back; an unknown face is heads on a 
   expect(readSettings(JSON.stringify({ touchFace: 3 })).touchFace).toBe('staff');
 });
 
-test("each of Touch's modes is kept and read back; Piano by default, and a mode not understood is Piano", async () => {
+test("each of Touch's modes is kept and read back; Strike by default, and a mode not understood is Strike", async () => {
   expect(TOUCH_MODES).toEqual([
-    { id: 'piano', name: 'Piano' },
-    { id: 'guitar', name: 'Guitar' },
-    { id: 'guitar-chords', name: 'Guitar chords' },
+    { id: 'piano', name: 'Strike', like: 'like a piano, one note at a time' },
+    { id: 'guitar', name: 'Pluck', like: 'like a unitar: fret a note, pluck a string' },
+    { id: 'guitar-chords', name: 'Strum', like: 'like a guitar: fret a chord, strum it' },
   ]);
+  // A mode kept under its stored value, from before the names changed, reads back as that mode.
+  for (const [touchMode, name] of [['piano', 'Strike'], ['guitar', 'Pluck'], ['guitar-chords', 'Strum']] as const) {
+    const kept = readSettings(JSON.stringify({ instrument: TOUCH, touchMode })).touchMode;
+    expect(kept).toBe(touchMode);
+    expect(TOUCH_MODES.find((m) => m.id === kept)!.name).toBe(name);
+  }
   for (const touchMode of ['piano', 'guitar', 'guitar-chords'] as const) {
     const { storage, items } = fakeStorage();
     await settingsStore(storage).update({ instrument: TOUCH, touchMode });

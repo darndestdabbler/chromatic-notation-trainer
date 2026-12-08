@@ -101,7 +101,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 87 | Piano mode on the screen, the thumbs' strings and the lockout (V11 S2) | no | 2026-12-08 |
 | 88 | Guitar mode, single notes and chords (V11 S3) | no | 2026-12-08 |
 | 89 | The instrument named PitchOct in code (V11 S4) | no | 2026-12-08 |
-| 90 | The crisper hint and the pass's toggle (V11 S5) | — | not declared |
+| 90 | The crisper hint and the pass's toggle (V11 S5) | no | 2026-12-08 |
 | 91 | Assistance on the PitchOct (V11 S6) | — | not declared |
 | 92 | Adaptive rhythm on the PitchOct (V11 S7) | — | not declared |
 | 93 | Demo 12 (V11 S8) | — | not declared |
@@ -682,3 +682,13 @@ Guitar mode, single notes and chords (V11 S3), the operator's choice of 2026-12-
 **Releasable: no.**
 
 Rename the two-thumb instrument from the guiano to the PitchOct in code, with behaviour and what players see (Touch) unchanged. In the core (packages/core/src/instruments/touch.ts and its exports in packages/core/src/index.ts) every name becomes PitchOct's (Guiano to PitchOct, GuianoSide to PitchOctSide, guianoLayout/guianoAt/guianoSvg to pitchOctLayout/pitchOctAt/pitchOctSvg, GUIANO_STRINGS to PITCH_OCT_STRINGS, and the rest alike), the drawing's guiano-... ids become pitch-oct-..., and the comments follow; its tests in packages/core/test/instruments/touch.test.ts follow the names. In the app, src/player/touches.ts (GuianoTarget, GuianoTouches, guianoTouches), src/app/index.tsx (its uses, the view's testID and style, its comments) and the comments in src/audio/soundBank.ts, src/settings/settingsStore.ts and tools/build-bank.mjs take the new name, with the jest tests in touches.test.ts, index.test.tsx and soundBank.test.ts following. No name, id or comment outside docs/ says guiano afterwards; the records of earlier sessions, transcripts, feedback forms and solution-plan decisions keep the old word as history.
+
+### Session 90 — The crisper hint and the pass's toggle (V11 S5)
+
+**Releasable: no.**
+
+Three changes from Demo 11 and the operator's choice of 2026-12-08. First, the crisper hint: in the core (packages/core/src/instruments/touch.ts) the PitchOct's drawing, pitchOctSvg, no longer takes what is pressed, set, ringed or dimmed, and a second function, pitchOctMarks, gives those marks alone as an SVG of the same frame to be drawn over it (exported from packages/core/src/index.ts); the app (src/app/index.tsx) keeps the standing drawing memoized on the layout, pack, face and key only and draws the marks over it, so as a head is lit only the small marks drawing changes and the ring moves in the note's own time. Second, the pass's words become a toggle: a new player action (src/player/exercisePlayer.ts) stops what is playing and goes to the group's other pass, Listen to Your turn or back, and the screen's pass words take a tap for it, so Play carries the loop on from the pass chosen. Third, Touch's modes are named by what the thumbs do: Piano becomes Strike, Guitar Pluck and Guitar chords Strum (src/settings/settingsStore.ts), each listed in the instrument list as its name with its comparison after it -- Strike (like a piano, one note at a time), Pluck (like a unitar: fret a note, pluck a string), Strum (like a guitar: fret a chord, strum it) -- the " mode" suffix gone, each mode keeping its sound and its stored value ('piano', 'guitar', 'guitar-chords'). Tests follow in touch.test.ts (core-unit) and exercisePlayer.test.ts, settingsStore.test.ts and index.test.tsx (app-check).
+
+**Amended after acceptance:**
+
+- 2026-12-08 — step 'app-marks': its files: touches.ts's comment names pitchOctSvg's pressed option, which is now pitchOctMarks' (claude-code (anthropic, claude-opus-5-5))

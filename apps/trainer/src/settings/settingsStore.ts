@@ -37,11 +37,14 @@ export const playedInstrument = (id: string): Instrument => INSTRUMENTS.find((i)
 
 const TOUCH_FACES: readonly TouchFace[] = ['staff', 'letters', 'heads'];
 
-/** How the PitchOct plays, each with its name in the instrument list. */
-export const TOUCH_MODES: readonly { id: TouchMode; name: string }[] = [
-  { id: 'piano', name: 'Piano' },
-  { id: 'guitar', name: 'Guitar' },
-  { id: 'guitar-chords', name: 'Guitar chords' },
+/**
+ * How the PitchOct plays, each named by what the thumbs do and listed in the instrument list with what it is like (the
+ * operator's choice of 2026-12-08); each keeps its stored id, so a mode already kept reads back the same.
+ */
+export const TOUCH_MODES: readonly { id: TouchMode; name: string; like: string }[] = [
+  { id: 'piano', name: 'Strike', like: 'like a piano, one note at a time' },
+  { id: 'guitar', name: 'Pluck', like: 'like a unitar: fret a note, pluck a string' },
+  { id: 'guitar-chords', name: 'Strum', like: 'like a guitar: fret a chord, strum it' },
 ];
 
 /** Follow the training program's series, or set the exercise's parameters directly. */
@@ -111,7 +114,7 @@ export interface Settings {
   instrument: string;
   /** The touch instrument's face: heads on a staff, letters or large heads. */
   touchFace: TouchFace;
-  /** How the PitchOct plays: struck like a piano, or fretted and plucked like a guitar, one note or a chord at a time. */
+  /** How the PitchOct plays: Strike, one note at a time; Pluck, a note fretted and plucked; or Strum, a chord fretted and strummed. */
   touchMode: TouchMode;
   /** The places the learner has marked "got it", in the program's order. */
   gotIt: Mark[];

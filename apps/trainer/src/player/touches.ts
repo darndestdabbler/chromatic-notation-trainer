@@ -46,7 +46,7 @@ export interface PitchOctTouches {
   down(id: number, target: PitchOctTarget): void;
   /** A touch lifts: in piano and guitar a button's ends its note. */
   up(id: number): void;
-  /** The held (in guitar chords, fretted) pitch classes and the held strings, as pitchOctSvg's pressed option takes them, and the octave set. */
+  /** The held (in guitar chords, fretted) pitch classes and the held strings, as pitchOctMarks' pressed option takes them, and the octave set. */
   pressed(): { pitchClasses: number[]; strings: number[]; octave: number };
 }
 

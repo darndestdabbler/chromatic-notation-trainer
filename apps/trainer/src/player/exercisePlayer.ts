@@ -118,6 +118,8 @@ export interface Entry {
 export type Action =
   | { type: 'play' }
   | { type: 'pause' }
+  /** A tap on the pass's words: stopped, from any status, on the group's other pass, Listen or Your turn. */
+  | { type: 'togglePass' }
   /** A note touched: into Manual Touch, from any status, the note lit. */
   | { type: 'replayNote'; cursor: Cursor }
   /** Back a group, or in a song two bars before `bar`, the bar the playhead is in (from 0), while one is heard. */
@@ -230,6 +232,15 @@ export function reduce(state: PlayerState, action: Action): PlayerState {
       return playing(state) ? state : { ...state, status: 'playing', ...UNLIT, pass: state.pass + 1 };
     case 'pause':
       return playing(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
+    case 'togglePass':
+      // The other pass of the pair, Listen and Your turn: Play plays it, and the loop carries on from it.
+      return {
+        ...state,
+        status: 'stopped',
+        played: state.played % 2 === 0 ? state.played + 1 : state.played - 1,
+        ...UNLIT,
+        pass: state.pass + 1,
+      };
     case 'replayNote': {
       // A new pass, so nothing more of the one playing is heard or lit; Play plays it again from its count-in.
       const { melody, ...cursor } = action.cursor;

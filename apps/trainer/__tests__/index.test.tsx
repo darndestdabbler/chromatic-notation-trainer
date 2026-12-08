@@ -2830,6 +2830,8 @@ test("a la carte the rhythm row offers the later series' rhythm types: each draw
 });
 /** The PitchOct's drawing, or none where it is not drawn. */
 const pitchOct = () => (screen.queryByTestId('touch')?.props as Drawn | undefined)?.xml;
+/** What is pressed, set and ringed on the PitchOct, drawn over it. */
+const pitchOctMarks = () => (screen.getByTestId('touch-marks').props as Drawn).xml;
 /** The PitchOct's buttons' pitch classes and its strings' Cs, as drawn. */
 function pitchOctParts(): { buttons: number[]; strings: number[] } {
   const xml = pitchOct() ?? '';
@@ -2952,7 +2954,7 @@ const fingeringMarked = () => {
 };
 /** The PitchOct's buttons and strings ringed as the hint, by their ids (a pitch class, or string-<its C>). */
 const touchHinted = () =>
-  pitchOct()!
+  pitchOctMarks()
     .split('<g id="pitch-oct-')
     .slice(1)
     .filter((cell) => cell.includes('class="hint"'))
@@ -3014,7 +3016,7 @@ test("under Touch the PitchOct rings the note heard's button in Listen, its stri
     expect(touchHinted()).toEqual(['5', 'string-60', 'string-60']);
     expect(touchHinted()).toEqual(ringFor(65, 72));
     // The set string's dark fill (touch.ts's SET_FILL), on both its cells and nowhere else.
-    const set = pitchOct()!
+    const set = pitchOctMarks()
       .split('<g id="pitch-oct-')
       .slice(1)
       .filter((cell) => cell.includes('fill="#6f5a3a"'))
@@ -3024,6 +3026,66 @@ test("under Touch the PitchOct rings the note heard's button in Listen, its stri
     expect(instruction().props.children).toBe('Your turn');
     expect(measure().highlighted).toHaveLength(1);
     expect(touchHinted()).toEqual([]);
+  });
+});
+
+test("a tap on the pass's words changes Listen to Your turn and back, stopping what is playing, and Play plays the pass chosen", async () => {
+  await renderQuarters();
+  const words = () => instruction().props.children;
+  /** Advances the fake clock `ms` a second at a time, so each pass is rendered before its frames tick it. */
+  const along = async (ms: number) => {
+    for (let left = ms; left > 0; left -= 1000) await advance(Math.min(1000, left));
+  };
+  // Stopped: each tap changes the pass, and nothing plays.
+  expect(words()).toBe('Listen');
+  await press('Listen');
+  expect(words()).toBe('Your turn');
+  await press('Your turn');
+  expect(words()).toBe('Listen');
+  await press('Listen');
+  expect(button('Play')).toBeTruthy();
+  // Play plays Your turn, then the loop carries on into Listen.
+  await press('Play');
+  await along(scaleHeard(0, 0) + 20);
+  expect(words()).toBe('Your turn');
+  expect(button('Pause')).toBeTruthy();
+  await along(scaleHeard(1, 0) - scaleHeard(0, 0));
+  expect(words()).toBe('Listen');
+  // Playing Listen, a tap stops it, every sound it set cancelled, on Your turn.
+  await press('Listen');
+  expect(button('Play')).toBeTruthy();
+  expect(words()).toBe('Your turn');
+  expect(cancels.every((cancel) => cancel.mock.calls.length > 0)).toBe(true);
+  // Playing Your turn, a tap stops it on Listen, and Play plays Listen: its first note sounds.
+  await press('Play');
+  await along(scaleHeard(0, 1));
+  expect(words()).toBe('Your turn');
+  await press('Your turn');
+  expect(button('Play')).toBeTruthy();
+  expect(words()).toBe('Listen');
+  play.mockClear();
+  await press('Play');
+  await along(scaleHeard(0, 0) + 20);
+  expect(words()).toBe('Listen');
+  expect(play.mock.calls.length).toBeGreaterThan(0);
+});
+
+test("under Touch through a Listen pass the PitchOct's drawing is given to the screen once, and the ring is on each note's button at that note's time", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderQuarters();
+    const drawings = new Set([pitchOct()]);
+    await press('Play');
+    for (let beat = 0; beat < 8; beat++) {
+      // Just before the note is heard the ring is still on the note before (the first note's, before the first).
+      await advance(scaleHeard(0, beat) - 20 - (beat === 0 ? 0 : scaleHeard(0, beat - 1) + 20));
+      expect(touchHinted()).toEqual(ringFor(SCALE()[Math.max(0, beat - 1)]));
+      await advance(40);
+      expect(instruction().props.children).toBe('Listen');
+      expect(touchHinted()).toEqual(ringFor(SCALE()[beat]));
+      drawings.add(pitchOct());
+    }
+    expect(drawings.size).toBe(1);
   });
 });
 
@@ -3064,7 +3126,7 @@ const fingerDown = (id: number, cell: string) => fireEvent(screen.getByTestId('p
 const fingerUp = (id: number, cell: string) => fireEvent(screen.getByTestId('pitchOct'), 'touchEnd', pitchOctTouch(id, cell));
 /** The PitchOct's cells drawn pressed, by their ids: the pressed colour's heavier outline. */
 const pitchOctPressed = () =>
-  pitchOct()!
+  pitchOctMarks()
     .split('<g id="pitch-oct-')
     .slice(1)
     .filter((cell) => cell.includes(`stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"`))
@@ -3136,23 +3198,27 @@ test('under Touch each held button and string is drawn pressed, and nothing once
   });
 });
 
-test("Touch's modes are offered in the instrument list with Touch chosen, Piano mode chosen at first, and the mode chosen is kept", async () => {
+test("Touch's modes are offered in the instrument list with Touch chosen, each with what it is like, Strike chosen at first, and the mode chosen is kept", async () => {
+  const STRIKE = 'Strike (like a piano, one note at a time)';
+  const PLUCK = 'Pluck (like a unitar: fret a note, pluck a string)';
+  const STRUM = 'Strum (like a guitar: fret a chord, strum it)';
   await renderPractice();
   await press('Instrument: Piano');
-  expect(screen.queryByRole('button', { name: 'Guitar mode' })).toBeNull();
+  expect(screen.queryByRole('button', { name: PLUCK })).toBeNull();
   await press('Touch');
   await press('Instrument: Touch');
-  for (const name of ['Piano mode', 'Guitar mode', 'Guitar chords mode']) {
-    expect(button(name).props.accessibilityState).toMatchObject({ selected: name === 'Piano mode' });
+  for (const name of [STRIKE, PLUCK, STRUM]) {
+    expect(button(name).props.accessibilityState).toMatchObject({ selected: name === STRIKE });
   }
-  await press('Guitar chords mode');
+  expect(screen.queryByRole('button', { name: / mode$/ })).toBeNull();
+  await press(STRUM);
   expect(settings.get().touchMode).toBe('guitar-chords');
   await press('Instrument: Touch');
-  expect(button('Guitar chords mode').props.accessibilityState).toMatchObject({ selected: true });
-  expect(button('Piano mode').props.accessibilityState).toMatchObject({ selected: false });
+  expect(button(STRUM).props.accessibilityState).toMatchObject({ selected: true });
+  expect(button(STRIKE).props.accessibilityState).toMatchObject({ selected: false });
 });
 
-test('under Touch in Guitar mode a held button frets and a string plucks its note from the guitar bank', async () => {
+test('under Touch in Pluck a held button frets and a string plucks its note from the guitar bank', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
     await renderPractice();
@@ -3168,7 +3234,7 @@ test('under Touch in Guitar mode a held button frets and a string plucks its not
   });
 });
 
-test('under Touch in Guitar chords a chord is fretted and drawn pressed, plucked by a string from the guitar bank, and cleared; the next pluck ends it', async () => {
+test('under Touch in Strum a chord is fretted and drawn pressed, plucked by a string from the guitar bank, and cleared; the next pluck ends it', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar-chords' }));
     await renderPractice();
