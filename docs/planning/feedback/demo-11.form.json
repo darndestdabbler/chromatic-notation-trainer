@@ -879,14 +879,16 @@
           "fieldLabel": "The one change that matters most next",
           "fieldType": "textarea",
           "rows": 3,
-          "helpText": "V11 lays out each instrument for the landscape strip and the portrait screen; say what should come first, or what must be fixed before it."
+          "helpText": "V11 lays out each instrument for the landscape strip and the portrait screen; say what should come first, or what must be fixed before it.",
+          "value": "Guiano modes, with piano mode by default. Moving between the piano sound and the guitar sound was awkward; that might be because I am still learning, but people will have to ramp up, so it should stay a piano sound at first.\n\n- Piano mode (default, easiest): the strings are an octave toggle set (one lit, it stays until another is tapped) and the pitch buttons create the sound, with the piano. The hint shows when there is an octave change: it rings the octave the next note needs.\n- Guitar mode (more advanced, later): the pitch buttons are like depressed frets and the strings play the sound. This is the mode where string bending would go.\n- Expert mode (maybe, later): switching back and forth, as the guiano does today."
         },
         {
           "fieldId": "anything-else",
           "fieldLabel": "Anything else",
           "fieldType": "textarea",
           "rows": 4,
-          "helpText": "Something not covered above, or an idea for later."
+          "helpText": "Something not covered above, or an idea for later.",
+          "value": "On the phone it isn't too bad; it needs refining a little. Most other things look pretty good.\n\n1. Holding a string down works for several seconds, but then I have to press it again. (Claude's guess, unconfirmed: the portrait screen scrolls, and the scroll view takes over a held thumb that drifts.)\n2. In Listen with the guiano there is a bit of a lag between when the note is played and when the note and octave are highlighted. It needs to be crisper.\n3. Speed of scrolling is an issue. For the guiano, two rhythm modes: fixed, and adaptive, which pauses until I hit the right note. Ideally adaptive mode keeps score of how accurately I played the notes and the rhythm, and when I am really close, switches to fixed mode at a slow speed and then faster and faster. (Claude: this changes the brief's 'grades nothing' scope for 1.0, so session 86 should put it to me for approval.)\n4. Nit: there is no way to toggle between Listen and Your turn. Maybe the label should be a toggle.\n5. Bug: switching to the mandolin on Mary Had a Little Lamb raised an error, '48 is outside Mandolin's range'. (Claude found the cause: for one render the song's notes are still the piano's while the fingering picture is the mandolin's, apps/trainer/src/app/index.tsx.)\n6. Bug: on the phone, a toast at start-up: 'Uncaught (in promise, id: 0) Error: Cannot decode audio data: unsupported or invalid audio format'. The notes played and I heard the sound. (Claude: all 38 sample files are valid; one of the roughly 30 decodes started at once fails in the library, and that sample stays failed until restart.)\n7. Later, not now: bending strings by nudging buttons up or down, in guitar mode; a pretty cool guitar effect.\n\nSetup note: the phone's development build failed at first on Windows' path-length limit (react-native-audio-api's native build, CMake 3.22.1's ninja). It built with CMake 4.1.2, set as cmake.dir in apps/trainer/android/local.properties. The README's phone steps should say so."
         }
       ]
     }
