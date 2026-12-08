@@ -658,3 +658,9 @@ Write Demo 11 (V10 S10). docs/planning/feedback.md gains a dated Demo 11 heading
 **Releasable: no.**
 
 The two-thumb guiano in the core (V11 S1), from the operator's consultation of 2026-12-07 (The guiano for two thumbs in docs/planning/solution-plan.md). In packages/core/src/instruments/touch.ts, guianoLayout takes a layout, `loop` (the operator's hollow loop, three rows, a column of the same strings on each outer edge) or `rows` (Sol's two rows of six over one row of strings), in place of session 82's grid: in both the twelve buttons run in a loop, each beside the next and B beside C, split six and six by a gap a quarter of a button wide, and the layout gives the place of the octave mark at the meeting of B and C. The default strings become four, C3-B3 to C6-B6. guianoAt gives a point to the nearest button or string within a quarter of a button's width, and nothing beyond. guianoSvg draws both layouts from the pack, the buttons in the three faces as now, each string round and named by its octave's number, the octave mark a small triangle, and beside pressed and the hint's ring a string drawn set (every cell of it) and a button drawn dimmed (faint, its outline and head still seen). Tests in packages/core/test/instruments/touch.test.ts replace the grid's. The app (apps/trainer/src/app/index.tsx) keeps drawing and playing the guiano on the new core, in the `loop` layout until session 87 makes the layout a setting, its tests in apps/trainer/__tests__/index.test.tsx following the four strings and the loop's two columns of them.
+
+### Session 87 — Piano mode on the screen (V11 S2)
+
+**Rolled back:**
+
+- 2026-12-08 — session 87 — Rollback to Start of This Session from the Work Explorer (operator)
