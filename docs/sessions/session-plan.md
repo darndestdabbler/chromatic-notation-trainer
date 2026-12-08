@@ -2634,15 +2634,19 @@ operator sees as a lesson in itself.
    tests in `exercisePlayer.test.ts` and `index.test.tsx` (suite
    `app-check`): the tap from each pass, stopped and playing; the loop
    carries on from the pass chosen.
-4. Guitar mode renamed *Unitar* (the operator's choice of 2026-12-08,
-   after session 88: one fretted note plucked at a time is a one-string
-   instrument's way, and only *Guitar chords* plays as a guitar does).
-   App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the mode's
-   name, and its entry in the instrument list, *Unitar*; it keeps the
-   guitar's bank, and its stored value `'guitar'`, so a setting already
-   kept reads back the same. Jest tests in `settingsStore.test.ts` and
-   `index.test.tsx` (suite `app-check`) follow the name, and a stored
-   `'guitar'` still reads back as Unitar.
+4. The modes named by what the thumbs do (the operator's choice of
+   2026-12-08, after session 88): *Piano* becomes *Strike*, *Guitar*
+   *Pluck* and *Guitar chords* *Strum*, each listed with the comparison
+   after it: Strike (like a piano, one note at a time), Pluck (like a
+   unitar: fret a note, pluck a string), Strum (like a guitar: fret a
+   chord, strum it). No product's name is used. App
+   `src/settings/settingsStore.ts` and `src/app/index.tsx`: the names and
+   the instrument list's entries, the " mode" suffix gone; each mode keeps
+   its sound and its stored value (`'piano'`, `'guitar'`,
+   `'guitar-chords'`), so a setting already kept reads back the same.
+   Jest tests in `settingsStore.test.ts` and `index.test.tsx` (suite
+   `app-check`) follow the names, and each stored value still reads back
+   as its mode.
 
 ### Session 90: Assistance on the guiano (V11 S5)
 
