@@ -1,0 +1,390 @@
+// The test oracle: a phrase engraved by the LilyPond engine, read back as
+// one record per notehead. The music is wrapped in a score that includes the
+// pack's .ly export and the engine's cnb/test-ids.ly, engraved to SVG, and
+// harvested with the engine's tools/harvest_svg.py.
+//
+//   node tools/oracle.mjs <music.ly> [--pack <dir>] [--lilypond <exe>]
+//
+// prints the records as JSON. <music.ly> holds the music only, as the core's
+// printPhrase writes it (`\time 4/4 \key c \major c'4 c'4 | ...`).
+//
+// The engine checkout is CNB_ENGINE, else ../lilypond-chromatic-notation-base
+// beside this repository; Python is CNB_PYTHON, else `python` on Windows and
+// `python3` elsewhere. The harvest records a head's colour but not whether
+// it is hollow, so that is read from the SVG: the engine draws a hollow
+// head's cut-out inside the head's element, as a path in white (the
+// config's falseHollow) or as a second subpath of the head's own path.
+//
+// `engraving` gives, from the same one engraving, the noteheads and the
+// preamble the engine draws before the first bar: the clef and the key
+// signature, read from their elements' SVG (see its comment).
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const KITE = join(ROOT, "packages", "core", "fixtures", "packs", "kite-4-369");
+const TIMEOUT_MS = 300_000;
+
+/**
+ * The noteheads LilyPond engraves for `music` with the pack's include, in
+ * the order of the harvest: { measure, beat, midi, duration, vertical,
+ * color, hollow, copies, width }. `vertical` is the head's centre on the
+ * staff, 0 at the bottom line and 1 at the top; `color` is "#rrggbb";
+ * `duration` is LilyPond's log (0 whole, 1 half, 2 quarter, 3 eighth).
+ * `copies` is the horizontal place of each head the notehead draws, left to
+ * right (a repeat-mode note is one notehead whose stencil holds its heads),
+ * and `width` one head's width, both in the SVG's units inside the
+ * notehead's element.
+ */
+export function oracle(music, options = {}) {
+  return engraving(music, options).heads;
+}
+
+/**
+ * The noteheads as `oracle` gives them and the preamble the engine draws on
+ * the first system, from one engraving: { heads, clef, keySignature }.
+ *
+ * `clef` is null where none is engraved, else { digits }, left to right,
+ * each { digit, left, baseline, size }: its left edge in staff spaces from
+ * the staff's start, its baseline on the staff as `vertical` is given (0 the
+ * bottom line, 1 the top), and its font size as scaled upright, in staff
+ * spaces. The engine draws the dozenal clef as text, each digit scaled,
+ * which the harvest's bbox does not measure, so each digit is read from its
+ * element's translation and scale. The SVG names the face (`serif`) but not
+ * its ink, so a digit's top is not read.
+ *
+ * `keySignature` is null where none is engraved, else { heads, separator }:
+ * each head { vertical, across, color, hollow }, its centre on the staff, its
+ * place across in staff spaces from the first head's centre, its colour as
+ * "#rrggbb" and whether it is hollow; `separator` null where none is drawn,
+ * else { across, bottom, top, color }, its line's place across as a head's,
+ * and its ends on the staff.
+ */
+export function engraving(music, options = {}) {
+  const { harvested, svg } = engrave(music, options);
+  return {
+    heads: harvested.elements
+      .filter((e) => e.type === "notehead")
+      .map((e) => ({
+        measure: Number(e.data.measure),
+        beat: Number(e.data.beat),
+        midi: Number(e.data.midi),
+        duration: Number(e.data.duration),
+        vertical: centreOnStaff(e, harvested.systems, elementSvg(svg, e.id)),
+        color: hex(e.visual.color),
+        hollow: isHollow(elementSvg(svg, e.id)),
+        ...headPlaces(elementSvg(svg, e.id)),
+      })),
+    ...preamble(harvested, svg),
+  };
+}
+
+/** `music` engraved with the pack's include: the harvest and the SVG it was read from. */
+function engrave(music, options) {
+  // Every path is made absolute here, because the commands run in a
+  // temporary directory; a bare command name is left to PATH.
+  const pack = resolve(options.pack ?? KITE);
+  const lilypond = command(options.lilypond ?? "lilypond");
+  const engine = resolve(options.engine ?? process.env.CNB_ENGINE ?? join(ROOT, "..", "lilypond-chromatic-notation-base"));
+  const python = command(options.python ?? process.env.CNB_PYTHON ?? (process.platform === "win32" ? "python" : "python3"));
+  const harvester = join(engine, "tools", "harvest_svg.py");
+  if (!existsSync(harvester)) {
+    throw new Error(`no engine checkout at ${engine} (set CNB_ENGINE): ${harvester} is missing`);
+  }
+  const { lilypondInclude } = JSON.parse(readFileSync(join(pack, "manifest.json"), "utf8"));
+
+  const dir = mkdtempSync(join(tmpdir(), "cnt-oracle-"));
+  try {
+    const score = join(dir, "score.ly");
+    writeFileSync(
+      score,
+      [
+        '\\version "2.24.2"',
+        `\\include "${lilypondInclude}"`,
+        '\\include "cnb/test-ids.ly"',
+        `{ ${music} }`,
+        "",
+      ].join("\n"),
+    );
+    // The pack first: the engine checkout keeps an older Kite export of the
+    // same name at its root, which would otherwise be included in its place.
+    run(lilypond, ["-dbackend=svg", "-dno-point-and-click", "-I", pack, "-I", engine, "-o", join(dir, "score"), score], dir);
+    const svgPath = join(dir, "score.svg");
+    if (!existsSync(svgPath)) throw new Error(`LilyPond wrote no ${svgPath} (a score of more than one page?)`);
+    return { harvested: JSON.parse(run(python, [harvester, svgPath], dir)), svg: readFileSync(svgPath, "utf8") };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * The first system's clef and key signature (see `engraving`). Places
+ * across are in staff spaces, the SVG's units per staff space being the
+ * scale LilyPond draws the first notehead's glyph at; the staff starts where
+ * its first line starts (its translation and x1, inside the line's round cap).
+ */
+function preamble(harvested, svg) {
+  const [system] = harvested.systems;
+  const onStaff = (y) => (system.bottom_line_y - y) / system.staff_height;
+  const firstHead = harvested.elements.find((e) => e.type === "notehead");
+  const space = firstHead ? Number(/scale\(([-\d.]+),/.exec(elementSvg(svg, firstHead.id))?.[1]) : NaN;
+  if (!(space > 0)) throw new Error("no notehead's scale in the SVG to give the staff space");
+  const staff = /translate\(([-\d.]+),[^)]*\)">\s*<line[^>]*\sx1="([-\d.]+)"/.exec(elementSvg(svg, "staff-symbol"));
+  if (!staff) throw new Error("the staff symbol has no translated line");
+  const staffStart = Number(staff[1]) + Number(staff[2]);
+  const first = (type) => harvested.elements.find((e) => e.type === type && e.data.measure === "1");
+
+  let clef = null;
+  const clefElement = first("clef");
+  if (clefElement) {
+    const digits = [
+      ...elementSvg(svg, clefElement.id).matchAll(
+        /<g transform="scale\(([-\d.]+),\s*([-\d.]+)\)">\s*<g transform="translate\(([-\d.]+),\s*([-\d.]+)\)">\s*<text[^>]*font-size="([\d.]+)"[^>]*>\s*<tspan>([^<]*)<\/tspan>/g,
+      ),
+    ]
+      .map(([, sx, sy, tx, ty, size, digit]) => ({
+        digit,
+        left: (sx * tx - staffStart) / space,
+        baseline: onStaff(sy * ty),
+        size: (size * sy) / space,
+      }))
+      .sort((a, b) => a.left - b.left);
+    if (digits.length === 0) throw new Error("the clef's element holds no scaled text");
+    clef = { digits };
+  }
+
+  let keySignature = null;
+  const keyElement = first("key-signature");
+  if (keyElement) {
+    // The engine draws the signature's stencil twice over, the same heads and
+    // separator at the same places: each is kept once.
+    const element = elementSvg(svg, keyElement.id);
+    const seen = new Set();
+    const drawn = heads(element).filter((h) => {
+      const place = `${h.x} ${h.y} ${h.color}`;
+      return !seen.has(place) && Boolean(seen.add(place));
+    });
+    if (drawn.length === 0) throw new Error("the key signature's element holds no translated head");
+    const [{ x: x0 }] = drawn;
+    const line = glyphs(element).find((g) => g.tag === "line");
+    const attribute = (name) => Number(new RegExp(`\\s${name}="([-\\d.]+)"`).exec(line.attributes)[1]);
+    keySignature = {
+      heads: drawn.map(({ x, y, color, hollow }) => ({ vertical: onStaff(y), across: (x - x0) / space, color, hollow })),
+      separator: line
+        ? {
+            across: (line.sx * (line.tx + attribute("x1")) - x0) / space,
+            bottom: onStaff(line.sy * (line.ty + Math.max(attribute("y1"), attribute("y2")))),
+            top: onStaff(line.sy * (line.ty + Math.min(attribute("y1"), attribute("y2")))),
+            color: hex(line.color),
+          }
+        : null,
+    };
+  }
+  return { clef, keySignature };
+}
+
+/**
+ * A head's centre on its staff, 0 at the bottom line and 1 at the top: the
+ * centre of its first head's drawn outline, its curves' extremes included,
+ * on the system that holds its measure. The harvest's own
+ * staff_relative.vertical is the head's origin, which the engine puts at the
+ * shape's pitch point rather than its centre, on whichever system's staff is
+ * nearest, which for a head far below its staff can be the next system's;
+ * and the harvest's bbox spans a curve's control points, which for a
+ * lopsided outline (Oval-4-369's ellipse) are not centred on the curve.
+ */
+function centreOnStaff(e, systems, element) {
+  const system = systems.find((s) => e.data.measure in s.measures);
+  if (!system) throw new Error(`no system in the harvest holds measure ${e.data.measure}`);
+  const [head] = heads(element);
+  if (!head) throw new Error(`notehead ${e.id} holds no translated head`);
+  return (system.bottom_line_y - head.y) / system.staff_height;
+}
+
+/**
+ * An element's glyphs: each a coloured group, in a scaled one or not,
+ * holding a translated path or line, as LilyPond draws a head, a key
+ * signature's head or its separator: { sx, sy, color, tx, ty, tag, attributes }.
+ */
+function glyphs(element) {
+  return [
+    ...element.matchAll(
+      /(?:<g transform="scale\(([-\d.]+),\s*([-\d.]+)\)">\s*)?<g color="([^"]*)">\s*<g transform="translate\(([-\d.]+),\s*([-\d.]+)\)">\s*<(path|line)\b([^>]*)>/g,
+    ),
+  ].map(([, sx, sy, color, tx, ty, tag, attributes]) => ({
+    sx: Number(sx ?? 1),
+    sy: Number(sy ?? 1),
+    color,
+    tx: Number(tx),
+    ty: Number(ty),
+    tag,
+    attributes,
+  }));
+}
+
+/**
+ * The heads an element draws, left to right as drawn: each a glyph's path
+ * that is not white, { x, y, width, color, hollow, glyph }, its centre and
+ * width in the SVG's units, its colour as "#rrggbb". A false-hollow head's
+ * white cut-out repeats its head's translation; a true hollow is a second
+ * subpath of the head's own path.
+ */
+function heads(element) {
+  const all = glyphs(element);
+  const white = all.filter((g) => WHITE.test(`color="${g.color}"`));
+  return all
+    .filter((g) => g.tag === "path" && !white.includes(g))
+    .map((g) => {
+      const d = /\sd="([^"]*)"/.exec(g.attributes)[1];
+      const b = pathBounds(d);
+      return {
+        x: g.sx * (g.tx + (b.left + b.right) / 2),
+        y: g.sy * (g.ty + (b.top + b.bottom) / 2),
+        width: g.sx * (b.right - b.left),
+        color: hex(g.color),
+        hollow: (d.match(/[Mm]/g) ?? []).length > 1 || white.some((w) => w.tx === g.tx && w.ty === g.ty),
+        glyph: g,
+      };
+    });
+}
+
+/**
+ * The extent of a path as LilyPond writes it (absolute M, L and C, and Z),
+ * each cubic curve's extremes included, not its control points:
+ * { left, right, top, bottom }, top the least y.
+ */
+function pathBounds(d) {
+  const xs = [];
+  const ys = [];
+  let at = [0, 0];
+  for (const [, op, args] of d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)) {
+    const n = (args.match(/-?[\d.]+(?:e-?\d+)?/gi) ?? []).map(Number);
+    if (op === "M" || op === "L") {
+      for (let i = 0; i + 1 < n.length; i += 2) {
+        at = [n[i], n[i + 1]];
+        xs.push(at[0]);
+        ys.push(at[1]);
+      }
+    } else if (op === "C") {
+      for (let i = 0; i + 5 < n.length; i += 6) {
+        const points = [at, [n[i], n[i + 1]], [n[i + 2], n[i + 3]], [n[i + 4], n[i + 5]]];
+        for (const [axis, out] of [[0, xs], [1, ys]]) {
+          const [p0, p1, p2, p3] = points.map((p) => p[axis]);
+          // Where the curve's derivative along the axis is zero, inside the segment, and its end.
+          const a = 3 * (-p0 + 3 * p1 - 3 * p2 + p3);
+          const b = 6 * (p0 - 2 * p1 + p2);
+          const c = 3 * (p1 - p0);
+          const roots =
+            Math.abs(a) < 1e-12
+              ? Math.abs(b) < 1e-12 ? [] : [-c / b]
+              : b * b - 4 * a * c < 0
+                ? []
+                : [1, -1].map((s) => (-b + s * Math.sqrt(b * b - 4 * a * c)) / (2 * a));
+          for (const t of [...roots.filter((t) => t > 0 && t < 1), 1]) {
+            const u = 1 - t;
+            out.push(u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3);
+          }
+        }
+        at = points[3];
+      }
+    } else if (op !== "Z" && op !== "z") {
+      throw new Error(`a path command the oracle does not read: ${op}`);
+    }
+  }
+  if (xs.length === 0) throw new Error("a path with no points");
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+}
+
+/** A command as given if it is a bare name, looked up on PATH; else its absolute path. */
+function command(name) {
+  return basename(name) === name ? name : resolve(name);
+}
+
+function run(command, args, cwd) {
+  try {
+    return execFileSync(command, args, {
+      cwd,
+      encoding: "utf8",
+      maxBuffer: 1 << 26,
+      timeout: TIMEOUT_MS,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch (error) {
+    const output = [error.stdout, error.stderr].filter(Boolean).join("\n").trim();
+    throw new Error(`${command} ${args.join(" ")} failed: ${error.message}${output ? `\n${output}` : ""}`);
+  }
+}
+
+/** "rgb(80.0000%, 47.4510%, 65.4902%)" as "#cc79a7". */
+function hex(color) {
+  const match = /^rgba?\(\s*([\d.]+)%\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/.exec(color ?? "");
+  if (!match) throw new Error(`unexpected colour in the harvest: ${color}`);
+  return "#" + match.slice(1, 4).map((p) => Math.round(Number(p) * 2.55).toString(16).padStart(2, "0")).join("");
+}
+
+/** A tagged element's SVG: its <g id="..."> and everything up to the </g> closing it. */
+function elementSvg(svg, id) {
+  const start = svg.indexOf(`<g id="${id}"`);
+  if (start < 0) throw new Error(`no <g id="${id}"> in the SVG`);
+  const tags = /<(\/?)g\b[^>]*?(\/?)>/g;
+  tags.lastIndex = start;
+  let depth = 0;
+  for (let tag; (tag = tags.exec(svg)); ) {
+    if (tag[2]) continue; // <g/> opens and closes
+    depth += tag[1] ? -1 : 1;
+    if (depth === 0) return svg.slice(start, tags.lastIndex);
+  }
+  throw new Error(`<g id="${id}"> is not closed in the SVG`);
+}
+
+const WHITE = /color="rgba?\(\s*100(?:\.0+)?%\s*,\s*100(?:\.0+)?%\s*,\s*100(?:\.0+)?%/;
+
+function isHollow(element) {
+  if (WHITE.test(element)) return true;
+  return [...element.matchAll(/\sd="([^"]*)"/g)].some((m) => (m[1].match(/[Mm]/g) ?? []).length > 1);
+}
+
+/**
+ * The heads a notehead's element draws: each head is a coloured group holding
+ * a translated path, so its place is the translation's x; a false-hollow
+ * head's white cut-out repeats its head's translation and is skipped. The
+ * width is the x extent of the first head's path, whose commands LilyPond
+ * writes with absolute coordinates.
+ */
+function headPlaces(element) {
+  const heads = [
+    ...element.matchAll(/<g color="([^"]*)">\s*<g transform="translate\(([-\d.]+),\s*[-\d.]+\)">\s*<path[^>]*\sd="([^"]*)"/g),
+  ].filter((m) => !WHITE.test(`color="${m[1]}"`));
+  if (heads.length === 0) throw new Error("a notehead's element holds no translated head");
+  const xs = [...heads[0][3].matchAll(/[A-Za-z]([^A-Za-z]*)/g)].flatMap((c) =>
+    (c[1].trim().match(/-?[\d.]+/g) ?? []).map(Number).filter((_, i) => i % 2 === 0),
+  );
+  return {
+    copies: heads.map((m) => Number(m[2])).sort((a, b) => a - b),
+    width: Math.max(...xs) - Math.min(...xs),
+  };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const option = (name) => {
+    const at = args.indexOf(name);
+    if (at < 0) return undefined;
+    const [, value] = args.splice(at, 2);
+    return value;
+  };
+  const pack = option("--pack");
+  const lilypond = option("--lilypond");
+  if (args.length !== 1) {
+    console.error("usage: node tools/oracle.mjs <music.ly> [--pack <dir>] [--lilypond <exe>]");
+    process.exit(2);
+  }
+  const heads = oracle(readFileSync(args[0], "utf8"), {
+    pack: pack && resolve(pack),
+    lilypond,
+  });
+  console.log(JSON.stringify(heads, null, 2));
+}
