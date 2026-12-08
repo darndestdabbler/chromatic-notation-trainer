@@ -381,7 +381,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V8 The rest of the whole curriculum | 7 (58–62 and 64–65, session 63 the Coming Soon page), then plan session 66 | a bar with sixteenths drawn at every other bar's size, a note given its own room without widening the bar, the rhythm graph following the heads, and a guard over every series (from Demo 8's feedback); the later songs (*Mary Had a Little Lamb* after series 7, *Yankee Doodle* after 15, *Ode to Joy* after 17) with the roots of I, IV and V and the melody as parts, in the core and on the screen; the pack's clef and key signature drawn; the key lesson in full; the curriculum map with "got it" progress on the device, and reset; the oracle over the clef, the key signature and the new songs | 9: everything, two instruments, one notation |
 | V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
 | V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 92 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
-| V11 The guiano for two thumbs | 6 (86–91), then plan session 92 | two layouts for two thumbs to compare, the hollow loop and two rows of six, four octave strings; piano mode by default, the strings setting the octave, and guitar mode; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two layouts compared on the phone, the modes, the assistance and adaptive rhythm |
+| V11 The guiano for two thumbs | 7 (86–92), then plan session 93 | two layouts for two thumbs to compare, the hollow loop and two rows of six, four octave strings, mirrored in the rows so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two layouts compared on the phone, the modes, the assistance and adaptive rhythm |
 | V12 Instruments | 5 | the guiano kept in the layout chosen at Demo 12; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 13: one exercise on three borrowed instruments |
 | V13 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 14: a teacher's program opened on the phone and the web |
 | V14 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
@@ -1420,6 +1420,50 @@ avoid.
 
 **Still open, for Demo 12.** Which layout stays; the strings on the edges
 or in a row; three strings or four; whether landscape is wanted.
+
+### The thumbs' reach, the lockout and chords (2026-12-08, the operator's consultation)
+
+After session 86 the operator asked how, in the two rows of six, the right
+thumb reaches the 3 string while the left thumb holds a left-most button:
+the row of strings ran 3 4 5 6 from the left, so the left thumb's buttons
+stood over strings 3 and 4 and the thumbs would cross, on every note in
+guitar mode and in fast runs across octaves in piano mode. The hollow loop
+does not have the fault, each edge carrying every string.
+
+**Decided by the operator.**
+
+- **The two rows' strings mirrored**: 3 4 5 6 5 4 3, the lowest at both
+  outer edges, the highest once in the middle, where either thumb reaches
+  it; about 47 points a string on a 360-wide phone. Each thumb has its own
+  strings, as in the loop. The operator's other sketches were set aside:
+  3 4 5 4 3 loses C6, which the exercises reach; strings relabelled by the
+  side of the button held would move under the thumb and teach no place.
+- **A lockout**, the operator's idea: while a thumb holds a button or a
+  string, a touch it cannot be making is ignored. A second button on the
+  held one's side is ignored; strings alike. In piano mode a string held
+  on one side locks that side's buttons; in *Guitar* a button held on one
+  side locks that side's strings. The middle string locks nothing. A
+  button on the other side is not ignored: it ends the held note and
+  sounds its own, so a run passing from one thumb to the other (B held, C
+  touched before B lifts) drops no note. It is a rule checked as each
+  touch lands, nothing dimmed or redrawn, so it adds nothing to the time
+  from a touch to its sound (the operator asked for under 60 ms).
+- **Two guitar modes.** *Guitar*, one note at a time under the lockout,
+  as session 88 had it. *Guitar chords*: a button's touch toggles its
+  fret, any number at once; a pluck sounds every fretted note in its
+  string's octave and clears the fretboard, so each chord is built afresh
+  before the strum, which the operator sees as a lesson in itself and as
+  the more advanced mode. Its notes ring until their samples end or the
+  next pluck (set in writing the session, for the operator to strike or
+  keep).
+- **The sessions.** Session 87 adds the mirrored strings, each cell's
+  side and the lockout to piano mode; session 88 is the two guitar modes
+  and the banks to B6; the crisper hint and the pass's toggle move to a
+  session of their own, 89; assistance, adaptive rhythm, Demo 12 and the
+  plan session move on by one, to 90–93.
+
+**For a later slice.** Piano mode sounding as a guitar's chimes (natural
+harmonics), when configured so; not built now.
 
 ## Open points for the operator
 

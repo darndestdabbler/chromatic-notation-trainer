@@ -2514,50 +2514,102 @@ goes.
    head; the mark is drawn once; the hint rings one button and every cell
    of one string.
 
-### Session 87: Piano mode on the screen (V11 S2)
+### Session 87: Piano mode on the screen, the thumbs' strings and the lockout (V11 S2)
+
+The operator's consultation of 2026-12-08, after session 86: in the two
+rows of six a thumb on a button covers the strings below it, so the other
+thumb would cross it to reach them. The row of strings is mirrored, so
+each thumb has its own; and while a thumb holds a button or a string, a
+touch it cannot be making is ignored.
 
 1. Register.
-2. App `src/player/touches.ts`: piano mode, the operator's default
-   (Demo 11). A string's touch sets the octave, which stays set until
-   another string is touched; C4–B4 is set at first. A button's touch
-   sounds its note at once, struck, with the piano's bank, in the octave
-   set as the touch lands; lifting the button ends the note. A string
-   touched while a button is held changes no note that is sounding
-   (Sol's rule). Session 84's rules, a note on the touch that completes a
-   pair, go. Jest tests in `apps/trainer/__tests__/touches.test.ts` (suite
-   `app-check`), with the fake audio clock: each rule above; a touch
-   scheduled with no delay.
-3. App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the layout
+2. Core `packages/core/src/instruments/touch.ts`: the strings of `rows`
+   run mirrored, the lowest at both outer edges and the highest once in
+   the middle (3 4 5 6 5 4 3 for the default four). Every button and
+   every cell of a string has a side, left or right of the gap, and the
+   middle string has none: a thumb's own cells. Tests in
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`), in
+   place of `rows`' single row: on a 360-wide phone's box every string of
+   `rows` at least 44 points wide and 48 high; each string but the highest
+   twice in `rows`, the lowest at the edges, and the highest once in the
+   middle; for the default and for three from C3; the six buttons left of
+   the gap on the left side and the six right of it on the right, in both
+   layouts; the loop's strings on their own edge's side; the middle string
+   of `rows` on neither.
+3. App `src/player/touches.ts`: piano mode, the operator's default
+   (Demo 11), and the lockout. A string's touch sets the octave, which
+   stays set until another string is touched; C4–B4 is set at first. A
+   button's touch sounds its note at once, struck, with the piano's bank,
+   in the octave set as the touch lands; lifting the button ends the
+   note. A string touched while a button is held changes no note that is
+   sounding (Sol's rule). Session 84's rules, a note on the touch that
+   completes a pair, go. The lockout, a rule checked as each touch lands,
+   nothing dimmed or redrawn for it: a button touched while another
+   button on its side is held is ignored (one thumb cannot be pressing
+   two); a button on the other side ends the held note and sounds its own,
+   so a run passing from one thumb to the other drops no note; strings
+   alike; and while a string on one side is held, that side's buttons are
+   ignored. The middle string belongs to neither side and locks nothing.
+   Jest tests in `apps/trainer/__tests__/touches.test.ts` (suite
+   `app-check`), with the fake audio clock: each rule above; B held by the
+   left thumb and C touched by the right before B lifts, C sounding and B
+   ended; a touch scheduled with no delay.
+4. App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the layout
    is a stored setting, `loop` by default, chosen in the instrument list
    beside the face. In portrait the guiano takes the window's whole width,
    as a keyboard does, about a keyboard's height, the score above it; the
    set string is drawn set. In landscape the screen still asks for
    portrait. The hint, in Listen and in Manual Touch, rings the lit
    note's button, and its string only when its octave is not the one set
-   (the operator's octave hint, Demo 11). Jest tests in
-   `apps/trainer/__tests__/settingsStore.test.ts` and `index.test.tsx` (suite
-   `app-check`): each layout drawn from its setting, a setting not
-   understood read as `loop`; a string tapped and then a button sounds the
-   note in that octave; the string ringed only when the octave differs;
-   the message in landscape.
+   (the operator's octave hint, Demo 11). Each touch is given its cell's
+   side. Jest tests in `apps/trainer/__tests__/settingsStore.test.ts` and
+   `index.test.tsx` (suite `app-check`): each layout drawn from its
+   setting, a setting not understood read as `loop`; a string tapped and
+   then a button sounds the note in that octave; a same-side button
+   ignored while one is held; the string ringed only when the octave
+   differs; the message in landscape.
 
-### Session 88: Guitar mode, the crisper hint and the pass's toggle (V11 S3)
+### Session 88: Guitar mode, single notes and chords (V11 S3)
+
+The operator's choice of 2026-12-08: two guitar modes. In *Guitar* a held
+button frets one note, under the lockout; in *Guitar chords* the buttons
+fret any number of notes, a pluck sounds them all and clears the
+fretboard, so a chord is built afresh before each strum, which the
+operator sees as a lesson in itself.
 
 1. Register.
-2. Guitar mode, a stored setting beside piano mode, chosen in the
-   instrument list (`src/player/touches.ts`, `src/settings/settingsStore.ts`,
-   `src/app/index.tsx`). A held button frets its pitch class and sounds
-   nothing by itself; a string's touch plucks, with the guitar's bank,
-   every fretted note in that string's octave; the note rings on after the
-   string lifts, until its button lifts or its sample ends. Nothing rests
-   on a held string in either mode, so Demo 11's held string that stopped
-   after some seconds has no rule left to break. `tools/build-bank.mjs`
-   builds the piano's and the guitar's banks up to B6, for the fourth
-   string. Jest tests in `apps/trainer/__tests__/touches.test.ts`,
-   `soundBank.test.ts` and `index.test.tsx` (suite `app-check`): each
-   rule; every pitch from C3 to B6 within a semitone of a sample in both
-   banks; the mode kept and read back.
-3. The crisper hint (Demo 11: on the guiano a note's button and string
+2. `tools/build-bank.mjs` builds the piano's and the guitar's banks up to
+   B6, for the fourth string. Jest tests in
+   `apps/trainer/__tests__/soundBank.test.ts` (suite `app-check`): every
+   pitch from C3 to B6 within a semitone of a sample in both banks.
+3. App `src/player/touches.ts`. *Guitar*: a held button frets its pitch
+   class and sounds nothing by itself; a string's touch plucks, with the
+   guitar's bank, the fretted note in that string's octave; the note rings
+   on after the string lifts, until its button lifts or its sample ends.
+   Session 87's lockout holds, its side rule turned about: while a button
+   on one side is held, that side's strings are ignored, the string being
+   the other thumb's. *Guitar chords*: a button's touch toggles its fret,
+   any number at once, and sounds nothing; a string's touch plucks every
+   fretted note in that string's octave and clears every fret; the notes
+   ring until their samples end or the next pluck; no lockout. Nothing
+   rests on a held string in any mode, so Demo 11's held string that
+   stopped after some seconds has no rule left to break. Jest tests in
+   `apps/trainer/__tests__/touches.test.ts` (suite `app-check`), with the
+   fake audio clock: each rule of both modes; a chord of three plucked
+   together; the frets clear after a pluck; a second pluck ends the first
+   chord.
+4. App `src/settings/settingsStore.ts` and `src/app/index.tsx`: the mode,
+   one of *Piano*, *Guitar* and *Guitar chords*, a stored setting chosen
+   in the instrument list, *Piano* by default; a fretted button drawn
+   pressed in *Guitar chords* until the pluck. Jest tests in
+   `settingsStore.test.ts` and `index.test.tsx` (suite `app-check`): the
+   mode kept and read back, a mode not understood read as *Piano*; a chord
+   fretted, drawn, plucked and cleared on the screen.
+
+### Session 89: The crisper hint and the pass's toggle (V11 S4)
+
+1. Register.
+2. The crisper hint (Demo 11: on the guiano a note's button and string
    lit visibly after it sounded). Core `touch.ts`: the guiano's drawing
    no longer changes with what is pressed, set, ringed or dimmed; a second
    function gives those marks alone, to be drawn over it. App
@@ -2569,7 +2621,7 @@ goes.
    `app-check`), with the fake audio clock: through a Listen pass the
    guiano's drawing is given to the screen once, and the ring is on each
    note's button at that note's time.
-4. The pass's words a toggle (Demo 11: no way to change between Listen
+3. The pass's words a toggle (Demo 11: no way to change between Listen
    and Your turn by hand). App `src/player/exercisePlayer.ts` and
    `src/app/index.tsx`: a tap on the pass's words stops what is playing
    and goes to the group's other pass, Listen to Your turn or back. Jest
@@ -2577,7 +2629,7 @@ goes.
    `app-check`): the tap from each pass, stopped and playing; the loop
    carries on from the pass chosen.
 
-### Session 89: Assistance on the guiano (V11 S4)
+### Session 90: Assistance on the guiano (V11 S5)
 
 Two settings, each chosen by itself in the instrument list (the operator,
 2026-12-07). They act in Your turn; Listen and Manual Touch keep the hint.
@@ -2597,7 +2649,7 @@ No touch is ever moved to another button because of them.
    next note's button is never dimmed. *Next note marked*: the next
    note's button is ringed and every button sounds (Sol's and Argon's
    addition). *Next note only*: every other button is dimmed and sounds
-   nothing; its name in the list says it is rhythm practice. Jest tests in
+   nothing, nor frets in a guitar mode; its name in the list says it is rhythm practice. Jest tests in
    `settingsStore.test.ts` and `index.test.tsx` (suite `app-check`): each
    setting's buttons at a note in the key and at one outside it; a dimmed
    button sounding in *In the key* and silent in *Next note only*; nothing
@@ -2605,13 +2657,13 @@ No touch is ever moved to another button because of them.
 4. The octave's setting, one of three. *By hand*: as now. *Hinted*: the
    next note's string is ringed when its octave is not the one set.
    *Automatic*: in piano mode the octave is set from the next note, the
-   strings drawn so, and a string's touch changes nothing. In guitar mode
-   *Automatic* does as *Hinted* does, the string to pluck ringed. Jest
+   strings drawn so, and a string's touch changes nothing. In both guitar
+   modes *Automatic* does as *Hinted* does, the string to pluck ringed. Jest
    tests in the same files (suite `app-check`): each setting across a run
    over B and C; in *Automatic* a button sounds the next note's octave
    with no string touched.
 
-### Session 90: Adaptive rhythm on the guiano (V11 S5)
+### Session 91: Adaptive rhythm on the guiano (V11 S6)
 
 The operator's choice of 2026-12-07, which changes *nothing is graded*:
 the guiano may wait for the right note. Nothing is scored and nothing is
@@ -2621,7 +2673,7 @@ kept.
 2. App `src/player/exercisePlayer.ts`: the rhythm is fixed, as now, or
    adaptive. An adaptive Your turn has no clock: it stands on the part's
    first note, lit, and each note played on the guiano that is the note
-   it stands on, pitch class and octave, moves it to the next, rests
+   it stands on (in *Guitar chords*, among the notes a pluck sounds), pitch class and octave, moves it to the next, rests
    passed over; any other note changes nothing. After the last note the
    pass ends as a fixed one does and the loop carries on. It has no
    count-in and no click, and a song's other voice is not heard. Listen
@@ -2632,7 +2684,7 @@ kept.
    is a stored setting, offered with Touch alone. Each note the guiano
    sounds is given to the player; the rhythm graph's playhead and a
    song's tape stand at the note waited for and move as it is played;
-   session 89's next note is the note waited for. Jest tests in
+   session 90's next note is the note waited for. Jest tests in
    `settingsStore.test.ts` and `index.test.tsx` (suite `app-check`): a tune
    played note by note at any pace reaches its end; a wrong note sounds
    and moves nothing; the setting is not offered with the piano or the
@@ -2641,12 +2693,12 @@ kept.
 Scoring how well the notes and the rhythm were played, and moving a
 learner from adaptive to fixed and faster, are for a later slice.
 
-### Session 91: Demo 12 (V11 S6)
+### Session 92: Demo 12 (V11 S7)
 
 1. Register.
 2. Add a dated *Demo 12* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung; what it
-   shows: sessions 86–90), and write
+   shows: sessions 86–91), and write
    `docs/planning/feedback/demo-12.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -2654,18 +2706,19 @@ learner from adaptive to fixed and faster, are for a later slice.
    with the eyes on the score; B4 C5 D5 C5 B4 at 90 to 120 beats a minute
    with the octave by hand; the strings with the phone's case on and off,
    in one hand and in two; a short unfamiliar phrase with every aid off,
-   after practice with them on. Then piano mode and guitar mode; each of
+   after practice with them on. Then piano mode, guitar mode and guitar chords; the lockout (a run
+   passing between the thumbs, a same-side slip ignored); each of
    the buttons' settings and the octave's; the hint in Listen, on the
    note; the pass's words tapped; a tune in adaptive rhythm. The
    measurements (tap to sound on the guiano, on the phone and the web; a
    button ringed before its note is heard) and the closing questions:
    which layout stays; the strings on the edges or in a row; three
    strings or four; whether landscape is wanted. The operator fills it
-   in and saves the completed copy before session 92. `README.md`'s table
+   in and saves the completed copy before session 93. `README.md`'s table
    of slices is brought up to date: V11 the guiano for two thumbs, the
    instruments V12, the program files V13 and the release V14.
 
-### Session 92: Write V12's sessions from Demo 11's and Demo 12's feedback
+### Session 93: Write V12's sessions from Demo 11's and Demo 12's feedback
 
 1. Register.
 2. Read the two completed forms, `docs/planning/feedback/demo-11.form.json`
@@ -2738,10 +2791,14 @@ guiano in place of the two-row strip (sessions 82–84), and Demo 11 and
 V11's plan session moved to 85 and 86, the slices below keeping their
 numbers. The operator's consultation of 2026-12-07, after Demo 11 on the
 phone, put a new V11 before the instruments — the guiano for two thumbs,
-sessions 86–92 above, written in the consultation with Sol's and Argon's
+sessions 86–93 above, written in the consultation with Sol's and Argon's
 advice — and moved the slices below back by one: the instruments are V12,
 the teacher program files V13 and the release V14. Demo 11's form is read
-with Demo 12's, by session 92.
+with Demo 12's, by session 93. The operator's consultation of 2026-12-08,
+after session 86, mirrored the two rows' strings and added the lockout
+(session 87) and the chord guitar mode (session 88), moving the crisper
+hint and the pass's toggle to session 89 and the sessions after it on by
+one.
 
 **V12 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
