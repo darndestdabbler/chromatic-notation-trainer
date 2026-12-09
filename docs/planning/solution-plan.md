@@ -382,7 +382,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
 | V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 94 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
 | V11 The guiano for two thumbs (the PitchOct) | 8 (86–93), then plan session 94 | the two rows of six for two thumbs (the hollow loop built in session 86 and dropped), four octave strings, mirrored so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two rows on the phone, the modes, the assistance and adaptive rhythm |
-| V12 The PitchOct's fixes and its real staff | 5 (95–99), then plan session 100 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94); the pack's own line settings drawn, and the Real Staff PitchOct, its hexagons on one staff of the pack (the operator's consultation of 2026-12-08) | 13: the fixes and the real staff, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
+| V12 The PitchOct's fixes and its real staff | 6 (95–100), then plan session 101 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94); the pack's own line settings drawn, and the Real Staff PitchOct, its hexagons on one staff of the pack (the operator's consultation of 2026-12-08) | 13: the fixes and the real staff, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
 | V13 Instruments | 5 | what Demo 13 asks of the PitchOct; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 14: one exercise on three borrowed instruments |
 | V14 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 15: a teacher's program opened on the phone and the web |
 | V15 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
@@ -1697,8 +1697,17 @@ What changed:
 - **Session 98, the Real Staff PitchOct.** The hexagon layout and its
   touches, the staff face on one staff with the pack's ledgers, the
   letters and heads faces without staff lines, and the app's room for it.
-- **Demo 13 is session 99**, testing the real staff in all four packs,
-  and **session 100 writes V13's sessions**.
+- **Session 98 found** that the portrait screen at 360×640 already
+  scrolls (about 740 points by its styles' sizes), the hexagon PitchOct
+  only about 3 points taller than session 95's. The operator chose
+  (2026-12-09) not to take the room from the staff but to make the screen
+  compact: **session 99** puts the title and the banner into one line,
+  the series' description, with a gear popup for the series' settings
+  (and a link to the app's), the *Got it*, *Part* and *Key* chips on one
+  line, and the transport's buttons drawn as SVG icons in place of the
+  system's emoji.
+- **Demo 13 is session 100**, testing the real staff in all four packs
+  and the compact screen, and **session 101 writes V13's sessions**.
 
 ## Open points for the operator
 

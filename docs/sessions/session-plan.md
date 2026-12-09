@@ -2971,12 +2971,42 @@ over the octave strings as now.
    corner nothing; the lockout across the new halves; the PitchOct, the
    staff, the tape and the transport fit a 360×640 window in portrait.
 
-### Session 99: Demo 13 (V12 S5)
+### Session 99: The compact portrait screen (V12 S5, from the operator's review of session 98)
+
+The operator, looking at the phone after session 98 (2026-12-09): the
+portrait practice screen is about 740 points tall by its styles' own
+sizes, against a 360×640 window, so it scrolls; the app's title and the
+banner's lines take much of that, and the transport's buttons, drawn with
+the system's emoji symbols (⏮ ▶ ⏭), look dated on Android.
+
+1. Register.
+2. App `src/app/index.tsx`, the top of the portrait screen: the app's
+   title and the banner give way to one line, the series' description,
+   summarising what the banner said, between the top and the staff, with
+   a gear button beside it that opens the series' settings as a popup
+   (what *Change* and the menu open today), the app's settings reached
+   by a link in it; the *Got it*, *Part* and *Key* chips on one line. The
+   rhythm graph stays as session 95 left it: none with Touch in portrait.
+   Landscape is unchanged. Jest tests in `index.test.tsx` (suite
+   `app-check`): the description line and the gear in portrait, the popup
+   opening and closing and reaching the app's settings; the chips on one
+   line; and, by the styles' own sizes, the title line, the chips, the
+   staff or the tape, the instruction, the PitchOct and the transport fit a
+   360×640 window in portrait, with Touch and with the piano.
+3. App `src/app/index.tsx`, the transport: each button's glyph drawn as
+   an SVG icon (back, play and pause, next, and the rest), the same in
+   portrait and landscape, at the sizes session 95 gave them, in place of
+   the emoji text. Jest tests in `index.test.tsx` (suite `app-check`):
+   every transport button draws its icon and no emoji text, each keeping
+   its accessible name, and the play button's icon turning to pause while
+   playing.
+
+### Session 100: Demo 13 (V12 S6)
 
 1. Register.
 2. Add a dated *Demo 13* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung; what it
-   shows: sessions 95–98), and write
+   shows: sessions 95–99), and write
    `docs/planning/feedback/demo-13.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -2994,17 +3024,18 @@ over the octave strings as now.
    passing between the thumbs, a same-side slip ignored); the buttons'
    settings; the octave's, with whether *Hinted* or *Automatic* is the
    better start for a beginner; the hint in Listen; the pass's words
-   tapped; a tune in *Adaptive rhythm*. The measurements (tap to sound on
-   the phone, read from the About screen after ten notes on the PitchOct;
+   tapped; a tune in *Adaptive rhythm*; the compact screen's description
+   line and gear popup, and the transport's drawn icons. The measurements
+   (tap to sound on the phone, read from the About screen after ten notes on the PitchOct;
    drift with the Metronome) and the closing questions: the hexagons kept
    as they are, or with a wider gap between the thumbs; three strings or
    four; whether landscape is wanted; the change that matters most;
    anything else. `README.md`'s table of slices is brought up to date: V12
    the PitchOct's fixes and its real staff, V13 the instruments, V14 the
    program files and V15 the release. The operator fills the form in and
-   saves the completed copy before session 100.
+   saves the completed copy before session 101.
 
-### Session 100: Write V13's sessions from Demo 13's feedback
+### Session 101: Write V13's sessions from Demo 13's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-13.form.json`
@@ -3096,7 +3127,10 @@ the app up. The operator's consultation of 2026-12-08, after session 95,
 put the pack's line settings and the Real Staff PitchOct into V12 before
 its demo (sessions 97–98, with Sol's and Argon's advice), moving Demo 13
 and V13's plan session to 99 and 100, the slices below keeping their
-numbers.
+numbers. The operator's review of session 98 (2026-12-09), the portrait
+screen scrolling at 360×640, put the compact portrait screen and the
+transport's drawn icons into V12 as session 99, moving Demo 13 and V13's
+plan session to 100 and 101.
 
 **V13 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
