@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 083 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 083 transcript</h1>
+<p class="stamp">Rendered 2026-12-07T02:29:28.237Z by dabbler-ai-router 3.42.2 at eede90c79484d2f946e5f345ab87d0e11d1564ed.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T20:59:55.793-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 83: The guiano on the screen (V10 S8)</h3>
+<ol><li>Register.</li><li>App <code>src/app/index.tsx</code>: with Touch chosen, the guiano stands in portrait where the fingering picture is, its face chosen in the instrument list as now; in landscape the screen says to turn the phone to portrait. Session 81's fitting goes: <code>src/layout/touchStrip.ts</code> and its tests are removed, every part of a song is offered with Touch, and nothing says a part is too wide. The hint rings the button and the string of the note that sounds, in Listen and in Manual Touch, and nothing in Your turn. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): the guiano in portrait and the message in landscape; Yankee Doodle's melody in G offered; the hint's button and string in Listen and none in Your turn.</li><li>App <code>src/app/index.tsx</code> (and <code>src/layout/Tape.tsx</code> where it must): one full bar ahead in portrait (the operator's goal, 2026-12-06). A song's tape in a portrait window is set closer, as close as it must be and no closer, so that the room from the playhead to the window's right edge always holds the song's widest bar. The staff keeps its height, and landscape keeps its spacing. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): on 360 by 640, every song's widest bar fits right of the playhead; on 640 by 360 the spacing is unchanged.</li></ol>
+<h2>Work Plan</h2>
+<p>Put the guiano (session 82's core) on the practice screen and finish the two rows' going (V10 S8). In apps/trainer/src/app/index.tsx, with Touch chosen, the guiano (guianoLayout and guianoSvg, its three default strings) stands in portrait where the fingering picture is, across the column and about 0.78 of its width high (the operator's canvas, 256 by 328), its face chosen in the instrument list as now; in landscape the strip says to turn the phone to portrait. Session 81's fitting goes: apps/trainer/src/layout/touchStrip.ts and its tests are removed, the Part chip offers every part of a song with Touch, and nothing says a part is too wide. The hint rings the button and the string of the note that sounds, in Listen and in Manual Touch, and nothing in Your turn. Then one full bar ahead in portrait (the operator's goal, 2026-12-06): a song's tape in a portrait window is set closer, as close as it must be and no closer than today's spacing, so that the room from the playhead to the window's right edge holds the song's widest bar; the staff keeps its height and landscape keeps its spacing. Last, with the app off them, session 79's two rows go from the core as session 82 declared: touchLayout, touchButtonAt, touchSvg and the TouchButton type leave packages/core/src/instruments/touch.ts and packages/core/src/index.ts, and their tests go, the face tests that still hold (the slices' lines, the letters' colours and Kite's sequence, the large heads' letters, the spelling) moving onto guianoSvg. Jest tests in apps/trainer/__tests__/index.test.tsx (suite app-check) and core tests in packages/core/test/instruments/touch.test.ts (suite core-unit). No release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/6b75a5f286a2440bb81b60e3b647b191dcd341b3"><code>6b75a5f286a2440bb81b60e3b647b191dcd341b3</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Guiano on screen</td><td><p>In apps/trainer/src/app/index.tsx, with Touch chosen: in portrait the strip draws the guiano, guianoSvg(guianoLayout({width: the column less its padding, height: 0.78 of that}), notation, the stored face, {key: the phrase's key, hint: the lit note when the hint shows}), in an SvgXml with testID &quot;touch&quot; and an accessibility label saying it is twelve note buttons and three octave strings; in landscape the strip shows the text &quot;Turn the phone to portrait to play Touch&quot; (testID &quot;touch-turn&quot;) in its place. Session 81's fitting goes: delete apps/trainer/src/layout/touchStrip.ts and apps/trainer/__tests__/touchStrip.test.ts, and remove from index.tsx touchRange, TOUCH_ROWS, spanOf, partSpan, turnedWidth, touchFits, touchKeys, the Part chip's Touch filter (it offers every part the song has, as for any instrument) and the touch-unfit text, and the imports of touchLayout and touchSvg. The faces stay in the instrument list as now. In apps/trainer/__tests__/index.test.tsx replace session 81's Touch strip tests: on 360 by 640 with Touch chosen the strip is the guiano (twelve buttons, the strings C3, C4 and C5) and not a fingering picture; on 640 by 360 it is the turn-the-phone text and no guiano, and the faces are still chosen in the sheet; Touch still sounds and preloads the piano's bank; the faces in the list each redraw the guiano; Mary Had a Little Lamb in G steps through all four parts under Touch and Yankee Doodle's melody in G is offered and drawn; in Listen the guiano rings the lit note's button and the string of its octave, and nothing in Your turn; a tap in Manual Touch rings the tapped note's button and string.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/layout/touchStrip.ts</span><br><span class="mono">apps/trainer/__tests__/touchStrip.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Portrait bar ahead</td><td><p>In apps/trainer/src/app/index.tsx, a song's spacing in a portrait window: the largest spacing up to today's (TWO_BAR_SPACING) at which the song's widest bar, each bar's width in units as barsUnits gives it, fits in the room from the playhead to the tape's right edge, (1 - PLAYHEAD_SHARE) of the tape's width over the unit, found with fitSpacing; landscape keeps TWO_BAR_SPACING, and the staff's unit is unchanged. Import PLAYHEAD_SHARE from src/layout/Tape.tsx (exported already). In apps/trainer/__tests__/index.test.tsx: on 360 by 640, for every song in its first key and every part, the drawn tape's widest bar (from its bar lines) fits right of the playhead; on 640 by 360 a song's tape is drawn at the same width as before this step (its spacing unchanged); the staff's height in portrait is the same as before.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Two rows go</td><td><p>In packages/core/src/instruments/touch.ts remove session 79's two rows: touchLayout, touchButtonAt, touchSvg, the TouchButton type and what only they used, and rewrite the file's header comment for the guiano; the face drawing (buttonDrawer and its helpers) stays, used by guianoSvg. Remove their exports from packages/core/src/index.ts. In packages/core/test/instruments/touch.test.ts remove the two rows' layout tests and the test comparing guianoSvg with touchSvg, and move onto guianoSvg the face tests that still hold, in the four bundled notations: each slice's lines are the staff's own, the same in every octave; the letters are on the pack's colours, filled for a solid head and outlined for a hollow one; a pack whose heads have one colour takes Kite's sequence; the large heads carry no letter where the pack's twelve heads all differ and one where they do not; touchLetters spells flats in F and sharps in G and C.</p></td><td><span class="mono">packages/core/src/instruments/touch.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/instruments/touch.test.ts</span></td><td><code>node --import tsx --test packages/core/test/instruments/touch.test.ts</code><br><code>npm exec -w apps/trainer -- tsc --noEmit</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:59:55]</span> <span class="muted">run-started</span> session=083 mode=pull</div>
+<div class="line"><span class="at">[01:59:55]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[02:01:06]</span> <span class="muted">run-resumed</span> session=083 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[02:01:06]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[02:01:06]</span> <span class="muted">plan-accepted</span> steps=[&quot;guiano-on-screen&quot;,&quot;portrait-bar-ahead&quot;,&quot;two-rows-go&quot;]</div>
+<div class="line"><span class="at">[02:01:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[02:01:07]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=guiano-on-screen</div>
+<div class="line"><span class="at">[02:05:28]</span> <span class="muted">run-resumed</span> session=083 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:05:28]</span> <span class="muted">answer-taken</span> seq=2 step=guiano-on-screen status=done notes=Guiano in portrait in the strip's place, turn-to-portrait text in landscape; touchStrip.ts and its tests deleted, every part offered; hint rings button and string; 150 index tests pass</div>
+<div class="line"><span class="at">[02:05:28]</span> <span class="muted">check-started</span> step=guiano-on-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[02:05:31]</span> <span class="muted">check-ended</span> step=guiano-on-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[02:05:31]</span> <span class="muted">check-started</span> step=guiano-on-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[02:08:16]</span> <span class="muted">check-ended</span> step=guiano-on-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=166</div>
+<div class="line"><span class="at">[02:08:16]</span> <span class="muted">report-accepted</span> seq=2 step=guiano-on-screen files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/layout/touchStrip.ts&quot;,&quot;apps/trainer/__tests__/touchStrip.test.ts&quot;] notes=Guiano in portrait in the strip's place, turn-to-portrait text in landscape; touchStrip.ts and its tests deleted, every part offered; hint rings button and string; 150 index tests pass</div>
+<div class="line"><span class="at">[02:08:17]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=portrait-bar-ahead</div>
+<div class="line"><span class="at">[02:17:31]</span> <span class="muted">run-resumed</span> session=083 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:17:31]</span> <span class="muted">answer-taken</span> seq=3 step=portrait-bar-ahead status=done notes=songSpacing: a song in portrait set as close as its widest bar needs to fit right of the playhead, never wider than TWO_BAR_SPACING; today every song already fits at 360 wide, so nothing changes yet; landscape unchanged; 157 tests pass</div>
+<div class="line"><span class="at">[02:17:31]</span> <span class="muted">check-started</span> step=portrait-bar-ahead argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[02:17:34]</span> <span class="muted">check-ended</span> step=portrait-bar-ahead argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[02:17:34]</span> <span class="muted">check-started</span> step=portrait-bar-ahead argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[02:20:22]</span> <span class="muted">check-ended</span> step=portrait-bar-ahead argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=168</div>
+<div class="line"><span class="at">[02:20:22]</span> <span class="muted">report-accepted</span> seq=3 step=portrait-bar-ahead files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=songSpacing: a song in portrait set as close as its widest bar needs to fit right of the playhead, never wider than TWO_BAR_SPACING; today every song already fits at 360 wide, so nothing changes yet; landscape unchanged; 157 tests pass</div>
+<div class="line"><span class="at">[02:20:22]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=two-rows-go</div>
+<div class="line"><span class="at">[02:21:56]</span> <span class="muted">run-resumed</span> session=083 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:21:56]</span> <span class="muted">answer-taken</span> seq=4 step=two-rows-go status=done notes=touchLayout, touchButtonAt, touchSvg and TouchButton removed; header rewritten for the guiano; face tests moved onto guianoSvg; 14 touch tests pass</div>
+<div class="line"><span class="at">[02:21:56]</span> <span class="muted">check-started</span> step=two-rows-go argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;]</div>
+<div class="line"><span class="at">[02:21:57]</span> <span class="muted">check-ended</span> step=two-rows-go argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[02:21:57]</span> <span class="muted">check-started</span> step=two-rows-go argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[02:22:00]</span> <span class="muted">check-ended</span> step=two-rows-go argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[02:22:00]</span> <span class="muted">report-accepted</span> seq=4 step=two-rows-go files=[&quot;packages/core/src/instruments/touch.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] notes=touchLayout, touchButtonAt, touchSvg and TouchButton removed; header rewritten for the guiano; face tests moved onto guianoSvg; 14 touch tests pass</div>
+<div class="line"><span class="at">[02:22:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[02:22:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[02:22:00]</span> <span class="muted">job-started</span> name=verification pid=3024 log=.dabbler/runs/s83/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:23:14]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s83/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:23:14]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[02:23:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[02:23:14]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[02:23:14]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=32636 log=.dabbler/runs/s83/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:23:17]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s83/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:23:17]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[02:23:17]</span> <span class="muted">job-started</span> name=run of record: app-check pid=2900 log=.dabbler/runs/s83/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:26:13]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s83/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:26:13]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[02:26:13]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=22192 log=.dabbler/runs/s83/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:29:16]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s83/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:29:17]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[02:29:17]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=42044 log=.dabbler/runs/s83/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:29:19]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s83/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:29:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[02:29:20]</span> <span class="muted">committing</span> subject=Session 83: The guiano on the screen (V10 S8)</div>
+<div class="line"><span class="at">[02:29:20]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[02:29:22]</span> <span class="muted">landed</span> commit=6b75a5f286a2440bb81b60e3b647b191dcd341b3</div>
+<div class="line"><span class="at">[02:29:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[02:29:22]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[02:29:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[02:29:23]</span> <span class="muted">job-started</span> name=close pid=48904 log=.dabbler/runs/s83/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:29:28]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s83/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:29:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[02:29:28]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/app/index.tsx`, the `type PitchRange` import from `@cnt/core` was previously used only by the removed `spanOf` and `touchFits` helpers and can be removed if unused elsewhere in the file.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, `tapeBars()` measures bar widths between consecutive `&lt;line&gt;` barlines (`barLines.slice(1).map((x, i) =&gt; (x - barLines[i]) * line.scale)`), which covers bars 2 through $N$ (since bar 1 starts after the clef and key signature rather than a barline). Although every bundled song repeats bar 1's rhythm in a subsequent bar, a test case with a phrase whose first bar is uniquely the widest (e.g., bar 1 of eighths followed by bars of wholes) calling `songSpacing` and checking bar 1's span from the first note onset to `barLines[0]` would directly pin bar 1 in the width calculation.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>334</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>175s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>183s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
