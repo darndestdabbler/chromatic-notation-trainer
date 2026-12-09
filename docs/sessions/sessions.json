@@ -2180,9 +2180,9 @@
     {
       "number": 100,
       "title": "Demo 13 (V12 S6)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-09T07:15:56.149000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-09T07:27:38.510000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
