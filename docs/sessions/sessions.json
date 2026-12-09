@@ -2114,9 +2114,9 @@
     {
       "number": 97,
       "title": "The pack's lines as the pack draws them (V12 S3, from the operator's consultation)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-09T03:22:18.973000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-09T04:42:50.243000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
