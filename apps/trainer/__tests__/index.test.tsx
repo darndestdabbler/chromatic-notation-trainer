@@ -27,7 +27,7 @@ import {
   type Part,
   type Phrase,
 } from '@cnt/core';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Dimensions, StyleSheet } from 'react-native';
 
@@ -57,7 +57,7 @@ import { landscapeRegions } from '../src/layout/landscape';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
-import { DEFAULT_SETTINGS, settings, type TouchButtons, type TouchOctave } from '../src/settings/settingsStore';
+import { DEFAULT_SETTINGS, placeLabel, settings, type TouchButtons, type TouchOctave } from '../src/settings/settingsStore';
 import type { TouchMode } from '../src/player/touches';
 
 jest.mock('../src/audio/audioApiPort', () => ({
@@ -131,6 +131,8 @@ afterEach(async () => {
 });
 
 const SEED = Math.floor(0.5 * 2 ** 31);
+/** The training program's places, in its order. */
+const PLACES = programPlaces();
 /** The exercise the screen shows once Math.random is fixed at 0.5. */
 const RANGE = { lowest: 60, highest: 84 };
 const fixedExercise = (series = 1) => generateExercise(curriculum.series[series - 1].params, SEED, RANGE);
@@ -209,10 +211,12 @@ async function renderQuarters() {
   await renderPractice();
 }
 
-test('the screen draws the title, the banner, the strip, the measure, the keyboard and the transport', async () => {
+test("the screen draws the series' description and its gear, the chips, the measure, the keyboard and the transport, and no app title", async () => {
   await renderPractice();
-  expect(screen.getByText(appTitle)).toBeTruthy();
-  expect(button('Menu')).toBeTruthy();
+  expect(screen.queryByText(appTitle)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
+  expect(button('Series settings')).toBeTruthy();
+  expect(drawnSvg('gear')).toBeDefined();
   expect(screen.getByText('Series 1 · Whole notes')).toBeTruthy();
   expect(screen.getByText('C major scale · 1 whole note')).toBeTruthy();
   expect(button('Instrument: Piano')).toBeTruthy();
@@ -1143,7 +1147,21 @@ test.each(['piano', 'mandolin'] as const)(
     await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 0 }));
     check();
     expect([...seen].sort()).toEqual(
-      ['fingering', 'lesson-tune', 'measure', 'metronome', 'rhythm-graph', 'scale-card', 'tape-graph', 'tape-line'].sort(),
+      [
+        'fingering',
+        'gear',
+        'lesson-tune',
+        'measure',
+        'metronome',
+        'rhythm-graph',
+        'scale-card',
+        'tape-graph',
+        'tape-line',
+        'transport-back',
+        'transport-next',
+        'transport-passes',
+        'transport-play',
+      ].sort(),
     );
   },
 );
@@ -1163,7 +1181,7 @@ test('choosing another instrument while playing pauses, so nothing scheduled wit
   expect(play).not.toHaveBeenCalled();
 });
 
-test('the menu opens Settings, Progress and About, closing as it goes', async () => {
+test("the gear's popup links to Settings, Progress and About, closing as it goes", async () => {
   await renderPractice();
   expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
   for (const [name, path] of [
@@ -1171,12 +1189,36 @@ test('the menu opens Settings, Progress and About, closing as it goes', async ()
     ['Progress', '/progress'],
     ['About', '/about'],
   ]) {
-    await press('Menu');
-    expect(button('Menu').props.accessibilityState).toMatchObject({ expanded: true });
+    await press('Series settings');
+    expect(button('Series settings').props.accessibilityState).toMatchObject({ expanded: true });
     await press(name);
     expect(router.push).toHaveBeenLastCalledWith(path);
     expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.queryByTestId('popup')).toBeNull();
   }
+});
+
+test("in portrait the gear opens the series' settings as a popup, the program's places in it; a press outside, its ✕ or a place closes it", async () => {
+  await renderPractice();
+  expect(screen.queryByTestId('popup')).toBeNull();
+  await press('Series settings');
+  expect(screen.getByTestId('popup-title').props.children).toBe('Series settings');
+  for (const place of PLACES) expect(button(placeLabel(place))).toBeTruthy();
+  // A press outside the popup closes it, and so does its ✕.
+  await press('Close the series settings');
+  expect(screen.queryByTestId('popup')).toBeNull();
+  expect(button('Series settings').props.accessibilityState).toMatchObject({ expanded: false });
+  await press('Series settings');
+  await press('Close');
+  expect(screen.queryByTestId('popup')).toBeNull();
+  // A place chosen goes there and closes it; the gear again closes it too.
+  await press('Series settings');
+  await press(placeLabel(PLACES.find((p) => p.series === 2 && !p.song)!));
+  expect(screen.queryByTestId('popup')).toBeNull();
+  expect(screen.getByText('Series 2 · bar 1 of 8')).toBeTruthy();
+  await press('Series settings');
+  await press('Series settings');
+  expect(screen.queryByTestId('popup')).toBeNull();
 });
 
 test('choosing a la carte in Settings shows the rows, folded, and New on the practice screen', async () => {
@@ -1436,15 +1478,17 @@ test('a la carte the rows are folded to the notation and the words, and a tap op
   expect(button(/^Exercise: /)).toBeTruthy();
 });
 
-test('a la carte a Change button on the banner opens the rows, and folding them shows it again; the program shows none', async () => {
+test("a la carte in portrait the gear opens the exercise's rows in the popup with the app's links, and Done closes it; no Change button", async () => {
   await renderAlaCarte();
-  expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
-  await press('Change');
-  expect(button('Beamed eighths')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
-  await press('Fold the rows');
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
-  expect(button('Change')).toBeTruthy();
+  await press('Series settings');
+  expect(screen.getByTestId('popup-title').props.children).toBe('Exercise');
+  expect(button('Beamed eighths')).toBeTruthy();
+  expect(button('Settings')).toBeTruthy();
+  await press('Fold the rows');
+  expect(screen.queryByTestId('popup')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   await act(() => settings.update({ mode: 'program' }));
   expect(screen.getByText('Series 1 · Whole notes')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
@@ -2922,8 +2966,7 @@ test('with Touch in portrait the count-in digit counts 1 to 4 over the bars, as 
   });
 });
 
-// The whole portrait column, its title, banner and chips over these, scrolls at 640 as it did after session 95: the
-// operator chose (2026-12-09) to make the screen compact in a session of its own, not here.
+// The whole portrait screen fits 360 by 640 since session 99: see "the compact portrait screen" below.
 test('with Touch on a 360 by 640 phone the PitchOct is drawn at its hexagon face\'s height, no more than 20 taller than session 95\'s, every hexagon at least 48 wide and every string at least 44 by 56', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
@@ -2943,6 +2986,108 @@ test('with Touch on a 360 by 640 phone the PitchOct is drawn at its hexagon face
       expect(Number(w) * scale).toBeGreaterThanOrEqual(44);
       expect(Number(h) * scale).toBeGreaterThanOrEqual(56);
     }
+  });
+});
+
+// ---- The compact portrait screen (session 99) ---------------------------------
+
+/** A style's own size: its height, line height, gap and vertical padding, flattened. */
+const sized = (style: unknown) =>
+  StyleSheet.flatten(style as object) as {
+    height?: number;
+    lineHeight?: number;
+    gap?: number;
+    padding?: number;
+    paddingVertical?: number;
+  };
+/** The view a host element sits in whose style has `gap`. */
+function withGap(element: ReturnType<typeof button>) {
+  let view = element.parent;
+  while (view && sized(view.props.style)?.gap === undefined) view = view.parent;
+  return sized(view!.props.style);
+}
+
+/**
+ * The portrait screen's height by its styles' own sizes: the description line, the chips' line, the staff with its
+ * padding and graph (or the song's tape), the instruction, the PitchOct or the fingering picture, and the transport.
+ */
+function portraitHeight() {
+  const description = sized(screen.getByTestId('description').props.style).height!;
+  const chips = sized(screen.getByTestId('chips').props.style).height!;
+  const tape = screen.queryByTestId('tape');
+  let staff: number;
+  if (tape) staff = sized(tape.props.style).height!;
+  else {
+    const box = sized(screen.getByTestId('measure-box').props.style);
+    staff = 2 * (box.paddingVertical ?? box.padding ?? 0) + drawnSvg('measure')!.height + (drawnSvg('rhythm-graph')?.height ?? 0);
+  }
+  const instruction = sized(screen.getByTestId('instruction').props.style).lineHeight!;
+  const strip = (drawnSvg('touch') ?? drawnSvg('fingering'))!.height;
+  const transport =
+    2 * transportPadding() + transportRound('Play').height + withGap(button('Play')).gap! + sized(screen.getByText('Speed').props.style).lineHeight!;
+  return description + chips + staff + instruction + strip + transport;
+}
+
+test('in portrait the chips are on one line under the description: the instrument, the metronome, the place, Got it, Part and Key', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await renderSong();
+    const chips = screen.getByTestId('chips');
+    expect(chips.props.horizontal).toBe(true);
+    for (const name of ['Instrument: Piano', /^Metronome (on|off)$/, /^Place: /, 'Got it', /^Part: /, /^Key: /]) {
+      expect(within(chips).getByRole('button', { name })).toBeTruthy();
+    }
+    expect(screen.getByText("Frère Jacques")).toBeTruthy();
+  });
+});
+
+test.each(['touch', 'piano'] as const)(
+  'on a 360 by 640 phone with %s the description, the chips, the staff or the tape, the instruction, the strip and the transport fit',
+  async (instrument) => {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument }));
+      for (const open of [renderQuarters, renderSong]) {
+        await open();
+        expect(portraitHeight()).toBeLessThanOrEqual(PORTRAIT.height);
+        await screen.unmount();
+      }
+    });
+  },
+);
+
+/** The emoji the transport drew before session 99. */
+const TRANSPORT_EMOJI = /[⟲⏮▶❚⏭⏸]/;
+
+test.each([
+  ['portrait', 'piano'],
+  ['portrait', 'touch'],
+  ['landscape', 'piano'],
+] as const)('in %s with the %s every transport button draws its SVG icon and no emoji, keeping its name; Play turns to Pause while playing', async (orientation, instrument) => {
+  await onWindow(orientation === 'portrait' ? PORTRAIT : LANDSCAPE, async () => {
+    await act(() => settings.update({ instrument }));
+    await renderPractice();
+    const icons: [string | RegExp, string][] = [
+      [/^Passes: /, 'transport-passes'],
+      ['Back', 'transport-back'],
+      ['Play', 'transport-play'],
+      ['Next', 'transport-next'],
+    ];
+    for (const [name, testID] of icons) {
+      const round = button(name);
+      const icon = within(round).getByTestId(testID).props as Drawn;
+      expect(icon.xml).toMatch(/^<svg [^>]*viewBox="0 0 24 24"/);
+      // Half the round's width, at session 95's sizes.
+      expect(icon.width).toBe(transportRound(typeof name === 'string' ? name : 'Passes: ∞').width / 2);
+    }
+    expect(button('Back').props.accessibilityHint).toBe('Hold to go to the first bars');
+    expect(button('Speed 1x')).toBeTruthy();
+    expect(screen.queryByText(TRANSPORT_EMOJI)).toBeNull();
+    await press('Play');
+    expect(screen.queryByTestId('transport-play')).toBeNull();
+    expect(within(button('Pause')).getByTestId('transport-pause')).toBeTruthy();
+    expect(screen.getByText('Pause')).toBeTruthy();
+    expect(screen.queryByText(TRANSPORT_EMOJI)).toBeNull();
+    await press('Pause');
+    expect(within(button('Play')).getByTestId('transport-play')).toBeTruthy();
   });
 });
 

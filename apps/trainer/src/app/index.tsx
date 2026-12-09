@@ -1,5 +1,4 @@
 import {
-  appTitle,
   barTime,
   cardBefore,
   colourblindSafe,
@@ -115,6 +114,14 @@ export const COLUMN_PIXELS = 480;
 const PAD = 16;
 /** The metronome icon's size in the strip, in a touch target a little larger. */
 const METRONOME_PIXELS = 32;
+/** The gear beside the series' description, which opens its settings (session 99): eight teeth round a ring. */
+const GEAR_PIXELS = 24;
+const GEAR_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#333333">' +
+  [0, 45, 90, 135, 180, 225, 270, 315]
+    .map((a) => `<rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(${a} 12 12)"/>`)
+    .join('') +
+  '</g><circle cx="12" cy="12" r="6" fill="none" stroke="#333333" stroke-width="3.5"/></svg>';
 /** The scale card's padding. */
 const CARD_PAD = 12;
 /** The landscape sheet's share of the window's width: frame 10 of docs/planning/mockups/landscape.svg, 280 of 640 pixels. */
@@ -608,7 +615,7 @@ export default function PracticeScreen() {
    * where one comes before it, as Next goes. The song's key and part are kept.
    */
   const goToPlace = (place: Place) => {
-    setChoosingPlace(false);
+    closeSheet();
     dispatch({ type: 'pause' });
     if (!place.song && cardBefore(place.series, range)) setCard(place.series);
     else void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
@@ -630,7 +637,7 @@ export default function PracticeScreen() {
   const nextPasses = PASS_COUNTS[(PASS_COUNTS.indexOf(state.passes) + 1) % PASS_COUNTS.length];
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
   const open = (path: '/settings' | '/progress' | '/about') => {
-    setMenuOpen(false);
+    closeSheet();
     router.push(path);
   };
   /**
@@ -653,7 +660,7 @@ export default function PracticeScreen() {
   };
 
   // The screen's parts, laid out as a column in portrait and by the landscape regions in a wide window.
-  const menuList = menuOpen && (
+  const menuList = (
     <View style={styles.list}>
       <ListItem label="Settings" onPress={() => open('/settings')} />
       <ListItem label="Progress" onPress={() => open('/progress')} />
@@ -671,7 +678,12 @@ export default function PracticeScreen() {
     </Pressable>
   );
   const openRows = () => openList(() => setRowsOpen(true));
-  const rows = <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={() => setRowsOpen(false)} />;
+  const rows = <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={closeSheet} />;
+  // The series' description: its title, and its words read with it. À la carte's opens the rows, as the gear does.
+  const title = song ? song.title : alaCarte ? pack.manifest.name : `Series ${series.id} · ${series.name}`;
+  const titleWords = song
+    ? `The song after series ${series.id}: play your part over the melody, in ${songKey} major`
+    : paramsInWords(alaCarte ? stored.alaCarte : series.params);
   const instrumentChip = (
     <Pressable
       accessibilityRole="button"
@@ -858,7 +870,7 @@ export default function PracticeScreen() {
   // Every staff at one scale: a group wider than the column scrolls sideways.
   const staves = songTape || (
     <ScrollView horizontal contentContainerStyle={styles.measureRow}>
-      <View style={[styles.measure, wide && styles.measureWide]}>
+      <View testID="measure-box" style={[styles.measure, wide && styles.measureWide]}>
         <View>
           {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. The note sounds on the
               touch's down: taken on the release, the finger's whole stay on the glass was on the tap to sound. */}
@@ -901,7 +913,7 @@ export default function PracticeScreen() {
       accessibilityLabel={words}
       accessibilityHint={`Stops and changes to ${other}`}
       onPress={() => dispatch({ type: 'togglePass' })}>
-      <Text style={styles.instruction}>{words}</Text>
+      <Text testID="instruction" style={styles.instruction}>{words}</Text>
     </Pressable>
   );
   const fingeringPicture = (
@@ -962,7 +974,7 @@ export default function PracticeScreen() {
     <View style={wide ? styles.transportColumn : [styles.transport, pitchOctRoom && styles.transportSmall]}>
       <TransportButton
         label={`Passes: ${passesCaption(state.passes)}`}
-        glyph="⟲"
+        icon="passes"
         caption={passesCaption(state.passes)}
         on={state.passes !== null}
         small={pitchOctRoom}
@@ -971,7 +983,7 @@ export default function PracticeScreen() {
       <TransportButton
         label="Back"
         hint="Hold to go to the first bars"
-        glyph="⏮"
+        icon="back"
         caption="Back"
         small={pitchOctRoom}
         onPress={() => dispatch({ type: 'back', bar: barHeard() })}
@@ -979,13 +991,13 @@ export default function PracticeScreen() {
       />
       <TransportButton
         label={running ? 'Pause' : 'Play'}
-        glyph={running ? '❚❚' : '▶'}
+        icon={running ? 'pause' : 'play'}
         caption={running ? 'Pause' : 'Play'}
         large={!wide}
         small={pitchOctRoom}
         onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
       />
-      <TransportButton label="Next" glyph="⏭" caption="Next" disabled={atEnd} small={pitchOctRoom} onPress={next} />
+      <TransportButton label="Next" icon="next" caption="Next" disabled={atEnd} small={pitchOctRoom} onPress={next} />
       <TransportButton
         label={`Speed ${state.speed}x`}
         glyph={`${state.speed}x`}
@@ -1024,10 +1036,6 @@ export default function PracticeScreen() {
 
   if (regions) {
     // The banner's title on the top line, its words read with it; à la carte's opens the rows, as Change does.
-    const title = song ? song.title : alaCarte ? pack.manifest.name : `Series ${series.id} · ${series.name}`;
-    const titleWords = song
-      ? `The song after series ${series.id}: play your part over the melody, in ${songKey} major`
-      : paramsInWords(alaCarte ? stored.alaCarte : series.params);
     const banner = alaCarte ? (
       <Pressable
         accessibilityRole="button"
@@ -1109,61 +1117,90 @@ export default function PracticeScreen() {
     );
   }
 
+  // The series' settings in portrait (session 99), a popup over the screen from the gear: à la carte the exercise's
+  // rows, in the program its places, and under them the app's Settings, Progress and About. A press outside closes it.
+  const popupOpen = menuOpen || (alaCarte && rowsOpen);
+  const descriptionText = (
+    <Text numberOfLines={1} style={styles.description}>
+      <Text style={styles.descriptionTitle}>{title}</Text>
+      {'  '}
+      <Text style={styles.descriptionWords}>{titleWords}</Text>
+    </Text>
+  );
+  const descriptionLine = (
+    <View testID="description" style={styles.descriptionLine}>
+      {alaCarte ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Exercise: ${title}, ${titleWords}`}
+          accessibilityHint="Opens the exercise's rows"
+          accessibilityState={{ expanded: popupOpen }}
+          onPress={openRows}
+          style={styles.descriptionBox}>
+          {descriptionText}
+        </Pressable>
+      ) : (
+        <View accessibilityLabel={`${title}: ${titleWords}`} style={styles.descriptionBox}>
+          {descriptionText}
+        </View>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Series settings"
+        accessibilityState={{ expanded: popupOpen }}
+        onPress={() => (popupOpen ? closeSheet() : setMenuOpen(true))}
+        style={styles.menuButton}>
+        <SvgXml testID="gear" xml={GEAR_SVG} width={GEAR_PIXELS} height={GEAR_PIXELS} />
+      </Pressable>
+    </View>
+  );
+  const popup = (
+    <Modal transparent visible={popupOpen && !wide} animationType="none" onRequestClose={closeSheet}>
+      <View style={styles.overlay}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close the series settings"
+          onPress={closeSheet}
+          style={StyleSheet.absoluteFill}
+        />
+        <View testID="popup" style={[styles.places, { width: Math.min(column, COLUMN_PIXELS) - 2 * PAD }]}>
+          <View style={styles.sheetHeader}>
+            <Text testID="popup-title" style={styles.sheetTitle}>
+              {alaCarte ? 'Exercise' : 'Series settings'}
+            </Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={closeSheet} style={styles.sheetClose}>
+              <Text style={styles.glyph}>✕</Text>
+            </Pressable>
+          </View>
+          <ScrollView>
+            {alaCarte ? rows : placeList}
+            {menuList}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+
   return (
     // With no native header, the screen keeps itself clear of the status bar, a notch and the home indicator.
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.screen} onLayout={(e) => setView(e.nativeEvent.layout)}>
         <View style={[styles.column, { width: column }]}>
           <View>
-            <View style={styles.titleRow}>
-              <Text style={styles.title}>{appTitle}</Text>
-              {menuButton}
-            </View>
-            {menuList}
-
-            {song ? (
-              <View style={styles.banner}>
-                <Text style={styles.bannerTitle}>{song.title}</Text>
-                <Text style={styles.bannerWords}>
-                  {`The song after series ${series.id}: play your part over the melody, in ${songKey} major`}
-                </Text>
-              </View>
-            ) : !alaCarte ? (
-              <View style={styles.banner}>
-                <Text style={styles.bannerTitle}>
-                  Series {series.id} · {series.name}
-                </Text>
-                <Text style={styles.bannerWords}>{paramsInWords(series.params)}</Text>
-              </View>
-            ) : rowsOpen ? (
-              rows
-            ) : (
-              // The banner's tap opens the rows, and so does Change beside its words, which shows that it does.
-              <View style={[styles.banner, styles.bannerRow]}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Exercise: ${pack.manifest.name}, ${paramsInWords(stored.alaCarte)}`}
-                  accessibilityHint="Opens the exercise's rows"
-                  accessibilityState={{ expanded: false }}
-                  onPress={openRows}
-                  style={styles.bannerText}>
-                  <Text style={styles.bannerTitle}>{pack.manifest.name}</Text>
-                  <Text style={styles.bannerWords}>{paramsInWords(stored.alaCarte)}</Text>
-                </Pressable>
-                <Chip label="Change" onPress={openRows} />
-              </View>
-            )}
-
-            <View style={styles.strip}>
-              <View style={styles.instrumentGroup}>
-                {instrumentChip}
-                {metronome}
-              </View>
+            {descriptionLine}
+            {/* The chips on one line, scrolling sideways where it is wider than the column. */}
+            <ScrollView
+              testID="chips"
+              horizontal
+              style={styles.chipsLine}
+              contentContainerStyle={styles.chipsRow}>
+              {instrumentChip}
+              {metronome}
               {place}
               {gotItChip}
               {newChip}
-            </View>
-            {song && <View style={styles.strip}>{songChips}</View>}
+              {songChips}
+            </ScrollView>
             {instrumentList}
           </View>
 
@@ -1182,6 +1219,7 @@ export default function PracticeScreen() {
         </View>
       </ScrollView>
       {places}
+      {popup}
     </SafeAreaView>
   );
 }
@@ -1674,9 +1712,26 @@ function viewBox(svg: string): number[] {
   return svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
 }
 
+/** The transport's icons (session 99), drawn in place of the system's emoji: each its shapes in a 24-unit square. */
+type TransportIcon = 'passes' | 'back' | 'play' | 'pause' | 'next';
+const TRANSPORT_ICONS: Record<TransportIcon, (colour: string) => string> = {
+  // A loop: a ring three quarters and more round, its arrowhead at its end.
+  passes: (c) =>
+    `<path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>` +
+    `<path d="M19.5 4v5h-5z" fill="${c}"/>`,
+  back: (c) => `<rect x="6" y="6" width="2.2" height="12" fill="${c}"/><path d="M9.5 12l8.5 6V6z" fill="${c}"/>`,
+  play: (c) => `<path d="M8 5v14l11-7z" fill="${c}"/>`,
+  pause: (c) => `<rect x="6" y="5" width="4" height="14" fill="${c}"/><rect x="14" y="5" width="4" height="14" fill="${c}"/>`,
+  next: (c) => `<path d="M6 18l8.5-6L6 6z" fill="${c}"/><rect x="15.8" y="6" width="2.2" height="12" fill="${c}"/>`,
+};
+const transportIconSvg = (icon: TransportIcon, colour: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${TRANSPORT_ICONS[icon](colour)}</svg>`;
+
+/** A transport button: its icon, or (Speed) its glyph's text, in a round, with its caption under it. */
 function TransportButton({
   label,
   hint,
+  icon,
   glyph,
   caption,
   on = false,
@@ -1688,7 +1743,8 @@ function TransportButton({
 }: {
   label: string;
   hint?: string;
-  glyph: string;
+  icon?: TransportIcon;
+  glyph?: string;
   caption: string;
   on?: boolean;
   large?: boolean;
@@ -1698,6 +1754,8 @@ function TransportButton({
   onPress: () => void;
   onLongPress?: () => void;
 }) {
+  // The icon half the round's width: 24 in 48, 32 in the large 64, 20 and 26 with Touch in portrait.
+  const iconPixels = (small ? (large ? 52 : 40) : large ? 64 : 48) / 2;
   return (
     <View style={[styles.transportItem, disabled && styles.disabled]}>
       <Pressable
@@ -1714,7 +1772,16 @@ function TransportButton({
           large && (small ? styles.roundLargeSmall : styles.roundLarge),
           on && styles.roundOn,
         ]}>
-        <Text style={[styles.glyph, on && styles.glyphOn]}>{glyph}</Text>
+        {icon ? (
+          <SvgXml
+            testID={`transport-${icon}`}
+            xml={transportIconSvg(icon, on ? '#ffffff' : '#1d1f22')}
+            width={iconPixels}
+            height={iconPixels}
+          />
+        ) : (
+          <Text style={[styles.glyph, on && styles.glyphOn]}>{glyph}</Text>
+        )}
       </Pressable>
       <Text style={styles.caption}>{caption}</Text>
     </View>
@@ -1803,8 +1870,14 @@ const styles = StyleSheet.create({
   // Scrolls, so a short screen still reaches every control; the column centred on a wide window.
   screen: { flexGrow: 1, alignItems: 'center' },
   column: { flexGrow: 1 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: PAD },
-  title: { flexShrink: 1, fontSize: 22, fontWeight: '600' },
+  // The portrait screen's top (session 99): the series' description and the gear on one line, the chips on one under it.
+  descriptionLine: { flexDirection: 'row', alignItems: 'center', height: 48, paddingLeft: PAD },
+  descriptionBox: { flex: 1 },
+  description: { fontSize: 15, lineHeight: 20 },
+  descriptionTitle: { fontWeight: '600' },
+  descriptionWords: { color: '#444444' },
+  chipsLine: { height: 48, flexGrow: 0 },
+  chipsRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD },
   menuButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   list: { marginHorizontal: PAD, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: '#cccccc' },
   listItem: { paddingHorizontal: 16, paddingVertical: 12 },
@@ -1812,15 +1885,6 @@ const styles = StyleSheet.create({
   listTextSelected: { fontWeight: '700' },
   listRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   listCheck: { fontSize: 16, fontWeight: '700', color: '#2e7d32' },
-  banner: {
-    marginHorizontal: PAD,
-    padding: 12,
-    gap: 4,
-    borderRadius: 8,
-    backgroundColor: '#f2f2f2',
-  },
-  bannerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bannerText: { flex: 1, gap: 4 },
   bannerTitle: { fontSize: 18, fontWeight: '600' },
   bannerWords: { fontSize: 14, color: '#444444' },
   strip: {
@@ -1832,7 +1896,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: PAD,
     paddingTop: 12,
   },
-  instrumentGroup: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   metronome: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: '#e8e8e8' },
   chipText: { fontSize: 15, fontWeight: '600' },
@@ -1856,7 +1919,7 @@ const styles = StyleSheet.create({
   measureRow: { flexGrow: 1, justifyContent: 'center' },
   measure: { alignItems: 'center', padding: PAD },
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
-  instruction: { fontSize: 16, fontStyle: 'italic' },
+  instruction: { fontSize: 16, lineHeight: 22, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   pitchOct: { alignItems: 'center' },
   touchMarks: { position: 'absolute', left: 0, top: 0 },
@@ -1903,7 +1966,7 @@ const styles = StyleSheet.create({
   roundOn: { backgroundColor: '#1e88e5' },
   glyph: { fontSize: 18, fontWeight: '600' },
   glyphOn: { color: '#ffffff' },
-  caption: { fontSize: 12 },
+  caption: { fontSize: 12, lineHeight: 16 },
   // The landscape screen (layout/landscape.ts): the left side's regions in a column, the transport's beside it.
   wide: { flex: 1, flexDirection: 'row' },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8 },

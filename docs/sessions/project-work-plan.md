@@ -110,8 +110,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 96 | The notes even and the octave automatic (V12 S2, from the V11 build's feedback) | no | 2026-12-08 |
 | 97 | The pack's lines as the pack draws them (V12 S3, from the operator's consultation) | no | 2026-12-09 |
 | 98 | The Real Staff PitchOct (V12 S4, from the operator's consultation) | no | 2026-12-09 |
-| 99 | Demo 13 (V12 S5) | — | not declared |
-| 100 | Write V13's sessions from Demo 13's feedback | — | not declared |
+| 99 | The compact portrait screen (V12 S5, from the operator's review of session 98) | no | 2026-12-09 |
+| 100 | Demo 13 (V12 S6) | — | not declared |
+| 101 | Write V13's sessions from Demo 13's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -746,3 +747,9 @@ Session 97 set out to read the packs' staff and ledger `lineDefaults` and `lineO
 **Releasable: no.**
 
 Session 98 makes the PitchOct's twelve buttons one real staff of the pack, as the operator's sketches of 2026-12-08, the mockup and Sol's and Argon's advice (The Real Staff PitchOct in docs/planning/solution-plan.md) ask. In the core's touch.ts, pitchOctLayout lays the buttons out as regular hexagons pointed at top and bottom in two rows of six, G# A A# B C C# along the bottom and D D# E F F# G along the top, half a hexagon to the left and a tritone over it, the rows tilted about 7.6 degrees so each step right climbs one semitone's height, the right thumb's half (B C C# and F F# G) set a little further right with the octave mark under the seam where B meets C, the strings and strum line under the face as now; pitchOctAt gives a hexagon for a point in it, the nearest for a point in a seam or within a quarter of a hexagon's width outside the face, and nothing in an empty corner beyond. pitchOctSvg draws the staff face as one staff of the pack across the whole face behind pale hexagons with white seams: every staff line at its true height unbroken from edge to edge, each head at its pitch's height in the window G# to G with the pack's ledgers, at the score's thicknesses; the letters and heads faces without staff lines; the strum line a wide grey band; and pitchOctMarks follows the hexagons' outlines. The app's PitchOct takes the hexagon face's height (from the staff's room above it), keeps its portrait width in landscape, and its touches go through the new pitchOctAt, the lockout keeping its rule with the new halves. Each part is tested in touch.test.ts (core-unit) and in the app's index.test.tsx and touches.test.ts (app-check).
+
+### Session 99 — The compact portrait screen (V12 S5, from the operator's review of session 98)
+
+**Releasable: no.**
+
+Session 99 makes the portrait practice screen fit a 360x640 window without scrolling, as the operator asked after session 98. In apps/trainer/src/app/index.tsx the portrait screen's top gives up the app's title row and the banner's two lines for one line: the series' description (summarising what the banner said, a song's or the a la carte exercise's alike) between the top and the staff, with a gear button beside it that opens the series' settings as a popup over the screen (what Change and the menu open today: the exercise's rows where there are some, the places, and a link to the app's settings, progress and about), and the Got it, Part and Key chips on one line. The rhythm graph stays as session 95 left it, and landscape is unchanged. The transport's buttons draw their glyphs as SVG icons (passes, back, play and pause, next, and speed) with react-native-svg in place of the emoji text, the same in portrait and landscape at the sizes session 95 gave them, each keeping its accessible name. Each part is tested in apps/trainer/__tests__/index.test.tsx (app-check), including that by the styles' own sizes the description line, the chips, the staff or the tape, the instruction, the PitchOct and the transport fit 360x640 in portrait with Touch and with the piano.
