@@ -1640,3 +1640,86 @@ above under its heading. Demo 12's tests go to Demo 13 (session 97),
 each saying how to set the app up (the chip and the list entry, by name)
 before what to do.
 
+## Demo 13 (2026-12-09)
+
+The end of V12, the PitchOct's fixes and its real staff: sessions 95–99
+together — room for the PitchOct, the rhythm graph not drawn while
+**Touch** is chosen in portrait (under the bars and on a song's tape, its
+ticks with it), the count-in's digit drawn over the staff in its place,
+the transport's buttons smaller, and the PitchOct's rows taller with a
+space between them (95); every sample of the piano's, the guitar's and
+the mandolin's banks levelled to one loudness, and **Octave: Automatic**
+acting in every pass and when stopped, a pitch class placed within a
+tritone of the last note played, so that B4 then C gives C5 (96); the
+packs' retired line settings confirmed unread, every staff line and
+ledger drawn at the engine's defaults, as the Configurator draws them
+(97); the PitchOct as one real staff of the pack, its twelve buttons
+hexagons in two rows tilted so that each step right climbs a semitone,
+G♯ A A♯ B C C♯ along the bottom and D D♯ E F F♯ G along the top, every
+line of the score's staff behind them and each head at its height with
+the ledgers the pack gives it; a tap in a seam giving the nearer hexagon
+and one in an empty corner nothing; the strum line a wide grey band, not
+a line of the staff (98); and the compact portrait screen, the app's
+title and the banner giving way to one line, the series' description,
+with a gear button beside it that opens the series' settings as a popup
+(the places, then **Settings**, **Progress** and **About**), the chips
+on one line under it, and the transport's glyphs drawn as icons in place
+of the emoji (99).
+
+**Run it.** From `apps/trainer`:
+
+- in a browser: `npx expo start --web`. The PitchOct is played with two
+  thumbs at once, so on the web it needs a touch screen; with a mouse
+  alone it cannot be played;
+- on the operator's Samsung: `npx expo start`, and open the app in Demo
+  11's development build, which still serves: `apps/trainer/app.json`
+  has not changed since session 75, and the banks and the code reach the
+  build through Metro. (A new build, `npx expo run:android --device`, is
+  needed only if the app will not open in it.)
+
+**Look at and listen for.** On the phone in portrait, unless a test says
+otherwise. Every test of the form begins with how to set the app up: the
+instrument chip (*Instrument: …*) opens the instrument list, **Piano**,
+**Mandolin** and **Touch**; with Touch chosen the same list offers its
+faces (**Heads on a staff**, **Letters**, **Large heads**), its modes
+(**Strike (like a piano, one note at a time)**, **Pluck (like a unitar:
+fret a note, pluck a string)**, **Strum (like a guitar: fret a chord,
+strum it)**), **Buttons: …**, **Octave: …**, and **Fixed rhythm** or
+**Adaptive rhythm**. The notation pack is chosen from the gear,
+**Settings**, **Notation pack**, *Use Kite 4-369* (or *Use Oval-4-369*,
+*Use Oval-3-48*, *Use Oval-3-3579*).
+
+- **The screen with Touch**: no rhythm graph with Touch, and the graph
+  still there with the piano; the description line and the gear's popup;
+  the transport's drawn icons.
+- **The real staff**: the hexagons, each head on its staff as in the
+  score, in each of the four packs; Kite 4-369's ledgers as the pack
+  draws them, in the score and on the PitchOct; the strum line told apart
+  from the staff's lines; a tap in a seam and in an empty corner.
+- **The notes and the octave**: B4 C5 D5 C5 B4 even in sound, on the
+  piano and in *Strike*; *Automatic* in free play across B and C.
+- **The modes and the lockout**: *Strike*, *Pluck* and *Strum*, one test
+  each; a run passing between the thumbs dropping no note, and a
+  same-side slip ignored.
+- **The settings and the practice loop**: each **Buttons** setting and
+  each **Octave** setting; the hint in Listen; the pass's words tapped,
+  going from Listen to Your turn and back; a tune in *Adaptive rhythm*.
+
+**Measure**: **tap to sound** on the phone, read from the About screen
+(the gear, **About**, *Tap to sound: … ms*) after ten notes played on the
+PitchOct, the figure still unmeasured since Demo 10; and **drift** (with
+the **Metronome** on, over one minute at 1x, 60 beats a minute, how far
+the clicks drift from a reference metronome started with them).
+
+**Feedback, through the Form App.** Demo 13's tests, measurements and
+closing questions (whether *Hinted* or *Automatic* is the better start
+for a beginner; the hexagons kept as they are or with a wider gap
+between the thumbs; three strings or four; whether landscape is wanted;
+the change that matters most; anything else) are in
+[`feedback/demo-13.form.json`](feedback/demo-13.form.json), the only
+form of this demo. Open <https://formapp.darndestdabbler.org/>, press
+**Choose a Form File**, pick the file, fill it in (saving and reopening
+as needed), press **Mark Feedback as Complete**, and save the completed
+copy over the form in the repository, or say where it was saved, before
+session 101, which reads it and writes its summary under this heading.
+

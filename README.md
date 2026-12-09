@@ -14,7 +14,7 @@ note's place on the fretboard.*
 ## A work in progress
 
 As of 2026-12-03 the trainer is unfinished and has **no release yet**. The
-first will be 1.0.0, at the end of slice V14 (see [The work ahead](#the-work-ahead)).
+first will be 1.0.0, at the end of slice V15 (see [The work ahead](#the-work-ahead)).
 
 What runs today:
 
@@ -87,10 +87,10 @@ date.
 
 | Slice | What it brings |
 |---|---|
-| V11 | The PitchOct for two thumbs, played on the screen as *Touch*: twelve pitch-class buttons in two rows of six, a row of octave strings for each thumb, Strike, Pluck and Strum, the assistance settings and adaptive rhythm; ending with Demo 12. |
-| V12 | More instruments: strings, brass, woodwinds and bells. |
-| V13 | Program files a teacher writes and a student opens from a file or a link. |
-| V14 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
+| V12 | The PitchOct's fixes and its real staff: no rhythm bar with *Touch* and taller rows, the sound banks levelled, the automatic octave relative to the last note, the twelve buttons as hexagons on one real staff of the pack, and the compact portrait screen; ending with Demo 13. |
+| V13 | More instruments: strings, brass, woodwinds and bells. |
+| V14 | Program files a teacher writes and a student opens from a file or a link. |
+| V15 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
 
 The detail is in [`docs/sessions/session-plan.md`](docs/sessions/session-plan.md)
 and [`docs/planning/solution-plan.md`](docs/planning/solution-plan.md).
@@ -111,13 +111,13 @@ Nothing here runs on a server. What is handed over:
 
 | Artifact | Built from | Standard command | Hosted by |
 |---|---|---|---|
-| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V14) |
-| Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V14) |
+| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V15) |
+| Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V15) |
 | Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site under `packs/`, published by `.github/workflows/pages.yml` |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
 
 The app, the notation packs and the sound banks exist so far; the store
-and web builds arrive with V14.
+and web builds arrive with V15.
 
 ## Running it
 

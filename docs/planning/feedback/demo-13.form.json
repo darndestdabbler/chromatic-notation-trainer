@@ -1,0 +1,596 @@
+{
+  "formTitle": "Chromatic Notation Trainer: Demo 13",
+  "formDescription": "The end of V12 (sessions 95–99): the PitchOct's fixes and its real staff — no rhythm graph with Touch and taller rows (95), the banks levelled and the automatic octave relative to the last note (96), the lines as the pack draws them (97), the hexagons on one real staff of the pack (98), and the compact portrait screen with its gear popup and drawn transport icons (99). 18 short tests, each saying first how to set the app up, then the measurements and the closing questions. Save as you go; press Mark Feedback as Complete when done, and save the completed copy over this file in the repository.",
+  "formVersion": "1.0",
+  "createdBy": "Claude (session 100)",
+  "createdDate": "2026-12-09T00:00:00Z",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "navigation": {
+    "navigationTitle": "Demo 13",
+    "groups": [
+      { "groupId": "setup", "groupLabel": "Before you start", "target": { "sectionId": "setup", "fieldId": "tested-on" } },
+      { "groupId": "screen", "groupLabel": "The screen with Touch", "target": { "sectionId": "screen", "fieldId": "rhythm-bar" } },
+      { "groupId": "staff", "groupLabel": "The real staff", "target": { "sectionId": "staff", "fieldId": "hexagons-packs" } },
+      { "groupId": "octave", "groupLabel": "The notes and the octave", "target": { "sectionId": "octave", "fieldId": "b-c-even" } },
+      { "groupId": "modes", "groupLabel": "Strike, Pluck, Strum and the lockout", "target": { "sectionId": "modes", "fieldId": "mode-strike" } },
+      { "groupId": "settings", "groupLabel": "The buttons' and the octave's settings", "target": { "sectionId": "settings", "fieldId": "buttons-settings" } },
+      { "groupId": "loop", "groupLabel": "The practice loop", "target": { "sectionId": "loop", "fieldId": "hint-listen" } },
+      { "groupId": "measurements", "groupLabel": "Measurements", "target": { "sectionId": "measurements", "fieldId": "tap-to-sound-phone" } },
+      { "groupId": "overall", "groupLabel": "Closing questions", "target": { "sectionId": "overall", "fieldId": "beginner-start" } }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "setup",
+      "sectionTitle": "Before you start",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "how-to-run",
+          "fieldLabel": "How to run Demo 13",
+          "fieldType": "html-block",
+          "questionHtml": "<p>From <code>apps/trainer</code>:</p><ul><li><strong>Phone:</strong> <code>npx expo start</code>, and open the app in Demo 11's development build; it still serves, since <code>app.json</code> has not changed since session 75. (Only if the app will not open in it: <code>npx expo run:android --device</code>.)</li><li><strong>Web:</strong> <code>npx expo start --web</code>. The PitchOct is played with two thumbs at once, so on the web it needs a touch screen; with a mouse alone, mark its tests <em>Did not test</em>.</li></ul><p><strong>Where things are.</strong> At the top of the portrait screen is one line, the series' description, with a gear beside it; under it, one line of chips. The <strong>instrument chip</strong> (<em>Instrument: …</em>, the first chip) opens the instrument list: <strong>Piano</strong>, <strong>Mandolin</strong> and <strong>Touch</strong>. With Touch chosen, the same list goes on with its faces (<strong>Heads on a staff</strong>, <strong>Letters</strong>, <strong>Large heads</strong>), its modes (<strong>Strike (like a piano, one note at a time)</strong>, <strong>Pluck (like a unitar: fret a note, pluck a string)</strong>, <strong>Strum (like a guitar: fret a chord, strum it)</strong>), <strong>Buttons: …</strong>, <strong>Octave: …</strong>, and <strong>Fixed rhythm</strong> or <strong>Adaptive rhythm</strong>. Each choice closes the list; tap the chip again for the next. The <strong>place chip</strong> (<em>Place: Series 1 · bar 1 of 8</em>, or the song's) opens every place of the program, the songs among them. The notation pack is chosen from the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em> (or another pack).</p><p>The PitchOct asks for portrait: hold the phone upright. Each test says how to set the app up, then what to do and what should happen. Choose a result for each; <em>Did not test</em> is fine.</p>"
+        },
+        {
+          "fieldId": "tested-on",
+          "fieldLabel": "Where did you test?",
+          "fieldType": "checkbox-group",
+          "required": true,
+          "options": [
+            { "value": "phone", "label": "Phone (Samsung)" },
+            { "value": "web", "label": "Web" },
+            { "value": "web-touch", "label": "Web on a touch screen" }
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "screen",
+      "sectionTitle": "The screen with Touch",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "rhythm-bar",
+          "fieldLabel": "1. The rhythm bar gone with Touch, and still there with the piano",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>1. The rhythm bar gone with Touch, and still there with the piano</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Piano</strong>. Press Play on any series and watch a pass or two. Then tap the instrument chip, choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, and press Play again. Last, open the place chip, choose <em>Mary Had a Little Lamb</em>, and play it with Touch.</p><p><strong>Expect:</strong> With the piano the rhythm graph is under the bars, as before. With Touch there is none, under the bars or on the song's tape (nor its ticks); the count-in's digit is drawn over the staff instead; the transport's buttons are smaller, and the PitchOct's rows are taller, with space between them.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "rhythm-bar-notes",
+          "fieldLabel": "1. The rhythm bar gone with Touch, and still there with the piano: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": { "fieldId": "rhythm-bar", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "description-gear",
+          "fieldLabel": "2. The description line and the gear's popup",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>2. The description line and the gear's popup</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>. Read the top of the screen; then tap the gear beside the description, look through the popup, close it with <strong>✕</strong>, open it again and close it by tapping outside it; open it once more and tap <strong>Settings</strong>. Do the same with <strong>Piano</strong>.</p><p><strong>Expect:</strong> No app title and no banner: one line, the series' description, with the gear beside it, and the chips on one line under it. The gear opens <em>Series settings</em> as a popup over the screen, the places first, then <strong>Settings</strong>, <strong>Progress</strong> and <strong>About</strong>; ✕ or a tap outside closes it, and Settings opens the app's settings. The whole screen, from the description to the transport, fits without scrolling, with Touch and with the piano.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "description-gear-notes",
+          "fieldLabel": "2. The description line and the gear's popup: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say whether the description says enough, and if the screen still scrolls.",
+          "visibleWhen": { "fieldId": "description-gear", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "transport-icons",
+          "fieldLabel": "3. The transport's drawn icons",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>3. The transport's drawn icons</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>. Look at the transport under the PitchOct, press Play and then Pause. Then tap the instrument chip, choose <strong>Piano</strong>, and turn the phone to landscape.</p><p><strong>Expect:</strong> Passes, Back, Play, Next and Speed each drawn as a clean icon, not the phone's emoji (⏮ ▶ ⏭); Play's icon turns to Pause while playing and back; the same icons in landscape, down the right edge.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "transport-icons-notes",
+          "fieldLabel": "3. The transport's drawn icons: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which icon looks wrong, if any.",
+          "visibleWhen": { "fieldId": "transport-icons", "operator": "notEmpty" }
+        }
+      ]
+    },
+    {
+      "sectionId": "staff",
+      "sectionTitle": "The real staff",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "hexagons-packs",
+          "fieldLabel": "4. The hexagons, each head on its staff, in each of the four packs",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>4. The hexagons, each head on its staff, in each of the four packs</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Heads on a staff</strong>, and again <strong>Strike (like a piano, one note at a time)</strong>. Tap the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em>, and come back to practice; compare the PitchOct with the score above it. Repeat with <em>Use Oval-4-369</em>, <em>Use Oval-3-48</em> and <em>Use Oval-3-3579</em>.</p><p><strong>Expect:</strong> Twelve pale hexagons with white seams, in two rows tilted so each step right climbs a semitone: G♯ A A♯ B C C♯ along the bottom, D D♯ E F F♯ G along the top. Behind them, one staff of the pack, every line as the score draws it, unbroken through the seams; each head at the same height on that staff as the same note in the score. A small triangle under the seam where B meets C. In every pack.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "hexagons-packs-notes",
+          "fieldLabel": "4. The hexagons in each pack: what you saw",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which pack and which head, if one is off.",
+          "visibleWhen": { "fieldId": "hexagons-packs", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "kite-ledgers",
+          "fieldLabel": "5. Kite 4-369's ledgers, in the score and on the PitchOct",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>5. Kite 4-369's ledgers, in the score and on the PitchOct</strong></p><p><strong>Do:</strong> Tap the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em>. Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Heads on a staff</strong>. Find a head with a ledger line on the PitchOct and a note with a ledger in the score (a song, from the place chip, reaches them), and compare the two.</p><p><strong>Expect:</strong> The ledgers drawn as the pack draws them in the Configurator: a short black line about one and a half heads wide and twice a staff line's thickness, plain ends; the PitchOct's ledger the same as the score's, at the same height for the same note.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "kite-ledgers-notes",
+          "fieldLabel": "5. Kite 4-369's ledgers: what you saw",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which note's ledger looks wrong, and how.",
+          "visibleWhen": { "fieldId": "kite-ledgers", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "strum-line",
+          "fieldLabel": "6. The strum line told apart from the staff's lines",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>6. The strum line told apart from the staff's lines</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Heads on a staff</strong>, then <strong>Pluck (like a unitar: fret a note, pluck a string)</strong>, then <strong>Octave: Automatic</strong>. Look at the PitchOct and pluck a few notes on the strum line. Then choose <strong>Strum (like a guitar: fret a chord, strum it)</strong> and look again.</p><p><strong>Expect:</strong> The strings, shown as one, are a wide grey band under the hexagons, almost a string's height, never a thin line; it cannot be taken for a line of the staff.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "strum-line-notes",
+          "fieldLabel": "6. The strum line: what you saw",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works.",
+          "visibleWhen": { "fieldId": "strum-line", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "seam-corner",
+          "fieldLabel": "7. A tap in a seam and in an empty corner",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>7. A tap in a seam and in an empty corner</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>. With playback stopped, tap in the white seam between A♯ and B, a little nearer one and then the other; tap just outside a hexagon at the edge of the face; then tap an empty corner of the face, well away from any hexagon (the top right, beyond G, or the bottom left, before G♯).</p><p><strong>Expect:</strong> A tap in a seam sounds the nearer hexagon, and one just outside the face's edge the hexagon beside it; a tap in an empty corner sounds nothing.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "seam-corner-notes",
+          "fieldLabel": "7. A tap in a seam and in an empty corner: what you heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say where a tap sounded the wrong note, or nothing when it should have.",
+          "visibleWhen": { "fieldId": "seam-corner", "operator": "notEmpty" }
+        }
+      ]
+    },
+    {
+      "sectionId": "octave",
+      "sectionTitle": "The notes and the octave",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "b-c-even",
+          "fieldLabel": "8. B4 C5 D5 C5 B4 even in sound, on the piano and in Strike",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>8. B4 C5 D5 C5 B4 even in sound, on the piano and in Strike</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Piano</strong>, and listen to a few series that cross from B4 to C5 in Listen. Then tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, and again <strong>Octave: By hand</strong>. With playback stopped, touch the 4 string and tap B; touch the 5 string and tap C, D, C; touch the 4 string and tap B.</p><p><strong>Expect:</strong> B4 C5 D5 C5 B4, each note as loud as the next, none sounding off-pitch or like another instrument (C5 and D♯5 above all, which were louder before session 96, and A5, which was quieter).</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "b-c-even-notes",
+          "fieldLabel": "8. B4 C5 D5 C5 B4 even in sound: what you heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which note still sounds odd, and on which instrument.",
+          "visibleWhen": { "fieldId": "b-c-even", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "automatic-free",
+          "fieldLabel": "9. Octave: Automatic in free play across B and C",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>9. Octave: Automatic in free play across B and C</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, and again <strong>Octave: Automatic</strong>. With playback stopped and no string touched, tap B C D C B, then E then B♭, then F♯ then C. Then choose <strong>Pluck (like a unitar: fret a note, pluck a string)</strong> and play B C D C B on the strum line.</p><p><strong>Expect:</strong> Each note placed within a tritone of the one before: B C D C B sounds B4 C5 D5 C5 B4 (C goes up to C5, not down to C4); E then B♭ goes up a tritone; F♯ then C goes up to C. The same in Pluck.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "automatic-free-notes",
+          "fieldLabel": "9. Octave: Automatic in free play: what you heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which step jumped to the wrong octave.",
+          "visibleWhen": { "fieldId": "automatic-free", "operator": "notEmpty" }
+        }
+      ]
+    },
+    {
+      "sectionId": "modes",
+      "sectionTitle": "Strike, Pluck, Strum and the lockout",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "mode-strike",
+          "fieldLabel": "10. Strike",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>10. Strike</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, and again <strong>Octave: By hand</strong>. Touch a string to set the octave, then tap a few hexagons; touch another string and tap again.</p><p><strong>Expect:</strong> The string touched is drawn set; each hexagon sounds its note at once, with the piano's sound, in the octave set, and stops when lifted.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "mode-strike-notes",
+          "fieldLabel": "10. Strike: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works.",
+          "visibleWhen": { "fieldId": "mode-strike", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "mode-pluck",
+          "fieldLabel": "11. Pluck",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>11. Pluck</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Pluck (like a unitar: fret a note, pluck a string)</strong>, and again <strong>Octave: By hand</strong>. Hold a hexagon with one thumb and touch a string with the other; lift the string thumb, then the hexagon.</p><p><strong>Expect:</strong> The hexagon alone sounds nothing; the string plucks its note with the guitar's sound in that string's octave, ringing on after the string thumb lifts, until the hexagon lifts.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "mode-pluck-notes",
+          "fieldLabel": "11. Pluck: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works.",
+          "visibleWhen": { "fieldId": "mode-pluck", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "mode-strum",
+          "fieldLabel": "12. Strum",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>12. Strum</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strum (like a guitar: fret a chord, strum it)</strong>, and again <strong>Octave: By hand</strong>. Tap C, E and G (each stays fretted), tap E again to unfret it and again to fret it, then touch a string.</p><p><strong>Expect:</strong> Each tap toggles its hexagon's fret, any number at once; the string strums every fretted note together in its octave, and the frets clear.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "mode-strum-notes",
+          "fieldLabel": "12. Strum: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works.",
+          "visibleWhen": { "fieldId": "mode-strum", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "lockout",
+          "fieldLabel": "13. The lockout: a run between the thumbs, a same-side slip ignored",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>13. The lockout: a run between the thumbs, a same-side slip ignored</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, and again <strong>Octave: By hand</strong>. The left thumb's half is G♯ A A♯ and D D♯ E; the right's is B C C♯ and F F♯ G. Play A♯ with the left thumb and B with the right before A♯ lifts, back and forth, quickly. Then, holding A with the left thumb, touch A♯ with the same side.</p><p><strong>Expect:</strong> In the run, B ends A♯ and sounds at once, and back again: no note dropped. The second touch on the same side while A is held is ignored.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "lockout-notes",
+          "fieldLabel": "13. The lockout: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say whether the halves feel right for the thumbs.",
+          "visibleWhen": { "fieldId": "lockout", "operator": "notEmpty" }
+        }
+      ]
+    },
+    {
+      "sectionId": "settings",
+      "sectionTitle": "The buttons' and the octave's settings",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "buttons-settings",
+          "fieldLabel": "14. The Buttons settings in Your turn",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>14. The Buttons settings in Your turn</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, and again <strong>Octave: Hinted</strong>. Then, one at a time, choose <strong>Buttons: All</strong>, <strong>Buttons: In the key</strong>, <strong>Buttons: Next note marked</strong> and <strong>Buttons: Next note only (rhythm practice)</strong>, and play a pass of Your turn with each.</p><p><strong>Expect:</strong> <em>All</em>: no help, every hexagon alike. <em>In the key</em>: the hexagons off the key's scale dimmed, still sounding. <em>Next note marked</em>: the next note's hexagon ringed. <em>Next note only</em>: every other hexagon dimmed and silent. In Listen none of them acts.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "buttons-settings-notes",
+          "fieldLabel": "14. The Buttons settings: what you saw",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which setting helped most.",
+          "visibleWhen": { "fieldId": "buttons-settings", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "octave-settings",
+          "fieldLabel": "15. The Octave settings in Your turn",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>15. The Octave settings in Your turn</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, and again <strong>Buttons: All</strong>. Then, one at a time, choose <strong>Octave: Automatic</strong>, <strong>Octave: Hinted</strong> and <strong>Octave: By hand</strong>, and play a pass of Your turn with each on a series that changes octave. With <em>Automatic</em>, touch a string of another octave too.</p><p><strong>Expect:</strong> <em>Automatic</em>: each note sounds in the next note's octave without a string; a string of another octave is outlined in red, with the toast <em>The octave is automatic, so the strings are off</em>. <em>Hinted</em>: the string of the next note's octave is ringed when it is not the one set. <em>By hand</em>: no help; the octave is the string's.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "octave-settings-notes",
+          "fieldLabel": "15. The Octave settings: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works.",
+          "visibleWhen": { "fieldId": "octave-settings", "operator": "notEmpty" }
+        }
+      ]
+    },
+    {
+      "sectionId": "loop",
+      "sectionTitle": "The practice loop",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "hint-listen",
+          "fieldLabel": "16. The hint in Listen",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>16. The hint in Listen</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Heads on a staff</strong>, then <strong>Strike (like a piano, one note at a time)</strong>, then <strong>Octave: Hinted</strong>, then <strong>Fixed rhythm</strong>. Press Play and watch the PitchOct through Listen and into Your turn, on a series and on a song.</p><p><strong>Expect:</strong> In Listen each note's hexagon is ringed, following its outline, as the note sounds, never before it is heard, and the string ringed only when its octave is not the one set. In Your turn nothing is ringed (with <em>Buttons: All</em>).</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "hint-listen-notes",
+          "fieldLabel": "16. The hint in Listen: what you saw",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say if a hexagon was ringed before its note was heard.",
+          "visibleWhen": { "fieldId": "hint-listen", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "pass-words",
+          "fieldLabel": "17. The pass's words tapped",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>17. The pass's words tapped</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>. Press Play; while it says <em>Listen</em>, tap the words; while it says <em>Your turn</em>, tap them again.</p><p><strong>Expect:</strong> Each tap goes from Listen to Your turn or back, at once, and the hint follows: ringed in Listen, not in Your turn.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "pass-words-notes",
+          "fieldLabel": "17. The pass's words tapped: what you saw",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works.",
+          "visibleWhen": { "fieldId": "pass-words", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "adaptive-rhythm",
+          "fieldLabel": "18. A tune in Adaptive rhythm",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>18. A tune in Adaptive rhythm</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap it again and choose <strong>Strike (like a piano, one note at a time)</strong>, then <strong>Octave: Hinted</strong>, then <strong>Adaptive rhythm</strong>. Open the place chip, choose <em>Mary Had a Little Lamb</em>, press Play, and in Your turn play it slowly, then with a wrong note or two, then a note in the wrong octave.</p><p><strong>Expect:</strong> Your turn has no clock: it stands on each note, lit, until it is played in the right pitch class and octave, then moves on, the song's tape moving with it; a wrong note or octave does not move it.</p>",
+          "options": [
+            { "value": "works", "label": "Works as described" },
+            { "value": "problem", "label": "Works, but something is off" },
+            { "value": "broken", "label": "Does not work" },
+            { "value": "not-tested", "label": "Did not test" }
+          ]
+        },
+        {
+          "fieldId": "adaptive-rhythm-notes",
+          "fieldLabel": "18. A tune in Adaptive rhythm: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works.",
+          "visibleWhen": { "fieldId": "adaptive-rhythm", "operator": "notEmpty" }
+        }
+      ]
+    },
+    {
+      "sectionId": "measurements",
+      "sectionTitle": "Measurements",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "measure-how",
+          "fieldLabel": "What to measure",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Rough figures are fine, and so is leaving one blank. <strong>Tap to sound:</strong> tap the instrument chip, choose <strong>Touch</strong>, then <strong>Strike (like a piano, one note at a time)</strong>; play ten notes on the PitchOct, then tap the gear, <strong>About</strong>, and read <em>Tap to sound: … ms</em>. The touch instrument was gated on this figure: under 30 ms (Sol) or 35 ms (Argon); it has not been read on the phone yet. <strong>Drift:</strong> turn the <strong>Metronome</strong> on (the metronome chip beside the instrument chip), set the speed to 1x, and play a series at 60 beats a minute for one minute beside a reference metronome started with it.</p>"
+        },
+        {
+          "fieldId": "tap-to-sound-phone",
+          "fieldLabel": "Tap to sound on the PitchOct, on the phone",
+          "fieldType": "text",
+          "helpText": "The About screen's figure after ten notes on the PitchOct, e.g. \"24 ms\"; and whether it feels immediate."
+        },
+        {
+          "fieldId": "drift-phone",
+          "fieldLabel": "Drift with the Metronome after one minute, on the phone",
+          "fieldType": "text",
+          "helpText": "How far the clicks were from the reference after a minute, e.g. \"none\", \"about half a beat late\"."
+        },
+        {
+          "fieldId": "drift-web",
+          "fieldLabel": "Drift with the Metronome after one minute, on the web",
+          "fieldType": "text",
+          "helpText": "As above, in the browser."
+        }
+      ]
+    },
+    {
+      "sectionId": "overall",
+      "sectionTitle": "Closing questions",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "beginner-start",
+          "fieldLabel": "Which is the better start for a beginner: Octave: Hinted or Octave: Automatic?",
+          "fieldType": "radio",
+          "helpText": "Hinted is the default now: the student touches the strings, the right one ringed. Automatic leaves only the hexagons to play.",
+          "options": [
+            { "value": "hinted", "label": "Hinted, as now" },
+            { "value": "automatic", "label": "Automatic" },
+            { "value": "unsure", "label": "Not sure yet" }
+          ]
+        },
+        {
+          "fieldId": "beginner-start-notes",
+          "fieldLabel": "Why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": { "fieldId": "beginner-start", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "hexagons-kept",
+          "fieldLabel": "The hexagons: kept as they are, or with a wider gap between the thumbs?",
+          "fieldType": "radio",
+          "helpText": "Now the seam between the halves (A♯|B and E|F) is only about 4 points wider than the others.",
+          "options": [
+            { "value": "keep", "label": "Keep them as they are" },
+            { "value": "wider-gap", "label": "A wider gap between the thumbs" },
+            { "value": "other", "label": "Change them otherwise" },
+            { "value": "unsure", "label": "Not sure yet" }
+          ]
+        },
+        {
+          "fieldId": "hexagons-kept-notes",
+          "fieldLabel": "What to change",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": { "fieldId": "hexagons-kept", "operator": "in", "value": ["wider-gap", "other", "unsure"] }
+        },
+        {
+          "fieldId": "strings-count",
+          "fieldLabel": "Three strings or four?",
+          "fieldType": "radio",
+          "helpText": "Four now, C3–B3 to C6–B6, drawn 3 4 5 6 5 4 3; three strings would be wider, and the exercises reach C6.",
+          "options": [
+            { "value": "four", "label": "Four, as now" },
+            { "value": "three", "label": "Three" },
+            { "value": "unsure", "label": "Not sure yet" }
+          ]
+        },
+        {
+          "fieldId": "strings-count-notes",
+          "fieldLabel": "Why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": { "fieldId": "strings-count", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "landscape-wanted",
+          "fieldLabel": "Is the PitchOct wanted in landscape?",
+          "fieldType": "radio",
+          "helpText": "Today the screen asks for portrait with Touch.",
+          "options": [
+            { "value": "yes", "label": "Yes" },
+            { "value": "no", "label": "No, portrait is enough" },
+            { "value": "unsure", "label": "Not sure yet" }
+          ]
+        },
+        {
+          "fieldId": "landscape-wanted-notes",
+          "fieldLabel": "How it should look",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": { "fieldId": "landscape-wanted", "operator": "notEmpty" }
+        },
+        {
+          "fieldId": "most-important",
+          "fieldLabel": "The one change that matters most next",
+          "fieldType": "textarea",
+          "rows": 3,
+          "helpText": "V13 brings the instruments (strings, brass, woodwinds and bells); say what should come first, or what must be fixed on the PitchOct before it."
+        },
+        {
+          "fieldId": "anything-else",
+          "fieldLabel": "Anything else",
+          "fieldType": "textarea",
+          "rows": 4,
+          "helpText": "Something not covered above, or an idea for later."
+        }
+      ]
+    }
+  ]
+}
