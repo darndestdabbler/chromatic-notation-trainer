@@ -34,11 +34,15 @@
 // with the octave's setting Automatic: in piano a button sounds in it and a
 // string's touch changes nothing, reported refused; in guitar and guitar
 // chords the strum line (a string with no side, locking nothing) plucks in it.
+// The octave may be given as relative (session 96): each note is then placed
+// within a tritone of the last note the PitchOct sounded, as LilyPond's
+// relative pitches are, in the octave set before any; a chord's notes each
+// from the one before it, and the next note from the chord's first.
 //
 // Adaptive rhythm (session 92): each time the PitchOct sounds, the notes of
 // that strike or pluck are told to `played`, a chord as one; a touch that
 // sounds nothing tells it nothing.
-import type { PitchOctSide } from '@cnt/core';
+import { relativePitch, type PitchOctSide } from '@cnt/core';
 import type { AudioPort, Stop } from '@/audio/AudioPort';
 import { bankSample } from '@/audio/soundBank';
 
@@ -65,8 +69,8 @@ export interface PitchOctTouches {
 export interface PitchOctAssist {
   /** Whether a button sounds nothing (nor frets): its touch is ignored. */
   silent?: (pitchClass: number) => boolean;
-  /** The octave given, by its C, where it is automatic: a string's touch does not set it. */
-  octave?: () => number | undefined;
+  /** The octave given, by its C, or relative to the last note sounded, where it is automatic: a string's touch does not set it. */
+  octave?: () => number | 'relative' | undefined;
   /** Told of a string touched in piano where the octave is given, which changes nothing. */
   refused?: (string: number) => void;
   /** Told the MIDI notes of each strike or pluck that sounds, together. */
@@ -81,22 +85,38 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assi
   const frets = new Set<number>();
   let chord: Stop[] = [];
   let octave = FIRST_OCTAVE;
+  /** The last note sounded, a chord's first, that a relative octave reads. */
+  let last: number | undefined;
+  /** Pitch classes as notes: in the octave set, or with the octave relative each from the note before. */
+  const place = (pitchClasses: number[], relative: boolean) => {
+    let before = last;
+    return pitchClasses.map((pitchClass) => (before = relative ? relativePitch(pitchClass, before, octave) : octave + pitchClass));
+  };
   const sound = (instrument: string, midi: number) => {
     const { sample, rate } = bankSample(instrument, midi);
     return port.hold(sample, rate);
   };
   const told = (midis: number[]) => {
-    if (midis.length > 0) assist.played?.(midis);
+    if (midis.length === 0) return;
+    last = midis[0];
+    assist.played?.(midis);
   };
   const release = (id: number) => {
     held.delete(id);
     notes.get(id)?.();
     notes.delete(id);
   };
+  /** The octave given, else with the octave relative the last note's, else the one set. */
+  const octaveSet = () => {
+    const given = assist.octave?.();
+    if (typeof given === 'number') return given;
+    return given === 'relative' && last !== undefined ? last - (last % 12) : octave;
+  };
   return {
     down(id, target) {
       if ('pitchClass' in target && assist.silent?.(target.pitchClass)) return;
       const given = assist.octave?.();
+      const relative = given === 'relative';
       if ('string' in target && given !== undefined && mode === 'piano') {
         assist.refused?.(target.string);
         return;
@@ -107,9 +127,9 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assi
           return;
         }
         held.set(id, target);
-        octave = given ?? target.string;
+        if (!relative) octave = given ?? target.string;
         chord.forEach((stop) => stop());
-        const midis = [...frets].map((pitchClass) => octave + pitchClass);
+        const midis = place([...frets], relative);
         chord = midis.map((midi) => sound('guitar', midi));
         frets.clear();
         told(midis);
@@ -125,21 +145,20 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assi
       held.set(id, target);
       if ('pitchClass' in target) {
         if (mode === 'piano') {
-          const midi = (given ?? octave) + target.pitchClass;
+          const midi = typeof given === 'number' ? given + target.pitchClass : place([target.pitchClass], relative)[0];
           notes.set(id, sound('piano', midi));
           told([midi]);
         }
       } else {
-        octave = given ?? target.string;
+        if (!relative) octave = given ?? target.string;
         // Guitar: the string plucks the fretted note in its octave, a note the button already rang ending.
         if (mode === 'guitar') {
-          const midis: number[] = [];
-          for (const [fret, t] of held) {
-            if (!('pitchClass' in t)) continue;
+          const fretted = [...held].filter((entry): entry is [number, { pitchClass: number }] => 'pitchClass' in entry[1]);
+          const midis = place(fretted.map(([, t]) => t.pitchClass), relative);
+          fretted.forEach(([fret], i) => {
             notes.get(fret)?.();
-            midis.push(octave + t.pitchClass);
-            notes.set(fret, sound('guitar', octave + t.pitchClass));
-          }
+            notes.set(fret, sound('guitar', midis[i]));
+          });
           told(midis);
         }
       }
@@ -151,7 +170,7 @@ export function pitchOctTouches(port: AudioPort, mode: TouchMode = 'piano', assi
         pitchClasses:
           mode === 'guitar-chords' ? [...frets] : targets.flatMap((t) => ('pitchClass' in t ? [t.pitchClass] : [])),
         strings: targets.flatMap((t) => ('string' in t ? [t.string] : [])),
-        octave: assist.octave?.() ?? octave,
+        octave: octaveSet(),
       };
     },
   };

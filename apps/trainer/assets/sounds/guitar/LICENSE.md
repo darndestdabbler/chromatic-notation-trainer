@@ -4,8 +4,9 @@ Sixteen guitar samples, one every three semitones from MIDI 49 (C♯3) to
 94 (B♭6), built by `tools/build-bank.mjs` from **MS Basic.sf3** as
 shipped with MuseScore 4 (MuseScore General 0.2), preset 24, bank
 0 (*Nylon String Guitar*), at velocity 100: each key rendered by fluidsynth
-without reverb or chorus, held 1.8 seconds, and encoded by ffmpeg as a
-2-second mono mp3 with a 0.5-second fade-out. Each file is named by
+without reverb or chorus, held 1.8 seconds, levelled so its first second's
+RMS is -27 dBFS, and encoded by ffmpeg as a 2-second mono mp3 with a
+0.5-second fade-out. Each file is named by
 its MIDI number. They ship under the soundfont's MIT licence, whose notice
 and acknowledgements follow verbatim.
 

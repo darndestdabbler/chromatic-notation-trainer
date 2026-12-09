@@ -410,6 +410,68 @@ test('with the octave given, the strum line plucks the fretted chord in it in gu
   expect(held).toEqual([note('guitar', 72), note('guitar', 79)]);
 });
 
+// ---- The octave relative (session 96) ---------------------------------------
+
+const D = { pitchClass: 2, side: 'left' } as const;
+/** B4 C5 D5 C5 B4: the run that crosses C, MIDI numbers and buttons. */
+const RUN = [71, 72, 74, 72, 71];
+const RUN_BUTTONS = [B, C, D, C, B];
+
+test('with the octave relative, B4 C5 D5 C5 B4 struck in piano with no string touched sounds those pitches', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'piano', { octave: () => 'relative' });
+  RUN_BUTTONS.forEach((button, i) => {
+    touches.down(i, button);
+    touches.up(i);
+  });
+  expect(held).toEqual(RUN.map((midi) => note('piano', midi, true)));
+  expect(touches.pressed().octave).toBe(60);
+});
+
+test('with the octave relative, B4 C5 D5 C5 B4 plucked on the strum line in guitar sounds those pitches', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar', { octave: () => 'relative' });
+  RUN_BUTTONS.forEach((button, i) => {
+    touches.down(2 * i, button);
+    touches.down(2 * i + 1, LINE);
+    touches.up(2 * i + 1);
+    touches.up(2 * i);
+  });
+  expect(held).toEqual(RUN.map((midi) => note('guitar', midi, true)));
+});
+
+test('with the octave relative, the first note is in the octave set, and pressed gives the last note\'s octave', () => {
+  const { port, held } = fakePort();
+  const refused = jest.fn();
+  const touches = pitchOctTouches(port, 'piano', { octave: () => 'relative', refused });
+  expect(touches.pressed().octave).toBe(60);
+  touches.down(1, B);
+  touches.up(1);
+  touches.down(2, C);
+  expect(held.at(-1)).toEqual(note('piano', 72));
+  expect(touches.pressed().octave).toBe(72);
+  // A string changes nothing, reported refused, as with any octave given.
+  touches.down(3, C3Left);
+  expect(refused).toHaveBeenCalledWith(48);
+});
+
+test('with the octave relative, a chord is placed note by note, and the next note from its first', () => {
+  const { port, held } = fakePort();
+  const touches = pitchOctTouches(port, 'guitar-chords', { octave: () => 'relative' });
+  touches.down(1, B);
+  touches.down(2, LINE);
+  // From B4: C5, then E5 from C5, then G5 from E5.
+  touches.down(3, C);
+  touches.down(4, E);
+  touches.down(5, G);
+  touches.down(6, LINE);
+  // From the chord's first, C5: A4.
+  touches.down(7, A);
+  touches.down(8, LINE);
+  expect(held.map((h) => h.rate)).toEqual([71, 72, 76, 79, 69].map((midi) => bankSample('guitar', midi).rate));
+  expect(held.at(-1)).toEqual(note('guitar', 69));
+});
+
 // ---- Adaptive rhythm (session 92) -------------------------------------------
 
 test('in piano each strike is told to played, one note in the octave it sounds in', () => {

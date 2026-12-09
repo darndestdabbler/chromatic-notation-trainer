@@ -351,11 +351,12 @@ export default function PracticeScreen() {
     const kept = buttonsAid === 'key' ? scalePitchClasses(phrase.key) : [];
     return Array.from({ length: 12 }, (_, pc) => pc).filter((pc) => pc !== nextClass && !kept.includes(pc));
   }, [buttonsAid, nextClass, phrase.key]);
-  // The note aimed at, whose octave the octave's setting reads: in Your turn the next note, elsewhere the hint's.
-  const aimed = yourTurn ? nextPitch : written;
+  // The note aimed at, whose octave the octave's setting reads: in Your turn the next note, elsewhere the lit note.
+  const aimed = yourTurn ? nextPitch : lit ? written : undefined;
   const aimedOctave = aimed === undefined ? undefined : aimed - (aimed % 12);
-  // Automatic: the octave is the aimed note's, as LilyPond's relative pitches read an octave from context.
-  const given = automatic ? aimedOctave : undefined;
+  // Automatic, in every pass and stopped (session 96): the octave is the aimed note's, and with none each note is placed
+  // relative to the last the PitchOct sounded, as LilyPond's relative pitches read an octave from context.
+  const given: number | 'relative' | undefined = automatic ? (aimedOctave ?? 'relative') : undefined;
   // Read as each touch lands, so the touches follow the next note without being made anew.
   const assist = useRef({ silent: [] as number[], given });
   assist.current = { silent: buttonsAid === 'only' ? (dimmed ?? []) : [], given };
@@ -383,7 +384,7 @@ export default function PracticeScreen() {
   );
   const [held, setHeld] = useState(() => touches.pressed());
   useEffect(() => setHeld(touches.pressed()), [touches]);
-  const octaveSet = given ?? held.octave;
+  const octaveSet = typeof given === 'number' ? given : held.octave;
   // The hint rings the lit note's button, and its string only where its octave is not the one set: a hint of the
   // pitch class alone, a MIDI number under every string, rings the button alone. In Your turn, Next note marked rings
   // the next note's button.
@@ -399,7 +400,7 @@ export default function PracticeScreen() {
   const ringedString = strumLine
     ? undefined
     : automatic
-      ? aimedOctave
+      ? (aimedOctave ?? octaveSet)
       : yourTurn && stored.touchOctave === 'hinted' && aimedOctave !== octaveSet
         ? aimedOctave
         : undefined;

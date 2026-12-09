@@ -1,15 +1,18 @@
 // Builds an instrument's bank, apps/trainer/assets/sounds/<instrument>/: one
 // sample every three semitones over the instrument's sounding range, rendered
-// from its soundfont preset by fluidsynth and encoded by ffmpeg as two-second
-// mono mp3s with a fade-out, each named by its MIDI number, and LICENSE.md,
-// which says how they were made and carries the soundfont's notice verbatim.
+// from its soundfont preset by fluidsynth, levelled to one loudness (each
+// sample's first second brought to the bank's RMS) and encoded by ffmpeg as
+// two-second mono mp3s with a fade-out, each named by its MIDI number, and
+// LICENSE.md, which says how they were made and carries the soundfont's notice
+// verbatim.
 //
 //   node tools/build-bank.mjs --instrument <piano|mandolin|guitar> [--soundfont <path.sf2|.sf3>]
 //       build the bank
 //   node tools/build-bank.mjs --check --instrument <id> [--soundfont <path>]
 //       write nothing; exit 1 if a sample is missing or empty, a sample is
-//       there that the bank does not have, or LICENSE.md is not what a build
-//       would write
+//       there that the bank does not have, a sample's first second's RMS is
+//       more than 1.5 dB from the bank's median, or LICENSE.md is not what a
+//       build would write
 //
 // fluidsynth is found on PATH or at FLUIDSYNTH, ffmpeg on PATH or at FFMPEG.
 // The soundfont's notice is read from `<soundfont name>_License.md` beside
@@ -25,14 +28,16 @@ const SOUNDS = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "trai
 const DEFAULT_SOUNDFONT = "C:/Program Files/MuseScore 4/sound/MS Basic.sf3";
 /**
  * Each bank: its soundfont preset, its samples' MIDI numbers, fluidsynth's
- * output gain (with it the loudest sample peaks a few dB under full scale),
- * and the words its LICENSE.md uses for them.
+ * output gain, the RMS in dBFS each sample's first second is levelled to (as
+ * loud as the bank's sharpest attack allows, peaking under full scale), and
+ * the words its LICENSE.md uses for them.
  */
 const INSTRUMENTS = {
   piano: {
     preset: { bank: 0, program: 0, name: "Grand Piano" },
     keys: every3(39, 96), // every pitch of the PitchOct's strings, C3 (48) to B6 (95), within a semitone of one
     gain: 5,
+    rms: -21,
     title: "Piano",
     count: "Twenty piano",
     lowest: "E♭2",
@@ -42,6 +47,7 @@ const INSTRUMENTS = {
     preset: { bank: 16, program: 25, name: "Mandolin" },
     keys: every3(56, 83), // every sounding pitch of G3 (55) to B5 (83) within a semitone of one
     gain: 2,
+    rms: -23,
     title: "Mandolin",
     count: "Ten mandolin",
     lowest: "A♭3",
@@ -51,6 +57,7 @@ const INSTRUMENTS = {
     preset: { bank: 0, program: 24, name: "Nylon String Guitar" },
     keys: every3(49, 94), // every pitch of the PitchOct's strings, C3 (48) to B6 (95), within a semitone of one
     gain: 3,
+    rms: -27,
     title: "Guitar",
     count: "Sixteen guitar",
     lowest: "C♯3",
@@ -62,6 +69,9 @@ const VELOCITY = 100;
 const SECONDS = 2;
 const HOLD = 1.8;
 const FADE = 0.5;
+/** How far a sample's loudness may be from the bank's median, in dB, and the most a levelled sample may peak at, in dBFS. */
+const SPREAD = 1.5;
+const CEILING = -0.5;
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -72,8 +82,9 @@ if (!args.includes("--instrument") || !Object.hasOwn(INSTRUMENTS, id)) {
   console.error(`give the instrument: --instrument ${Object.keys(INSTRUMENTS).join(" or ")}`);
   process.exit(1);
 }
-const { preset: PRESET, keys: KEYS, gain: GAIN, ...words } = INSTRUMENTS[id];
+const { preset: PRESET, keys: KEYS, gain: GAIN, rms: RMS, ...words } = INSTRUMENTS[id];
 const OUT = join(SOUNDS, id);
+const ffmpeg = process.env.FFMPEG ?? "ffmpeg";
 
 /** The MIDI numbers from `from` to `to`, three semitones apart. */
 function every3(from, to) {
@@ -96,8 +107,9 @@ ${words.count} samples, one every three semitones from MIDI ${KEYS[0]} (${words.
 ${KEYS.at(-1)} (${words.highest}), built by \`tools/build-bank.mjs\` from **${basename(soundfont)}** as
 shipped with MuseScore 4 (MuseScore General 0.2), preset ${PRESET.program}, bank
 ${PRESET.bank} (*${PRESET.name}*), at velocity ${VELOCITY}: each key rendered by fluidsynth
-without reverb or chorus, held ${HOLD} seconds, and encoded by ffmpeg as a
-${SECONDS}-second mono mp3 with a ${FADE}-second fade-out. Each file is named by
+without reverb or chorus, held ${HOLD} seconds, levelled so its first second's
+RMS is ${RMS} dBFS, and encoded by ffmpeg as a ${SECONDS}-second mono mp3 with a
+${FADE}-second fade-out. Each file is named by
 its MIDI number. They ship under the soundfont's MIT licence, whose notice
 and acknowledgements follow verbatim.
 
@@ -126,13 +138,29 @@ function midiFile(midi) {
   return Buffer.concat([header, Buffer.from("MTrk"), length, track]);
 }
 
+/** A sound file's first second, mixed to mono: its RMS and its peak, in dBFS. */
+function loudness(path) {
+  const pcm = execFileSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", path, "-t", "1", "-ac", "1", "-f", "f32le", "-"], {
+    stdio: ["ignore", "pipe", "inherit"],
+    maxBuffer: 1 << 24,
+  });
+  const samples = new Float32Array(pcm.buffer, pcm.byteOffset, pcm.length >> 2);
+  let sum = 0;
+  let peak = 0;
+  for (const s of samples) {
+    sum += s * s;
+    peak = Math.max(peak, Math.abs(s));
+  }
+  const db = (x) => 20 * Math.log10(x);
+  return { rms: db(Math.sqrt(sum / samples.length)), peak: db(peak) };
+}
+
 function build() {
   if (!existsSync(soundfont)) {
     console.error(`no soundfont at ${soundfont}; give one with --soundfont`);
     process.exit(1);
   }
   const fluidsynth = process.env.FLUIDSYNTH ?? "fluidsynth";
-  const ffmpeg = process.env.FFMPEG ?? "ffmpeg";
   mkdirSync(OUT, { recursive: true });
   const work = mkdtempSync(join(tmpdir(), "build-bank-"));
   try {
@@ -143,14 +171,21 @@ function build() {
       execFileSync(fluidsynth, ["-ni", "-q", "-R", "0", "-C", "0", "-g", String(GAIN), "-r", "44100", "-F", wav, soundfont, mid], {
         stdio: ["ignore", "ignore", "inherit"],
       });
+      const { rms, peak } = loudness(wav);
+      const gain = RMS - rms;
+      if (peak + gain > CEILING) {
+        console.error(`${key}: levelled to ${RMS} dBFS it would peak at ${(peak + gain).toFixed(1)} dBFS; lower the bank's rms`);
+        process.exit(1);
+      }
       const out = join(OUT, `${key}.mp3`);
       execFileSync(
         ffmpeg,
         ["-hide_banner", "-loglevel", "error", "-y", "-i", wav, "-t", String(SECONDS), "-ac", "1",
-          "-af", `afade=t=out:st=${SECONDS - FADE}:d=${FADE}`, "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1", out],
+          "-af", `volume=${gain.toFixed(2)}dB,afade=t=out:st=${SECONDS - FADE}:d=${FADE}`,
+          "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1", out],
         { stdio: ["ignore", "ignore", "inherit"] },
       );
-      console.log(`wrote ${out}`);
+      console.log(`wrote ${out}, ${gain >= 0 ? "+" : ""}${gain.toFixed(1)} dB`);
     }
   } finally {
     rmSync(work, { recursive: true, force: true });
@@ -164,6 +199,16 @@ function checkBank() {
   for (const key of KEYS) {
     const path = join(OUT, `${key}.mp3`);
     if (!existsSync(path) || statSync(path).size === 0) problems.push(`missing or empty: ${path}`);
+  }
+  if (problems.length === 0) {
+    const levels = KEYS.map((key) => [key, loudness(join(OUT, `${key}.mp3`)).rms]);
+    const sorted = levels.map(([, rms]) => rms).sort((a, b) => a - b);
+    const median = (sorted[(sorted.length - 1) >> 1] + sorted[sorted.length >> 1]) / 2;
+    for (const [key, rms] of levels) {
+      if (Math.abs(rms - median) > SPREAD) {
+        problems.push(`not level: ${join(OUT, `${key}.mp3`)}, ${rms.toFixed(1)} dBFS against the bank's median ${median.toFixed(1)}`);
+      }
+    }
   }
   const wanted = new Set(KEYS.map((key) => `${key}.mp3`));
   for (const name of readdirSync(OUT)) {

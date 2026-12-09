@@ -107,9 +107,11 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 93 | Demo 12 (V11 S8) | no | 2026-12-08 |
 | 94 | Write V12's sessions from Demo 11's and Demo 12's feedback | no | 2026-12-08 |
 | 95 | Room for the PitchOct (V12 S1, from the V11 build's feedback) | no | 2026-12-08 |
-| 96 | The notes even and the octave automatic (V12 S2, from the V11 build's feedback) | — | not declared |
-| 97 | Demo 13 (V12 S3) | — | not declared |
-| 98 | Write V13's sessions from Demo 13's feedback | — | not declared |
+| 96 | The notes even and the octave automatic (V12 S2, from the V11 build's feedback) | no | 2026-12-08 |
+| 97 | The pack's lines as the pack draws them (V12 S3, from the operator's consultation) | — | not declared |
+| 98 | The Real Staff PitchOct (V12 S4, from the operator's consultation) | — | not declared |
+| 99 | Demo 13 (V12 S5) | — | not declared |
+| 100 | Write V13's sessions from Demo 13's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -726,3 +728,9 @@ Write V12's sessions from the operator's feedback on the V11 build. The one comp
 **Releasable: no.**
 
 Make room for the PitchOct, from the V11 build's feedback (V12 S1). In the core, pitchOctLayout puts a space a fifth of a row's height between the two rows of buttons and between the lower row and the strings (or the strum line), the buttons' and strings' widths unchanged, and pitchOctAt keeps its meaning: a point in a cell gives it and a point in a space gives the nearer cell above or below, within the reach it has now. In the app, with Touch chosen in portrait, the rhythm graph is not drawn, under the bars nor on a song's tape (its ticks with it), the count-in's digit is drawn over the staff in its place, the transport's buttons shrink (48 to 40, the large 64 to 52, its padding halved), and the PitchOct's height takes the room freed, its rows at least 60 points high; with the piano and the mandolin the graph and the transport are as now. Tests in touch.test.ts, Tape.test.tsx and index.test.tsx cover each.
+
+### Session 96 — The notes even and the octave automatic (V12 S2, from the V11 build's feedback)
+
+**Releasable: no.**
+
+Even the notes and make the octave automatic everywhere, from the V11 build's feedback (V12 S2). tools/build-bank.mjs levels every sample of a bank to one loudness, each sample's first second's RMS brought to the bank's target by a gain applied before encoding, and its --check decodes each sample with ffmpeg and fails a bank with a sample more than 1.5 dB from the bank's median; the piano's, the guitar's and the mandolin's banks are rebuilt, their LICENSE.md saying they are levelled, and the soundfont's zones are left as they are. The core's assist.ts gains relativePitch, a pitch class placed within a tritone of the last note played, as LilyPond's relative pitches are, upward on a tritone, and in the octave given where no note was played before. The PitchOct's touches remember the last note they sounded, and the octave's setting Automatic acts in every pass and when stopped: in Your turn from the next note, as now; where a note is lit, from it; and otherwise each button relative to the last note the PitchOct sounded, so B4 then C sounds C5. Tests in assist.test.ts, touches.test.ts and index.test.tsx cover each.

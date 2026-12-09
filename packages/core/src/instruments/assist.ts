@@ -35,6 +35,17 @@ export function nextNote(phrase: Phrase, beat: number | null | undefined): { bar
   return nearest && { bar: nearest.bar, note: nearest.note };
 }
 
+/**
+ * A pitch class played after a note, as a MIDI note: placed within a tritone of
+ * the last note played, as LilyPond's relative pitches are, and upward on a
+ * tritone; with no note played before it, in the octave given by its C.
+ */
+export function relativePitch(pitchClass: number, last: number | undefined, octave: number): number {
+  if (last === undefined) return octave + pitchClass;
+  const up = (((pitchClass - last) % 12) + 12) % 12;
+  return last + (up <= 6 ? up : up - 12);
+}
+
 /** Semitones above the tonic of each degree of the major and the natural minor scale. */
 const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
 

@@ -91,4 +91,4 @@ export { isBlackKey, KEY_COLOURS, keyboardSvg, PRESSED_STROKE } from "./instrume
 export { fretboardSvg, fretPosition, MARK_COLOUR } from "./instruments/fretboard";
 export { PITCH_OCT_STRINGS, pitchOctAt, pitchOctLayout, pitchOctMarks, pitchOctSvg, KITE_SEQUENCE, touchLetters } from "./instruments/touch";
 export type { PitchOct, PitchOctSide, TouchFace } from "./instruments/touch";
-export { nextNote, scalePitchClasses } from "./instruments/assist";
+export { nextNote, relativePitch, scalePitchClasses } from "./instruments/assist";

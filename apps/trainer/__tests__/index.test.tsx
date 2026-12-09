@@ -3680,6 +3680,57 @@ test("in Pluck's Automatic the strings are one strum line, the octaves' numbers 
   });
 });
 
+// ---- Automatic in every pass and stopped (session 96) -----------------------
+
+/** B4 C5 D5 C5 B4: the run over the octave's C, its MIDI numbers and its buttons. */
+const RUN = [71, 72, 74, 72, 71];
+const RUN_BUTTONS = ['11', '0', '2', '0', '11'];
+
+test.each([
+  ['Strike', 'piano'],
+  ['Pluck', 'guitar'],
+] as const)('in %s, Automatic stopped in Listen, no note lit: B4 C5 D5 C5 B4 with no string touched sounds those pitches', async (_, touchMode) => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchOctave: 'automatic', touchMode }));
+    await renderQuarters();
+    expect(instruction().props.children).toBe('Listen');
+    let id = 0;
+    for (const pitchClass of RUN_BUTTONS) {
+      const finger = ++id;
+      await fingerDown(finger, pitchClass);
+      // In Pluck the strum line plucks the fretted note.
+      if (touchMode === 'guitar') {
+        await fingerDown(++id, 'string-48');
+        await fingerUp(id, 'string-48');
+      }
+      await fingerUp(finger, pitchClass);
+    }
+    expect(held()).toEqual(RUN.map((midi) => heldNote(touchMode, midi)));
+    expect(touchCells(RED)).toEqual([]);
+  });
+});
+
+test('in Automatic stopped in Listen the octave set follows the last note sounded, and Your turn still follows the next note', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchOctave: 'automatic' }));
+    await renderQuarters();
+    await fingerDown(1, '11');
+    await fingerUp(1, '11');
+    await fingerDown(2, '0');
+    await fingerUp(2, '0');
+    expect(held().at(-1)).toEqual(heldNote('piano', 72));
+    expect(touchCells(SET)).toEqual(['string-72', 'string-72']);
+    // In Your turn, stopped, the next note is the first, C4: after B4, C sounds C4, not C5.
+    await press('Listen');
+    expect(instruction().props.children).toBe('Your turn');
+    await fingerDown(3, '11');
+    await fingerUp(3, '11');
+    await fingerDown(4, '0');
+    await fingerUp(4, '0');
+    expect(held().slice(-2)).toEqual([heldNote('piano', 71), heldNote('piano', 60)]);
+  });
+});
+
 // ---- Adaptive rhythm on the PitchOct (session 92) ---------------------------
 
 const RHYTHM_NAMES = ['Fixed rhythm', 'Adaptive rhythm'];
