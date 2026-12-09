@@ -1,0 +1,973 @@
+{
+  "formTitle": "Chromatic Notation Trainer: Demo 12",
+  "formDescription": "The end of V11 (sessions 86–92): the PitchOct for two thumbs, shown as Touch — two rows of six buttons with the octave strings under them, Strike, Pluck and Strum, the lockout, the buttons' and the octave's settings, the crisper hint, the pass's words a toggle, and adaptive rhythm. 17 short tests, the measurements and the closing questions. Save as you go; press Mark Feedback as Complete when done, and tell Claude where you saved the file.",
+  "formVersion": "1.0",
+  "createdBy": "Claude (session 93)",
+  "createdDate": "2026-12-08T00:00:00Z",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "navigation": {
+    "navigationTitle": "Demo 12",
+    "groups": [
+      {
+        "groupId": "setup",
+        "groupLabel": "Before you start",
+        "target": {
+          "sectionId": "setup",
+          "fieldId": "tested-on"
+        }
+      },
+      {
+        "groupId": "rows",
+        "groupLabel": "The two rows of six, with one tune",
+        "target": {
+          "sectionId": "rows",
+          "fieldId": "eyes-on-score"
+        }
+      },
+      {
+        "groupId": "modes",
+        "groupLabel": "Strike, Pluck and Strum",
+        "target": {
+          "sectionId": "modes",
+          "fieldId": "mode-strike"
+        }
+      },
+      {
+        "groupId": "lockout",
+        "groupLabel": "The lockout",
+        "target": {
+          "sectionId": "lockout",
+          "fieldId": "lockout-run"
+        }
+      },
+      {
+        "groupId": "settings",
+        "groupLabel": "The buttons' and the octave's settings",
+        "target": {
+          "sectionId": "settings",
+          "fieldId": "buttons-all-key"
+        }
+      },
+      {
+        "groupId": "loop",
+        "groupLabel": "The practice loop",
+        "target": {
+          "sectionId": "loop",
+          "fieldId": "hint-listen"
+        }
+      },
+      {
+        "groupId": "measurements",
+        "groupLabel": "Measurements",
+        "target": {
+          "sectionId": "measurements",
+          "fieldId": "tap-to-sound-phone"
+        }
+      },
+      {
+        "groupId": "overall",
+        "groupLabel": "Closing questions",
+        "target": {
+          "sectionId": "overall",
+          "fieldId": "rows-kept"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "setup",
+      "sectionTitle": "Before you start",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "how-to-run",
+          "fieldLabel": "How to run Demo 12",
+          "fieldType": "html-block",
+          "questionHtml": "<p>From <code>apps/trainer</code>:</p><ul><li><strong>Phone:</strong> <code>npx expo start</code>, and open the app in Demo 11's development build; it still serves, since <code>app.json</code> has not changed. (Only if the app will not open in it: <code>npx expo run:android --device</code>.)</li><li><strong>Web:</strong> <code>npx expo start --web</code>. The PitchOct is played with two thumbs at once, so on the web it needs a touch screen; with a mouse alone, mark its tests <em>Did not test</em>.</li></ul><p>Choose <strong>Touch</strong> in the instrument list (the instrument chip). With Touch chosen the same list offers its faces, its modes (<em>Strike</em>, <em>Pluck</em>, <em>Strum</em>), <strong>Buttons: …</strong>, <strong>Octave: …</strong>, and <em>Fixed rhythm</em> or <em>Adaptive rhythm</em>. The PitchOct asks for portrait: hold the phone upright. In code it is the PitchOct; on the screen it is still Touch.</p><p>Each test below says what to do and what should happen. Choose a result for each; <em>Did not test</em> is fine. Unless a test says otherwise, use <em>Strike</em>, <em>Buttons: All</em>, <em>Octave: Hinted</em> and <em>Fixed rhythm</em>.</p>"
+        },
+        {
+          "fieldId": "tested-on",
+          "fieldLabel": "Where did you test?",
+          "fieldType": "checkbox-group",
+          "required": true,
+          "options": [
+            {
+              "value": "phone",
+              "label": "Phone (Samsung)"
+            },
+            {
+              "value": "web",
+              "label": "Web"
+            },
+            {
+              "value": "web-touch",
+              "label": "Web on a touch screen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "rows",
+      "sectionTitle": "The two rows of six, with one tune",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "eyes-on-score",
+          "fieldLabel": "1. Played with the eyes on the score",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>1. Played with the eyes on the score</strong></p><p><strong>Do:</strong> Pick one short tune (series 4, say, or the opening of <em>Mary Had a Little Lamb</em>) and play it in Your turn with your eyes on the score, not on the buttons, after a few tries looking down.</p><p><strong>Expect:</strong> The two rows of six can be found by feel and by where each button sits: C C♯ D, the gap, D♯ E F along the top; B A♯ A, the gap, G♯ G F♯ beneath, B beside C at the left. Every tap sounds at once in the octave set.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "eyes-on-score-notes",
+          "fieldLabel": "1. Played with the eyes on the score: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "eyes-on-score",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "b-c-run",
+          "fieldLabel": "2. B4 C5 D5 C5 B4 with the octave by hand",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>2. B4 C5 D5 C5 B4 with the octave by hand</strong></p><p><strong>Do:</strong> Choose <strong>Octave: By hand</strong>, and play B4 C5 D5 C5 B4 again and again with a metronome at 90 beats a minute, then 105, then 120, touching the 5 string before C5 and the 4 string before B4.</p><p><strong>Expect:</strong> Each note sounds in its octave: B in 4, C and D in 5. The octave changes between B and C at tempo without a note late or in the wrong octave. Say in the notes the fastest tempo you could keep.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "b-c-run-notes",
+          "fieldLabel": "2. B4 C5 D5 C5 B4 with the octave by hand: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "b-c-run",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "strings-case",
+          "fieldLabel": "3. The strings with the case on and off, in one hand and in two",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>3. The strings with the case on and off, in one hand and in two</strong></p><p><strong>Do:</strong> Touch each string (3 4 5 6 5 4 3 across the bottom) with the thumbs, with the phone's case on and then off, holding the phone in two hands and then in one.</p><p><strong>Expect:</strong> Every string is reached and answers to the first touch, the case's edge in no thumb's way; in one hand the strings far from the holding thumb are the hard ones (say which).</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "strings-case-notes",
+          "fieldLabel": "3. The strings with the case on and off, in one hand and in two: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "strings-case",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "unfamiliar-phrase",
+          "fieldLabel": "4. An unfamiliar phrase with every aid off",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>4. An unfamiliar phrase with every aid off</strong></p><p><strong>Do:</strong> Practise a few groups with the aids on (<em>Buttons: Next note marked</em>, <em>Octave: Hinted</em>); then choose <strong>Buttons: All</strong> and <strong>Octave: By hand</strong> and play a short phrase you have not played before (a later series, say) from the score alone.</p><p><strong>Expect:</strong> The phrase can be read and played from the staff, the PitchOct giving no help: the practice with the aids on carries over.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "unfamiliar-phrase-notes",
+          "fieldLabel": "4. An unfamiliar phrase with every aid off: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "unfamiliar-phrase",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "modes",
+      "sectionTitle": "Strike, Pluck and Strum",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "mode-strike",
+          "fieldLabel": "5. Strike",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>5. Strike</strong></p><p><strong>Do:</strong> Choose <strong>Strike (like a piano, one note at a time)</strong>. Touch a string, then tap buttons.</p><p><strong>Expect:</strong> The string is drawn set and stays set until another string is touched (C4–B4 at first). A button sounds its note at once, in the piano's sound, in the octave set, and stops when lifted. A string touched while a button is held changes nothing that is sounding.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "mode-strike-notes",
+          "fieldLabel": "5. Strike: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "mode-strike",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "mode-pluck",
+          "fieldLabel": "6. Pluck",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>6. Pluck</strong></p><p><strong>Do:</strong> Choose <strong>Pluck (like a unitar: fret a note, pluck a string)</strong>. Hold a button with one thumb and touch a string with the other.</p><p><strong>Expect:</strong> The held button sounds nothing by itself; the string plucks its note in that string's octave, in the guitar's sound, and it rings on after the string lifts until the button lifts or the sound dies away.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "mode-pluck-notes",
+          "fieldLabel": "6. Pluck: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "mode-pluck",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "mode-strum",
+          "fieldLabel": "7. Strum",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>7. Strum</strong></p><p><strong>Do:</strong> Choose <strong>Strum (like a guitar: fret a chord, strum it)</strong>. Tap C, E and G (each stays drawn pressed), tap one of them again to take it off and on again, then touch a string.</p><p><strong>Expect:</strong> A tap toggles a fret on or off and sounds nothing. The string strums every fretted note together in its octave and clears every fret, so the next chord is fretted afresh; the chord rings until its sound dies or the next strum.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "mode-strum-notes",
+          "fieldLabel": "7. Strum: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "mode-strum",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "lockout",
+      "sectionTitle": "The lockout",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "lockout-run",
+          "fieldLabel": "8. A run passing between the thumbs",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>8. A run passing between the thumbs</strong></p><p><strong>Do:</strong> In <em>Strike</em>, play A B C D (or B C up and back) quickly, the left thumb on B and the right on C, touching C before B has lifted.</p><p><strong>Expect:</strong> No note is dropped: C sounds as it is touched and ends B, so the run passes from one thumb to the other unbroken.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "lockout-run-notes",
+          "fieldLabel": "8. A run passing between the thumbs: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "lockout-run",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "lockout-slip",
+          "fieldLabel": "9. A same-side slip ignored",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>9. A same-side slip ignored</strong></p><p><strong>Do:</strong> Hold a button with the left thumb and let the same thumb brush a neighbouring button on the left (or touch it with another finger); then the same on the right. In <em>Pluck</em>, hold a button and touch a string on the same side.</p><p><strong>Expect:</strong> The second touch on the same side is ignored: no note sounds, and the held note goes on. In <em>Pluck</em> the same-side string is ignored, the other thumb's string plucks.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "lockout-slip-notes",
+          "fieldLabel": "9. A same-side slip ignored: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "lockout-slip",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "settings",
+      "sectionTitle": "The buttons' and the octave's settings",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "buttons-all-key",
+          "fieldLabel": "10. Buttons: All and In the key",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>10. Buttons: All and In the key</strong></p><p><strong>Do:</strong> In Your turn on a series in G or F (or a song in G), choose <strong>Buttons: All</strong>, then <strong>Buttons: In the key</strong>.</p><p><strong>Expect:</strong> With All, nothing is dimmed or marked. With In the key, the buttons outside the key's scale are dimmed (faint, their outline and head still seen) and still sound when tapped; the next note's button is never dimmed.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "buttons-all-key-notes",
+          "fieldLabel": "10. Buttons: All and In the key: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "buttons-all-key",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "buttons-marked-only",
+          "fieldLabel": "11. Buttons: Next note marked and Next note only",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>11. Buttons: Next note marked and Next note only</strong></p><p><strong>Do:</strong> In Your turn choose <strong>Buttons: Next note marked</strong>, then <strong>Buttons: Next note only (rhythm practice)</strong>.</p><p><strong>Expect:</strong> Next note marked rings the next note's button a little before its time and every button sounds. Next note only dims every other button, and a dimmed one sounds nothing (in Pluck and Strum it frets nothing); the next note's button sounds.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "buttons-marked-only-notes",
+          "fieldLabel": "11. Buttons: Next note marked and Next note only: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "buttons-marked-only",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "octave-automatic",
+          "fieldLabel": "12. Octave: Automatic",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>12. Octave: Automatic</strong></p><p><strong>Do:</strong> Choose <strong>Octave: Automatic</strong> and play a group in Your turn with buttons alone; touch a string of another octave. Then try it in <em>Pluck</em>.</p><p><strong>Expect:</strong> In Strike each button sounds in the next note's octave with no string touched, the octave set drawn set and the next note's string ringed; a string touched is outlined in red, changes nothing, and the toast says <em>The octave is automatic, so the strings are off</em>. In Pluck and Strum the strings become one strum line across the bottom, the octave numbers grey behind it, and a touch anywhere on it plucks in the next note's octave.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "octave-automatic-notes",
+          "fieldLabel": "12. Octave: Automatic: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "octave-automatic",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "octave-hinted",
+          "fieldLabel": "13. Octave: Hinted",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>13. Octave: Hinted</strong></p><p><strong>Do:</strong> Choose <strong>Octave: Hinted</strong> (the default) and play, in Your turn, a group that crosses from B to C.</p><p><strong>Expect:</strong> The next note's string is ringed only when its octave is not the one set, so the ring appears just before an octave change and not otherwise.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "octave-hinted-notes",
+          "fieldLabel": "13. Octave: Hinted: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "octave-hinted",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "octave-by-hand",
+          "fieldLabel": "14. Octave: By hand",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>14. Octave: By hand</strong></p><p><strong>Do:</strong> Choose <strong>Octave: By hand</strong> and play the same group.</p><p><strong>Expect:</strong> No string is ringed: the octave is read from the staff and set with a string alone.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "octave-by-hand-notes",
+          "fieldLabel": "14. Octave: By hand: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "octave-by-hand",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "beginner-start",
+          "fieldLabel": "Which is the better start for a beginner?",
+          "fieldType": "radio",
+          "helpText": "Hinted is the default now; Automatic takes the octave off a beginner's hands entirely.",
+          "options": [
+            {
+              "value": "hinted",
+              "label": "Octave: Hinted"
+            },
+            {
+              "value": "automatic",
+              "label": "Octave: Automatic"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "fieldId": "beginner-start-notes",
+          "fieldLabel": "Why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "beginner-start",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "loop",
+      "sectionTitle": "The practice loop",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "hint-listen",
+          "fieldLabel": "15. The hint in Listen, on the note",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>15. The hint in Listen, on the note</strong></p><p><strong>Do:</strong> With Touch chosen, press <strong>Play</strong> on Series 4 and watch the PitchOct during Listen; then on a song.</p><p><strong>Expect:</strong> The ring moves to each note's button as the note is heard, crisply, not late (Demo 11's lag), and to its string only when its octave is not the one set.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "hint-listen-notes",
+          "fieldLabel": "15. The hint in Listen, on the note: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "hint-listen",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "pass-toggle",
+          "fieldLabel": "16. The pass's words tapped",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>16. The pass's words tapped</strong></p><p><strong>Do:</strong> Tap the pass's words (<em>Listen</em> or <em>Your turn</em>) while playing, and again while stopped.</p><p><strong>Expect:</strong> A tap stops what is playing and goes to the group's other pass, Listen to Your turn or back; pressing Play carries the loop on from the pass chosen.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "pass-toggle-notes",
+          "fieldLabel": "16. The pass's words tapped: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "pass-toggle",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "adaptive-tune",
+          "fieldLabel": "17. A tune in adaptive rhythm",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>17. A tune in adaptive rhythm</strong></p><p><strong>Do:</strong> Choose <strong>Adaptive rhythm</strong> and play a tune (a series, then <em>Mary Had a Little Lamb</em>) in Your turn, slowly, playing a wrong note now and then.</p><p><strong>Expect:</strong> Your turn has no count-in and no click: it stands on the first note, lit, and each right note (pitch class and octave) moves it on, the rhythm graph's playhead or the song's tape with it; a wrong note sounds and moves nothing; after the last note the loop carries on. Listen keeps its time. Adaptive rhythm is offered with Touch alone.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "adaptive-tune-notes",
+          "fieldLabel": "17. A tune in adaptive rhythm: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web), mode and settings if it matters.",
+          "visibleWhen": {
+            "fieldId": "adaptive-tune",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "measurements",
+      "sectionTitle": "Measurements",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "measure-how",
+          "fieldLabel": "What to measure",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Rough figures are fine, and so is leaving one blank. For tap to sound, play ten notes on the PitchOct, then open the menu, <strong>About</strong>, and read <em>Tap to sound: … ms</em>. The touch instrument was gated on this figure: under 30 ms (Sol) or 35 ms (Argon).</p>"
+        },
+        {
+          "fieldId": "tap-to-sound-phone",
+          "fieldLabel": "Tap to sound on the PitchOct, on the phone",
+          "fieldType": "text",
+          "helpText": "The About screen's figure after ten notes on the PitchOct, e.g. \"24 ms\"; and whether it feels immediate."
+        },
+        {
+          "fieldId": "tap-to-sound-web",
+          "fieldLabel": "Tap to sound on the PitchOct, on the web",
+          "fieldType": "text",
+          "helpText": "As above, in the browser on a touch screen; or a tap on a note of the staff if there is no touch screen (say which)."
+        },
+        {
+          "fieldId": "ringed-before-heard",
+          "fieldLabel": "Is any button ringed before its note is heard?",
+          "fieldType": "radio",
+          "helpText": "In Listen above all, on a series and on a song.",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "sometimes",
+              "label": "Sometimes"
+            },
+            {
+              "value": "often",
+              "label": "Often"
+            },
+            {
+              "value": "not-checked",
+              "label": "Did not check"
+            }
+          ]
+        },
+        {
+          "fieldId": "ringed-before-heard-notes",
+          "fieldLabel": "Where a button was ringed early",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "ringed-before-heard",
+            "operator": "in",
+            "value": [
+              "sometimes",
+              "often"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "overall",
+      "sectionTitle": "Closing questions",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "rows-kept",
+          "fieldLabel": "The two rows of six: kept as they are, or changed?",
+          "fieldType": "radio",
+          "options": [
+            {
+              "value": "keep",
+              "label": "Keep them as they are"
+            },
+            {
+              "value": "change",
+              "label": "Change them"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "fieldId": "rows-kept-notes",
+          "fieldLabel": "What to change",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "rows-kept",
+            "operator": "in",
+            "value": [
+              "change",
+              "unsure"
+            ]
+          }
+        },
+        {
+          "fieldId": "strings-count",
+          "fieldLabel": "Three strings or four?",
+          "fieldType": "radio",
+          "helpText": "Four now, C3–B3 to C6–B6, drawn 3 4 5 6 5 4 3; three would be wider, and the exercises reach C6.",
+          "options": [
+            {
+              "value": "four",
+              "label": "Four, as now"
+            },
+            {
+              "value": "three",
+              "label": "Three"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "fieldId": "strings-count-notes",
+          "fieldLabel": "Why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "strings-count",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "landscape-wanted",
+          "fieldLabel": "Is the PitchOct wanted in landscape?",
+          "fieldType": "radio",
+          "helpText": "In landscape the rows would be split in two, a half under each thumb, with a row of strings 3 to 6 under each half. Today the screen asks for portrait.",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes, split as described"
+            },
+            {
+              "value": "yes-other",
+              "label": "Yes, but laid out otherwise"
+            },
+            {
+              "value": "no",
+              "label": "No, portrait is enough"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "fieldId": "landscape-wanted-notes",
+          "fieldLabel": "How",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "landscape-wanted",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "most-important",
+          "fieldLabel": "The one change that matters most next",
+          "fieldType": "textarea",
+          "rows": 3,
+          "helpText": "V12 brings the instruments (strings, brass, woodwinds and bells); say what should come first, or what must be fixed on the PitchOct before it."
+        },
+        {
+          "fieldId": "anything-else",
+          "fieldLabel": "Anything else",
+          "fieldType": "textarea",
+          "rows": 4,
+          "helpText": "Something not covered above, or an idea for later."
+        }
+      ]
+    }
+  ]
+}
