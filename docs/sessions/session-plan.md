@@ -2807,6 +2807,122 @@ learner from adaptive to fixed and faster, are for a later slice.
    writes V13's. Move V12 out of *Later slices*.
    This session writes the plan and nothing else.
 
+### Session 95: Room for the PitchOct (V12 S1, from the V11 build's feedback)
+
+The V11 build's feedback, read in session 94 on Demo 11's form: "get rid
+of the rhythm bar, tighten up the media buttons vertically (that aren't
+pressed that much) and then increase the vertical size and spacing of the
+PitchOct buttons." The rhythm graph goes while Touch is chosen; with the
+piano and the mandolin it stays (*The V11 build's feedback* in
+`docs/planning/solution-plan.md`).
+
+1. Register.
+2. Core `packages/core/src/instruments/touch.ts`: `pitchOctLayout` puts
+   a space between the two rows of buttons and between the lower row and
+   the row of strings (or the strum line), a fifth of a row's height; the
+   buttons and strings keep their widths. `pitchOctAt` keeps its meaning:
+   a point in a cell gives it, and a point in a space gives the nearer
+   cell above or below, within the reach it has now. Tests in
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`): on
+   a 360-wide phone box of the app's new height, every button and string
+   at least 60 points high, at least 12 points between rows; every point
+   of a cell still gives it; a point in a space gives the nearer cell; the
+   mark still where B meets C.
+3. App `src/app/index.tsx`. With Touch chosen, in portrait: the rhythm
+   graph is not drawn, under the bars nor on a song's tape (its ticks
+   with it), and the count-in's digit is drawn over the staff in its
+   place; the transport's buttons are smaller, 48 to 40 and the large
+   64 to 52, its padding halved; and the PitchOct's height is taken from
+   the room freed, its rows at least 60 points high. With the piano and
+   the mandolin the graph and the transport's padding are as now. Jest
+   tests in `apps/trainer/__tests__/index.test.tsx` (suite `app-check`):
+   no rhythm graph with Touch, on a series and on a song, and one with the
+   piano and the mandolin; the count-in's digit shown with Touch; the
+   PitchOct's buttons at least 60 high on a 360-wide window.
+
+### Session 96: The notes even and the octave automatic (V12 S2, from the V11 build's feedback)
+
+The operator heard the notes from B4 to C5 sound off, C and D♯ above all,
+"almost like the pitches are off and perhaps a different instrument
+sound". Session 94 read the banks: every sample within 12 cents of its
+pitch, but the piano's C5 and D♯5 about 3 dB louder than their
+neighbours, its A5 about 7 dB quieter, and the guitar falling about 18 dB
+over its range. And outside Your turn the automatic octave read the
+octave only from a lit note, so B4 then C sounded C4.
+
+1. Register.
+2. `tools/build-bank.mjs` levels every sample of a bank to one loudness,
+   its first second's RMS brought to the bank's target, and its `--check`
+   fails a bank with a sample more than 1.5 dB from the bank's median;
+   the piano's, the guitar's and the mandolin's banks are rebuilt. The
+   change of timbre between the soundfont's zones is not touched. Checks:
+   `node tools/build-bank.mjs --check --instrument piano`, and the same
+   for `guitar` and `mandolin`. Jest tests in
+   `apps/trainer/__tests__/soundBank.test.ts` (suite `app-check`) pass as
+   before: every pitch from C3 to B6 within a semitone of a sample.
+3. Core `packages/core/src/instruments/assist.ts`: the relative octave, a
+   pitch class placed within a tritone of the last note played, as
+   LilyPond's relative pitches are, upward on a tritone. Tests in
+   `packages/core/test/instruments/assist.test.ts` (suite `core-unit`):
+   B4 then C gives C5; C5 then B gives B4; E4 then B♭ gives B♭4 (a
+   tritone, upward); F♯4 then C gives C5; and a first note, with none
+   played before it, in the octave set.
+4. App `src/app/index.tsx` and `src/player/touches.ts`: *Automatic* acts
+   in every pass and when stopped: in Your turn from the next note, as
+   now; where a note is lit, from it; and otherwise relative to the last
+   note the PitchOct sounded. Jest tests in `touches.test.ts` and
+   `index.test.tsx` (suite `app-check`), with the fake audio clock: B4 C5
+   D5 C5 B4 played stopped, with *Automatic* and no string touched,
+   sounds those five pitches, in *Strike* and in *Pluck*; Your turn still
+   follows the next note.
+
+### Session 97: Demo 13 (V12 S3)
+
+1. Register.
+2. Add a dated *Demo 13* heading to `docs/planning/feedback.md` (how to
+   run it, from `apps/trainer`, on the web and on the Samsung; what it
+   shows: sessions 95–96), and write
+   `docs/planning/feedback/demo-13.form.json` for the Form App, valid
+   against its `schemas/form-schema.json`, as *Demo feedback through the
+   Form App* in `docs/planning/solution-plan.md` says: a dozen to two
+   dozen targeted tests, the only form of this demo. Every test's **Do**
+   first says how to set the app up — the instrument chip, **Touch**, and
+   each list entry by its exact name on the screen — then what to do. The
+   tests: the rhythm bar gone with Touch and still there with the piano;
+   the PitchOct's buttons taller and spaced; B4 C5 D5 C5 B4 even in sound,
+   on the piano and in *Strike*; *Automatic* in free play across B and C;
+   *Strike*, *Pluck* and *Strum*, one test each; the lockout (a run
+   passing between the thumbs, a same-side slip ignored); the buttons'
+   settings; the octave's, with whether *Hinted* or *Automatic* is the
+   better start for a beginner; the hint in Listen; the pass's words
+   tapped; a tune in *Adaptive rhythm*. The measurements (tap to sound on
+   the phone, read from the About screen after ten notes on the PitchOct;
+   drift with the Metronome) and the closing questions: the two rows kept
+   as they are or changed; three strings or four; whether landscape is
+   wanted; the change that matters most; anything else. `README.md`'s
+   table of slices is brought up to date: V12 the PitchOct's fixes, V13
+   the instruments, V14 the program files and V15 the release. The
+   operator fills the form in and saves the completed copy before
+   session 98.
+
+### Session 98: Write V13's sessions from Demo 13's feedback
+
+1. Register.
+2. Read the completed form, `docs/planning/feedback/demo-13.form.json`
+   (its `status` `"submitted"`; each answer at
+   `sections[].fields[].value`). Write a summary of its answers and
+   measurements under Demo 13's heading in `docs/planning/feedback.md`,
+   record in `docs/planning/solution-plan.md` what they change and the
+   latency and drift measured, and append V13's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite): first whatever the form asks of the PitchOct; then the
+   instruments, each picture laid out for the landscape strip and the
+   portrait screen alike; ending with V13's demo, Demo 14, whose step adds
+   its heading and writes `docs/planning/feedback/demo-14.form.json`, one
+   form, each test saying how to set the app up, and a plan session that
+   writes V14's. Move V13 out of *Later slices*. This session writes the
+   plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -2870,25 +2986,32 @@ one; the same day the operator dropped the hollow loop, the two rows of six
 being the guiano. After session 88 the operator named the instrument the
 PitchOct in code, *Touch* still on the screen, in a session of its own
 (89), moving the crisper hint and the pass's toggle to 90 and the sessions
-after it on by one, to 91–94.
+after it on by one, to 91–94. The V11 build's feedback, read by session 94
+on Demo 11's form (Demo 12's left blank), put the PitchOct's fixes before
+the instruments as V12 at the operator's word (2026-12-08) — room for the
+PitchOct, the notes even and the octave automatic, Demo 13 and V13's plan
+session, sessions 95–98 above — and moved the slices below back by one:
+the instruments are V13, the teacher program files V14 and the release
+V15. From Demo 13 on, a demo has one form, and each test says how to set
+the app up.
 
-**V12 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+**V13 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
 method-book check with the source noted; each picture laid out for the
 landscape strip and the portrait screen. Baritone/euphonium is two
 instruments, bass clef at pitch and treble clef in Bb (the operator's
-answer, 2026-12-05). It opens with what Demo 12 asks of the guiano. *Demo 13:* one exercise on three borrowed instruments.
+answer, 2026-12-05). It opens with what Demo 13 asks of the PitchOct. *Demo 14:* one exercise on three borrowed instruments.
 
-**V13 — Teacher program files (about 2 sessions).** From Demo 3's
+**V14 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file
 — a title, named series whose steps are the generator's parameter sets,
 and the pass settings of V4's phase recipe — validated by the core, which
 a student opens from a file or a link (fetched and cached as a pack is),
 with progress kept per program on the device. No account, no student names
-in the file, no editor in the app. *Demo 14:* a teacher's program opened on
+in the file, no editor in the app. *Demo 15:* a teacher's program opened on
 the phone and the web.
 
-**V14 — Release (about 3 sessions, then the release).** Web export and
+**V15 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and

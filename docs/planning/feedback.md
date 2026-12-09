@@ -1499,6 +1499,52 @@ heading. (Until the operator's consultation of 2026-12-07 this was
 session 86. The guiano for two thumbs, sessions 86–91, now comes first,
 and answers this form's tests of the guiano's grid.)
 
+**Read in session 94.** The form came back submitted (2026-12-09),
+tested on the phone. It was filled in against the V11 build that Demo 12
+shows, not Demo 11's: the operator's words name the PitchOct, the rhythm
+bar and the automatic octave. What works, by the form's tests: 1–2,
+one- and two-bar practice in portrait and in landscape; 3, every staff of
+one configuration at one height; 4, the sheet from the right; 5, a song
+scrolling on the Samsung without a stutter; 6, the head under the
+playhead as it sounds; 7, a full bar ahead in portrait; 8, the app's part
+heard and its ticks seen; 11, the three faces in Oval-4-369; 17, the hint
+in Listen.
+
+Tests 12–16 (a struck note, a plucked note, a pluck ringing on, a tune
+with the thumb resting on a string, the message in landscape) and 18 (no
+hint in Your turn) were not tested: "You didn't give me very good
+instructions for this. You need to say how to configure the app to work
+this way." They describe Demo 11's grid, whose struck and plucked notes
+V11 answered with **Strike**, **Pluck** and **Strum**; Demo 13 tests
+those again, each test saying how to set the app up.
+
+To act on:
+
+1. **Room for the PitchOct** (test 9 and the closing question). "I think
+   that we should consider removing the rhythm bar so that there is more
+   room for the PitchOct buttons. We could make the buttons a little
+   bigger and add vertical space between them. That will make it easier
+   to play them." And, as the one change that matters most: "get rid of
+   the rhythm bar, tighten up the media buttons vertically (that aren't
+   pressed that much) and then increase the vertical size and spacing of
+   the PitchOct buttons."
+2. **The notes from B4 to C5** (test 10 and anything else). "The buttons
+   look really good, but the notes sound weird — going from B to C
+   (believe) — from the fourth to fifth octave. C, and D♯ sound funny —
+   almost like the pitches are off and perhaps a different instrument
+   sound." The operator's guess: "the problem lies in the fact that the
+   auto-octave isn't working." What session 94 read: every sample of the
+   three banks is within 12 cents of its pitch, so none is out of tune;
+   but the piano's C5 (72) and D♯5 (75) samples are about 3 dB louder
+   than their neighbours and its A5 (81) about 7 dB quieter, and the
+   guitar's samples fall about 18 dB from C♯3 to B♭6. And the automatic
+   octave, outside Your turn, reads the octave only from a lit note: with
+   nothing lit, B4 then C sounds C4, a seventh down, where C5 was meant.
+
+**Measured.** Nothing: tap to sound on the phone and on the web, a head
+lit before it is heard, and drift on the phone and on the web were all
+left blank. The phone's tap to sound is still unmeasured.
+
 ## Demo 12 (2026-12-08)
 
 The end of V11, the PitchOct for two thumbs: sessions 86–92 together —
@@ -1585,4 +1631,12 @@ the file, fill it in (saving and reopening as needed), press **Mark
 Feedback as Complete**, and save the completed copy over the form in the
 repository, or say where it was saved, before session 94, which reads it
 with Demo 11's and writes their summaries under their headings.
+
+**Not run as a form.** Demo 12's form was left blank. The operator
+(2026-12-08, in session 94) asked for one form per demo, and for fewer
+things tested at once: with Demo 11's form still open, two forms stood
+over one build. The V11 build's feedback came on Demo 11's form, read
+above under its heading. Demo 12's tests go to Demo 13 (session 97),
+each saying how to set the app up (the chip and the list entry, by name)
+before what to do.
 

@@ -382,24 +382,25 @@ Each later slice ends the same way, with a plan session writing the next.
 | V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
 | V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 94 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
 | V11 The guiano for two thumbs (the PitchOct) | 8 (86–93), then plan session 94 | the two rows of six for two thumbs (the hollow loop built in session 86 and dropped), four octave strings, mirrored so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two rows on the phone, the modes, the assistance and adaptive rhythm |
-| V12 Instruments | 5 | what Demo 12 asks of the guiano; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 13: one exercise on three borrowed instruments |
-| V13 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 14: a teacher's program opened on the phone and the web |
-| V14 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| V12 The PitchOct's fixes | 3 (95–97), then plan session 98 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94) | 13: the fixes, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
+| V13 Instruments | 5 | what Demo 13 asks of the PitchOct; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 14: one exercise on three borrowed instruments |
+| V14 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 15: a teacher's program opened on the phone and the web |
+| V15 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
 **Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
 each gated by its demo; session 24 starts only after Configurator session
 85 closes. V9 waits for the Configurator release that carries the reference
 notations (1.2.0, proposed there) and may follow V7 if that lands early.
 V10 follows V9. V11, the guiano for two thumbs, follows V10. V12, the
-instruments, follows V11, and V10's landscape strip is what its pictures
-are laid out for. V13 follows V8, whose curriculum and
-progress it builds on. V14 is last. Until V9, nothing is needed from the sibling
+PitchOct's fixes, follows V11. V13, the instruments, follows V12, and
+V10's landscape strip is what its pictures are laid out for. V14 follows
+V8, whose curriculum and progress it builds on. V15 is last. Until V9, nothing is needed from the sibling
 repositories beyond the Configurator's fixtures (copied by a script that
 records the pinned ref) and the engine checkout for `core-oracle`. Pins:
 the Configurator ref that carries session 85, engine `v1.2.0`, or their
 `main` commits until tagged.
 
-**Releases.** Proposed: **1.0.0** at the end of V13 (the first public
+**Releases.** Proposed: **1.0.0** at the end of V15 (the first public
 release). No release before it; demos run from the working tree.
 
 ### Demo 1 feedback (2026-11-20, session 7)
@@ -1548,6 +1549,79 @@ like a monophonic synthesizer.
   crisper hint and the pass's toggle move to session 90, and the
   sessions after it on by one, to 91–94. The records and decisions
   written before it keep the old word, as history.
+
+### The V11 build's feedback (2026-12-08, session 94)
+
+One form came back: Demo 11's (`docs/planning/feedback/demo-11.form.json`,
+submitted, tested on the phone), filled in against the V11 build that
+Demo 12 shows, and summarised under Demo 11's heading in
+`docs/planning/feedback.md`. Demo 12's form was left blank. Practice in
+both orientations, one staff height, the sheet, a song played through on
+the Samsung, the hint in Listen and the faces in Oval-4-369 work. The
+tests of Demo 11's struck and plucked notes were not tested, the operator
+saying that they did not say how to set the app up; V11's Strike, Pluck
+and Strum answer them. What it says:
+
+1. **Room for the PitchOct.** The rhythm bar removed, the media buttons
+   tightened vertically, the PitchOct's buttons taller with vertical
+   space between them, to make them easier to play. Today the PitchOct is
+   three rows of 48 points with no space between them, under the bars,
+   the rhythm graph, the pass's words and a transport of 48- and
+   64-point buttons.
+2. **The notes from B4 to C5 sound off**, C and D♯ above all, "almost
+   like the pitches are off and perhaps a different instrument sound",
+   which the operator put down to the automatic octave. Read in this
+   session: every sample of the three banks is within 12 cents of its
+   pitch; the piano's C5 (72) and D♯5 (75) are about 3 dB louder than
+   their neighbours and its A5 (81) about 7 dB quieter, and the guitar's
+   fall about 18 dB over its range, so a run across B4 and C5 changes
+   loudness, and with it, to the ear, its instrument. And outside Your
+   turn the automatic octave reads the octave only from a lit note: with
+   nothing lit, B4 then C sounds C4.
+
+**Decided by the operator.**
+
+- **One form per demo, testing less.** Demo 11's form was still open
+  when Demo 12's was written over the same build, and the operator found
+  two forms and too many tests. From Demo 13 on, there is one form per demo, it
+  tests the slice it ends, and each test says how to set the app up (the
+  chip, the list entry, by name) before what to do.
+- **V12 is the PitchOct's fixes, then a demo.** The instruments wait.
+
+What changed:
+
+- **Session 95, room for the PitchOct.** While Touch is chosen the
+  rhythm graph is not drawn (nor a song's tape's graph and its ticks),
+  the count-in's digit drawn over the staff instead; the operator's ask
+  was for room for the PitchOct, so with the piano and the mandolin the
+  graph stays. The transport's buttons are smaller and its padding
+  halved. The PitchOct's rows are taller, with space between them, the
+  height taken from the room freed.
+- **Session 96, the notes even and the octave automatic.** Every sample
+  of a bank is levelled to one loudness by the bank builder, and its check
+  fails a sample far from the bank's median; the three banks are rebuilt.
+  The change of timbre between the soundfont's zones is not touched. The
+  automatic octave works everywhere: in Your turn from the next note, as
+  now; where a note is lit, from it; and otherwise relative to the last
+  note played, the pitch class placed within a tritone of it, as
+  LilyPond's relative pitches are, so B4 then C gives C5.
+- **Session 97 is Demo 13**, and **session 98 writes V13's sessions**
+  from its form.
+- **The later slices move back by one**: the instruments V13, the teacher
+  program files V14 and the release V15, their demos 14 and 15. Sections
+  above written before this name them by their old numbers.
+
+**Measured.** Nothing: tap to sound, a head lit before it is heard and
+drift, on the phone and on the web, all left blank, so latency and drift
+stand at nothing measured. The phone's tap to sound, which sessions 81
+and 82 waited on (under 30 ms by Sol, under
+35 ms by Argon), is still unread, and Demo 13 asks for it again, read
+from the About screen after ten notes.
+
+**Still open, for Demo 13.** Demo 12's closing questions were not
+answered: whether *Hinted* or *Automatic* is the better start for a
+beginner, the two rows kept as they are or changed, three strings or
+four, and whether landscape is wanted.
 
 ## Open points for the operator
 
