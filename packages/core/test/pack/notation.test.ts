@@ -1,0 +1,270 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { loadNotation, NotationError } from "../../src/index.ts";
+
+const fixtures = join(import.meta.dirname, "..", "..", "fixtures");
+const kite = (): Record<string, any> =>
+  JSON.parse(readFileSync(join(fixtures, "kite-4-369-config.json"), "utf8"));
+
+/** Sets (or, with `undefined`, deletes) the value at a dotted path. */
+function setAt(config: Record<string, any>, path: string, value: unknown): Record<string, any> {
+  const keys = path.split(".");
+  let node = config;
+  for (const key of keys.slice(0, -1)) node = node[key];
+  const last = keys[keys.length - 1];
+  if (value === undefined) delete node[last];
+  else node[last] = value;
+  return config;
+}
+
+function fieldOf(config: unknown): string {
+  try {
+    loadNotation(config);
+  } catch (error) {
+    assert.ok(error instanceof NotationError, `threw ${error}`);
+    return error.field;
+  }
+  assert.fail("loadNotation accepted the config");
+}
+
+test("loadNotation reads the Kite fixture", () => {
+  const notation = loadNotation(kite());
+  assert.deepEqual(notation.staff, {
+    semitonePattern: [3, 6, 9],
+    midpoint: 12,
+    semitonesPerStaffSpace: 3,
+  });
+  assert.deepEqual(Object.keys(notation.shapes).sort(), ["kite-down", "kite-up"]);
+  assert.equal(notation.shapes["kite-up"].semitoneHeight, 4);
+  assert.deepEqual(notation.shapes["kite-up"].anchors.crotchetUp, { x: 0, y: -180 });
+  assert.ok(notation.shapes["kite-down"].svgHollowPath);
+  assert.equal(notation.durations.representationMode, "repeat");
+  assert.equal(notation.durations.repeatCounts.minim, 2);
+  assert.deepEqual(
+    notation.noteheadRules.map((r) => r.priority),
+    [0, 1, 2, 3, 4],
+  );
+  assert.equal(notation.ledgers.templates[0].triggerMode, "override");
+});
+
+test("loadNotation reads the Oval-4-369 fixture, keeping default shapes the pack does not define", () => {
+  const notation = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-4-369", "oval-4-369-config.json"), "utf8")),
+  );
+  assert.deepEqual(Object.keys(notation.shapes), ["ellipse-45deg"]);
+  assert.equal(notation.shapes["ellipse-45deg"].semitoneHeight, 4);
+  assert.deepEqual(notation.staff.semitonePattern, [3, 6, 9]);
+  assert.deepEqual(
+    notation.durations.definitions.map((d) => [d.name, d.defaultShape]),
+    [
+      ["crotchet", "crotchet-minim"],
+      ["minim", "crotchet-minim"],
+      ["semibreve", "semibreve"],
+      ["breve", "breve"],
+    ],
+  );
+});
+
+test("loadNotation gives repeat mode the engine's fixed counts, reading no config's repeatCounts", () => {
+  const oval3 = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),
+  );
+  assert.equal(oval3.durations.representationMode, "repeat");
+  assert.deepEqual(oval3.durations.repeatCounts, { minim: 2, semibreve: 4, breve: 8 });
+  const own = loadNotation(setAt(kite(), "durations.repeatCounts", { minim: 3, semibreve: 8 }));
+  assert.deepEqual(own.durations.repeatCounts, { minim: 2, semibreve: 4, breve: 8 });
+  const shape = loadNotation(setAt(kite(), "durations.representationMode", "shape"));
+  assert.deepEqual(shape.durations.repeatCounts, {});
+});
+
+test("loadNotation reads durations.repeatOverlap, 1/3 when unset, and not the retired multinotePadding", () => {
+  const oval3 = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),
+  );
+  assert.equal(oval3.durations.repeatOverlap, 1 / 3);
+  assert.equal(loadNotation(kite()).durations.repeatOverlap, 1 / 3);
+  assert.equal(loadNotation(setAt(kite(), "engine.multinotePadding", 3)).durations.repeatOverlap, 1 / 3);
+  assert.equal(loadNotation(setAt(kite(), "durations.repeatOverlap", 0.25)).durations.repeatOverlap, 0.25);
+  assert.equal(loadNotation(setAt(kite(), "durations.repeatOverlap", 0)).durations.repeatOverlap, 0);
+  for (const bad of [-0.1, 1, "0.5"]) {
+    assert.equal(fieldOf(setAt(kite(), "durations.repeatOverlap", bad)), "durations.repeatOverlap", String(bad));
+  }
+});
+
+test("loadNotation reads none of the retired line settings, malformed or not", () => {
+  const without = kite();
+  for (const path of ["staff.lineDefaults", "staff.lineOverrides", "ledgers.lineDefaults", "ledgers.lineOverrides"]) {
+    setAt(without, path, undefined);
+  }
+  const expected = loadNotation(without);
+  assert.ok(kite().ledgers.lineDefaults.roundedEnds, "the fixture carries them");
+  assert.deepEqual(loadNotation(kite()), expected);
+  const malformed = setAt(setAt(kite(), "staff.lineDefaults", "thick"), "ledgers.lineOverrides", { "0": { thicknessPct: "x" } });
+  assert.deepEqual(loadNotation(malformed), expected);
+});
+
+test("loadNotation reads a shape's reference point, and leaves it out when the shape has none", () => {
+  const oval3 = loadNotation(
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),
+  );
+  assert.deepEqual(oval3.shapes["oval-3-3579"].reference, { x: 0, y: -50 });
+  const notation = loadNotation(kite());
+  assert.ok(!("reference" in notation.shapes["kite-up"]));
+  assert.ok(!("reference" in notation.shapes["kite-down"]));
+  assert.equal(fieldOf(setAt(kite(), "shapes.kite-up.reference", { x: 0, y: "-50" })), "shapes.kite-up.reference.y");
+});
+
+test("loadNotation sorts noteheadRules by priority", () => {
+  const config = kite();
+  config.noteheadRules.reverse();
+  assert.deepEqual(
+    loadNotation(config).noteheadRules.map((r) => r.priority),
+    [0, 1, 2, 3, 4],
+  );
+});
+
+test("SOURCES.json records the copied file and the commit it came from", () => {
+  const sources = JSON.parse(readFileSync(join(fixtures, "SOURCES.json"), "utf8"));
+  assert.match(sources.configurator.commit, /^[0-9a-f]{40}$/);
+  assert.equal(
+    sources.configurator.files["kite-4-369-config.json"],
+    "cnb/fixtures/kite-4-369-config.json",
+  );
+});
+
+test("loadNotation names each missing field", () => {
+  const required = [
+    "version",
+    "shapes",
+    "shapes.kite-up.svgPath",
+    "shapes.kite-up.naturalWidth",
+    "shapes.kite-up.naturalHeight",
+    "shapes.kite-up.semitoneHeight",
+    "shapes.kite-up.anchors",
+    "shapes.kite-up.anchors.crotchetUp",
+    "shapes.kite-down.anchors.crotchetDown",
+    "staff",
+    "staff.semitonePattern",
+    "staff.midpoint",
+    "staff.semitonesPerStaffSpace",
+    "ledgers",
+    "ledgers.templates",
+    "ledgers.proximityRule",
+    "noteheadRules",
+    "durations",
+    "durations.representationMode",
+    "durations.definitions",
+  ];
+  for (const path of required) {
+    assert.equal(fieldOf(setAt(kite(), path, undefined)), path, `removing ${path}`);
+  }
+});
+
+test("loadNotation names the field inside a list", () => {
+  const config = kite();
+  delete config.noteheadRules[2].match.pitchClasses;
+  assert.equal(fieldOf(config), "noteheadRules[2].match.pitchClasses");
+  const ledger = kite();
+  delete ledger.ledgers.templates[0].triggerPCs;
+  assert.equal(fieldOf(ledger), "ledgers.templates[0].triggerPCs");
+  const duration = kite();
+  delete duration.durations.definitions[1].hasStem;
+  assert.equal(fieldOf(duration), "durations.definitions[1].hasStem");
+});
+
+test("loadNotation names a field of the wrong type", () => {
+  assert.equal(fieldOf(setAt(kite(), "staff.midpoint", "12")), "staff.midpoint");
+  assert.equal(fieldOf(setAt(kite(), "staff.semitonePattern", [3, "6"])), "staff.semitonePattern[1]");
+  assert.equal(fieldOf(setAt(kite(), "pitchAxis", { enabled: "true" })), "pitchAxis.enabled");
+  assert.equal(fieldOf(setAt(kite(), "pitchAxis", "on")), "pitchAxis");
+  assert.equal(fieldOf(null), "config");
+});
+
+test("loadNotation names each unsupported field", () => {
+  const cases: [string, unknown, string][] = [
+    ["version", "2.0", "version"],
+    ["palette", { colors: ["#000000"] }, "palette"],
+    ["pitchAxis", { enabled: true }, "pitchAxis.enabled"],
+    ["durations.representationMode", "stack", "durations.representationMode"],
+    ["staff.semitonePattern", [], "staff.semitonePattern"],
+  ];
+  for (const [path, value, field] of cases) {
+    assert.equal(fieldOf(setAt(kite(), path, value)), field, `${path} = ${JSON.stringify(value)}`);
+  }
+  const mode = kite();
+  mode.ledgers.templates[0].triggerMode = "always";
+  assert.equal(fieldOf(mode), "ledgers.templates[0].triggerMode");
+  const shape = kite();
+  shape.noteheadRules[3].apply.shape = "oval";
+  assert.equal(fieldOf(shape), "noteheadRules[3].apply.shape");
+  const crotchet = kite();
+  crotchet.durations.definitions = crotchet.durations.definitions.slice(1);
+  assert.equal(fieldOf(crotchet), "durations.definitions");
+});
+
+test("loadNotation accepts a disabled pitchAxis", () => {
+  assert.ok(loadNotation(setAt(kite(), "pitchAxis", { enabled: false })));
+});
+
+const pack = (name: string): Record<string, any> =>
+  JSON.parse(readFileSync(join(fixtures, "packs", name, `${name}-config.json`), "utf8"));
+
+const NO_CLEF = { enabled: false, kind: null, semitoneHeight: null, paddingH: 12 };
+const SEPARATOR = { enabled: true, color: "#ffd42a", thicknessPct: 160, extentSemis: 12 };
+const SIGNATURE = {
+  style: "notehead-chords",
+  rule: "scale-from-tonic",
+  tonicOctave: null,
+  separator: SEPARATOR,
+  paddingH: 12,
+};
+
+test("loadNotation reads each bundled pack's clef and key signature as its config gives them", () => {
+  const dozenal = { enabled: true, kind: "dozenal", semitoneHeight: null, paddingH: 12 };
+  const expected: [string, unknown, unknown][] = [
+    ["oval-3-3579", dozenal, { enabled: false, ...SIGNATURE }],
+    ["oval-3-48", dozenal, { enabled: false, ...SIGNATURE }],
+    ["oval-4-369", NO_CLEF, { enabled: true, ...SIGNATURE }],
+    ["kite-4-369", NO_CLEF, { enabled: false, ...SIGNATURE }],
+  ];
+  for (const [name, clef, keySignature] of expected) {
+    const notation = loadNotation(pack(name));
+    assert.deepEqual(notation.clef, clef, `${name}'s clef`);
+    assert.deepEqual(notation.keySignature, keySignature, `${name}'s key signature`);
+  }
+});
+
+test("loadNotation reads a key signature on only when keys are on too", () => {
+  const config = setAt(pack("oval-4-369"), "keys.enabled", false);
+  assert.equal(loadNotation(config).keySignature.enabled, false);
+});
+
+test("loadNotation reads a clef's height, gutter and a key signature's separator and tonic octave", () => {
+  const clef = setAt(setAt(pack("oval-3-3579"), "clef.glyphs.dozenal.semitoneHeight", 9), "clef.gutter.paddingH", 24);
+  assert.deepEqual(loadNotation(clef).clef, { enabled: true, kind: "dozenal", semitoneHeight: 9, paddingH: 24 });
+  const config = pack("oval-4-369");
+  config.keys.keySignature.separator = { enabled: false, color: "#000000", thicknessPct: 80, extentSemis: 6 };
+  config.keys.keySignature.placement.tonicOctave = 1;
+  const signature = loadNotation(config).keySignature;
+  assert.deepEqual(signature.separator, { enabled: false, color: "#000000", thicknessPct: 80, extentSemis: 6 });
+  assert.equal(signature.tonicOctave, 1);
+});
+
+test("loadNotation refuses a clef kind and a key signature style it does not draw, naming the field", () => {
+  assert.equal(
+    fieldOf(setAt(pack("oval-3-3579"), "clef.glyphs.dozenal.kind", "glyph")),
+    "clef.glyphs.dozenal.kind",
+  );
+  assert.equal(fieldOf(setAt(pack("oval-3-3579"), "clef.active", "treble")), "clef.active");
+  assert.equal(
+    fieldOf(setAt(pack("oval-4-369"), "keys.keySignature.style", "accidentals")),
+    "keys.keySignature.style",
+  );
+  assert.equal(
+    fieldOf(setAt(pack("oval-4-369"), "keys.keySignature.placement.rule", "fifths")),
+    "keys.keySignature.placement.rule",
+  );
+  assert.equal(fieldOf(setAt(pack("oval-4-369"), "clef.enabled", true)), "clef.active");
+});
