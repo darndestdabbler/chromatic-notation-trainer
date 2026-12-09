@@ -1,0 +1,175 @@
+# Chromatic Notation Trainer
+
+An app for the phone and the web that takes a chromatic notation's
+configuration and teaches a student to play from that notation on their
+own instrument: short exercises heard first and then played, with the
+fingering shown on a picture of the instrument, and then a song.
+
+![The trainer's practice screen on a phone-sized window: series 4, "Two halves, two pitches", on the mandolin in the Oval-4-369 notation, with the bar on the staff, the rhythm graph under it and the mandolin's fretboard below](docs/images/trainer.png)
+
+*The practice screen: series 4, Two halves, two pitches, on the mandolin,
+in the Oval-4-369 notation, with the rhythm graph under the bar and the
+note's place on the fretboard.*
+
+## A work in progress
+
+As of 2026-12-03 the trainer is unfinished and has **no release yet**. The
+first will be 1.0.0, at the end of slice V14 (see [The work ahead](#the-work-ahead)).
+
+What runs today:
+
+- **The training program**: fourteen series, each with its bars generated
+  from a seed, the scale card shown before series 1 (C major) and series 8
+  (chromatic), and *Frère Jacques* after series 3, in three keys of the
+  instrument (C, G and F on the piano; G, D and A on the mandolin), with
+  the root or the root and fifth as the student's part.
+- **À la carte**: the notation, the sequence, the rhythm and the note
+  count chosen by the student.
+- **Two instruments**: the piano and the mandolin, each with its own
+  sound bank and its keyboard or fretboard picture.
+- **Four bundled notations**: Kite 4-369, Oval-4-369, Oval-3-3579 and
+  Oval-3-48.
+- **The practice loop**: *Listen*, then *Your turn*, each pass after a
+  counted lead-in; the Metronome, which clicks the count-in and the beats
+  while it is on; the rhythm graph under the bars; and Manual Touch, where
+  a tap on any note plays it.
+- **Where it runs**: in a web browser, and on Android as a development
+  build installed from this machine (see [Running it](#running-it)).
+
+What does not yet: the iPhone; store builds for either phone; instruments
+other than the piano and the mandolin.
+
+## Where it fits
+
+A **chromatic notation** gives each of the twelve pitches of the octave a
+place of its own on the staff, so music is written with no sharps or flats.
+The trainer is one of **four main projects** that together make it easier
+to create a custom chromatic notation and to help people learn it:
+
+| Project | What it does | Repository |
+|---|---|---|
+| Music Glyph Toolkit for Inkscape | Draw the notehead and clef shapes, saved as annotated SVG. | [inkscape-music-glyph-toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) |
+| Chromatic Notation Configurator | Design the notation in a browser from those shapes, and export its configuration. | [chromatic-notation-configurator](https://github.com/darndestdabbler/chromatic-notation-configurator) |
+| ChromaticNotationBase | The engine for LilyPond that engraves music in the notation the configuration describes. | [lilypond-chromatic-notation-base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) |
+| Chromatic Notation Trainer | Learn to play from the notation: this repository. | [chromatic-notation-trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) |
+
+The work flows from one to the next: the toolkit's annotated SVG goes into
+the Configurator; the Configurator's configuration drives the engine,
+which engraves music; and the configuration with its LilyPond export makes
+the notation pack the trainer reads.
+
+The Configurator runs on GitHub Pages: try it at
+<https://configurator.darndestdabbler.org/>. The trainer's source is public here;
+its web build is not hosted yet, so for now it is run from source (see
+[Running it](#running-it)). The trainer will be live on GitHub later, at
+<https://notationtrainer.darndestdabbler.org/>, which shows a Coming Soon
+page for now.
+
+The four reference notation packs, built from a Configurator release, are
+hosted on the trainer's own site, at
+`https://notationtrainer.darndestdabbler.org/packs/<id>/`, and the pack
+screen suggests them.
+
+## How it teaches
+
+The training program is a run of short series, each adding one thing to
+the one before: a longer note, another pitch, a new rhythm, then the whole
+scale, first in C major and then chromatically. Each series is practised a
+bar group at a time: the student hears the bars played first, each note
+lit in time, then plays them on their own instrument while the notes are
+lit again in silence, with the fingering shown on the instrument's own
+picture. After the early series comes a song.
+
+## The work ahead
+
+The slices still to come, from the session plan. None is promised by a
+date.
+
+| Slice | What it brings |
+|---|---|
+| V11 | The PitchOct for two thumbs, played on the screen as *Touch*: twelve pitch-class buttons in two rows of six, a row of octave strings for each thumb, Strike, Pluck and Strum, the assistance settings and adaptive rhythm; ending with Demo 12. |
+| V12 | More instruments: strings, brass, woodwinds and bells. |
+| V13 | Program files a teacher writes and a student opens from a file or a link. |
+| V14 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
+
+The detail is in [`docs/sessions/session-plan.md`](docs/sessions/session-plan.md)
+and [`docs/planning/solution-plan.md`](docs/planning/solution-plan.md).
+
+## Layout
+
+One npm workspace (the root `package.json`):
+
+| Path | What it is |
+|---|---|
+| `packages/core` (`@cnt/core`) | Every rule about music and notation. Pure TypeScript with no runtime dependencies, consumed as source (`exports` → `src/index.ts`); tested in Node with `node --test` through `tsx`. |
+| `apps/trainer` | The Expo app (TypeScript, Expo Router, SDK 58). Draws and plays only; reaches the core through the workspace dependency `@cnt/core`. |
+| `packages/packs` | The pack builder: the four reference notation packs built from a Configurator release into `built/`, published with the site (see its [README](packages/packs/README.md)). |
+
+## Handoff artifacts
+
+Nothing here runs on a server. What is handed over:
+
+| Artifact | Built from | Standard command | Hosted by |
+|---|---|---|---|
+| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V14) |
+| Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V14) |
+| Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site under `packs/`, published by `.github/workflows/pages.yml` |
+| Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
+
+The app, the notation packs and the sound banks exist so far; the store
+and web builds arrive with V14.
+
+## Running it
+
+Install once, at the root:
+
+    npm install
+
+Run the tests:
+
+    npm test -w packages/core          # suite core-unit
+    npm run check -w apps/trainer      # suite app-check: tsc --noEmit, then jest
+
+Run the app, from `apps/trainer`:
+
+    npx expo start --web    # the app in a browser
+    npx expo start          # the dev server, for the development build on a phone
+
+The app plays through `react-native-audio-api`, a native module, so
+**Expo Go does not run it**: a phone needs the app's own *development
+build*. On Android it is built on this machine and installed over USB,
+with no Expo account. The phone needs **Android 7.0 (API 24) or later**.
+
+1. Install [Android Studio](https://developer.android.com/studio). It
+   brings the Android SDK and the JDK the build uses. Open it once so it
+   finishes installing the SDK.
+2. On the phone, turn on **Developer options** (Settings → About phone →
+   Software information → tap *Build number* seven times), then turn on
+   **USB debugging** in Developer options. Connect the phone by USB and
+   allow this computer when the phone asks.
+3. From `apps/trainer`, build the development build and install it on the
+   phone. Do this once, and again only when a native package changes:
+
+       npx expo run:android --device
+
+4. Then start the dev server and open the app in the development build,
+   which finds the server on the same network or by scanning its QR code:
+
+       npx expo start
+
+The build writes the native project to `apps/trainer/android/`, which is
+generated and ignored by git. The web needs no build.
+
+The cloud build (EAS Build, whose `development` profile is kept in
+`apps/trainer/eas.json`) and the iPhone wait for a rented Mac.
+
+The four notations are bundled with the app. To load a pack by URL
+instead, serve the fixture packs on this machine, with CORS, from the
+root:
+
+    node tools/serve-packs.mjs              # port 8080; --port <n> for another
+
+and enter `http://localhost:8080/kite-4-369/` on the app's pack screen (on
+a phone, this machine's network address in place of `localhost`).
+
+Licence: CC0 1.0 (see [`LICENSE`](LICENSE)).
