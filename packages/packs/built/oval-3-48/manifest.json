@@ -1,0 +1,15 @@
+{
+  "packVersion": 1,
+  "id": "oval-3-48",
+  "name": "Oval-3-48",
+  "description": "3-semitone ovals turned 45°, black, alternating solid and hollow heads, each aligned to its pitch 2/3 of the way up, on Clairnote's staff with lines at 4 and 8 semitones.",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "https://notationtrainer.darndestdabbler.org/packs/oval-3-48/",
+  "config": "oval-3-48-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "oval-3-48-from-configurator.ly",
+  "built": {
+    "configurator": "1.2.0"
+  }
+}
