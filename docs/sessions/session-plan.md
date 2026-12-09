@@ -2876,12 +2876,110 @@ octave only from a lit note, so B4 then C sounded C4.
    sounds those five pitches, in *Strike* and in *Pluck*; Your turn still
    follows the next note.
 
-### Session 97: Demo 13 (V12 S3)
+### Session 97: The pack's lines as the pack draws them (V12 S3, from the operator's consultation)
+
+The operator (2026-12-08): the PitchOct must show the heads faithfully,
+its ledgers drawn as the imported configuration says. Which ledgers a
+note gets already comes from the pack (its templates, trigger pitch
+classes and proximity rule); how a line is drawn does not. The loader
+reads no `lineDefaults` or `lineOverrides`, and `svg.ts` draws every
+pack's lines at LilyPond's defaults: staff lines 0.1 staff space thick,
+ledgers 0.2 thick and 1.5 head widths long. Kite-4-369 and Oval-4-369 set
+their staff lines at `thicknessPct` 20 and their ledgers at 40, with
+`widthMultiplier` 2 and `roundedEnds`; the Oval-3 packs set none (*The
+Real Staff PitchOct* in `docs/planning/solution-plan.md`).
+
+1. Register.
+2. Core `packages/core/src/pack/notation.ts` loads the staff's and the
+   ledgers' `lineDefaults` (thickness, style and colour; for ledgers the
+   width multiplier and rounded ends too) and their `lineOverrides`, each
+   with a default, for a pack that sets none, that draws as today. What
+   each field measures — what `thicknessPct` is a percentage of, what
+   `widthMultiplier` multiplies, how an override is keyed — is read from
+   the Configurator's source at the tag the packs are built with and from
+   the pack's LilyPond include, and written in the types' doc comments; a
+   field whose meaning cannot be established is named in the step's notes,
+   not guessed. Tests in `packages/core/test/pack/notation.test.ts` (suite
+   `core-unit`): each bundled pack's line settings as its file gives them;
+   a pack without them gets the defaults; a bad value refused with its
+   field named.
+3. Core `packages/core/src/notation/svg.ts`, and the PitchOct's drawing in
+   `src/instruments/touch.ts`, draw staff lines and ledgers from the
+   pack's settings — thickness, length, colour, dash style, rounded ends
+   and any override — in every drawing the core makes: a scene, a phrase,
+   the clef and key signature, and the PitchOct's faces. Tests in
+   `packages/core/test/notation/svg.test.ts` (suite `core-unit`):
+   Kite-4-369's ledgers at its thickness and length with round ends; an
+   override drawn on its own line alone; a pack without settings drawn
+   exactly as before. Suite `core-oracle` passes against the engine's
+   renders, or the step names each pack whose lines differ from them and
+   why.
+
+### Session 98: The Real Staff PitchOct (V12 S4, from the operator's consultation)
+
+The operator's sketches of 2026-12-08, the mockup of all four packs and
+Sol's and Argon's advice (*The Real Staff PitchOct* in
+`docs/planning/solution-plan.md`): the PitchOct's twelve buttons become
+one real staff of the pack, its heads climbing it at their true heights,
+over the octave strings as now.
+
+1. Register.
+2. Core `packages/core/src/instruments/touch.ts`: `pitchOctLayout` lays
+   the twelve buttons out as hexagons, pointed at top and bottom, in two
+   rows of six: G♯ A A♯ B C C♯ along the bottom and D D♯ E F F♯ G along
+   the top, half a hexagon to the left and a tritone over it. The rows are
+   tilted so that each step right climbs one semitone's height: the same
+   tilt for every pack, about 7.6°, the hexagons regular. The right
+   thumb's half (B C C♯ and F F♯ G) sits a little further right, its seam
+   about 4 points wider than the others at 360 points wide; the octave
+   mark is a small triangle under the seam where B meets C. The thumbs'
+   halves are G♯ A A♯ D D♯ E on the left and the rest on the right, and
+   the lockout keeps its rule with these sides. `pitchOctAt`: a point in a
+   hexagon gives it; a point in a seam, or within a quarter of a
+   hexagon's width outside the face, gives the nearest; a point in an
+   empty corner beyond that, nothing; a touch's half is its hexagon's. The
+   strings and the strum line stay as they are, under the face. Tests in
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`): on
+   a 360-wide box, each step along a row climbs one semitone's height and
+   the top row stands six semitones over the bottom; every hexagon at
+   least 48 points wide; every point of a hexagon gives it; a point in a
+   seam the nearer; a point in an empty corner beyond reach nothing; the
+   mark between B and C; the halves and the lockout.
+3. Core `src/instruments/touch.ts`, `pitchOctSvg`: the staff face is one
+   staff of the pack across the whole face, behind the hexagons: every
+   line of the score's staff, the outermost included, at its true height
+   and unbroken from edge to edge through the seams; each head at its
+   pitch's height in the window G♯ to G around the staff's middle, with
+   the ledgers the pack gives it, every line drawn with session 97's
+   settings, so that each head, line and ledger is as the score shows it.
+   The hexagons are pale with white seams and no outline. The letters face
+   is upright letters, and the large-heads face the head centred and
+   sized to the hexagon's inside, both without staff lines. The strum line
+   (Pluck and Strum with the octave automatic), the strings shown as one,
+   stays a wide grey band almost a string's height, never a thin line,
+   so that it cannot be read as a line of the staff. What is pressed, set,
+   ringed or dimmed follows the hexagon's outline. Tests in
+   `touch.test.ts` (suite `core-unit`): for each bundled pack, the staff
+   face's lines exactly the score's staff lines, and each head's ledgers
+   the scene's, at the pack's thickness; the strum line at least four
+   fifths of a string's height; the letters and heads faces without staff
+   lines.
+4. App `src/app/index.tsx` and `src/player/touches.ts`: the PitchOct's
+   height is the hexagon face's (about 20 points more than session 95's,
+   taken from the staff's room above it), in landscape the face at its
+   portrait width rather than stretched; touches go through the new
+   `pitchOctAt`. Jest tests in `index.test.tsx` and `touches.test.ts`
+   (suite `app-check`): a tap at each hexagon's centre sounds its pitch
+   class; a tap in the seam between A♯ and B the nearer; a tap in an empty
+   corner nothing; the lockout across the new halves; the PitchOct, the
+   staff, the tape and the transport fit a 360×640 window in portrait.
+
+### Session 99: Demo 13 (V12 S5)
 
 1. Register.
 2. Add a dated *Demo 13* heading to `docs/planning/feedback.md` (how to
    run it, from `apps/trainer`, on the web and on the Samsung; what it
-   shows: sessions 95–96), and write
+   shows: sessions 95–98), and write
    `docs/planning/feedback/demo-13.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -2889,7 +2987,11 @@ octave only from a lit note, so B4 then C sounded C4.
    first says how to set the app up — the instrument chip, **Touch**, and
    each list entry by its exact name on the screen — then what to do. The
    tests: the rhythm bar gone with Touch and still there with the piano;
-   the PitchOct's buttons taller and spaced; B4 C5 D5 C5 B4 even in sound,
+   the PitchOct's hexagons, each head on its staff as in the score, in
+   each of the four packs; Kite-4-369's ledgers as the pack draws them, in
+   the score and on the PitchOct; the strum line told apart from the
+   staff's lines; a tap in a seam and in an empty corner;
+   B4 C5 D5 C5 B4 even in sound,
    on the piano and in *Strike*; *Automatic* in free play across B and C;
    *Strike*, *Pluck* and *Strum*, one test each; the lockout (a run
    passing between the thumbs, a same-side slip ignored); the buttons'
@@ -2897,15 +2999,15 @@ octave only from a lit note, so B4 then C sounded C4.
    better start for a beginner; the hint in Listen; the pass's words
    tapped; a tune in *Adaptive rhythm*. The measurements (tap to sound on
    the phone, read from the About screen after ten notes on the PitchOct;
-   drift with the Metronome) and the closing questions: the two rows kept
-   as they are or changed; three strings or four; whether landscape is
-   wanted; the change that matters most; anything else. `README.md`'s
-   table of slices is brought up to date: V12 the PitchOct's fixes, V13
-   the instruments, V14 the program files and V15 the release. The
-   operator fills the form in and saves the completed copy before
-   session 98.
+   drift with the Metronome) and the closing questions: the hexagons kept
+   as they are, or with a wider gap between the thumbs; three strings or
+   four; whether landscape is wanted; the change that matters most;
+   anything else. `README.md`'s table of slices is brought up to date: V12
+   the PitchOct's fixes and its real staff, V13 the instruments, V14 the
+   program files and V15 the release. The operator fills the form in and
+   saves the completed copy before session 100.
 
-### Session 98: Write V13's sessions from Demo 13's feedback
+### Session 100: Write V13's sessions from Demo 13's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-13.form.json`
@@ -2993,7 +3095,11 @@ PitchOct, the notes even and the octave automatic, Demo 13 and V13's plan
 session, sessions 95–98 above — and moved the slices below back by one:
 the instruments are V13, the teacher program files V14 and the release
 V15. From Demo 13 on, a demo has one form, and each test says how to set
-the app up.
+the app up. The operator's consultation of 2026-12-08, after session 95,
+put the pack's line settings and the Real Staff PitchOct into V12 before
+its demo (sessions 97–98, with Sol's and Argon's advice), moving Demo 13
+and V13's plan session to 99 and 100, the slices below keeping their
+numbers.
 
 **V13 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a

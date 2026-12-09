@@ -382,7 +382,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V9 Demo 9's fixes, packs and the second notation | 6 (67–72), then plan session 73 | every place drawn at about the same, large size, a song's two bars included, with a guard over every song; the song's staves labelled with who plays them; the part change that crashed fixed; the first tap's sound on the web looked into (all from Demo 9's feedback); `packages/packs/build.mjs`, suite `packs-build`, the reference packs built and published on the trainer's own site; Oval-4-369 under the oracle for every phrase | 10: the fixes, and the same exercises in Oval-4-369, switched by URL |
 | V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 94 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
 | V11 The guiano for two thumbs (the PitchOct) | 8 (86–93), then plan session 94 | the two rows of six for two thumbs (the hollow loop built in session 86 and dropped), four octave strings, mirrored so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two rows on the phone, the modes, the assistance and adaptive rhythm |
-| V12 The PitchOct's fixes | 3 (95–97), then plan session 98 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94) | 13: the fixes, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
+| V12 The PitchOct's fixes and its real staff | 5 (95–99), then plan session 100 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94); the pack's own line settings drawn, and the Real Staff PitchOct, its hexagons on one staff of the pack (the operator's consultation of 2026-12-08) | 13: the fixes and the real staff, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
 | V13 Instruments | 5 | what Demo 13 asks of the PitchOct; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 14: one exercise on three borrowed instruments |
 | V14 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 15: a teacher's program opened on the phone and the web |
 | V15 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
@@ -1622,6 +1622,79 @@ from the About screen after ten notes.
 answered: whether *Hinted* or *Automatic* is the better start for a
 beginner, the two rows kept as they are or changed, three strings or
 four, and whether landscape is wanted.
+
+### The Real Staff PitchOct (2026-12-08, the operator's consultation)
+
+After session 95 the operator saw that a 3-6-9 button showed only two of
+its group's three lines: every button showed the same 11-semitone slice
+of staff, so the C–F buttons lost A and the F♯–B buttons D♯, and on 4-8
+the C–F buttons showed only E. The operator asked for every line of the
+group to be readable, and sketched an answer: hexagons on one staff, in two drawings, one compact
+and one with a gap between the thumbs. Mockups at 360 points wide, drawn with the core's
+own heads, lines and ledgers, compared the loop, two rising rows a
+tritone apart, and the hexagons, compact, with half a hexagon's gap, and
+at three tilts.
+
+**The design.** The twelve buttons are hexagons, pointed at top and
+bottom, in two rows of six: G♯ A A♯ B C C♯ along the bottom, D D♯ E F F♯ G
+along the top, half a hexagon to the left. The honeycomb is tilted so each
+step right climbs one semitone, and one staff of the pack runs across the
+whole face behind them, every line of the score's staff at its true
+height, so the heads climb it as a chromatic scale does in the score: a
+real staff for the pitches, over the octave strings as before. With the
+top row a tritone over the bottom, the tilt and the hexagons' shape fix
+each other (6.5·tan θ = √3/2): about 7.6° with regular hexagons, whatever
+the pack. Along a row every neighbour is a semitone, B beside C; across
+the rows a hexagon touches the notes a tritone (up and left) and a fifth
+(up and right) above it; C♯ to D and G to G♯ cross the face.
+
+**Measured at 360 points wide**, with the slight seam: hexagons about 53
+by 61 points, 7.0 points a semitone against 5.6 (heads of four semitones
+28 points against 22, of three 21 against 17), the band of hexagons about
+157 points against 136, about 230 with the strings against 211. A steeper
+tilt for the three-semitone packs, for heads the 4-packs' size or a staff
+space 3-6-9's, costs 40 to 60 points more; 4-8 lying flatter shrinks its
+heads below today's.
+
+**Sol and Argon** (consulted 2026-12-08) both advised building it, over
+the loop and over rising rows, with one 7.6° tilt for every pack (notes
+and thumb movements unchanged between packs), the G♯–G window, the octave
+mark between B and C, and the letters face upright without staff lines.
+Sol: compact by default and a real gap only where height is short and the
+touch areas still meet 44 points; measure the area that catches a touch,
+not the hexagon's outline; keep the empty corners from becoming invisible
+keys; test the jumps at tempo; cap the width in landscape. Argon: no real
+gap, which kinks the climb across the centre, but a seam a few points
+wider; the empty corners to the nearest note; the thumbs' halves by the
+note touched.
+
+**Decided by the operator.** The hexagons, at one tilt for every pack,
+with the slight seam between the thumbs (about 4 points wider than the
+others), after a mockup of all four packs. The ledgers and lines drawn as
+the imported configuration says, so the PitchOct shows each head
+faithfully: the core today draws every pack's lines at LilyPond's
+defaults and reads none of the pack's `lineDefaults` or `lineOverrides`.
+The rest is taken on the orchestrator's suggestions for now: a touch in
+a seam or near the face goes to the nearest hexagon and one deep in an
+empty corner to none, and a touch's thumb half is its hexagon's.
+
+**A consideration to keep (the operator).** Where the octave strings are
+shown as a single string — the strum line of Pluck and Strum with the
+octave automatic, and any chord mode drawn that way — it must not be
+mistaken for a line of the staff. It stays a wide grey band almost as
+tall as a string's button, as the strum line is today, never a thin line.
+
+What changed:
+
+- **Session 97, the pack's lines as the pack draws them.** The loader
+  reads the staff's and the ledgers' line settings, their meaning taken
+  from the Configurator's source and the pack's LilyPond include, and
+  every drawing the core makes uses them.
+- **Session 98, the Real Staff PitchOct.** The hexagon layout and its
+  touches, the staff face on one staff with the pack's ledgers, the
+  letters and heads faces without staff lines, and the app's room for it.
+- **Demo 13 is session 99**, testing the real staff in all four packs,
+  and **session 100 writes V13's sessions**.
 
 ## Open points for the operator
 
