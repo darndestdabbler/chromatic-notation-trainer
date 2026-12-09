@@ -12,6 +12,7 @@ import {
   phraseScene,
   phraseSceneToSvg,
   piano,
+  pitchOctLayout,
   PRESSED_STROKE,
   programPlaces,
   rhythmGraph as graphOfPhrase,
@@ -2921,20 +2922,27 @@ test('with Touch in portrait the count-in digit counts 1 to 4 over the bars, as 
   });
 });
 
-test('with Touch on a 360 by 640 phone every PitchOct button and string is drawn at least 60 high, at least 12 between rows', async () => {
+// The whole portrait column, its title, banner and chips over these, scrolls at 640 as it did after session 95: the
+// operator chose (2026-12-09) to make the screen compact in a session of its own, not here.
+test('with Touch on a 360 by 640 phone the PitchOct is drawn at its hexagon face\'s height, no more than 20 taller than session 95\'s, every hexagon at least 48 wide and every string at least 44 by 56', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
-    const { xml, width } = screen.getByTestId('touch').props as Drawn;
-    const scale = width / Number(xml.match(/viewBox="([^"]+)"/)![1].split(' ')[2]);
-    const cells = [...xml.matchAll(/<g id="pitch-oct-([\w-]+)" transform="translate\([^ ]+ ([^)]+)\)"><rect x="0" y="0" width="[^"]+" height="([^"]+)"/g)]
-      .filter((m) => m[1] !== 'mark')
-      .map((m) => ({ id: m[1], top: Number(m[2]) * scale, height: Number(m[3]) * scale }));
-    expect(cells).toHaveLength(12 + 7);
-    for (const c of cells) expect(c.height).toBeGreaterThanOrEqual(60);
-    const tops = [...new Set(cells.map((c) => c.top))].sort((a, b) => a - b);
-    expect(tops).toHaveLength(3);
-    for (let i = 1; i < tops.length; i++) expect(tops[i] - (tops[i - 1] + cells[0].height)).toBeGreaterThanOrEqual(12);
+    const { xml, width, height } = screen.getByTestId('touch').props as Drawn;
+    const [, , frameWidth, frameHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+    const scale = width / frameWidth;
+    expect(height).toBeCloseTo(frameHeight * scale, 6);
+    // The face's own height at the column's width: no taller than session 95's two rows and strings by more than 20.
+    const face = pitchOctLayout(PORTRAIT.width);
+    expect(frameHeight - PRESSED_STROKE).toBeCloseTo(face.height, 3);
+    expect(height).toBeLessThanOrEqual((3 + 2 / 5) * 62 + 20);
+    expect(face.hexWidth * scale).toBeGreaterThanOrEqual(48);
+    const strings = [...xml.matchAll(/<g id="pitch-oct-string-\d+" transform="[^"]+"><rect x="0" y="0" width="([^"]+)" height="([^"]+)"/g)];
+    expect(strings).toHaveLength(7);
+    for (const [, w, h] of strings) {
+      expect(Number(w) * scale).toBeGreaterThanOrEqual(44);
+      expect(Number(h) * scale).toBeGreaterThanOrEqual(56);
+    }
   });
 });
 
@@ -2965,13 +2973,13 @@ test("Touch's faces are offered in the instrument list with Touch chosen, and ea
   expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
   await press('Touch');
   expect(settings.get().instrument).toBe('touch');
-  // Heads on a staff by default: each button clipped to its slice of the staff.
+  // Heads on a staff by default: one staff of the pack across the hexagons.
   const xml = () => pitchOct()!;
-  expect(xml()).toMatch(/clip-path="url\(#pitch-oct-button\)"/);
+  expect(xml()).toMatch(/<line class="line"/);
   const faces: [string, (svg: string) => boolean][] = [
-    ['Letters', (svg) => svg.includes('class="colour"') && !svg.includes('clip-path')],
-    ['Large heads', (svg) => !svg.includes('class="colour"') && !svg.includes('clip-path')],
-    ['Heads on a staff', (svg) => svg.includes('clip-path') && !svg.includes('class="colour"')],
+    ['Letters', (svg) => svg.includes('class="colour"') && !svg.includes('class="line"')],
+    ['Large heads', (svg) => !svg.includes('class="colour"') && !svg.includes('class="line"')],
+    ['Heads on a staff', (svg) => svg.includes('class="line"') && !svg.includes('class="colour"')],
   ];
   for (const [name, drawn] of faces) {
     await press('Instrument: Touch');
@@ -3187,26 +3195,33 @@ test("under Touch a tap in Your turn goes into Manual Touch and rings the tapped
   });
 });
 
+/** A cell's place on the PitchOct's drawing, by its id: a button's hexagon's centre, a string's top left. */
+function pitchOctPlace(cell: string): { x: number; y: number } {
+  const [, x, y] = pitchOct()!.match(new RegExp(`<g id="pitch-oct-${cell}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`))!;
+  return { x: Number(x), y: Number(y) };
+}
 /**
  * A finger's touch event on the PitchOct, as the platform gives it: its identifier, and its place in pixels from the
- * PitchOct's top left, a little inside a cell by its id (a pitch class, or string-<its C>).
+ * PitchOct's top left, a little inside a cell by its id (a pitch class, or string-<its C>), or at a point of the
+ * drawing.
  */
-function pitchOctTouch(id: number, cell: string) {
+function pitchOctTouch(id: number, cell: string | { x: number; y: number }) {
   const { xml, width } = screen.getByTestId('touch').props as Drawn & { width: number };
   const [left, top, frame] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  const [, x, y] = xml.match(new RegExp(`<g id="pitch-oct-${cell}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`))!;
-  const pixels = width / frame;
   const inside = 5;
+  const { x, y } = typeof cell === 'string' ? pitchOctPlace(cell) : { x: cell.x - inside, y: cell.y - inside };
+  const pixels = width / frame;
   return {
     nativeEvent: {
       changedTouches: [
-        { identifier: id, locationX: (Number(x) + inside - left) * pixels, locationY: (Number(y) + inside - top) * pixels },
+        { identifier: id, locationX: (x + inside - left) * pixels, locationY: (y + inside - top) * pixels },
       ],
     },
   };
 }
-const fingerDown = (id: number, cell: string) => fireEvent(screen.getByTestId('pitchOct'), 'touchStart', pitchOctTouch(id, cell));
-const fingerUp = (id: number, cell: string) => fireEvent(screen.getByTestId('pitchOct'), 'touchEnd', pitchOctTouch(id, cell));
+type PitchOctPoint = Parameters<typeof pitchOctTouch>[1];
+const fingerDown = (id: number, cell: PitchOctPoint) => fireEvent(screen.getByTestId('pitchOct'), 'touchStart', pitchOctTouch(id, cell));
+const fingerUp = (id: number, cell: PitchOctPoint) => fireEvent(screen.getByTestId('pitchOct'), 'touchEnd', pitchOctTouch(id, cell));
 /** The PitchOct's cells drawn pressed, by their ids: the pressed colour's heavier outline. */
 const pitchOctPressed = () =>
   pitchOctMarks()
@@ -3255,13 +3270,51 @@ test('under Touch a button touched while another on its side is held is ignored'
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
-    // E and G, both right of the gap: one thumb.
+    // E and D, both left of the seam: one thumb.
     await fingerDown(1, '4');
-    await fingerDown(2, '7');
+    await fingerDown(2, '2');
     expect(held()).toEqual([heldNote('piano', 64)]);
     expect(pitchOctPressed()).toEqual(['4']);
-    await fingerUp(2, '7');
+    await fingerUp(2, '2');
     expect(stops[0]).not.toHaveBeenCalled();
+  });
+});
+
+test('under Touch a tap at each hexagon\'s centre strikes its pitch class, in C4', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    for (let pc = 0; pc < 12; pc++) {
+      hold.mockClear();
+      await fingerDown(pc + 1, pitchOctPlace(String(pc)));
+      expect(held()).toEqual([heldNote('piano', 60 + pc)]);
+      await fingerUp(pc + 1, pitchOctPlace(String(pc)));
+    }
+  });
+});
+
+test('under Touch a tap in the seam between A# and B strikes the nearer, and one in an empty corner nothing', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    const [aSharp, b] = [pitchOctPlace('10'), pitchOctPlace('11')];
+    const along = (t: number) => ({ x: aSharp.x + t * (b.x - aSharp.x), y: aSharp.y + t * (b.y - aSharp.y) });
+    await fingerDown(1, along(0.52));
+    expect(held()).toEqual([heldNote('piano', 71)]);
+    await fingerUp(1, along(0.52));
+    hold.mockClear();
+    await fingerDown(2, along(0.48));
+    expect(held()).toEqual([heldNote('piano', 70)]);
+    await fingerUp(2, along(0.48));
+    hold.mockClear();
+    // The drawing's top left and top right corners, beyond every hexagon's reach.
+    const width = Number(pitchOct()!.match(/viewBox="[^ ]+ [^ ]+ ([^ ]+)/)![1]);
+    for (const corner of [{ x: 0, y: 0 }, { x: width - 5, y: 0 }]) {
+      await fingerDown(3, corner);
+      expect(held()).toEqual([]);
+      await fingerUp(3, corner);
+    }
+    expect(pitchOctPressed()).toEqual([]);
   });
 });
 
@@ -3270,13 +3323,13 @@ test('under Touch each held button and string is drawn pressed, and nothing once
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
     expect(pitchOctPressed()).toEqual([]);
-    // E by the right thumb, C5-B5's left cell by the left.
-    await fingerDown(1, '4');
+    // G by the right thumb, C5-B5's left cell by the left.
+    await fingerDown(1, '7');
     await fingerDown(2, 'string-72');
-    expect(pitchOctPressed()).toEqual(['4', 'string-72', 'string-72']);
+    expect(pitchOctPressed()).toEqual(['7', 'string-72', 'string-72']);
     await fingerUp(2, 'string-72');
-    expect(pitchOctPressed()).toEqual(['4']);
-    await fingerUp(1, '4');
+    expect(pitchOctPressed()).toEqual(['7']);
+    await fingerUp(1, '7');
     expect(pitchOctPressed()).toEqual([]);
   });
 });
@@ -3305,14 +3358,14 @@ test('under Touch in Pluck a held button frets and a string plucks its note from
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
     await renderPractice();
-    // E by the right thumb, C3-B3's left cell by the left.
-    await fingerDown(1, '4');
+    // G by the right thumb, C3-B3's left cell by the left.
+    await fingerDown(1, '7');
     expect(held()).toEqual([]);
     await fingerDown(2, 'string-48');
     await fingerUp(2, 'string-48');
-    expect(held()).toEqual([heldNote('guitar', 52)]);
+    expect(held()).toEqual([heldNote('guitar', 55)]);
     expect(stops[0]).not.toHaveBeenCalled();
-    await fingerUp(1, '4');
+    await fingerUp(1, '7');
     expect(stops[0]).toHaveBeenCalledTimes(1);
   });
 });

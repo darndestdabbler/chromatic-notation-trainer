@@ -26,7 +26,10 @@
 // ends the held button's note and takes its place, so a run passing from one
 // thumb to the other drops no note, and a string on the other side takes over
 // from the held string alike. The middle string has no side: it is never
-// ignored and locks nothing.
+// ignored and locks nothing. Since the hexagons (session 98) a button's side
+// is its hexagon's: G# A A# and D D# E the left thumb's, B C C# and F F# G
+// the right's, the seam between them; a touch in the seam or by the face's
+// edge is its nearest hexagon's, and so of that hexagon's side.
 //
 // Assistance (session 91): a button may be silenced, with the buttons' setting
 // Next note only, and its touch is then ignored: it strikes nothing and frets

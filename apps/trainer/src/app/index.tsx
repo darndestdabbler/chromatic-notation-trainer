@@ -168,13 +168,6 @@ const TOUCH_FACES: [TouchFace, string][] = [
   ['letters', 'Letters'],
   ['heads', 'Large heads'],
 ];
-/**
- * The PitchOct's height, in the room the rhythm graph and the smaller transport leave it (session 95): its two rows of
- * buttons and one of strings, each 62 high, and the two spaces between them, each a fifth of a row. Drawn with its
- * margin for a pressed outline, a row is a little less, at least 60 points.
- */
-const PITCH_OCT_HEIGHT = (3 + 2 / 5) * 62;
-
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
@@ -325,15 +318,15 @@ export default function PracticeScreen() {
     : column - 2 * PAD;
 
   // The PitchOct, with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole
-  // width, as a keyboard is, about a keyboard's height, its twelve buttons in two rows of six over four octave
-  // strings, mirrored, every note of every part within them, so nothing is fitted to the part.
+  // width, as a keyboard is, its twelve hexagons climbing one staff of the pack in two rows of six (session 98) over
+  // four octave strings, mirrored, every note of every part within them, so nothing is fitted to the part. Its height
+  // is what the hexagons take at that width (the column is never wider than a portrait column, COLUMN_PIXELS).
   const pitchOctWidth = column;
   // The octave's setting (session 91): Automatic in Pluck and Strum draws the strings as one strum line.
   const automatic = touch && stored.touchOctave === 'automatic';
   const strumLine = automatic && stored.touchMode !== 'piano';
   const pitchOct = useMemo(
-    () =>
-      pitchOctRoom ? pitchOctLayout({ width: pitchOctWidth, height: PITCH_OCT_HEIGHT }, undefined, { strumLine }) : undefined,
+    () => (pitchOctRoom ? pitchOctLayout(pitchOctWidth, undefined, { strumLine }) : undefined),
     [pitchOctRoom, pitchOctWidth, strumLine],
   );
   // The aids act in Your turn (session 91): the next note is the one whose start is nearest the playhead, so a tap a
@@ -939,7 +932,7 @@ export default function PracticeScreen() {
         onTouchCancel={(e) => touchPitchOct(e, true)}>
         <SvgXml
           testID="touch"
-          accessibilityLabel="Touch: twelve note buttons in two rows of six, over the octave strings"
+          accessibilityLabel="Touch: twelve note buttons climbing a staff in two rows of six, over the octave strings"
           xml={touchXml}
           width={pitchOctWidth}
           height={pitchOctWidth * aspect(touchXml)}

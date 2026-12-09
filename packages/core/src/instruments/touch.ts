@@ -6,24 +6,33 @@
 // its octave, as a head gives the pitch class and the staff the octave. Since
 // the consultation of 2026-12-07 it is played with two thumbs, six buttons to
 // a thumb, in two rows of six over a row of strings; since 2026-12-08 the
-// strings run mirrored, so each thumb has its own.
+// strings run mirrored, so each thumb has its own. Since session 98 (the
+// Real Staff PitchOct) the buttons are tilted hexagons climbing one real
+// staff of the pack, a semitone a step.
 // Pitches are written MIDI numbers (60 is middle C).
 //
-// The buttons are drawn from the pack in one of three faces (the mockup's
-// frames 3 to 8): heads on a staff, letters, and large heads. Each button and
-// string is a `<g>` moved to its place, its drawing in its own units, so a
-// drawing is the same wherever it is.
+// The buttons are drawn from the pack in one of three faces: heads on a
+// staff, letters, and large heads. Each button and string is a `<g>` moved
+// to its place (a button's about its hexagon's centre), its drawing in its
+// own units, so a drawing is the same wherever it is.
 import type { Key } from "../music/phrase";
 import type { Notation } from "../pack/notation";
 import { quarterNoteScene, resolveHead, type ResolvedHead } from "../notation/scene";
 import { KEY_COLOURS, PRESSED_STROKE } from "./keyboard";
 
-/** The gap that splits the buttons six and six, as a share of a button's width. */
-const GAP = 1 / 4;
-/** How far from a button or string a touch still reaches it, as a share of a button's width. */
+/** How far from a button or string a touch still reaches it, as a share of a hexagon's width. */
 const REACH = 1 / 4;
-/** The space between the two rows of buttons, and between the lower row and the strings, as a share of a row's height (session 95). */
+/** The space between the hexagons and the strings, as a share of a hexagon's height. */
 const SPACE = 1 / 5;
+/**
+ * The honeycomb's tilt (the operator's consultation of 2026-12-08): each step
+ * right along a row climbs one semitone's height and the top row stands a
+ * tritone over the bottom, which with regular hexagons fixes it, the same for
+ * every pack (6.5 tan θ = √3/2, about 7.6°).
+ */
+const TILT = Math.atan(Math.sqrt(3) / 13);
+/** How much wider the seam between the thumbs' halves is than the others, as a share of a hexagon's width: about 4 points at 360 wide. */
+const SEAM = 1 / 13;
 
 const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 
@@ -32,33 +41,45 @@ const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 /** The default strings, each by the C it starts on: C3-B3 to C6-B6 (the exercises reach C6). */
 export const PITCH_OCT_STRINGS: readonly number[] = [48, 60, 72, 84];
 
-/** Sol's two rows of six, in button widths, the gap counted in: six columns and the gap. */
-const COLUMNS = 6 + GAP;
 /**
- * The buttons by row, top first, as [column, pitch class]: C C# D, the gap,
- * D# E F along the top; B A# A, the gap, G# G F# beneath them. The twelve run
- * in a loop, each beside the next and B beside C, the gap between the left
- * thumb's six and the right's.
+ * The buttons by row, bottom first, left to right: G# A A# B C C# along the
+ * bottom, D D# E F F# G along the top, half a hexagon to the left, so each
+ * hexagon has the notes a semitone either side of it beside it, B beside C,
+ * and a tritone over each bottom hexagon is the top one up and left of it.
+ * The first three of each row are the left thumb's, the rest the right's.
  */
-const ROWS: [number, number][][] = [
-  [[0, 0], [1, 1], [2, 2], [3 + GAP, 3], [4 + GAP, 4], [5 + GAP, 5]],
-  [[0, 11], [1, 10], [2, 9], [3 + GAP, 8], [4 + GAP, 7], [5 + GAP, 6]],
+const ROWS = [
+  [8, 9, 10, 11, 0, 1],
+  [2, 3, 4, 5, 6, 7],
 ];
 
-/** Which thumb a cell is under: left or right of the gap (the consultation of 2026-12-08). */
+/** Which thumb a cell is under: left or right of the seam (the consultation of 2026-12-08). */
 export type PitchOctSide = "left" | "right";
 
-/** A cell of the PitchOct, in the box's units, y growing downwards. */
-interface Cell {
+/** A point in the PitchOct's units, y growing downwards. */
+interface Point {
   x: number;
   y: number;
+}
+
+/** A string's cell of the PitchOct, a box in its units. */
+interface Cell extends Point {
   width: number;
   height: number;
 }
 
-/** The PitchOct laid out: its twelve buttons, its strings and the octave mark. */
+/** The PitchOct laid out: its twelve hexagons, its strings and the octave mark, in a box `width` by `height`. */
 export interface PitchOct {
-  buttons: (Cell & { pitchClass: number; side: PitchOctSide })[];
+  width: number;
+  height: number;
+  /** A hexagon's width, flat side to flat side. */
+  hexWidth: number;
+  /** A semitone's height: what each step right along a row climbs. */
+  semitone: number;
+  /** A hexagon's six corners about its centre, the same for every button: pointed at top and bottom, tilted. */
+  hexagon: Point[];
+  /** Each button by its hexagon's centre. */
+  buttons: (Point & { pitchClass: number; side: PitchOctSide })[];
   /**
    * Each cell of a string by the C it starts on, left to right: mirrored, so
    * each string but the highest has a cell on each side, and the highest one
@@ -68,78 +89,111 @@ export interface PitchOct {
   strings: (Cell & { lowest: number; side?: PitchOctSide })[];
   /** With the strum line, each string by its C and the middle of the place it would stand at, its number drawn grey behind the line. */
   behind?: { lowest: number; x: number }[];
-  /** The octave mark's place, at the meeting of B and C, where the next octave begins. */
-  mark: { x: number; y: number };
+  /** The octave mark's place, under the seam where B meets C, where the next octave begins. */
+  mark: Point;
 }
 
+/** A point of the untilted honeycomb (y up, a hexagon one wide) turned by the tilt, y growing downwards. */
+const tilted = (x: number, y: number): Point => ({
+  x: x * Math.cos(TILT) - y * Math.sin(TILT),
+  y: -(x * Math.sin(TILT) + y * Math.cos(TILT)),
+});
+
 /**
- * The PitchOct fitted to a box: two rows of six buttons over a row of strings,
- * mirrored so each thumb has its own, the lowest at both outer edges and the
- * highest once in the middle (3 4 5 6 5 4 3 for the default four). One string
- * for each C given. A space a fifth of a row's height lies between the two rows
- * of buttons and between the lower row and the strings. With `strumLine` (Pluck
- * and Strum with the octave automatic, session 91) the row is one strum line
- * with no side, each string's octave kept behind it about where its string
- * stands.
+ * The PitchOct fitted to a width: twelve regular hexagons, pointed at top and
+ * bottom, in two rows of six (ROWS), the honeycomb tilted so each step right
+ * along a row climbs one semitone's height and the top row stands a tritone
+ * over the bottom; the right thumb's half a little further right, its seam
+ * SEAM wider than the others; the octave mark under the seam where B meets C.
+ * Under the hexagons, a space a fifth of a hexagon's height below, a row of
+ * strings a hexagon high, mirrored so each thumb has its own, the lowest at
+ * both outer edges and the highest once in the middle (3 4 5 6 5 4 3 for the
+ * default four), one for each C given. With `strumLine` (Pluck and Strum with
+ * the octave automatic, session 91) the row is one strum line with no side,
+ * each string's octave kept behind it about where its string stands. The
+ * height is what the face takes at that width.
  */
 export function pitchOctLayout(
-  box: { width: number; height: number },
+  width: number,
   strings: readonly number[] = PITCH_OCT_STRINGS,
   options: { strumLine?: boolean } = {},
 ): PitchOct {
-  const w = box.width / COLUMNS;
-  const h = box.height / (ROWS.length + 1 + ROWS.length * SPACE);
-  // From one row's top to the next's, the space under it counted in.
-  const pitch = h * (1 + SPACE);
-  const buttons = ROWS.flatMap((row, r) =>
-    row.map(([column, pitchClass]) => ({
-      pitchClass,
-      side: (column < 3 ? "left" : "right") as PitchOctSide,
-      x: column * w,
-      y: r * pitch,
-      width: w,
-      height: h,
-    })),
+  // The honeycomb a hexagon wide, untilted: a bottom hexagon i at (i, 0), a top one i at (i - 1/2, 3/2 of a side).
+  const s = 1 / Math.sqrt(3);
+  const corners = [30, 90, 150, 210, 270, 330].map((a) => tilted(s * Math.cos((a * Math.PI) / 180), s * Math.sin((a * Math.PI) / 180)));
+  const units = ROWS.flatMap((row, r) =>
+    row.map((pitchClass, i) => {
+      const side: PitchOctSide = i < 3 ? "left" : "right";
+      const centre = tilted(i - r / 2, r * 1.5 * s);
+      return { pitchClass, side, x: centre.x + (side === "right" ? SEAM : 0), y: centre.y };
+    }),
   );
+  const all = units.flatMap((b) => corners.map((c) => ({ x: b.x + c.x, y: b.y + c.y })));
+  const [left, top] = [Math.min(...all.map((p) => p.x)), Math.min(...all.map((p) => p.y))];
+  const w = width / (Math.max(...all.map((p) => p.x)) - left);
+  const buttons = units.map((b) => ({ ...b, x: (b.x - left) * w, y: (b.y - top) * w }));
+  const hexagon = corners.map((c) => ({ x: c.x * w, y: c.y * w }));
+  const h = 2 * s * w;
+  const under = (Math.max(...all.map((p) => p.y)) - top) * w + SPACE * h;
+  // Under the seam between B and C, in the notch between their lower points.
+  const notch = tilted(3.5, -0.75 * s);
+  const mark = { x: (notch.x + SEAM - left) * w, y: (notch.y - top) * w };
   const sorted = [...strings].sort((a, b) => a - b);
-  const top = sorted.length - 1;
-  const mirrored = [...sorted, ...sorted.slice(0, top).reverse()];
-  const width = box.width / mirrored.length;
+  const highest = sorted.length - 1;
+  const mirrored = [...sorted, ...sorted.slice(0, highest).reverse()];
+  const each = width / mirrored.length;
   const placed = mirrored.map((lowest, i) => ({
     lowest,
-    ...(i !== top && { side: (i < top ? "left" : "right") as PitchOctSide }),
-    x: i * width,
-    y: ROWS.length * pitch,
-    width,
+    ...(i !== highest && { side: (i < highest ? "left" : "right") as PitchOctSide }),
+    x: i * each,
+    y: under,
+    width: each,
     height: h,
   }));
-  const c = buttons.find((c) => c.pitchClass === 0)!;
-  // B lies under C, the space between them: the mark in the middle of it.
-  const mark = { x: c.x + w / 2, y: c.y + h + (h * SPACE) / 2 };
-  if (!options.strumLine) return { buttons, strings: placed, mark };
-  const line = { lowest: sorted[0], x: 0, y: ROWS.length * pitch, width: box.width, height: h };
-  return { buttons, strings: [line], behind: placed.map((s) => ({ lowest: s.lowest, x: s.x + s.width / 2 })), mark };
+  const face = { width, height: under + h, hexWidth: w, semitone: w * Math.sin(TILT), hexagon, buttons, mark };
+  if (!options.strumLine) return { ...face, strings: placed };
+  const line = { lowest: sorted[0], x: 0, y: under, width, height: h };
+  return { ...face, strings: [line], behind: placed.map((s) => ({ lowest: s.lowest, x: s.x + s.width / 2 })) };
 }
 
 /** How far a point lies from a cell: 0 inside it. */
-const distance = (c: Cell, p: { x: number; y: number }) =>
+const distance = (c: Cell, p: Point) =>
   Math.hypot(Math.max(c.x - p.x, 0, p.x - (c.x + c.width)), Math.max(c.y - p.y, 0, p.y - (c.y + c.height)));
 
+/** How far a point lies from a convex polygon, its corners in order: 0 inside it. */
+function polygonDistance(corners: Point[], p: Point): number {
+  let [inside, outside, best] = [false, false, Infinity];
+  for (const [i, a] of corners.entries()) {
+    const b = corners[(i + 1) % corners.length];
+    const [dx, dy] = [b.x - a.x, b.y - a.y];
+    const cross = dx * (p.y - a.y) - dy * (p.x - a.x);
+    if (cross > 0) inside = true;
+    if (cross < 0) outside = true;
+    const t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)));
+  }
+  return inside && outside ? best : 0;
+}
+
+/** A button's hexagon, its corners in their places. */
+const hexagonOf = (pitchOct: PitchOct, button: Point): Point[] =>
+  pitchOct.hexagon.map((c) => ({ x: button.x + c.x, y: button.y + c.y }));
+
 /**
- * The button or the string a point is in, or the nearest within a quarter of a
- * button's width of it (so a point in a space between rows gives the nearer
- * cell above or below), with the cell's side (none for the middle string, nor
- * the strum line, given as its lowest string), or undefined for a point
- * farther from every one.
+ * The hexagon or the string a point is in, or the nearest within a quarter of
+ * a hexagon's width of it (so a point in a seam, or just outside the face,
+ * gives the nearer), with its side (none for the middle string, nor the strum
+ * line, given as its lowest string), or undefined for a point farther from
+ * every one, as in an empty corner of the face.
  */
 export function pitchOctAt(
   pitchOct: PitchOct,
-  point: { x: number; y: number },
+  point: Point,
 ): ({ pitchClass: number } | { string: number }) & { side?: PitchOctSide } | undefined {
   let nearest: PitchOct["buttons"][number] | PitchOct["strings"][number] | undefined;
-  let best = REACH * pitchOct.buttons[0].width;
+  let best = REACH * pitchOct.hexWidth;
   for (const cell of [...pitchOct.buttons, ...pitchOct.strings]) {
-    const d = distance(cell, point);
+    const d = "pitchClass" in cell ? polygonDistance(hexagonOf(pitchOct, cell), point) : distance(cell, point);
     if (d < best) [nearest, best] = [cell, d];
     if (d === 0) break;
   }
@@ -161,31 +215,24 @@ export const KITE_SEQUENCE: readonly { color: string; hollow: boolean }[] = [0, 
   (pc) => ({ color: ["#50b4e9", "#cc79a7", "#000000"][pc % 3], hollow: pc % 2 === 1 }),
 );
 
-/**
- * The window of a slice of the staff, in semitones from its lowest one (C
- * for the octave's lower six, F sharp for its upper six): room under and
- * over the six for a head, as the mockup draws it.
- */
-export const SLICE_WINDOW = [-3, 8] as const;
-
-/** A button's face in each row, the lower row darker, as the mockup's. */
-const FACE = { even: "#ececec", odd: "#ffffff" } as const;
+/** A hexagon's face, pale, alternating along a row; a string's face. */
+const FACE = { even: "#ececec", odd: "#f5f5f5" } as const;
+/** The white seams between the hexagons, drawn on each hexagon's edge. */
+const SEAM_STROKE = 2;
 const OUTLINE = "#8d8d8d";
 const PRESSED_FILL = "#bbdefb";
 /** A dimmed button's drawing, over its face, under its outline. */
 const DIMMED_OPACITY = 0.3;
 const HINT_COLOUR = "#ffd54f";
 const HINT_STROKE = 5;
-/** A button's corner, as a share of its width. */
-const CORNER = 0.12;
 /** The staff's lines and ledgers in staff spaces, a ledger's length in head widths, as svg.ts draws them. */
 const STAFF_LINE_SPACES = 0.1;
 const LEDGER_SPACES = 0.2;
 const LEDGER_LENGTH_HEADS = 1.5;
-/** A large head's height as a share of its button's, and its width at most. */
+/** A large head's height and width at most, as shares of a hexagon's width: inside the hexagon. */
 const LARGE_HEAD = 0.6;
-const LARGE_HEAD_WIDTH = 0.8;
-/** The letters' outline on a hollow head's button, and how far a letter's colour is inset from the button's edge. */
+const LARGE_HEAD_WIDTH = 0.75;
+/** The letters' outline on a hollow head's hexagon, and how far a letter's colour is inset from the hexagon's edge. */
 const LETTER_OUTLINE = 4;
 const LETTER_INSET = 3;
 
@@ -231,38 +278,41 @@ const hLine = (cls: string, x1: number, x2: number, y: number, thickness: number
   `<line class="${cls}" x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="#000000" stroke-width="${n(thickness)}"/>`;
 
 /**
- * A pitch class on its slice of the staff, in a button `width` by `height`:
- * the staff's lines in the slice's window (the staff repeating by the
- * octave, so the slice is the same in every octave), the ledgers its head
- * takes, and the head at its own height.
+ * The written pitch each pitch class's hexagon shows on the staff face: in
+ * the window G# to G around the C at or under the staff's middle (the grid's
+ * semitone 0 is middle C, so C5 for every bundled pack's midpoint, 12).
  */
-function onStaff(notation: Notation, pc: number, width: number, height: number): string {
-  const { semitonePattern, midpoint, semitonesPerStaffSpace: space } = notation.staff;
-  const [below, above] = SLICE_WINDOW;
-  const top = (pc < 6 ? 0 : 6) + above;
-  const perSemitone = height / (above - below);
-  const y = (semitone: number) => (top - semitone) * perSemitone;
-  const parts: string[] = [];
-  for (let octave = -1; octave <= 1; octave++) {
-    for (const s of semitonePattern) {
-      const semitone = s + 12 * octave;
-      if (semitone > top - (above - below) && semitone < top) {
-        parts.push(hLine("line", 0, width, y(semitone), STAFF_LINE_SPACES * space * perSemitone));
-      }
-    }
-  }
-  // The scene of the pitch class in middle C's octave, whose grid semitone is the pitch class itself.
-  const scene = quarterNoteScene(notation, 60 + pc);
-  const shape = notation.shapes[scene.head.shape];
-  const scale = (shape.semitoneHeight / shape.naturalHeight) * perSemitone;
-  const ledgerHalf = (shape.naturalWidth * scale * LEDGER_LENGTH_HEADS) / 2;
-  for (const ledger of scene.ledgers) {
-    parts.push(
-      hLine("ledger", width / 2 - ledgerHalf, width / 2 + ledgerHalf, y(ledger + midpoint), LEDGER_SPACES * space * perSemitone),
-    );
-  }
-  parts.push(head(notation, scene.head, width / 2, y(scene.head.y + midpoint), scale));
-  return parts.join("");
+export function pitchOctWritten(notation: Notation, pc: number): number {
+  const { midpoint } = notation.staff;
+  return 60 + midpoint - pitchClass(midpoint) + (pc >= 8 ? pc - 12 : pc);
+}
+
+/**
+ * The staff face: one staff of the pack across the whole PitchOct, its lines
+ * at their heights, each hexagon's pitch at its centre's (the hexagons climb a
+ * semitone a step), so every line of the score's staff runs unbroken from
+ * edge to edge; and each pitch class's ledgers and head about its hexagon's
+ * centre, as the score draws them, lines and ledgers at the engine's
+ * defaults (svg.ts).
+ */
+function staffFace(pitchOct: PitchOct, notation: Notation) {
+  const { midpoint, semitonesPerStaffSpace: space } = notation.staff;
+  const u = pitchOct.semitone;
+  const c = pitchOct.buttons.find((b) => b.pitchClass === 0)!;
+  // The height of a semitone over the staff's middle, from C's hexagon's centre.
+  const y = (semitone: number) => c.y - (semitone - (pitchOctWritten(notation, 0) - 60 - midpoint)) * u;
+  const lines = quarterNoteScene(notation, 60)
+    .staffLines.map((s) => hLine("line", 0, pitchOct.width, y(s), STAFF_LINE_SPACES * space * u))
+    .join("");
+  const button = (pc: number, centre: number): string => {
+    const scene = quarterNoteScene(notation, pitchOctWritten(notation, pc));
+    const shape = notation.shapes[scene.head.shape];
+    const scale = (shape.semitoneHeight / shape.naturalHeight) * u;
+    const half = (shape.naturalWidth * scale * LEDGER_LENGTH_HEADS) / 2;
+    const ledgers = scene.ledgers.map((l) => hLine("ledger", -half, half, y(l) - centre, LEDGER_SPACES * space * u));
+    return ledgers.join("") + head(notation, scene.head, 0, y(scene.head.y) - centre, scale);
+  };
+  return { lines, button };
 }
 
 /** A letter centred at (x, y), its size in units. */
@@ -270,12 +320,12 @@ const letter = (text: string, x: number, y: number, size: number, fill: string, 
   `<text class="letter" x="${n(x)}" y="${n(y)}" font-family="sans-serif" font-size="${n(size)}" font-weight="600" ` +
   `text-anchor="${anchor}" fill="${fill}">${text}</text>`;
 
-/** A cell's face, `width` by `height` in its own units, its corners `radius`. */
-const cellFace = (w: number, h: number, fill: string, radius = CORNER * w) =>
+/** A string's face, `width` by `height` in its own units, its corners `radius`. */
+const cellFace = (w: number, h: number, fill: string, radius: number) =>
   `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(radius)}" fill="${fill}"/>`;
 
-/** A cell's outline over its drawing, heavier when pressed, and the hint's ring inside it. */
-function cellEdge(w: number, h: number, pressed: boolean, hinted: boolean, radius = CORNER * w): string {
+/** A string's outline over its drawing, heavier when pressed, and the hint's ring inside it. */
+function cellEdge(w: number, h: number, pressed: boolean, hinted: boolean, radius: number): string {
   const edge =
     `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(radius)}" fill="none" ` +
     (pressed ? `stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"/>` : `stroke="${OUTLINE}" stroke-width="1"/>`);
@@ -291,55 +341,67 @@ function cellEdge(w: number, h: number, pressed: boolean, hinted: boolean, radiu
 /** A button's face, by its pitch class. */
 const faceOf = (pc: number) => (pc % 2 === 0 ? FACE.even : FACE.odd);
 
+/** A polygon's path, its corners in order. */
+const polygon = (corners: Point[]) => `M ${corners.map((c) => `${n(c.x)} ${n(c.y)}`).join(" L ")} Z`;
+
+/** A hexagon's outline about its centre when pressed (a hexagon has none otherwise), and the hint's ring inside it. */
+function hexEdge(pitchOct: PitchOct, pressed: boolean, hinted: boolean): string {
+  const edge = pressed
+    ? `<path d="${polygon(pitchOct.hexagon)}" fill="none" stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"/>`
+    : "";
+  if (!hinted) return edge;
+  // The ring's middle half its width inside the edge.
+  return (
+    edge +
+    `<path class="hint" d="${polygon(insetHexagon(pitchOct, HINT_STROKE / 2))}" fill="none" stroke="${HINT_COLOUR}" stroke-width="${HINT_STROKE}"/>`
+  );
+}
+
+/** A hexagon's corners about its centre drawn in by `inset` units on every side. */
+const insetHexagon = (pitchOct: PitchOct, inset: number) => {
+  const k = 1 - (2 * inset) / pitchOct.hexWidth;
+  return pitchOct.hexagon.map((c) => ({ x: k * c.x, y: k * c.y }));
+};
+
 /**
- * A pitch class's button drawer for a face, from the pack: what the face takes
- * from the pack and the key is worked out once, and each button is drawn in
- * its own units, `clip` naming the clip a staff's slice is cut to.
+ * A pitch class's button drawer for the letters or the large heads, from the
+ * pack: what the face takes from the pack and the key is worked out once, and
+ * each button is drawn about its hexagon's centre, upright.
  */
-function buttonDrawer(notation: Notation, face: TouchFace, key: Key, clip: string) {
+function buttonDrawer(pitchOct: PitchOct, notation: Notation, face: "letters" | "heads", key: Key) {
   const heads = Array.from({ length: 12 }, (_, pc) => resolveHead(notation, pc, "crotchet"));
   const oneColour = new Set(heads.map((h) => h.color.toLowerCase())).size === 1;
   const allDiffer = new Set(heads.map((h) => `${h.shape} ${h.hollow} ${h.color.toLowerCase()}`)).size === 12;
   const letters = touchLetters(key);
-  return (pc: number, w: number, h: number): string => {
-    const parts: string[] = [];
-    if (face === "staff") {
-      parts.push(`<g clip-path="url(#${clip})">${onStaff(notation, pc, w, h)}</g>`);
-    } else if (face === "letters") {
+  const w = pitchOct.hexWidth;
+  return (pc: number): string => {
+    if (face === "letters") {
       const { color, hollow } = oneColour ? KITE_SEQUENCE[pc] : heads[pc];
       const inset = LETTER_INSET + (hollow ? LETTER_OUTLINE / 2 : 0);
-      // Two letters, as G#, fit across the button.
-      const size = Math.min(0.45 * h, 0.42 * w);
-      parts.push(
-        `<rect class="colour" x="${n(inset)}" y="${n(inset)}" width="${n(w - 2 * inset)}" height="${n(h - 2 * inset)}" ` +
-          `rx="${n(CORNER * w)}" ` +
-          (hollow ? `fill="#ffffff" stroke="${color}" stroke-width="${LETTER_OUTLINE}"/>` : `fill="${color}"/>`),
-        letter(letters[pc], w / 2, h / 2 + 0.35 * size, size, !hollow && dark(color) ? "#ffffff" : "#000000", "middle"),
+      // Two letters, as G#, fit across the hexagon.
+      const size = 0.38 * w;
+      return (
+        `<path class="colour" d="${polygon(insetHexagon(pitchOct, inset))}" ` +
+        (hollow ? `fill="#ffffff" stroke="${color}" stroke-width="${LETTER_OUTLINE}"/>` : `fill="${color}"/>`) +
+        letter(letters[pc], 0, 0.35 * size, size, !hollow && dark(color) ? "#ffffff" : "#000000", "middle")
       );
-    } else {
-      const shape = notation.shapes[heads[pc].shape];
-      const scale = Math.min((LARGE_HEAD * h) / shape.naturalHeight, (LARGE_HEAD_WIDTH * w) / shape.naturalWidth);
-      parts.push(head(notation, heads[pc], w / 2, h / 2, scale));
-      if (!allDiffer) parts.push(letter(letters[pc], 0.08 * w, 0.28 * h, 0.24 * h, "#000000", "start"));
     }
-    return cellFace(w, h, faceOf(pc)) + parts.join("") + cellEdge(w, h, false, false);
+    const shape = notation.shapes[heads[pc].shape];
+    // With its letter over it, the head a little smaller and lower.
+    const [k, y] = allDiffer ? [1, 0] : [0.75, 0.12 * w];
+    const scale = k * Math.min((LARGE_HEAD * w) / shape.naturalHeight, (LARGE_HEAD_WIDTH * w) / shape.naturalWidth);
+    return (
+      head(notation, heads[pc], 0, y, scale) + (allDiffer ? "" : letter(letters[pc], 0, -0.24 * w, 0.2 * w, "#000000", "middle"))
+    );
   };
 }
 
-/** One clip in a button's own units, for a staff's slices: the buttons share one size. */
-const clipFor = (face: TouchFace, id: string, button: { width: number; height: number } | undefined) =>
-  face === "staff" && button
-    ? `<defs><clipPath id="${id}"><rect x="0" y="0" width="${n(button.width)}" height="${n(button.height)}" ` +
-      `rx="${n(CORNER * button.width)}"/></clipPath></defs>`
-    : "";
-
-/** Cells drawn in their places as one self-contained SVG, with room around them for a pressed outline. */
-function svgOf(cells: Cell[], defs: string, drawn: string[]): string {
+/** The PitchOct drawn as one self-contained SVG, with room around it for a pressed outline. */
+function svgOf(pitchOct: PitchOct, defs: string, drawn: string[]): string {
   const margin = PRESSED_STROKE / 2;
-  const width = Math.max(0, ...cells.map((c) => c.x + c.width)) + 2 * margin;
-  const height = Math.max(0, ...cells.map((c) => c.y + c.height)) + 2 * margin;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(-margin)} ${n(width)} ${n(height)}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(-margin)} ` +
+    `${n(pitchOct.width + 2 * margin)} ${n(pitchOct.height + 2 * margin)}">` +
     defs +
     drawn.join("") +
     "</svg>"
@@ -382,39 +444,50 @@ function stringCell(
   return cellFace(w, h, fill, radius) + numbers.join("") + cellEdge(w, h, pressed, hinted, radius);
 }
 
-/** A cell's drawing in its place, by its id: a pitch class, or string-<its C>. */
-const placed = (id: string, cell: Cell, drawing: string) =>
+/** A cell's drawing in its place, by its id: a pitch class, about its hexagon's centre, or string-<its C>, from its top left. */
+const placed = (id: string, cell: Point, drawing: string) =>
   `<g id="pitch-oct-${id}" transform="translate(${n(cell.x)} ${n(cell.y)})">${drawing}</g>`;
 
 /**
- * The PitchOct drawn as one SVG from the pack, its buttons in a face: heads on
- * a staff, each pitch class's crotchet head at its height on one of two
- * slices of the staff that stand still (the octave's lower six semitones and
- * its upper six); letters, the pitch class's letter spelled once from the key
- * on a button of the head's colour, filled for a solid head and outlined for
- * a hollow one, or of KITE_SEQUENCE's where the pack's heads have one colour;
- * or large heads, the head alone, with its letter in a corner unless the
- * pack's twelve heads all differ. Each cell of a string is round, named by
- * its octave's number, or the strum line one long round cell with each
- * octave's number grey behind it; the octave mark is a small triangle where B meets C.
+ * The PitchOct drawn as one SVG from the pack: pale hexagons with white seams
+ * and no outline, their buttons in a face. Heads on a staff (session 98):
+ * one staff of the pack across the whole face, every line of the score's
+ * staff at its height, unbroken through the seams, and each pitch class's
+ * crotchet head at its pitch's height (pitchOctWritten) with the ledgers the
+ * pack gives it, as the score draws them; letters, upright, the pitch class's
+ * letter spelled once from the key on a hexagon of the head's colour, filled
+ * for a solid head and outlined for a hollow one, or of KITE_SEQUENCE's where
+ * the pack's heads have one colour; or large heads, the head centred and
+ * sized to the hexagon's inside, with its letter over it unless the pack's
+ * twelve heads all differ; neither of these two with staff lines. Each cell
+ * of a string is round, named by its octave's number, or the strum line one
+ * long round band a string high, never a thin line a staff's could be taken
+ * for, with each octave's number grey behind it; the octave mark is a small
+ * triangle under the seam where B meets C.
  * The drawing stands: what is pressed, set, ringed or dimmed is drawn over it
  * by pitchOctMarks.
  */
 export function pitchOctSvg(pitchOct: PitchOct, notation: Notation, face: TouchFace, options: { key: Key }): string {
-  const draw = buttonDrawer(notation, face, options.key, "pitch-oct-button");
-  const buttons = pitchOct.buttons.map((b) => placed(String(b.pitchClass), b, draw(b.pitchClass, b.width, b.height)));
+  const hexagon = polygon(pitchOct.hexagon);
+  const faces = pitchOct.buttons.map(
+    (b) =>
+      `<path class="face" d="${hexagon}" transform="translate(${n(b.x)} ${n(b.y)})" fill="${faceOf(b.pitchClass)}" ` +
+      `stroke="#ffffff" stroke-width="${SEAM_STROKE}"/>`,
+  );
+  const staff = face === "staff" ? staffFace(pitchOct, notation) : undefined;
+  const draw = face === "staff" ? undefined : buttonDrawer(pitchOct, notation, face, options.key);
+  const buttons = pitchOct.buttons.map((b) =>
+    placed(String(b.pitchClass), b, staff ? staff.button(b.pitchClass, b.y) : draw!(b.pitchClass)),
+  );
   const strings = pitchOct.strings.map((s) =>
     placed(`string-${s.lowest}`, s, stringCell(s, pitchOct.behind, FACE.even, "#000000", false, false)),
   );
-  const m = MARK * pitchOct.buttons[0].width;
+  const m = MARK * pitchOct.hexWidth;
   const mark =
     `<g id="pitch-oct-mark" transform="translate(${n(pitchOct.mark.x)} ${n(pitchOct.mark.y)})">` +
     `<path class="mark" d="M ${n(-m)} ${n(m)} L ${n(m)} ${n(m)} L 0 ${n(-m)} Z" fill="#000000"/></g>`;
-  return svgOf([...pitchOct.buttons, ...pitchOct.strings], clipFor(face, "pitch-oct-button", pitchOct.buttons[0]), [
-    ...buttons,
-    ...strings,
-    mark,
-  ]);
+  // The hexagons, then the staff's lines over their seams, then each button's drawing.
+  return svgOf(pitchOct, "", [`<g class="faces">${faces.join("")}${staff?.lines ?? ""}</g>`, ...buttons, ...strings, mark]);
 }
 
 /**
@@ -452,14 +525,14 @@ export function pitchOctMarks(
     const pc = b.pitchClass;
     const [pressed, hinted, dim] = [pressedButtons.has(pc), hint !== undefined && pitchClass(hint) === pc, dimmed.has(pc)];
     if (!pressed && !hinted && !dim) return [];
-    const { width: w, height: h } = b;
+    const hexagon = polygon(pitchOct.hexagon);
     // Dimmed, the face (the pressed fill when pressed) hides all but DIMMED_OPACITY of the drawing; pressed, the pressed fill tints it.
     const cover = dim
-      ? `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(CORNER * w)}" fill="${pressed ? PRESSED_FILL : faceOf(pc)}" fill-opacity="${n(1 - DIMMED_OPACITY)}"/>`
+      ? `<path d="${hexagon}" fill="${pressed ? PRESSED_FILL : faceOf(pc)}" fill-opacity="${n(1 - DIMMED_OPACITY)}"/>`
       : pressed
-        ? `<rect x="0" y="0" width="${n(w)}" height="${n(h)}" rx="${n(CORNER * w)}" fill="${PRESSED_FILL}" fill-opacity="${PRESSED_TINT}"/>`
+        ? `<path d="${hexagon}" fill="${PRESSED_FILL}" fill-opacity="${PRESSED_TINT}"/>`
         : "";
-    return [placed(String(pc), b, cover + cellEdge(w, h, pressed, hinted))];
+    return [placed(String(pc), b, cover + hexEdge(pitchOct, pressed, hinted))];
   });
   const strings = pitchOct.strings.flatMap((s) => {
     const pressed = pressedStrings.has(s.lowest);
@@ -480,6 +553,6 @@ export function pitchOctMarks(
       : "";
     return [placed(`string-${s.lowest}`, s, drawing + red)];
   });
-  return svgOf([...pitchOct.buttons, ...pitchOct.strings], "", [...buttons, ...strings]);
+  return svgOf(pitchOct, "", [...buttons, ...strings]);
 }
 
