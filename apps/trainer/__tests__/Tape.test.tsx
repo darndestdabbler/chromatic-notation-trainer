@@ -35,7 +35,7 @@ function cursorAt(beat: number): { bar: number; note: number } | null {
 }
 
 /** The tape driven as the screen drives it: each frame reads the fake audio clock (the fake timers' clock) for the playhead. */
-function Pass({ start, cues }: { start: number; cues?: number[] }) {
+function Pass({ start, cues, graphHeight = 40 }: { start: number; cues?: number[]; graphHeight?: number }) {
   const [playhead, setPlayhead] = useState<number | null>(null);
   useEffect(() => {
     const id = setInterval(() => setPlayhead((Date.now() / 1000 - start) / SECONDS_PER_BEAT), FRAME_MS);
@@ -47,7 +47,7 @@ function Pass({ start, cues }: { start: number; cues?: number[] }) {
       phrase={phrase}
       scale={SCALE}
       width={WIDTH}
-      graphHeight={40}
+      graphHeight={graphHeight}
       numberSize={14}
       playhead={playhead}
       cursor={playhead === null ? null : cursorAt(playhead)}
@@ -148,4 +148,20 @@ test('with cues, across a pass the graph is still rendered once', async () => {
   expect(graph).toContain('class="cue"');
   expect(mockRenders.get(graph)).toBe(1);
   expect(mockRenders.get(core.svg)).toBe(1);
+});
+
+test('with a graph height of 0, the tape draws the line alone: no graph, no ticks, no ball across a pass, the band still', async () => {
+  const core = tape(notation, phrase);
+  const start = Date.now() / 1000;
+  await render(<Pass start={start} cues={CUES} graphHeight={0} />);
+  const lineHeight = Number(core.svg.match(/viewBox="([^"]+)"/)![1].split(' ')[3]) * SCALE;
+  expect(StyleSheet.flatten(screen.getByTestId('tape').props.style).height).toBeCloseTo(lineHeight, 6);
+  let band = false;
+  for (let frame = 1; frame * FRAME_MS <= core.beats * SECONDS_PER_BEAT * 1000; frame++) {
+    await act(() => jest.advanceTimersByTime(FRAME_MS));
+    expect(screen.queryByTestId('tape-graph')).toBeNull();
+    expect(screen.queryByTestId('tape-ball')).toBeNull();
+    band ||= screen.queryByTestId('tape-band') !== null;
+  }
+  expect(band).toBe(true);
 });

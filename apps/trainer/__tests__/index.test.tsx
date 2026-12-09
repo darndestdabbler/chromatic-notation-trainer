@@ -2858,6 +2858,86 @@ test("with Touch chosen on a 360 by 640 phone the strip is the PitchOct in two r
   });
 });
 
+// ---- Room for the PitchOct (session 95) -------------------------------------
+
+/** The round of the transport's button with this name: its width and height. */
+function transportRound(name: string) {
+  const { width, height } = StyleSheet.flatten(button(name).props.style) as { width: number; height: number };
+  return { width, height };
+}
+/** The transport row's vertical padding. */
+const transportPadding = () => {
+  let view = button('Next').parent;
+  while (view && StyleSheet.flatten(view.props.style)?.flexDirection !== 'row') view = view.parent;
+  return (StyleSheet.flatten(view!.props.style) as { paddingVertical: number }).paddingVertical;
+};
+
+test('with Touch in portrait no rhythm graph is drawn under the bars and the transport is smaller; with the piano and the mandolin both are as before', async () => {
+  for (const [instrument, graph] of [['touch', false], ['piano', true], ['mandolin', true]] as const) {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument }));
+      await renderPractice();
+      expect(drawnSvg('measure')).toBeDefined();
+      expect(drawnSvg('rhythm-graph') !== undefined).toBe(graph);
+      expect(transportRound('Next')).toEqual(graph ? { width: 48, height: 48 } : { width: 40, height: 40 });
+      expect(transportRound('Play')).toEqual(graph ? { width: 64, height: 64 } : { width: 52, height: 52 });
+      expect(transportPadding()).toBe(graph ? 12 : 6);
+      await screen.unmount();
+    });
+  }
+});
+
+test("with Touch in portrait a song's tape draws its line alone, no graph and no ticks; with the piano its graph is drawn", async () => {
+  for (const [instrument, graph] of [['touch', false], ['piano', true]] as const) {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument, song: null }));
+      await renderSong();
+      expect(staves()).toEqual(['tape-line']);
+      expect(drawnSvg('tape-graph') !== undefined).toBe(graph);
+      if (graph) expect(tapeGraph().cues.length).toBeGreaterThan(0);
+      await screen.unmount();
+    });
+  }
+});
+
+test('with Touch in portrait the count-in digit counts 1 to 4 over the bars, as high as the staff', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    expect(digit()).toBeNull();
+    await press('Play');
+    let elapsed = 0;
+    const to = async (ms: number) => {
+      await advance(ms - elapsed);
+      elapsed = ms;
+    };
+    for (const count of [1, 2, 3, 4]) {
+      await to(heard(count - 1 - IN) + 20);
+      await to(heard(count - 1 - IN) + 40);
+      expect(digit()).toMatchObject({ count, left: 0, width: drawnSvg('measure')!.width });
+      expect(digit()!.fontSize).toBeCloseTo(drawnSvg('measure')!.height, 6);
+    }
+    expect(drawnSvg('rhythm-graph')).toBeUndefined();
+  });
+});
+
+test('with Touch on a 360 by 640 phone every PitchOct button and string is drawn at least 60 high, at least 12 between rows', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch' }));
+    await renderPractice();
+    const { xml, width } = screen.getByTestId('touch').props as Drawn;
+    const scale = width / Number(xml.match(/viewBox="([^"]+)"/)![1].split(' ')[2]);
+    const cells = [...xml.matchAll(/<g id="pitch-oct-([\w-]+)" transform="translate\([^ ]+ ([^)]+)\)"><rect x="0" y="0" width="[^"]+" height="([^"]+)"/g)]
+      .filter((m) => m[1] !== 'mark')
+      .map((m) => ({ id: m[1], top: Number(m[2]) * scale, height: Number(m[3]) * scale }));
+    expect(cells).toHaveLength(12 + 7);
+    for (const c of cells) expect(c.height).toBeGreaterThanOrEqual(60);
+    const tops = [...new Set(cells.map((c) => c.top))].sort((a, b) => a - b);
+    expect(tops).toHaveLength(3);
+    for (let i = 1; i < tops.length; i++) expect(tops[i] - (tops[i - 1] + cells[0].height)).toBeGreaterThanOrEqual(12);
+  });
+});
+
 test('with Touch chosen on a 640 by 360 phone the strip says to turn the phone to portrait, and draws no PitchOct', async () => {
   await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
@@ -3648,17 +3728,18 @@ test('with the rhythm kept adaptive and the piano chosen, Your turn keeps time o
   expect(litHead()).toBe(1);
 });
 
-test('in an adaptive Your turn a tune played note by note at any pace reaches its end, the playhead at each note waited for', async () => {
+test('in an adaptive Your turn a tune played note by note at any pace reaches its end, the lit head at each note waited for', async () => {
   await onWindow(PORTRAIT, async () => {
     await adaptiveTurn();
     const scale = SCALE();
     expect(scale).toEqual([60, 62, 64, 65, 67, 69, 71, 72]);
-    // No clock: however long it waits, the first note stays lit, with no count-in and nothing sounded.
+    // No clock: however long it waits, the first note stays lit, with no count-in and nothing sounded. With Touch in
+    // portrait there is no rhythm graph (session 95): the lit head is the playhead.
     await advance(30_000);
     expect(litHead()).toBe(0);
     expect(digit()).toBeNull();
     expect(play).not.toHaveBeenCalled();
-    expect(rhythmGraph(8).playhead).toBeCloseTo(0, 0);
+    expect(drawnSvg('rhythm-graph')).toBeUndefined();
     const paces = [0, 50, 3000, 12_000, 400, 0, 7000];
     for (const [i, midi] of scale.entries()) {
       if (i === 7) {
@@ -3670,7 +3751,6 @@ test('in an adaptive Your turn a tune played note by note at any pace reaches it
       expect(held().at(-1)).toEqual(heldNote('piano', midi));
       if (i === 7) break;
       expect(litHead()).toBe(i + 1);
-      expect(rhythmGraph(8).playhead).toBeCloseTo(i + 1, 0);
       await advance(paces[i]);
     }
     // The last note played, the pass ends as a fixed one does, and the loop carries on into Listen.

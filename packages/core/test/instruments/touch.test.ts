@@ -22,8 +22,8 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 
 // ---- The PitchOct laid out --------------------------------------------------
 
-/** A 360-wide phone's box for the PitchOct, less its padding. */
-const PHONE = { width: 328, height: 256 };
+/** A 360-wide phone's box for the PitchOct, less its padding, at the app's height for it (session 95). */
+const PHONE = { width: 328, height: 204 };
 type Laid = ReturnType<typeof pitchOctLayout>;
 type Cell = Laid["buttons"][number] | Laid["strings"][number];
 const cells = (g: Laid): Cell[] => [...g.buttons, ...g.strings];
@@ -32,13 +32,13 @@ const within = (c: Cell, p: { x: number; y: number }) =>
 /** How far two spans overlap: negative where they are apart. */
 const overlap = (a0: number, a1: number, b0: number, b1: number) => Math.min(a1, b1) - Math.max(a0, b0);
 
-test("pitchOctLayout gives every button 48 points each way and every string 44 wide and 48 high, inside the box", () => {
+test("pitchOctLayout gives every button 48 wide and every string 44, each 60 high, inside the box", () => {
   const pitchOct = pitchOctLayout(PHONE);
   assert.equal(pitchOct.buttons.length, 12);
   assert.deepEqual(pitchOct.buttons.map((b) => b.pitchClass).sort((a, b) => a - b), range(0, 11));
   for (const c of cells(pitchOct)) {
     const wide = "pitchClass" in c ? 48 : 44;
-    assert.ok(c.width >= wide && c.height >= 48, `${c.width} by ${c.height}`);
+    assert.ok(c.width >= wide && c.height >= 60 - 1e-9, `${c.width} by ${c.height}`);
     assert.ok(c.x >= -1e-9 && c.y >= -1e-9 && c.x + c.width <= PHONE.width + 1e-9 && c.y + c.height <= PHONE.height + 1e-9);
   }
   for (const [i, a] of cells(pitchOct).entries()) {
@@ -49,17 +49,31 @@ test("pitchOctLayout gives every button 48 points each way and every string 44 w
   }
 });
 
-test("pitchOctLayout runs the buttons in a loop, each beside the next or facing it across the gap, B and C included", () => {
+test("pitchOctLayout puts a space a fifth of a row high, at least 12 points, between the rows and over the strings", () => {
+  for (const pitchOct of [pitchOctLayout(PHONE), pitchOctLayout(PHONE, undefined, { strumLine: true })]) {
+    const tops = [...new Set(cells(pitchOct).map((c) => c.y))].sort((a, b) => a - b);
+    assert.equal(tops.length, 3);
+    const h = pitchOct.buttons[0].height;
+    for (const [i, top] of tops.slice(1).entries()) {
+      const space = top - (tops[i] + h);
+      assert.ok(close(space, h / 5) && space >= 12 - 1e-9, `${space}`);
+    }
+    assert.ok(close(tops[2] + pitchOct.strings[0].height, PHONE.height), "the rows and spaces fill the box");
+  }
+});
+
+test("pitchOctLayout runs the buttons in a loop, each beside the next or facing it across the gap or the rows' space, B and C included", () => {
   const pitchOct = pitchOctLayout(PHONE);
   const button = (pc: number) => pitchOct.buttons.find((b) => b.pitchClass === pc)!;
   const gap = pitchOct.buttons[0].width / 4;
+  const space = pitchOct.buttons[0].height / 5;
   for (let pc = 0; pc < 12; pc++) {
     const [a, b] = [button(pc), button((pc + 1) % 12)];
     const across = overlap(a.y, a.y + a.height, b.y, b.y + b.height);
     const along = overlap(a.x, a.x + a.width, b.x, b.x + b.width);
     const side = close(a.x + a.width, b.x) || close(b.x + b.width, a.x);
     const faces = close(a.x + a.width + gap, b.x) || close(b.x + b.width + gap, a.x);
-    const end = close(a.y + a.height, b.y) || close(b.y + b.height, a.y);
+    const end = close(a.y + a.height + space, b.y) || close(b.y + b.height + space, a.y);
     assert.ok((across > 1e-9 && (side || faces)) || (along > 1e-9 && end), `${pc} and ${(pc + 1) % 12}`);
   }
 });
@@ -103,6 +117,9 @@ test("pitchOctLayout puts the octave mark at the meeting of B and C", () => {
     Math.max(cell.y - pitchOct.mark.y, 0, pitchOct.mark.y - cell.y - cell.height),
   );
   assert.ok(near(b) <= b.width / 4 && near(c) <= c.width / 4);
+  // In the middle of the space between C and B under it.
+  assert.ok(close(pitchOct.mark.x, c.x + c.width / 2));
+  assert.ok(close(pitchOct.mark.y, (c.y + c.height + b.y) / 2));
 });
 
 test("pitchOctAt gives every point of a button its pitch class and of a string its C, with the cell's side", () => {
@@ -151,6 +168,31 @@ test("pitchOctAt gives a point just outside a button that button, and nothing be
     { x: PHONE.width / 2, y: PHONE.height + 0.3 * w },
   ]) {
     assert.equal(pitchOctAt(pitchOct, point), undefined, `${point.x},${point.y}`);
+  }
+});
+
+test("pitchOctAt gives a point in a space between rows the nearer cell, above or below", () => {
+  for (const pitchOct of [pitchOctLayout(PHONE), pitchOctLayout(PHONE, undefined, { strumLine: true })]) {
+    const [top, lower] = [0, 1].map((r) => pitchOct.buttons.filter((b) => (r === 0 ? close(b.y, 0) : b.y > 0)));
+    assert.equal(top.length, 6);
+    assert.equal(lower.length, 6);
+    const expected = (c: Cell) =>
+      "pitchClass" in c ? { pitchClass: c.pitchClass, side: c.side } : { string: c.lowest, ...(c.side && { side: c.side }) };
+    for (const a of top) {
+      const b = lower.find((x) => close(x.x, a.x))!;
+      const x = a.x + a.width / 2;
+      const space = b.y - (a.y + a.height);
+      assert.deepEqual(pitchOctAt(pitchOct, { x, y: a.y + a.height + 0.25 * space }), expected(a));
+      assert.deepEqual(pitchOctAt(pitchOct, { x, y: b.y - 0.25 * space }), expected(b));
+    }
+    for (const b of lower) {
+      const x = b.x + b.width / 2;
+      const s = pitchOct.strings.find((c) => c.x <= x && x <= c.x + c.width)!;
+      const space = s.y - (b.y + b.height);
+      assert.ok(space > 0);
+      assert.deepEqual(pitchOctAt(pitchOct, { x, y: b.y + b.height + 0.25 * space }), expected(b));
+      assert.deepEqual(pitchOctAt(pitchOct, { x, y: s.y - 0.25 * space }), expected(s));
+    }
   }
 });
 

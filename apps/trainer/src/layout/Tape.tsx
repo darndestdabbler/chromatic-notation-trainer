@@ -28,7 +28,10 @@ export interface TapeProps {
   scale: number;
   /** The tape's window, in pixels: the playhead stands PLAYHEAD_SHARE of it from its left. */
   width: number;
-  /** The rhythm graph's height under the line, its beat numbers' row included, and the numbers' size, in pixels. */
+  /**
+   * The rhythm graph's height under the line, its beat numbers' row included, and the numbers' size, in pixels. 0 draws
+   * no graph, nor its ticks nor its ball (Touch in portrait, session 95).
+   */
   graphHeight: number;
   numberSize: number;
   /** The beats of the pass heard so far; none outside a pass. */
@@ -66,7 +69,7 @@ export function Tape({ notation, phrase, spacing = 1, scale, width, graphHeight,
       inputRange: beats,
       outputRange: beats.map((beat) => PLAYHEAD_SHARE * width - (tape.x(beat) - left) * scale),
       line: <SvgXml testID="tape-line" xml={tape.svg} width={w * scale} height={h * scale} />,
-      graphSvg: (
+      graphSvg: graphHeight > 0 && (
         <SvgXml
           testID="tape-graph"
           xml={rhythmGraphSvg(graph, graphWidth, graphHeight, numberSize, null, places, cues)}
@@ -116,7 +119,7 @@ export function Tape({ notation, phrase, spacing = 1, scale, width, graphHeight,
           style={[styles.band, { left: band.left, width: band.width, height: drawn.height, borderWidth: (pad / 6) * scale }]}
         />
       )}
-      {playhead !== null && !sounding && playhead < drawn.tape.beats && (
+      {graphHeight > 0 && playhead !== null && !sounding && playhead < drawn.tape.beats && (
         <View
           testID="tape-ball"
           pointerEvents="none"

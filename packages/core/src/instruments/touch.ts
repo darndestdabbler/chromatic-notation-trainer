@@ -22,6 +22,8 @@ import { KEY_COLOURS, PRESSED_STROKE } from "./keyboard";
 const GAP = 1 / 4;
 /** How far from a button or string a touch still reaches it, as a share of a button's width. */
 const REACH = 1 / 4;
+/** The space between the two rows of buttons, and between the lower row and the strings, as a share of a row's height (session 95). */
+const SPACE = 1 / 5;
 
 const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 
@@ -74,9 +76,11 @@ export interface PitchOct {
  * The PitchOct fitted to a box: two rows of six buttons over a row of strings,
  * mirrored so each thumb has its own, the lowest at both outer edges and the
  * highest once in the middle (3 4 5 6 5 4 3 for the default four). One string
- * for each C given. With `strumLine` (Pluck and Strum with the octave
- * automatic, session 91) the row is one strum line with no side, each string's
- * octave kept behind it about where its string stands.
+ * for each C given. A space a fifth of a row's height lies between the two rows
+ * of buttons and between the lower row and the strings. With `strumLine` (Pluck
+ * and Strum with the octave automatic, session 91) the row is one strum line
+ * with no side, each string's octave kept behind it about where its string
+ * stands.
  */
 export function pitchOctLayout(
   box: { width: number; height: number },
@@ -84,13 +88,15 @@ export function pitchOctLayout(
   options: { strumLine?: boolean } = {},
 ): PitchOct {
   const w = box.width / COLUMNS;
-  const h = box.height / (ROWS.length + 1);
+  const h = box.height / (ROWS.length + 1 + ROWS.length * SPACE);
+  // From one row's top to the next's, the space under it counted in.
+  const pitch = h * (1 + SPACE);
   const buttons = ROWS.flatMap((row, r) =>
     row.map(([column, pitchClass]) => ({
       pitchClass,
       side: (column < 3 ? "left" : "right") as PitchOctSide,
       x: column * w,
-      y: r * h,
+      y: r * pitch,
       width: w,
       height: h,
     })),
@@ -103,16 +109,15 @@ export function pitchOctLayout(
     lowest,
     ...(i !== top && { side: (i < top ? "left" : "right") as PitchOctSide }),
     x: i * width,
-    y: ROWS.length * h,
+    y: ROWS.length * pitch,
     width,
     height: h,
   }));
-  const b = buttons.find((c) => c.pitchClass === 11)!;
   const c = buttons.find((c) => c.pitchClass === 0)!;
-  // B lies under C.
-  const mark = { x: c.x + w / 2, y: b.y };
+  // B lies under C, the space between them: the mark in the middle of it.
+  const mark = { x: c.x + w / 2, y: c.y + h + (h * SPACE) / 2 };
   if (!options.strumLine) return { buttons, strings: placed, mark };
-  const line = { lowest: sorted[0], x: 0, y: ROWS.length * h, width: box.width, height: h };
+  const line = { lowest: sorted[0], x: 0, y: ROWS.length * pitch, width: box.width, height: h };
   return { buttons, strings: [line], behind: placed.map((s) => ({ lowest: s.lowest, x: s.x + s.width / 2 })), mark };
 }
 
@@ -122,7 +127,8 @@ const distance = (c: Cell, p: { x: number; y: number }) =>
 
 /**
  * The button or the string a point is in, or the nearest within a quarter of a
- * button's width of it, with the cell's side (none for the middle string, nor
+ * button's width of it (so a point in a space between rows gives the nearer
+ * cell above or below), with the cell's side (none for the middle string, nor
  * the strum line, given as its lowest string), or undefined for a point
  * farther from every one.
  */

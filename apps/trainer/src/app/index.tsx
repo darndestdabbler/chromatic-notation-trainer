@@ -168,15 +168,19 @@ const TOUCH_FACES: [TouchFace, string][] = [
   ['letters', 'Letters'],
   ['heads', 'Large heads'],
 ];
-/** The PitchOct's height, about a keyboard's: its two rows of buttons and one of strings, each 48 high. */
-const PITCH_OCT_HEIGHT = 3 * 48;
+/**
+ * The PitchOct's height, in the room the rhythm graph and the smaller transport leave it (session 95): its two rows of
+ * buttons and one of strings, each 62 high, and the two spaces between them, each a fifth of a row. Drawn with its
+ * margin for a pressed outline, a row is a little less, at least 60 points.
+ */
+const PITCH_OCT_HEIGHT = (3 + 2 / 5) * 62;
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
- * its rhythm graph under it, the pass's instruction, the instrument's fingering picture
+ * its rhythm graph under it (none with Touch in portrait, session 95), the pass's instruction, the instrument's fingering picture
  * (or, with Touch chosen, the PitchOct in portrait) marking the lit note in Listen and not
  * in Your turn, and the transport. A song after its series runs
  * whole on the tape, the student's part alone drawn and the app's voice heard,
@@ -283,10 +287,13 @@ export default function PracticeScreen() {
       : STAFF_SHARE;
     return fitSpacing(units, base, (share * (column - 2 * PAD)) / unit);
   }, [notation, phrase, song, wide, twoBars, column, unit]);
+  // With Touch in portrait the rhythm graph is not drawn, under the bars nor on a song's tape, and the transport is
+  // smaller, so the PitchOct has their room (session 95); the piano and the mandolin keep both, as landscape does.
+  const pitchOctRoom = touch && !wide;
   const measure = useMemo(
-    () => staffMeasure(notation, phrase, atUnit, true, true, spacing),
+    () => staffMeasure(notation, phrase, atUnit, !pitchOctRoom, true, spacing),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notation, phrase, unit, spacing],
+    [notation, phrase, unit, spacing, pitchOctRoom],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
   /** A song's app voice's onsets in beats, ticked on the tape's graph so an entry after a long note or a rest is seen coming. */
@@ -326,8 +333,8 @@ export default function PracticeScreen() {
   const strumLine = automatic && stored.touchMode !== 'piano';
   const pitchOct = useMemo(
     () =>
-      touch && !wide ? pitchOctLayout({ width: pitchOctWidth, height: PITCH_OCT_HEIGHT }, undefined, { strumLine }) : undefined,
-    [touch, wide, pitchOctWidth, strumLine],
+      pitchOctRoom ? pitchOctLayout({ width: pitchOctWidth, height: PITCH_OCT_HEIGHT }, undefined, { strumLine }) : undefined,
+    [pitchOctRoom, pitchOctWidth, strumLine],
   );
   // The aids act in Your turn (session 91): the next note is the one whose start is nearest the playhead, so a tap a
   // little early or late belongs to it. In the key dims the buttons off the key's scale, which still sound, never the
@@ -830,8 +837,9 @@ export default function PracticeScreen() {
     />
   );
   // A song: the student's part alone on the tape, run past a fixed playhead, its graph ticked at the app's onsets,
-  // the count-in digit over the graph. The app's part is heard, not drawn.
+  // the count-in digit over the graph, or over the line where there is no graph. The app's part is heard, not drawn.
   const tapeWidth = regions ? regions.staff.width : column;
+  const digitBox = pitchOctRoom ? { top: 0, height: measure.height } : { top: measure.height, height: measure.graph.height };
   const songTape = song && (
     <View style={{ width: tapeWidth }}>
       <Tape
@@ -847,8 +855,8 @@ export default function PracticeScreen() {
         cues={cues}
       />
       {digit && (
-        <View pointerEvents="none" style={[styles.graph, { top: measure.height }]}>
-          <CountInDigit {...digit} left={0} width={tapeWidth} height={measure.graph.height} />
+        <View pointerEvents="none" style={[styles.graph, { top: digitBox.top }]}>
+          <CountInDigit {...digit} left={0} width={tapeWidth} height={digitBox.height} />
         </View>
       )}
     </View>
@@ -867,19 +875,27 @@ export default function PracticeScreen() {
             {/* A head is lit in its note's time, in Listen and in Your turn. */}
             <SvgXml testID="measure" xml={measure.svg(state.head)} width={measure.width} height={measure.height} />
           </Pressable>
+          {/* With no graph (Touch in portrait), the count-in digit over the bars. */}
+          {pitchOctRoom && digit && (
+            <View pointerEvents="none" style={styles.graph}>
+              <CountInDigit {...digit} left={0} width={measure.width} height={measure.height} />
+            </View>
+          )}
         </View>
         {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
             and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
-        <View style={{ width: measure.width, height: measure.graph.height }}>
-          <SvgXml
-            testID="rhythm-graph"
-            xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead, measure.places)}
-            width={measure.graph.width}
-            height={measure.graph.height}
-            style={[styles.graph, { left: measure.graph.left }]}
-          />
-          {digit && <CountInDigit {...digit} {...measure.graph} />}
-        </View>
+        {!pitchOctRoom && (
+          <View style={{ width: measure.width, height: measure.graph.height }}>
+            <SvgXml
+              testID="rhythm-graph"
+              xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead, measure.places)}
+              width={measure.graph.width}
+              height={measure.graph.height}
+              style={[styles.graph, { left: measure.graph.left }]}
+            />
+            {digit && <CountInDigit {...digit} {...measure.graph} />}
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -949,12 +965,13 @@ export default function PracticeScreen() {
   );
   const stripPicture = touch ? touchPicture : fingeringPicture;
   const transport = (
-    <View style={wide ? styles.transportColumn : styles.transport}>
+    <View style={wide ? styles.transportColumn : [styles.transport, pitchOctRoom && styles.transportSmall]}>
       <TransportButton
         label={`Passes: ${passesCaption(state.passes)}`}
         glyph="⟲"
         caption={passesCaption(state.passes)}
         on={state.passes !== null}
+        small={pitchOctRoom}
         onPress={() => dispatch({ type: 'setPasses', passes: nextPasses })}
       />
       <TransportButton
@@ -962,6 +979,7 @@ export default function PracticeScreen() {
         hint="Hold to go to the first bars"
         glyph="⏮"
         caption="Back"
+        small={pitchOctRoom}
         onPress={() => dispatch({ type: 'back', bar: barHeard() })}
         onLongPress={() => dispatch({ type: 'toStart' })}
       />
@@ -970,13 +988,15 @@ export default function PracticeScreen() {
         glyph={running ? '❚❚' : '▶'}
         caption={running ? 'Pause' : 'Play'}
         large={!wide}
+        small={pitchOctRoom}
         onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
       />
-      <TransportButton label="Next" glyph="⏭" caption="Next" disabled={atEnd} onPress={next} />
+      <TransportButton label="Next" glyph="⏭" caption="Next" disabled={atEnd} small={pitchOctRoom} onPress={next} />
       <TransportButton
         label={`Speed ${state.speed}x`}
         glyph={`${state.speed}x`}
         caption="Speed"
+        small={pitchOctRoom}
         onPress={() => void settings.update({ speed: nextSpeed })}
       />
     </View>
@@ -1667,6 +1687,7 @@ function TransportButton({
   caption,
   on = false,
   large = false,
+  small = false,
   disabled = false,
   onPress,
   onLongPress,
@@ -1677,6 +1698,8 @@ function TransportButton({
   caption: string;
   on?: boolean;
   large?: boolean;
+  /** Smaller, with Touch in portrait (session 95): 40 across, the large one 52. */
+  small?: boolean;
   disabled?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
@@ -1691,7 +1714,12 @@ function TransportButton({
         disabled={disabled}
         onPress={onPress}
         onLongPress={onLongPress}
-        style={[styles.round, large && styles.roundLarge, on && styles.roundOn]}>
+        style={[
+          styles.round,
+          small && styles.roundSmall,
+          large && (small ? styles.roundLargeSmall : styles.roundLarge),
+          on && styles.roundOn,
+        ]}>
         <Text style={[styles.glyph, on && styles.glyphOn]}>{glyph}</Text>
       </Pressable>
       <Text style={styles.caption}>{caption}</Text>
@@ -1874,6 +1902,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#e8e8e8',
   },
   roundLarge: { width: 64, height: 64, borderRadius: 32 },
+  // With Touch in portrait (session 95): the transport smaller, its padding halved, for the PitchOct's room.
+  transportSmall: { paddingVertical: 6 },
+  roundSmall: { width: 40, height: 40, borderRadius: 20 },
+  roundLargeSmall: { width: 52, height: 52, borderRadius: 26 },
   roundOn: { backgroundColor: '#1e88e5' },
   glyph: { fontSize: 18, fontWeight: '600' },
   glyphOn: { color: '#ffffff' },
