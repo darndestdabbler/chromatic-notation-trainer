@@ -93,6 +93,30 @@ test("loadNotation reads durations.repeatOverlap, 1/3 when unset, and not the re
   }
 });
 
+test("loadNotation reads none of the retired line settings, malformed or not, in Kite 4-369 and Oval-4-369", () => {
+  const RETIRED = ["staff.lineDefaults", "staff.lineOverrides", "ledgers.lineDefaults", "ledgers.lineOverrides"];
+  const oval4 = (): Record<string, any> =>
+    JSON.parse(readFileSync(join(fixtures, "packs", "oval-4-369", "oval-4-369-config.json"), "utf8"));
+  const stripped = (config: Record<string, any>) => {
+    for (const path of RETIRED) setAt(config, path, undefined);
+    return config;
+  };
+  for (const [name, config] of [["kite-4-369", kite], ["oval-4-369", oval4]] as const) {
+    assert.ok(config().ledgers.lineDefaults.roundedEnds, `${name} carries them`);
+    assert.deepEqual(loadNotation(config()), loadNotation(stripped(config())), name);
+  }
+  const expected = loadNotation(stripped(kite()));
+  const malformed: [string, unknown][] = [
+    ["staff.lineDefaults", "thick"],
+    ["staff.lineOverrides", "bad"],
+    ["ledgers.lineDefaults", null],
+    ["ledgers.lineOverrides", { "0": { thicknessPct: "x" } }],
+  ];
+  for (const [path, value] of malformed) {
+    assert.deepEqual(loadNotation(setAt(kite(), path, value)), expected, path);
+  }
+});
+
 test("loadNotation reads a shape's reference point, and leaves it out when the shape has none", () => {
   const oval3 = loadNotation(
     JSON.parse(readFileSync(join(fixtures, "packs", "oval-3-3579", "oval-3-3579-config.json"), "utf8")),

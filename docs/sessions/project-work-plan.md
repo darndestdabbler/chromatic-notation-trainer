@@ -108,7 +108,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 94 | Write V12's sessions from Demo 11's and Demo 12's feedback | no | 2026-12-08 |
 | 95 | Room for the PitchOct (V12 S1, from the V11 build's feedback) | no | 2026-12-08 |
 | 96 | The notes even and the octave automatic (V12 S2, from the V11 build's feedback) | no | 2026-12-08 |
-| 97 | The pack's lines as the pack draws them (V12 S3, from the operator's consultation) | — | not declared |
+| 97 | The pack's lines as the pack draws them (V12 S3, from the operator's consultation) | no | 2026-12-09 |
 | 98 | The Real Staff PitchOct (V12 S4, from the operator's consultation) | — | not declared |
 | 99 | Demo 13 (V12 S5) | — | not declared |
 | 100 | Write V13's sessions from Demo 13's feedback | — | not declared |
@@ -734,3 +734,9 @@ Make room for the PitchOct, from the V11 build's feedback (V12 S1). In the core,
 **Releasable: no.**
 
 Even the notes and make the octave automatic everywhere, from the V11 build's feedback (V12 S2). tools/build-bank.mjs levels every sample of a bank to one loudness, each sample's first second's RMS brought to the bank's target by a gain applied before encoding, and its --check decodes each sample with ffmpeg and fails a bank with a sample more than 1.5 dB from the bank's median; the piano's, the guitar's and the mandolin's banks are rebuilt, their LICENSE.md saying they are levelled, and the soundfont's zones are left as they are. The core's assist.ts gains relativePitch, a pitch class placed within a tritone of the last note played, as LilyPond's relative pitches are, upward on a tritone, and in the octave given where no note was played before. The PitchOct's touches remember the last note they sounded, and the octave's setting Automatic acts in every pass and when stopped: in Your turn from the next note, as now; where a note is lit, from it; and otherwise each button relative to the last note the PitchOct sounded, so B4 then C sounds C5. Tests in assist.test.ts, touches.test.ts and index.test.tsx cover each.
+
+### Session 97 — The pack's lines as the pack draws them (V12 S3, from the operator's consultation)
+
+**Releasable: no.**
+
+Session 97 set out to read the packs' staff and ledger `lineDefaults` and `lineOverrides` and draw lines from them, but the Configurator retired those settings in 1.1.0 (its session 34): at v1.1.0 and v1.2.0, the tags the packs are built with, its CHANGELOG lists them as retired and not read, its preview draws ledgers at the engine's defaults (cnb-ledger-set.js: 0.2 staff spaces thick, 1.5 head widths long), its LilyPond export writes no line settings, and the engine leaves LilyPond's defaults, which is exactly how the core's svg.ts and the PitchOct already draw. Kite-4-369 and Oval-4-369 carry the old fields only as leftovers of configs saved before the retirement. The operator chose (2026-12-09) to confirm and record rather than change the drawing: the loader's doc comments name the retired fields and why they are not read, with a test that a pack carrying them loads exactly as one without; svg.ts's comment says the same, with a test that Kite-4-369's lines and ledgers draw at the engine's defaults despite its leftover settings; and the solution plan and this session's section of the session plan record the finding in place of the planned reading.

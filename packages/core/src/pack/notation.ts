@@ -1,6 +1,12 @@
 // The Configurator config (schema "1.0") read into a typed Notation. This is
 // the only code that reads raw config: everything downstream takes the
 // Notation, so a schema change is a change here and in its tests.
+//
+// A config's `staff.lineDefaults`, `staff.lineOverrides`, `ledgers.lineDefaults`
+// and `ledgers.lineOverrides` are not read: the Configurator retired them in
+// 1.1.0 (its session 34), and its preview and export, like the engine, draw
+// every pack's lines at LilyPond's defaults, as svg.ts does. A pack saved
+// before then may still carry them.
 
 /** A point in a shape's own SVG units (y grows downwards). */
 export interface Point {
@@ -26,6 +32,10 @@ export interface Shape {
   reference?: Point;
 }
 
+/**
+ * The staff's geometry. Its retired `lineDefaults` and `lineOverrides` are
+ * not read: staff lines are drawn at the engine's defaults (svg.ts).
+ */
 export interface Staff {
   /** Staff-line semitones within the octave. */
   semitonePattern: number[];
@@ -40,6 +50,10 @@ export interface LedgerTemplate {
   triggerMode: "override" | "proximity";
 }
 
+/**
+ * Which ledgers a head gets. The retired `lineDefaults` and `lineOverrides`
+ * are not read: ledgers are drawn at the engine's defaults (svg.ts).
+ */
 export interface Ledgers {
   templates: LedgerTemplate[];
   proximityRule: boolean;

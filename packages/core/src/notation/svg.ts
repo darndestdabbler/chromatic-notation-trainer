@@ -3,7 +3,10 @@
 // Line sizes are LilyPond's defaults in staff spaces, as the engine and the
 // Configurator's preview draw them: staff lines 0.1 thick, ledgers 0.2 thick
 // and 1.5 head widths long, stems 0.13 thick; for a phrase, bar lines 0.19
-// and beams 0.48. Ledgers are drawn before heads, so none crosses a head;
+// and beams 0.48. A pack's retired line settings (`lineDefaults` and
+// `lineOverrides` on its staff and ledgers, not read since the Configurator's
+// 1.1.0) are not drawn, so every pack's lines are these, as the Configurator's
+// preview and the engine draw them. Ledgers are drawn before heads, so none crosses a head;
 // a hollow head is drawn over a white fill of its outline, so no line shows
 // through the hollow (a dark mode, which the app does not have, would fill it
 // with its background instead).

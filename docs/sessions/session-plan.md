@@ -2879,41 +2879,37 @@ octave only from a lit note, so B4 then C sounded C4.
 ### Session 97: The pack's lines as the pack draws them (V12 S3, from the operator's consultation)
 
 The operator (2026-12-08): the PitchOct must show the heads faithfully,
-its ledgers drawn as the imported configuration says. Which ledgers a
-note gets already comes from the pack (its templates, trigger pitch
-classes and proximity rule); how a line is drawn does not. The loader
-reads no `lineDefaults` or `lineOverrides`, and `svg.ts` draws every
-pack's lines at LilyPond's defaults: staff lines 0.1 staff space thick,
-ledgers 0.2 thick and 1.5 head widths long. Kite-4-369 and Oval-4-369 set
-their staff lines at `thicknessPct` 20 and their ledgers at 40, with
-`widthMultiplier` 2 and `roundedEnds`; the Oval-3 packs set none (*The
-Real Staff PitchOct* in `docs/planning/solution-plan.md`).
+its ledgers drawn as the imported configuration says. The session was
+planned to read the staff's and ledgers' `lineDefaults` and
+`lineOverrides`, which Kite-4-369 and Oval-4-369 carry (staff lines at
+`thicknessPct` 20, ledgers at 40 with `widthMultiplier` 2 and
+`roundedEnds`). Planning it found them retired: the Configurator retired
+those settings in 1.1.0 (its session 34), and at v1.1.0 and v1.2.0, the
+tags the packs are built with, its CHANGELOG says none of them is read,
+its preview draws ledgers 0.2 staff spaces thick and 1.5 head widths long
+(`cnb-ledger-set.js`), its export writes no line settings, and the engine
+leaves LilyPond's defaults. The core's `svg.ts` and the PitchOct already
+draw exactly so; the two packs carry the fields only as leftovers. The
+operator chose (2026-12-09) to confirm and record that, not to draw the
+leftover fields (*The Real Staff PitchOct* in
+`docs/planning/solution-plan.md`).
 
 1. Register.
-2. Core `packages/core/src/pack/notation.ts` loads the staff's and the
-   ledgers' `lineDefaults` (thickness, style and colour; for ledgers the
-   width multiplier and rounded ends too) and their `lineOverrides`, each
-   with a default, for a pack that sets none, that draws as today. What
-   each field measures — what `thicknessPct` is a percentage of, what
-   `widthMultiplier` multiplies, how an override is keyed — is read from
-   the Configurator's source at the tag the packs are built with and from
-   the pack's LilyPond include, and written in the types' doc comments; a
-   field whose meaning cannot be established is named in the step's notes,
-   not guessed. Tests in `packages/core/test/pack/notation.test.ts` (suite
-   `core-unit`): each bundled pack's line settings as its file gives them;
-   a pack without them gets the defaults; a bad value refused with its
-   field named.
-3. Core `packages/core/src/notation/svg.ts`, and the PitchOct's drawing in
-   `src/instruments/touch.ts`, draw staff lines and ledgers from the
-   pack's settings — thickness, length, colour, dash style, rounded ends
-   and any override — in every drawing the core makes: a scene, a phrase,
-   the clef and key signature, and the PitchOct's faces. Tests in
+2. Core `packages/core/src/pack/notation.ts`: its header comment and the
+   `Staff` and `Ledgers` types say the four retired settings are not read.
+   No code change. Test in `packages/core/test/pack/notation.test.ts`
+   (suite `core-unit`): Kite-4-369's config, which carries them, loads to
+   the same Notation as without them, and a malformed value in them is not
+   refused.
+3. Core `packages/core/src/notation/svg.ts`: its header comment says a
+   pack's retired line settings are not drawn, so every pack's lines are
+   the engine's. No drawing change. Test in
    `packages/core/test/notation/svg.test.ts` (suite `core-unit`):
-   Kite-4-369's ledgers at its thickness and length with round ends; an
-   override drawn on its own line alone; a pack without settings drawn
-   exactly as before. Suite `core-oracle` passes against the engine's
-   renders, or the step names each pack whose lines differ from them and
-   why.
+   Kite-4-369's staff lines 0.1 staff spaces thick and its ledgers 0.2
+   thick and 1.5 head widths long, black, without round caps, in a scene
+   and in a phrase.
+4. The finding recorded here and in *The Real Staff PitchOct* in
+   `docs/planning/solution-plan.md`.
 
 ### Session 98: The Real Staff PitchOct (V12 S4, from the operator's consultation)
 
@@ -2950,8 +2946,9 @@ over the octave strings as now.
    line of the score's staff, the outermost included, at its true height
    and unbroken from edge to edge through the seams; each head at its
    pitch's height in the window G♯ to G around the staff's middle, with
-   the ledgers the pack gives it, every line drawn with session 97's
-   settings, so that each head, line and ledger is as the score shows it.
+   the ledgers the pack gives it, every line drawn as the score draws it
+   (at the engine's defaults, session 97), so that each head, line and
+   ledger is as the score shows it.
    The hexagons are pale with white seams and no outline. The letters face
    is upright letters, and the large-heads face the head centred and
    sized to the hexagon's inside, both without staff lines. The strum line
@@ -2961,7 +2958,7 @@ over the octave strings as now.
    ringed or dimmed follows the hexagon's outline. Tests in
    `touch.test.ts` (suite `core-unit`): for each bundled pack, the staff
    face's lines exactly the score's staff lines, and each head's ledgers
-   the scene's, at the pack's thickness; the strum line at least four
+   the scene's, at the score's thickness; the strum line at least four
    fifths of a string's height; the letters and heads faces without staff
    lines.
 4. App `src/app/index.tsx` and `src/player/touches.ts`: the PitchOct's

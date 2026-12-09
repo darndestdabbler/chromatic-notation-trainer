@@ -1672,9 +1672,13 @@ note touched.
 with the slight seam between the thumbs (about 4 points wider than the
 others), after a mockup of all four packs. The ledgers and lines drawn as
 the imported configuration says, so the PitchOct shows each head
-faithfully: the core today draws every pack's lines at LilyPond's
-defaults and reads none of the pack's `lineDefaults` or `lineOverrides`.
-The rest is taken on the orchestrator's suggestions for now: a touch in
+faithfully. Session 97's planning found that this already holds: the
+Configurator retired `lineDefaults` and `lineOverrides` in 1.1.0 (its
+session 34), and at the tags the packs are built with its preview and
+export, like the engine, draw every pack's lines at LilyPond's defaults,
+as the core does; Kite-4-369 and Oval-4-369 carry the fields only as
+leftovers. The operator chose (2026-12-09) to confirm and record that
+rather than draw the leftover fields. The rest is taken on the orchestrator's suggestions for now: a touch in
 a seam or near the face goes to the nearest hexagon and one deep in an
 empty corner to none, and a touch's thumb half is its hexagon's.
 
@@ -1686,10 +1690,10 @@ tall as a string's button, as the strum line is today, never a thin line.
 
 What changed:
 
-- **Session 97, the pack's lines as the pack draws them.** The loader
-  reads the staff's and the ledgers' line settings, their meaning taken
-  from the Configurator's source and the pack's LilyPond include, and
-  every drawing the core makes uses them.
+- **Session 97, the pack's lines as the pack draws them.** The pack's
+  line settings, retired in the Configurator's 1.1.0, are confirmed not
+  read: the loader and `svg.ts` say so, and tests pin Kite-4-369's lines
+  and ledgers at the engine's defaults despite its leftover fields.
 - **Session 98, the Real Staff PitchOct.** The hexagon layout and its
   touches, the staff face on one staff with the pack's ledgers, the
   letters and heads faces without staff lines, and the app's room for it.

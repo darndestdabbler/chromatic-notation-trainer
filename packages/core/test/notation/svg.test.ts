@@ -93,6 +93,63 @@ test("sceneToSvg draws one line per staff line and ledger, and a stem", () => {
   }
 });
 
+/** Every horizontal line's length, colour and thickness, staff lines and ledgers alike. */
+const horizontalLines = (svg: string) =>
+  [...svg.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)" stroke="([^"]+)" stroke-width="([-\d.]+)"\/>/g)]
+    .filter((m) => m[2] === m[4])
+    .map((m) => ({ length: Number(m[3]) - Number(m[1]), stroke: m[5], thickness: Number(m[6]) }));
+
+test("Kite 4-369's leftover line settings are not drawn: its lines and ledgers are the engine's, in a scene and a phrase", () => {
+  const config = JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8"),
+  );
+  assert.deepEqual(config.staff.lineDefaults, { thicknessPct: 20, style: "solid", color: "#000000" });
+  assert.deepEqual(config.ledgers.lineDefaults, {
+    thicknessPct: 40,
+    widthMultiplier: 2,
+    style: "solid",
+    color: "#000000",
+    roundedEnds: true,
+  });
+  const space = notation.staff.semitonesPerStaffSpace;
+  const headWidth = (name: string) => {
+    const shape = notation.shapes[name];
+    return shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight);
+  };
+  const near = (actual: number, expected: number, message: string) =>
+    assert.ok(Math.abs(actual - expected) < 0.002, `${message}: ${actual}, not ${expected}`);
+
+  // A scene: staff lines 0.1 staff spaces thick and four head widths long, ledgers 0.2 thick and 1.5 head widths.
+  const scene = quarterNoteScene(notation, 36);
+  const svg = sceneToSvg(scene, notation);
+  assert.ok(scene.ledgers.length > 0);
+  assert.ok(!svg.includes("stroke-linecap") && !svg.includes("stroke-dasharray"));
+  const lines = horizontalLines(svg);
+  assert.equal(lines.length, scene.staffLines.length + scene.ledgers.length);
+  lines.forEach((line, i) => {
+    const ledger = i >= scene.staffLines.length;
+    assert.equal(line.stroke, "#000000");
+    near(line.thickness, (ledger ? 0.2 : 0.1) * space, `line ${i}'s thickness`);
+    near(line.length, headWidth(scene.head.shape) * (ledger ? 1.5 : 4), `line ${i}'s length`);
+  });
+
+  // A phrase: every ledger 0.2 thick and 1.5 of its head's widths long, every staff line 0.1 thick.
+  const phrase = phraseScene(notation, parsePhrase("\\time 4/4 \\key c \\major c4 d4 cis'''2 | c1"), Infinity);
+  const [line] = phrase.lines;
+  const phraseSvg = phraseSceneToSvg(phrase, notation);
+  assert.ok(!phraseSvg.includes("stroke-linecap") && !phraseSvg.includes("stroke-dasharray"));
+  const drawn = horizontalLines(phraseSvg);
+  const ledgers = line.heads.flatMap((h) => h.ledgers.map(() => headWidth(h.shape) * 1.5));
+  assert.ok(ledgers.length > 0);
+  assert.equal(drawn.length, line.staffLines.length + ledgers.length);
+  drawn.forEach((l, i) => {
+    const ledger = i >= line.staffLines.length;
+    assert.equal(l.stroke, "#000000");
+    near(l.thickness, (ledger ? 0.2 : 0.1) * space, `phrase line ${i}'s thickness`);
+    near(l.length, ledger ? ledgers[i - line.staffLines.length] : line.width, `phrase line ${i}'s length`);
+  });
+});
+
 test("sceneToSvg's viewBox contains the staff, the ledgers, the head and the stem", () => {
   for (const midi of [36, 60, 84]) {
     const scene = quarterNoteScene(notation, midi);
