@@ -129,11 +129,32 @@ Run the tests:
 
     npm test -w packages/core          # suite core-unit
     npm run check -w apps/trainer      # suite app-check: tsc --noEmit, then jest
+    node --test tools/phone.test.mjs   # suite tools-unit: npm run phone's checks
 
-Run the app, from `apps/trainer`:
+Run the app, from the root or any folder under it:
 
-    npx expo start --web    # the app in a browser
-    npx expo start          # the dev server, for the development build on a phone
+    npm run phone   # the app on the Samsung, over the USB cable
+    npm run web     # the app in a browser
+
+`npm run phone` needs the phone plugged in by USB, with USB debugging on,
+and the development build installed (below). It finds `adb`, checks that
+one phone is attached and has allowed this computer, forwards the phone's
+port 8081 to this machine's (`adb reverse tcp:8081 tcp:8081`), and starts
+the dev server in `apps/trainer` on `localhost`. Then open the app on the
+phone and choose **`http://localhost:8081`**; after the first time it is
+listed under the development build's recent servers. If something is
+missing (no `adb`, no phone, the phone not yet allowing this computer, or
+two devices attached), it says so in a sentence and starts nothing.
+
+The long way is `npx expo start` from `apps/trainer` (`--web` for the
+browser). Never run it from the root: there is no app there, and the root
+says so and stops.
+
+Without the cable, the development build finds the server over Wi-Fi, on
+this machine's network address or by scanning the QR code. That needs the
+phone and this machine on the same network, and Windows' firewall letting
+the phone in: the network set to **Private**, or Node allowed through on
+port 8081. On a *Public* network the QR code just hangs.
 
 The app plays through `react-native-audio-api`, a native module, so
 **Expo Go does not run it**: a phone needs the app's own *development
@@ -152,10 +173,10 @@ with no Expo account. The phone needs **Android 7.0 (API 24) or later**.
 
        npx expo run:android --device
 
-4. Then start the dev server and open the app in the development build,
-   which finds the server on the same network or by scanning its QR code:
+4. Then, with the phone still plugged in, start the dev server and open
+   the app on the phone at `http://localhost:8081`, as above:
 
-       npx expo start
+       npm run phone
 
 The build writes the native project to `apps/trainer/android/`, which is
 generated and ignored by git. The web needs no build.

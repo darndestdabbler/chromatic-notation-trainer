@@ -22,6 +22,8 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # (packages/packs/build.mjs) from the pinned Configurator release and runs
 # their tests; it needs the Configurator checkout
 # (../chromatic-notation-configurator), as core-oracle needs the engine.
+# tools-unit tests the pure parts of `npm run phone` (tools/phone.mjs): the
+# reading of `adb devices` and the choice of commands, needing no phone.
 testing:
   suites:
     - name: core-unit
@@ -49,6 +51,10 @@ testing:
       covers: [packages/packs/]
       test_roots: [packages/packs/test]
       test_glob: "*.test.mjs"
+    - name: tools-unit
+      command: node --test tools/phone.test.mjs
+      expensive: true
+      covers: [tools/phone.mjs, tools/phone.test.mjs]
 
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never

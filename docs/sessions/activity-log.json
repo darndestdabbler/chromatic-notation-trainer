@@ -823,6 +823,21 @@
       "dateTime": "2026-12-10T21:19:41.909000-05:00",
       "task": "Record Demo 13's feedback. The form, docs/planning/feedback/demo-13.form.json, came back blank (status \"blank\", no answers), and the operator, after an overhaul of the app, deferred any further feedback until the instrument is fixed: the NoteComb of sessions 103-107, which Demo 14 (session 108) tests with its measurements and closing questions. Under the rule that a form left blank is recorded as blank and changes nothing, this session writes, under Demo 13's heading in docs/planning/feedback.md, that the form was not filled in and why, and records in docs/planning/solution-plan.md that nothing was answered or measured (latency and drift still unmeasured), that the PitchOct's tests and questions about the strings, the octave's settings, the lockout and Strum fall away with it, and that no session of 103-109 is changed and nothing is left for session 109 to place. It appends no session and changes nothing else.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 102,
+      "dateTime": "2026-12-10T21:27:19.358000-05:00",
+      "task": "Make starting the app on the Samsung one command, changing no app code, no native package and nothing of apps/trainer/app.json, so Demo 11's development build still serves. `npm run phone` (tools/phone.mjs, from the root or any folder under it) finds adb (PATH, then ANDROID_HOME, then %LOCALAPPDATA%\\Android\\Sdk\\platform-tools), reads `adb devices`, runs `adb reverse tcp:8081 tcp:8081` and starts `expo start --localhost` in apps/trainer, first printing the line the operator needs (open the app and choose http://localhost:8081); it stops with a plain sentence and a non-zero exit when adb is missing, no phone is attached, the phone is unauthorized or offline, or more than one device is attached. Its parsing and command choice are exported pure functions tested by tools/phone.test.mjs in a new suite, tools-unit. The root also gets `npm start` and `npm run web`. A root app.config.js makes `npx expo start` at the root end at once with one sentence pointing to apps/trainer, `npm run phone` and `npm run web` (Expo reads app config only from the folder it starts in, whereas a root metro.config.js would be found by Metro's upward search from apps/trainer, which has none of its own). README.md's Run the app and the solution plan's phone start and Form App passages are rewritten around `npm run phone`.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 102,
+      "dateTime": "2026-12-10T21:29:37.076000-05:00",
+      "what": "step 'phone-script': its files",
+      "reason": "Inside a workspace folder npm runs that workspace's scripts, so npm run phone from apps/trainer (where the operator works) needs a phone script there too: node ../../tools/phone.mjs.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

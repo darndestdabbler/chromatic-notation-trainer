@@ -81,7 +81,12 @@ The easiest form to test, used from the first slice on, is
 `npx expo start`: the web build in a browser (`--web`) and the app in the
 free Expo Go client by QR code, with no build and no store account. A
 development build (`eas build --profile development`) is needed from V2,
-when `react-native-audio-api` arrives. The repository's own packaging (a
+when `react-native-audio-api` arrives. Since session 102 the phone's start
+is one command from the root, `npm run phone`: it forwards port 8081 over
+USB (`adb reverse`) and starts the dev server in `apps/trainer` on
+`localhost`, and the development build opens `http://localhost:8081`; the
+browser's is `npm run web`. `npx expo start` run at the root stops with a
+sentence saying so (a root `app.config.js`). The repository's own packaging (a
 `git archive` zip plus `version.json`, as the siblings do) is a session of
 its own: session 4, straight after the skeleton.
 
@@ -1023,6 +1028,10 @@ less and is read back exactly. From Demo 9 on:
   records what it changes here, and plans the next slice from it. Where an
   answer needs another look it may set a field's `followUp.note` and hand
   the form back before planning.
+- **Running the demo on the phone** (session 102): from Demo 14 on, each
+  demo's *Run it* and each form's *How to run* give `npm run phone` for the
+  Samsung (plugged in by USB, then `http://localhost:8081` chosen in the
+  development build) and `npm run web` for the browser.
 
 Demo 9's form, `docs/planning/feedback/demo-9.form.json` (18 tests, the
 three measurements and two open questions), was written after session 65
