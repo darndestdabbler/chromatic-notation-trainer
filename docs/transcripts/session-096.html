@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 096 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 096 transcript</h1>
+<p class="stamp">Rendered 2026-12-09T04:15:59.891Z by dabbler-ai-router 3.42.2 at 6f323dbec9117cfeb9b93413d687181f7b589581.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-08T22:51:36.366-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 96: The notes even and the octave automatic (V12 S2, from the V11 build's feedback)</h3>
+<p>The operator heard the notes from B4 to C5 sound off, C and D♯ above all, &quot;almost like the pitches are off and perhaps a different instrument sound&quot;. Session 94 read the banks: every sample within 12 cents of its pitch, but the piano's C5 and D♯5 about 3 dB louder than their neighbours, its A5 about 7 dB quieter, and the guitar falling about 18 dB over its range. And outside Your turn the automatic octave read the octave only from a lit note, so B4 then C sounded C4.</p>
+<ol><li>Register.</li><li><code>tools/build-bank.mjs</code> levels every sample of a bank to one loudness, its first second's RMS brought to the bank's target, and its <code>--check</code> fails a bank with a sample more than 1.5 dB from the bank's median; the piano's, the guitar's and the mandolin's banks are rebuilt. The change of timbre between the soundfont's zones is not touched. Checks: <code>node tools/build-bank.mjs --check --instrument piano</code>, and the same for <code>guitar</code> and <code>mandolin</code>. Jest tests in <code>apps/trainer/__tests__/soundBank.test.ts</code> (suite <code>app-check</code>) pass as before: every pitch from C3 to B6 within a semitone of a sample.</li><li>Core <code>packages/core/src/instruments/assist.ts</code>: the relative octave, a pitch class placed within a tritone of the last note played, as LilyPond's relative pitches are, upward on a tritone. Tests in <code>packages/core/test/instruments/assist.test.ts</code> (suite <code>core-unit</code>): B4 then C gives C5; C5 then B gives B4; E4 then B♭ gives B♭4 (a tritone, upward); F♯4 then C gives C5; and a first note, with none played before it, in the octave set.</li><li>App <code>src/app/index.tsx</code> and <code>src/player/touches.ts</code>: *Automatic* acts in every pass and when stopped: in Your turn from the next note, as now; where a note is lit, from it; and otherwise relative to the last note the PitchOct sounded. Jest tests in <code>touches.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>), with the fake audio clock: B4 C5 D5 C5 B4 played stopped, with *Automatic* and no string touched, sounds those five pitches, in *Strike* and in *Pluck*; Your turn still follows the next note.</li></ol>
+<h2>Work Plan</h2>
+<p>Even the notes and make the octave automatic everywhere, from the V11 build's feedback (V12 S2). tools/build-bank.mjs levels every sample of a bank to one loudness, each sample's first second's RMS brought to the bank's target by a gain applied before encoding, and its --check decodes each sample with ffmpeg and fails a bank with a sample more than 1.5 dB from the bank's median; the piano's, the guitar's and the mandolin's banks are rebuilt, their LICENSE.md saying they are levelled, and the soundfont's zones are left as they are. The core's assist.ts gains relativePitch, a pitch class placed within a tritone of the last note played, as LilyPond's relative pitches are, upward on a tritone, and in the octave given where no note was played before. The PitchOct's touches remember the last note they sounded, and the octave's setting Automatic acts in every pass and when stopped: in Your turn from the next note, as now; where a note is lit, from it; and otherwise each button relative to the last note the PitchOct sounded, so B4 then C sounds C5. Tests in assist.test.ts, touches.test.ts and index.test.tsx cover each.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/3bba77093c7647a53909c9035e064767a0aeedd8"><code>3bba77093c7647a53909c9035e064767a0aeedd8</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Level banks</td><td><p>In tools/build-bank.mjs, each bank gains a target loudness (its first second's RMS in dBFS, chosen so the loudest sample's peak stays under full scale); the build measures each rendered sample's first second's RMS and applies the gain that brings it to the target before encoding (ffmpeg's volume filter), and --check also decodes each sample's first second with ffmpeg and fails the bank when a sample's RMS is more than 1.5 dB from the bank's median, naming it. LICENSE.md's words say the samples are levelled. The piano's, the guitar's and the mandolin's banks are rebuilt (fluidsynth via FLUIDSYNTH); the soundfont's zones, and so the change of timbre between them, are not touched. soundBank.test.ts passes as before.</p></td><td></td><td><code>node tools/build-bank.mjs --check --instrument piano</code><br><code>node tools/build-bank.mjs --check --instrument guitar</code><br><code>node tools/build-bank.mjs --check --instrument mandolin</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/soundBank.test.ts</code></td><td>yes</td></tr>
+<tr><td>Core relative pitch</td><td><p>In packages/core/src/instruments/assist.ts, add relativePitch(pitchClass, last, octave): the MIDI note of a pitch class placed within a tritone of the last note played, as LilyPond's relative pitches are, upward on a tritone; with no last note, the pitch class in the octave given by its C. Export it from packages/core/src/index.ts. Tests in packages/core/test/instruments/assist.test.ts: B4 then C gives C5; C5 then B gives B4; E4 then B-flat gives B-flat4 (a tritone, upward); F-sharp4 then C gives C5; a first note, with none played before it, in the octave set.</p></td><td><span class="mono">packages/core/src/instruments/assist.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/instruments/assist.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/instruments/assist.test.ts</code></td><td>yes</td></tr>
+<tr><td>Touches relative octave</td><td><p>In apps/trainer/src/player/touches.ts, the touches remember the last note they sounded, and the assist's octave may be given as relative: then, in piano, a button sounds its pitch class by relativePitch from the last note sounded (in the octave set before any), a string's touch is refused as with any given octave, and in guitar and guitar chords the strum line plucks each fretted pitch class the same way; pressed() reports the last sounded note's octave. Tests in apps/trainer/__tests__/touches.test.ts with the fake audio clock: B4 C5 D5 C5 B4 played with the octave relative and no string touched sounds those five pitches, in piano (Strike) and in guitar (Pluck); a given octave behaves as before.</p></td><td><span class="mono">apps/trainer/src/player/touches.ts</span><br><span class="mono">apps/trainer/__tests__/touches.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/touches.test.ts</code></td><td>yes</td></tr>
+<tr><td>App automatic everywhere</td><td><p>In apps/trainer/src/app/index.tsx, Automatic gives the touches an octave in every pass and when stopped: in Your turn the next note's, as now; where a note is lit, the lit note's; otherwise relative to the last note the PitchOct sounded, the octave drawn set and the string ringed following it. Tests in apps/trainer/__tests__/index.test.tsx with the fake audio clock: B4 C5 D5 C5 B4 played stopped, with Automatic and no string touched, sounds those five pitches, in Strike and in Pluck; Your turn still follows the next note.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[03:51:36]</span> <span class="muted">run-started</span> session=096 mode=pull</div>
+<div class="line"><span class="at">[03:51:36]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[03:53:00]</span> <span class="muted">run-resumed</span> session=096 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[03:53:00]</span> <span class="muted">answer-taken</span> steps=4</div>
+<div class="line"><span class="at">[03:53:00]</span> <span class="muted">plan-accepted</span> steps=[&quot;level-banks&quot;,&quot;core-relative-pitch&quot;,&quot;touches-relative-octave&quot;,&quot;app-automatic-everywhere&quot;]</div>
+<div class="line"><span class="at">[03:53:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[03:53:01]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=level-banks</div>
+<div class="line"><span class="at">[03:59:55]</span> <span class="muted">run-resumed</span> session=096 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[03:59:55]</span> <span class="muted">answer-taken</span> seq=2 step=level-banks status=done notes=Banks levelled by first-second RMS (piano -21, guitar -27, mandolin -23 dBFS, set by the sharpest attack so no sample peaks over -0.5 dBFS); --check fails a sample over 1.5 dB from the median; all three banks rebuilt and current</div>
+<div class="line"><span class="at">[03:59:56]</span> <span class="muted">check-started</span> step=level-banks argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;piano&quot;]</div>
+<div class="line"><span class="at">[03:59:57]</span> <span class="muted">check-ended</span> step=level-banks argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;piano&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[03:59:57]</span> <span class="muted">check-started</span> step=level-banks argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;guitar&quot;]</div>
+<div class="line"><span class="at">[03:59:57]</span> <span class="muted">check-ended</span> step=level-banks argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;guitar&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[03:59:57]</span> <span class="muted">check-started</span> step=level-banks argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;mandolin&quot;]</div>
+<div class="line"><span class="at">[03:59:58]</span> <span class="muted">check-ended</span> step=level-banks argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;mandolin&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[03:59:58]</span> <span class="muted">check-started</span> step=level-banks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;]</div>
+<div class="line"><span class="at">[04:00:02]</span> <span class="muted">check-ended</span> step=level-banks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[04:00:02]</span> <span class="muted">report-accepted</span> seq=2 step=level-banks files=[] notes=Banks levelled by first-second RMS (piano -21, guitar -27, mandolin -23 dBFS, set by the sharpest attack so no sample peaks over -0.5 dBFS); --check fails a sample over 1.5 dB from the median; all three banks rebuilt and current</div>
+<div class="line"><span class="at">[04:00:02]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=core-relative-pitch</div>
+<div class="line"><span class="at">[04:00:20]</span> <span class="muted">run-resumed</span> session=096 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[04:00:20]</span> <span class="muted">answer-taken</span> seq=3 step=core-relative-pitch status=done notes=relativePitch places a pitch class within a tritone of the last note, upward on a tritone, in the octave given with none; exported; tested</div>
+<div class="line"><span class="at">[04:00:20]</span> <span class="muted">check-started</span> step=core-relative-pitch argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[04:00:22]</span> <span class="muted">check-ended</span> step=core-relative-pitch argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[04:00:22]</span> <span class="muted">check-started</span> step=core-relative-pitch argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/assist.test.ts&quot;]</div>
+<div class="line"><span class="at">[04:00:23]</span> <span class="muted">check-ended</span> step=core-relative-pitch argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/assist.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[04:00:23]</span> <span class="muted">report-accepted</span> seq=3 step=core-relative-pitch files=[&quot;packages/core/src/instruments/assist.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/instruments/assist.test.ts&quot;] notes=relativePitch places a pitch class within a tritone of the last note, upward on a tritone, in the octave given with none; exported; tested</div>
+<div class="line"><span class="at">[04:00:23]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=touches-relative-octave</div>
+<div class="line"><span class="at">[04:01:20]</span> <span class="muted">run-resumed</span> session=096 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[04:01:20]</span> <span class="muted">answer-taken</span> seq=4 step=touches-relative-octave status=done notes=The assist's octave may be 'relative': notes placed by relativePitch from the last note sounded (chords note by note, the next from the chord's first), strings refused in piano, pressed() gives the last note's octave; tested in piano, guitar and guitar chords</div>
+<div class="line"><span class="at">[04:01:20]</span> <span class="muted">check-started</span> step=touches-relative-octave argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[04:01:23]</span> <span class="muted">check-ended</span> step=touches-relative-octave argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[04:01:23]</span> <span class="muted">check-started</span> step=touches-relative-octave argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;]</div>
+<div class="line"><span class="at">[04:01:27]</span> <span class="muted">check-ended</span> step=touches-relative-octave argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[04:01:27]</span> <span class="muted">report-accepted</span> seq=4 step=touches-relative-octave files=[&quot;apps/trainer/src/player/touches.ts&quot;,&quot;apps/trainer/__tests__/touches.test.ts&quot;] notes=The assist's octave may be 'relative': notes placed by relativePitch from the last note sounded (chords note by note, the next from the chord's first), strings refused in piano, pressed() gives the last note's octave; tested in piano, guitar and guitar chords</div>
+<div class="line"><span class="at">[04:01:27]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=app-automatic-everywhere</div>
+<div class="line"><span class="at">[04:05:17]</span> <span class="muted">run-resumed</span> session=096 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[04:05:17]</span> <span class="muted">answer-taken</span> seq=5 step=app-automatic-everywhere status=done notes=Automatic gives the octave in every pass and stopped: Your turn the next note's, elsewhere the lit note's, else relative to the last note sounded (octave drawn set and string ringed follow it); tests for Strike and Pluck stopped in Listen, and Your turn still following the next note</div>
+<div class="line"><span class="at">[04:05:17]</span> <span class="muted">check-started</span> step=app-automatic-everywhere argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[04:05:20]</span> <span class="muted">check-ended</span> step=app-automatic-everywhere argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[04:05:20]</span> <span class="muted">check-started</span> step=app-automatic-everywhere argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[04:08:15]</span> <span class="muted">check-ended</span> step=app-automatic-everywhere argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=175</div>
+<div class="line"><span class="at">[04:08:15]</span> <span class="muted">report-accepted</span> seq=5 step=app-automatic-everywhere files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Automatic gives the octave in every pass and stopped: Your turn the next note's, elsewhere the lit note's, else relative to the last note sounded (octave drawn set and string ringed follow it); tests for Strike and Pluck stopped in Listen, and Your turn still following the next note</div>
+<div class="line"><span class="at">[04:08:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[04:08:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[04:08:16]</span> <span class="muted">job-started</span> name=verification pid=44640 log=.dabbler/runs/s96/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[04:09:53]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s96/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[04:09:53]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[04:09:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[04:09:53]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[04:09:53]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=45292 log=.dabbler/runs/s96/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[04:09:56]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s96/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[04:09:56]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[04:09:56]</span> <span class="muted">job-started</span> name=run of record: app-check pid=39156 log=.dabbler/runs/s96/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[04:12:49]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s96/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[04:12:49]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[04:12:49]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=43216 log=.dabbler/runs/s96/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[04:15:45]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s96/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[04:15:46]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[04:15:46]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=28520 log=.dabbler/runs/s96/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[04:15:48]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s96/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[04:15:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[04:15:49]</span> <span class="muted">committing</span> subject=Session 96: The notes even and the octave automatic (V12 S2, from the V…</div>
+<div class="line"><span class="at">[04:15:50]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[04:15:53]</span> <span class="muted">landed</span> commit=3bba77093c7647a53909c9035e064767a0aeedd8</div>
+<div class="line"><span class="at">[04:15:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[04:15:53]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[04:15:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[04:15:53]</span> <span class="muted">job-started</span> name=close pid=26804 log=.dabbler/runs/s96/driver/jobs/close.log</div>
+<div class="line"><span class="at">[04:15:59]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s96/driver/jobs/close.log</div>
+<div class="line"><span class="at">[04:15:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[04:15:59]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the new tests verify *Automatic* while stopped in Listen (`given === 'relative'`) and while stopped in Your turn (`given === nextPitch`'s octave), but no test in the diff exercises the transition within Listen from a lit note (where `aimed` comes from `lit ? written : undefined`) to unlit/stopped (where `given` falls back to `'relative'` relative to the note sounded while lit). A test starting in Listen with `Automatic` in `Strike`, advancing playback until a note in octave 72 (e.g. C5) is lit, tapping `B` (`'11'`) while that note is lit (sounding B5, MIDI 83), stopping playback so no note is lit, and tapping `C` (`'0'`) would assert that `held().at(-1)` is `heldNote('piano', 84)` (C6, relative to B5) rather than `heldNote('piano', 60)` (C4, as if `last` had not been updated while `given` was a number).</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>359</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>172s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>176s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
