@@ -838,6 +838,29 @@
       "what": "step 'phone-script': its files",
       "reason": "Inside a workspace folder npm runs that workspace's scripts, so npm run phone from apps/trainer (where the operator works) needs a phone script there too: node ../../tools/phone.mjs.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 103,
+      "dateTime": "2026-12-11T02:32:23.650000-05:00",
+      "task": "Add the NoteComb to the core beside the PitchOct, which the app keeps using until session 105: a new packages/core/src/instruments/noteComb.ts, exported from src/index.ts, whose noteCombLayout(width, lowest) lays out thirty pointed-top regular hexagons in five rows of six real pitches (a semitone a step, a tritone a row, F#3 to B5 by default from NOTE_COMB_LOWEST = 54, any C or F# allowed, otherwise a RangeError), F#-rows half a hexagon left of C-rows, the honeycomb tilted by atan(sqrt(3)/12) so each step climbs a semitone's height and two rows exactly twelve, with touch.ts's guide seam between the third and fourth columns; noteCombAt(layout, point) giving a hexagon's pitch, the nearest in a seam or within a quarter of a hexagon's width outside, nothing farther off; noteCombSvg(layout, notation, face, { key }) drawing pale hexagons with white seams in touch.ts's three faces, the staff face carrying the pack's staff pattern in every octave the face covers from edge to edge with each head at its pitch's true height and the pack's ledgers; and noteCombMarks(layout, options) drawing pressed, chosen, hint, dimmed and pull marks alone in the same frame. Tests in a new packages/core/test/instruments/noteComb.test.ts (suite core-unit).",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 103,
+      "dateTime": "2026-12-11T02:33:36.851000-05:00",
+      "what": "step 'core-notecomb-layout': its files",
+      "reason": "Reusing touch.ts's SEAM, REACH and polygonDistance, as the step asks, means exporting them from touch.ts",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 103,
+      "dateTime": "2026-12-11T02:33:37.034000-05:00",
+      "what": "step 'core-notecomb-drawing': its files",
+      "reason": "Reusing touch.ts's head, letters/large-heads drawer, faces and line helpers, as the step asks, means exporting them from touch.ts and loosening their layout parameter to the fields they use",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

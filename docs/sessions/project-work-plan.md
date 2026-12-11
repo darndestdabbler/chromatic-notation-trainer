@@ -114,7 +114,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 100 | Demo 13 (V12 S6) | no | 2026-12-09 |
 | 101 | Write V13's sessions from Demo 13's feedback | no | 2026-12-10 |
 | 102 | One command to start the app on the phone (from the operator's consultation) | no | 2026-12-10 |
-| 103 | The NoteComb laid out and drawn (V13 S1, from the operator's consultation) | — | not declared |
+| 103 | The NoteComb laid out and drawn (V13 S1, from the operator's consultation) | no | 2026-12-11 |
 | 104 | Touch's range and the tunes that fit it (V13 S2, from the operator's consultation) | — | not declared |
 | 105 | The NoteComb in the app, struck (V13 S3, from the operator's consultation) | — | not declared |
 | 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | — | not declared |
@@ -783,3 +783,14 @@ Make starting the app on the Samsung one command, changing no app code, no nativ
 **Amended after acceptance:**
 
 - 2026-12-10 — step 'phone-script': its files: Inside a workspace folder npm runs that workspace's scripts, so npm run phone from apps/trainer (where the operator works) needs a phone script there too: node ../../tools/phone.mjs. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 103 — The NoteComb laid out and drawn (V13 S1, from the operator's consultation)
+
+**Releasable: no.**
+
+Add the NoteComb to the core beside the PitchOct, which the app keeps using until session 105: a new packages/core/src/instruments/noteComb.ts, exported from src/index.ts, whose noteCombLayout(width, lowest) lays out thirty pointed-top regular hexagons in five rows of six real pitches (a semitone a step, a tritone a row, F#3 to B5 by default from NOTE_COMB_LOWEST = 54, any C or F# allowed, otherwise a RangeError), F#-rows half a hexagon left of C-rows, the honeycomb tilted by atan(sqrt(3)/12) so each step climbs a semitone's height and two rows exactly twelve, with touch.ts's guide seam between the third and fourth columns; noteCombAt(layout, point) giving a hexagon's pitch, the nearest in a seam or within a quarter of a hexagon's width outside, nothing farther off; noteCombSvg(layout, notation, face, { key }) drawing pale hexagons with white seams in touch.ts's three faces, the staff face carrying the pack's staff pattern in every octave the face covers from edge to edge with each head at its pitch's true height and the pack's ledgers; and noteCombMarks(layout, options) drawing pressed, chosen, hint, dimmed and pull marks alone in the same frame. Tests in a new packages/core/test/instruments/noteComb.test.ts (suite core-unit).
+
+**Amended after acceptance:**
+
+- 2026-12-11 — step 'core-notecomb-layout': its files: Reusing touch.ts's SEAM, REACH and polygonDistance, as the step asks, means exporting them from touch.ts (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-11 — step 'core-notecomb-drawing': its files: Reusing touch.ts's head, letters/large-heads drawer, faces and line helpers, as the step asks, means exporting them from touch.ts and loosening their layout parameter to the fields they use (claude-code (anthropic, claude-opus-5-5))

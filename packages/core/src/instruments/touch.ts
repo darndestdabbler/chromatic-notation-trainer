@@ -21,7 +21,7 @@ import { quarterNoteScene, resolveHead, type ResolvedHead } from "../notation/sc
 import { KEY_COLOURS, PRESSED_STROKE } from "./keyboard";
 
 /** How far from a button or string a touch still reaches it, as a share of a hexagon's width. */
-const REACH = 1 / 4;
+export const REACH = 1 / 4;
 /** The space between the hexagons and the strings, as a share of a hexagon's height. */
 const SPACE = 1 / 5;
 /**
@@ -32,7 +32,7 @@ const SPACE = 1 / 5;
  */
 const TILT = Math.atan(Math.sqrt(3) / 13);
 /** How much wider the seam between the thumbs' halves is than the others, as a share of a hexagon's width: about 4 points at 360 wide. */
-const SEAM = 1 / 13;
+export const SEAM = 1 / 13;
 
 const pitchClass = (midi: number) => ((midi % 12) + 12) % 12;
 
@@ -161,7 +161,7 @@ const distance = (c: Cell, p: Point) =>
   Math.hypot(Math.max(c.x - p.x, 0, p.x - (c.x + c.width)), Math.max(c.y - p.y, 0, p.y - (c.y + c.height)));
 
 /** How far a point lies from a convex polygon, its corners in order: 0 inside it. */
-function polygonDistance(corners: Point[], p: Point): number {
+export function polygonDistance(corners: Point[], p: Point): number {
   let [inside, outside, best] = [false, false, Infinity];
   for (const [i, a] of corners.entries()) {
     const b = corners[(i + 1) % corners.length];
@@ -239,7 +239,10 @@ const LETTER_INSET = 3;
 const SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 
-const n = (value: number) => String(Math.round(value * 1000) / 1000);
+export const n = (value: number) => String(Math.round(value * 1000) / 1000);
+
+/** What the hexagons' drawing takes from a layout, the PitchOct's or the NoteComb's. */
+type Hexes = Pick<PitchOct, "hexWidth" | "hexagon">;
 
 /**
  * The twelve pitch classes' letters, C first, spelled once for a key: with
@@ -277,6 +280,25 @@ function head(notation: Notation, h: ResolvedHead, x: number, y: number, scale: 
 const hLine = (cls: string, x1: number, x2: number, y: number, thickness: number) =>
   `<line class="${cls}" x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="#000000" stroke-width="${n(thickness)}"/>`;
 
+/** One of the staff's lines from 0 to `width` at height y, at the score's thickness for a semitone `u` high (svg.ts). */
+export const staffLine = (notation: Notation, width: number, y: number, u: number) =>
+  hLine("line", 0, width, y, STAFF_LINE_SPACES * notation.staff.semitonesPerStaffSpace * u);
+
+/**
+ * A written pitch's crotchet head and the ledgers the pack gives it, as the
+ * score draws them, about x 0: `y` gives the height of a semitone over the
+ * staff's middle and `u` is a semitone's height.
+ */
+export function staffHead(notation: Notation, written: number, u: number, y: (semitone: number) => number): string {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const scene = quarterNoteScene(notation, written);
+  const shape = notation.shapes[scene.head.shape];
+  const scale = (shape.semitoneHeight / shape.naturalHeight) * u;
+  const half = (shape.naturalWidth * scale * LEDGER_LENGTH_HEADS) / 2;
+  const ledgers = scene.ledgers.map((l) => hLine("ledger", -half, half, y(l), LEDGER_SPACES * space * u));
+  return ledgers.join("") + head(notation, scene.head, 0, y(scene.head.y), scale);
+}
+
 /**
  * The written pitch each pitch class's hexagon shows on the staff face: in
  * the window G# to G around the C at or under the staff's middle (the grid's
@@ -296,22 +318,16 @@ export function pitchOctWritten(notation: Notation, pc: number): number {
  * defaults (svg.ts).
  */
 function staffFace(pitchOct: PitchOct, notation: Notation) {
-  const { midpoint, semitonesPerStaffSpace: space } = notation.staff;
+  const { midpoint } = notation.staff;
   const u = pitchOct.semitone;
   const c = pitchOct.buttons.find((b) => b.pitchClass === 0)!;
   // The height of a semitone over the staff's middle, from C's hexagon's centre.
   const y = (semitone: number) => c.y - (semitone - (pitchOctWritten(notation, 0) - 60 - midpoint)) * u;
   const lines = quarterNoteScene(notation, 60)
-    .staffLines.map((s) => hLine("line", 0, pitchOct.width, y(s), STAFF_LINE_SPACES * space * u))
+    .staffLines.map((s) => staffLine(notation, pitchOct.width, y(s), u))
     .join("");
-  const button = (pc: number, centre: number): string => {
-    const scene = quarterNoteScene(notation, pitchOctWritten(notation, pc));
-    const shape = notation.shapes[scene.head.shape];
-    const scale = (shape.semitoneHeight / shape.naturalHeight) * u;
-    const half = (shape.naturalWidth * scale * LEDGER_LENGTH_HEADS) / 2;
-    const ledgers = scene.ledgers.map((l) => hLine("ledger", -half, half, y(l) - centre, LEDGER_SPACES * space * u));
-    return ledgers.join("") + head(notation, scene.head, 0, y(scene.head.y) - centre, scale);
-  };
+  const button = (pc: number, centre: number): string =>
+    staffHead(notation, pitchOctWritten(notation, pc), u, (s) => y(s) - centre);
   return { lines, button };
 }
 
@@ -344,8 +360,13 @@ const faceOf = (pc: number) => (pc % 2 === 0 ? FACE.even : FACE.odd);
 /** A polygon's path, its corners in order. */
 const polygon = (corners: Point[]) => `M ${corners.map((c) => `${n(c.x)} ${n(c.y)}`).join(" L ")} Z`;
 
+/** A hexagon's pale face at its centre, with its white seam and no outline. */
+export const hexFace = (layout: Hexes, at: Point, pc: number) =>
+  `<path class="face" d="${polygon(layout.hexagon)}" transform="translate(${n(at.x)} ${n(at.y)})" fill="${faceOf(pc)}" ` +
+  `stroke="#ffffff" stroke-width="${SEAM_STROKE}"/>`;
+
 /** A hexagon's outline about its centre when pressed (a hexagon has none otherwise), and the hint's ring inside it. */
-function hexEdge(pitchOct: PitchOct, pressed: boolean, hinted: boolean): string {
+function hexEdge(pitchOct: Hexes, pressed: boolean, hinted: boolean): string {
   const edge = pressed
     ? `<path d="${polygon(pitchOct.hexagon)}" fill="none" stroke="${KEY_COLOURS.pressed}" stroke-width="${PRESSED_STROKE}"/>`
     : "";
@@ -358,17 +379,40 @@ function hexEdge(pitchOct: PitchOct, pressed: boolean, hinted: boolean): string 
 }
 
 /** A hexagon's corners about its centre drawn in by `inset` units on every side. */
-const insetHexagon = (pitchOct: PitchOct, inset: number) => {
+const insetHexagon = (pitchOct: Hexes, inset: number) => {
   const k = 1 - (2 * inset) / pitchOct.hexWidth;
   return pitchOct.hexagon.map((c) => ({ x: k * c.x, y: k * c.y }));
 };
+
+/**
+ * A marked hexagon's drawing about its centre, over its drawing: dimmed, its
+ * face (the pressed fill when pressed) hides all but DIMMED_OPACITY of it;
+ * pressed, the pressed fill tints it and the heavier outline goes round it;
+ * chosen (the NoteComb's, tapped for a strum), an outline of the set
+ * string's brown, under a pressed one; hinted, the hint's ring inside it.
+ */
+export function hexMark(
+  layout: Hexes,
+  pc: number,
+  mark: { pressed?: boolean; hinted?: boolean; dim?: boolean; chosen?: boolean },
+): string {
+  const hexagon = polygon(layout.hexagon);
+  const { pressed = false, hinted = false, dim, chosen } = mark;
+  const cover = dim
+    ? `<path d="${hexagon}" fill="${pressed ? PRESSED_FILL : faceOf(pc)}" fill-opacity="${n(1 - DIMMED_OPACITY)}"/>`
+    : pressed
+      ? `<path d="${hexagon}" fill="${PRESSED_FILL}" fill-opacity="${PRESSED_TINT}"/>`
+      : "";
+  const outline = chosen ? `<path class="chosen" d="${hexagon}" fill="none" stroke="${SET_FILL}" stroke-width="${PRESSED_STROKE}"/>` : "";
+  return cover + outline + hexEdge(layout, pressed, hinted);
+}
 
 /**
  * A pitch class's button drawer for the letters or the large heads, from the
  * pack: what the face takes from the pack and the key is worked out once, and
  * each button is drawn about its hexagon's centre, upright.
  */
-function buttonDrawer(pitchOct: PitchOct, notation: Notation, face: "letters" | "heads", key: Key) {
+export function buttonDrawer(pitchOct: Hexes, notation: Notation, face: "letters" | "heads", key: Key) {
   const heads = Array.from({ length: 12 }, (_, pc) => resolveHead(notation, pc, "crotchet"));
   const oneColour = new Set(heads.map((h) => h.color.toLowerCase())).size === 1;
   const allDiffer = new Set(heads.map((h) => `${h.shape} ${h.hollow} ${h.color.toLowerCase()}`)).size === 12;
@@ -397,7 +441,7 @@ function buttonDrawer(pitchOct: PitchOct, notation: Notation, face: "letters" | 
 }
 
 /** The PitchOct drawn as one self-contained SVG, with room around it for a pressed outline. */
-function svgOf(pitchOct: PitchOct, defs: string, drawn: string[]): string {
+export function svgOf(pitchOct: Pick<PitchOct, "width" | "height">, defs: string, drawn: string[]): string {
   const margin = PRESSED_STROKE / 2;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(-margin)} ` +
@@ -409,7 +453,7 @@ function svgOf(pitchOct: PitchOct, defs: string, drawn: string[]): string {
 }
 
 /** The set string's fill, the octave chosen. */
-const SET_FILL = "#6f5a3a";
+export const SET_FILL = "#6f5a3a";
 /** How much of a pressed button's drawing the pressed fill over it hides. */
 const PRESSED_TINT = 0.5;
 /** The octave mark's half width, as a share of a button's width. */
@@ -468,12 +512,7 @@ const placed = (id: string, cell: Point, drawing: string) =>
  * by pitchOctMarks.
  */
 export function pitchOctSvg(pitchOct: PitchOct, notation: Notation, face: TouchFace, options: { key: Key }): string {
-  const hexagon = polygon(pitchOct.hexagon);
-  const faces = pitchOct.buttons.map(
-    (b) =>
-      `<path class="face" d="${hexagon}" transform="translate(${n(b.x)} ${n(b.y)})" fill="${faceOf(b.pitchClass)}" ` +
-      `stroke="#ffffff" stroke-width="${SEAM_STROKE}"/>`,
-  );
+  const faces = pitchOct.buttons.map((b) => hexFace(pitchOct, b, b.pitchClass));
   const staff = face === "staff" ? staffFace(pitchOct, notation) : undefined;
   const draw = face === "staff" ? undefined : buttonDrawer(pitchOct, notation, face, options.key);
   const buttons = pitchOct.buttons.map((b) =>
@@ -525,14 +564,7 @@ export function pitchOctMarks(
     const pc = b.pitchClass;
     const [pressed, hinted, dim] = [pressedButtons.has(pc), hint !== undefined && pitchClass(hint) === pc, dimmed.has(pc)];
     if (!pressed && !hinted && !dim) return [];
-    const hexagon = polygon(pitchOct.hexagon);
-    // Dimmed, the face (the pressed fill when pressed) hides all but DIMMED_OPACITY of the drawing; pressed, the pressed fill tints it.
-    const cover = dim
-      ? `<path d="${hexagon}" fill="${pressed ? PRESSED_FILL : faceOf(pc)}" fill-opacity="${n(1 - DIMMED_OPACITY)}"/>`
-      : pressed
-        ? `<path d="${hexagon}" fill="${PRESSED_FILL}" fill-opacity="${PRESSED_TINT}"/>`
-        : "";
-    return [placed(String(pc), b, cover + hexEdge(pitchOct, pressed, hinted))];
+    return [placed(String(pc), b, hexMark(pitchOct, pc, { pressed, hinted, dim }))];
   });
   const strings = pitchOct.strings.flatMap((s) => {
     const pressed = pressedStrings.has(s.lowest);
