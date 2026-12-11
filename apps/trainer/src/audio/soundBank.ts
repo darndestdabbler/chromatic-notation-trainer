@@ -5,9 +5,10 @@ import type { AudioPort, Cancel, SampleAsset } from './AudioPort';
  * every three semitones, built from MS Basic by tools/build-bank.mjs (see each
  * bank's LICENSE.md). The piano's runs from E♭2 (39) to C7 (96), so every
  * pitch from 38 to 97 is within a semitone of one; the mandolin's from A♭3
- * (56) to B5 (83), covering 55 to 84; the guitar's, the PitchOct's plucked
- * notes, from C♯3 (49) to B♭6 (94), covering its strings' 48 to 95. Both the
- * piano's and the guitar's cover every pitch of the PitchOct's strings, C3 to B6.
+ * (56) to B5 (83), covering 55 to 84; the guitar's, for Touch's plucked
+ * notes, from C♯3 (49) to B♭6 (94), covering 48 to 95. Both the piano's and
+ * the guitar's cover every pitch from C3 to B6, the NoteComb's F♯3 to B5 among
+ * them.
  */
 export const BANKS: Readonly<Record<string, Readonly<Record<number, SampleAsset>>>> = {
   piano: {

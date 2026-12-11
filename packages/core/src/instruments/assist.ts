@@ -1,8 +1,8 @@
-// Assistance on the PitchOct (session 91): what the buttons' and the octave's
-// settings read in Your turn. The next note of the part at the playhead, the
-// note whose start is nearest, so a tap a little early or late belongs to the
-// note it was meant for and the octave is ready before the tap; and the pitch
-// classes of a key's scale, for the buttons outside it to be dimmed.
+// Assistance on the NoteComb (session 91): what the buttons' setting reads in
+// Your turn. The next note of the part at the playhead, the note whose start
+// is nearest, so a tap a little early or late belongs to the note it was meant
+// for; and the pitch classes of a key's scale, for the hexagons outside it to
+// be dimmed.
 import { STEP_SEMITONES, type Key, type Note, type Phrase } from "../music/phrase";
 
 /** A note's length in beats of `beatUnit`: a crotchet is one beat of 4. */
@@ -33,17 +33,6 @@ export function nextNote(phrase: Phrase, beat: number | null | undefined): { bar
     }),
   );
   return nearest && { bar: nearest.bar, note: nearest.note };
-}
-
-/**
- * A pitch class played after a note, as a MIDI note: placed within a tritone of
- * the last note played, as LilyPond's relative pitches are, and upward on a
- * tritone; with no note played before it, in the octave given by its C.
- */
-export function relativePitch(pitchClass: number, last: number | undefined, octave: number): number {
-  if (last === undefined) return octave + pitchClass;
-  const up = (((pitchClass - last) % 12) + 12) % 12;
-  return last + (up <= 6 ? up : up - 12);
 }
 
 /** Semitones above the tonic of each degree of the major and the natural minor scale. */

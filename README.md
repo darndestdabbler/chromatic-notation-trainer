@@ -87,7 +87,7 @@ date.
 
 | Slice | What it brings |
 |---|---|
-| V12 | The PitchOct's fixes and its real staff: no rhythm bar with *Touch* and taller rows, the sound banks levelled, the automatic octave relative to the last note, the twelve buttons as hexagons on one real staff of the pack, and the compact portrait screen; ending with Demo 13. |
+| V12 | *Touch*'s fixes and its real staff: no rhythm bar with *Touch* and taller rows, the sound banks levelled, the automatic octave relative to the last note, the twelve buttons as hexagons on one real staff of the pack, and the compact portrait screen; ending with Demo 13. |
 | V13 | More instruments: strings, brass, woodwinds and bells. |
 | V14 | Program files a teacher writes and a student opens from a file or a link. |
 | V15 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |

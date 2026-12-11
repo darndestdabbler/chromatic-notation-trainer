@@ -1,5 +1,6 @@
 // The NoteComb (Touch on the screen): the operator's answer of 2026-12-10 to
-// the PitchOct, whose face showed G# to G while an octave string ran C to B.
+// Touch's twelve buttons over octave strings, whose face showed G# to G while
+// an octave string ran C to B.
 // Thirty hexagons, each one real pitch, in five fixed rows on one staff: a
 // semitone a step along a row and a tritone a row, so the same note an octave
 // up is two rows straight up the honeycomb. No octave strings, no scrolling,
@@ -143,12 +144,12 @@ const placed = (cell: NoteComb["cells"][number], drawing: string) =>
 
 /**
  * The NoteComb drawn as one SVG from the pack: pale hexagons with white seams
- * and no outline, in one of the PitchOct's three faces. Heads on a staff: the
+ * and no outline, in one of Touch's three faces. Heads on a staff: the
  * staff's pattern in every octave the face covers, each line unbroken from
  * edge to edge (so the bottom row carries the lines an octave under the
  * score's staff, which the score does not draw), and each hexagon's crotchet
  * head at its pitch's own height on them with the ledgers the pack gives it,
- * as the score draws them. Letters and large heads as the PitchOct draws
+ * as the score draws them. Letters and large heads as buttonDrawer draws
  * them, without staff lines. What is marked is drawn over it by noteCombMarks.
  */
 export function noteCombSvg(comb: NoteComb, notation: Notation, face: TouchFace, options: { key: Key }): string {
@@ -182,8 +183,8 @@ export function noteCombSvg(comb: NoteComb, notation: Notation, face: TouchFace,
  * be drawn over its drawing; a hexagon with no mark is not drawn. Pressed and
  * chosen pitches (a chosen note is one tapped for a strum), the hint, one
  * pitch, ringing its own hexagon and nothing when it lies outside the face,
- * dimmed pitch classes dimming every hexagon of them, as the PitchOct marks
- * them; and a pull, a short line from where a touch landed to where it is
+ * and dimmed pitches, each its own hexagon, as hexMark draws them; and a
+ * pull, a short line from where a touch landed to where it is
  * now, round-ended in the set string's brown so that it is not taken for a
  * line of the staff, thickening as it nears the pull's distance.
  */
@@ -193,7 +194,7 @@ export function noteCombMarks(
     pressed?: number[];
     chosen?: number[];
     hint?: number;
-    /** The pitch classes whose hexagons are dimmed. */
+    /** The pitches whose hexagons are dimmed. */
     dimmed?: number[];
     pull?: { from: Point; to: Point };
   },
@@ -202,7 +203,7 @@ export function noteCombMarks(
   const chosen = new Set(options.chosen ?? []);
   const dimmed = new Set(options.dimmed ?? []);
   const cells = comb.cells.flatMap((c) => {
-    const mark = { pressed: pressed.has(c.pitch), chosen: chosen.has(c.pitch), hinted: options.hint === c.pitch, dim: dimmed.has(pitchClass(c.pitch)) };
+    const mark = { pressed: pressed.has(c.pitch), chosen: chosen.has(c.pitch), hinted: options.hint === c.pitch, dim: dimmed.has(c.pitch) };
     if (!Object.values(mark).some(Boolean)) return [];
     return [placed(c, hexMark(comb, pitchClass(c.pitch), mark))];
   });

@@ -249,9 +249,11 @@ test("noteCombMarks draws nothing when given nothing, in noteCombSvg's own frame
   assert.equal(frame(marks), frame(noteCombSvg(COMB, notation("kite-4-369"), "staff", { key: C })));
 });
 
-test("noteCombMarks draws each mark on its own hexagon: pressed and chosen pitches, the hint, and every hexagon of a dimmed pitch class", () => {
-  const drawn = drawings(noteCombMarks(COMB, { pressed: [60], chosen: [62], hint: 64, dimmed: [9] }));
+test("noteCombMarks draws each mark on its own hexagon: pressed and chosen pitches, the hint, and each dimmed pitch, no other of its pitch class", () => {
+  const drawn = drawings(noteCombMarks(COMB, { pressed: [60], chosen: [62], hint: 64, dimmed: [57, 69, 81] }));
   assert.deepEqual(drawn.map((d) => d.pitch).sort((a, b) => a - b), [57, 60, 62, 64, 69, 81]);
+  // One A dimmed, the others not.
+  assert.deepEqual(drawings(noteCombMarks(COMB, { dimmed: [69] })).map((d) => d.pitch), [69]);
   for (const d of drawn) assert.ok(near(d.x, cell(COMB, d.pitch).x) && near(d.y, cell(COMB, d.pitch).y), `${d.pitch}`);
   const of = (pitch: number) => drawn.find((d) => d.pitch === pitch)!.drawing;
   assert.match(of(60), /fill="#bbdefb"/);

@@ -20,7 +20,6 @@ import {
 import { useSyncExternalStore } from 'react';
 
 import { RANGE, songKeys, SPEEDS, type Rhythm, type Speed } from '@/player/exercisePlayer';
-import type { TouchMode } from '@/player/touches';
 
 /** The instruments with their own banks. */
 export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
@@ -46,7 +45,13 @@ export const playedRange = (id: string): PitchRange | undefined => (id === TOUCH
 const TOUCH_FACES: readonly TouchFace[] = ['staff', 'letters', 'heads'];
 
 /**
- * How the PitchOct plays, each named by what the thumbs do and listed in the instrument list with what it is like (the
+ * How Touch plays: struck like a piano, or fretted and plucked like a guitar, one note or a chord at a time. Kept as
+ * stored; until session 106 the screen plays every one as Strike.
+ */
+export type TouchMode = 'piano' | 'guitar' | 'guitar-chords';
+
+/**
+ * How the NoteComb plays, each named by what the thumbs do and listed in the instrument list with what it is like (the
  * operator's choice of 2026-12-08); each keeps its stored id, so a mode already kept reads back the same.
  */
 export const TOUCH_MODES: readonly { id: TouchMode; name: string; like: string }[] = [
@@ -56,9 +61,9 @@ export const TOUCH_MODES: readonly { id: TouchMode; name: string; like: string }
 ];
 
 /**
- * What the PitchOct's buttons give in Your turn (session 91): every button, as before; the key's scale, the others
- * dimmed and still sounding; the next note's button ringed; or the next note's button alone, every other dimmed and
- * silent, for rhythm practice. No touch is ever moved to another button.
+ * What the NoteComb's hexagons give in Your turn (session 91): every hexagon, as before; the key's scale, the others
+ * dimmed and still sounding; the next note's own hexagon ringed; or that hexagon alone, every other dimmed and
+ * silent, for rhythm practice. No touch is ever moved to another hexagon.
  */
 export type TouchButtons = 'all' | 'key' | 'marked' | 'only';
 export const TOUCH_BUTTONS: readonly { id: TouchButtons; name: string }[] = [
@@ -69,19 +74,7 @@ export const TOUCH_BUTTONS: readonly { id: TouchButtons; name: string }[] = [
 ];
 
 /**
- * How the PitchOct's octave is set (session 91), in the order a learner moves through them: from the next note, as
- * LilyPond's relative pitches read an octave from context, the strings off (in Pluck and Strum one strum line); by
- * hand with the next note's string ringed when its octave is not the one set, the default; or by hand alone.
- */
-export type TouchOctave = 'automatic' | 'hinted' | 'manual';
-export const TOUCH_OCTAVES: readonly { id: TouchOctave; name: string }[] = [
-  { id: 'automatic', name: 'Automatic' },
-  { id: 'hinted', name: 'Hinted' },
-  { id: 'manual', name: 'By hand' },
-];
-
-/**
- * How Your turn keeps time on the PitchOct (session 92): on the clock, as before; or adaptive, waiting on each note
+ * How Your turn keeps time on the NoteComb (session 92): on the clock, as before; or adaptive, waiting on each note
  * until it is played. Nothing is scored.
  */
 export const TOUCH_RHYTHMS: readonly { id: Rhythm; name: string }[] = [
@@ -156,13 +149,11 @@ export interface Settings {
   instrument: string;
   /** The touch instrument's face: heads on a staff, letters or large heads. */
   touchFace: TouchFace;
-  /** How the PitchOct plays: Strike, one note at a time; Pluck, a note fretted and plucked; or Strum, a chord fretted and strummed. */
+  /** How the NoteComb plays: Strike, one note at a time; Pluck, a note fretted and plucked; or Strum, a chord fretted and strummed. */
   touchMode: TouchMode;
-  /** What the PitchOct's buttons give in Your turn: all of them, unless the learner chooses an aid. */
+  /** What the NoteComb's hexagons give in Your turn: all of them, unless the learner chooses an aid. */
   touchButtons: TouchButtons;
-  /** How the PitchOct's octave is set: Hinted unless the learner chooses otherwise. */
-  touchOctave: TouchOctave;
-  /** How Your turn keeps time on the PitchOct: fixed unless the learner chooses adaptive. */
+  /** How Your turn keeps time on the NoteComb: fixed unless the learner chooses adaptive. */
   touchRhythm: Rhythm;
   /** The places the learner has marked "got it", in the program's order. */
   gotIt: Mark[];
@@ -189,7 +180,6 @@ export const DEFAULT_SETTINGS: Settings = {
   touchFace: 'staff',
   touchMode: 'piano',
   touchButtons: 'all',
-  touchOctave: 'hinted',
   touchRhythm: 'fixed',
   gotIt: [],
 };
@@ -225,7 +215,6 @@ export function readSettings(text: string | null): Settings {
     touchFace,
     touchMode,
     touchButtons,
-    touchOctave,
     touchRhythm,
     gotIt,
   } = stored;
@@ -256,7 +245,6 @@ export function readSettings(text: string | null): Settings {
     touchFace: TOUCH_FACES.includes(touchFace as TouchFace) ? (touchFace as TouchFace) : DEFAULT_SETTINGS.touchFace,
     touchMode: TOUCH_MODES.find((m) => m.id === touchMode)?.id ?? DEFAULT_SETTINGS.touchMode,
     touchButtons: TOUCH_BUTTONS.find((b) => b.id === touchButtons)?.id ?? DEFAULT_SETTINGS.touchButtons,
-    touchOctave: TOUCH_OCTAVES.find((o) => o.id === touchOctave)?.id ?? DEFAULT_SETTINGS.touchOctave,
     touchRhythm: TOUCH_RHYTHMS.find((r) => r.id === touchRhythm)?.id ?? DEFAULT_SETTINGS.touchRhythm,
     gotIt: readMarks(gotIt),
   };

@@ -13,7 +13,6 @@ import {
   TOUCH,
   TOUCH_BUTTONS,
   TOUCH_MODES,
-  TOUCH_OCTAVES,
   TOUCH_RANGE,
   TOUCH_RHYTHMS,
   type KeyValueStorage,
@@ -46,7 +45,6 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     touchFace: 'staff',
     touchMode: 'piano',
     touchButtons: 'all',
-    touchOctave: 'hinted',
     touchRhythm: 'fixed',
     gotIt: [],
   });
@@ -119,22 +117,19 @@ test("each of the buttons' settings is kept and read back; All by default, and a
   expect(readSettings(JSON.stringify({ touchButtons: 2 })).touchButtons).toBe('all');
 });
 
-test("each of the octave's settings is kept and read back, in the order a learner moves through them; Hinted by default, and a setting not understood is Hinted", async () => {
-  expect(TOUCH_OCTAVES).toEqual([
-    { id: 'automatic', name: 'Automatic' },
-    { id: 'hinted', name: 'Hinted' },
-    { id: 'manual', name: 'By hand' },
-  ]);
-  for (const touchOctave of ['automatic', 'hinted', 'manual'] as const) {
-    const { storage, items } = fakeStorage();
-    await settingsStore(storage).update({ instrument: TOUCH, touchOctave });
-    const restarted = settingsStore(fakeStorage(items).storage);
-    await restarted.restore();
-    expect(restarted.get()).toMatchObject({ instrument: TOUCH, touchOctave });
+test("settings stored by the last build, with the octave's setting and a Pluck or Strum mode, load without error and with no octave setting", async () => {
+  for (const touchMode of ['guitar', 'guitar-chords'] as const) {
+    for (const touchOctave of ['automatic', 'hinted', 'manual']) {
+      const last = { ...DEFAULT_SETTINGS, instrument: TOUCH, touchMode, touchOctave, touchButtons: 'key', touchRhythm: 'adaptive' };
+      const read = readSettings(JSON.stringify(last));
+      expect(read).not.toHaveProperty('touchOctave');
+      expect(read).toEqual({ ...DEFAULT_SETTINGS, instrument: TOUCH, touchMode, touchButtons: 'key', touchRhythm: 'adaptive' });
+      // Through the store, a restart restores them the same way.
+      const restarted = settingsStore(fakeStorage({ settings: JSON.stringify(last) }).storage);
+      await restarted.restore();
+      expect(restarted.get()).toEqual(read);
+    }
   }
-  expect(readSettings(null).touchOctave).toBe('hinted');
-  expect(readSettings(JSON.stringify({ touchOctave: 'relative' })).touchOctave).toBe('hinted');
-  expect(readSettings(JSON.stringify({ touchOctave: true })).touchOctave).toBe('hinted');
 });
 
 test('each rhythm is kept and read back; Fixed by default, and a rhythm not understood is Fixed', async () => {

@@ -58,7 +58,7 @@ test('the guitar bank has sixteen samples, one every three semitones from 49 to 
   expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]);
 });
 
-test("every pitch of the PitchOct's four strings, C3 (48) to B6 (95), has a sample within a semitone in both the piano's and the guitar's bank", () => {
+test("every pitch from C3 (48) to B6 (95), the NoteComb's F#3 (54) to B5 (83) among them, has a sample within a semitone in both the piano's and the guitar's bank", () => {
   for (const instrument of ['piano', 'guitar']) {
     for (let midi = 48; midi <= 95; midi++) expect(() => bankSample(instrument, midi)).not.toThrow();
   }

@@ -876,6 +876,21 @@
       "what": "step 'touch-range-app': its files",
       "reason": "songKeyOf runs on every frame of a song; with Touch's Key chip and readSettings using songKeys, its repeated songIn calls timed out song tests, so songKeys keeps its last answer",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 105,
+      "dateTime": "2026-12-11T04:10:29.719000-05:00",
+      "task": "Put the NoteComb on the screen in the PitchOct's place, played in Strike alone, and remove the PitchOct. A new apps/trainer/src/player/noteCombTouches.ts strikes each touch's hexagon's pitch at once from the piano's bank and ends it when the touch lifts, any number held at once, no lockout, a silenced pitch class ignored and each note told to adaptive rhythm as it sounds. With Touch the practice screen draws noteCombSvg at the column's width in portrait and at its portrait width in landscape, noteCombMarks over it (pressed hexagons, the hint on the next note's own hexagon, the buttons' setting dimming and silencing as before), touches found through noteCombAt; the face's extra height is taken from the staff's and the tape's room, so the whole screen still fits 360x640 in portrait. The octave's setting goes from the store and the gear popup (a stored value ignored), the mode's row is hidden until session 106 and any stored mode plays as Strike. Then the PitchOct goes: pitchOctLayout, pitchOctAt, pitchOctSvg, pitchOctMarks, pitchOctWritten and PITCH_OCT_STRINGS from the core's touch.ts (what noteComb.ts uses kept), relativePitch from assist.ts, the app's touches.ts, and their tests; every other mention in packages/, apps/, tools/ and README.md says NoteComb, so the old name is left only in the records.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 105,
+      "dateTime": "2026-12-11T04:11:34.406000-05:00",
+      "what": "step 'note-comb-screen': its files",
+      "reason": "Next note only silences every hexagon but the next note's own (the plan's words), so noteCombMarks' dimmed and the touches' silent take MIDI pitches rather than pitch classes",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

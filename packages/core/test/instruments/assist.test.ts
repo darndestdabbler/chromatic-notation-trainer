@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextNote, relativePitch, scalePitchClasses } from "../../src/instruments/assist.ts";
+import { nextNote, scalePitchClasses } from "../../src/instruments/assist.ts";
 import type { Key, Note, Phrase, Step } from "../../src/music/phrase.ts";
 
 const note = (step: Step, base = 4, extra: Partial<Note> = {}): Note => ({
@@ -90,24 +90,4 @@ test("scalePitchClasses: each natural minor key's seven, from its tonic", () => 
 test("scalePitchClasses: a tonic spelled across C, as B-sharp and C-flat, is read by its pitch class", () => {
   assert.deepEqual(scalePitchClasses({ tonic: { step: "b", alter: 1 }, mode: "major" })[0], 0);
   assert.deepEqual(scalePitchClasses({ tonic: { step: "c", alter: -1 }, mode: "major" })[0], 11);
-});
-
-// MIDI: B4 71, C5 72, E4 64, B-flat4 70, F-sharp4 66; C4 60 the octave set.
-test("relativePitch: a step across the octave's C goes to the nearer octave", () => {
-  assert.equal(relativePitch(0, 71, 60), 72); // B4 then C: C5
-  assert.equal(relativePitch(11, 72, 60), 71); // C5 then B: B4
-});
-
-test("relativePitch: a tritone goes upward", () => {
-  assert.equal(relativePitch(10, 64, 60), 70); // E4 then B-flat: B-flat4
-  assert.equal(relativePitch(0, 66, 60), 72); // F-sharp4 then C: C5
-});
-
-test("relativePitch: the same pitch class again is the same note", () => {
-  assert.equal(relativePitch(2, 74, 60), 74);
-});
-
-test("relativePitch: a first note, with none played before it, is in the octave set", () => {
-  assert.equal(relativePitch(11, undefined, 60), 71);
-  assert.equal(relativePitch(0, undefined, 72), 72);
 });

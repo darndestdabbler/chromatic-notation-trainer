@@ -19,10 +19,10 @@ import {
   rhythmGraphSvg,
   songParts,
   songs,
-  pitchOctAt,
-  pitchOctLayout,
-  pitchOctMarks,
-  pitchOctSvg,
+  noteCombAt,
+  noteCombLayout,
+  noteCombMarks,
+  noteCombSvg,
   nextNote,
   scalePitchClasses,
   type ExerciseParams,
@@ -55,7 +55,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { LEAD as AUDIO_LEAD, type Cancel } from '@/audio/AudioPort';
 import { audioApiPort } from '@/audio/audioApiPort';
-import { BANKS, bankSamples, playClick, playNote } from '@/audio/soundBank';
+import { bankSamples, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
 import { metronomeSvg } from '@/icons/metronome';
 import {
@@ -95,7 +95,7 @@ import {
   type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
-import { pitchOctTouches } from '@/player/touches';
+import { noteCombTouches } from '@/player/noteCombTouches';
 import {
   CHOICES,
   isGotIt,
@@ -105,8 +105,6 @@ import {
   settings,
   TOUCH,
   TOUCH_BUTTONS,
-  TOUCH_MODES,
-  TOUCH_OCTAVES,
   TOUCH_RHYTHMS,
   useSettings,
 } from '@/settings/settingsStore';
@@ -183,7 +181,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * The practice screen: the title, the banner (the series and its bars in
  * words), a strip with the instrument, the metronome and the bars, the group's measure with
  * its rhythm graph under it (none with Touch in portrait, session 95), the pass's instruction, the instrument's fingering picture
- * (or, with Touch chosen, the PitchOct in portrait) marking the lit note in Listen and not
+ * (or, with Touch chosen, the NoteComb in portrait) marking the lit note in Listen and not
  * in Your turn, and the transport. A song after its series runs
  * whole on the tape, the student's part alone drawn and the app's voice heard,
  * with chips for the part (only those the song offers) and the key. In a landscape window
@@ -293,12 +291,12 @@ export default function PracticeScreen() {
     return fitSpacing(units, base, (share * (column - 2 * PAD)) / unit);
   }, [notation, phrase, song, wide, twoBars, column, unit]);
   // With Touch in portrait the rhythm graph is not drawn, under the bars nor on a song's tape, and the transport is
-  // smaller, so the PitchOct has their room (session 95); the piano and the mandolin keep both, as landscape does.
-  const pitchOctRoom = touch && !wide;
+  // smaller, so the NoteComb has their room (session 95); the piano and the mandolin keep both, as landscape does.
+  const combRoom = touch && !wide;
   const measure = useMemo(
-    () => staffMeasure(notation, phrase, atUnit, !pitchOctRoom, true, spacing),
+    () => staffMeasure(notation, phrase, atUnit, !combRoom, true, spacing),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notation, phrase, unit, spacing, pitchOctRoom],
+    [notation, phrase, unit, spacing, combRoom],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
   /** A song's app voice's onsets in beats, ticked on the tape's graph so an entry after a long note or a rest is seen coming. */
@@ -308,7 +306,7 @@ export default function PracticeScreen() {
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
   // The note lit when it is a note of the group's part, else the group's first note (not a rest): the fingering
   // picture marks it, of the song's part, and the touch instrument rings its button, as a hint in Listen and in
-  // Manual Touch, where it sounds; in Your turn nothing is marked, so the staff is what is read, but for the PitchOct's
+  // Manual Touch, where it sounds; in Your turn nothing is marked, so the staff is what is read, but for the NoteComb's
   // aids the learner chooses.
   const hint = pass.phase === 'listen' || state.status === 'touch';
   const lit = state.head && phrase.bars[state.head.bar]?.[state.head.note]?.pitch;
@@ -329,117 +327,63 @@ export default function PracticeScreen() {
     ? Math.max(0, Math.min(regions.instrument.width - 2 * PAD, (regions.instrument.height - PAD) / aspect(fingering)))
     : column - 2 * PAD;
 
-  // The PitchOct, with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole
-  // width, as a keyboard is, its twelve hexagons climbing one staff of the pack in two rows of six (session 98) over
-  // four octave strings, mirrored, every note of every part within them, so nothing is fitted to the part. Its height
-  // is what the hexagons take at that width (the column is never wider than a portrait column, COLUMN_PIXELS).
-  const pitchOctWidth = column;
-  // The octave's setting (session 91): Automatic in Pluck and Strum draws the strings as one strum line.
-  const automatic = touch && stored.touchOctave === 'automatic';
-  const strumLine = automatic && stored.touchMode !== 'piano';
-  const pitchOct = useMemo(
-    () => (pitchOctRoom ? pitchOctLayout(pitchOctWidth, undefined, { strumLine }) : undefined),
-    [pitchOctRoom, pitchOctWidth, strumLine],
-  );
+  // The NoteComb (session 105), with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole width, as a keyboard is, its thirty hexagons each one real pitch, F#3 to
+  // B5, the range every part is moved into (session 104). Its height is what the hexagons take at that width (the
+  // column is never wider than a portrait column, COLUMN_PIXELS).
+  const combWidth = column;
+  const comb = useMemo(() => (combRoom ? noteCombLayout(combWidth) : undefined), [combRoom, combWidth]);
   // The aids act in Your turn (session 91): the next note is the one whose start is nearest the playhead, so a tap a
-  // little early or late belongs to it. In the key dims the buttons off the key's scale, which still sound, never the
-  // next note's; Next note marked rings its button; Next note only dims every other button, and they sound nothing.
-  // In an adaptive Your turn, the next note is the note waited for.
+  // little early or late belongs to it. In the key dims every hexagon off the key's scale, which still sound, never
+  // the next note's; Next note marked rings the next note's own hexagon; Next note only dims every other hexagon, the
+  // same note an octave away too, and they sound nothing. In an adaptive Your turn, the next note is the note waited for.
   const yourTurn = !hint;
   const waitedFor = adaptive(state) && state.status === 'playing' ? state.head : undefined;
   const coming = yourTurn ? (waitedFor ?? nextNote(phrase, playhead)) : undefined;
   const nextPitch = coming && midiNumber(phrase.bars[coming.bar][coming.note].pitch!);
-  const nextClass = nextPitch === undefined ? undefined : nextPitch % 12;
   const buttonsAid = yourTurn && touch ? stored.touchButtons : 'all';
   const dimmed = useMemo(() => {
-    if (nextClass === undefined || buttonsAid === 'all' || buttonsAid === 'marked') return undefined;
+    if (!comb || nextPitch === undefined || buttonsAid === 'all' || buttonsAid === 'marked') return undefined;
     const kept = buttonsAid === 'key' ? scalePitchClasses(phrase.key) : [];
-    return Array.from({ length: 12 }, (_, pc) => pc).filter((pc) => pc !== nextClass && !kept.includes(pc));
-  }, [buttonsAid, nextClass, phrase.key]);
-  // The note aimed at, whose octave the octave's setting reads: in Your turn the next note, elsewhere the lit note.
-  const aimed = yourTurn ? nextPitch : lit ? written : undefined;
-  const aimedOctave = aimed === undefined ? undefined : aimed - (aimed % 12);
-  // Automatic, in every pass and stopped (session 96): the octave is the aimed note's, and with none each note is placed
-  // relative to the last the PitchOct sounded, as LilyPond's relative pitches read an octave from context.
-  const given: number | 'relative' | undefined = automatic ? (aimedOctave ?? 'relative') : undefined;
+    return comb.cells.map((c) => c.pitch).filter((p) => p !== nextPitch && !kept.includes(p % 12));
+  }, [comb, buttonsAid, nextPitch, phrase.key]);
   // Read as each touch lands, so the touches follow the next note without being made anew.
-  const assist = useRef({ silent: [] as number[], given });
-  assist.current = { silent: buttonsAid === 'only' ? (dimmed ?? []) : [], given };
-  // A string touched of another octave where the octave is automatic: outlined in red, with the toast, a while.
-  const [refused, setRefused] = useState<number>();
-  useEffect(() => {
-    if (refused === undefined) return;
-    const timer = setTimeout(() => setRefused(undefined), TOAST_MS);
-    return () => clearTimeout(timer);
-  }, [refused]);
-  // The PitchOct played in the mode chosen (src/player/touches.ts), made anew when it changes: what is held, or in
-  // Strum fretted until the strum, is drawn pressed, the octave set drawn set, and nothing of it is graded.
+  const silent = useRef<number[]>([]);
+  silent.current = buttonsAid === 'only' ? (dimmed ?? []) : [];
+  // The NoteComb struck (src/player/noteCombTouches.ts): what is held is drawn pressed, and nothing of it is graded.
   const touches = useMemo(
     () =>
-      pitchOctTouches(audioApiPort, stored.touchMode, {
-        silent: (pc) => assist.current.silent.includes(pc),
-        octave: () => assist.current.given,
-        refused: (string) => {
-          if (string !== assist.current.given) setRefused(string);
-        },
+      noteCombTouches(audioApiPort, {
+        silent: (pitch) => silent.current.includes(pitch),
         // Each note sounded is given to the player: in an adaptive Your turn the note waited for moves it on.
         played: (midis) => dispatch({ type: 'played', midis }),
       }),
-    [stored.touchMode],
+    [],
   );
-  const [held, setHeld] = useState(() => touches.pressed());
-  useEffect(() => setHeld(touches.pressed()), [touches]);
-  const octaveSet = typeof given === 'number' ? given : held.octave;
-  // The hint rings the lit note's button, and its string only where its octave is not the one set: a hint of the
-  // pitch class alone, a MIDI number under every string, rings the button alone. In Your turn, Next note marked rings
-  // the next note's button.
-  const touchHint = hint
-    ? written - (written % 12) === octaveSet
-      ? written % 12
-      : written
-    : buttonsAid === 'marked'
-      ? nextClass
-      : undefined;
-  // The aimed note's string: ringed where the octave is automatic, and Hinted in Your turn where it is not the one set;
-  // By hand, nothing more. The strum line has no string to ring or set.
-  const ringedString = strumLine
-    ? undefined
-    : automatic
-      ? (aimedOctave ?? octaveSet)
-      : yourTurn && stored.touchOctave === 'hinted' && aimedOctave !== octaveSet
-        ? aimedOctave
-        : undefined;
-  // The PitchOct's drawing stands, made anew only for its layout, pack, face or key; what is pressed, set and ringed is
+  const [held, setHeld] = useState<number[]>([]);
+  // The hint rings the lit note's own hexagon; in Your turn, Next note marked rings the next note's.
+  const touchHint = hint ? written : buttonsAid === 'marked' ? nextPitch : undefined;
+  // The NoteComb's drawing stands, made anew only for its layout, pack, face or key; what is pressed and ringed is
   // drawn over it, a small drawing of its own, so as a head is lit the ring moves in the note's own time (Demo 11).
   const touchXml = useMemo(
-    () => pitchOct && pitchOctSvg(pitchOct, notation, stored.touchFace, { key: phrase.key }),
-    [pitchOct, notation, stored.touchFace, phrase.key],
+    () => comb && noteCombSvg(comb, notation, stored.touchFace, { key: phrase.key }),
+    [comb, notation, stored.touchFace, phrase.key],
   );
   const marksXml = useMemo(
-    () =>
-      pitchOct &&
-      pitchOctMarks(pitchOct, {
-        pressed: held,
-        set: strumLine ? undefined : octaveSet,
-        hint: touchHint,
-        ringedString,
-        dimmed,
-        refused,
-      }),
-    [pitchOct, held, strumLine, octaveSet, touchHint, ringedString, dimmed, refused],
+    () => comb && noteCombMarks(comb, { pressed: held, hint: touchHint, dimmed }),
+    [comb, held, touchHint, dimmed],
   );
-  /** Each finger that lands on the PitchOct or lifts from it, by its identifier, with its cell's side for the lockout. */
-  const touchPitchOct = (e: GestureResponderEvent, lift: boolean) => {
-    if (!pitchOct || !touchXml) return;
+  /** Each finger that lands on the NoteComb or lifts from it, by its identifier. */
+  const touchComb = (e: GestureResponderEvent, lift: boolean) => {
+    if (!comb || !touchXml) return;
     // The drawing's units per pixel, from its frame, which has a margin round the layout for a pressed outline.
     const [left, top, frame] = viewBox(touchXml);
-    const units = frame / pitchOctWidth;
+    const units = frame / combWidth;
     for (const t of e.nativeEvent.changedTouches) {
       const id = Number(t.identifier);
       if (lift) touches.up(id);
       else {
-        const target = pitchOctAt(pitchOct, { x: left + t.locationX * units, y: top + t.locationY * units });
-        if (target) touches.down(id, target);
+        const pitch = noteCombAt(comb, { x: left + t.locationX * units, y: top + t.locationY * units });
+        if (pitch !== undefined) touches.down(id, pitch);
       }
     }
     setHeld(touches.pressed());
@@ -447,10 +391,6 @@ export default function PracticeScreen() {
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
   useEffect(() => audioApiPort.preload(bankSamples(instrument.id)), [instrument.id]);
-  // With Touch, the guitar's too, for the PitchOct's plucked notes (none in Strike; Pluck and Strum sound the guitar).
-  useEffect(() => {
-    if (touch) audioApiPort.preload(Object.values(BANKS.guitar));
-  }, [touch]);
 
   // Start and prime the audio output on opening, so the first tap and the first pass pay no start-up. A browser
   // keeps it suspended until the page is touched: the port resumes it on the first touch.
@@ -765,7 +705,8 @@ export default function PracticeScreen() {
       <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
     </>
   );
-  // The instruments and Touch; with Touch chosen, its faces and then its modes after them.
+  // The instruments and Touch; with Touch chosen, its faces, the buttons' settings and the rhythms after them. Touch's
+  // modes are not offered until session 106: the NoteComb is struck, whatever mode is stored.
   const instrumentList = choosingInstrument && (
     <View style={styles.list}>
       {CHOICES.map((i) => (
@@ -792,18 +733,6 @@ export default function PracticeScreen() {
           />
         ))}
       {touch &&
-        TOUCH_MODES.map((m) => (
-          <ListItem
-            key={m.id}
-            label={`${m.name} (${m.like})`}
-            selected={m.id === stored.touchMode}
-            onPress={() => {
-              setChoosingInstrument(false);
-              void settings.update({ touchMode: m.id });
-            }}
-          />
-        ))}
-      {touch &&
         TOUCH_BUTTONS.map((b) => (
           <ListItem
             key={b.id}
@@ -812,18 +741,6 @@ export default function PracticeScreen() {
             onPress={() => {
               setChoosingInstrument(false);
               void settings.update({ touchButtons: b.id });
-            }}
-          />
-        ))}
-      {touch &&
-        TOUCH_OCTAVES.map((o) => (
-          <ListItem
-            key={o.id}
-            label={`Octave: ${o.name}`}
-            selected={o.id === stored.touchOctave}
-            onPress={() => {
-              setChoosingInstrument(false);
-              void settings.update({ touchOctave: o.id });
             }}
           />
         ))}
@@ -857,7 +774,7 @@ export default function PracticeScreen() {
   // A song: the student's part alone on the tape, run past a fixed playhead, its graph ticked at the app's onsets,
   // the count-in digit over the graph, or over the line where there is no graph. The app's part is heard, not drawn.
   const tapeWidth = regions ? regions.staff.width : column;
-  const digitBox = pitchOctRoom ? { top: 0, height: measure.height } : { top: measure.height, height: measure.graph.height };
+  const digitBox = combRoom ? { top: 0, height: measure.height } : { top: measure.height, height: measure.graph.height };
   const songTape = song && (
     <View style={{ width: tapeWidth }}>
       <Tape
@@ -894,7 +811,7 @@ export default function PracticeScreen() {
             <SvgXml testID="measure" xml={measure.svg(state.head)} width={measure.width} height={measure.height} />
           </Pressable>
           {/* With no graph (Touch in portrait), the count-in digit over the bars. */}
-          {pitchOctRoom && digit && (
+          {combRoom && digit && (
             <View pointerEvents="none" style={styles.graph}>
               <CountInDigit {...digit} left={0} width={measure.width} height={measure.height} />
             </View>
@@ -902,7 +819,7 @@ export default function PracticeScreen() {
         </View>
         {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
             and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
-        {!pitchOctRoom && (
+        {!combRoom && (
           <View style={{ width: measure.width, height: measure.graph.height }}>
             <SvgXml
               testID="rhythm-graph"
@@ -943,38 +860,33 @@ export default function PracticeScreen() {
       />
     </View>
   );
-  // With Touch chosen, the PitchOct in the fingering picture's place in portrait, across the whole column; in landscape,
+  // With Touch chosen, the NoteComb in the fingering picture's place in portrait, across the whole column; in landscape,
   // the word to turn the phone.
   const touchPicture = touchXml ? (
-    <View style={styles.pitchOct}>
-      {/* The view takes every finger's touch itself, so each touch's place is from the PitchOct's top left. */}
+    <View style={styles.noteComb}>
+      {/* The view takes every finger's touch itself, so each touch's place is from the NoteComb's top left. */}
       <View
-        testID="pitchOct"
+        testID="noteComb"
         pointerEvents="box-only"
-        onTouchStart={(e) => touchPitchOct(e, false)}
-        onTouchEnd={(e) => touchPitchOct(e, true)}
-        onTouchCancel={(e) => touchPitchOct(e, true)}>
+        onTouchStart={(e) => touchComb(e, false)}
+        onTouchEnd={(e) => touchComb(e, true)}
+        onTouchCancel={(e) => touchComb(e, true)}>
         <SvgXml
           testID="touch"
-          accessibilityLabel="Touch: twelve note buttons climbing a staff in two rows of six, over the octave strings"
+          accessibilityLabel="Touch: thirty note hexagons, F sharp 3 to B 5, climbing a staff in five rows of six"
           xml={touchXml}
-          width={pitchOctWidth}
-          height={pitchOctWidth * aspect(touchXml)}
+          width={combWidth}
+          height={combWidth * aspect(touchXml)}
         />
         {/* The marks over the drawing, the same frame and size; the view above takes their touches. */}
         <SvgXml
           testID="touch-marks"
           style={styles.touchMarks}
           xml={marksXml!}
-          width={pitchOctWidth}
-          height={pitchOctWidth * aspect(touchXml)}
+          width={combWidth}
+          height={combWidth * aspect(touchXml)}
         />
       </View>
-      {refused !== undefined && (
-        <Text testID="touch-toast" style={styles.toast} accessibilityLiveRegion="polite">
-          {AUTOMATIC_TOAST}
-        </Text>
-      )}
     </View>
   ) : (
     <Text testID="touch-turn" style={[styles.instruction, styles.fingering]}>
@@ -983,13 +895,13 @@ export default function PracticeScreen() {
   );
   const stripPicture = touch ? touchPicture : fingeringPicture;
   const transport = (
-    <View style={wide ? styles.transportColumn : [styles.transport, pitchOctRoom && styles.transportSmall]}>
+    <View style={wide ? styles.transportColumn : [styles.transport, combRoom && styles.transportSmall]}>
       <TransportButton
         label={`Passes: ${passesCaption(state.passes)}`}
         icon="passes"
         caption={passesCaption(state.passes)}
         on={state.passes !== null}
-        small={pitchOctRoom}
+        small={combRoom}
         onPress={() => dispatch({ type: 'setPasses', passes: nextPasses })}
       />
       <TransportButton
@@ -997,7 +909,7 @@ export default function PracticeScreen() {
         hint="Hold to go to the first bars"
         icon="back"
         caption="Back"
-        small={pitchOctRoom}
+        small={combRoom}
         onPress={() => dispatch({ type: 'back', bar: barHeard() })}
         onLongPress={() => dispatch({ type: 'toStart' })}
       />
@@ -1006,15 +918,15 @@ export default function PracticeScreen() {
         icon={running ? 'pause' : 'play'}
         caption={running ? 'Pause' : 'Play'}
         large={!wide}
-        small={pitchOctRoom}
+        small={combRoom}
         onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
       />
-      <TransportButton label="Next" icon="next" caption="Next" disabled={atEnd} small={pitchOctRoom} onPress={next} />
+      <TransportButton label="Next" icon="next" caption="Next" disabled={atEnd} small={combRoom} onPress={next} />
       <TransportButton
         label={`Speed ${state.speed}x`}
         glyph={`${state.speed}x`}
         caption="Speed"
-        small={pitchOctRoom}
+        small={combRoom}
         onPress={() => void settings.update({ speed: nextSpeed })}
       />
     </View>
@@ -1800,10 +1712,6 @@ function TransportButton({
   );
 }
 
-/** The toast for a string touched where the octave is automatic (session 91), and how long it stays. */
-export const AUTOMATIC_TOAST = 'The octave is automatic, so the strings are off';
-const TOAST_MS = 2000;
-
 /** The instruction line in Manual Touch, a tap on a note's mode: no pass is played, and Play goes back to Play mode. */
 export const MANUAL_TOUCH = 'Manual Touch: tap any note to hear it, or Play';
 
@@ -1933,18 +1841,8 @@ const styles = StyleSheet.create({
   instructionRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline', gap: 8, paddingHorizontal: PAD },
   instruction: { fontSize: 16, lineHeight: 22, fontStyle: 'italic' },
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
-  pitchOct: { alignItems: 'center' },
+  noteComb: { alignItems: 'center' },
   touchMarks: { position: 'absolute', left: 0, top: 0 },
-  toast: {
-    position: 'absolute',
-    bottom: 8,
-    alignSelf: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: '#323232',
-    color: '#ffffff',
-  },
   graph: { position: 'absolute', top: 0 },
   digit: {
     position: 'absolute',
@@ -1971,7 +1869,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#e8e8e8',
   },
   roundLarge: { width: 64, height: 64, borderRadius: 32 },
-  // With Touch in portrait (session 95): the transport smaller, its padding halved, for the PitchOct's room.
+  // With Touch in portrait (session 95): the transport smaller, its padding halved, for the NoteComb's room.
   transportSmall: { paddingVertical: 6 },
   roundSmall: { width: 40, height: 40, borderRadius: 20 },
   roundLargeSmall: { width: 52, height: 52, borderRadius: 26 },

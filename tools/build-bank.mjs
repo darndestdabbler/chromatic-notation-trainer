@@ -35,7 +35,7 @@ const DEFAULT_SOUNDFONT = "C:/Program Files/MuseScore 4/sound/MS Basic.sf3";
 const INSTRUMENTS = {
   piano: {
     preset: { bank: 0, program: 0, name: "Grand Piano" },
-    keys: every3(39, 96), // every pitch of the PitchOct's strings, C3 (48) to B6 (95), within a semitone of one
+    keys: every3(39, 96), // every pitch of C3 (48) to B6 (95), the NoteComb's F#3 to B5 among them, within a semitone of one
     gain: 5,
     rms: -21,
     title: "Piano",
@@ -55,7 +55,7 @@ const INSTRUMENTS = {
   },
   guitar: {
     preset: { bank: 0, program: 24, name: "Nylon String Guitar" },
-    keys: every3(49, 94), // every pitch of the PitchOct's strings, C3 (48) to B6 (95), within a semitone of one
+    keys: every3(49, 94), // every pitch of C3 (48) to B6 (95), the NoteComb's F#3 to B5 among them, within a semitone of one
     gain: 3,
     rms: -27,
     title: "Guitar",

@@ -89,8 +89,8 @@ export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano } from "
 export type { Instrument, Template } from "./instruments/instrument";
 export { isBlackKey, KEY_COLOURS, keyboardSvg, PRESSED_STROKE } from "./instruments/keyboard";
 export { fretboardSvg, fretPosition, MARK_COLOUR } from "./instruments/fretboard";
-export { PITCH_OCT_STRINGS, pitchOctAt, pitchOctLayout, pitchOctMarks, pitchOctSvg, KITE_SEQUENCE, touchLetters } from "./instruments/touch";
-export type { PitchOct, PitchOctSide, TouchFace } from "./instruments/touch";
+export { KITE_SEQUENCE, touchLetters } from "./instruments/touch";
+export type { TouchFace } from "./instruments/touch";
 export { NOTE_COMB_LOWEST, NOTE_COMB_PULL, noteCombAt, noteCombLayout, noteCombMarks, noteCombSvg } from "./instruments/noteComb";
 export type { NoteComb } from "./instruments/noteComb";
-export { nextNote, relativePitch, scalePitchClasses } from "./instruments/assist";
+export { nextNote, scalePitchClasses } from "./instruments/assist";

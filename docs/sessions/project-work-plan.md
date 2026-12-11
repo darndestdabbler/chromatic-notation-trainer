@@ -116,7 +116,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 102 | One command to start the app on the phone (from the operator's consultation) | no | 2026-12-10 |
 | 103 | The NoteComb laid out and drawn (V13 S1, from the operator's consultation) | no | 2026-12-11 |
 | 104 | Touch's range and the tunes that fit it (V13 S2, from the operator's consultation) | no | 2026-12-11 |
-| 105 | The NoteComb in the app, struck (V13 S3, from the operator's consultation) | — | not declared |
+| 105 | The NoteComb in the app, struck (V13 S3, from the operator's consultation) | no | 2026-12-11 |
 | 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | — | not declared |
 | 107 | The Kite pack without its ledger (V13 S5, from the operator's consultation) | — | not declared |
 | 108 | Demo 14 (V13 S6) | — | not declared |
@@ -804,3 +804,13 @@ Give Touch its own range, the NoteComb's F#3-B5 (NOTE_COMB_LOWEST and the 29 sem
 **Amended after acceptance:**
 
 - 2026-12-11 — step 'touch-range-app': its files: songKeyOf runs on every frame of a song; with Touch's Key chip and readSettings using songKeys, its repeated songIn calls timed out song tests, so songKeys keeps its last answer (claude-code (anthropic, claude-opus-5-5))
+
+### Session 105 — The NoteComb in the app, struck (V13 S3, from the operator's consultation)
+
+**Releasable: no.**
+
+Put the NoteComb on the screen in the PitchOct's place, played in Strike alone, and remove the PitchOct. A new apps/trainer/src/player/noteCombTouches.ts strikes each touch's hexagon's pitch at once from the piano's bank and ends it when the touch lifts, any number held at once, no lockout, a silenced pitch class ignored and each note told to adaptive rhythm as it sounds. With Touch the practice screen draws noteCombSvg at the column's width in portrait and at its portrait width in landscape, noteCombMarks over it (pressed hexagons, the hint on the next note's own hexagon, the buttons' setting dimming and silencing as before), touches found through noteCombAt; the face's extra height is taken from the staff's and the tape's room, so the whole screen still fits 360x640 in portrait. The octave's setting goes from the store and the gear popup (a stored value ignored), the mode's row is hidden until session 106 and any stored mode plays as Strike. Then the PitchOct goes: pitchOctLayout, pitchOctAt, pitchOctSvg, pitchOctMarks, pitchOctWritten and PITCH_OCT_STRINGS from the core's touch.ts (what noteComb.ts uses kept), relativePitch from assist.ts, the app's touches.ts, and their tests; every other mention in packages/, apps/, tools/ and README.md says NoteComb, so the old name is left only in the records.
+
+**Amended after acceptance:**
+
+- 2026-12-11 — step 'note-comb-screen': its files: Next note only silences every hexagon but the next note's own (the plan's words), so noteCombMarks' dimmed and the touches' silent take MIDI pitches rather than pitch classes (claude-code (anthropic, claude-opus-5-5))
