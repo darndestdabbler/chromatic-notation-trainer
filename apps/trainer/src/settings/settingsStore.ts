@@ -3,6 +3,7 @@ import {
   curriculum,
   generateExercise,
   mandolin,
+  NOTE_COMB_LOWEST,
   piano,
   programPlaces,
   seriesGroups,
@@ -12,12 +13,13 @@ import {
   type Instrument,
   type LeadIn,
   type Part,
+  type PitchRange,
   type Place,
   type TouchFace,
 } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
-import { RANGE, SPEEDS, type Rhythm, type Speed } from '@/player/exercisePlayer';
+import { RANGE, songKeys, SPEEDS, type Rhythm, type Speed } from '@/player/exercisePlayer';
 import type { TouchMode } from '@/player/touches';
 
 /** The instruments with their own banks. */
@@ -32,8 +34,14 @@ export const CHOICES: readonly { id: string; name: string }[] = [
   { id: TOUCH, name: 'Touch' },
 ];
 
-/** The instrument a choice plays: the one with that id, else the piano, whose bank, range and keys Touch takes. */
+/** The instrument a choice plays: the one with that id, else the piano, whose bank and keys Touch takes. */
 export const playedInstrument = (id: string): Instrument => INSTRUMENTS.find((i) => i.id === id) ?? piano;
+
+/** Touch's range, the NoteComb's five rows: F#3 to B5, thirty notes. */
+export const TOUCH_RANGE: PitchRange = { lowest: NOTE_COMB_LOWEST, highest: NOTE_COMB_LOWEST + 29 };
+
+/** The range a choice's student plays in, apart from its instrument's own: Touch's for Touch, else none. */
+export const playedRange = (id: string): PitchRange | undefined => (id === TOUCH ? TOUCH_RANGE : undefined);
 
 const TOUCH_FACES: readonly TouchFace[] = ['staff', 'letters', 'heads'];
 
@@ -225,19 +233,21 @@ export function readSettings(text: string | null): Settings {
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
   const keptSong = songs.find((s) => s.id === song && s.after === kept)?.id ?? null;
   const chosen = CHOICES.find((c) => c.id === instrument)?.id ?? piano.id;
-  const played = playedInstrument(chosen);
+  // A part the kept song does not offer is its root; with no song, any part is kept for the next.
+  const keptPart = (keptSong ? songParts(keptSong) : PARTS).includes(songPart as Part)
+    ? (songPart as Part)
+    : DEFAULT_SETTINGS.songPart;
+  // The keys offered: the instrument's in which the kept song and part fit in the range played.
+  const offered = songKeys(keptSong, keptPart, playedInstrument(chosen), playedRange(chosen));
   return {
     mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
     alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
     series: kept,
     song: keptSong,
     group: keptGroup(kept, keptSong, group),
-    // A key the instrument does not offer is its first.
-    songKey: played.keys.includes(songKey as string) ? (songKey as string) : played.keys[0],
-    // A part the kept song does not offer is its root; with no song, any part is kept for the next.
-    songPart: (keptSong ? songParts(keptSong) : PARTS).includes(songPart as Part)
-      ? (songPart as Part)
-      : DEFAULT_SETTINGS.songPart,
+    // A key not offered is the first that is.
+    songKey: offered.includes(songKey as string) ? (songKey as string) : offered[0],
+    songPart: keptPart,
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,

@@ -115,7 +115,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 101 | Write V13's sessions from Demo 13's feedback | no | 2026-12-10 |
 | 102 | One command to start the app on the phone (from the operator's consultation) | no | 2026-12-10 |
 | 103 | The NoteComb laid out and drawn (V13 S1, from the operator's consultation) | no | 2026-12-11 |
-| 104 | Touch's range and the tunes that fit it (V13 S2, from the operator's consultation) | — | not declared |
+| 104 | Touch's range and the tunes that fit it (V13 S2, from the operator's consultation) | no | 2026-12-11 |
 | 105 | The NoteComb in the app, struck (V13 S3, from the operator's consultation) | — | not declared |
 | 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | — | not declared |
 | 107 | The Kite pack without its ledger (V13 S5, from the operator's consultation) | — | not declared |
@@ -794,3 +794,13 @@ Add the NoteComb to the core beside the PitchOct, which the app keeps using unti
 
 - 2026-12-11 — step 'core-notecomb-layout': its files: Reusing touch.ts's SEAM, REACH and polygonDistance, as the step asks, means exporting them from touch.ts (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-11 — step 'core-notecomb-drawing': its files: Reusing touch.ts's head, letters/large-heads drawer, faces and line helpers, as the step asks, means exporting them from touch.ts and loosening their layout parameter to the fields they use (claude-code (anthropic, claude-opus-5-5))
+
+### Session 104 — Touch's range and the tunes that fit it (V13 S2, from the operator's consultation)
+
+**Releasable: no.**
+
+Give Touch its own range, the NoteComb's F#3-B5 (NOTE_COMB_LOWEST and the 29 semitones above it, thirty notes), and fit only the student's part of a song to it. In the core, songIn takes an optional range the student's part must lie in, apart from the instrument's own: every voice is moved by the same whole octaves, those nearest the smallest movement that put the student's part in that range, the app's voice free to lie outside it; a part no octave of which fits is a RangeError naming the song, the key and the part; with no range given every result is unchanged. In the app the player state carries that range for Touch (exercisePlayer.ts, which calls songIn and draws the exercises' span, so it is changed beside the two files the plan names): the exercises' span is clipped to it, songs are moved through it, and the key a song is played in is one of the instrument's keys in which the song and part fit. Touch's choice gives F#3-B5 wherever it took the piano's range -- exercises, songs, the hint's fingering span -- keeping the piano's bank and keys; the Key chip steps only through the keys that fit, and a stored key that does not fit falls to the first that does. The piano and the mandolin are unchanged.
+
+**Amended after acceptance:**
+
+- 2026-12-11 — step 'touch-range-app': its files: songKeyOf runs on every frame of a song; with Touch's Key chip and readSettings using songKeys, its repeated songIn calls timed out song tests, so songKeys keeps its last answer (claude-code (anthropic, claude-opus-5-5))

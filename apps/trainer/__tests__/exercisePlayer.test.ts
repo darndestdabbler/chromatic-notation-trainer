@@ -1,13 +1,18 @@
 import {
   barGroups,
+  curriculum,
   generateExercise,
   mandolin,
   midiNumber,
+  NOTE_COMB_LOWEST,
   piano,
   seriesGroups,
   songIn,
+  songParts,
+  songs,
   type ExerciseParams,
   type Instrument,
+  type Phrase,
 } from '@cnt/core';
 
 import {
@@ -23,6 +28,7 @@ import {
   reached,
   reduce,
   songKeyOf,
+  songKeys,
   songPartOf,
   soundAt,
   spanOf,
@@ -1006,6 +1012,68 @@ test('the rhythm is fixed unless given, and set by setRhythm', () => {
 test("the exercises' span on an instrument is RANGE kept to its range", () => {
   expect(spanOf(piano)).toEqual(RANGE);
   expect(spanOf({ ...piano, range: { lowest: 55, highest: 76 } })).toEqual({ lowest: 60, highest: 76 });
+});
+
+/** Touch's range, F#3 to B5. */
+const COMB = { lowest: NOTE_COMB_LOWEST, highest: NOTE_COMB_LOWEST + 29 };
+const pitchesOf = (bars: Phrase['bars']) => bars.flat().flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
+
+test("with the student's range F#3 to B5 the span is C4 to B5, and every note of each series' groups lies in it", () => {
+  expect(spanOf(piano, COMB)).toEqual({ lowest: 60, highest: 83 });
+  expect(spanOf(piano, undefined)).toEqual(spanOf(piano));
+  for (const series of curriculum.series) {
+    const state = initialState(5, { series: series.id, partRange: COMB });
+    for (const group of groups(state, spanOf(piano, COMB))) {
+      for (const midi of pitchesOf(group.phrase.bars)) {
+        expect(midi).toBeGreaterThanOrEqual(COMB.lowest);
+        expect(midi).toBeLessThanOrEqual(COMB.highest);
+      }
+    }
+  }
+});
+
+test("with the student's range F#3 to B5 every song's part in each key lies in it, moved as songIn moves it", () => {
+  for (const s of songs) {
+    for (const songPart of songParts(s.id)) {
+      expect(songKeys(s.id, songPart, piano, COMB)).toEqual(piano.keys);
+      for (const songKey of piano.keys) {
+        const state = initialState(5, { series: s.after, song: s.id, songKey, songPart, partRange: COMB });
+        const moved = songIn(s.id, songKey, songPart, piano, COMB);
+        const [group] = groups(state, spanOf(piano, COMB));
+        expect(group).toEqual({ phrase: moved.part, bar: 1, melody: moved.melody });
+        for (const midi of pitchesOf(group.phrase.bars)) {
+          expect(midi).toBeGreaterThanOrEqual(COMB.lowest);
+          expect(midi).toBeLessThanOrEqual(COMB.highest);
+        }
+      }
+    }
+  }
+});
+
+test('setInstrument carries the range the student plays in, and leaves none where none is given', () => {
+  const touch = reduce(initialState(5), { type: 'setInstrument', instrument: piano, partRange: COMB });
+  expect(touch.partRange).toEqual(COMB);
+  expect(reduce(touch, { type: 'setInstrument', instrument: mandolin }).partRange).toBeUndefined();
+  expect(initialState(5).partRange).toBeUndefined();
+});
+
+test("songKeys gives the instrument's keys in which the song and part fit: all of them with no song, none where nothing fits", () => {
+  expect(songKeys(null, 'root', mandolin)).toEqual(mandolin.keys);
+  for (const s of songs) {
+    for (const songPart of songParts(s.id)) {
+      expect(songKeys(s.id, songPart, piano)).toEqual(piano.keys);
+      expect(songKeys(s.id, songPart, mandolin)).toEqual(mandolin.keys);
+    }
+  }
+  // Frère Jacques' root and fifth spans seven semitones: six refuse it in every key.
+  expect(songKeys(SONG, 'root-and-fifth', piano, { lowest: 60, highest: 66 })).toEqual([]);
+  // A key kept that does not fit falls to the first that does.
+  const narrow = { lowest: 60, highest: 62 };
+  const fitting = songKeys(SONG, 'root', piano, narrow);
+  expect(fitting.length).toBeGreaterThan(0);
+  expect(fitting.length).toBeLessThan(piano.keys.length);
+  const unfit = piano.keys.find((k) => !fitting.includes(k))!;
+  expect(songKeyOf(initialState(5, { series: 3, song: SONG, songKey: unfit, partRange: narrow }))).toBe(fitting[0]);
 });
 
 test('an adaptive Your turn has no clock: nothing in its timeline, no count-in, its first note lit and the playhead at it', () => {

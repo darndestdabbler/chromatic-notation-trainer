@@ -5,6 +5,7 @@ import {
   majorKey,
   mandolin,
   midiNumber,
+  NOTE_COMB_LOWEST,
   parsePhrase,
   piano,
   printPhrase,
@@ -300,6 +301,70 @@ test("songIn moves the song least: unmoved in its own key when it fits, and as m
     name: "RangeError",
     message: /fits no octave/,
   });
+});
+
+/** The NoteComb's range, F#3 to B5: NOTE_COMB_LOWEST and the 29 semitones above it. */
+const COMB = { lowest: NOTE_COMB_LOWEST, highest: NOTE_COMB_LOWEST + 29 };
+
+test("songIn with F#3 to B5 fits every song in every one of piano's keys and every part it offers, the student's part inside, every voice moved alike", () => {
+  assert.deepEqual(COMB, { lowest: 54, highest: 83 });
+  for (const s of songs) {
+    const written = song(s.id);
+    for (const key of piano.keys) {
+      const interval = (tonicSemitones(key) - tonicSemitones(s.key) + 12) % 12;
+      for (const part of songParts(s.id)) {
+        const where = `${s.id} in ${key}, ${part}`;
+        const moved = songIn(s.id, key, part, piano, COMB);
+        const [app, student] =
+          part === "melody" ? [written.parts.roots!, written.melody] : [written.melody, written.parts[part]!];
+        notes(moved.part).forEach((n) => {
+          const midi = midiNumber(n.pitch!);
+          assert.ok(midi >= COMB.lowest && midi <= COMB.highest, `${where}: ${midi} outside F#3 to B5`);
+        });
+        const shifts = new Set<number>();
+        for (const [after, before] of [
+          [moved.part, student],
+          [moved.melody, app],
+        ] as const) {
+          const was = notes(before);
+          notes(after).forEach((n, i) => shifts.add(midiNumber(n.pitch!) - midiNumber(was[i].pitch!)));
+        }
+        assert.equal(shifts.size, 1, `${where}: one shift, got ${[...shifts].join(", ")}`);
+        const [shift] = shifts;
+        assert.equal(((shift % 12) + 12) % 12, interval, `${where}: shift ${shift}`);
+      }
+    }
+  }
+});
+
+test("songIn with a range moves the song least while the student's part alone lies in it, the app's voice wherever that puts it", () => {
+  const written = song("frere-jacques");
+  const midis = (phrase: Phrase) => notes(phrase).map((n) => midiNumber(n.pitch!));
+  // The root part is C3 alone; the range from C4 needs it an octave up, the melody with it, above the range.
+  const moved = songIn("frere-jacques", "C", "root", piano, { lowest: 60, highest: 64 });
+  assert.deepEqual(midis(moved.part), midis(written.parts.root!).map((m) => m + 12));
+  assert.deepEqual(midis(moved.melody), midis(written.melody).map((m) => m + 12));
+  assert.ok(Math.max(...midis(moved.melody)) > 64);
+});
+
+test("songIn of a part spanning more than the range is a RangeError naming the song, the key and the part", () => {
+  // Frère Jacques' root and fifth spans C3 to G3, seven semitones: a range of six refuses it.
+  assert.throws(() => songIn("frere-jacques", "C", "root-and-fifth", piano, { lowest: 60, highest: 66 }), {
+    name: "RangeError",
+    message: /"frere-jacques" in C, its "root-and-fifth" part, fits no octave/,
+  });
+});
+
+test("songIn with no range gives what it gave without one", () => {
+  for (const s of songs) {
+    for (const instrument of [piano, mandolin]) {
+      for (const key of instrument.keys) {
+        for (const part of songParts(s.id)) {
+          assert.deepEqual(songIn(s.id, key, part, instrument, undefined), songIn(s.id, key, part, instrument));
+        }
+      }
+    }
+  }
 });
 
 test("songIn spells F major's fourth as b-flat", () => {

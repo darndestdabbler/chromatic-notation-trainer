@@ -84,6 +84,7 @@ import {
   reached,
   reduce,
   songKeyOf,
+  songKeys,
   songPartOf,
   soundAt,
   spanOf,
@@ -100,6 +101,7 @@ import {
   isGotIt,
   placeLabel,
   playedInstrument,
+  playedRange,
   settings,
   TOUCH,
   TOUCH_BUTTONS,
@@ -193,8 +195,9 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 export default function PracticeScreen() {
   const stored = useSettings();
   const { pack } = usePack();
-  // The instrument played: Touch plays as the piano, its bank, range and keys.
+  // The instrument played: Touch plays as the piano, its bank and keys, in its own range, F#3 to B5.
   const instrument = playedInstrument(stored.instrument);
+  const partRange = playedRange(stored.instrument);
   const touch = stored.instrument === TOUCH;
   const choice = CHOICES.find((c) => c.id === stored.instrument) ?? instrument;
   // The rhythm is offered with Touch alone (session 92): the piano and the mandolin keep time on the clock.
@@ -216,6 +219,7 @@ export default function PracticeScreen() {
       // The kept group is the program's place; à la carte starts on its exercise's first.
       group: stored.mode === 'program' ? stored.group : 0,
       instrument,
+      partRange,
       songKey: stored.songKey,
       songPart: stored.songPart,
     }),
@@ -251,13 +255,14 @@ export default function PracticeScreen() {
   const column = regions ? regions.staff.width : Math.min(windowSize.width, COLUMN_PIXELS);
   const height = view?.height ?? windowSize.height;
 
-  // The exercises' range, kept to what the instrument plays, so every note has a fingering; the keyboard spans it.
-  const span = useMemo(() => spanOf(instrument), [instrument]);
+  // The exercises' range, kept to what the instrument plays, so every note has a fingering, and to Touch's range;
+  // the keyboard spans it.
+  const span = useMemo(() => spanOf(instrument, partRange), [instrument, partRange]);
   // Every exercise, the program's series and their scale cards too, is drawn from the span: each scale from C4.
   const range = span;
   const groups = useMemo(
     () => playerGroups(state, range),
-    [state.mode, state.params, state.series, state.song, state.songKey, state.songPart, state.instrument, state.seed, range],
+    [state.mode, state.params, state.series, state.song, state.songKey, state.songPart, state.instrument, state.partRange, state.seed, range],
   );
   const group = groups[state.group];
   const phrase = group.phrase;
@@ -451,13 +456,15 @@ export default function PracticeScreen() {
   // keeps it suspended until the page is touched: the port resumes it on the first touch.
   useEffect(() => audioApiPort.prime(), []);
 
-  // A new instrument can mean a new exercise (a song moved to its range and keys) and always a new bank: pause,
-  // which ends the pass scheduled with the old one.
+  // A new instrument, or Touch for the piano, can mean a new exercise (a song moved to its range and keys) and a new
+  // bank: pause, which ends the pass scheduled with the old one.
   useEffect(() => {
     dispatch({ type: 'pause' });
-    if (instrument !== state.instrument) dispatch({ type: 'setInstrument', instrument });
+    if (instrument !== state.instrument || partRange !== state.partRange) {
+      dispatch({ type: 'setInstrument', instrument, partRange });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [instrument.id]);
+  }, [stored.instrument]);
 
   // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
   useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
@@ -590,9 +597,14 @@ export default function PracticeScreen() {
     ? `${song.title} · ${groupInWords(groups, state.group).replace(/^B/, 'b')}`
     : groupInWords(groups, state.group, alaCarte ? undefined : series.id);
   const songKey = songKeyOf(state);
-  const nextKey = instrument.keys[(instrument.keys.indexOf(songKey) + 1) % instrument.keys.length];
-  // The Part chip steps on through the parts the song offers, in its order.
+  // The Part chip steps on through the parts the song offers, in its order; the Key chip through the keys in which the
+  // song and part fit.
   const songPart = songPartOf(state);
+  const fitting = useMemo(
+    () => songKeys(song?.id ?? null, songPart, instrument, partRange),
+    [song, songPart, instrument, partRange],
+  );
+  const nextKey = fitting[(fitting.indexOf(songKey) + 1) % fitting.length];
   const offered = song ? songParts(song.id) : [songPart];
   const nextPart = offered[(offered.indexOf(songPart) + 1) % offered.length];
   /** Out of the scale card into its series from its first group, which the player follows. */

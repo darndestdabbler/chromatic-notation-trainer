@@ -92,6 +92,8 @@ export interface PlayerState {
   songPart: Part;
   /** The instrument a song is moved for: its range and keys decide the song's octave and keys. */
   instrument: Instrument;
+  /** The range the student plays in, apart from the instrument's own (Touch's), else none: the exercises and a song's part lie in it. */
+  partRange?: PitchRange;
   seed: number;
   /** The passes of the group played so far: so the pass being played, from 0. */
   played: number;
@@ -153,7 +155,7 @@ export type Action =
   | { type: 'setParams'; params: ExerciseParams }
   | { type: 'setSongKey'; key: string }
   | { type: 'setSongPart'; part: Part }
-  | { type: 'setInstrument'; instrument: Instrument };
+  | { type: 'setInstrument'; instrument: Instrument; partRange?: PitchRange };
 
 /**
  * The written range exercises are drawn from: C4 to C6, two octaves centred
@@ -161,11 +163,14 @@ export type Action =
  */
 export const RANGE: PitchRange = { lowest: 60, highest: 84 };
 
-/** The exercises' range on an instrument: RANGE kept to what it plays, so every note has a fingering. */
-export function spanOf(instrument: Instrument): PitchRange {
+/**
+ * The exercises' range on an instrument: RANGE kept to what it plays, so every note has a fingering, and to the
+ * range the student plays in where one is given.
+ */
+export function spanOf(instrument: Instrument, partRange: PitchRange = instrument.range): PitchRange {
   return {
-    lowest: Math.max(RANGE.lowest, instrument.range.lowest),
-    highest: Math.min(RANGE.highest, instrument.range.highest),
+    lowest: Math.max(RANGE.lowest, instrument.range.lowest, partRange.lowest),
+    highest: Math.min(RANGE.highest, instrument.range.highest, partRange.highest),
   };
 }
 
@@ -180,7 +185,8 @@ const EPSILON = 1e-9;
  * unless given), with the click off unless turned on and a full bar's
  * count-in unless given, in the given rhythm (fixed unless given); a song in
  * the given key and part (the instrument's first key and the root unless
- * given) on the given instrument (the piano unless given).
+ * given) on the given instrument (the piano unless given), the student
+ * playing in the given range (the instrument's unless given).
  */
 export function initialState(
   seed: number,
@@ -195,6 +201,7 @@ export function initialState(
     song = null,
     group = 0,
     instrument = piano,
+    partRange,
     songKey = instrument.keys[0],
     songPart = 'root',
   }: {
@@ -208,6 +215,7 @@ export function initialState(
     song?: string | null;
     group?: number;
     instrument?: Instrument;
+    partRange?: PitchRange;
     songKey?: string;
     songPart?: Part;
   } = {},
@@ -223,6 +231,7 @@ export function initialState(
     songKey,
     songPart,
     instrument,
+    partRange,
     seed,
     played: 0,
     passes: null,
@@ -239,9 +248,42 @@ export function initialState(
 /** Nothing lit. */
 const UNLIT = { head: null, melodyHead: null };
 
-/** The song's key on the state's instrument: the kept key if the instrument offers it, else its first. */
+/**
+ * The instrument's keys in which the song with its id and the part fit, the part in `partRange` where one is given:
+ * all of them with no song.
+ */
+export function songKeys(song: string | null, part: Part, instrument: Instrument, partRange?: PitchRange): string[] {
+  return song ? [...fittingKeys(song, part, instrument, partRange)] : [...instrument.keys];
+}
+
+/** A function keeping its last answer for the same arguments, by identity: a song's are asked for on every frame. */
+function lastOf<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
+  let last: { args: A; answer: R } | undefined;
+  return (...args) => {
+    if (!last || args.length !== last.args.length || args.some((a, i) => a !== last!.args[i])) {
+      last = { args, answer: fn(...args) };
+    }
+    return last.answer;
+  };
+}
+
+const fittingKeys = lastOf((song: string, part: Part, instrument: Instrument, partRange?: PitchRange) =>
+  instrument.keys.filter((key) => {
+    try {
+      movedSong(song, key, part, instrument, partRange);
+      return true;
+    } catch {
+      return false;
+    }
+  }),
+);
+
+/** songIn, its last song kept. */
+const movedSong = lastOf(songIn);
+
+/** The song's key on the state's instrument: the kept key if the song and part fit in it, else the first that does. */
 export function songKeyOf(state: PlayerState): string {
-  const { keys } = state.instrument;
+  const keys = songKeys(state.song, songPartOf(state), state.instrument, state.partRange);
   return keys.includes(state.songKey) ? state.songKey : keys[0];
 }
 
@@ -322,7 +364,7 @@ function act(state: PlayerState, action: Action): PlayerState {
       // The note waited for, alone, moves it on; anything else changes nothing.
       const { head } = state;
       if (!playing(state) || !adaptive(state) || head === null) return state;
-      if (action.midis.length !== 1 || action.midis[0] !== soundAt(state, spanOf(state.instrument), head)) return state;
+      if (action.midis.length !== 1 || action.midis[0] !== soundAt(state, spanOf(state.instrument, state.partRange), head)) return state;
       const notes = struck(state);
       const at = notes.findIndex((n) => n.cursor.bar === head.bar && n.cursor.note === head.note);
       const next = notes[at + 1];
@@ -352,7 +394,7 @@ function act(state: PlayerState, action: Action): PlayerState {
     case 'setSongPart':
       return { ...state, songPart: action.part, ...UNLIT, ...again(state) };
     case 'setInstrument':
-      return { ...state, instrument: action.instrument, ...UNLIT, ...again(state) };
+      return { ...state, instrument: action.instrument, partRange: action.partRange, ...UNLIT, ...again(state) };
   }
 }
 
@@ -375,7 +417,7 @@ function ended(state: PlayerState): PlayerState {
  * its start in beats from the group's first bar.
  */
 function struck(state: PlayerState): { cursor: Cursor; beat: number }[] {
-  const { time, bars } = heard(state, spanOf(state.instrument)).phrase;
+  const { time, bars } = heard(state, spanOf(state.instrument, state.partRange)).phrase;
   const notes: { cursor: Cursor; beat: number }[] = [];
   let elapsed = duration(0, 1);
   let tied = false;
@@ -434,7 +476,7 @@ function count(state: PlayerState): number {
 export function groups(state: PlayerState, range: PitchRange): Group[] {
   if (state.mode === 'a-la-carte') return barGroups(generateExercise(state.params, state.seed, range));
   if (!state.song) return seriesGroups(state.series, state.seed, range);
-  const { part, melody } = songIn(state.song, songKeyOf(state), songPartOf(state), state.instrument);
+  const { part, melody } = movedSong(state.song, songKeyOf(state), songPartOf(state), state.instrument, state.partRange);
   return [{ phrase: part, bar: 1, melody }];
 }
 

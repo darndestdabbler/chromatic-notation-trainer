@@ -1,4 +1,4 @@
-import { mandolin, piano } from '@cnt/core';
+import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, songIn, songParts, songs } from '@cnt/core';
 
 import {
   CHOICES,
@@ -7,12 +7,14 @@ import {
   isGotIt,
   placeLabel,
   playedInstrument,
+  playedRange,
   readSettings,
   settingsStore,
   TOUCH,
   TOUCH_BUTTONS,
   TOUCH_MODES,
   TOUCH_OCTAVES,
+  TOUCH_RANGE,
   TOUCH_RHYTHMS,
   type KeyValueStorage,
 } from '../src/settings/settingsStore';
@@ -157,6 +159,35 @@ test("under Touch a song key is checked against the piano's keys", () => {
   expect(offered).toMatchObject({ instrument: TOUCH, songKey: piano.keys[1] });
   const other = mandolin.keys.find((k) => !piano.keys.includes(k))!;
   expect(readSettings(JSON.stringify({ instrument: TOUCH, songKey: other })).songKey).toBe(piano.keys[0]);
+});
+
+test("Touch plays in F#3 to B5, the NoteComb's thirty notes from NOTE_COMB_LOWEST; the piano and the mandolin in their own ranges", () => {
+  expect(TOUCH_RANGE).toEqual({ lowest: NOTE_COMB_LOWEST, highest: NOTE_COMB_LOWEST + 29 });
+  expect(TOUCH_RANGE).toEqual({ lowest: 54, highest: 83 });
+  expect(playedRange(TOUCH)).toBe(TOUCH_RANGE);
+  expect(playedRange('piano')).toBeUndefined();
+  expect(playedRange('mandolin')).toBeUndefined();
+});
+
+test("under Touch every bundled song keeps each of the piano's keys with each part, the part in F#3 to B5; a key not offered falls to the first that is", () => {
+  for (const s of songs) {
+    for (const songPart of songParts(s.id)) {
+      for (const songKey of piano.keys) {
+        const stored = { instrument: TOUCH, series: s.after, song: s.id, songKey, songPart };
+        expect(readSettings(JSON.stringify(stored))).toMatchObject({ song: s.id, songKey, songPart });
+        const part = songIn(s.id, songKey, songPart, piano, TOUCH_RANGE).part.bars.flat();
+        const midis = part.flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
+        expect(Math.min(...midis)).toBeGreaterThanOrEqual(TOUCH_RANGE.lowest);
+        expect(Math.max(...midis)).toBeLessThanOrEqual(TOUCH_RANGE.highest);
+      }
+      const unoffered = { instrument: TOUCH, series: s.after, song: s.id, songKey: 'Eb', songPart };
+      expect(readSettings(JSON.stringify(unoffered)).songKey).toBe(piano.keys[0]);
+    }
+  }
+  // With the piano the same keys are kept, as before.
+  for (const songKey of piano.keys) {
+    expect(readSettings(JSON.stringify({ series: 3, song: 'frere-jacques', songKey })).songKey).toBe(songKey);
+  }
 });
 
 test("update keeps the song after series 3, its group, key and part, and a restart restores them", async () => {

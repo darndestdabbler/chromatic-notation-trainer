@@ -26,6 +26,7 @@ import {
   type ExerciseParams,
   type Part,
   type Phrase,
+  type PitchRange,
 } from '@cnt/core';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -34,7 +35,16 @@ import { Dimensions, StyleSheet } from 'react-native';
 import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
 import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE } from '../src/audio/soundBank';
-import { initialState, practice, reduce, timeline, type PlayerState, type Speed } from '../src/player/exercisePlayer';
+import {
+  groups as groupsOf,
+  initialState,
+  practice,
+  reduce,
+  spanOf,
+  timeline,
+  type PlayerState,
+  type Speed,
+} from '../src/player/exercisePlayer';
 import PracticeScreen, {
   AUTOMATIC_TOAST,
   COLUMN_PIXELS,
@@ -57,7 +67,14 @@ import { landscapeRegions } from '../src/layout/landscape';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
-import { DEFAULT_SETTINGS, placeLabel, settings, type TouchButtons, type TouchOctave } from '../src/settings/settingsStore';
+import {
+  DEFAULT_SETTINGS,
+  placeLabel,
+  settings,
+  TOUCH_RANGE,
+  type TouchButtons,
+  type TouchOctave,
+} from '../src/settings/settingsStore';
 import type { TouchMode } from '../src/player/touches';
 
 jest.mock('../src/audio/audioApiPort', () => ({
@@ -4034,3 +4051,119 @@ function lineEnd(id: number, end: 'left' | 'right') {
   const touch = event.nativeEvent.changedTouches[0];
   return { nativeEvent: { changedTouches: [{ ...touch, locationX: touch.locationX + (lineWidth - 10) * (width / frame) }] } };
 }
+
+// ---- Touch's range, F#3 to B5 (session 104) ---------------------------------
+
+/** The span Touch's exercises are drawn from: RANGE kept to F#3 to B5, so C4 to B5. */
+const TOUCH_SPAN = spanOf(piano, TOUCH_RANGE);
+/** The plays of a state's pass on the piano, its exercise drawn from a span: each sound at its time, at its rate. */
+const notePlays = (state: PlayerState, span: PitchRange) =>
+  timeline(state, piano, span).flatMap(({ sound, at }) =>
+    sound?.kind === 'note'
+      ? [[...Object.values(bankSample('piano', sound.midi)), at]]
+      : sound?.kind === 'click'
+        ? [[CLICK_SAMPLE, sound.accent ? ACCENT_RATE : 1, at]]
+        : [],
+  );
+/** The plays the screen has made. */
+const notesPlayed = () => rounded(play.mock.calls);
+/** The heads a phrase's scene draws in Oval-4-369, every line's: what the score shows of its notes. */
+const sceneHeads = (phrase: Phrase) =>
+  phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines.flatMap((l) => l.heads).length;
+/** Whether every MIDI number lies in F#3 to B5. */
+const inTouchRange = (midis: number[]) => midis.every((m) => m >= TOUCH_RANGE.lowest && m <= TOUCH_RANGE.highest);
+
+test.each(curriculum.series.map((s) => [s.id] as const))(
+  "with Touch series %i's first group lies in F#3 to B5, its score drawn with every note Listen sounds; with the piano it is as before",
+  async (series) => {
+    for (const instrument of ['touch', 'piano'] as const) {
+      await onWindow(PORTRAIT, async () => {
+        await act(() => settings.update({ instrument, series, song: null, group: 0 }));
+        await renderPractice();
+        const span = instrument === 'touch' ? TOUCH_SPAN : RANGE;
+        const state = initialState(SEED, { series, partRange: instrument === 'touch' ? TOUCH_RANGE : undefined });
+        const { phrase } = seriesGroups(series, SEED, span)[0];
+        const pitches = pitchesOf(phrase.bars);
+        if (instrument === 'touch') expect({ series, inRange: inTouchRange(pitches) }).toEqual({ series, inRange: true });
+        // The score draws the group's notes, and Listen sounds them, after its count-in.
+        expect({ series, heads: measure().heads.length }).toEqual({ series, heads: sceneHeads(phrase) });
+        await press('Play');
+        const first = notePlays(reduce(state, { type: 'play' }), span);
+        expect(notesPlayed().slice(0, first.length)).toEqual(rounded(first));
+        await press('Pause');
+        await screen.unmount();
+      });
+    }
+  },
+);
+
+test.each(songs.map((song) => [song.title, song] as const))(
+  "with Touch %s's part lies in F#3 to B5 in each of the piano's keys and each part, the tape drawing the part Listen sounds",
+  async (_, song) => {
+    await onWindow(PORTRAIT, async () => {
+      for (const songKey of piano.keys) {
+        for (const songPart of songParts(song.id)) {
+          const where = `${song.id} in ${songKey}, ${songPart}`;
+          await act(() =>
+            settings.update({ instrument: 'touch', series: song.after, song: song.id, group: 0, songKey, songPart }),
+          );
+          await renderPractice();
+          expect(button(`Key: ${songKey}`)).toBeTruthy();
+          const moved = songInCore(song.id, songKey, songPart, piano, TOUCH_RANGE);
+          const part = pitchesOf(moved.part.bars);
+          expect({ where, inRange: inTouchRange(part) }).toEqual({ where, inRange: true });
+          // The tape draws the part's notes; Listen sounds the part and the app's voice.
+          expect({ where, heads: measure('tape-line').heads.length }).toEqual({ where, heads: sceneHeads(moved.part) });
+          await press('Play');
+          const state = initialState(SEED, {
+            series: song.after,
+            song: song.id,
+            songKey,
+            songPart,
+            partRange: TOUCH_RANGE,
+          });
+          const first = notePlays(reduce(state, { type: 'play' }), TOUCH_SPAN);
+          expect({ where, plays: notesPlayed().slice(0, first.length) }).toEqual({ where, plays: rounded(first) });
+          await press('Pause');
+          await screen.unmount();
+          play.mockClear();
+        }
+      }
+    });
+  },
+);
+
+test("with Touch the Key chip steps through the piano's keys a song and part fit in, C, G and F; with the piano the same", async () => {
+  for (const instrument of ['touch', 'piano'] as const) {
+    await act(() =>
+      settings.update({ instrument, series: 17, song: 'ode-to-joy', group: 0, songKey: 'C', songPart: 'roots' }),
+    );
+    await renderPractice();
+    for (const [from, to] of [['C', 'G'], ['G', 'F'], ['F', 'C']]) {
+      await press(`Key: ${from}`);
+      expect(settings.get().songKey).toBe(to);
+    }
+    await screen.unmount();
+  }
+});
+
+test("with the piano a song is moved as before, its app's voice and part in the piano's range", async () => {
+  for (const song of songs) {
+    for (const songKey of piano.keys) {
+      await act(() =>
+        settings.update({ instrument: 'piano', series: song.after, song: song.id, group: 0, songKey, songPart: 'root' }),
+      );
+      await renderPractice();
+      await press('Play');
+      const state = initialState(SEED, { series: song.after, song: song.id, songKey });
+      const first = notePlays(reduce(state, { type: 'play' }), RANGE);
+      expect(notesPlayed().slice(0, first.length)).toEqual(rounded(first));
+      const moved = songInCore(song.id, songKey, 'root', piano);
+      expect(state.partRange).toBeUndefined();
+      expect(groupsOf(state, RANGE)).toEqual([{ phrase: moved.part, bar: 1, melody: moved.melody }]);
+      await press('Pause');
+      await screen.unmount();
+      play.mockClear();
+    }
+  }
+});

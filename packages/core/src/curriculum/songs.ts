@@ -5,6 +5,7 @@
 import { parsePhrase } from "../music/lilypond";
 import { midiNumber, STEP_SEMITONES, type Phrase, type Pitch, type Step } from "../music/phrase";
 import type { Instrument } from "../instruments/instrument";
+import type { PitchRange } from "./generator";
 import { majorKey } from "./key";
 
 /**
@@ -152,12 +153,19 @@ const STEPS: Step[] = ["c", "d", "e", "f", "g", "a", "b"];
  * part: `melody` the app's voice, the song's melody, or for the `melody` part
  * its roots; `part` the student's. Every voice is moved by the interval from
  * the song's key up to `key`, then by the whole octaves that move it least
- * while all the song's voices stay in the instrument's range, each pitch
- * spelled on its moved step. A RangeError naming an unknown id, a key the
- * instrument does not offer, a part the song does not offer, or a song no
- * octave of which fits.
+ * while all the song's voices stay in the instrument's range, or, given
+ * `range`, while the student's part alone lies in it, the app's voice heard
+ * wherever that puts it; each pitch spelled on its moved step. A RangeError
+ * naming an unknown id, a key the instrument does not offer, a part the song
+ * does not offer, or the song, key and part where no octave fits.
  */
-export function songIn(id: string, key: string, part: Part, instrument: Instrument): { melody: Phrase; part: Phrase } {
+export function songIn(
+  id: string,
+  key: string,
+  part: Part,
+  instrument: Instrument,
+  range?: PitchRange,
+): { melody: Phrase; part: Phrase } {
   const written = song(id);
   if (!instrument.keys.includes(key)) {
     throw new RangeError(`"${key}" is not one of ${instrument.name}'s keys: ${instrument.keys.join(", ")}`);
@@ -170,16 +178,22 @@ export function songIn(id: string, key: string, part: Part, instrument: Instrume
   const steps = mod(STEPS.indexOf(to.tonic.step) - STEPS.indexOf(from.step), 7);
   const semitones = mod(STEP_SEMITONES[to.tonic.step] + to.tonic.alter - STEP_SEMITONES[from.step] - from.alter, 12);
 
-  const voices = [written.melody, ...Object.values(written.parts)];
+  const app = part === "melody" ? written.parts.roots! : written.melody;
+  const student = part === "melody" ? written.melody : written.parts[part]!;
+  // The voices that must fit: given a range, the student's part alone; else every voice in the instrument's range.
+  const voices = range ? [student] : [written.melody, ...Object.values(written.parts)];
   const midis = voices.flatMap((v) => v.bars.flat()).flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
   const low = Math.min(...midis) + semitones;
   const high = Math.max(...midis) + semitones;
-  const { lowest, highest } = instrument.range;
+  const { lowest, highest } = range ?? instrument.range;
   // The octaves at which the song fits, and of them the one nearest the
   // smallest movement: up the interval, or down when that is shorter.
   const fewest = Math.ceil((lowest - low) / 12);
   const most = Math.floor((highest - high) / 12);
-  if (fewest > most) throw new RangeError(`"${id}" in ${key} fits no octave of ${instrument.name}'s range`);
+  if (fewest > most) {
+    const within = range ? `${lowest} to ${highest}` : `${instrument.name}'s range`;
+    throw new RangeError(`"${id}" in ${key}, its "${part}" part, fits no octave of ${within}`);
+  }
   const octave = Math.min(Math.max(semitones > 6 ? -1 : 0, fewest), most);
 
   const movePitch = (pitch: Pitch): Pitch => {
@@ -192,9 +206,7 @@ export function songIn(id: string, key: string, part: Part, instrument: Instrume
     key: to,
     bars: phrase.bars.map((bar) => bar.map((note) => (note.pitch ? { ...note, pitch: movePitch(note.pitch) } : note))),
   });
-  return part === "melody"
-    ? { melody: move(written.parts.roots!), part: move(written.melody) }
-    : { melody: move(written.melody), part: move(written.parts[part]!) };
+  return { melody: move(app), part: move(student) };
 }
 
 function mod(n: number, m: number): number {
