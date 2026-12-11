@@ -112,7 +112,15 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 98 | The Real Staff PitchOct (V12 S4, from the operator's consultation) | no | 2026-12-09 |
 | 99 | The compact portrait screen (V12 S5, from the operator's review of session 98) | no | 2026-12-09 |
 | 100 | Demo 13 (V12 S6) | no | 2026-12-09 |
-| 101 | Write V13's sessions from Demo 13's feedback | — | not declared |
+| 101 | Write V13's sessions from Demo 13's feedback | no | 2026-12-10 |
+| 102 | One command to start the app on the phone (from the operator's consultation) | — | not declared |
+| 103 | The NoteComb laid out and drawn (V13 S1, from the operator's consultation) | — | not declared |
+| 104 | Touch's range and the tunes that fit it (V13 S2, from the operator's consultation) | — | not declared |
+| 105 | The NoteComb in the app, struck (V13 S3, from the operator's consultation) | — | not declared |
+| 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | — | not declared |
+| 107 | The Kite pack without its ledger (V13 S5, from the operator's consultation) | — | not declared |
+| 108 | Demo 14 (V13 S6) | — | not declared |
+| 109 | Write V14's sessions from Demo 14's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -759,3 +767,9 @@ Session 99 makes the portrait practice screen fit a 360x640 window without scrol
 **Releasable: no.**
 
 Write Demo 13 (V12 S6). docs/planning/feedback.md gains a dated '## Demo 13 (2026-12-09)' heading in Demo 12's style: what it shows from sessions 95-99 (the rhythm graph gone with Touch in portrait, the transport tightened and the PitchOct's rows taller and spaced (95); every bank levelled to one loudness and the automatic octave relative to the last note, in every pass and when stopped (96); the pack's retired line settings confirmed unread, every line drawn as the engine draws it (97); the PitchOct's twelve buttons as tilted hexagons on one real staff of the pack, each head at its true height with its ledgers, the seams and empty corners, the strum line a wide grey band (98); the compact portrait screen, one description line with a gear popup in place of the title and banner, and the transport's icons drawn as SVG (99)); how to run it from apps/trainer on the web and on the Samsung; what to look at; what to measure; and the Form App paragraph pointing to the form, to be completed and saved before session 101. docs/planning/feedback/demo-13.form.json, laid out as demo-12.form.json is and valid against the Form App's schemas/form-schema.json, is the only form of this demo: eighteen targeted tests, each **Do** first saying how to set the app up (the instrument chip, Touch, and each list entry by its exact name on the screen) and then what to do -- the rhythm bar gone with Touch and still there with the piano; the hexagons with each head on its staff as in the score in each of the four packs; Kite-4-369's ledgers as the pack draws them, in the score and on the PitchOct; the strum line told apart from the staff's lines; a tap in a seam and in an empty corner; B4 C5 D5 C5 B4 even in sound on the piano and in Strike; Automatic in free play across B and C; Strike, Pluck and Strum one test each; the lockout; the buttons' settings; the octave's; the hint in Listen; the pass's words tapped; a tune in Adaptive rhythm; the description line and gear popup; the transport's drawn icons -- then the measurements (tap to sound on the phone from the About screen after ten notes on the PitchOct; drift with the Metronome) and the closing questions (Hinted or Automatic as a beginner's start; the hexagons as they are or with a wider gap between the thumbs; three strings or four; landscape wanted or not; the change that matters most; anything else). README.md's table of slices is brought up to date: V12 the PitchOct's fixes and its real staff, ending with Demo 13; V13 the instruments; V14 the program files; V15 the release, with the README's other mentions of the release's slice following to V15.
+
+### Session 101 — Write V13's sessions from Demo 13's feedback
+
+**Releasable: no.**
+
+Record Demo 13's feedback. The form, docs/planning/feedback/demo-13.form.json, came back blank (status "blank", no answers), and the operator, after an overhaul of the app, deferred any further feedback until the instrument is fixed: the NoteComb of sessions 103-107, which Demo 14 (session 108) tests with its measurements and closing questions. Under the rule that a form left blank is recorded as blank and changes nothing, this session writes, under Demo 13's heading in docs/planning/feedback.md, that the form was not filled in and why, and records in docs/planning/solution-plan.md that nothing was answered or measured (latency and drift still unmeasured), that the PitchOct's tests and questions about the strings, the octave's settings, the lockout and Strum fall away with it, and that no session of 103-109 is changed and nothing is left for session 109 to place. It appends no session and changes nothing else.

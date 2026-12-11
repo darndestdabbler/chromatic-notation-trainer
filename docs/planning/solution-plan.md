@@ -1810,6 +1810,28 @@ Configurator (107), Demo 14 (108) and V14's plan session (109). The
 instruments are V14, the program files V15 and the release V16. Session
 101 reads Demo 13's form into those sessions and appends none.
 
+### Demo 13's feedback (2026-12-10, session 101)
+
+Demo 13's form (`docs/planning/feedback/demo-13.form.json`) came back
+blank: no test, measurement or closing question was answered. The
+operator, having overhauled the app since, deferred any further feedback
+until the instrument is fixed, so the form changes nothing.
+
+- **Lapsed with the PitchOct.** Its tests and closing questions on the
+  strings (three or four), the octave's settings (*Hinted* or
+  *Automatic* for a beginner), the lockout and *Strum* as a mode are not
+  asked again: the NoteComb has none of them.
+- **Asked again on Demo 14's form, or not at all.** The compact screen,
+  the transport, the hexagons, the packs and the measurements are tested
+  on the NoteComb as session 108 already lists them; nothing is added to
+  it.
+- **Measured.** Nothing: tap to sound and drift, on the phone and on the
+  web, still stand unmeasured, and Demo 14 asks for them with touch to
+  sound in *Pluck/Strum*.
+
+What changed: no session of 103–109 is changed, none is appended, and
+nothing is left for session 109 to place in V14.
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):

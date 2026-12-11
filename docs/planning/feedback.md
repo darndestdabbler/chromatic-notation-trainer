@@ -1723,3 +1723,12 @@ as needed), press **Mark Feedback as Complete**, and save the completed
 copy over the form in the repository, or say where it was saved, before
 session 101, which reads it and writes its summary under this heading.
 
+**Not run as a form.**
+Demo 13's form was left blank: its `status` is still `"blank"`, and no
+test, measurement or closing question has an answer. The operator
+(2026-12-10, in session 101), having overhauled the app since, deferred
+any further feedback until the instrument is fixed: the PitchOct gives
+way to the NoteComb (sessions 103–107), and the next feedback is Demo
+14's form on it (session 108). Tap to sound and drift, on the phone and
+on the web, are still unmeasured.
+
