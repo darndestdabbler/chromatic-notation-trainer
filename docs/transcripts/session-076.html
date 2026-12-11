@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 076 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 076 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T18:44:23.134Z by dabbler-ai-router 3.42.2 at 0b27fd257a59df90547a8f9918bd2a1283acea85.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T13:19:35.484-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 76: Everything else in landscape (V10 S2)</h3>
+<ol><li>Register.</li><li>App <code>src/app/index.tsx</code>: in landscape the à la carte rows, the places, the instrument list and the menu open as one sheet from the right over the stopped screen (the mockup's frame 10), and the scale card fills the screen. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): each opens and closes on 640 by 360; opening the sheet stops playback, and closing it leaves the place where it was.</li><li>App <code>src/app/settings.tsx</code>, <code>progress.tsx</code>, <code>about.tsx</code> and <code>pack.tsx</code>: each read and scrolled on 640 by 360, nothing cut off at the right or the bottom. Jest tests in each one's own file under <code>apps/trainer/__tests__/</code> (suite <code>app-check</code>).</li></ol>
+<h2>Work Plan</h2>
+<p>Bring everything else to a landscape window (V10 S2). In apps/trainer/src/app/index.tsx, on a landscape window, the à la carte rows, the program's places, the instrument list and the menu each open as one sheet from the right over the stopped screen, as frame 10 of docs/planning/mockups/landscape.svg draws it on a 640 by 360 phone: the sheet the window's height along its right edge, a header with its title and a ✕ that closes it; opening it pauses the pass, and closing it, by ✕ or by a choice that changes nothing, leaves the place where it was. The scale card fills the whole landscape window, scrolling, its own start moving on from it. A portrait window is laid out exactly as now. Jest tests in apps/trainer/__tests__/index.test.tsx (suite app-check) open and close each on 640 by 360 and hold that opening the sheet stops playback and closing it leaves the place as it was. The settings, progress, about and pack screens (src/app/settings.tsx, progress.tsx, about.tsx, pack.tsx) are each read and scrolled on 640 by 360, every control reachable and nothing cut off at the right or the bottom, with Jest tests in each one's own file under apps/trainer/__tests__/. No release; nothing is graded or listened to.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/b2d6953c1d10c99bba74ddb731384180a4bdf4ee"><code>b2d6953c1d10c99bba74ddb731384180a4bdf4ee</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Landscape sheet</td><td><p>In apps/trainer/src/app/index.tsx, in the landscape branch (session 75's), replace the sheet that opens under the top line with one sheet from the right, as the mockup's frame 10 draws it: a panel the window's full height along the right edge, over the screen (the transport column included), about half the window's width (a named constant with a comment naming the frame), white, with a header line of its title and a ✕ button (accessibilityLabel &quot;Close&quot;) and its body scrolling under it. One sheet holds whichever is open: the menu (title &quot;Menu&quot;), the instrument list (&quot;Instrument&quot;), the à la carte rows (&quot;Exercise&quot;) or the program's places (&quot;Places&quot;); in landscape the places open in the sheet rather than the portrait screen's Modal. Opening any of them pauses the pass (dispatch pause), so the sheet is over a stopped screen. ✕ closes it and leaves the series, the group and the bars where they were; a choice in it closes it as now (a place goes to that place, an instrument is chosen, a menu item opens its screen). The scale card, open in landscape, fills the whole window, the top line and the transport not drawn while it is, scrolling, its width the window's less the pads, and its own start moves on from it as now. Keep it to this screen: a branch of layout and styles and the one sheet, no new component library. A portrait window is laid out exactly as now, every portrait test unchanged. In apps/trainer/__tests__/index.test.tsx add, on 640 by 360: the Menu, the instrument chip, the place and à la carte's Change each open the sheet at the right edge with its title, and its ✕ closes it; opening the sheet while playing pauses (the transport shows Play); closing it by ✕ leaves the place's words as they were; the scale card, reached by Next into a series a card comes before, is drawn the window's width less the pads, with no transport.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Other screens landscape</td><td><p>Make apps/trainer/src/app/settings.tsx, progress.tsx, about.tsx and pack.tsx each read and scroll on a 640 by 360 window: each screen's content in a vertical ScrollView (progress already is one), so what is below the window's bottom is reached by scrolling, and no fixed width wider than the window (the settings slider and any row fitting the window's width less the pads, text wrapping). Portrait unchanged in what it shows. In each one's own test file under apps/trainer/__tests__/ (settings.test.tsx, progress.test.tsx, about.test.tsx, pack.test.tsx) add a test that on 640 by 360 (Dimensions.set, restored after) the screen's content is inside a vertical ScrollView, every control the screen has is present, and no style on it sets a width wider than the window.</p></td><td><span class="mono">apps/trainer/src/app/settings.tsx</span><br><span class="mono">apps/trainer/src/app/progress.tsx</span><br><span class="mono">apps/trainer/src/app/about.tsx</span><br><span class="mono">apps/trainer/src/app/pack.tsx</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/__tests__/progress.test.tsx</span><br><span class="mono">apps/trainer/__tests__/about.test.tsx</span><br><span class="mono">apps/trainer/__tests__/pack.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settings.test.tsx __tests__/progress.test.tsx __tests__/about.test.tsx __tests__/pack.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[18:19:35]</span> <span class="muted">run-started</span> session=076 mode=pull</div>
+<div class="line"><span class="at">[18:19:35]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[18:20:37]</span> <span class="muted">run-resumed</span> session=076 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[18:20:37]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[18:20:37]</span> <span class="muted">plan-accepted</span> steps=[&quot;landscape-sheet&quot;,&quot;other-screens-landscape&quot;]</div>
+<div class="line"><span class="at">[18:20:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[18:20:38]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=landscape-sheet</div>
+<div class="line"><span class="at">[18:31:57]</span> <span class="muted">run-resumed</span> session=076 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:31:57]</span> <span class="muted">answer-taken</span> seq=2 step=landscape-sheet status=done notes=Landscape menu, instruments, rows and places open one at a time in a sheet from the right (SHEET_SHARE 280/640, frame 10) with title and Close, pausing on open; scale card fills the window; session-75 card-width test boundary moved to the window's width</div>
+<div class="line"><span class="at">[18:31:58]</span> <span class="muted">check-started</span> step=landscape-sheet argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[18:32:01]</span> <span class="muted">check-ended</span> step=landscape-sheet argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[18:32:01]</span> <span class="muted">check-started</span> step=landscape-sheet argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[18:34:59]</span> <span class="muted">check-ended</span> step=landscape-sheet argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=178</div>
+<div class="line"><span class="at">[18:34:59]</span> <span class="muted">report-accepted</span> seq=2 step=landscape-sheet files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Landscape menu, instruments, rows and places open one at a time in a sheet from the right (SHEET_SHARE 280/640, frame 10) with title and Close, pausing on open; scale card fills the window; session-75 card-width test boundary moved to the window's width</div>
+<div class="line"><span class="at">[18:34:59]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=other-screens-landscape</div>
+<div class="line"><span class="at">[18:36:18]</span> <span class="muted">run-resumed</span> session=076 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:36:18]</span> <span class="muted">answer-taken</span> seq=3 step=other-screens-landscape status=done notes=Settings, about and pack now scroll (ScrollView roots, pack keeps taps with the keyboard up); progress already scrolled and gains a testID; each test file holds on 640 by 360 that the screen is a vertical ScrollView with every control in it and no width wider than the window less the pads</div>
+<div class="line"><span class="at">[18:36:18]</span> <span class="muted">check-started</span> step=other-screens-landscape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[18:36:21]</span> <span class="muted">check-ended</span> step=other-screens-landscape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[18:36:21]</span> <span class="muted">check-started</span> step=other-screens-landscape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settings.test.tsx&quot;,&quot;__tests__/progress.test.tsx&quot;,&quot;__tests__/about.test.tsx&quot;,&quot;__tests__/pack.test.tsx&quot;]</div>
+<div class="line"><span class="at">[18:36:28]</span> <span class="muted">check-ended</span> step=other-screens-landscape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settings.test.tsx&quot;,&quot;__tests__/progress.test.tsx&quot;,&quot;__tests__/about.test.tsx&quot;,&quot;__tests__/pack.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=7</div>
+<div class="line"><span class="at">[18:36:29]</span> <span class="muted">report-accepted</span> seq=3 step=other-screens-landscape files=[&quot;apps/trainer/src/app/settings.tsx&quot;,&quot;apps/trainer/src/app/progress.tsx&quot;,&quot;apps/trainer/src/app/about.tsx&quot;,&quot;apps/trainer/src/app/pack.tsx&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/__tests__/progress.test.tsx&quot;,&quot;apps/trainer/__tests__/about.test.tsx&quot;,&quot;apps/trainer/__tests__/pack.test.tsx&quot;] notes=Settings, about and pack now scroll (ScrollView roots, pack keeps taps with the keyboard up); progress already scrolled and gains a testID; each test file holds on 640 by 360 that the screen is a vertical ScrollView with every control in it and no width wider than the window less the pads</div>
+<div class="line"><span class="at">[18:36:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[18:36:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[18:36:29]</span> <span class="muted">job-started</span> name=verification pid=39368 log=.dabbler/runs/s76/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:37:56]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s76/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:37:56]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[18:37:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[18:37:56]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[18:37:56]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=22796 log=.dabbler/runs/s76/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:37:58]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s76/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:37:58]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[18:37:58]</span> <span class="muted">job-started</span> name=run of record: app-check pid=48028 log=.dabbler/runs/s76/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:41:09]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s76/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:41:10]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[18:41:10]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=47016 log=.dabbler/runs/s76/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[18:44:10]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s76/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[18:44:10]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[18:44:10]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=57044 log=.dabbler/runs/s76/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[18:44:13]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s76/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[18:44:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[18:44:14]</span> <span class="muted">committing</span> subject=Session 76: Everything else in landscape (V10 S2)</div>
+<div class="line"><span class="at">[18:44:14]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[18:44:16]</span> <span class="muted">landed</span> commit=b2d6953c1d10c99bba74ddb731384180a4bdf4ee</div>
+<div class="line"><span class="at">[18:44:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[18:44:17]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[18:44:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[18:44:17]</span> <span class="muted">job-started</span> name=close pid=52960 log=.dabbler/runs/s76/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:44:23]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s76/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:44:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[18:44:23]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, `on a 640 by 360 phone opening the sheet while playing pauses, and closing it by ✕ leaves the place as it was` tests `['Menu', 'Instrument: Piano', /^Place: /]` in program mode, but does not exercise opening the sheet while playing in à la carte mode or closing the sheet via a no-op selection. A complementary case would start on `LANDSCAPE` with `series: 5, group: 2` (or à la carte playing), press `Play`, press `Instrument: Piano` (or `Change` in à la carte), press the already-selected `Piano` item (or `Done` in `Rows`), and assert `button('Play')` is shown, the sheet is closed (`screen.queryByTestId('sheet')` is `null`), and `Series 5 · bar 3 of 4` (`{ series: 5, group: 2 }`) is unchanged.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>190s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>180s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
