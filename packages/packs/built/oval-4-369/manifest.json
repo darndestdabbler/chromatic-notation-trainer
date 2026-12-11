@@ -1,0 +1,15 @@
+{
+  "packVersion": 1,
+  "id": "oval-4-369",
+  "name": "Oval-4-369",
+  "description": "4-semitone ovals turned 45° (formerly 45deg-369), a three-colour cycle, alternating solid and hollow heads, staff lines at ±3, 6 and 9 semitones.",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "https://notationtrainer.darndestdabbler.org/packs/oval-4-369/",
+  "config": "oval-4-369-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "oval-4-369-from-configurator.ly",
+  "built": {
+    "configurator": "1.2.0"
+  }
+}

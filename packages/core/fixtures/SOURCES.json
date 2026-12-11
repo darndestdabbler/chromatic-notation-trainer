@@ -1,0 +1,18 @@
+{
+  "configurator": {
+    "repository": "chromatic-notation-configurator",
+    "ref": "148d81ca81d42480a48ac3ff4a04bad45639e3be",
+    "commit": "148d81ca81d42480a48ac3ff4a04bad45639e3be",
+    "files": {
+      "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+      "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+      "packs/kite-4-369/kite-4-369-from-configurator.ly": "cnb/fixtures/kite-4-369-export-baseline.ly",
+      "packs/oval-4-369/oval-4-369-config.json": "cnb/fixtures/oval-4-369-config.json",
+      "packs/oval-4-369/oval-4-369-from-configurator.ly": "cnb/fixtures/oval-4-369-export-baseline.ly",
+      "packs/oval-3-3579/oval-3-3579-config.json": "cnb/fixtures/oval-3-3579-config.json",
+      "packs/oval-3-3579/oval-3-3579-from-configurator.ly": "cnb/fixtures/oval-3-3579-export-baseline.ly",
+      "packs/oval-3-48/oval-3-48-config.json": "cnb/fixtures/oval-3-48-config.json",
+      "packs/oval-3-48/oval-3-48-from-configurator.ly": "cnb/fixtures/oval-3-48-export-baseline.ly"
+    }
+  }
+}

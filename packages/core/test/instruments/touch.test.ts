@@ -1,0 +1,87 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { buttonDrawer, KITE_SEQUENCE, polygonDistance, touchLetters } from "../../src/instruments/touch.ts";
+import { noteCombLayout } from "../../src/instruments/noteComb.ts";
+import { loadNotation, type Notation } from "../../src/pack/notation.ts";
+import { resolveHead } from "../../src/notation/scene.ts";
+import { majorKey } from "../../src/curriculum/key.ts";
+
+const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
+const notation = (id: string): Notation =>
+  loadNotation(
+    JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8")),
+  );
+const C = majorKey("C");
+/** The NoteComb at a 360-wide phone's column, whose hexagons the drawer draws. */
+const COMB = noteCombLayout(360);
+/** The twelve pitch classes' drawings in a face, C first. */
+const drawings = (id: string, face: "letters" | "heads", key = C) => {
+  const draw = buttonDrawer(COMB, notation(id), face, key);
+  return Array.from({ length: 12 }, (_, pc) => draw(pc));
+};
+
+test("polygonDistance is 0 inside a convex polygon and its distance to the nearest edge outside it", () => {
+  const square = [
+    { x: 0, y: 0 },
+    { x: 2, y: 0 },
+    { x: 2, y: 2 },
+    { x: 0, y: 2 },
+  ];
+  assert.equal(polygonDistance(square, { x: 1, y: 1 }), 0);
+  assert.equal(polygonDistance(square, { x: 3, y: 1 }), 1);
+  assert.ok(Math.abs(polygonDistance(square, { x: 3, y: 3 }) - Math.SQRT2) < 1e-9);
+});
+
+test("buttonDrawer draws no two pitch classes alike in letters or large heads, in every bundled notation, and no staff line", () => {
+  for (const id of PACKS) {
+    for (const face of ["letters", "heads"] as const) {
+      const drawn = drawings(id, face);
+      assert.equal(new Set(drawn).size, 12, `${id}, ${face}`);
+      for (const d of drawn) assert.ok(!d.includes("<line"), `${id}, ${face}`);
+    }
+  }
+});
+
+test("buttonDrawer's letters are on the pack's colours, filled for a solid head and outlined for a hollow one", () => {
+  const n = notation("oval-4-369");
+  for (const [pc, svg] of drawings("oval-4-369", "letters").entries()) {
+    const head = resolveHead(n, pc, "crotchet");
+    const colour = svg.match(/<path class="colour"[^>]*>/)![0];
+    if (head.hollow) assert.match(colour, new RegExp(`fill="#ffffff" stroke="${head.color}"`), `${pc}`);
+    else assert.match(colour, new RegExp(`fill="${head.color}"/>`), `${pc}`);
+  }
+});
+
+test("buttonDrawer's letters take Kite's sequence for a pack whose heads have one colour", () => {
+  const kite = notation("kite-4-369");
+  assert.deepEqual(
+    KITE_SEQUENCE.map(({ color, hollow }) => ({ color, hollow })),
+    Array.from({ length: 12 }, (_, pc) => {
+      const { color, hollow } = resolveHead(kite, pc, "crotchet");
+      return { color, hollow };
+    }),
+    "Kite's sequence is Kite's own heads",
+  );
+  for (const [pc, svg] of drawings("oval-3-3579", "letters").entries()) {
+    const { color, hollow } = KITE_SEQUENCE[pc];
+    const colour = svg.match(/<path class="colour"[^>]*>/)![0];
+    assert.match(colour, hollow ? new RegExp(`stroke="${color}"`) : new RegExp(`fill="${color}"/>`), `${pc}`);
+  }
+});
+
+test("buttonDrawer's large heads carry no letter where the pack's twelve heads all differ, and one where they do not", () => {
+  const letters = (id: string) => drawings(id, "heads").filter((svg) => svg.includes('class="letter"')).length;
+  assert.equal(letters("kite-4-369"), 0);
+  assert.equal(letters("oval-4-369"), 12);
+});
+
+test("touchLetters spells once from the key: flats in F, sharps in G and C", () => {
+  assert.equal(touchLetters(majorKey("F"))[10], "Bb");
+  assert.equal(touchLetters(majorKey("G"))[10], "A#");
+  assert.equal(touchLetters(majorKey("C"))[6], "F#");
+  assert.equal(touchLetters(majorKey("Eb"))[1], "Db");
+  assert.equal(touchLetters({ tonic: { step: "d", alter: 0 }, mode: "minor" })[10], "Bb");
+  assert.match(drawings("kite-4-369", "letters", majorKey("F"))[10], />Bb<\/text>/);
+});
