@@ -1,0 +1,285 @@
+// A scene drawn as a self-contained SVG string, in semitone units (one SVG
+// unit is one semitone; SVG's y grows downwards, so a scene's y is negated).
+// Line sizes are LilyPond's defaults in staff spaces, as the engine and the
+// Configurator's preview draw them: staff lines 0.1 thick, ledgers 0.2 thick
+// and 1.5 head widths long, stems 0.13 thick; for a phrase, bar lines 0.19
+// and beams 0.48. A pack's retired line settings (`lineDefaults` and
+// `lineOverrides` on its staff and ledgers, not read since the Configurator's
+// 1.1.0) are not drawn, so every pack's lines are these, as the Configurator's
+// preview and the engine draw them. Ledgers are drawn before heads, so none crosses a head;
+// a hollow head is drawn over a white fill of its outline, so no line shows
+// through the hollow (a dark mode, which the app does not have, would fill it
+// with its background instead).
+import type { Notation } from "../pack/notation";
+import type { PhraseRest, PhraseScene, Scene, SceneHead, SceneStem } from "./scene";
+
+const STAFF_LINE_SPACES = 0.1;
+const LEDGER_SPACES = 0.2;
+const LEDGER_LENGTH_HEADS = 1.5;
+const STEM_SPACES = 0.13;
+/** The staff drawn either side of the head, in head widths. */
+const STAFF_HALF_WIDTH_HEADS = 2;
+/** Room around the drawing, in staff spaces. */
+const MARGIN_SPACES = 1;
+/** The dozenal clef's face, LilyPond's own serif, and a digit's ink above and below its baseline per em (TeX Gyre Schola Bold: 708 and 14 of 1000). */
+const CLEF_FONT = "TeX Gyre Schola, Century Schoolbook, serif";
+const DIGIT_INK_EM = 0.722;
+const DIGIT_DESCENT = 14 / 722;
+
+const n = (value: number) => String(Math.round(value * 1000) / 1000);
+
+/** A horizontal line from x1 to x2 at scene height y, thickness in staff spaces. */
+const hLine = (x1: number, x2: number, y: number, thickness: number, space: number) =>
+  `<line x1="${n(x1)}" y1="${n(-y)}" x2="${n(x2)}" y2="${n(-y)}" stroke="#000000" stroke-width="${n(thickness * space)}"/>`;
+
+/** The white fill under a hollow head, so nothing shows through its hollow. */
+const HOLLOW_FILL = "#ffffff";
+
+/** A head centred at x, scene height y; a hollow head over a white fill of its outline. */
+function headPath(head: SceneHead, x: number, notation: Notation): string {
+  const shape = notation.shapes[head.shape];
+  const scale = shape.semitoneHeight / shape.naturalHeight;
+  const transform = `transform="translate(${n(x)} ${n(-head.y)}) scale(${n(scale)})"`;
+  if (!(head.hollow && shape.svgHollowPath)) {
+    return `<path d="${shape.svgPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`;
+  }
+  return (
+    `<path d="${shape.svgPath}" fill="${HOLLOW_FILL}" ${transform}/>` +
+    `<path d="${shape.svgPath} ${shape.svgHollowPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`
+  );
+}
+
+/** A stem of a head centred at headX; returns the rect and the SVG ys it spans. */
+function stemRect(stem: SceneStem, headX: number, space: number): { svg: string; ys: number[] } {
+  const width = STEM_SPACES * space;
+  const top = Math.min(-stem.y1, -stem.y2);
+  const height = Math.abs(stem.y2 - stem.y1);
+  return {
+    svg: `<rect x="${n(headX + stem.x - width / 2)}" y="${n(top)}" width="${n(width)}" height="${n(height)}" fill="#000000"/>`,
+    ys: [top, top + height],
+  };
+}
+
+export function sceneToSvg(scene: Scene, notation: Notation): string {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const shape = notation.shapes[scene.head.shape];
+  const scale = shape.semitoneHeight / shape.naturalHeight;
+  const headWidth = shape.naturalWidth * scale;
+  const headY = -scene.head.y;
+
+  const staffHalf = headWidth * STAFF_HALF_WIDTH_HEADS;
+  const ledgerHalf = (headWidth * LEDGER_LENGTH_HEADS) / 2;
+
+  const parts = [
+    ...scene.staffLines.map((y) => hLine(-staffHalf, staffHalf, y, STAFF_LINE_SPACES, space)),
+    ...scene.ledgers.map((y) => hLine(-ledgerHalf, ledgerHalf, y, LEDGER_SPACES, space)),
+    headPath(scene.head, 0, notation),
+  ];
+
+  const ys = [
+    ...scene.staffLines.map((y) => -y),
+    ...scene.ledgers.map((y) => -y),
+    headY - shape.semitoneHeight / 2,
+    headY + shape.semitoneHeight / 2,
+  ];
+  if (scene.stem) {
+    const stem = stemRect(scene.stem, 0, space);
+    parts.push(stem.svg);
+    ys.push(...stem.ys);
+  }
+
+  const margin = MARGIN_SPACES * space;
+  const minY = Math.min(...ys) - margin;
+  const height = Math.max(...ys) + margin - minY;
+  const minX = -staffHalf - margin;
+  const width = 2 * (staffHalf + margin);
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(minX)} ${n(minY)} ${n(width)} ${n(height)}">` +
+    parts.join("") +
+    `</svg>`
+  );
+}
+
+/** The lines of a phrase stacked top to bottom, this far apart at their closest. */
+const LINE_GAP_SPACES = 2;
+const BAR_LINE_SPACES = 0.19;
+const BEAM_SPACES = 0.48;
+/** A lone eighth's flag, in staff spaces from the stem's tip: its reach right, its length back, its root. */
+const FLAG_SPACES = [1, 2, 1];
+/** A sixteenth's second flag, this many staff spaces back along the stem from the first. */
+const SECOND_FLAG_SPACES = 0.75;
+
+/**
+ * Each rest's outline, in staff spaces from its x and y (SVG's y, down), after
+ * LilyPond's glyphs: a whole rest a block 1.2 by 0.5 hanging below its line, a
+ * half rest the same block sitting on its line, a quarter a zigzag 3 tall with
+ * a hook at its foot, an eighth a slanted stroke 2 tall with a dot-flag at its
+ * top, a sixteenth the same stroke 3 tall with two. Every subpath runs
+ * clockwise, so none cuts a hole in another.
+ */
+const REST_PATHS: Record<PhraseRest["kind"], string> = {
+  whole: "M -0.6 0 L 0.6 0 L 0.6 0.5 L -0.6 0.5 Z",
+  half: "M -0.6 -0.5 L 0.6 -0.5 L 0.6 0 L -0.6 0 Z",
+  quarter:
+    "M 0.02 -1.5 L 0.52 -0.75 L 0.02 -0.1 L 0.47 0.55 Q -0.7 0.4 -0.05 1.5 Q -0.15 0.85 0.13 0.55 " +
+    "L -0.32 -0.1 L 0.18 -0.75 L -0.32 -1.5 Z",
+  eighth:
+    "M 0.32 -0.85 L 0.44 -0.85 L -0.02 1 L -0.14 1 Z " +
+    "M -0.3 -0.6 Q 0.1 -0.5 0.44 -0.85 L 0.4 -0.7 Q 0.1 -0.3 -0.3 -0.4 Z " +
+    "M -0.5 -0.55 A 0.2 0.2 0 0 1 -0.1 -0.55 A 0.2 0.2 0 0 1 -0.5 -0.55 Z",
+  sixteenth:
+    "M 0.44 -1.35 L 0.56 -1.35 L -0.14 1.5 L -0.26 1.5 Z " +
+    "M -0.18 -1.1 Q 0.22 -1 0.56 -1.35 L 0.52 -1.2 Q 0.22 -0.8 -0.18 -0.9 Z " +
+    "M -0.38 -1.05 A 0.2 0.2 0 0 1 0.02 -1.05 A 0.2 0.2 0 0 1 -0.38 -1.05 Z " +
+    "M -0.426 -0.1 Q -0.026 0 0.314 -0.35 L 0.274 -0.2 Q -0.026 0.2 -0.426 0.1 Z " +
+    "M -0.626 -0.05 A 0.2 0.2 0 0 1 -0.226 -0.05 A 0.2 0.2 0 0 1 -0.626 -0.05 Z",
+};
+/** A dot's radius, in staff spaces (scene.ts leaves it room). */
+const DOT_SPACES = 0.25;
+/** A tie's bow, in staff spaces: at least, at most, and per staff space of its length; its thickness at the middle. */
+const TIE_BOW_SPACES = [0.5, 1, 1 / 8];
+const TIE_SPACES = 0.2;
+
+/** Each rest's reach above and below its y, in staff spaces (SVG's y, down). */
+const REST_REACH: Record<PhraseRest["kind"], [number, number]> = {
+  whole: [0, 0.5],
+  half: [-0.5, 0],
+  quarter: [-1.5, 1.5],
+  eighth: [-1, 1],
+  sixteenth: [-1.5, 1.5],
+};
+
+/**
+ * A phrase scene as one SVG: its lines stacked, each in a `<g>` moved down
+ * by the lines above it, so a line's own coordinates are as the scene gives
+ * them. Bar lines span the staff, 0.19 thick (LilyPond's hair thickness);
+ * beams are 0.48 thick, lying from the stem tips towards the heads; a lone
+ * eighth's flag is a polygon from its stem's tip, and a lone sixteenth has two; a rest is one black path,
+ * a dot a black circle, and a tie a black crescent, thin at its ends. A
+ * line's clef is its digits as bold text, and its key signature its heads as
+ * the notes' are drawn, over the separator, a round-ended line in its colour.
+ */
+export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string {
+  const space = notation.staff.semitonesPerStaffSpace;
+  const groups: string[] = [];
+  let cursor = 0;
+  let maxWidth = 0;
+
+  for (const line of scene.lines) {
+    const parts = line.staffLines.map((y) => hLine(0, line.width, y, STAFF_LINE_SPACES, space));
+    const ys = line.staffLines.map((y) => -y);
+    const top = -Math.max(...line.staffLines);
+    const bottom = -Math.min(...line.staffLines);
+    for (const x of line.barLines) {
+      parts.push(
+        `<line x1="${n(x)}" y1="${n(top)}" x2="${n(x)}" y2="${n(bottom)}" stroke="#000000" stroke-width="${n(BAR_LINE_SPACES * space)}"/>`,
+      );
+    }
+    // The clef's digits: bold serif text, its ink scaled to the digit's height and drawn half as wide.
+    for (const digit of line.clef?.digits ?? []) {
+      const transform = `transform="translate(${n(digit.x)} ${n(-digit.y)}) scale(0.5 1)"`;
+      parts.push(
+        `<text class="clef" x="0" y="0" font-family="${CLEF_FONT}" font-weight="bold" ` +
+          `font-size="${n(digit.height / DIGIT_INK_EM)}" fill="#000000" ${transform}>${digit.digit}</text>`,
+      );
+      ys.push(-digit.y - digit.height, -digit.y + digit.height * DIGIT_DESCENT);
+    }
+    // The key signature's separator, under its heads as the engine draws it.
+    const separator = line.keySignature?.separator;
+    if (separator) {
+      parts.push(
+        `<line class="separator" x1="${n(separator.x)}" y1="${n(-separator.y1)}" x2="${n(separator.x)}" y2="${n(-separator.y2)}" ` +
+          `stroke="${separator.color}" stroke-width="${n(separator.thickness)}" stroke-linecap="round"/>`,
+      );
+      ys.push(-separator.y2 - separator.thickness / 2, -separator.y1 + separator.thickness / 2);
+    }
+    const signatureHeads = line.keySignature?.heads ?? [];
+    // Every ledger before any head, so no head's ledger crosses the head before it.
+    for (const head of [...signatureHeads, ...line.heads]) {
+      const shape = notation.shapes[head.shape];
+      const ledgerHalf = (shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight) * LEDGER_LENGTH_HEADS) / 2;
+      parts.push(...head.ledgers.map((y) => hLine(head.x - ledgerHalf, head.x + ledgerHalf, y, LEDGER_SPACES, space)));
+    }
+    for (const head of signatureHeads) {
+      const shape = notation.shapes[head.shape];
+      parts.push(headPath(head, head.x, notation));
+      ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
+    }
+    for (const head of line.heads) {
+      const shape = notation.shapes[head.shape];
+      parts.push(headPath(head, head.x, notation));
+      ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
+      if (head.stem) {
+        const stem = stemRect(head.stem, head.x, space);
+        parts.push(stem.svg);
+        ys.push(...stem.ys);
+        // Each flag from the stem's tip (a second further back), to its right and back towards the head.
+        const x = head.x + head.stem.x;
+        const back = head.stem.direction === "up" ? space : -space;
+        for (let f = 0; f < head.flags; f++) {
+          const tip = -head.stem.y2 + f * SECOND_FLAG_SPACES * back;
+          const points = [
+            [x, tip],
+            [x + FLAG_SPACES[0] * space, tip + FLAG_SPACES[1] * back],
+            [x, tip + FLAG_SPACES[2] * back],
+          ];
+          parts.push(`<polygon points="${points.map(([px, py]) => `${n(px)},${n(py)}`).join(" ")}" fill="#000000"/>`);
+        }
+      }
+    }
+    for (const rest of line.rests) {
+      const transform = `transform="translate(${n(rest.x)} ${n(-rest.y)}) scale(${n(space)})"`;
+      parts.push(`<path class="rest" d="${REST_PATHS[rest.kind]}" fill="#000000" ${transform}/>`);
+      ys.push(...REST_REACH[rest.kind].map((reach) => -rest.y + reach * space));
+    }
+    const radius = DOT_SPACES * space;
+    for (const { dot } of [...line.heads, ...line.rests]) {
+      if (!dot) continue;
+      parts.push(`<circle class="dot" cx="${n(dot.x)}" cy="${n(-dot.y)}" r="${n(radius)}" fill="#000000"/>`);
+      ys.push(-dot.y - radius, -dot.y + radius);
+    }
+    for (const tie of line.ties) {
+      // Two arcs from end to end, the outer bowing the full height and the inner a tie's thickness less.
+      const [least, most, perSpace] = TIE_BOW_SPACES;
+      const bow = Math.min(most, Math.max(least, ((tie.x2 - tie.x1) / space) * perSpace)) * space;
+      const sign = tie.direction === "up" ? -1 : 1;
+      const [y, mid] = [-tie.y, (tie.x1 + tie.x2) / 2];
+      const outer = y + sign * 2 * bow;
+      const inner = y + sign * 2 * (bow - TIE_SPACES * space);
+      parts.push(
+        `<path class="tie" d="M ${n(tie.x1)} ${n(y)} Q ${n(mid)} ${n(outer)} ${n(tie.x2)} ${n(y)} ` +
+          `Q ${n(mid)} ${n(inner)} ${n(tie.x1)} ${n(y)} Z" fill="#000000"/>`,
+      );
+      ys.push(y, y + sign * bow);
+    }
+    const stemHalf = (STEM_SPACES * space) / 2;
+    const thickness = BEAM_SPACES * space;
+    for (const beam of line.beams) {
+      // SVG y of the beam's outer edge, and its inner edge towards the heads.
+      const inward = beam.direction === "up" ? thickness : -thickness;
+      const [x1, x2] = [beam.x1 - stemHalf, beam.x2 + stemHalf];
+      const [y1, y2] = [-beam.y1, -beam.y2];
+      const points = [
+        [x1, y1],
+        [x2, y2],
+        [x2, y2 + inward],
+        [x1, y1 + inward],
+      ];
+      parts.push(`<polygon points="${points.map(([x, y]) => `${n(x)},${n(y)}`).join(" ")}" fill="#000000"/>`);
+    }
+
+    const minY = Math.min(...ys);
+    const offset = cursor - minY;
+    groups.push(`<g transform="translate(0 ${n(offset)})">${parts.join("")}</g>`);
+    cursor = offset + Math.max(...ys) + LINE_GAP_SPACES * space;
+    maxWidth = Math.max(maxWidth, line.width);
+  }
+
+  const margin = MARGIN_SPACES * space;
+  const height = Math.max(0, cursor - LINE_GAP_SPACES * space) + 2 * margin;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(-margin)} ${n(maxWidth + 2 * margin)} ${n(height)}">` +
+    groups.join("") +
+    `</svg>`
+  );
+}
