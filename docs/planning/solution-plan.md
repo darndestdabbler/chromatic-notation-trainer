@@ -1709,6 +1709,107 @@ What changed:
 - **Demo 13 is session 100**, testing the real staff in all four packs
   and the compact screen, and **session 101 writes V13's sessions**.
 
+### The NoteComb (2026-12-10, the operator's consultation)
+
+Playing Yankee Doodle in G on the phone, the operator saw that the bottom
+row of the PitchOct's pitches is higher than the top row. The face shows
+the window G♯ to G, and an octave string runs C to B: with string 4 held,
+G♯4 to B4, drawn lowest, sound above everything else on the face. Making
+the window C to B would mend that under one string, but any one-octave
+face still wraps mid-phrase, most beginner tunes spanning a ninth or
+more. The operator proposed staffs stacked on the face instead, each
+button a real pitch drawn as the score draws it, and through the
+consultation shaped it on a mockup that plays, tried with their own
+thumbs on the Samsung, drawn with the core's heads, lines and ledgers
+(https://claude.ai/artifact/CXTrxS1RfGE2d1z9ixmpmg).
+
+**Decided by the operator.**
+
+- **Thirty hexagons, each one real pitch, in five fixed rows:** F♯3–B3,
+  C4–F4, F♯4–B4, C5–F5, F♯5–B5 from the bottom. Higher on the face is
+  always higher in sound. A first mockup had four rows, C4–B5, with
+  arrows moving the face by an octave and a strum band; the operator
+  dropped the arrows for a fifth row, so that nothing scrolls. With
+  thirty semitones a tune spanning up to eighteen fits in every key; with
+  twenty-four the promise was twelve. Two full octaves from tonic to
+  tonic fit for the six keys whose tonic is in the bottom row.
+- **Octaves one over the other.** The operator's correction of the
+  orchestrator, who had every row stepping half a hexagon further left:
+  the rows zigzag, and the honeycomb is tilted by atan(√3/12), about
+  8.2° against the PitchOct's 7.6°, so that two rows up is exactly an
+  octave. Rows between sit half a semitone off true height, shared out
+  so that each head, drawn at its true height on the staff, is a quarter
+  of a semitone (under 2 points) off its hexagon's centre. Being a
+  rotation, it leans an octave about 13 points to the left; the operator
+  finds the lean fine, and Argon's shear, which would straighten it at
+  the cost of regular hexagons, is not taken.
+- **One staff behind all five rows, its lines in every octave.** The
+  score's own staff covers C4 to B5, the top four rows; the bottom row
+  carries the pattern an octave lower, which the score does not draw, so
+  that no part of the face is bare.
+- **No octave strings, no octave settings, no lockout.** The seam
+  between the thumbs' halves stays as a guide.
+- **Two modes, *Strike* and *Pluck/Strum*** (the operator's names),
+  with no strum band. Strike: a tap sounds the note. Pluck/Strum: a note
+  sounds when its hexagon is touched and pulled a little; for a chord,
+  one to three notes are tapped and the last is pulled, which strums
+  them all. The operator, of the mockup: it works great, for both.
+  *Strum* is no longer a mode of its own.
+- **4-369 needs no ledger lines, kites or ovals.** The bundled Kite
+  4-369 draws one at C for C, C♯ and D because the Configurator's fixture
+  carries it (`cnb/fixtures/kite-4-369-config.json` at the commit the
+  fixtures are pinned to, whose header says it reproduces the engine's
+  `Kite-4-369-Notation-Procedure.ly`); the operator thinks the
+  Configurator's may be wrong. The trainer goes on drawing what the pack
+  says, so the correction is made there and the pack taken again here.
+- **The name NoteComb in code**, in place of PitchOct, whose two thumbs
+  no longer give pitch and octave; *Touch* stays on the screen (taken on
+  the orchestrator's suggestion). Two web searches found no app or
+  instrument of the name; that is not a trademark search.
+
+**Measured at 360 points wide:** hexagons 51.7 points across and 59.7
+tall, against the PitchOct's 53.6; a semitone 7.4 points of height
+against about 7.1; the five rows 273 points tall, against 214 for the
+PitchOct with its strings, so 59 points come from the score's room.
+
+**Sol and Argon** (consulted twice, 2026-12-10, on a written account of
+the mockup, which neither could see) both said to build it with changes.
+On the face: real pitch over an aligned window; five fixed rows over
+four with arrows, if the smallest phone passes for reach and for how
+much score is left; F♯3–B5; a tune that does not fit moved by an octave
+before it starts, score and sound together, never wrapped (Sol: checked
+against the repertoire, and an arrangement that still cannot fit marked
+unavailable); the lockout dropped; the geometry kept. On pulling, asked
+of two thumbs holding two notes, which was the orchestrator's misreading
+of the operator's gesture: pulling over a separate band; 10 points (Sol)
+or 12–14 (Argon), in any direction; the touch bound to the hexagon it
+began on; Strike and Pluck kept separate modes, a tap having sounded
+before a pull can be told from it; Strum dropped as a mode; the pull's
+lag, 40 to 100 ms, measured on the phone, and adaptive rhythm waiting on
+the note sounded. Argon would also sound a pull back without lifting,
+and roll two notes low to high.
+
+**Taken on the orchestrator's suggestions for now**, each a question on
+Demo 14's form: the pull's distance 12 points; a strum's notes lowest
+first, 30 ms apart; a set strummed again by pulling any of its notes and
+replaced by a tap on another; a tap on a chosen note taking it out; no
+sound on a pull back; a short line stretching with the pull and a haptic
+tick as it sounds; a song fitted by its student's part alone, the app's
+voice free to lie outside the range, since by the old rule, every voice
+in range, three of the four bundled songs do not fit F♯3–B5 in F.
+
+**To keep in mind.** The mockup's two sounds are small synthesised
+tones, which the operator liked; the app plays its piano and guitar
+banks.
+
+What changed: V13 is the NoteComb, sessions 103–109 — the face laid out
+and drawn (103), Touch's range and the tunes fitted to it (104), the
+NoteComb in the app, struck, and the PitchOct removed (105), Pluck/Strum
+by pulling (106), the Kite pack without its ledger, waiting on the
+Configurator (107), Demo 14 (108) and V14's plan session (109). The
+instruments are V14, the program files V15 and the release V16. Session
+101 reads Demo 13's form into those sessions and appends none.
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):

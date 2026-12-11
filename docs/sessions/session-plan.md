@@ -3043,17 +3043,22 @@ the system's emoji symbols (⏮ ▶ ⏭), look dated on Android.
    `sections[].fields[].value`). Write a summary of its answers and
    measurements under Demo 13's heading in `docs/planning/feedback.md`,
    record in `docs/planning/solution-plan.md` what they change and the
-   latency and drift measured, and append V13's numbered sessions to this
-   file in full (each at most three work steps, every test run named by
-   its suite): first whatever the form asks of the PitchOct; then the
-   instruments, each picture laid out for the landscape strip and the
-   portrait screen alike; ending with V13's demo, Demo 14, whose step adds
-   its heading and writes `docs/planning/feedback/demo-14.form.json`, one
-   form, each test saying how to set the app up, and a plan session that
-   writes V14's. Move V13 out of *Later slices*. This session writes the
-   plan and nothing else. V13's sessions are numbered from 103: session
-   102, below, is the phone's start, and each demo's *Run it* from Demo 14
-   on gives `npm run phone` for the Samsung.
+   latency and drift measured. V13's sessions are already written: the
+   operator's consultation of 2026-12-10 made V13 the NoteComb, sessions
+   103–109 below, which takes the PitchOct's place, and moved the
+   instruments to V14, written by session 109. So this session appends
+   none. What the form asks that the NoteComb's sessions do not already
+   answer — of the compact screen, the transport, the latency, or of the
+   PitchOct where it still holds for thirty hexagons with no strings — it
+   writes into the step of sessions 103–108 it belongs to, keeping each
+   at three work steps or fewer, and what fits none of them it records in
+   `docs/planning/solution-plan.md` for session 109 to place in V14. An
+   answer about the strings, the octave's settings, the lockout or
+   *Strum* as a mode is summarised and changes nothing: they are gone. A
+   form left blank is recorded as blank and changes nothing. This session
+   writes the plan and nothing else. Session 102, below, is the phone's
+   start, and each demo's *Run it* from Demo 14 on gives `npm run phone`
+   for the Samsung.
 
 ### Session 102: One command to start the app on the phone (from the operator's consultation)
 
@@ -3115,6 +3120,301 @@ Demo 11's development build still serves.
    Form App*: each demo's *Run it* and each form's *How to run* give
    `npm run phone` for the Samsung from Demo 14 on. No test beyond item
    2's.
+
+### Session 103: The NoteComb laid out and drawn (V13 S1, from the operator's consultation)
+
+The operator, playing Yankee Doodle in G on the phone (consultation of
+2026-12-10): the PitchOct's face shows G♯ to G while an octave string
+runs C to B, so with a string held the notes drawn lowest, G♯ to B, sound
+highest. The operator's answer, tried with their thumbs on a mockup that
+plays and put twice to Sol and Argon (*The NoteComb* in
+`docs/planning/solution-plan.md`): thirty hexagons, each one real pitch,
+in five fixed rows on one staff, with no octave strings, no scrolling and
+no lockout; a note struck by a tap, or plucked by pulling it; the
+instrument named the NoteComb in code, *Touch* still on the screen. V13
+is sessions 103–109. This session adds the NoteComb to the core beside
+the PitchOct, which the app goes on using until session 105.
+
+1. Register.
+2. Core, a new `packages/core/src/instruments/noteComb.ts`, exported from
+   `src/index.ts`: `noteCombLayout(width, lowest)` lays out thirty regular
+   hexagons, pointed at top and bottom, in five rows of six, each a
+   written pitch, a semitone a step along a row and a tritone a row:
+   F♯3–B3, C4–F4, F♯4–B4, C5–F5 and F♯5–B5 from the bottom for the default
+   `lowest`, F♯3 (`NOTE_COMB_LOWEST`, 54), which may be any C or F♯. A row
+   that starts on F♯ stands half a hexagon left of a row that starts on C,
+   so the same note an octave up is two rows straight up the honeycomb.
+   The honeycomb is tilted by atan(√3/12), about 8.2°, the same for every
+   pack, so that each step right climbs one semitone's height and two
+   rows climb exactly twelve; the right three columns sit a little
+   further right, the seam `touch.ts` has today (about 4 points at 360
+   wide), kept as a guide for the thumbs and nothing more: a hexagon has
+   no side. No strings, no strum line, no octave mark. The height is the
+   five rows' alone. `noteCombAt(layout, point)` gives the pitch of the
+   hexagon a point is in; in a seam, or within a quarter of a hexagon's
+   width outside the face, the nearest; farther off, nothing. Tests in a
+   new `packages/core/test/instruments/noteComb.test.ts` (suite
+   `core-unit`): on a 360-wide box, the thirty pitches 54 to 83 each
+   once; each step along a row one semitone's height up, and two rows up
+   twelve semitones' height, within a hundredth of a point; an octave's
+   two hexagons one over the other along the honeycomb's own upright;
+   every hexagon at least 48 points wide and the face no taller than 280
+   points; every point of a hexagon gives its pitch, a point in a seam
+   the nearer, a point beyond reach nothing; a `lowest` of C4 gives C4 to
+   F6, and one that is neither a C nor an F♯ a RangeError.
+3. Core `noteComb.ts`: `noteCombSvg(layout, notation, face, { key })`
+   draws the pale hexagons with white seams and no outline, in
+   `touch.ts`'s three faces. Heads on a staff: the staff's pattern
+   repeated in every octave the face covers, each line unbroken from edge
+   to edge, so the bottom row carries the lines an octave under the
+   score's staff, which the score itself does not draw (the operator's
+   choice: no octave of the face is bare); each hexagon's head at its
+   pitch's true height on those lines, which leaves it a quarter of a
+   semitone's height off its hexagon's centre, below in a row that starts
+   on C and above in one that starts on F♯; and the ledgers the pack
+   gives that pitch, lines and ledgers as the score draws them. Letters
+   and large heads as today, without staff lines. `noteCombMarks(layout,
+   options)` draws what is marked, alone, in the same frame: `pressed`
+   and `chosen` pitches (a chosen note is one tapped for a strum, session
+   106), the `hint`, one pitch, ringing its own hexagon and nothing when
+   it lies outside the face, `dimmed` pitch classes dimming every hexagon
+   of them, and `pull`, a short line from where a touch landed to where
+   it is now, thickening as it nears the pull's distance, drawn round-
+   ended and in the set string's brown so that it is not taken for a line
+   of the staff. Tests in `noteComb.test.ts` (suite `core-unit`): for
+   each bundled pack, the staff face's lines exactly the pack's pattern
+   in every octave from the face's lowest note to its highest, at the
+   score's thickness; each head at its pitch's height and no more than a
+   quarter of a semitone from its hexagon's centre; each head's ledgers
+   the scene's; the letters and heads faces without staff lines; each
+   mark drawn on its own hexagon and a hint outside the face drawing
+   nothing.
+
+### Session 104: Touch's range and the tunes that fit it (V13 S2, from the operator's consultation)
+
+The NoteComb has no way to reach a note outside its five rows, so a tune
+is fitted to F♯3–B5 before it is played, the score and the sound moved
+together (Sol's and Argon's advice, 2026-12-10). Today Touch takes the
+piano's range, C3 to C6, and a song is moved by whole octaves until all
+its voices are in it; against F♯3–B5 that rule refuses Frère Jacques,
+Mary Had a Little Lamb and Ode to Joy in F, whose roots reach F3
+(measured in the consultation). This session gives Touch its own range
+and asks only the student's part to fit it. The PitchOct plays these
+notes as it is: its strings cover them.
+
+1. Register.
+2. Core `packages/core/src/curriculum/songs.ts`: `songIn` takes the range
+   the student's part must lie in, apart from the instrument's own; every
+   voice is still moved by the same whole octaves, the fewest that put
+   the student's part in that range, and the app's voice may then lie
+   outside it, being heard and not played. A part no octave of which
+   fits is a RangeError naming the song, the key and the part, as today.
+   Tests in `packages/core/test/curriculum/songs.test.ts` (suite
+   `core-unit`): with the range F♯3–B5 every bundled song fits in every
+   one of the piano's keys and every part it offers, the student's part
+   inside the range; a part that spans more than the range is refused;
+   with no range given every result is what it was.
+3. App `apps/trainer/src/settings/settingsStore.ts` and
+   `src/app/index.tsx`: Touch plays in F♯3–B5 (the core's
+   `NOTE_COMB_LOWEST` and the thirty notes above it) wherever it took the
+   piano's range — the exercises' notes, the songs through item 2's
+   range, the hint — the piano's bank and keys still Touch's. A key in
+   which the chosen song and part cannot be fitted is not offered by the
+   *Key* chip for it, and a stored key that is not offered falls to the
+   first that is. Jest tests in `__tests__/index.test.tsx` and
+   `__tests__/settingsStore.test.ts` (suite `app-check`): with Touch,
+   every note of an exercise in each series and of each bundled song in
+   each key and part lies in F♯3–B5, and the score shows the notes that
+   sound; with the piano nothing changes.
+
+### Session 105: The NoteComb in the app, struck (V13 S3, from the operator's consultation)
+
+The NoteComb takes the PitchOct's place on the screen, in *Strike*: a tap
+on a hexagon sounds its note. The strings, the octave's settings, the
+relative octave and the lockout go, with the PitchOct itself; the
+operator dropped the lockout on Sol's and Argon's advice. Until session
+106 Touch has the one mode.
+
+1. Register.
+2. App, a new `apps/trainer/src/player/noteCombTouches.ts` and
+   `src/app/index.tsx`: with Touch the screen draws `noteCombSvg` at the
+   column's width in portrait and at its portrait width in landscape, its
+   marks over it, and touches go through `noteCombAt`. A touch that lands
+   on a hexagon strikes its pitch at once from the piano's bank, and
+   lifting it ends the note; any number of touches are held at once, each
+   bound to the hexagon it landed on, and none is ignored for the side it
+   is on. The hint rings the next note's own hexagon; the buttons'
+   settings keep their three values, *Next note only* now silencing every
+   hexagon but that one and the key's scale dimming every hexagon outside
+   it; adaptive rhythm is told each note as it sounds. The face is about
+   59 points taller than the PitchOct with its strings (273 against 214
+   at 360 wide), taken from the staff's and the tape's room. Jest tests in
+   a new `__tests__/noteCombTouches.test.ts` and in
+   `__tests__/index.test.tsx` (suite `app-check`): a tap at each
+   hexagon's centre sounds its pitch, B4 and C5 and the same note an
+   octave apart among them; two touches on one half both sound; a tap in
+   a seam the nearer, one beyond reach nothing; the hint on the next
+   note's hexagon and no other; and, by the styles' own sizes, the title
+   line, the chips, the staff or the tape, the instruction, the NoteComb
+   and the transport fit a 360×640 window in portrait.
+3. App `src/settings/settingsStore.ts` and the settings' screens: the
+   octave's setting is gone from the store and the screen, a stored value
+   ignored; the mode's row is not shown until session 106, and a stored
+   mode of any kind plays as *Strike*. Jest tests in
+   `__tests__/settingsStore.test.ts` and `__tests__/index.test.tsx`
+   (suite `app-check`): settings stored by the last build load without
+   error, with no octave setting and Strike playing; the gear popup shows
+   no octave row.
+4. The PitchOct removed: `pitchOctLayout`, `pitchOctAt`, `pitchOctSvg`,
+   `pitchOctMarks`, `pitchOctWritten` and `PITCH_OCT_STRINGS` from
+   `packages/core/src/instruments/touch.ts` (what `noteComb.ts` uses of
+   it — the faces, the letters, Kite's sequence — kept, there or moved),
+   `relativePitch` from `src/instruments/assist.ts`,
+   `apps/trainer/src/player/touches.ts`, and their tests; every other
+   place the code or `README.md` says PitchOct says NoteComb, so that
+   the name is left only in the records (the plans, the feedback, the
+   transcripts), which keep it. No test beyond the suites passing whole
+   (`core-unit`, `app-check`) and a search of `packages/`, `apps/`,
+   `tools/` and `README.md` finding the old name nowhere, recorded in the
+   step's notes.
+
+### Session 106: Pluck/Strum by pulling a note (V13 S4, from the operator's consultation)
+
+The operator's gesture (2026-12-10), which they tried on the mockup and
+found to work well: in *Pluck/Strum* there is no strum band; a note
+sounds when its hexagon is touched and pulled a little, as a finger pulls
+a string, and a chord is one to three notes tapped first and then
+strummed by pulling the last. The two modes are *Strike* and
+*Pluck/Strum*, the operator's names; *Strum* is no longer a mode of its
+own. Sol and Argon, asked about pulling, both advised it over a band,
+with a distance of 10 to 14 points in any direction, the touch bound to
+the hexagon it began on, and Strike kept a separate mode, since a tap has
+already sounded before a pull can be told from it.
+
+1. Register.
+2. App `src/player/noteCombTouches.ts`, the mode *Pluck/Strum*: a touch
+   that lands on a hexagon sounds nothing. When it has moved
+   `PULL_POINTS`, 12 points, from where it landed, in any direction, it
+   pulls: the chosen notes and its own sound from the guitar's bank,
+   lowest first, 30 ms apart, and ring until their samples end or the
+   next pull sounds; a touch pulls once, and moving on, or back, sounds
+   nothing more. A touch lifted before it has pulled is a tap, which
+   chooses its note, up to three: a tap on a chosen note before any pull
+   takes it out again, and a fourth is ignored. Once a chosen set has
+   sounded it stays chosen, so that pulling any of its notes strums it
+   again; a tap on a note outside it starts a new set with that note, and
+   a pull on a note outside it sounds that note alone as a new set. A
+   silenced hexagon (*Next note only*) is neither chosen nor pulled.
+   Adaptive rhythm is told the notes of each pull as it sounds, a chord
+   as one, and a tap tells it nothing. Jest tests in
+   `__tests__/noteCombTouches.test.ts` (suite `app-check`): a touch moved
+   11 points sounds nothing and one moved 12 sounds its note once, from
+   the guitar's bank, however far it then moves; a tap sounds nothing and
+   marks its note chosen; two taps and a pull sound three notes lowest
+   first whatever the order tapped; a fourth tap ignored; a chosen note
+   tapped again unchosen; after a strum, a pull on any of its notes
+   sounds all three again, a tap elsewhere starts a new set, and a pull
+   elsewhere sounds that note alone; a touch that drifts over a
+   neighbouring hexagon sounds its own note; in Strike a moving touch
+   still strikes on landing and pulls nothing.
+3. App `src/app/index.tsx` and `src/settings/settingsStore.ts`: the
+   NoteComb's touch moves reach the touches; the chosen notes and the
+   pull's line are drawn through `noteCombMarks`, and the phone gives a
+   short haptic tick as a pull sounds, where it can. The mode's row is
+   back with two values, *Strike* and *Pluck/Strum*, each with a line
+   saying what it is like; a stored *Pluck* or *Strum* is *Pluck/Strum*.
+   In Pluck/Strum the instruction line says, until the first pull of the
+   visit, to touch a note and pull it a little, and to tap one or two
+   notes first for a chord. Jest tests in `__tests__/index.test.tsx` and
+   `__tests__/settingsStore.test.ts` (suite `app-check`): the two modes
+   listed and stored; the old three ids read as the new two; a drag on a
+   hexagon in Pluck/Strum sounds its note and draws the pull's line until
+   it sounds; tapped notes drawn chosen; the instruction's words shown
+   and gone after the first pull.
+
+### Session 107: The Kite pack without its ledger (V13 S5, from the operator's consultation)
+
+The operator (2026-12-10): 4-369 needs no ledger lines, kites or ovals.
+The bundled Kite 4-369 draws one, at C, for C, C♯ and D, because the
+Configurator's own fixture carries it
+(`cnb/fixtures/kite-4-369-config.json` at the pinned commit), and the
+trainer draws what the pack says: the operator's rule, which this session
+keeps. The correction is the Configurator's, made in that repository
+before this session; here the pack is taken again. If, when this session
+starts, no Configurator commit has Kite 4-369 without the ledger, step 2
+is reported blocked, saying so, and the operator decides whether to wait
+or to move the session after Demo 14.
+
+1. Register.
+2. `tools/copy-fixtures.mjs`: its pinned ref becomes the Configurator
+   commit the operator names, in which Kite 4-369's configuration has no
+   ledger template and its export no ledger for any pitch; the fixtures
+   are copied again and `packages/core/fixtures/SOURCES.json` records the
+   commit. `packages/packs/build.mjs` keeps its release tag unless a
+   release carries the correction, and the step's notes say which is so.
+   The tests that pin Kite 4-369's ledgers (session 97's, in
+   `packages/core/test/instruments/` and wherever else a search finds
+   them) now pin that it draws none, in the score and on the NoteComb,
+   its staff lines as before; the oracle's expectations follow the new
+   export. Tests: `node tools/copy-fixtures.mjs --check` clean, and the
+   suites `core-unit`, `app-check` and `core-oracle` passing.
+
+### Session 108: Demo 14 (V13 S6)
+
+1. Register.
+2. Add a dated *Demo 14* heading to `docs/planning/feedback.md` (how to
+   run it: `npm run phone` for the Samsung, `npm run web` for the
+   browser; what it shows: sessions 103–107), and write
+   `docs/planning/feedback/demo-14.form.json` for the Form App, valid
+   against its `schemas/form-schema.json`, as *Demo feedback through the
+   Form App* in `docs/planning/solution-plan.md` says: a dozen to two
+   dozen targeted tests, the only form of this demo. Every test's **Do**
+   first says how to set the app up — the instrument chip, **Touch**, and
+   each list entry by its exact name on the screen — then what to do. The
+   tests: the NoteComb's thirty hexagons, each head on its staff, in each
+   of the four packs; the same note an octave up found two rows above it;
+   Yankee Doodle in G, the notes that sound higher drawn higher
+   throughout; the top row reached by each thumb without shifting the
+   grip, and the bottom row; a run across the seam and two quick notes
+   under one thumb; a tap in a seam and beyond the face; each bundled
+   song in each key, every note on the face and the score showing what
+   sounds; the hint on the next note's hexagon; the buttons' settings;
+   *Strike* against the piano for evenness of sound; *Pluck/Strum*: one
+   note pulled, two and three notes tapped and strummed, a chord
+   repeated, a new chord begun, a tap that pulled by mistake and a pull
+   that did not sound; whether the pull sounds late against the
+   Metronome; a tune in *Adaptive rhythm* in each mode; how much of the
+   score is left above the NoteComb; Kite 4-369 without ledgers in the
+   score and on the NoteComb (left out, and said so, if session 107 was
+   blocked). The measurements (tap to sound in Strike and touch to sound
+   in Pluck/Strum, read from the About screen after ten notes each; drift
+   with the Metronome) and the closing questions: the pull's distance
+   shorter, as it is or longer; the strum's notes lowest first or in the
+   order tapped; the range F♯3–B5 kept, or moved; whether a pull back
+   without lifting should sound again; whether landscape is wanted; the
+   change that matters most; anything else. `README.md`'s table of slices
+   is brought up to date: V13 the NoteComb, V14 the instruments, V15 the
+   program files and V16 the release. The operator fills the form in and
+   saves the completed copy before session 109.
+
+### Session 109: Write V14's sessions from Demo 14's feedback
+
+1. Register.
+2. Read the completed form, `docs/planning/feedback/demo-14.form.json`
+   (its `status` `"submitted"`; each answer at
+   `sections[].fields[].value`). Write a summary of its answers and
+   measurements under Demo 14's heading in `docs/planning/feedback.md`,
+   record in `docs/planning/solution-plan.md` what they change and the
+   latency and drift measured, and append V14's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite), numbered from 110: first whatever the form asks of the
+   NoteComb, and what session 101 left for this session to place; then
+   the instruments, each picture laid out for the landscape strip and the
+   portrait screen alike; ending with V14's demo, Demo 15, whose step
+   adds its heading and writes `docs/planning/feedback/demo-15.form.json`,
+   one form, each test saying how to set the app up, and a plan session
+   that writes V15's. Move V14 out of *Later slices*. This session writes
+   the plan and nothing else.
 
 ---
 
@@ -3195,26 +3495,32 @@ screen scrolling at 360×640, put the compact portrait screen and the
 transport's drawn icons into V12 as session 99, moving Demo 13 and V13's
 plan session to 100 and 101. The operator's consultation of 2026-12-10,
 starting Demo 13 on the phone, added session 102, one command to start
-the app on the phone, after the plan session; V13's sessions are numbered
-from 103.
+the app on the phone, after the plan session. The same day's
+consultation, the operator finding the PitchOct's lowest-drawn notes its
+highest in sound, put a new V13 before the instruments — the NoteComb,
+thirty real pitches on one staff, struck or pulled, sessions 103–109
+above, written in the consultation with Sol's and Argon's advice — and
+moved the slices below back by one: the instruments are V14, the teacher
+program files V15 and the release V16. Session 101 reads Demo 13's form
+into those sessions and writes none of its own.
 
-**V13 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
+**V14 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
 method-book check with the source noted; each picture laid out for the
 landscape strip and the portrait screen. Baritone/euphonium is two
 instruments, bass clef at pitch and treble clef in Bb (the operator's
-answer, 2026-12-05). It opens with what Demo 13 asks of the PitchOct. *Demo 14:* one exercise on three borrowed instruments.
+answer, 2026-12-05). It opens with what Demo 14 asks of the NoteComb. *Demo 15:* one exercise on three borrowed instruments.
 
-**V14 — Teacher program files (about 2 sessions).** From Demo 3's
+**V15 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file
 — a title, named series whose steps are the generator's parameter sets,
 and the pass settings of V4's phase recipe — validated by the core, which
 a student opens from a file or a link (fetched and cached as a pack is),
 with progress kept per program on the device. No account, no student names
-in the file, no editor in the app. *Demo 15:* a teacher's program opened on
+in the file, no editor in the app. *Demo 16:* a teacher's program opened on
 the phone and the web.
 
-**V15 — Release (about 3 sessions, then the release).** Web export and
+**V16 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and
