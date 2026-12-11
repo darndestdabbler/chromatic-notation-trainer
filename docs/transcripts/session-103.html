@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 103 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 103 transcript</h1>
+<p class="stamp">Rendered 2026-12-11T07:46:06.651Z by dabbler-ai-router 3.43.3 at 7f0dd299649a36b1e8aef02e6996dcaecbc3f058.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-11T02:31:57.284-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 103: The NoteComb laid out and drawn (V13 S1, from the operator's consultation)</h3>
+<p>The operator, playing Yankee Doodle in G on the phone (consultation of 2026-12-10): the PitchOct's face shows G♯ to G while an octave string runs C to B, so with a string held the notes drawn lowest, G♯ to B, sound highest. The operator's answer, tried with their thumbs on a mockup that plays and put twice to Sol and Argon (*The NoteComb* in <code>docs/planning/solution-plan.md</code>): thirty hexagons, each one real pitch, in five fixed rows on one staff, with no octave strings, no scrolling and no lockout; a note struck by a tap, or plucked by pulling it; the instrument named the NoteComb in code, *Touch* still on the screen. V13 is sessions 103–109. This session adds the NoteComb to the core beside the PitchOct, which the app goes on using until session 105.</p>
+<ol><li>Register.</li><li>Core, a new <code>packages/core/src/instruments/noteComb.ts</code>, exported from <code>src/index.ts</code>: <code>noteCombLayout(width, lowest)</code> lays out thirty regular hexagons, pointed at top and bottom, in five rows of six, each a written pitch, a semitone a step along a row and a tritone a row: F♯3–B3, C4–F4, F♯4–B4, C5–F5 and F♯5–B5 from the bottom for the default <code>lowest</code>, F♯3 (<code>NOTE_COMB_LOWEST</code>, 54), which may be any C or F♯. A row that starts on F♯ stands half a hexagon left of a row that starts on C, so the same note an octave up is two rows straight up the honeycomb. The honeycomb is tilted by atan(√3/12), about 8.2°, the same for every pack, so that each step right climbs one semitone's height and two rows climb exactly twelve; the right three columns sit a little further right, the seam <code>touch.ts</code> has today (about 4 points at 360 wide), kept as a guide for the thumbs and nothing more: a hexagon has no side. No strings, no strum line, no octave mark. The height is the five rows' alone. <code>noteCombAt(layout, point)</code> gives the pitch of the hexagon a point is in; in a seam, or within a quarter of a hexagon's width outside the face, the nearest; farther off, nothing. Tests in a new <code>packages/core/test/instruments/noteComb.test.ts</code> (suite <code>core-unit</code>): on a 360-wide box, the thirty pitches 54 to 83 each once; each step along a row one semitone's height up, and two rows up twelve semitones' height, within a hundredth of a point; an octave's two hexagons one over the other along the honeycomb's own upright; every hexagon at least 48 points wide and the face no taller than 280 points; every point of a hexagon gives its pitch, a point in a seam the nearer, a point beyond reach nothing; a <code>lowest</code> of C4 gives C4 to F6, and one that is neither a C nor an F♯ a RangeError.</li><li>Core <code>noteComb.ts</code>: <code>noteCombSvg(layout, notation, face, { key })</code> draws the pale hexagons with white seams and no outline, in <code>touch.ts</code>'s three faces. Heads on a staff: the staff's pattern repeated in every octave the face covers, each line unbroken from edge to edge, so the bottom row carries the lines an octave under the score's staff, which the score itself does not draw (the operator's choice: no octave of the face is bare); each hexagon's head at its pitch's true height on those lines, which leaves it a quarter of a semitone's height off its hexagon's centre, below in a row that starts on C and above in one that starts on F♯; and the ledgers the pack gives that pitch, lines and ledgers as the score draws them. Letters and large heads as today, without staff lines. <code>noteCombMarks(layout, options)</code> draws what is marked, alone, in the same frame: <code>pressed</code> and <code>chosen</code> pitches (a chosen note is one tapped for a strum, session 106), the <code>hint</code>, one pitch, ringing its own hexagon and nothing when it lies outside the face, <code>dimmed</code> pitch classes dimming every hexagon of them, and <code>pull</code>, a short line from where a touch landed to where it is now, thickening as it nears the pull's distance, drawn round- ended and in the set string's brown so that it is not taken for a line of the staff. Tests in <code>noteComb.test.ts</code> (suite <code>core-unit</code>): for each bundled pack, the staff face's lines exactly the pack's pattern in every octave from the face's lowest note to its highest, at the score's thickness; each head at its pitch's height and no more than a quarter of a semitone from its hexagon's centre; each head's ledgers the scene's; the letters and heads faces without staff lines; each mark drawn on its own hexagon and a hint outside the face drawing nothing.</li></ol>
+<h2>Work Plan</h2>
+<p>Add the NoteComb to the core beside the PitchOct, which the app keeps using until session 105: a new packages/core/src/instruments/noteComb.ts, exported from src/index.ts, whose noteCombLayout(width, lowest) lays out thirty pointed-top regular hexagons in five rows of six real pitches (a semitone a step, a tritone a row, F#3 to B5 by default from NOTE_COMB_LOWEST = 54, any C or F# allowed, otherwise a RangeError), F#-rows half a hexagon left of C-rows, the honeycomb tilted by atan(sqrt(3)/12) so each step climbs a semitone's height and two rows exactly twelve, with touch.ts's guide seam between the third and fourth columns; noteCombAt(layout, point) giving a hexagon's pitch, the nearest in a seam or within a quarter of a hexagon's width outside, nothing farther off; noteCombSvg(layout, notation, face, { key }) drawing pale hexagons with white seams in touch.ts's three faces, the staff face carrying the pack's staff pattern in every octave the face covers from edge to edge with each head at its pitch's true height and the pack's ledgers; and noteCombMarks(layout, options) drawing pressed, chosen, hint, dimmed and pull marks alone in the same frame. Tests in a new packages/core/test/instruments/noteComb.test.ts (suite core-unit).</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/a4ea7f6db9594240dc5e65e2f779b99400c10d9c"><code>a4ea7f6db9594240dc5e65e2f779b99400c10d9c</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Core notecomb layout</td><td><p>Create packages/core/src/instruments/noteComb.ts with NOTE_COMB_LOWEST (54), the NoteComb layout type, noteCombLayout(width, lowest) and noteCombAt(layout, point) as the session plan's item 2 describes, reusing touch.ts's seam width and any geometry helpers it already exports rather than copying them; export them from packages/core/src/index.ts beside the PitchOct. Write packages/core/test/instruments/noteComb.test.ts with item 2's tests: on a 360-wide box the pitches 54-83 each once; a step along a row one semitone's height up and two rows up twelve, within 0.01; an octave's two hexagons along the honeycomb's upright; every hexagon at least 48 wide and the face at most 280 tall; every point of a hexagon gives its pitch, a seam point the nearer, a point beyond a quarter-width nothing; lowest C4 gives C4-F6; a lowest neither C nor F# throws RangeError.</p></td><td><span class="mono">packages/core/src/instruments/noteComb.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/instruments/noteComb.test.ts</span><br><span class="mono">packages/core/src/instruments/touch.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/instruments/noteComb.test.ts</code></td><td>yes</td></tr>
+<tr><td>Core notecomb drawing</td><td><p>In noteComb.ts add noteCombSvg(layout, notation, face, { key }) and noteCombMarks(layout, options) as the session plan's item 3 describes, reusing touch.ts's faces, colours, letters and the score's staff-line and ledger drawing rather than duplicating them: pale hexagons with white seams and no outline; on the staff face the pack's staff pattern repeated in every octave the face covers, lines unbroken edge to edge at the score's thickness, each head at its pitch's true height with the pack's ledgers; letters and heads faces without staff lines; marks for pressed, chosen, hint (nothing outside the face), dimmed pitch classes and a round-ended brown pull line thickening toward the pull distance. Export both from packages/core/src/index.ts and add item 3's tests to noteComb.test.ts: for each bundled pack the staff lines exactly the pattern in every octave from the face's lowest to highest note at the score's thickness; each head at its pitch's height and within a quarter semitone of its hexagon's centre; each head's ledgers the scene's; the other faces without staff lines; each mark on its own hexagon and an out-of-face hint drawing nothing.</p></td><td><span class="mono">packages/core/src/instruments/noteComb.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/instruments/noteComb.test.ts</span><br><span class="mono">packages/core/src/instruments/touch.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/instruments/noteComb.test.ts</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[07:31:57]</span> <span class="muted">run-started</span> session=103 mode=pull</div>
+<div class="line"><span class="at">[07:31:57]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[07:32:23]</span> <span class="muted">run-resumed</span> session=103 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[07:32:23]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[07:32:23]</span> <span class="muted">plan-accepted</span> steps=[&quot;core-notecomb-layout&quot;,&quot;core-notecomb-drawing&quot;]</div>
+<div class="line"><span class="at">[07:32:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[07:32:23]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=core-notecomb-layout</div>
+<div class="line"><span class="at">[07:34:38]</span> <span class="muted">run-resumed</span> session=103 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[07:34:38]</span> <span class="muted">answer-taken</span> seq=2 step=core-notecomb-layout status=done notes=noteCombLayout/noteCombAt and NOTE_COMB_LOWEST in noteComb.ts, exported from index; touch.ts exports SEAM, REACH and polygonDistance for reuse; 8 layout tests in noteComb.test.ts</div>
+<div class="line"><span class="at">[07:34:39]</span> <span class="muted">check-started</span> step=core-notecomb-layout argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[07:34:40]</span> <span class="muted">check-ended</span> step=core-notecomb-layout argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[07:34:40]</span> <span class="muted">check-started</span> step=core-notecomb-layout argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;]</div>
+<div class="line"><span class="at">[07:34:41]</span> <span class="muted">check-ended</span> step=core-notecomb-layout argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[07:34:41]</span> <span class="muted">report-accepted</span> seq=2 step=core-notecomb-layout files=[&quot;packages/core/src/instruments/noteComb.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;,&quot;packages/core/src/instruments/touch.ts&quot;] notes=noteCombLayout/noteCombAt and NOTE_COMB_LOWEST in noteComb.ts, exported from index; touch.ts exports SEAM, REACH and polygonDistance for reuse; 8 layout tests in noteComb.test.ts</div>
+<div class="line"><span class="at">[07:34:41]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=core-notecomb-drawing</div>
+<div class="line"><span class="at">[07:37:58]</span> <span class="muted">run-resumed</span> session=103 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[07:37:58]</span> <span class="muted">answer-taken</span> seq=3 step=core-notecomb-drawing status=done notes=noteCombSvg (three faces, staff pattern in every octave edge to edge, heads at true height with the pack's ledgers) and noteCombMarks (pressed, chosen, hint, dimmed, pull; NOTE_COMB_PULL 12); touch.ts's staff head/line, face, mark, drawer and frame helpers extracted and shared, PitchOct output unchanged (30 touch tests pass); 9 drawing tests; 51.7 pt hexagons, 273 pt tall at 360 as the mockup measured</div>
+<div class="line"><span class="at">[07:37:58]</span> <span class="muted">check-started</span> step=core-notecomb-drawing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[07:38:00]</span> <span class="muted">check-ended</span> step=core-notecomb-drawing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[07:38:00]</span> <span class="muted">check-started</span> step=core-notecomb-drawing argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;]</div>
+<div class="line"><span class="at">[07:38:01]</span> <span class="muted">check-ended</span> step=core-notecomb-drawing argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[07:38:01]</span> <span class="muted">report-accepted</span> seq=3 step=core-notecomb-drawing files=[&quot;packages/core/src/instruments/noteComb.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;,&quot;packages/core/src/instruments/touch.ts&quot;] notes=noteCombSvg (three faces, staff pattern in every octave edge to edge, heads at true height with the pack's ledgers) and noteCombMarks (pressed, chosen, hint, dimmed, pull; NOTE_COMB_PULL 12); touch.ts's staff head/line, face, mark, drawer and frame helpers extracted and shared, PitchOct output unchanged (30 touch tests pass); 9 drawing tests; 51.7 pt hexagons, 273 pt tall at 360 as the mockup measured</div>
+<div class="line"><span class="at">[07:38:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[07:38:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[07:38:01]</span> <span class="muted">job-started</span> name=verification pid=49052 log=.dabbler/runs/s103/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[07:39:44]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s103/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[07:39:44]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[07:39:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[07:39:44]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[07:39:44]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=7236 log=.dabbler/runs/s103/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[07:39:46]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s103/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[07:39:47]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[07:39:47]</span> <span class="muted">job-started</span> name=run of record: app-check pid=52628 log=.dabbler/runs/s103/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[07:42:55]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s103/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[07:42:55]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[07:42:55]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=10096 log=.dabbler/runs/s103/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[07:45:53]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s103/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[07:45:53]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[07:45:53]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=41228 log=.dabbler/runs/s103/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[07:45:56]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s103/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[07:45:56]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[07:45:56]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=49816 log=.dabbler/runs/s103/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[07:45:57]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s103/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[07:45:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[07:45:58]</span> <span class="muted">committing</span> subject=Session 103: The NoteComb laid out and drawn (V13 S1, from the operator…</div>
+<div class="line"><span class="at">[07:45:58]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[07:46:00]</span> <span class="muted">landed</span> commit=a4ea7f6db9594240dc5e65e2f779b99400c10d9c</div>
+<div class="line"><span class="at">[07:46:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[07:46:01]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[07:46:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[07:46:01]</span> <span class="muted">job-started</span> name=close pid=46688 log=.dabbler/runs/s103/driver/jobs/close.log</div>
+<div class="line"><span class="at">[07:46:06]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s103/driver/jobs/close.log</div>
+<div class="line"><span class="at">[07:46:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[07:46:06]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `packages/core/test/instruments/noteComb.test.ts`, the `noteCombSvg` staff-face tests run only against `COMB` (`lowest = 54`, where `offset(0) = 0`). Adding a case with `const c4Comb = noteCombLayout(360, 60)` and driving `noteCombSvg(c4Comb, notation(&quot;kite-4-369&quot;), &quot;staff&quot;, { key: C })` to assert that pitch 60's head stands $+0.25$ semitones below `cell(c4Comb, 60).y` and pitch 66's head stands $-0.25$ semitones above `cell(c4Comb, 66).y` would directly pin the `offset(0) = 1/2` branch of `base: cells[0].y + (offset(0) - 1 / 4) * semitone`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>383</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>188s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>177s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
