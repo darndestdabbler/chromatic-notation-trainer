@@ -46,6 +46,7 @@ import {
   StyleSheet,
   Text,
   useWindowDimensions,
+  Vibration,
   View,
   type GestureResponderEvent,
   type HostInstance,
@@ -95,7 +96,7 @@ import {
   type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
-import { noteCombTouches } from '@/player/noteCombTouches';
+import { noteCombTouches, type TouchPoint } from '@/player/noteCombTouches';
 import {
   CHOICES,
   isGotIt,
@@ -105,6 +106,7 @@ import {
   settings,
   TOUCH,
   TOUCH_BUTTONS,
+  TOUCH_MODES,
   TOUCH_RHYTHMS,
   useSettings,
 } from '@/settings/settingsStore';
@@ -349,17 +351,35 @@ export default function PracticeScreen() {
   // Read as each touch lands, so the touches follow the next note without being made anew.
   const silent = useRef<number[]>([]);
   silent.current = buttonsAid === 'only' ? (dimmed ?? []) : [];
-  // The NoteComb struck (src/player/noteCombTouches.ts): what is held is drawn pressed, and nothing of it is graded.
+  // The NoteComb struck, or plucked and strummed by pulling a note (src/player/noteCombTouches.ts): what is touched is
+  // drawn pressed, the notes tapped for a strum chosen, and nothing of it is graded.
+  const pluckStrum = stored.touchMode === 'guitar';
+  // Whether a pull has sounded since the screen opened: until then Pluck/Strum's instruction says how to play it.
+  const [pulledOnce, setPulledOnce] = useState(false);
   const touches = useMemo(
     () =>
-      noteCombTouches(audioApiPort, {
-        silent: (pitch) => silent.current.includes(pitch),
-        // Each note sounded is given to the player: in an adaptive Your turn the note waited for moves it on.
-        played: (midis) => dispatch({ type: 'played', midis }),
-      }),
-    [],
+      noteCombTouches(
+        audioApiPort,
+        {
+          silent: (pitch) => silent.current.includes(pitch),
+          // Each note sounded is given to the player: in an adaptive Your turn the note waited for moves it on.
+          played: (midis) => {
+            dispatch({ type: 'played', midis });
+            // A pull sounds with a short tick, where the phone can.
+            if (pluckStrum) {
+              Vibration.vibrate(PULL_TICK_MS);
+              setPulledOnce(true);
+            }
+          },
+        },
+        pluckStrum ? 'pluck-strum' : 'strike',
+      ),
+    [pluckStrum],
   );
-  const [held, setHeld] = useState<number[]>([]);
+  const touchedNow = () => ({ pressed: touches.pressed(), chosen: touches.chosen(), pull: touches.pull() });
+  const [touched, setTouched] = useState(touchedNow);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setTouched(touchedNow()), [touches]);
   // The hint rings the lit note's own hexagon; in Your turn, Next note marked rings the next note's.
   const touchHint = hint ? written : buttonsAid === 'marked' ? nextPitch : undefined;
   // The NoteComb's drawing stands, made anew only for its layout, pack, face or key; what is pressed and ringed is
@@ -368,25 +388,39 @@ export default function PracticeScreen() {
     () => comb && noteCombSvg(comb, notation, stored.touchFace, { key: phrase.key }),
     [comb, notation, stored.touchFace, phrase.key],
   );
+  // The drawing's frame, which has a margin round the layout for a pressed outline, and its units per pixel.
+  const [left, top, frame] = touchXml ? viewBox(touchXml) : [0, 0, combWidth];
+  const units = frame / combWidth;
+  /** A point on the NoteComb, in pixels from its top left, in the drawing's units. */
+  const inDrawing = (p: TouchPoint) => ({ x: left + p.x * units, y: top + p.y * units });
   const marksXml = useMemo(
-    () => comb && noteCombMarks(comb, { pressed: held, hint: touchHint, dimmed }),
-    [comb, held, touchHint, dimmed],
+    () =>
+      comb &&
+      noteCombMarks(comb, {
+        pressed: touched.pressed,
+        chosen: touched.chosen,
+        hint: touchHint,
+        dimmed,
+        // The pull's line, until it sounds, in the drawing's units.
+        pull: touched.pull && { from: inDrawing(touched.pull.from), to: inDrawing(touched.pull.to) },
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [comb, touched, touchHint, dimmed, left, top, units],
   );
-  /** Each finger that lands on the NoteComb or lifts from it, by its identifier. */
-  const touchComb = (e: GestureResponderEvent, lift: boolean) => {
+  /** Each finger that lands on the NoteComb, moves on it or lifts from it, by its identifier, its place in pixels. */
+  const touchComb = (e: GestureResponderEvent, how: 'down' | 'move' | 'up') => {
     if (!comb || !touchXml) return;
-    // The drawing's units per pixel, from its frame, which has a margin round the layout for a pressed outline.
-    const [left, top, frame] = viewBox(touchXml);
-    const units = frame / combWidth;
     for (const t of e.nativeEvent.changedTouches) {
       const id = Number(t.identifier);
-      if (lift) touches.up(id);
+      const point = { x: t.locationX, y: t.locationY };
+      if (how === 'up') touches.up(id);
+      else if (how === 'move') touches.move(id, point);
       else {
-        const pitch = noteCombAt(comb, { x: left + t.locationX * units, y: top + t.locationY * units });
-        if (pitch !== undefined) touches.down(id, pitch);
+        const pitch = noteCombAt(comb, inDrawing(point));
+        if (pitch !== undefined) touches.down(id, pitch, point);
       }
     }
-    setHeld(touches.pressed());
+    setTouched(touchedNow());
   };
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
@@ -705,8 +739,8 @@ export default function PracticeScreen() {
       <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
     </>
   );
-  // The instruments and Touch; with Touch chosen, its faces, the buttons' settings and the rhythms after them. Touch's
-  // modes are not offered until session 106: the NoteComb is struck, whatever mode is stored.
+  // The instruments and Touch; with Touch chosen, its faces, its modes, each with what it is like, the buttons'
+  // settings and the rhythms after them.
   const instrumentList = choosingInstrument && (
     <View style={styles.list}>
       {CHOICES.map((i) => (
@@ -729,6 +763,18 @@ export default function PracticeScreen() {
             onPress={() => {
               setChoosingInstrument(false);
               void settings.update({ touchFace: face });
+            }}
+          />
+        ))}
+      {touch &&
+        TOUCH_MODES.map((m) => (
+          <ListItem
+            key={m.id}
+            label={`${m.name} (${m.like})`}
+            selected={m.id === stored.touchMode}
+            onPress={() => {
+              setChoosingInstrument(false);
+              void settings.update({ touchMode: m.id });
             }}
           />
         ))}
@@ -836,13 +882,15 @@ export default function PracticeScreen() {
   );
   // The pass's words change the pass at a tap, Listen to Your turn or back, stopping what is playing (Demo 11).
   const other = practice(reduce(state, { type: 'togglePass' })).words;
+  // In Pluck/Strum on the NoteComb, until the first pull since the screen opened, the line says how to play it.
+  const said = combRoom && pluckStrum && !pulledOnce && state.status !== 'touch' ? PULL_HOW : words;
   const instruction = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={words}
+      accessibilityLabel={said}
       accessibilityHint={`Stops and changes to ${other}`}
       onPress={() => dispatch({ type: 'togglePass' })}>
-      <Text testID="instruction" style={styles.instruction}>{words}</Text>
+      <Text testID="instruction" style={styles.instruction}>{said}</Text>
     </Pressable>
   );
   const fingeringPicture = (
@@ -868,9 +916,10 @@ export default function PracticeScreen() {
       <View
         testID="noteComb"
         pointerEvents="box-only"
-        onTouchStart={(e) => touchComb(e, false)}
-        onTouchEnd={(e) => touchComb(e, true)}
-        onTouchCancel={(e) => touchComb(e, true)}>
+        onTouchStart={(e) => touchComb(e, 'down')}
+        onTouchMove={(e) => touchComb(e, 'move')}
+        onTouchEnd={(e) => touchComb(e, 'up')}
+        onTouchCancel={(e) => touchComb(e, 'up')}>
         <SvgXml
           testID="touch"
           accessibilityLabel="Touch: thirty note hexagons, F sharp 3 to B 5, climbing a staff in five rows of six"
@@ -1714,6 +1763,12 @@ function TransportButton({
 
 /** The instruction line in Manual Touch, a tap on a note's mode: no pass is played, and Play goes back to Play mode. */
 export const MANUAL_TOUCH = 'Manual Touch: tap any note to hear it, or Play';
+
+/** The instruction line in Pluck/Strum until the first pull: how a note is pulled, and a chord strummed. */
+export const PULL_HOW = 'Touch a note and pull it a little; for a chord, tap one or two notes first';
+
+/** A pull's haptic tick, in milliseconds. */
+const PULL_TICK_MS = 10;
 
 /** How much larger the count-in digit is drawn as its click is heard, and the beats it takes to settle. */
 const DIGIT_POP = 0.28;

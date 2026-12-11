@@ -117,7 +117,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 103 | The NoteComb laid out and drawn (V13 S1, from the operator's consultation) | no | 2026-12-11 |
 | 104 | Touch's range and the tunes that fit it (V13 S2, from the operator's consultation) | no | 2026-12-11 |
 | 105 | The NoteComb in the app, struck (V13 S3, from the operator's consultation) | no | 2026-12-11 |
-| 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | — | not declared |
+| 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | no | 2026-12-11 |
 | 107 | The Kite pack without its ledger (V13 S5, from the operator's consultation) | — | not declared |
 | 108 | Demo 14 (V13 S6) | — | not declared |
 | 109 | Write V14's sessions from Demo 14's feedback | — | not declared |
@@ -814,3 +814,9 @@ Put the NoteComb on the screen in the PitchOct's place, played in Strike alone, 
 **Amended after acceptance:**
 
 - 2026-12-11 — step 'note-comb-screen': its files: Next note only silences every hexagon but the next note's own (the plan's words), so noteCombMarks' dimmed and the touches' silent take MIDI pitches rather than pitch classes (claude-code (anthropic, claude-opus-5-5))
+
+### Session 106 — Pluck/Strum by pulling a note (V13 S4, from the operator's consultation)
+
+**Releasable: no.**
+
+Make the NoteComb's second mode, Pluck/Strum, played by pulling a note, beside Strike (V13 S4, from the operator's consultation of 2026-12-10). In apps/trainer/src/player/noteCombTouches.ts the touches take a mode: in Strike a touch strikes its piano note on landing as now and pulls nothing; in Pluck/Strum a touch that lands sounds nothing, and once it has moved PULL_POINTS (12 points, the core's NOTE_COMB_PULL) from where it landed, in any direction, it pulls once: the chosen notes and its own, from the guitar's bank, lowest first 30 ms apart, ringing until their samples end or the next pull sounds. A touch lifted before pulling is a tap that chooses or unchooses its note, up to three; a sounded set stays chosen so a pull on any of its notes strums it again, a tap outside it starts a new set, and a pull outside it sounds that note alone as a new set; a silenced hexagon is neither chosen nor pulled; adaptive rhythm is told each pull's notes as one, and nothing of a tap. On the screen (apps/trainer/src/app/index.tsx) the NoteComb's touch moves reach the touches, the chosen notes and the pull's line are drawn through the core's noteCombMarks, and a pull gives a short vibration tick through React Native's Vibration where the phone has one. The settings (apps/trainer/src/settings/settingsStore.ts) offer two modes, Strike ('piano') and Pluck/Strum ('guitar'), each with a line saying what it is like, a stored 'guitar-chords' reading as Pluck/Strum; the mode's row is shown again in the instrument list, and in Pluck/Strum the instruction line says, until the visit's first pull, to touch a note and pull it a little, and to tap one or two notes first for a chord. Jest tests in the app's noteCombTouches, index and settingsStore tests (suite app-check).

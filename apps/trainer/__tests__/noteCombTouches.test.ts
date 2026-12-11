@@ -1,7 +1,7 @@
 import { noteCombAt, noteCombLayout } from '@cnt/core';
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
 import { bankSample } from '../src/audio/soundBank';
-import { noteCombTouches } from '../src/player/noteCombTouches';
+import { noteCombTouches, PULL_POINTS, STRUM_MS } from '../src/player/noteCombTouches';
 
 /** A port that records each held note, whether it was stopped, and that nothing is played with a delay. */
 function fakePort() {
@@ -97,4 +97,149 @@ test('a silenced hexagon sounds nothing, holds nothing and tells played nothing,
   touches.down(3, 67);
   expect(held).toEqual([note(67)]);
   expect(played).toEqual([[67]]);
+});
+
+// ---- Pluck/Strum (session 106) ---------------------------------------------
+
+/** A note as the port would hold it from the guitar's bank, stopped or not. */
+const plucked = (midi: number, stopped = false) => ({ ...bankSample('guitar', midi), stopped });
+
+/** Touches in Pluck/Strum, with the notes they told played, on fake timers so a strum's later notes are stepped to. */
+function pluckStrum(silent?: (pitch: number) => boolean) {
+  jest.useFakeTimers();
+  const { port, held } = fakePort();
+  const played: number[][] = [];
+  const touches = noteCombTouches(port, { silent, played: (m) => played.push(m) }, 'pluck-strum');
+  const O = { x: 100, y: 100 };
+  /** A touch on a pitch lifted where it landed. */
+  const tap = (id: number, pitch: number) => {
+    touches.down(id, pitch, O);
+    touches.up(id);
+  };
+  /** A touch on a pitch pulled PULL_POINTS to the right and lifted, its strum let ring out. */
+  const pull = (id: number, pitch: number) => {
+    touches.down(id, pitch, O);
+    touches.move(id, { x: O.x + PULL_POINTS, y: O.y });
+    jest.advanceTimersByTime(STRUM_MS * 3);
+    touches.up(id);
+  };
+  return { port, held, played, touches, O, tap, pull };
+}
+
+afterEach(() => jest.useRealTimers());
+
+test('a touch moved 11 points sounds nothing; moved 12 it sounds its note once, from the guitar\'s bank, however far it then moves', () => {
+  const { held, played, touches, O } = pluckStrum();
+  expect(PULL_POINTS).toBe(12);
+  touches.down(1, 64, O);
+  expect(held).toEqual([]);
+  touches.move(1, { x: O.x, y: O.y - 11 });
+  expect(held).toEqual([]);
+  expect(touches.pull()).toEqual({ from: O, to: { x: O.x, y: O.y - 11 } });
+  touches.move(1, { x: O.x - 12, y: O.y });
+  expect(held).toEqual([plucked(64)]);
+  expect(played).toEqual([[64]]);
+  expect(touches.pull()).toBeUndefined();
+  for (const to of [{ x: O.x - 40, y: O.y }, { x: O.x + 80, y: O.y + 80 }, O]) touches.move(1, to);
+  touches.up(1);
+  expect(held).toEqual([plucked(64)]);
+  expect(played).toEqual([[64]]);
+});
+
+test('a tap sounds nothing, tells played nothing and marks its note chosen', () => {
+  const { held, played, touches, tap } = pluckStrum();
+  tap(1, 60);
+  expect(held).toEqual([]);
+  expect(played).toEqual([]);
+  expect(touches.chosen()).toEqual([60]);
+});
+
+test('two taps and a pull sound three notes lowest first, 30 ms apart, whatever the order tapped, told played as one', () => {
+  const { held, played, touches, O, tap } = pluckStrum();
+  tap(1, 67);
+  tap(2, 60);
+  touches.down(3, 64, O);
+  touches.move(3, { x: O.x, y: O.y + PULL_POINTS });
+  expect(held).toEqual([plucked(60)]);
+  jest.advanceTimersByTime(STRUM_MS);
+  expect(held).toEqual([plucked(60), plucked(64)]);
+  jest.advanceTimersByTime(STRUM_MS);
+  expect(held).toEqual([plucked(60), plucked(64), plucked(67)]);
+  expect(played).toEqual([[60, 64, 67]]);
+  expect(touches.chosen()).toEqual(expect.arrayContaining([60, 64, 67]));
+});
+
+test('a fourth tap is ignored, and a chosen note tapped again is taken out', () => {
+  const { touches, tap } = pluckStrum();
+  for (const [i, p] of [60, 64, 67, 71].entries()) tap(i + 1, p);
+  expect(touches.chosen()).toEqual([60, 64, 67]);
+  tap(5, 64);
+  expect(touches.chosen()).toEqual([60, 67]);
+});
+
+test('after a strum, a pull on any of its notes sounds all three again, the last strum\'s notes stopped', () => {
+  const { held, played, touches, tap, pull } = pluckStrum();
+  tap(1, 60);
+  tap(2, 64);
+  pull(3, 67);
+  pull(4, 60);
+  expect(held).toEqual([plucked(60, true), plucked(64, true), plucked(67, true), plucked(60), plucked(64), plucked(67)]);
+  expect(played).toEqual([[60, 64, 67], [60, 64, 67]]);
+});
+
+test('after a strum, a tap elsewhere starts a new set with that note', () => {
+  const { held, played, touches, tap, pull } = pluckStrum();
+  tap(1, 60);
+  pull(2, 64);
+  tap(3, 71);
+  expect(touches.chosen()).toEqual([71]);
+  pull(4, 74);
+  expect(held.slice(2)).toEqual([plucked(71), plucked(74)]);
+  expect(played).toEqual([[60, 64], [71, 74]]);
+});
+
+test('after a strum, a pull elsewhere sounds that note alone as a new set', () => {
+  const { held, played, touches, tap, pull } = pluckStrum();
+  tap(1, 60);
+  pull(2, 64);
+  pull(3, 72);
+  expect(held).toEqual([plucked(60, true), plucked(64, true), plucked(72)]);
+  expect(played).toEqual([[60, 64], [72]]);
+  expect(touches.chosen()).toEqual([72]);
+});
+
+test('a touch that drifts over a neighbouring hexagon still sounds its own note when pulled', () => {
+  const { held, touches } = pluckStrum();
+  const [a, b] = [cell(60), cell(61)];
+  touches.down(1, at(a)!, a);
+  expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeGreaterThanOrEqual(PULL_POINTS);
+  expect(at(b)).toBe(61);
+  touches.move(1, b);
+  expect(held).toEqual([plucked(60)]);
+});
+
+test('a silenced hexagon is neither chosen nor pulled', () => {
+  const { held, played, touches, tap, pull } = pluckStrum((pitch) => pitch !== 67);
+  tap(1, 60);
+  pull(2, 64);
+  expect(touches.chosen()).toEqual([]);
+  expect(held).toEqual([]);
+  expect(played).toEqual([]);
+  pull(3, 67);
+  expect(held).toEqual([plucked(67)]);
+});
+
+test('in Strike a moving touch still strikes on landing and pulls nothing', () => {
+  const { port, held } = fakePort();
+  const played: number[][] = [];
+  const touches = noteCombTouches(port, { played: (m) => played.push(m) }, 'strike');
+  touches.down(1, 64, { x: 0, y: 0 });
+  expect(held).toEqual([note(64)]);
+  touches.move(1, { x: 40, y: 0 });
+  expect(held).toEqual([note(64)]);
+  expect(played).toEqual([[64]]);
+  expect(touches.chosen()).toEqual([]);
+  expect(touches.pull()).toBeUndefined();
+  touches.up(1);
+  expect(held).toEqual([note(64, true)]);
 });
