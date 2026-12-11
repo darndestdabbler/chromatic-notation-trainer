@@ -3051,7 +3051,70 @@ the system's emoji symbols (⏮ ▶ ⏭), look dated on Android.
    its heading and writes `docs/planning/feedback/demo-14.form.json`, one
    form, each test saying how to set the app up, and a plan session that
    writes V14's. Move V13 out of *Later slices*. This session writes the
-   plan and nothing else.
+   plan and nothing else. V13's sessions are numbered from 103: session
+   102, below, is the phone's start, and each demo's *Run it* from Demo 14
+   on gives `npm run phone` for the Samsung.
+
+### Session 102: One command to start the app on the phone (from the operator's consultation)
+
+The operator, starting Demo 13 on the Samsung (consultation of
+2026-12-10): `npx expo start` typed at the repository's root started
+Metro there, which looked for an `App` file the root does not have, and
+the development build stopped with *keeps stopping*; before that the QR
+code hung, the desktop's network being Public (the firewall refusing the
+phone) and Expo free to advertise a virtual adapter's address. What
+worked was the USB route: `adb reverse tcp:8081 tcp:8081`, the server
+started from `apps/trainer`, and `http://localhost:8081` entered in the
+development build. This session makes that one command. It changes no
+app code, no native package and nothing of `apps/trainer/app.json`, so
+Demo 11's development build still serves.
+
+1. Register.
+2. `tools/phone.mjs` and the root `package.json`'s scripts. `npm run
+   phone`, from the root or any folder under it, finds `adb` (on `PATH`,
+   else under `ANDROID_HOME`, else under
+   `%LOCALAPPDATA%\Android\Sdk\platform-tools`), reads `adb devices`,
+   runs `adb reverse tcp:8081 tcp:8081`, and starts `expo start
+   --localhost` in `apps/trainer`, printing first the one line the
+   operator needs: open the app and choose `http://localhost:8081`. It
+   stops before starting the server, with a plain sentence and a
+   non-zero exit, when `adb` is not found, when no phone is attached,
+   when the phone is `unauthorized` (allow this computer on the phone) or
+   `offline`, and when more than one device is attached (it names them).
+   The root also gets `npm start` and `npm run web`, which run the
+   app's own scripts in `apps/trainer`. The parsing of `adb devices` and
+   the choice of commands are pure functions the script exports, and the
+   script runs nothing when it is imported. Tests in
+   `tools/phone.test.mjs`, run with `node --test` as a new suite,
+   `tools-unit`, added to `dabbler.yaml` (covering `tools/phone.mjs`, its
+   command `node --test tools/phone.test.mjs`): one device attached gives
+   the reverse and then the start with `--localhost` in `apps/trainer`;
+   no device, an unauthorized one, an offline one and two devices each
+   give their sentence and no command; `adb`'s three places are tried in
+   that order; Windows' line endings in `adb devices` are read.
+3. The mistake at the root answered in words. `npx expo start` run at the
+   repository's root ends at once with one sentence — the app is in
+   `apps/trainer`; run `npm run phone`, or `npm run web` — instead of
+   serving a bundle that stops the app on the phone; by a root
+   `metro.config.js` that says so and exits, or by whatever means the
+   step finds that leaves `apps/trainer`'s own Metro configuration and
+   the suites as they are. The step runs `npx expo start` at the root and
+   in `apps/trainer` and records in its notes what each printed. If no
+   means does it without touching the app's project, the step says so in
+   its notes and leaves the root as it is, and item 4's words carry the
+   warning alone.
+4. The words. `README.md`'s *Run the app*: `npm run phone` for the
+   Samsung, with what it does, the phone plugged in, and
+   `http://localhost:8081` chosen in the development build (listed under
+   its recent servers after the first time); `npm run web` for the
+   browser; `npx expo start` from `apps/trainer` kept as the long way,
+   with the note that it is never run from the root; and Wi-Fi as the
+   route without the cable, which needs the network Private or Node let
+   through the firewall on port 8081. `docs/planning/solution-plan.md`,
+   where it names the phone's start and under *Demo feedback through the
+   Form App*: each demo's *Run it* and each form's *How to run* give
+   `npm run phone` for the Samsung from Demo 14 on. No test beyond item
+   2's.
 
 ---
 
@@ -3130,7 +3193,10 @@ and V13's plan session to 99 and 100, the slices below keeping their
 numbers. The operator's review of session 98 (2026-12-09), the portrait
 screen scrolling at 360×640, put the compact portrait screen and the
 transport's drawn icons into V12 as session 99, moving Demo 13 and V13's
-plan session to 100 and 101.
+plan session to 100 and 101. The operator's consultation of 2026-12-10,
+starting Demo 13 on the phone, added session 102, one command to start
+the app on the phone, after the plan session; V13's sessions are numbered
+from 103.
 
 **V13 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
 bells, with their banks; each instrument's JSON, coverage test and a
