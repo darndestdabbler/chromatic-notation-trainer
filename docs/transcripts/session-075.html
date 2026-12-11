@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 075 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 075 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T18:18:33.620Z by dabbler-ai-router 3.42.2 at 3c8b1b24f48bdc6e6b3b0b3092402959ae794d95.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T12:47:37.694-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 75: The practice screen in landscape (V10 S1)</h3>
+<p>V10 is landscape, the scrolling song and the touch instrument (sessions 75–83), from the operator's consultation of 2026-12-06, mocked up in rounds and reviewed three times by Sol and Argon: *Landscape, the scrolling song and the touch instrument* in <code>docs/planning/solution-plan.md</code> records what was decided, and <code>docs/planning/mockups/landscape.svg</code> draws it. The slice makes no release. It grades nothing and listens to nothing: the brief's scope for 1.0 is unchanged.</p>
+<p>The app is locked to portrait. One- and two-bar practice stays as it is, the bars standing still, Listen then Your turn, on with <strong>Next</strong>, but is drawn for a wide screen too.</p>
+<ol><li>Register.</li><li><code>apps/trainer/app.json</code>: the orientation unlocked. App, new <code>src/layout/landscape.ts</code>: whether a window is landscape, and the landscape screen's regions from its size, as the mockup's frame 1 draws them: a top bar of one line, the staff, the rhythm graph under it, the instrument's strip, and the transport as a column down the right edge. Jest tests in <code>apps/trainer/__tests__/landscape.test.ts</code> (suite <code>app-check</code>): on 640 by 360 and on 800 by 360 the regions fill the window and none overlaps another; a portrait window is not landscape.</li><li>App <code>src/app/index.tsx</code> and <code>src/layout/fitMeasure.ts</code>: in a landscape window the screen is laid out by those regions, the transport the column, the banner, the instrument, the Metronome and the place on the one line, the measure fitted to the staff's region; in a portrait window nothing changes. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> and <code>fitMeasure.test.ts</code> (suite <code>app-check</code>): on 640 by 360 a two-bar group is drawn wider than on 360 by 640, with every control of the portrait screen present; on 360 by 640 the screen is as session 67's guard holds it.</li></ol>
+<h2>Work Plan</h2>
+<p>Draw the practice screen for a landscape window too (V10 S1), the one- and two-bar practice unchanged: the bars standing still, Listen then Your turn, on with Next. apps/trainer/app.json unlocks the orientation. A new apps/trainer/src/layout/landscape.ts says whether a window is landscape and gives the landscape screen's regions from the window's size, as frame 1 of docs/planning/mockups/landscape.svg draws them on a 640 by 360 phone: a top bar of one line across the top, the staff under it, the rhythm graph under the staff, the instrument's strip along the bottom, and the transport a column down the right edge, the whole height; Jest tests in apps/trainer/__tests__/landscape.test.ts hold that on 640 by 360 and 800 by 360 the regions fill the window and none overlaps another, and that a portrait window is not landscape. apps/trainer/src/layout/fitMeasure.ts gains the landscape scale, pixels to a semitone fitted to the staff region (series 4's bar at its share of the region's width, the tallest one-staff place within its height), with tests in fitMeasure.test.ts. apps/trainer/src/app/index.tsx lays a landscape window out by those regions: the transport the right-hand column, the banner's title, the instrument, the Metronome, the place and the pass's words on the one top line with the screen's other controls, the measure drawn at the landscape scale in the staff region with the graph under it, and the instrument's fingering picture fitted to the strip; a portrait window is laid out exactly as now. Jest tests in index.test.tsx (suite app-check) hold that on 640 by 360 a two-bar group is drawn wider than on 360 by 640, with every control of the portrait screen present, and that on 360 by 640 the screen is as the guard of every place's staff height (session 67's, as session 74 rewrote it) holds it. No release; nothing is graded or listened to.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/5e77a0676fc4f0c322b57ad45539e5a4f6ba1ed5"><code>5e77a0676fc4f0c322b57ad45539e5a4f6ba1ed5</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Orientation and regions</td><td><p>In apps/trainer/app.json set expo.orientation to &quot;default&quot;, so the app turns with the phone. Add apps/trainer/src/layout/landscape.ts: isLandscape(window), true when a window is wider than it is high; and landscapeRegions(window), the landscape screen's regions as rectangles in pixels ({ x, y, width, height }) from the window's size, as the mockup's frame 1 draws them on 640 by 360: the transport a column down the right edge, the whole height, about 64 pixels wide; to its left, top to bottom, the top bar of one line (about 26 pixels high, enough for a chip), the staff, the rhythm graph under it, and the instrument's strip along the bottom (about two fifths of the height, as the mockup's strip of two button rows). The staff and graph share what is left, the graph a fixed fraction of it. Plain arithmetic, no layout library, a short comment naming the mockup. Add apps/trainer/__tests__/landscape.test.ts: on 640 by 360 and on 800 by 360 the regions' areas sum to the window's and each lies inside it, no two overlap, the top bar is above the staff, the staff above the graph, the graph above the strip, the transport at the right edge; 360 by 640 is not landscape and 640 by 360 is.</p></td><td><span class="mono">apps/trainer/app.json</span><br><span class="mono">apps/trainer/src/layout/landscape.ts</span><br><span class="mono">apps/trainer/__tests__/landscape.test.ts</span></td><td><code>node -e const a=JSON.parse(require('fs').readFileSync('apps/trainer/app.json','utf8'));if(a.expo.orientation!=='default')throw new Error('orientation is '+a.expo.orientation)</code><br><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/landscape.test.ts</code></td><td>yes</td></tr>
+<tr><td>Landscape scale</td><td><p>In apps/trainer/src/layout/fitMeasure.ts add the landscape scale: the pixels to a semitone every staff is drawn at in the landscape staff region (with the graph region under it), the largest at which series 4's bar (BAR_SEMITONES) spans no more than STAFF_SHARE of the staff region's width less the pad either side, and the tallest one-staff place's staff fits the staff region's height (a constant in semitones, measured from the bundled notations as TALLEST_SEMITONES was, with a comment saying so), capped as semitonePixels is. One pixels-per-semitone for every notation, as session 74 holds. semitonePixels itself, the portrait scale, is unchanged. Tests in apps/trainer/__tests__/fitMeasure.test.ts for the new function: on 640 by 360 its scale is larger than semitonePixels' on 360 by 640; the bar fits the staff region's width share and the tallest one-staff place its height; it grows with the region up to its cap; a region with no room gives no scale rather than a negative one.</p></td><td><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/__tests__/fitMeasure.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/fitMeasure.test.ts</code></td><td>yes</td></tr>
+<tr><td>Landscape screen</td><td><p>In apps/trainer/src/app/index.tsx, when isLandscape(the window), lay the practice screen out by landscapeRegions: the transport's five buttons a column in the transport region; on the one top line, the banner's title (the series, the song or the pack, its words left to the accessibility label), the place (the program's dropdown, or à la carte's bars), the pass's words, the instrument chip, the Metronome, Got it or New and Change, a song's Part and Key chips, and the Menu button, the line scrolling sideways where it is wider than its region; the menu, the instrument list and the à la carte rows opening under the top line, over the screen; the measure, a two-bar group's too, drawn at the landscape scale of step landscape-scale and its spacing fitted to the staff region's width as the portrait screen fits it to the column, with the rhythm graph under it; the fingering picture fitted to the instrument's strip; the scale card in the staff, graph and strip regions together, scrolling. A portrait window is laid out exactly as now, every portrait test unchanged. Keep it to the one screen: a branch of layout and styles, no new component library. In apps/trainer/__tests__/index.test.tsx add: on 640 by 360 a series' two-bar group's measure is drawn wider than on 360 by 640; on 640 by 360 every control the portrait screen has (Menu, the instrument, the Metronome, the place, Got it, Passes, Back, Play, Next, Speed; New and the exercise's Change in à la carte; a song's Part and Key) is present; on 640 by 360 the transport's buttons are in a column at the right; and the guard of every place's staff height on 360 by 640 still holds unchanged.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[17:47:37]</span> <span class="muted">run-started</span> session=075 mode=pull</div>
+<div class="line"><span class="at">[17:47:37]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[17:49:09]</span> <span class="muted">run-resumed</span> session=075 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[17:49:09]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[17:49:09]</span> <span class="muted">plan-accepted</span> steps=[&quot;orientation-and-regions&quot;,&quot;landscape-scale&quot;,&quot;landscape-screen&quot;]</div>
+<div class="line"><span class="at">[17:49:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[17:49:09]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=orientation-and-regions</div>
+<div class="line"><span class="at">[17:49:43]</span> <span class="muted">run-resumed</span> session=075 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:49:43]</span> <span class="muted">answer-taken</span> seq=2 step=orientation-and-regions status=done notes=Orientation unlocked; landscape.ts gives isLandscape and the five regions of the mockup's frame 1; tests on 640x360, 800x360 and portrait.</div>
+<div class="line"><span class="at">[17:49:43]</span> <span class="muted">check-started</span> step=orientation-and-regions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const a=JSON.parse(require('fs').readFileSync('apps/trainer/app.json','utf8'));if(a.expo.orientation!=='default')throw new Error('orientation is '+a.expo.orientation)&quot;]</div>
+<div class="line"><span class="at">[17:49:43]</span> <span class="muted">check-ended</span> step=orientation-and-regions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const a=JSON.parse(require('fs').readFileSync('apps/trainer/app.json','utf8'));if(a.expo.orientation!=='default')throw new Error('orientation is '+a.expo.orientation)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[17:49:43]</span> <span class="muted">check-started</span> step=orientation-and-regions argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[17:49:46]</span> <span class="muted">check-ended</span> step=orientation-and-regions argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[17:49:46]</span> <span class="muted">check-started</span> step=orientation-and-regions argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/landscape.test.ts&quot;]</div>
+<div class="line"><span class="at">[17:49:49]</span> <span class="muted">check-ended</span> step=orientation-and-regions argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/landscape.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[17:49:49]</span> <span class="muted">report-accepted</span> seq=2 step=orientation-and-regions files=[&quot;apps/trainer/app.json&quot;,&quot;apps/trainer/src/layout/landscape.ts&quot;,&quot;apps/trainer/__tests__/landscape.test.ts&quot;] notes=Orientation unlocked; landscape.ts gives isLandscape and the five regions of the mockup's frame 1; tests on 640x360, 800x360 and portrait.</div>
+<div class="line"><span class="at">[17:49:49]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=landscape-scale</div>
+<div class="line"><span class="at">[17:50:58]</span> <span class="muted">run-resumed</span> session=075 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:50:58]</span> <span class="muted">answer-taken</span> seq=3 step=landscape-scale status=done notes=landscapeSemitonePixels fits series 4's bar to the staff region's width share and the tallest series staff (ONE_STAFF_SEMITONES 36, measured over every series group, piano and mandolin, four notations) to its height; 3.83 px/semitone on 640x360 against 3.70 portrait.</div>
+<div class="line"><span class="at">[17:50:58]</span> <span class="muted">check-started</span> step=landscape-scale argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[17:51:01]</span> <span class="muted">check-ended</span> step=landscape-scale argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[17:51:01]</span> <span class="muted">check-started</span> step=landscape-scale argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/fitMeasure.test.ts&quot;]</div>
+<div class="line"><span class="at">[17:51:04]</span> <span class="muted">check-ended</span> step=landscape-scale argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/fitMeasure.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[17:51:05]</span> <span class="muted">report-accepted</span> seq=3 step=landscape-scale files=[&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/__tests__/fitMeasure.test.ts&quot;] notes=landscapeSemitonePixels fits series 4's bar to the staff region's width share and the tallest series staff (ONE_STAFF_SEMITONES 36, measured over every series group, piano and mandolin, four notations) to its height; 3.83 px/semitone on 640x360 against 3.70 portrait.</div>
+<div class="line"><span class="at">[17:51:05]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=landscape-screen</div>
+<div class="line"><span class="at">[18:07:29]</span> <span class="muted">run-resumed</span> session=075 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:07:29]</span> <span class="muted">answer-taken</span> seq=4 step=landscape-screen status=done notes=Landscape windows laid out by landscapeRegions (top line of chips/place/words, staff+graph scrolling at the landscape scale, fingering fitted to the strip, transport column at the right, lists as a sheet under the top line); portrait tree unchanged. Tests that used landscape-shaped desktop/short windows for portrait arithmetic moved to a portrait 1000x1400 window or to the landscape regions' numbers; the 360x640 and 1600x900 staff-height guard passes unchanged.</div>
+<div class="line"><span class="at">[18:07:29]</span> <span class="muted">check-started</span> step=landscape-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[18:07:32]</span> <span class="muted">check-ended</span> step=landscape-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[18:07:32]</span> <span class="muted">check-started</span> step=landscape-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[18:10:54]</span> <span class="muted">check-ended</span> step=landscape-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=202</div>
+<div class="line"><span class="at">[18:10:54]</span> <span class="muted">report-accepted</span> seq=4 step=landscape-screen files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Landscape windows laid out by landscapeRegions (top line of chips/place/words, staff+graph scrolling at the landscape scale, fingering fitted to the strip, transport column at the right, lists as a sheet under the top line); portrait tree unchanged. Tests that used landscape-shaped desktop/short windows for portrait arithmetic moved to a portrait 1000x1400 window or to the landscape regions' numbers; the 360x640 and 1600x900 staff-height guard passes unchanged.</div>
+<div class="line"><span class="at">[18:10:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[18:10:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[18:10:54]</span> <span class="muted">job-started</span> name=verification pid=49112 log=.dabbler/runs/s75/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:12:21]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s75/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:12:21]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[18:12:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[18:12:21]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[18:12:21]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=53860 log=.dabbler/runs/s75/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:12:23]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s75/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:12:23]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[18:12:23]</span> <span class="muted">job-started</span> name=run of record: app-check pid=20788 log=.dabbler/runs/s75/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:15:18]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s75/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:15:18]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[18:15:18]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=57104 log=.dabbler/runs/s75/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[18:18:20]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s75/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[18:18:20]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[18:18:21]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=22604 log=.dabbler/runs/s75/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[18:18:23]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s75/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[18:18:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[18:18:24]</span> <span class="muted">committing</span> subject=Session 75: The practice screen in landscape (V10 S1)</div>
+<div class="line"><span class="at">[18:18:25]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[18:18:27]</span> <span class="muted">landed</span> commit=5e77a0676fc4f0c322b57ad45539e5a4f6ba1ed5</div>
+<div class="line"><span class="at">[18:18:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[18:18:27]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[18:18:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[18:18:27]</span> <span class="muted">job-started</span> name=close pid=27836 log=.dabbler/runs/s75/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:18:33]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s75/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:18:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[18:18:33]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/landscape.test.ts`, `isLandscape` is tested on `{ width: 360, height: 640 }`, `{ width: 640, height: 360 }`, and `{ width: 800, height: 360 }`, but not on the boundary case of a square window: starting from `{ width: 500, height: 500 }`, calling `isLandscape({ width: 500, height: 500 })` should assert `false` to pin the strict `width &gt; height` contract.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the landscape control test (`on a 640 by 360 phone every control of the portrait screen is there, the transport a column down the right`) starts at `{ series: 7, group: 0 }`, which bypasses the scale card shown before series 1 and 8. A case starting at `{ series: 1, group: 0 }` on `LANDSCAPE` (`{ width: 640, height: 360 }`), rendering `PracticeScreen`, and pressing the top-line `Next` chip would pin the `card !== undefined` landscape branch in `apps/trainer/src/app/index.tsx` (where `place` becomes the `Next` chip, `instruction` and `gotItChip` are omitted, and `scaleCard` spans `staff.height + graphRegion.height + strip.height`).</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>174s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>181s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

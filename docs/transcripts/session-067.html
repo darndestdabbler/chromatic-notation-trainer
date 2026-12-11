@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 067 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 067 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T05:31:04.797Z by dabbler-ai-router 3.42.2 at 6dcbb03554088278d4103e603b3ab61e6b0d1cab.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-05T18:40:47.693-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 67: Every place at about the same, large size (V9 S1, from Demo 9's feedback)</h3>
+<p>Demo 9's item 1 (<code>docs/planning/feedback.md</code>): every song test reports the song's staff drawn too small, as series 18's was, and the operator's most important change is every staff closer to the same size and relatively large, two bars at a decent size. Session 57 measured a song's two-bar group at 0.50 of a one-bar group's size. The cause is in the app: <code>apps/trainer/src/app/index.tsx</code> gives a series' two-bar group <code>TWO_BAR_SHARE</code> and <code>TWO_BAR_SPACING</code> but a song's group (<code>tune</code> set) the one-bar share and spacing 1, and fits both of a song's staves, stacked, to the same width.</p>
+<ol><li>Register.</li><li>App <code>src/app/index.tsx</code> and <code>src/layout/fitMeasure.ts</code>: a song's two-bar group drawn as a series' two-bar group is, at its share and spacing, both of its staves at one scale, the two staves' height taken so neither is cut; every place of the program — a one-bar group, a two-bar group, a song with its two staves — drawn with its bars at a one-bar group's scale or within a tenth of it on a 360 by 640 window and on a desktop window, and no smaller where the height allows. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> and <code>fitMeasure.test.ts</code> (suite <code>app-check</code>): *Frère Jacques* and each of the three new songs, in each part, at series 4's scale or within a tenth of it on a 360 by 640 window, every head between its own bar lines and the graph's lit bar under each head; series 4, 7 and 18 as before.</li><li>The guard, in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): every place <code>programPlaces()</code> gives — each series' first group and each song in each part, on piano and mandolin, in all four bundled notations — drawn at series 4's scale or within a tenth of it, so a song or series added later is held to it too.</li></ol>
+<h2>Work Plan</h2>
+<p>Draw every place of the program at about the same, large size (V9 S1, from Demo 9's item 1): a song's two-bar group is drawn as a series' two-bar group is. In apps/trainer/src/app/index.tsx the practice screen fits a song's group (the app's voice over the student's part) at TWO_BAR_SHARE and lays both of its staves out at TWO_BAR_SPACING, where today it takes the one-bar share and spacing 1, so its bars are no longer drawn at half a bar's size; both staves are drawn at one scale with their bar lines lined up, and the fit takes both staves' height at that spacing, so neither is cut. A one-bar group, a series' two-bar group and a song's group are then each drawn at a one-bar group's scale or within a tenth of it on a 360 by 640 window and on a desktop window, and no smaller where the height allows. apps/trainer/src/layout/fitMeasure.ts says TWO_BAR_SHARE is a song's share too. Jest tests (suite app-check): in apps/trainer/__tests__/index.test.tsx, Frere Jacques and each of the three new songs, in each part, at series 4's scale or within a tenth of it on a 360 by 640 window, every head between its own bar lines, the two staves' bar lines lined up and the graph's lit bar under each of the part's heads; series 4, 7 and 18 as before; in apps/trainer/__tests__/fitMeasure.test.ts, a song's two staves fitted at TWO_BAR_SHARE held to the height left. Then the guard, in index.test.tsx: every place programPlaces() gives (each series' first group and each song in each part), on piano and mandolin, in all four bundled notations, drawn at that notation's and instrument's series 4 scale or within a tenth of it, so a series or song added later is held to it too.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/815e677edd4cad0dd02d9ede7b84eade31811258"><code>815e677edd4cad0dd02d9ede7b84eade31811258</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Song size</td><td><p>In apps/trainer/src/app/index.tsx, fit a song's group as a series' two-bar group is: the share TWO_BAR_SHARE and the spacing TWO_BAR_SPACING whenever the group has more than one bar, a song's included, both of its staves (the part, <code>measure</code>, and the app's voice, <code>melody</code>) laid out at that spacing and drawn at one scale (the part's pixels per unit), the app voice's aspect taken at the same spacing in the fit so the two staves' height together is held to the room and neither is cut. Keep their bar lines lined up: where one staff's bars come out narrower than the other's (its notes set by time alone, the other's widened by its short notes), lay it out at the spacing that makes its bars as wide as the other's. Nothing changes for a one-bar group or a series' two-bar group. In apps/trainer/src/layout/fitMeasure.ts, TWO_BAR_SHARE's comment says it is a song's two-bar group's share too. Tests: in apps/trainer/__tests__/index.test.tsx, on a 360 by 640 window, Frere Jacques and each of the three new songs (Mary Had a Little Lamb, Yankee Doodle, Ode to Joy), in each part the song offers, drawn at series 4's scale or within a tenth of it, its two staves at one scale with their bar lines at the same x, every head between its own bar lines, and the rhythm graph's lit bar under each of the part's heads as the group plays; the same sizes on a desktop window (1600 by 900); the existing song tests updated where they assumed the one-bar share or spacing (the Yankee Doodle and Ode to Joy test measured against series 4 instead of Frere Jacques); series 4's, series 7's two-bar group's and series 18's tests pass as before. In apps/trainer/__tests__/fitMeasure.test.ts: two staves' summed aspect fitted at TWO_BAR_SHARE on a 360 by 640 window is TWO_BAR_SHARE of the inner width where the width binds, and held to the height left where the height binds.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/fitMeasure.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx __tests__/fitMeasure.test.ts</code></td><td>yes</td></tr>
+<tr><td>Size guard</td><td><p>Add the guard to apps/trainer/__tests__/index.test.tsx: for each of the four bundled notations and each instrument (piano, mandolin), one test each (test.each, so no one test runs long) that renders the practice screen on a 360 by 640 window and walks every place programPlaces() gives, each series on its first group (past a scale card where one opens) and each song in every part it offers (songParts), comparing the drawn measure's scale with series 4's first group's scale in the same notation and on the same instrument: within a tenth either way. The places come from programPlaces() and songParts, not a written list, so a series or song added later is held to it too. A failure names the place, the part, the notation and the instrument. If any place fails, its cause is fixed in the app's fit (the step's files amended on the record), never by widening the guard's tolerance.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[23:40:47]</span> <span class="muted">run-started</span> session=067 mode=pull</div>
+<div class="line"><span class="at">[23:40:47]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[23:42:45]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[23:42:45]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[23:42:45]</span> <span class="muted">plan-accepted</span> steps=[&quot;song-size&quot;,&quot;size-guard&quot;]</div>
+<div class="line"><span class="at">[23:42:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[23:42:45]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=song-size</div>
+<div class="line"><span class="at">[01:43:22]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:43:22]</span> <span class="muted">answer-taken</span> seq=2 step=song-size status=done notes=Song groups fitted at TWO_BAR_SHARE and TWO_BAR_SPACING, both staves at one scale with bar lines aligned (songSpacings), the voice's height in the fit. Yankee Doodle's two bars of eighths cannot fit a 360 phone at series 4's scale (they need ~1.8x a bar's width), so, by the operator's choice in chat (As large as fits), a two-bar group whose notes need more room takes up to the whole column (~0.8 of series 4); every other song is within a tenth. Also fixed byTime, which took a bar of uniformly widened eighths as set by time, so the graph's lit bars sat under the note before.</div>
+<div class="line"><span class="at">[01:43:22]</span> <span class="muted">check-started</span> step=song-size argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:43:26]</span> <span class="muted">check-ended</span> step=song-size argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[01:43:26]</span> <span class="muted">check-started</span> step=song-size argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;,&quot;__tests__/fitMeasure.test.ts&quot;]</div>
+<div class="line"><span class="at">[01:45:26]</span> <span class="muted">check-ended</span> step=song-size argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;,&quot;__tests__/fitMeasure.test.ts&quot;] outcome=<span class="good">passed</span> seconds=120</div>
+<div class="line"><span class="at">[01:45:26]</span> <span class="muted">report-accepted</span> seq=2 step=song-size files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/fitMeasure.test.ts&quot;] notes=Song groups fitted at TWO_BAR_SHARE and TWO_BAR_SPACING, both staves at one scale with bar lines aligned (songSpacings), the voice's height in the fit. Yankee Doodle's two bars of eighths cannot fit a 360 phone at series 4's scale (they need ~1.8x a bar's width), so, by the operator's choice in chat (As large as fits), a two-bar group whose notes need more room takes up to the whole column (~0.8 of series 4); every other song is within a tenth. Also fixed byTime, which took a bar of uniformly widened eighths as set by time, so the graph's lit bars sat under the note before.</div>
+<div class="line"><span class="at">[01:45:26]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=size-guard</div>
+<div class="line"><span class="at">[01:48:10]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:48:10]</span> <span class="muted">answer-taken</span> seq=3 step=size-guard status=done notes=Guard added: test.each over the four bundled packs and piano/mandolin, walking programPlaces() and songParts on a 360x640 window; each place within a tenth of series 4's scale, or (by the operator's As large as fits choice) across the whole column where its bars cannot fit; all 8 pass.</div>
+<div class="line"><span class="at">[01:48:10]</span> <span class="muted">check-started</span> step=size-guard argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:48:14]</span> <span class="muted">check-ended</span> step=size-guard argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[01:48:14]</span> <span class="muted">check-started</span> step=size-guard argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[01:50:17]</span> <span class="muted">check-ended</span> step=size-guard argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=124</div>
+<div class="line"><span class="at">[01:50:18]</span> <span class="muted">report-accepted</span> seq=3 step=size-guard files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Guard added: test.each over the four bundled packs and piano/mandolin, walking programPlaces() and songParts on a 360x640 window; each place within a tenth of series 4's scale, or (by the operator's As large as fits choice) across the whole column where its bars cannot fit; all 8 pass.</div>
+<div class="line"><span class="at">[01:50:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:50:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:50:19]</span> <span class="muted">job-started</span> name=verification pid=52300 log=.dabbler/runs/s67/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:55:27]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">1</span> log=.dabbler/runs/s67/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:55:27]</span> <span class="muted">mechanic-called</span> stop=verification model=claude-fable-5-1</div>
+<div class="line"><span class="at">[01:55:30]</span> <span class="muted">mechanic-handed-back</span> stop=verification</div>
+<div class="line"><span class="at">[01:55:38]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull after=verification</div>
+<div class="line"><span class="at">[01:55:39]</span> <span class="muted">job-started</span> name=verification pid=31288 log=.dabbler/runs/s67/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:56:24]</span> <span class="muted">instruction-issued</span> seq=4 kind=wait</div>
+<div class="line"><span class="at">[01:56:30]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[01:57:15]</span> <span class="muted">instruction-issued</span> seq=5 kind=wait</div>
+<div class="line"><span class="at">[01:57:21]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[01:58:06]</span> <span class="muted">instruction-issued</span> seq=6 kind=wait</div>
+<div class="line"><span class="at">[01:58:11]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[01:58:57]</span> <span class="muted">instruction-issued</span> seq=7 kind=wait</div>
+<div class="line"><span class="at">[01:59:02]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[01:59:47]</span> <span class="muted">instruction-issued</span> seq=8 kind=wait</div>
+<div class="line"><span class="at">[01:59:52]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[02:00:38]</span> <span class="muted">instruction-issued</span> seq=9 kind=wait</div>
+<div class="line"><span class="at">[02:00:44]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[02:00:48]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">1</span> log=.dabbler/runs/s67/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:00:48]</span> <span class="muted">mechanic-not-called</span> why=this stop has had its one attempt</div>
+<div class="line"><span class="at">[05:21:10]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull after=verification</div>
+<div class="line"><span class="at">[05:21:11]</span> <span class="muted">job-started</span> name=verification pid=53364 log=.dabbler/runs/s67/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[05:21:56]</span> <span class="muted">instruction-issued</span> seq=10 kind=wait</div>
+<div class="line"><span class="at">[05:22:02]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[05:22:48]</span> <span class="muted">instruction-issued</span> seq=11 kind=wait</div>
+<div class="line"><span class="at">[05:22:53]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[05:23:38]</span> <span class="muted">instruction-issued</span> seq=12 kind=wait</div>
+<div class="line"><span class="at">[05:23:43]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[05:24:29]</span> <span class="muted">instruction-issued</span> seq=13 kind=wait</div>
+<div class="line"><span class="at">[05:24:34]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[05:25:19]</span> <span class="muted">instruction-issued</span> seq=14 kind=wait</div>
+<div class="line"><span class="at">[05:25:24]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[05:26:09]</span> <span class="muted">instruction-issued</span> seq=15 kind=wait</div>
+<div class="line"><span class="at">[05:26:15]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[05:26:35]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s67/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[05:26:35]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[05:26:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[05:26:35]</span> <span class="good">progress-resumed</span> past=verification from=verify phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[05:26:35]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[05:26:36]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=48416 log=.dabbler/runs/s67/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[05:26:45]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s67/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[05:26:45]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[05:26:45]</span> <span class="muted">job-started</span> name=run of record: app-check pid=51412 log=.dabbler/runs/s67/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[05:27:31]</span> <span class="muted">instruction-issued</span> seq=16 kind=wait</div>
+<div class="line"><span class="at">[05:27:36]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[05:27:37]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-06T00:26:45.251000-05:00</div>
+<div class="line"><span class="at">[05:27:37]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[05:28:22]</span> <span class="muted">instruction-issued</span> seq=17 kind=wait</div>
+<div class="line"><span class="at">[05:28:29]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[05:28:29]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-06T00:26:45.251000-05:00</div>
+<div class="line"><span class="at">[05:28:30]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[05:28:50]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s67/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[05:28:51]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[05:28:51]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=10048 log=.dabbler/runs/s67/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[05:29:36]</span> <span class="muted">instruction-issued</span> seq=18 kind=wait</div>
+<div class="line"><span class="at">[05:29:44]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[05:29:44]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-06T00:26:45.251000-05:00</div>
+<div class="line"><span class="at">[05:29:44]</span> <span class="muted">run-of-record-standing</span> suite=app-check reason=fresh, green, recorded 2026-12-06T00:28:50.909000-05:00</div>
+<div class="line"><span class="at">[05:29:44]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[05:30:30]</span> <span class="muted">instruction-issued</span> seq=19 kind=wait</div>
+<div class="line"><span class="at">[05:30:35]</span> <span class="muted">run-resumed</span> session=067 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[05:30:36]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-06T00:26:45.251000-05:00</div>
+<div class="line"><span class="at">[05:30:36]</span> <span class="muted">run-of-record-standing</span> suite=app-check reason=fresh, green, recorded 2026-12-06T00:28:50.909000-05:00</div>
+<div class="line"><span class="at">[05:30:36]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[05:30:52]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s67/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[05:30:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[05:30:53]</span> <span class="muted">committing</span> subject=Session 67: Every place at about the same, large size (V9 S1, from Demo…</div>
+<div class="line"><span class="at">[05:30:54]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[05:30:57]</span> <span class="muted">landed</span> commit=815e677edd4cad0dd02d9ede7b84eade31811258</div>
+<div class="line"><span class="at">[05:30:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[05:30:57]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[05:30:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[05:30:57]</span> <span class="muted">job-started</span> name=close pid=43316 log=.dabbler/runs/s67/driver/jobs/close.log</div>
+<div class="line"><span class="at">[05:31:04]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s67/driver/jobs/close.log</div>
+<div class="line"><span class="at">[05:31:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[05:31:04]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the bar-line alignment and rhythm-graph head-alignment tests iterate over `songs` and `songParts(song.id)` at `group: 0` (bars 1–2), where both bars of each song have symmetric note widening, while the test at line 2113 visits Ode to Joy's `group: 1` (bars 3–4: four quarters in bar 3, dotted quarter + eighth + half in bar 4) without asserting `barLinesOf(voice)` or rhythm-graph lit-bar alignment there. Adding a case starting from `{ series: 17, song: 'ode-to-joy', group: 1, songKey: 'C', songPart: 'melody' }` on a 360×640 window and asserting each head's bar bounds and lit-bar proximity across both bars would directly pin asymmetric two-bar groups where only one of the two bars contains a widened eighth note.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>124s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>120s</td><td>995</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

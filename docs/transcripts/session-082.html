@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 082 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 082 transcript</h1>
+<p class="stamp">Rendered 2026-12-07T01:49:11.398Z by dabbler-ai-router 3.42.2 at 4ea8389e315b9012c4dc358f89c2257e78eb4517.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T20:38:34.593-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 82: The guiano in the core (V10 S7)</h3>
+<p>The operator's choice of 2026-12-06, after session 81 (*The guiano in place of the two-row strip* in <code>docs/planning/solution-plan.md</code>): Touch becomes the <strong>guiano</strong>, an instrument for two hands in portrait. Twelve buttons of the pitch classes on the left; on the right, octave strings under the thumb. The left hand picks the note's name and the thumb its octave, as a head's shape and colour give its pitch class and its place on the staff its octave. It replaces session 79's two rows: a learner learns one layout.</p>
+<ol><li>Register.</li><li>Core <code>packages/core/src/instruments/touch.ts</code>: the guiano's layout, fitted to a box, in place of the two rows (<code>touchLayout</code> goes). The twelve buttons are a grid three wide and four high, C at the bottom left, rising along each row and then up a row (C C♯ D, D♯ E F, F♯ G G♯, A A♯ B). To their right is a column of octave strings, the lowest at the bottom. The strings are configurable: the layout takes their octaves, so V11 can add or shift strings for an instrument while the buttons and the hands stay where they are. The default, and all V10 uses, is three strings, C3–B3, C4–B4 and C5–B5 (the operator's choice, 2026-12-06): every part of every song in every key lies within C3 to D5. The layout also gives the button or string at a point. Tests in <code>packages/core/test/instruments/touch.test.ts</code> (suite <code>core-unit</code>): on a 360-wide phone's box, every button and every string of the default is at least 48 points each way; every point of a button or a string gives it, and a point in a space gives nothing; the strings' octaves, bottom to top, for the default and for four strings from C2.</li><li>The same file, the guiano drawn as SVG from the pack: the buttons in the three faces as now (heads on a staff, letters, large heads), and each string a line across its own cell named by its octave (C4–B4). A button and a string can each be drawn pressed and ringed as a hint. Tests in the same test file (suite <code>core-unit</code>), in the four bundled notations: in every face no two buttons are drawn alike; the hint rings one button and one string.</li></ol>
+<h2>Work Plan</h2>
+<p>Build the guiano in the core (V10 S7), the operator's choice of 2026-12-06, in packages/core/src/instruments/touch.ts beside session 79's two rows, exported from packages/core/src/index.ts. First its layout fitted to a box: the twelve pitch-class buttons in a grid three wide and four high, C at the bottom left, rising along each row and then up a row (C C# D, D# E F, F# G G#, A A# B); to their right, past a wider space, a column of octave strings, the lowest at the bottom, each named by the C it starts on. The strings are configurable (the layout takes their Cs), with three by default, C3-B3, C4-B4 and C5-B5, which is all V10 uses. The layout gives the button or string at a point, and nothing for a point in a space. Then the guiano drawn as SVG from the pack: its buttons in the three faces the two rows have now (heads on a staff, letters, large heads), drawn by the same code, and each string a line across its own cell named by its octave (C4-B4); a button and a string can each be drawn pressed, and the hint (a written pitch) rings its pitch class's button and the string of its octave. Tested in packages/core/test/instruments/touch.test.ts (suite core-unit). The two rows (touchLayout, touchButtonAt, touchSvg) stay for now: the app's strip still uses them, and session 83, which puts the guiano on the screen and removes the strip, removes them with it. No app change and no release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/518f05932b792f3dca70f7d9065c321e38401de3"><code>518f05932b792f3dca70f7d9065c321e38401de3</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Guiano layout</td><td><p>In packages/core/src/instruments/touch.ts add the guiano's layout. GUIANO_STRINGS, the default strings' Cs: [48, 60, 72]. guianoLayout(box: {width, height}, strings = GUIANO_STRINGS) gives {buttons, strings}: twelve buttons, each {pitchClass, x, y, width, height}, in a grid three wide and four high, C at the bottom left, rising along each row and then up a row; and one string per C given, each {lowest, x, y, width, height}, in a column to the right of the grid, the lowest at the bottom. The buttons are the usual space apart (the two rows' GAP), the strings column is past a space four times that, the strings column is 1.75 button widths wide, the grid fills the box's height in four rows and the strings fill it in as many as there are; the whole fills the box's width. guianoAt(guiano, point) gives {pitchClass} for a point in a button, {string} (that string's C) for a point in a string, and undefined for a point in a space or outside. Export guianoLayout, guianoAt, GUIANO_STRINGS and the Guiano type from packages/core/src/index.ts. In packages/core/test/instruments/touch.test.ts: in a 328 by 256 box (a 360-wide phone's, less its padding) every button and every string of the default is at least 48 points each way, and everything lies inside the box; the buttons run C C# D along the bottom row to A A# B along the top; every point of a button or a string (its corners' insides and its centre) gives it, and a point in each space gives nothing; the strings bottom to top are C3, C4, C5 by default, and C2, C3, C4, C5 when four are given from C2.</p></td><td><span class="mono">packages/core/src/instruments/touch.ts</span><br><span class="mono">packages/core/test/instruments/touch.test.ts</span><br><span class="mono">packages/core/src/index.ts</span></td><td><code>node --import tsx --test packages/core/test/instruments/touch.test.ts</code><br><code>npm exec -w apps/trainer -- tsc --noEmit</code></td><td>yes</td></tr>
+<tr><td>Guiano drawn</td><td><p>In packages/core/src/instruments/touch.ts draw the guiano: guianoSvg(guiano, notation, face, options) with options {key: Key, pressed?: {pitchClasses?: number[], strings?: number[]}, hint?: number}, one self-contained SVG string, each button in a &lt;g id=&quot;guiano-&lt;pitch class&gt;&quot;&gt; and each string in a &lt;g id=&quot;guiano-string-&lt;its C&gt;&quot;&gt;. A button is drawn exactly as touchSvg draws a button of its pitch class in the same face, by the same code taken out into one function both use (touchSvg's output unchanged). A string is its cell (the button's corner and outline), a line across it, and its octave's name in letters (C4-B4) in a corner. A pressed button or string takes the pressed fill and the heavier outline; the hint, a written MIDI pitch, rings its pitch class's button and the string whose octave holds it, and nothing where no string holds it. Export guianoSvg from packages/core/src/index.ts. In packages/core/test/instruments/touch.test.ts, in each of the four bundled notations: in every face no two buttons are drawn alike (each drawing with its id and position taken out); the strings are named C3-B3, C4-B4 and C5-B5; the hint 67 rings the G button and the C4 string and nothing else; a hint outside the strings rings its button only; a pressed button and a pressed string differ from their plain drawings and nothing else changes; touchSvg's tests still pass unchanged.</p></td><td><span class="mono">packages/core/src/instruments/touch.ts</span><br><span class="mono">packages/core/test/instruments/touch.test.ts</span><br><span class="mono">packages/core/src/index.ts</span></td><td><code>node --import tsx --test packages/core/test/instruments/touch.test.ts</code><br><code>npm exec -w apps/trainer -- tsc --noEmit</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:38:34]</span> <span class="muted">run-started</span> session=082 mode=pull</div>
+<div class="line"><span class="at">[01:38:34]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:39:25]</span> <span class="muted">run-resumed</span> session=082 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:39:25]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[01:39:25]</span> <span class="muted">plan-accepted</span> steps=[&quot;guiano-layout&quot;,&quot;guiano-drawn&quot;]</div>
+<div class="line"><span class="at">[01:39:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:39:25]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=guiano-layout</div>
+<div class="line"><span class="at">[01:40:17]</span> <span class="muted">run-resumed</span> session=082 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:40:17]</span> <span class="muted">answer-taken</span> seq=2 step=guiano-layout status=done notes=guianoLayout (3x4 grid, configurable strings, default C3/C4/C5) and guianoAt added beside the two rows; 5 tests</div>
+<div class="line"><span class="at">[01:40:17]</span> <span class="muted">check-started</span> step=guiano-layout argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;]</div>
+<div class="line"><span class="at">[01:40:18]</span> <span class="muted">check-ended</span> step=guiano-layout argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:40:18]</span> <span class="muted">check-started</span> step=guiano-layout argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:40:21]</span> <span class="muted">check-ended</span> step=guiano-layout argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:40:21]</span> <span class="muted">report-accepted</span> seq=2 step=guiano-layout files=[&quot;packages/core/src/instruments/touch.ts&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;,&quot;packages/core/src/index.ts&quot;] notes=guianoLayout (3x4 grid, configurable strings, default C3/C4/C5) and guianoAt added beside the two rows; 5 tests</div>
+<div class="line"><span class="at">[01:40:21]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=guiano-drawn</div>
+<div class="line"><span class="at">[01:41:47]</span> <span class="muted">run-resumed</span> session=082 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:41:47]</span> <span class="muted">answer-taken</span> seq=3 step=guiano-drawn status=done notes=guianoSvg draws buttons by the button code taken out of touchSvg (its output unchanged), strings with octave names, pressed and the hint on button and string; 5 tests</div>
+<div class="line"><span class="at">[01:41:47]</span> <span class="muted">check-started</span> step=guiano-drawn argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;]</div>
+<div class="line"><span class="at">[01:41:48]</span> <span class="muted">check-ended</span> step=guiano-drawn argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:41:48]</span> <span class="muted">check-started</span> step=guiano-drawn argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:41:51]</span> <span class="muted">check-ended</span> step=guiano-drawn argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:41:51]</span> <span class="muted">report-accepted</span> seq=3 step=guiano-drawn files=[&quot;packages/core/src/instruments/touch.ts&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;,&quot;packages/core/src/index.ts&quot;] notes=guianoSvg draws buttons by the button code taken out of touchSvg (its output unchanged), strings with octave names, pressed and the hint on button and string; 5 tests</div>
+<div class="line"><span class="at">[01:41:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:41:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:41:51]</span> <span class="muted">job-started</span> name=verification pid=60088 log=.dabbler/runs/s82/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:43:04]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s82/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:43:04]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[01:43:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[01:43:04]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[01:43:04]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=30792 log=.dabbler/runs/s82/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:43:07]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s82/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:43:07]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[01:43:07]</span> <span class="muted">job-started</span> name=run of record: app-check pid=16820 log=.dabbler/runs/s82/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:45:57]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s82/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:45:57]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[01:45:57]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=15228 log=.dabbler/runs/s82/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:48:59]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s82/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:48:59]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[01:48:59]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=31524 log=.dabbler/runs/s82/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[01:49:02]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s82/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[01:49:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[01:49:02]</span> <span class="muted">committing</span> subject=Session 82: The guiano in the core (V10 S7)</div>
+<div class="line"><span class="at">[01:49:03]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[01:49:05]</span> <span class="muted">landed</span> commit=518f05932b792f3dca70f7d9065c321e38401de3</div>
+<div class="line"><span class="at">[01:49:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[01:49:05]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[01:49:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[01:49:05]</span> <span class="muted">job-started</span> name=close pid=60328 log=.dabbler/runs/s82/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:49:11]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s82/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:49:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[01:49:11]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>345</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>169s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>182s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
