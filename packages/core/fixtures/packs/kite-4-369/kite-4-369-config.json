@@ -123,9 +123,7 @@
   },
 
   "ledgers": {
-    "templates": [
-      { "semiWithinOctave": 0, "triggerPCs": [0, 1, 2], "triggerMode": "override" }
-    ],
+    "templates": [],
     "proximityRule": true,
     "lineDefaults": { "thicknessPct": 40, "widthMultiplier": 2.0, "style": "solid", "color": "#000000", "roundedEnds": true },
     "lineOverrides": {}

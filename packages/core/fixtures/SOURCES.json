@@ -1,8 +1,8 @@
 {
   "configurator": {
     "repository": "chromatic-notation-configurator",
-    "ref": "28cb04808d1ee290d3fb5607782fa1cc40952d1d",
-    "commit": "28cb04808d1ee290d3fb5607782fa1cc40952d1d",
+    "ref": "148d81ca81d42480a48ac3ff4a04bad45639e3be",
+    "commit": "148d81ca81d42480a48ac3ff4a04bad45639e3be",
     "files": {
       "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
       "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",

@@ -8,6 +8,13 @@ const fixtures = join(import.meta.dirname, "..", "..", "fixtures");
 const kite = (): Record<string, any> =>
   JSON.parse(readFileSync(join(fixtures, "kite-4-369-config.json"), "utf8"));
 
+/** Kite with the ledger template at C it carried before Configurator session 89, for the tests of a template's fields. */
+const kiteWithLedger = (): Record<string, any> => {
+  const config = kite();
+  config.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0, 1, 2], triggerMode: "override" }];
+  return config;
+};
+
 /** Sets (or, with `undefined`, deletes) the value at a dotted path. */
 function setAt(config: Record<string, any>, path: string, value: unknown): Record<string, any> {
   const keys = path.split(".");
@@ -46,7 +53,7 @@ test("loadNotation reads the Kite fixture", () => {
     notation.noteheadRules.map((r) => r.priority),
     [0, 1, 2, 3, 4],
   );
-  assert.equal(notation.ledgers.templates[0].triggerMode, "override");
+  assert.deepEqual(notation.ledgers.templates, []);
 });
 
 test("loadNotation reads the Oval-4-369 fixture, keeping default shapes the pack does not define", () => {
@@ -178,7 +185,7 @@ test("loadNotation names the field inside a list", () => {
   const config = kite();
   delete config.noteheadRules[2].match.pitchClasses;
   assert.equal(fieldOf(config), "noteheadRules[2].match.pitchClasses");
-  const ledger = kite();
+  const ledger = kiteWithLedger();
   delete ledger.ledgers.templates[0].triggerPCs;
   assert.equal(fieldOf(ledger), "ledgers.templates[0].triggerPCs");
   const duration = kite();
@@ -205,7 +212,7 @@ test("loadNotation names each unsupported field", () => {
   for (const [path, value, field] of cases) {
     assert.equal(fieldOf(setAt(kite(), path, value)), field, `${path} = ${JSON.stringify(value)}`);
   }
-  const mode = kite();
+  const mode = kiteWithLedger();
   mode.ledgers.templates[0].triggerMode = "always";
   assert.equal(fieldOf(mode), "ledgers.templates[0].triggerMode");
   const shape = kite();

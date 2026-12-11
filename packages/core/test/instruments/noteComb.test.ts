@@ -227,6 +227,17 @@ test("noteCombSvg's staff face draws each head at its pitch's height, a quarter 
   }
 });
 
+test("noteCombSvg's staff face draws no ledger for Kite 4-369, and the 3-6-9 staff in every octave", () => {
+  const n = notation("kite-4-369");
+  const svg = noteCombSvg(COMB, n, "staff", { key: C });
+  assert.deepEqual(linesOf(svg, "ledger"), []);
+  const pattern = [3, 6, 9].map(pitchClass);
+  assert.deepEqual(
+    linesOf(svg, "line").map((l) => rounded(pitchAt(l.y))),
+    range(54, 83).filter((m) => pattern.includes(pitchClass(m - 60))),
+  );
+});
+
 test("noteCombSvg's letters and large heads draw no staff line nor ledger", () => {
   for (const id of PACKS) {
     for (const face of ["letters", "heads"] as const) {

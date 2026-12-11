@@ -91,8 +91,15 @@ test("quarterNoteScene puts the stem up below the midpoint and down from it, on 
   assert.equal(middle.stem?.y2, -10.5);
 });
 
-test("quarterNoteScene adds the ledgers the Kite templates call for", () => {
+/** Kite with the ledger template at C it carried before Configurator session 89, for the tests of how a ledger is drawn. */
+const kiteWithLedger = (): Notation => {
   const notation = kite();
+  notation.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0, 1, 2], triggerMode: "override" }];
+  return notation;
+};
+
+test("quarterNoteScene adds the ledgers a template calls for: Kite's former C ledger", () => {
+  const notation = kiteWithLedger();
   const ledgersAt = (midi: number) => quarterNoteScene(notation, midi).ledgers;
   // C5 and the two semitones above it take the ledger between the staves.
   assert.deepEqual(ledgersAt(72), [0]);
@@ -111,12 +118,12 @@ test("quarterNoteScene adds the ledgers the Kite templates call for", () => {
   assert.deepEqual(ledgersAt(59), []);
 });
 
-test("quarterNoteScene's ledgers across C4-C6 are the C ledgers of C, C# and D only", () => {
+test("quarterNoteScene draws no ledger for Kite 4-369 across C4-C6, its staff lines as before", () => {
   const notation = kite();
   for (let midi = 60; midi <= 84; midi++) {
-    const pc = midi % 12;
-    const expected = pc <= 2 ? [(Math.floor(midi / 12) - 6) * 12] : [];
-    assert.deepEqual(quarterNoteScene(notation, midi).ledgers, expected, `MIDI ${midi}`);
+    const scene = quarterNoteScene(notation, midi);
+    assert.deepEqual(scene.ledgers, [], `MIDI ${midi}`);
+    assert.deepEqual(scene.staffLines, [-9, -6, -3, 3, 6, 9], `MIDI ${midi}`);
   }
 });
 
@@ -604,10 +611,14 @@ test("phraseScene puts one dot half a staff space right of a dotted whole's, hal
 });
 
 test("phraseScene moves a dot on a staff line or a ledger up into the middle of the space above", () => {
-  const notation = kite();
-  // In Kite: ees' on the line at -9 (next line -6), c' on its ledger at -12 (next line -9), c'' on its ledger at 0 (next line 3).
-  const [line] = phraseScene(notation, parsePhrase("\\time 3/8 ees'4. | c'4. | c''4."), Infinity).lines;
-  assert.deepEqual(line.heads.filter((h) => h.dot).map((h) => h.dot!.y), [-7.5, -10.5, 1.5]);
+  const dots = (notation: Notation) =>
+    phraseScene(notation, parsePhrase("\\time 3/8 ees'4. | c'4. | c''4."), Infinity)
+      .lines[0].heads.filter((h) => h.dot)
+      .map((h) => h.dot!.y);
+  // In Kite: ees' on the line at -9 (next line -6); c' at -12 and c'' at 0 are on no line nor ledger.
+  assert.deepEqual(dots(kite()), [-7.5, -12, 0]);
+  // With Kite's former C ledger, c' is on its ledger at -12 (next line -9), c'' on its ledger at 0 (next line 3).
+  assert.deepEqual(dots(kiteWithLedger()), [-7.5, -10.5, 1.5]);
 });
 
 test("phraseScene sets a dotted note apart by its dotted length, its dot clear of the next note, at any spacing", () => {

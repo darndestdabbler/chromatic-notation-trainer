@@ -12,6 +12,14 @@ const notation = loadNotation(
   ),
 );
 
+/** Kite with the ledger template at C it carried before Configurator session 89, for the tests of how a ledger is drawn. */
+const withLedger = loadNotation(
+  JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8"),
+  ),
+);
+withLedger.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0, 1, 2], triggerMode: "override" }];
+
 const count = (svg: string, tag: string) => svg.split(`<${tag} `).length - 1;
 
 function viewBox(svg: string) {
@@ -78,8 +86,8 @@ test("sceneToSvg draws a hollow head over a white outline, and a filled head ove
 
 test("sceneToSvg draws the ledgers before the head", () => {
   for (const midi of [36, 48, 84]) {
-    const svg = sceneToSvg(quarterNoteScene(notation, midi), notation);
-    assert.ok(count(svg, "line") > 5, `MIDI ${midi} has ledgers`);
+    const svg = sceneToSvg(quarterNoteScene(withLedger, midi), withLedger);
+    assert.ok(count(svg, "line") > 6, `MIDI ${midi} has ledgers`);
     assert.ok(svg.lastIndexOf("<line ") < svg.indexOf("<path "), `MIDI ${midi}`);
   }
 });
@@ -119,9 +127,15 @@ test("Kite 4-369's leftover line settings are not drawn: its lines and ledgers a
   const near = (actual: number, expected: number, message: string) =>
     assert.ok(Math.abs(actual - expected) < 0.002, `${message}: ${actual}, not ${expected}`);
 
+  // Kite 4-369 itself draws its staff lines and no ledger; its ledger settings are read with its former C ledger.
+  for (const midi of [36, 60, 72, 84]) {
+    const own = sceneToSvg(quarterNoteScene(notation, midi), notation);
+    assert.equal(horizontalLines(own).length, 6, `MIDI ${midi}`);
+  }
+
   // A scene: staff lines 0.1 staff spaces thick and four head widths long, ledgers 0.2 thick and 1.5 head widths.
-  const scene = quarterNoteScene(notation, 36);
-  const svg = sceneToSvg(scene, notation);
+  const scene = quarterNoteScene(withLedger, 36);
+  const svg = sceneToSvg(scene, withLedger);
   assert.ok(scene.ledgers.length > 0);
   assert.ok(!svg.includes("stroke-linecap") && !svg.includes("stroke-dasharray"));
   const lines = horizontalLines(svg);
@@ -134,9 +148,9 @@ test("Kite 4-369's leftover line settings are not drawn: its lines and ledgers a
   });
 
   // A phrase: every ledger 0.2 thick and 1.5 of its head's widths long, every staff line 0.1 thick.
-  const phrase = phraseScene(notation, parsePhrase("\\time 4/4 \\key c \\major c4 d4 cis'''2 | c1"), Infinity);
+  const phrase = phraseScene(withLedger, parsePhrase("\\time 4/4 \\key c \\major c4 d4 cis'''2 | c1"), Infinity);
   const [line] = phrase.lines;
-  const phraseSvg = phraseSceneToSvg(phrase, notation);
+  const phraseSvg = phraseSceneToSvg(phrase, withLedger);
   assert.ok(!phraseSvg.includes("stroke-linecap") && !phraseSvg.includes("stroke-dasharray"));
   const drawn = horizontalLines(phraseSvg);
   const ledgers = line.heads.flatMap((h) => h.ledgers.map(() => headWidth(h.shape) * 1.5));
@@ -235,13 +249,14 @@ test("phraseSceneToSvg draws all of a line's ledgers before any of its heads", (
 
 test("phraseSceneToSvg draws a whole note's cluster with every ledger before every head", () => {
   // Kite draws a whole note as four overlapping heads, each with the ledgers
-  // of its pitch: a filled cluster below the staff and a hollow one above.
-  const scene = phraseScene(notation, parsePhrase("\\time 4/4 \\key c \\major c1 | cis'''1"), Infinity);
+  // of its pitch (here its former C ledger): a filled cluster below the staff
+  // and a hollow one above.
+  const scene = phraseScene(withLedger, parsePhrase("\\time 4/4 \\key c \\major c1 | cis'''1"), Infinity);
   const [line] = scene.lines;
   assert.equal(line.heads.length, 8);
   assert.ok(line.heads.every((h) => h.ledgers.length > 0));
   assert.deepEqual(line.heads.map(isHollow), [false, false, false, false, true, true, true, true]);
-  const svg = groups(phraseSceneToSvg(scene, notation))[0].svg;
+  const svg = groups(phraseSceneToSvg(scene, withLedger))[0].svg;
   const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length, 0);
   const lines = [...svg.matchAll(/<line /g)].map((m) => m.index!);
   const heads = [...svg.matchAll(/<path /g)].map((m) => m.index!);
