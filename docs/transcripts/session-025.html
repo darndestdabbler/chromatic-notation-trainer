@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 025 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 025 transcript</h1>
+<p class="stamp">Rendered 2026-11-30T10:22:08.033Z by dabbler-ai-router 3.40.0 at 59a695b2851e4dfba50e4e4bf225ebf6a306d320.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-29T19:28:52.593-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 25: The repeated heads overlap (V3 S1, from Demo 3's feedback)</h3>
+<p>Demo 3's points 1 and 2 (<code>docs/planning/feedback.md</code>): a Kite whole note's four heads are spread over the bar, so they read as four quarters, where the engine draws a repeat-mode note's heads as one overlapping cluster; and the web console warns about the keyboard's <code>data-midi</code>.</p>
+<ol><li>Register.</li><li>Core <code>notation/</code>: a repeat-mode note's heads (two for a half, four for a whole, eight for a breve) drawn as one cluster at the note's onset, each overlapping the one before by the amount the engine draws for the pack's <code>engine.multinotePadding</code> (Kite and Oval-4-369: −0.5), with one stem on the head the engine puts it on (<code>cnb:multinote-stem-on-head</code>, which their exports set), and the bar wide enough for the cluster. Tests in <code>packages/core/test/notation/scene.test.ts</code> (suite <code>core-unit</code>): a Kite half, whole and breve give their two, four and eight heads at that overlap, one stem on the half, and no head of a cluster past the next note's.</li><li>The oracle: <code>tools/oracle.mjs</code> harvests each head's horizontal place as well as its height, and <code>packages/core/oracle/oracle.test.ts</code> compares the offsets of a repeat-mode note's heads from its first head, in head widths, with the engine's for a Kite half and whole note (suite <code>core-oracle</code>, both LilyPond versions).</li><li>Core <code>instruments/</code>: the keyboard's keys carry their pitch as <code>id=&quot;key-&lt;midi&gt;&quot;</code> in place of <code>data-midi</code>, which React on the web renames and warns about. Tests in <code>packages/core/test/instruments/keyboard.test.ts</code> and <code>instrument.test.ts</code> (suite <code>core-unit</code>) and <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>) find keys by it.</li></ol>
+<p><strong>The breve, decided in planning</strong> (the operator, 2026-11-30, asked while this session was planned): the engine and the Configurator's preview draw a repeat-mode breve not as one cluster of eight but as two semibreve groups of four, one staff space apart, joined by a tie below. The breve follows the engine: its eight heads are two such groups, each overlapping as a whole note's does, the second starting a staff space after the first's right edge, tested through the scene's <code>repeatedHeadOffsets</code>. The core's music model has no breve (note values 1 to 16), so no phrase holds one yet: <code>phraseScene</code> does not draw a breve, nor the tie between its groups, until a later session adds breves to the music.</p>
+<h2>Work Plan</h2>
+<p>Draw a repeat-mode note's heads as the engine engraves them and stop the web console's data-midi warning (Demo 3's points 1 and 2). The core's notation reads the overlap the engine draws: the Configurator retired engine.multinotePadding in its session 58 and every bundled export writes cnb:multinote-overlap 0.3333 (the config's durations.repeatOverlap, 1/3 when unset), which the engine reads in place of the padding, so the cluster's overlap is durations.repeatOverlap, defaulting to 1/3, and the retired padding is not read. phraseScene draws a half's two heads and a whole's four as one cluster at the note's onset, each head starting (1 - overlap) head widths after the one before, with a minim's one stem on the last head when it goes up and the first when it goes down (cnb:multinote-stem-on-head, which the exports set); a new exported repeatedHeadOffsets gives a repeat-mode duration's head offsets, a breve's eight being, as the engine and the Configurator draw it and as the operator chose, two such groups of four, the second starting one staff space after the first one's right edge; the bar is never narrower than its clusters. The oracle harvests each engraved head copy's horizontal place, and its test compares a Kite half and whole note's head offsets from the first head, in head widths, with the scene's on both LilyPond versions. The keyboard's keys carry their pitch as id=&quot;key-&lt;midi&gt;&quot; in place of data-midi, and the core's and the app's tests find keys by it.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/bec223c7892b060651fe12d75a510cf86b7331d4"><code>bec223c7892b060651fe12d75a510cf86b7331d4</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Repeat overlap</td><td><p>In packages/core/src/pack/notation.ts, read durations.repeatOverlap into Durations as repeatOverlap: a number from 0 up to 1 when the config gives one (a NotationError otherwise), else 1/3, the overlap the Configurator's export writes as cnb:multinote-overlap; engine.multinotePadding stays unread. Give repeat mode the engine's breve count, 8, beside minim 2 and semibreve 4. Update packages/core/test/pack/notation.test.ts: Kite's and Oval-3-3579's overlap is 1/3, a config's own repeatOverlap is read, an out-of-range one is refused, and the repeat counts include the breve.</p></td><td><span class="mono">packages/core/src/pack/notation.ts</span><br><span class="mono">packages/core/test/pack/notation.test.ts</span></td><td><code>node --import tsx --test packages/core/test/pack/notation.test.ts</code></td><td>yes</td></tr>
+<tr><td>Scene cluster</td><td><p>In packages/core/src/notation/scene.ts, add and export (through packages/core/src/index.ts) repeatedHeadOffsets(notation, shape, durationName): the x offsets, in semitones, of a repeat-mode note's heads from its first head, each head starting (1 - repeatOverlap) of the shape's width after the one before; a breve is two groups of four, the second starting one staff space after the first group's right edge. phraseScene places a repeat-mode half or whole note's heads at its onset plus those offsets in place of spreading them over its time, gives a minim one stem only, on its last head when the stem is up and its first when it is down, and makes no bar narrower than its notes' clusters. Update packages/core/test/notation/scene.test.ts (replacing the test that spreads the heads over the note's time): a Kite half, whole and breve give two, four and eight heads at that overlap (the breve's groups a staff space apart), a Kite half note has exactly one stem, on the head the engine puts it on, and in bars of halves no head of a cluster lies past the next note's first head.</p></td><td><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span></td><td><code>node --import tsx --test packages/core/test/notation/scene.test.ts packages/core/test/notation/svg.test.ts packages/core/test/pack/notation.test.ts</code></td><td>yes</td></tr>
+<tr><td>Oracle x</td><td><p>In tools/oracle.mjs, harvest each engraved notehead's head copies' horizontal places from its element's SVG (a repeated note is one notehead whose stencil holds its copies), with the head's width, as well as its height. In packages/core/oracle/oracle.test.ts, engrave a Kite phrase holding a half note and a whole note, on both LilyPond versions, and compare each one's head offsets from its first head, in head widths, with the scene's (repeatedHeadOffsets / phraseScene), within a stated tolerance; the existing quarter-round comparisons stay.</p></td><td><span class="mono">tools/oracle.mjs</span><br><span class="mono">packages/core/oracle/oracle.test.ts</span></td><td><code>node --check tools/oracle.mjs</code><br><code>node --import tsx --test --test-name-pattern=on one line packages/core/oracle/oracle.test.ts</code></td><td>yes</td></tr>
+<tr><td>Keyboard id</td><td><p>In packages/core/src/instruments/keyboard.ts, give each key id=&quot;key-&lt;midi&gt;&quot; in place of data-midi, and its header comment says so. Update the keys' lookups in packages/core/test/instruments/keyboard.test.ts, packages/core/test/instruments/instrument.test.ts and apps/trainer/__tests__/index.test.tsx to find keys by that id, and have the app's test assert that no data-midi is drawn.</p></td><td><span class="mono">packages/core/src/instruments/keyboard.ts</span><br><span class="mono">packages/core/test/instruments/keyboard.test.ts</span><br><span class="mono">packages/core/test/instruments/instrument.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>node --import tsx --test packages/core/test/instruments/keyboard.test.ts packages/core/test/instruments/instrument.test.ts</code><br><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No breve in the music model or in phrases: the core's note values stay 1 to 16, so a breve's layout is tested through repeatedHeadOffsets and the tie that joins its two groups is not drawn while no phrase can hold one.</li><li>No shape-mode change: a shape-mode note keeps its one head, and durations.breveStyle is not read.</li><li>No other Demo 3 point: the key card's size, highlight and Next round, the listen-then-try passes, half speed and two-bar quarters are later V3 sessions.</li><li>No change to the bundled packs, their configs or their .ly exports, and no Configurator or engine change.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[00:28:52]</span> <span class="muted">run-started</span> session=025 mode=pull</div>
+<div class="line"><span class="at">[00:28:52]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:10:56]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:10:56]</span> <span class="muted">answer-taken</span> steps=4</div>
+<div class="line"><span class="at">[09:10:56]</span> <span class="muted">plan-accepted</span> steps=[&quot;repeat-overlap&quot;,&quot;scene-cluster&quot;,&quot;oracle-x&quot;,&quot;keyboard-id&quot;] non_goals=4</div>
+<div class="line"><span class="at">[09:10:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:10:57]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=repeat-overlap</div>
+<div class="line"><span class="at">[09:11:27]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:11:27]</span> <span class="muted">answer-taken</span> seq=2 step=repeat-overlap status=done notes=Durations.repeatOverlap read from durations.repeatOverlap (0 up to 1, default 1/3); repeat counts gain breve 8; tests added</div>
+<div class="line"><span class="at">[09:11:27]</span> <span class="muted">check-started</span> step=repeat-overlap argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:11:28]</span> <span class="muted">check-ended</span> step=repeat-overlap argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:11:28]</span> <span class="muted">report-accepted</span> seq=2 step=repeat-overlap files=[&quot;packages/core/src/pack/notation.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] notes=Durations.repeatOverlap read from durations.repeatOverlap (0 up to 1, default 1/3); repeat counts gain breve 8; tests added</div>
+<div class="line"><span class="at">[09:11:28]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=scene-cluster</div>
+<div class="line"><span class="at">[09:12:58]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:12:58]</span> <span class="muted">answer-taken</span> seq=3 step=scene-cluster status=done notes=repeatedHeadOffsets exported (overlap from durations.repeatOverlap; breve as two groups of four a staff space apart); phraseScene draws clusters at onset with one minim stem on the engine's head and widens a bar to its clusters; tests replace the spread test</div>
+<div class="line"><span class="at">[09:12:58]</span> <span class="muted">check-started</span> step=scene-cluster argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:12:59]</span> <span class="muted">check-ended</span> step=scene-cluster argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:12:59]</span> <span class="muted">report-accepted</span> seq=3 step=scene-cluster files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;] notes=repeatedHeadOffsets exported (overlap from durations.repeatOverlap; breve as two groups of four a staff space apart); phraseScene draws clusters at onset with one minim stem on the engine's head and widens a bar to its clusters; tests replace the spread test</div>
+<div class="line"><span class="at">[09:12:59]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=oracle-x</div>
+<div class="line"><span class="at">[09:15:18]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:15:18]</span> <span class="muted">answer-taken</span> seq=4 step=oracle-x status=done notes=oracle harvests each notehead's head copies (x) and head width; fixed -I order (pack before engine: the engine root's stale Kite export shadowed the pack's, so its overlap/stem-on-head were never engraved); oracle test compares a Kite half and whole's head offsets in head widths with the scene's on 2.24.2 and 2.26.0; core-oracle 20/20 pass</div>
+<div class="line"><span class="at">[09:15:18]</span> <span class="muted">check-started</span> step=oracle-x argv=[&quot;node&quot;,&quot;--check&quot;,&quot;tools/oracle.mjs&quot;]</div>
+<div class="line"><span class="at">[09:15:19]</span> <span class="muted">check-ended</span> step=oracle-x argv=[&quot;node&quot;,&quot;--check&quot;,&quot;tools/oracle.mjs&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:15:19]</span> <span class="muted">check-started</span> step=oracle-x argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-name-pattern=on one line&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:15:19]</span> <span class="muted">check-ended</span> step=oracle-x argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-name-pattern=on one line&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:15:19]</span> <span class="muted">report-accepted</span> seq=4 step=oracle-x files=[&quot;tools/oracle.mjs&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;] notes=oracle harvests each notehead's head copies (x) and head width; fixed -I order (pack before engine: the engine root's stale Kite export shadowed the pack's, so its overlap/stem-on-head were never engraved); oracle test compares a Kite half and whole's head offsets in head widths with the scene's on 2.24.2 and 2.26.0; core-oracle 20/20 pass</div>
+<div class="line"><span class="at">[09:15:19]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=keyboard-id</div>
+<div class="line"><span class="at">[09:15:50]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:15:50]</span> <span class="muted">answer-taken</span> seq=5 step=keyboard-id status=done notes=keys carry id=key-&lt;midi&gt; in place of data-midi; core and app tests find keys by it; the app test asserts no data-midi on the keyboard and no key on the mandolin</div>
+<div class="line"><span class="at">[09:15:51]</span> <span class="muted">check-started</span> step=keyboard-id argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/keyboard.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:15:51]</span> <span class="muted">check-ended</span> step=keyboard-id argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/keyboard.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:15:51]</span> <span class="muted">check-started</span> step=keyboard-id argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[09:16:01]</span> <span class="muted">check-ended</span> step=keyboard-id argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=10</div>
+<div class="line"><span class="at">[09:16:01]</span> <span class="muted">report-accepted</span> seq=5 step=keyboard-id files=[&quot;packages/core/src/instruments/keyboard.ts&quot;,&quot;packages/core/test/instruments/keyboard.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=keys carry id=key-&lt;midi&gt; in place of data-midi; core and app tests find keys by it; the app test asserts no data-midi on the keyboard and no key on the mandolin</div>
+<div class="line"><span class="at">[09:16:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:16:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:16:01]</span> <span class="muted">job-started</span> name=verification pid=35712 log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:18:00]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:18:00]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[09:18:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[09:18:00]</span> <span class="muted">instruction-issued</span> seq=6 kind=rejection reasons=4</div>
+<div class="line"><span class="at">[09:18:48]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[09:18:48]</span> <span class="muted">answer-taken</span> seq=6 round=1 dispositions=2</div>
+<div class="line"><span class="at">[09:18:48]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[09:18:48]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[1] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The session plan asks for 'the amount the engine draws', and the engine does not draw the padding for these packs: every bundled export sets cnb:multinote-overlap 0.3333 (Kite's line 120, Oval-4-369's line 99), and the engine reads that share of the head's width in place of cnb:multinote-padding whenever it is a number (engine cnb/stencils.ly, cnb:build-duration-stencil). The Configurator retired engine.multinotePadding for durations.repeatOverlap (default 1/3) in its session 58, which is why its export writes 0.3333. The oracle, run against the engine on LilyPond 2.24.2 and 2.26.0, confirms it: the Kite half and whole note's engraved head offsets match the scene's 2/3-head steps within 0.01 head widths (core-oracle, 20/20 passing). Spacing by the -0.5 padding would make the scene disagree with the engine's engraving, which is what the plan's oracle step is there to catch.&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[09:18:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[09:18:48]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[09:19:04]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[09:19:04]</span> <span class="muted">answer-taken</span> seq=7 step=fix-round-1 status=done notes=Recorded in session 25's section the operator's planning decision: a repeat-mode breve follows the engine (two groups of four a staff space apart, tested via repeatedHeadOffsets) and is not drawn in phrases until the music model has breves</div>
+<div class="line"><span class="at">[09:19:04]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] owner=repeat-overlap</div>
+<div class="line"><span class="at">[09:19:05]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] owner=repeat-overlap outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:19:05]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] owner=scene-cluster</div>
+<div class="line"><span class="at">[09:19:06]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] owner=scene-cluster outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:19:06]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--check&quot;,&quot;tools/oracle.mjs&quot;] owner=oracle-x</div>
+<div class="line"><span class="at">[09:19:06]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--check&quot;,&quot;tools/oracle.mjs&quot;] owner=oracle-x outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:19:06]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-name-pattern=on one line&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;] owner=oracle-x</div>
+<div class="line"><span class="at">[09:19:06]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-name-pattern=on one line&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;] owner=oracle-x outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:19:06]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/keyboard.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;] owner=keyboard-id</div>
+<div class="line"><span class="at">[09:19:07]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/instruments/keyboard.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;] owner=keyboard-id outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:19:07]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=keyboard-id</div>
+<div class="line"><span class="at">[09:19:17]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=keyboard-id outcome=<span class="good">passed</span> seconds=10</div>
+<div class="line"><span class="at">[09:19:17]</span> <span class="muted">report-accepted</span> seq=7 step=fix-round-1 files=[&quot;docs/sessions/session-plan.md&quot;] notes=Recorded in session 25's section the operator's planning decision: a repeat-mode breve follows the engine (two groups of four a staff space apart, tested via repeatedHeadOffsets) and is not drawn in phrases until the music model has breves</div>
+<div class="line"><span class="at">[09:19:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:19:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:19:17]</span> <span class="muted">job-started</span> name=verification pid=50932 log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:20:56]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:20:56]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[09:20:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[09:20:56]</span> <span class="muted">instruction-issued</span> seq=8 kind=rejection reasons=3</div>
+<div class="line"><span class="at">[09:21:16]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[09:21:16]</span> <span class="muted">answer-taken</span> seq=8 round=2 dispositions=1</div>
+<div class="line"><span class="at">[09:21:16]</span> <span class="muted">answer-taken</span> seq=8 round=2 dispositions=1</div>
+<div class="line"><span class="at">[09:21:16]</span> <span class="muted">dispositions-rejected</span> seq=8 rejection=1 reasons=[&quot;finding 0: verify dispute: refused -- packages/core/test/notation/scene.test.ts is 19789 bytes, over the inline cap (16384); cite the relevant passage as packages/core/test/notation/scene.test.ts:START-END so it rides the prompt whole instead of being truncated.&quot;]</div>
+<div class="line"><span class="at">[09:21:16]</span> <span class="muted">instruction-issued</span> seq=9 kind=rejection reasons=4</div>
+<div class="line"><span class="at">[09:21:41]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[09:21:41]</span> <span class="muted">answer-taken</span> seq=9 round=2 dispositions=1</div>
+<div class="line"><span class="at">[09:21:41]</span> <span class="muted">dispute-recorded</span> round=2 finding=0</div>
+<div class="line"><span class="at">[09:21:41]</span> <span class="muted">dispositions-accepted</span> round=2 fix=[] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The breve was put to the operator while this session was planned, because the plan's 'eight in one cluster' contradicts the engine the same item says to follow ('the amount the engine draws'): the engine and the Configurator's preview draw a repeat-mode breve as two semibreve groups of four, one staff space apart, tied. The operator chose the engine's layout and that phrases do not carry breves yet, and that decision is now written into session 25's own section of the session plan (lines 684-693), which the reviewer holds the work to. The core's music model has no breve at all (BASES is 1, 2, 4, 8, 16; noteValue refuses anything else), so a phrase-renderable breve would mean a new note value, time signatures of breve length and a tie drawing: a music-model change the operator chose not to make in this session. What the item asks of the breve's heads is delivered as decided: repeatedHeadOffsets gives a Kite breve its eight heads, two groups at the overlap a staff space apart, and the scene tests assert it. Drawing eight heads in one cluster would put the scene at odds with the engine the oracle checks it against.&quot;}]</div>
+<div class="line"><span class="at">[09:21:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:21:41]</span> <span class="muted">job-started</span> name=verification pid=49620 log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:22:31]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:22:31]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[09:22:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[09:22:31]</span> <span class="muted">instruction-issued</span> seq=10 kind=rejection reasons=3</div>
+<div class="line"><span class="at">[10:20:33]</span> <span class="muted">run-resumed</span> session=025 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[10:20:33]</span> <span class="muted">answer-taken</span> seq=10 round=3 dispositions=1</div>
+<div class="line"><span class="at">[10:20:33]</span> <span class="muted">dispute-recorded</span> round=3 finding=0</div>
+<div class="line"><span class="at">[10:20:33]</span> <span class="muted">dispositions-accepted</span> round=3 fix=[] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The finding's own acceptance criterion offers 'or sees contract control approve the recorded deferral', and the operator has now approved it on the record: decision D1 in docs/sessions/decisions-log.md, recorded with `dabbler session decision --decider operator` after the operator was asked again at this round. It records that a repeat-mode breve follows the engine (two semibreve groups of four, one staff space apart, tied), which repeatedHeadOffsets gives and the scene tests assert, and that a breve in phrases, with the tie between its groups, is deferred until a curriculum needs breves, the core's music model having no breve note value (BASES 1 to 16). The session plan's note in session 25's section records the same decision.&quot;}]</div>
+<div class="line"><span class="at">[10:20:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:20:33]</span> <span class="muted">job-started</span> name=verification pid=47512 log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:21:46]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s25/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:21:46]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:21:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:21:46]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[10:21:46]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=36404 log=.dabbler/runs/s25/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:21:48]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s25/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:21:48]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[10:21:48]</span> <span class="muted">job-started</span> name=run of record: app-check pid=17812 log=.dabbler/runs/s25/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:21:54]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s25/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:21:54]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[10:21:54]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=13744 log=.dabbler/runs/s25/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:21:59]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s25/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:21:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:21:59]</span> <span class="muted">committing</span> subject=Session 25: The repeated heads overlap (V3 S1, from Demo 3's feedback)</div>
+<div class="line"><span class="at">[10:22:00]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="muted">landed</span> commit=bec223c7892b060651fe12d75a510cf86b7331d4</div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="muted">job-started</span> name=close pid=5832 log=.dabbler/runs/s25/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:22:08]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s25/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:22:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:22:08]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>4 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>The required padding is replaced by a different overlap rule**</td><td>disputed — The session plan asks for 'the amount the engine draws', and the engine does not draw the padding for these packs: every bundled export sets cnb:multinote-overlap 0.3333 (Kite's line 120, Oval-4-369's line 99), and the engine reads that share of the head's width in place of cnb:multinote-padding whenever it is a number (engine cnb/stencils.ly, cnb:build-duration-stencil). The Configurator retired engine.multinotePadding for durations.repeatOverlap (default 1/3) in its session 58, which is why its export writes 0.3333. The oracle, run against the engine on LilyPond 2.24.2 and 2.26.0, confirms it: the Kite half and whole note's engraved head offsets match the scene's 2/3-head steps within 0.01 head widths (core-oracle, 20/20 passing). Spacing by the -0.5 padding would make the scene disagree with the engine's engraving, which is what the plan's oracle step is there to catch.</td></tr>
+<tr><td>1</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Breves are neither rendered in phrases nor laid out as one cluster**</td><td>fixed — Recorded in session 25's section the operator's planning decision: a repeat-mode breve follows the engine (two groups of four a staff space apart, tested via repeatedHeadOffsets) and is not drawn in phrases until the music model has breves — (docs/sessions/session-plan.md)</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** With shape mode and `durations.repeatOverlap: 1`, `loadNotation` now throws even though shape-mode notes do not use overlap. A case using that configuration should check that an irrelevant repeat setting does not prevent the unchanged one-head shape-mode rendering.</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Nit:** `headPlaces` calculates path width from command coordinates, including Bézier control points rather than curve extrema. For a path `M0 0 C100 0 100 1 0 1 Z`, its calculation returns 100 although the curve’s x extent is 75. A fixture with a curved head would distinguish those results.</td><td>not answered</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>The promised breve remains unavailable to phrase rendering**</td><td>disputed — The breve was put to the operator while this session was planned, because the plan's 'eight in one cluster' contradicts the engine the same item says to follow ('the amount the engine draws'): the engine and the Configurator's preview draw a repeat-mode breve as two semibreve groups of four, one staff space apart, tied. The operator chose the engine's layout and that phrases do not carry breves yet, and that decision is now written into session 25's own section of the session plan (lines 684-693), which the reviewer holds the work to. The core's music model has no breve at all (BASES is 1, 2, 4, 8, 16; noteValue refuses anything else), so a phrase-renderable breve would mean a new note value, time signatures of breve length and a tie drawing: a music-model change the operator chose not to make in this session. What the item asks of the breve's heads is delivered as decided: repeatedHeadOffsets gives a Kite breve its eight heads, two groups at the overlap a staff space apart, and the scene tests assert it. Drawing eight heads in one cluster would put the scene at odds with the engine the oracle checks it against.</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Round 1 shape-mode case persists:** With a valid shape-mode configuration and `durations.repeatOverlap: 1`, `loadNotation` throws even though shape-mode rendering does not use repeat overlap. A case should assert that the configuration loads and still renders one head.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Round 1 oracle-width case persists:** For a curved head path such as `M0 0 C100 0 100 1 0 1 Z`, `headPlaces` reports a width of 100 from control-point coordinates, although the curve’s x extent is 75. A curved-head fixture should distinguish those results.</td><td>not answered</td></tr>
+</table></td></tr>
+<tr><td>3</td><td>fix-delta</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>UPHOLD — The promised breve is unavailable to phrase rendering and is not laid out as one cluster.** This re-raises the unresolved Round 1 and Round 2 breve findings.</td><td>disputed — The finding's own acceptance criterion offers 'or sees contract control approve the recorded deferral', and the operator has now approved it on the record: decision D1 in docs/sessions/decisions-log.md, recorded with `dabbler session decision --decider operator` after the operator was asked again at this round. It records that a repeat-mode breve follows the engine (two semibreve groups of four, one staff space apart, tied), which repeatedHeadOffsets gives and the scene tests assert, and that a breve in phrases, with the tie between its groups, is deferred until a curriculum needs breves, the core's music model having no breve note value (BASES 1 to 16). The session plan's note in session 25's section records the same decision.</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Round 1 shape-mode case persists:** With a valid shape-mode config whose `durations.repeatOverlap` is `1`, loading should succeed and render one head; the prior finding reports that `loadNotation` throws. The fix delta is empty.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Round 1 oracle-width case persists:** For a curved head path `M0 0 C100 0 100 1 0 1 Z`, a width assertion should expect `75`; the prior finding reports that `headPlaces` returns `100` from the control points. The fix delta is empty.</td><td>not answered</td></tr>
+</table></td></tr>
+<tr><td>4</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Shape mode:** With `durations.repeatOverlap: 1`, loading still throws even though shape-mode rendering does not use overlap. A test should assert that the configuration loads and renders one head.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Oracle width:** For `M0 0 C100 0 100 1 0 1 Z`, `headPlaces` reports 100 from the control points; the curve’s actual horizontal extent is 75. A curved-head fixture should assert 75.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>167</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
