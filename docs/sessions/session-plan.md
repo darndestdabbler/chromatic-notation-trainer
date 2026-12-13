@@ -3490,7 +3490,9 @@ engine where the engine's harvest can say where it drew them.
 
 ### Session 110: Presentation mode while playing (V13 S8, from the operator's decision in session 108)
 
-Proposed in session 108, for the operator to approve. The lines beyond the
+Proposed in session 108 and approved by the operator as written
+(2026-12-13): mock-ups for approval first, then the screens built and the
+stop-gap removed. The lines beyond the
 staff make a staff taller where a note sits just beyond it (Oval-4-369's C4
 takes the line group below the staff), and on a 360 by 640 phone with Touch
 in portrait the screen no longer fit: session 108's run of record found it
