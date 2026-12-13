@@ -1841,6 +1841,24 @@ until the instrument is fixed, so the form changes nothing.
 What changed: no session of 103–109 is changed, none is appended, and
 nothing is left for session 109 to place in V14.
 
+### The lines beyond the staff (2026-12-13, the operator's consultation)
+
+The operator wanted a note beyond the staff to show where it would fall on
+a continuous staff: the staff's own lines continued, in their groups,
+drawn like the staff lines and joined across neighbouring notes, as
+Dodeka and Muto draw them, so a 4-369 learner meets staff lines only. The
+trainer's mock-up and two consults with Sol and Argon fed the
+Configurator's design (`docs/planning/lines-beyond-the-staff-design.md`
+there), released as Configurator 1.3.0 with engine 1.11.0. Its §7 asks the
+trainer to read the new `ledgers` settings, draw the lines itself and pin
+them to the Configurator's `cnb/fixtures/lines-beyond-the-staff.json`.
+
+What changed: two sessions are inserted before Demo 14 — the release and
+the rule, each single note's lines drawn (108), and the lines joined in
+the score, with room made for them (109). Demo 14 becomes session 110,
+with a test of the lines beyond the staff, and V14's plan session 111,
+numbering V14 from 112.
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):

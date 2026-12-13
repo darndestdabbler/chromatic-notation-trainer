@@ -3359,12 +3359,141 @@ or to move the session after Demo 14.
    export. Tests: `node tools/copy-fixtures.mjs --check` clean, and the
    suites `core-unit`, `app-check` and `core-oracle` passing.
 
-### Session 108: Demo 14 (V13 S6)
+### Session 108: The lines beyond the staff, by the Configurator's rule (V13 S6, from the operator's consultation)
+
+The operator (2026-12-11 to 2026-12-13): a note beyond the staff should
+take the staff's own lines continued — the next set of staff lines it
+would meet on a continuous staff — rather than ledger lines, drawn like
+the staff lines and joined across neighbouring notes, as Dodeka and Muto
+draw them. For 4-369 a learner then needs no ledger lines at all, only
+staff lines. The design is the Configurator's
+(`docs/planning/lines-beyond-the-staff-design.md` in that repository,
+after two consults with Sol and Argon and the trainer's mock-up), built in
+its sessions 92–97 and released as **Configurator 1.3.0**
+(commit `b3d0880`); engine **1.11.0** engraves the lines. Its §7 is this
+session's brief: the trainer reads the new settings, draws the lines
+itself, and pins them to the Configurator's fixture
+`cnb/fixtures/lines-beyond-the-staff.json` rather than deriving the rule
+again. A check before this session was planned (2026-12-13, in a scratch
+copy of the trainer) found that the v1.3.0 packs load as they are,
+`core-unit` and `core-oracle` (on engine 1.11.0) passing, and
+`packs-build` failing only on the release it names and session 107's Kite
+exception. This session takes the release and the rule, and draws each
+single note's lines; session 109 joins them in the score.
+
+1. Register.
+2. `tools/copy-fixtures.mjs`: its pinned ref becomes the release tag
+   `v1.3.0`, and it also copies `cnb/fixtures/lines-beyond-the-staff.json`
+   to `packages/core/fixtures/lines-beyond-the-staff.json`; the fixtures
+   are copied again and `SOURCES.json` records the commit.
+   `packages/packs/build.mjs` builds from `v1.3.0`. In
+   `packages/packs/test/build.test.mjs` the built packs name Configurator
+   1.3.0, and session 107's test that let the hosted Kite pack differ by
+   v1.2.0's ledger at C becomes a test that every built pack's config and
+   export are the bundled fixture's, byte for byte (normalised for line
+   endings). The bundled packs' `manifest.json` `built` fields name
+   Configurator 1.3.0 and this session's date (Kite's still says 1.1.0).
+   The exports now write `cnb:continued-lines-by-semitone`, so the
+   oracle's engine checkout must be engine 1.11.0 or later; the comment at
+   the head of `tools/oracle.mjs` and `dabbler.yaml`'s note on
+   `core-oracle` say so. Tests: `node tools/copy-fixtures.mjs --check`
+   clean, and the suites `packs-build`, `core-unit` and `core-oracle`
+   passing.
+3. `packages/core/src/pack/notation.ts` reads the five optional fields of
+   `ledgers` as the Configurator's design §2 defines and validates them:
+   `beyondStaff` (`"ledgers"`, the default, or `"octave-pattern"`),
+   `reveal` (`"group"` or `"line"`), `floating` (`"next-group"` or
+   `"wait"`), `gapLedgersHold` (default `true`) and `lineStyle`
+   (`"staff"`, `"ledgers"` or `{ thickness, color, length, join }`, all
+   four present), each bad value a `NotationError` naming the field and
+   the value, and `"octave-groups"` refused as the Configurator refuses
+   it. A new core function gives, for a notation and a semitone, its
+   **continued lines** and its **gap ledgers**, by design §1: the staff's
+   pattern beyond its outer lines in line groups, the notation's nominal
+   head (the mean of its twelve crotchet heads' boxes, each placed by its
+   shape's reference point), and the trigger (the head reaches the next
+   line, or floats touching no line under `"next-group"`, a gap ledger it
+   touches holding it under `gapLedgersHold`). The gap ledgers are the
+   templates' ledgers the scene draws today, and a gap ledger at a
+   continued line's height is that line, drawn once. Under
+   `beyondStaff` `"ledgers"`, or with no field, the function gives no
+   continued lines and the gap ledgers alone, as the trainer draws today;
+   the step's notes record that the engine draws LilyPond's ledgers every
+   staff space beyond such a staff, which no bundled pack now uses. Its
+   test reads `lines-beyond-the-staff.json` and checks every entry: the
+   nominal head of each of the four notations, and each semitone from −39
+   to 48 under each of the eight combinations of `reveal`, `floating`
+   and `gapLedgersHold`, the notation loaded with that combination.
+   Tests: the suite `core-unit` passing.
+4. The scenes take the lines: `quarterNoteScene` and each head of
+   `phraseScene` carry the note's continued lines beside its gap ledgers,
+   in semitones from the midpoint as the ledgers are. Touch's `staffHead`
+   (`packages/core/src/instruments/touch.ts`), which draws the NoteComb's
+   heads on a face that already draws the staff in every octave, keeps
+   drawing the gap ledgers only, and a test says so.
+   `svg.ts` draws a single note's continued lines in its pack's
+   `lineStyle`: like the staff lines (the staff line's thickness and
+   colour, square ends, 2 notehead widths long, centred on the head),
+   like ledgers (the trainer's ledger: 0.2 staff spaces, 1.5 notehead
+   widths, rounded ends), or custom (its thickness, colour and length);
+   the gap ledgers are drawn as ledgers, as today. The single note's
+   picture grows to hold its lines, and the phrase scene draws each head's
+   lines unjoined until session 109. Tests pin, for Kite 4-369 under its
+   fixture's settings, C at 0 below the staff taking the group at −9, −6
+   and −3 and B at −13 the group below it too, each in the staff lines'
+   ink; Oval-3-48's C ledger kept, as a gap ledger, inside its staff; and
+   the custom and *like ledgers* styles each drawn as set. Tests: the
+   suites `core-unit` and `app-check` passing.
+
+### Session 109: The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation)
+
+Session 108 gives each note its continued lines. In a score the
+Configurator's design (§3 and §6.3) joins them as the engine 1.11.0
+engraves them: one line at each height across each run of neighbouring
+notes that take it, so a passage above the staff reads as a piece of the
+next staff, not as a row of short lines. This session draws them so in
+the trainer's own engraving, makes room for them, and holds them to the
+engine where the engine's harvest can say where it drew them.
+
+1. Register.
+2. `phraseScene` gives each line of music its **continued-line runs**:
+   with the pack's `lineStyle` `"staff"`, or a custom style with `join`
+   on, one run at each height across each run of neighbouring heads that
+   take that line, from half a notehead width before the first head to
+   half after the last. A run is broken by a rest (the trainer's phrases
+   have one voice, so every rest), a note that does not take the line, a
+   clef or key change, a double or final bar, and the end of a line of
+   music; an ordinary bar line, an accidental or a tie does not break it,
+   and there is no distance cap. A run of one head is the isolated length
+   (2 notehead widths for *like the staff lines*, the custom `length`
+   otherwise). With `join` off or *like ledgers*, each head keeps its own
+   line, of the isolated length, shortened where it would touch its
+   neighbour's. `svg.ts` draws each run in the style's ink, square-ended
+   for *like the staff lines* and custom. Tests pin the Configurator's
+   step 4 strip (a rising and a falling run of beamed eighths through the
+   next line group, on Kite 4-369: the lines joined across the eighths),
+   a rest breaking a run, a bar line not breaking one, a note between two
+   groups ending the group it leaves, the end of a line of music ending
+   every run, and the custom style's `join` off. Tests: the suite
+   `core-unit` passing.
+3. The room for the lines: a line of music's vertical extent includes its
+   continued lines, so the score, the animated score and the NoteComb's
+   score above it lay out a passage beyond the staff without cutting its
+   lines, and the single-note views do so too. The oracle: if the engine's
+   `tools/harvest_svg.py` reports the continued lines it engraves (their
+   heights and their left and right ends), `packages/core/oracle/` checks
+   each run's height and ends against the scene's, within the oracle's
+   tolerance, for the four packs on both LilyPond versions; if it does
+   not, the step's notes say so and what the harvest would need, for a
+   later session. Tests: the suites `app-check` and `core-oracle`
+   passing.
+
+### Session 110: Demo 14 (V13 S8)
 
 1. Register.
 2. Add a dated *Demo 14* heading to `docs/planning/feedback.md` (how to
    run it: `npm run phone` for the Samsung, `npm run web` for the
-   browser; what it shows: sessions 103–107), and write
+   browser; what it shows: sessions 103–109), and write
    `docs/planning/feedback/demo-14.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -3386,7 +3515,11 @@ or to move the session after Demo 14.
    Metronome; a tune in *Adaptive rhythm* in each mode; how much of the
    score is left above the NoteComb; Kite 4-369 without ledgers in the
    score and on the NoteComb (left out, and said so, if session 107 was
-   blocked). The measurements (tap to sound in Strike and touch to sound
+   blocked); the lines beyond the staff in each pack — a tune that rises
+   above the staff and one that falls below it, read for where each note
+   would fall on a continuous staff, the lines joined across neighbouring
+   notes and broken at rests, and whether they draw less attention than
+   ledger lines did. The measurements (tap to sound in Strike and touch to sound
    in Pluck/Strum, read from the About screen after ten notes each; drift
    with the Metronome) and the closing questions: the pull's distance
    shorter, as it is or longer; the strum's notes lowest first or in the
@@ -3395,9 +3528,9 @@ or to move the session after Demo 14.
    change that matters most; anything else. `README.md`'s table of slices
    is brought up to date: V13 the NoteComb, V14 the instruments, V15 the
    program files and V16 the release. The operator fills the form in and
-   saves the completed copy before session 109.
+   saves the completed copy before session 111.
 
-### Session 109: Write V14's sessions from Demo 14's feedback
+### Session 111: Write V14's sessions from Demo 14's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-14.form.json`
@@ -3407,7 +3540,7 @@ or to move the session after Demo 14.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V14's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 110: first whatever the form asks of the
+   its suite), numbered from 112: first whatever the form asks of the
    NoteComb, and what session 101 left for this session to place; then
    the instruments, each picture laid out for the landscape strip and the
    portrait screen alike; ending with V14's demo, Demo 15, whose step
@@ -3498,8 +3631,8 @@ starting Demo 13 on the phone, added session 102, one command to start
 the app on the phone, after the plan session. The same day's
 consultation, the operator finding the PitchOct's lowest-drawn notes its
 highest in sound, put a new V13 before the instruments — the NoteComb,
-thirty real pitches on one staff, struck or pulled, sessions 103–109
-above, written in the consultation with Sol's and Argon's advice — and
+thirty real pitches on one staff, struck or pulled, sessions 103–111
+above (108 and 109, the lines beyond the staff, inserted 2026-12-13), written in the consultation with Sol's and Argon's advice — and
 moved the slices below back by one: the instruments are V14, the teacher
 program files V15 and the release V16. Session 101 reads Demo 13's form
 into those sessions and writes none of its own.
