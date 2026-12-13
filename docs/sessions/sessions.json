@@ -2400,9 +2400,9 @@
     {
       "number": 110,
       "title": "Presentation mode while playing (V13 S8, from the operator's decision in session 108)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-13T13:01:51.988000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-13T14:34:46.791000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
