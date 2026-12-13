@@ -943,6 +943,21 @@
       "what": "step 'oracle-runs': its files",
       "reason": "Oval-3-48, under the oracle for the first time on the passage beyond the staff, shows the scene's dozenal clef baseline at -1.5 staff spaces (-6) where the engine engraves -4.5: the engine scales a sized numeral's vertical offsets by cnb:dozenal-clef-offset-scale (size / space / 3), so its baseline is half the clef's height below the middle line and the right digit a sixth of it higher. The fix lies in scene.ts's lineSignature, and scene.test.ts pins the wrong -6.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 110,
+      "dateTime": "2026-12-13T13:03:08.440000-05:00",
+      "task": "Session 110 brings a presentation mode to the portrait screen, as the operator directed on 2026-12-13. While the music plays, the portrait screen shows one line (the series' abbreviated title and play/pause), then the staff and the NoteComb or the fingering picture. When it stops, the staff is drawn smaller and the description, the chips, the instruction and the transport come back, with a popup for the detailed controls. The mock-ups come first, for the operator's approval before any code: an SVG of the portrait screen on a 360 by 640 phone, playing and stopped, with Touch and with the piano, the staff drawn at semitonePixels' scale with its lines beyond the staff. It also weighs Listen/Your turn on the transport row. Then the approved screens are built and session 108's stop-gap, touchSemitonePixels, is removed. Every staff is drawn at one scale again, Touch included, and the portrait screen fits a 360 by 640 phone while playing and while stopped, with Touch and with the piano.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 110,
+      "dateTime": "2026-12-13T13:11:15.852000-05:00",
+      "what": "step 'mockups': its files",
+      "reason": "The operator asked to review the mock-ups in a Form App form (formapp.darndestdabbler.org); the form, with the operator's answers once saved, is the record of the approval.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

@@ -2380,31 +2380,44 @@
       "title": "The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation)",
       "status": "complete",
       "startedAt": "2026-12-13T08:38:31.446000-05:00",
+      "completedAt": "2026-12-13T09:29:49.676000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
         "model": "claude-opus-5-5",
         "identityProvenance": "direct"
       },
-      "frameworkVersion": "3.44.0",
-      "startCommit": "27ed8471527ed65ffd41255feb073be26ada986a",
-      "completedAt": "2026-12-13T09:29:49.676000-05:00",
       "verificationVerdict": "VERIFIED",
       "verification": {
         "rounds": 1,
         "verifierModel": "gemini-4-argon",
         "verifierProvider": "google",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.44.0",
+      "startCommit": "27ed8471527ed65ffd41255feb073be26ada986a"
     },
     {
       "number": 110,
       "title": "Presentation mode while playing (V13 S8, from the operator's decision in session 108)",
-      "status": "not-started",
-      "startedAt": null,
+      "status": "in-progress",
+      "startedAt": "2026-12-13T13:01:51.988000-05:00",
       "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "a91ea2cf806647659e23b8712e2e1b9dc4772898",
+      "frameworkVersion": "3.44.0",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      }
     },
     {
       "number": 111,

@@ -511,26 +511,33 @@ test('the count-in digit counts 1 to 4 before each pass, silent with the Metrono
   }
 });
 
+// Playing in portrait the screen is the one line, the staff and the strip (session 110): the transport and the chips
+// are reached mid-pass in landscape, where they stay on the screen.
 test('Next mid-count-in moves to the next group, silencing the count-in, and counts in again', async () => {
-  await renderPractice();
-  await press('Play');
-  await advance(heard(-2) + 20);
-  expect(digit()!.count).toBe(3);
-  const set = [...cancels];
-  play.mockClear();
-  await press('Next');
-  expect(screen.getByText('Series 1 · bar 2 of 8')).toBeTruthy();
-  for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
-  // The next group's pass starts from its own count-in.
-  expect(digit()).toBeNull();
-  const first = reduce({ ...initialState(SEED), group: 1 }, { type: 'play' });
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), PASS)]);
-  await advance(heard(-IN) + 20);
-  expect(digit()).toMatchObject({ count: 1 });
-  expect(rhythmGraph(4)).toMatchObject({ ball: true, playhead: 0 });
+  await onWindow(LANDSCAPE, async () => {
+    await renderPractice();
+    await press('Play');
+    await advance(heard(-2) + 20);
+    expect(digit()!.count).toBe(3);
+    const set = [...cancels];
+    play.mockClear();
+    await press('Next');
+    expect(screen.getByText('Series 1 · bar 2 of 8')).toBeTruthy();
+    for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
+    // The next group's pass starts from its own count-in.
+    expect(digit()).toBeNull();
+    const first = reduce({ ...initialState(SEED), group: 1 }, { type: 'play' });
+    expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), PASS)]);
+    await advance(heard(-IN) + 20);
+    expect(digit()).toMatchObject({ count: 1 });
+    expect(rhythmGraph(4)).toMatchObject({ ball: true, playhead: 0 });
+  });
 });
 
-/** The instruction shown under the measure. */
+/**
+ * The pass's words: in portrait stopped under its round on the transport, playing on the one line (session 110); in
+ * landscape on the top line.
+ */
 const instruction = () => screen.getByText(/^(Listen|Your turn)$/);
 
 /** The instruction shown in each of the first `count` passes of a whole-note group at 1x, its count-in and its bar each. */
@@ -544,10 +551,15 @@ async function instructions(count: number) {
   return shown;
 }
 
-test('the instruction is in italics under the measure: Listen, then Your turn, in turn, on the piano', async () => {
+test("the pass's words, stopped under its round, an ear, and playing in italics on the one line: Listen, then Your turn, in turn, on the piano", async () => {
   await renderPractice();
-  expect(StyleSheet.flatten(instruction().props.style)).toMatchObject({ fontStyle: 'italic' });
+  // No instruction's line: it says only how to play, in Manual Touch and in Pluck/Strum until the first pull.
+  expect(screen.queryByTestId('instruction')).toBeNull();
+  expect(button('Listen')).toBeTruthy();
+  expect(screen.getByTestId('transport-listen')).toBeTruthy();
   expect(await instructions(4)).toEqual(['Listen', 'Your turn', 'Listen', 'Your turn']);
+  expect(within(screen.getByTestId('playing-line')).getByText(/^(Listen|Your turn)$/)).toBe(instruction());
+  expect(StyleSheet.flatten(instruction().props.style)).toMatchObject({ fontStyle: 'italic' });
 });
 
 test('on the mandolin too the passes are Listen, then Your turn, with no fingering-only pass', async () => {
@@ -589,6 +601,11 @@ test('no pass is marked "½ speed": every pass plays at full speed', async () =>
 });
 
 test('the Metronome is off by default, and turning it on keeps it and clicks every beat of both passes', async () => {
+  // Turned on and off mid-pass: in landscape, where the chips stay on the screen while playing.
+  await onWindow(LANDSCAPE, metronomeOnAndOff);
+});
+
+async function metronomeOnAndOff() {
   await renderPractice();
   expect(button('Metronome off').props.accessibilityState).toMatchObject({ selected: false });
   await press('Play');
@@ -616,7 +633,7 @@ test('the Metronome is off by default, and turning it on keeps it and clicks eve
   expect(button('Metronome off')).toBeTruthy();
   expect(settings.get().click).toBe(false);
   expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
-});
+}
 
 test('a lead-in of two beats kept is where the screen starts: each pass counts in 3 and 4, silent with the Metronome off, then its bar', async () => {
   await act(() => settings.update({ leadIn: 'two' }));
@@ -640,20 +657,22 @@ test('a lead-in of two beats kept is where the screen starts: each pass counts i
 });
 
 test('turning the Metronome on with two beats kept clicks the count-in, 3 and 4, and every beat of both passes', async () => {
-  await act(() => settings.update({ leadIn: 'two' }));
-  await renderPractice();
-  await press('Play');
-  play.mockClear();
-  await press('Metronome off');
-  const two = reduce(initialState(SEED, { leadIn: 'two', click: true }), { type: 'play' });
-  const pass = 2 + 4;
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(two), ...passCalls(after(two), pass)]);
-  // The count-in's two clicks, neither a downbeat, then the bar's four, its first accented, in both passes.
-  const clicks = [two, after(two)].flatMap((state, p) =>
-    timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + pass * p]] : [])),
-  );
-  expect(clicks).toEqual(Array.from({ length: 2 * pass }, (_, beat) => [beat % pass === 2, beat]));
-  expect(play).toHaveBeenCalledTimes(2 * pass + 1);
+  await onWindow(LANDSCAPE, async () => {
+    await act(() => settings.update({ leadIn: 'two' }));
+    await renderPractice();
+    await press('Play');
+    play.mockClear();
+    await press('Metronome off');
+    const two = reduce(initialState(SEED, { leadIn: 'two', click: true }), { type: 'play' });
+    const pass = 2 + 4;
+    expect(rounded(play.mock.calls)).toEqual([...passCalls(two), ...passCalls(after(two), pass)]);
+    // The count-in's two clicks, neither a downbeat, then the bar's four, its first accented, in both passes.
+    const clicks = [two, after(two)].flatMap((state, p) =>
+      timeline(state, piano, RANGE).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + pass * p]] : [])),
+    );
+    expect(clicks).toEqual(Array.from({ length: 2 * pass }, (_, beat) => [beat % pass === 2, beat]));
+    expect(play).toHaveBeenCalledTimes(2 * pass + 1);
+  });
 });
 
 test('a click kept on is where the screen starts', async () => {
@@ -822,13 +841,14 @@ test('pausing cancels every sound set for the pass and for the next one started 
 test('play loops the group pass after pass until Next; pause stops it', async () => {
   await renderPractice();
   await press('Play');
-  expect(button('Pause')).toBeTruthy();
-  expect(screen.getByText('Pause')).toBeTruthy();
+  // Pause on the one line while playing (session 110).
+  expect(within(screen.getByTestId('playing-line')).getByRole('button', { name: 'Pause' })).toBeTruthy();
   await advance(30_000);
   expect(button('Pause')).toBeTruthy();
-  expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
   await press('Pause');
   expect(button('Play')).toBeTruthy();
+  expect(screen.getByText('Play')).toBeTruthy();
+  expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
   play.mockClear();
   await advance(60_000);
   expect(play).not.toHaveBeenCalled();
@@ -919,19 +939,21 @@ test('holding back goes to the first group', async () => {
 });
 
 test("next mid-pass plays the next group from its first pass, silencing the group before", async () => {
-  await renderPractice();
-  await press('Play');
-  await advance(PASS * 1000 + 1500); // into Your turn
-  const set = [...cancels];
-  play.mockClear();
-  await press('Next');
-  expect(screen.getByText('Series 1 · bar 2 of 8')).toBeTruthy();
-  expect(button('Pause')).toBeTruthy();
-  for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
-  // Its Listen sounds its note, and its Your turn, started ahead, nothing.
-  const first = reduce({ ...initialState(SEED), group: 1 }, { type: 'play' });
-  expect(practice(first).phase).toBe('listen');
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), PASS)]);
+  await onWindow(LANDSCAPE, async () => {
+    await renderPractice();
+    await press('Play');
+    await advance(PASS * 1000 + 1500); // into Your turn
+    const set = [...cancels];
+    play.mockClear();
+    await press('Next');
+    expect(screen.getByText('Series 1 · bar 2 of 8')).toBeTruthy();
+    expect(button('Pause')).toBeTruthy();
+    for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
+    // Its Listen sounds its note, and its Your turn, started ahead, nothing.
+    const first = reduce({ ...initialState(SEED), group: 1 }, { type: 'play' });
+    expect(practice(first).phase).toBe('listen');
+    expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), PASS)]);
+  });
 });
 
 test('the loop button steps through ∞ and the counts of pairs, its caption and name following', async () => {
@@ -948,35 +970,39 @@ test('the loop button steps through ∞ and the counts of pairs, its caption and
 });
 
 test('a count set in Your turn that makes it the last silences the next Listen, started ahead, before it sounds', async () => {
-  await act(() => settings.update({ click: true }));
-  await renderPractice();
-  await press('Play');
-  // Into Your turn, which sets the next Listen ahead: its count-in, its four clicks and its note.
-  await advance(PASS * 1000 + LATE);
-  expect(instruction().props.children).toBe('Your turn');
-  const next = cancels.slice(-(IN + 4 + 1));
-  expect(cancels).toHaveLength(3 * (IN + 4) + 2);
-  await press('Passes: ∞');
-  expect(button('Passes: 1')).toBeTruthy();
-  for (const cancel of next) expect(cancel).toHaveBeenCalledTimes(1);
-  // Your turn plays on to its end, and the pair stops there.
-  await advance(1000);
-  expect(button('Pause')).toBeTruthy();
-  await advance(PASS * 1000 - 1000);
-  expect(button('Play')).toBeTruthy();
-  expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
+  await onWindow(LANDSCAPE, async () => {
+    await act(() => settings.update({ click: true }));
+    await renderPractice();
+    await press('Play');
+    // Into Your turn, which sets the next Listen ahead: its count-in, its four clicks and its note.
+    await advance(PASS * 1000 + LATE);
+    expect(instruction().props.children).toBe('Your turn');
+    const next = cancels.slice(-(IN + 4 + 1));
+    expect(cancels).toHaveLength(3 * (IN + 4) + 2);
+    await press('Passes: ∞');
+    expect(button('Passes: 1')).toBeTruthy();
+    for (const cancel of next) expect(cancel).toHaveBeenCalledTimes(1);
+    // Your turn plays on to its end, and the pair stops there.
+    await advance(1000);
+    expect(button('Pause')).toBeTruthy();
+    await advance(PASS * 1000 - 1000);
+    expect(button('Play')).toBeTruthy();
+    expect(screen.getByText('Series 1 · bar 1 of 8')).toBeTruthy();
+  });
 });
 
 test('a count set in Listen lets Your turn play, then stops', async () => {
-  await renderPractice();
-  await press('Play');
-  await press('Passes: ∞');
-  expect(button('Passes: 1')).toBeTruthy();
-  await advance(PASS * 1000 + LATE);
-  expect(instruction().props.children).toBe('Your turn');
-  expect(button('Pause')).toBeTruthy();
-  await advance(PASS * 1000);
-  expect(button('Play')).toBeTruthy();
+  await onWindow(LANDSCAPE, async () => {
+    await renderPractice();
+    await press('Play');
+    await press('Passes: ∞');
+    expect(button('Passes: 1')).toBeTruthy();
+    await advance(PASS * 1000 + LATE);
+    expect(instruction().props.children).toBe('Your turn');
+    expect(button('Pause')).toBeTruthy();
+    await advance(PASS * 1000);
+    expect(button('Play')).toBeTruthy();
+  });
 });
 
 test('with a count of pairs set, play stops on the same group when the pairs are done', async () => {
@@ -1045,8 +1071,9 @@ test('a tap on a note mid-pass goes into Manual Touch: the pass stops, the note 
   // Every sound set for the pass is cancelled; only the tapped note is heard.
   for (const cancel of set) expect(cancel).toHaveBeenCalledTimes(1);
   expect(play.mock.calls).toEqual([[...Object.values(bankSample('piano', scale[5])), undefined]]);
-  expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
-  expect(screen.queryByText(/^(Listen|Your turn)$/)).toBeNull();
+  // Manual Touch's words on the instruction's line, the pass kept on its round (session 110).
+  expect(screen.getByTestId('instruction').props.children).toBe(MANUAL_TOUCH);
+  expect(button('Listen')).toBeTruthy();
   expect(measure().highlighted).toEqual([drawn.heads[5]]);
   expect(digit()).toBeNull();
   expect(rhythmGraph(8)).toMatchObject({ lit: 0, ball: false, playhead: null });
@@ -1174,6 +1201,7 @@ test.each(['piano', 'mandolin'] as const)(
         'tape-graph',
         'tape-line',
         'transport-back',
+        'transport-listen',
         'transport-next',
         'transport-passes',
         'transport-play',
@@ -1188,8 +1216,8 @@ test('choosing another instrument while playing pauses, so nothing scheduled wit
   await advance(PASS * 1000 + 500); // through Listen and into Your turn
   expect(button('Pause')).toBeTruthy();
   const pass = [...cancels];
-  await press('Instrument: Piano');
-  await press('Mandolin');
+  // Chosen from the store: playing in portrait, the instrument chip is not on the screen (session 110).
+  await act(() => settings.update({ instrument: 'mandolin' }));
   expect(button('Play')).toBeTruthy();
   for (const cancel of pass) expect(cancel).toHaveBeenCalledTimes(1);
   play.mockClear();
@@ -1214,12 +1242,21 @@ test("the gear's popup links to Settings, Progress and About, closing as it goes
   }
 });
 
-test("in portrait the gear opens the series' settings as a popup, the program's places in it; a press outside, its ✕ or a place closes it", async () => {
+test("in portrait the gear opens the series' settings as a popup, the program's places under its dropdown; a press outside, its ✕ or a place closes it", async () => {
   await renderPractice();
   expect(screen.queryByTestId('popup')).toBeNull();
   await press('Series settings');
   expect(screen.getByTestId('popup-title').props.children).toBe('Series settings');
+  // The place a dropdown (session 110): the place it is on, the places under it once opened, and closed again.
+  const dropdown = 'Series and songs: ' + placeLabel(PLACES[0]);
+  expect(button(dropdown).props.accessibilityState).toMatchObject({ expanded: false });
+  expect(screen.queryByRole('button', { name: placeLabel(PLACES[1]) })).toBeNull();
+  await press(dropdown);
+  expect(button(dropdown).props.accessibilityState).toMatchObject({ expanded: true });
   for (const place of PLACES) expect(button(placeLabel(place))).toBeTruthy();
+  await press(dropdown);
+  expect(screen.queryByRole('button', { name: placeLabel(PLACES[1]) })).toBeNull();
+  await press(dropdown);
   // A press outside the popup closes it, and so does its ✕.
   await press('Close the series settings');
   expect(screen.queryByTestId('popup')).toBeNull();
@@ -1229,6 +1266,7 @@ test("in portrait the gear opens the series' settings as a popup, the program's 
   expect(screen.queryByTestId('popup')).toBeNull();
   // A place chosen goes there and closes it; the gear again closes it too.
   await press('Series settings');
+  await press(dropdown);
   await press(placeLabel(PLACES.find((p) => p.series === 2 && !p.song)!));
   expect(screen.queryByTestId('popup')).toBeNull();
   expect(screen.getByText('Series 2 · bar 1 of 8')).toBeTruthy();
@@ -2097,24 +2135,27 @@ test("Play's Listen sounds the part and the melody through the whole song after 
 });
 
 test('Back mid-song plays it again from two bars before the bar heard, held Back from its first bar', async () => {
-  await renderSong();
-  await press('Play');
-  const first = reduce(initialState(SEED, { series: 3, song: SONG }), { type: 'play' });
-  // Bar 6 heard (5 from 0): Back plays Listen again from bar 4 (3 from 0), after its count-in, to the song's end.
-  await advance(heard(4 * 5 + 1));
-  play.mockClear();
-  await press('Back');
-  const back = reduce(first, { type: 'back', bar: 5 });
-  expect(back.from).toBe(3);
-  expect(rounded(play.mock.calls)).toEqual(rounded([...passCalls(back), ...passCalls(after(back), IN + SONG_BEATS - 12)]));
-  expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
-  expect(instruction().props.children).toBe('Listen');
-  // Held Back: the song again from its first bar.
-  play.mockClear();
-  await fireEvent(button('Back'), 'longPress');
-  const start = reduce(back, { type: 'toStart' });
-  expect(rounded(play.mock.calls)).toEqual([...passCalls(start), ...passCalls(after(start), IN + SONG_BEATS)]);
-  expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0 });
+  // Pressed mid-song: in landscape, where the transport stays on the screen while playing (session 110).
+  await onWindow(LANDSCAPE, async () => {
+    await renderSong();
+    await press('Play');
+    const first = reduce(initialState(SEED, { series: 3, song: SONG }), { type: 'play' });
+    // Bar 6 heard (5 from 0): Back plays Listen again from bar 4 (3 from 0), after its count-in, to the song's end.
+    await advance(heard(4 * 5 + 1));
+    play.mockClear();
+    await press('Back');
+    const back = reduce(first, { type: 'back', bar: 5 });
+    expect(back.from).toBe(3);
+    expect(rounded(play.mock.calls)).toEqual(rounded([...passCalls(back), ...passCalls(after(back), IN + SONG_BEATS - 12)]));
+    expect(screen.getByText('Frère Jacques · bars 1–8 of 8')).toBeTruthy();
+    expect(instruction().props.children).toBe('Listen');
+    // Held Back: the song again from its first bar.
+    play.mockClear();
+    await fireEvent(button('Back'), 'longPress');
+    const start = reduce(back, { type: 'toStart' });
+    expect(rounded(play.mock.calls)).toEqual([...passCalls(start), ...passCalls(after(start), IN + SONG_BEATS)]);
+    expect(settings.get()).toMatchObject({ series: 3, song: SONG, group: 0 });
+  });
 });
 
 test('on Frère Jacques the Part chip steps between its two parts, root and root and fifth, and the Key chip through the three keys, each kept', async () => {
@@ -2684,7 +2725,7 @@ const openPlaces = () => press(/^Place: /);
 test("from series 1 the strip's place opens the program's places, the current marked; choosing series 12 shows its first group, paused", async () => {
   await renderPractice();
   expect(button('Place: Series 1 · bar 1 of 8').props.accessibilityState.expanded).toBe(false);
-  await press('Play');
+  // Opened stopped: playing in portrait, the place chip is not on the screen (session 110).
   await openPlaces();
   expect(button('Place: Series 1 · bar 1 of 8').props.accessibilityState.expanded).toBe(true);
   expect(button(seriesPlace(1)).props.accessibilityState.selected).toBe(true);
@@ -3073,18 +3114,27 @@ function withGap(element: ReturnType<typeof button>) {
 function portraitHeight() {
   const description = sized(screen.getByTestId('description').props.style).height!;
   const chips = sized(screen.getByTestId('chips').props.style).height!;
-  const tape = screen.queryByTestId('tape');
-  let staff: number;
-  if (tape) staff = sized(tape.props.style).height!;
-  else {
-    const box = sized(screen.getByTestId('measure-box').props.style);
-    staff = 2 * (box.paddingVertical ?? box.padding ?? 0) + drawnSvg('measure')!.height + (drawnSvg('rhythm-graph')?.height ?? 0);
-  }
-  const instruction = sized(screen.getByTestId('instruction').props.style).lineHeight!;
+  // The instruction's line only while it says how to play (session 110).
+  const line = screen.queryByTestId('instruction');
+  const instruction = line ? sized(line.props.style).lineHeight! : 0;
   const strip = (drawnSvg('touch') ?? drawnSvg('fingering'))!.height;
   const transport =
     2 * transportPadding() + transportRound('Play').height + withGap(button('Play')).gap! + sized(screen.getByText('Speed').props.style).lineHeight!;
-  return description + chips + staff + instruction + strip + transport;
+  return description + chips + staffHeightOnScreen() + instruction + strip + transport;
+}
+
+/** The staff on the screen with its padding and graph, or the song's tape. */
+function staffHeightOnScreen() {
+  const tape = screen.queryByTestId('tape');
+  if (tape) return sized(tape.props.style).height!;
+  const box = sized(screen.getByTestId('measure-box').props.style);
+  return 2 * (box.paddingVertical ?? box.padding ?? 0) + drawnSvg('measure')!.height + (drawnSvg('rhythm-graph')?.height ?? 0);
+}
+
+/** The portrait screen's height playing (session 110): the one line, the staff with its padding and graph or the tape, and the strip. */
+function playingHeight() {
+  const line = sized(screen.getByTestId('playing-line').props.style).height!;
+  return line + staffHeightOnScreen() + (drawnSvg('touch') ?? drawnSvg('fingering'))!.height;
 }
 
 test('in portrait the chips are on one line under the description: the instrument, the metronome, the place, Got it, Part and Key', async () => {
@@ -3099,14 +3149,33 @@ test('in portrait the chips are on one line under the description: the instrumen
   });
 });
 
-test.each(['touch', 'piano'] as const)(
-  'on a 360 by 640 phone with %s the description, the chips, the staff or the tape, the instruction, the strip and the transport fit',
-  async (instrument) => {
+// Since session 110, stopped and playing (docs/planning/mockups/presentation-mode.svg). Series 1's C4 takes the line
+// group below Oval-4-369's staff; with Touch in Pluck/Strum the instruction's line says how to pull until the first pull.
+test.each([
+  ['touch', 'piano'],
+  ['touch', 'guitar'],
+  ['piano', 'piano'],
+] as const)(
+  'on a 360 by 640 phone with %s (%s mode) the screen fits stopped and playing, and playing every staff is at semitonePixels',
+  async (instrument, touchMode) => {
     await onWindow(PORTRAIT, async () => {
-      await act(() => settings.update({ instrument }));
-      for (const open of [renderQuarters, renderSong]) {
+      await act(() => settings.update({ instrument, touchMode }));
+      for (const open of [renderPractice, renderQuarters, renderSong]) {
         await open();
+        // Stopped: the description, the chips, the staff or the tape, the instruction's line where it shows, the strip
+        // and the transport; the staff smaller only where it would not otherwise fit.
+        expect(screen.queryByTestId('instruction') !== null).toBe(instrument === 'touch' && touchMode === 'guitar');
         expect(portraitHeight()).toBeLessThanOrEqual(PORTRAIT.height);
+        const stopped = screen.queryByTestId('tape') ? undefined : measure().scale;
+        expect(stopped ?? 0).toBeLessThanOrEqual(semitonePixels(PORTRAIT, 16) + 1e-9);
+        // Playing: the one line, the staff or the tape at the one scale, and the strip; no chips, no transport.
+        await press('Play');
+        expect(screen.queryByTestId('chips')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+        expect(playingHeight()).toBeLessThanOrEqual(PORTRAIT.height);
+        if (!screen.queryByTestId('tape')) expect(measure().scale).toBeCloseTo(semitonePixels(PORTRAIT, 16), 9);
+        await press('Pause');
+        expect(screen.getByTestId('chips')).toBeTruthy();
         await screen.unmount();
       }
     });
@@ -3140,10 +3209,20 @@ test.each([
     expect(button('Back').props.accessibilityHint).toBe('Hold to go to the first bars');
     expect(button('Speed 1x')).toBeTruthy();
     expect(screen.queryByText(TRANSPORT_EMOJI)).toBeNull();
+    // In portrait the pass on its own round (session 110): an ear for Listen, a hand for Your turn.
+    if (orientation === 'portrait') {
+      const ear = within(button('Listen')).getByTestId('transport-listen').props as Drawn;
+      expect(ear.width).toBe(transportRound('Listen').width / 2);
+      await press('Listen');
+      expect(within(button('Your turn')).getByTestId('transport-turn')).toBeTruthy();
+      await press('Your turn');
+    } else expect(screen.queryByTestId('transport-listen')).toBeNull();
     await press('Play');
     expect(screen.queryByTestId('transport-play')).toBeNull();
     expect(within(button('Pause')).getByTestId('transport-pause')).toBeTruthy();
-    expect(screen.getByText('Pause')).toBeTruthy();
+    // Playing in portrait, Pause is on the one line, with no caption; in landscape the transport's, captioned.
+    if (orientation === 'landscape') expect(screen.getByText('Pause')).toBeTruthy();
+    else expect(within(screen.getByTestId('playing-line')).getByRole('button', { name: 'Pause' })).toBeTruthy();
     expect(screen.queryByText(TRANSPORT_EMOJI)).toBeNull();
     await press('Pause');
     expect(within(button('Play')).getByTestId('transport-play')).toBeTruthy();
@@ -3170,13 +3249,19 @@ test("Touch sounds and preloads the piano's bank", async () => {
   expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
 });
 
-test("Touch's faces are offered in the instrument list with Touch chosen, and each redraws the NoteComb", async () => {
+test("in portrait Touch's faces are offered in the gear's popup with Touch chosen, not in the instrument list, and each redraws the NoteComb", async () => {
   await renderPractice();
-  await press('Instrument: Piano');
-  expect(button('Touch')).toBeTruthy();
+  await press('Series settings');
   expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
+  await press('Close');
+  await press('Instrument: Piano');
   await press('Touch');
   expect(settings.get().instrument).toBe('touch');
+  // The instrument list lists the instruments alone (session 110).
+  await press('Instrument: Touch');
+  expect(button('Touch').props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
+  await press('Instrument: Touch');
   // Heads on a staff by default: one staff of the pack across the hexagons.
   const xml = () => noteComb()!;
   expect(xml()).toMatch(/<line class="line"/);
@@ -3186,13 +3271,14 @@ test("Touch's faces are offered in the instrument list with Touch chosen, and ea
     ['Heads on a staff', (svg) => svg.includes('class="line"') && !svg.includes('class="colour"')],
   ];
   for (const [name, drawn] of faces) {
-    await press('Instrument: Touch');
-    expect(button('Touch').props.accessibilityState).toMatchObject({ selected: true });
+    await press('Series settings');
     await press(name);
+    // A choice closes the popup.
+    expect(screen.queryByTestId('popup')).toBeNull();
     expect(drawn(xml())).toBe(true);
-    await press('Instrument: Touch');
+    await press('Series settings');
     expect(button(name).props.accessibilityState).toMatchObject({ selected: true });
-    await press('Instrument: Touch');
+    await press('Close');
   }
   expect(settings.get().touchFace).toBe('staff');
 });
@@ -3490,11 +3576,11 @@ const OCTAVE_ROW = /^Octave: /;
 const STRIKE_ROW = 'Strike (like a piano, one note at a time)';
 const PLUCK_STRUM_ROW = 'Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)';
 
-test("with Touch chosen the instrument list offers the two modes, Strike and Pluck/Strum, each with what it is like, and keeps the one chosen; no octave row, and the gear's popup offers neither", async () => {
+test("with Touch chosen the gear's popup offers the two modes, Strike and Pluck/Strum, each with what it is like, and keeps the one chosen; no octave row, and the instrument list offers neither", async () => {
   await renderPractice();
   await press('Instrument: Piano');
   await press('Touch');
-  await press('Instrument: Touch');
+  await press('Series settings');
   expect(button('Letters')).toBeTruthy();
   expect(button('Buttons: All')).toBeTruthy();
   expect(button('Adaptive rhythm')).toBeTruthy();
@@ -3502,11 +3588,10 @@ test("with Touch chosen the instrument list offers the two modes, Strike and Plu
   expect(screen.queryByRole('button', { name: OCTAVE_ROW })).toBeNull();
   await press(PLUCK_STRUM_ROW);
   expect(settings.get().touchMode).toBe('guitar');
-  await press('Instrument: Touch');
+  await press('Series settings');
   await press(STRIKE_ROW);
   expect(settings.get().touchMode).toBe('piano');
-  await press('Series settings');
-  expect(screen.getByTestId('popup')).toBeTruthy();
+  await press('Instrument: Touch');
   expect(screen.queryByRole('button', { name: MODE_ROW })).toBeNull();
   expect(screen.queryByRole('button', { name: OCTAVE_ROW })).toBeNull();
 });
@@ -3731,17 +3816,19 @@ async function buttonsAt(touchButtons: TouchButtons, at: (next: number) => Promi
   });
 }
 
-test("the buttons' four settings are offered in the instrument list with Touch chosen, All at first, and the one chosen is kept", async () => {
+test("the buttons' four settings are offered in the gear's popup with Touch chosen, All at first, and the one chosen is kept", async () => {
   const names = ['All', 'In the key', 'Next note marked', 'Next note only (rhythm practice)'].map((n) => `Buttons: ${n}`);
   await renderPractice();
-  await press('Instrument: Piano');
+  await press('Series settings');
   expect(screen.queryByRole('button', { name: names[1] })).toBeNull();
+  await press('Close');
+  await press('Instrument: Piano');
   await press('Touch');
-  await press('Instrument: Touch');
+  await press('Series settings');
   for (const name of names) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === names[0] });
   await press(names[3]);
   expect(settings.get().touchButtons).toBe('only');
-  await press('Instrument: Touch');
+  await press('Series settings');
   expect(button(names[3]).props.accessibilityState).toMatchObject({ selected: true });
   // The mode stays as it was: each is chosen by itself.
   expect(settings.get().touchMode).toBe('piano');
@@ -3839,13 +3926,17 @@ const litHead = () => {
 
 test('the rhythm is offered with Touch alone, Fixed at first, and the one chosen is kept', async () => {
   await renderPractice();
+  await press('Series settings');
+  for (const name of RHYTHM_NAMES) expect(screen.queryByRole('button', { name })).toBeNull();
+  await press('Close');
   await press('Instrument: Piano');
-  for (const name of RHYTHM_NAMES) expect(screen.queryByRole('button', { name })).toBeNull();
   await press('Mandolin');
-  await press('Instrument: Mandolin');
+  await press('Series settings');
   for (const name of RHYTHM_NAMES) expect(screen.queryByRole('button', { name })).toBeNull();
+  await press('Close');
+  await press('Instrument: Mandolin');
   await press('Touch');
-  await press('Instrument: Touch');
+  await press('Series settings');
   for (const name of RHYTHM_NAMES) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === RHYTHM_NAMES[0] });
   await press('Adaptive rhythm');
   expect(settings.get().touchRhythm).toBe('adaptive');

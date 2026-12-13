@@ -102,29 +102,21 @@ export function landscapeSemitonePixels(staff: { width: number; height: number }
 }
 
 /**
- * With Touch in portrait, the screen's parts other than the staff and the
- * NoteComb, in pixels: the description's and the chips' lines (48 each), the
- * instruction (22), the smaller transport (84: its padding, the large round,
- * the gap and the speed's line) and the measure's padding (16 above and below).
+ * Since session 110, the pixels to a semitone a staff is drawn at on the
+ * portrait screen stopped: semitonePixels, but no larger than lets a drawing
+ * `semitones` tall (the place's staff, its lines beyond the staff and its
+ * graph too) fit in `room` pixels, what the screen's other parts leave. The
+ * lines beyond the staff (Configurator 1.3.0) can make a place's staff taller
+ * than that; there it is drawn smaller until it plays, when the screen is the
+ * staff and the strip alone and every staff is at semitonePixels.
  */
-export const TOUCH_CHROME_PIXELS = 48 + 48 + 22 + 84 + 2 * 16;
-
-/**
- * A stop-gap (session 108) until a presentation mode frees the screen while
- * playing: with Touch in portrait, semitonePixels, but no larger than lets a
- * staff `staffSemitones` tall fit over a NoteComb `combHeight` pixels high
- * with the rest of the screen (TOUCH_CHROME_PIXELS). The staff's lines
- * beyond it (Configurator 1.3.0) can make a place's staff taller than the
- * window leaves room for; there it is drawn smaller.
- */
-export function touchSemitonePixels(
+export function fittedSemitonePixels(
   window: { width: number; height: number },
   pad: number,
-  combHeight: number,
-  staffSemitones: number,
+  room: number,
+  semitones: number,
 ): number {
-  const room = (window.height - TOUCH_CHROME_PIXELS - combHeight) / staffSemitones;
-  return Math.max(0, Math.min(semitonePixels(window, pad), room));
+  return Math.max(0, Math.min(semitonePixels(window, pad), room / semitones));
 }
 
 /** The pixels to a staff space of a notation of `semitonesPerStaffSpace`: semitonePixels' semitone times its space. */

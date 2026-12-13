@@ -1,6 +1,7 @@
 import {
   BAR_SEMITONES,
   BEAT_NUMBER_PIXELS,
+  fittedSemitonePixels,
   GRAPH_SPACES,
   landscapeSemitonePixels,
   NUMBERS_ROW_PIXELS,
@@ -10,8 +11,6 @@ import {
   STAFF_SHARE,
   staffSpacePixels,
   TALLEST_SEMITONES,
-  TOUCH_CHROME_PIXELS,
-  touchSemitonePixels,
   TWO_BAR_SHARE,
 } from '../src/layout/fitMeasure';
 import { landscapeRegions } from '../src/layout/landscape';
@@ -116,11 +115,13 @@ test('the landscape scale grows with the staff region up to the staff cap, and a
   expect(landscapeSemitonePixels({ width: 600, height: 0 }, PAD)).toBe(0);
 });
 
-test("with Touch in portrait a staff is drawn at semitonePixels where it fits over the NoteComb, and smaller where it would not", () => {
+test('stopped in portrait a staff is drawn at semitonePixels where it fits the room left, and smaller, filling it, where it would not', () => {
   const phone = { width: 360, height: 640 };
-  const comb = 274;
-  expect(touchSemitonePixels(phone, PAD, comb, 30)).toBe(semitonePixels(phone, PAD));
-  const tall = touchSemitonePixels(phone, PAD, comb, 40);
+  const room = 150;
+  expect(fittedSemitonePixels(phone, PAD, room, 30)).toBe(semitonePixels(phone, PAD));
+  const tall = fittedSemitonePixels(phone, PAD, room, 50);
   expect(tall).toBeLessThan(semitonePixels(phone, PAD));
-  expect(TOUCH_CHROME_PIXELS + comb + 40 * tall).toBeCloseTo(phone.height, 9);
+  expect(50 * tall).toBeCloseTo(room, 9);
+  // No room left draws at no scale rather than a negative one.
+  expect(fittedSemitonePixels(phone, PAD, -10, 30)).toBe(0);
 });

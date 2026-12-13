@@ -121,7 +121,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 107 | The Kite pack without its ledger (V13 S5, from the operator's consultation) | no | 2026-12-11 |
 | 108 | The lines beyond the staff, by the Configurator's rule (V13 S6, from the operator's consultation) | no | 2026-12-13 |
 | 109 | The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation) | no | 2026-12-13 |
-| 110 | Presentation mode while playing (V13 S8, from the operator's decision in session 108) | — | not declared |
+| 110 | Presentation mode while playing (V13 S8, from the operator's decision in session 108) | no | 2026-12-13 |
 | 111 | Demo 14 (V13 S9) | — | not declared |
 | 112 | Write V14's sessions from Demo 14's feedback | — | not declared |
 
@@ -847,3 +847,13 @@ Join the lines beyond the staff in the trainer's score as the Configurator's des
 - 2026-12-13 — step 'continued-runs': its files: continuedRuns(notation, line) is exported from the core's index so a line whose heads the app moves (centreBar centres each bar's notes by its own amount) can have its runs recomputed; a joined run across bars cannot simply be shifted. (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-13 — step 'score-room': its files: staffMeasure centres each bar's notes by its own amount (centreBar), which leaves the scene's joined continued-line runs where the heads were; it takes the line's runs anew with the core's continuedRuns after centring. (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-13 — step 'oracle-runs': its files: Oval-3-48, under the oracle for the first time on the passage beyond the staff, shows the scene's dozenal clef baseline at -1.5 staff spaces (-6) where the engine engraves -4.5: the engine scales a sized numeral's vertical offsets by cnb:dozenal-clef-offset-scale (size / space / 3), so its baseline is half the clef's height below the middle line and the right digit a sixth of it higher. The fix lies in scene.ts's lineSignature, and scene.test.ts pins the wrong -6. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 110 — Presentation mode while playing (V13 S8, from the operator's decision in session 108)
+
+**Releasable: no.**
+
+Session 110 brings a presentation mode to the portrait screen, as the operator directed on 2026-12-13. While the music plays, the portrait screen shows one line (the series' abbreviated title and play/pause), then the staff and the NoteComb or the fingering picture. When it stops, the staff is drawn smaller and the description, the chips, the instruction and the transport come back, with a popup for the detailed controls. The mock-ups come first, for the operator's approval before any code: an SVG of the portrait screen on a 360 by 640 phone, playing and stopped, with Touch and with the piano, the staff drawn at semitonePixels' scale with its lines beyond the staff. It also weighs Listen/Your turn on the transport row. Then the approved screens are built and session 108's stop-gap, touchSemitonePixels, is removed. Every staff is drawn at one scale again, Touch included, and the portrait screen fits a 360 by 640 phone while playing and while stopped, with Touch and with the piano.
+
+**Amended after acceptance:**
+
+- 2026-12-13 — step 'mockups': its files: The operator asked to review the mock-ups in a Form App form (formapp.darndestdabbler.org); the form, with the operator's answers once saved, is the record of the approval. (claude-code (anthropic, claude-opus-5-5))
