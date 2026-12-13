@@ -1,0 +1,155 @@
+// The NoteComb's touches, in two modes, the operator's (session 106).
+//
+// Strike (session 105): a touch that lands on a hexagon strikes its pitch at
+// once from the piano's bank, and lifting it ends the note. Any number of
+// touches are held at once, each bound to the hexagon it landed on; none is
+// ignored for the side it is on (no lockout, the operator's choice on Sol's
+// and Argon's advice), and there is no octave to set: every hexagon is its
+// own pitch. A touch that moves strikes nothing more.
+//
+// Pluck/Strum: a touch that lands sounds nothing. Pulled PULL_POINTS from where
+// it landed, in any direction, as a finger pulls a string, it sounds once: the
+// chosen notes and its own, from the guitar's bank, lowest first STRUM_MS
+// apart, ringing until their samples end or the next pull sounds. A touch
+// lifted before it has pulled is a tap, which chooses its note, up to three,
+// or takes a chosen one out. A set that has sounded stays chosen, so a pull on
+// any of its notes strums it again; a tap outside it starts a new set, and a
+// pull outside it sounds that note alone as a new set. Each touch stays bound
+// to the hexagon it landed on, however far it is pulled.
+//
+// Assistance: a hexagon may be silenced, with the buttons' setting Next note
+// only every hexagon but the next note's own, and a touch on it is then
+// ignored, neither chosen nor pulled. Adaptive rhythm (session 92) is told the
+// notes of each strike or pull as they sound, a chord as one.
+import { NOTE_COMB_PULL } from '@cnt/core';
+import type { AudioPort, Stop } from '@/audio/AudioPort';
+import { bankSample } from '@/audio/soundBank';
+
+/** How far a touch is pulled before its note sounds, in points: the core's 12 (Sol's and Argon's 10 to 14). */
+export const PULL_POINTS = NOTE_COMB_PULL;
+/** The time between a strum's notes, lowest first, in milliseconds. */
+export const STRUM_MS = 30;
+/** The most notes a tap chooses. */
+export const MOST_CHOSEN = 3;
+
+/** How the NoteComb plays: struck like a piano, or plucked and strummed like a guitar by pulling a note. */
+export type NoteCombMode = 'strike' | 'pluck-strum';
+
+/** A point on the screen, in points. */
+export interface TouchPoint {
+  x: number;
+  y: number;
+}
+
+/** What the settings' aids tell the touches, asked as each touch lands and each pull sounds. */
+export interface NoteCombAssist {
+  /** Whether a hexagon, by its pitch, sounds nothing: a touch on it is ignored. */
+  silent?: (pitch: number) => boolean;
+  /** Told the MIDI notes of each strike or pull, as they sound. */
+  played?: (midis: number[]) => void;
+}
+
+/** The NoteComb's touches, each by its identifier, sounding through the port. */
+export interface NoteCombTouches {
+  /** A touch lands on a hexagon, by its pitch, as noteCombAt gives it, at a point: Strike sounds its note, unless silenced. */
+  down(id: number, pitch: number, point?: TouchPoint): void;
+  /** A touch moves to a point: in Pluck/Strum, once PULL_POINTS from where it landed, it pulls. */
+  move(id: number, point: TouchPoint): void;
+  /** A touch lifts: in Strike its note ends; in Pluck/Strum, if it has not pulled, it is a tap. */
+  up(id: number): void;
+  /** The pitches touched, as noteCombMarks' pressed option takes them. */
+  pressed(): number[];
+  /** The chosen pitches, as noteCombMarks' chosen option takes them. */
+  chosen(): number[];
+  /** The line of a touch not yet pulled, from where it landed to where it is, in points. */
+  pull(): { from: TouchPoint; to: TouchPoint } | undefined;
+}
+
+export function noteCombTouches(port: AudioPort, assist: NoteCombAssist = {}, mode: NoteCombMode = 'strike'): NoteCombTouches {
+  return mode === 'strike' ? struck(port, assist) : pulled(port, assist);
+}
+
+function struck(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
+  const held = new Map<number, { pitch: number; stop: Stop }>();
+  const up = (id: number) => {
+    held.get(id)?.stop();
+    held.delete(id);
+  };
+  return {
+    down(id, pitch) {
+      if (assist.silent?.(pitch)) return;
+      // A touch the platform did not lift first ends its note before its new one.
+      up(id);
+      const { sample, rate } = bankSample('piano', pitch);
+      held.set(id, { pitch, stop: port.hold(sample, rate) });
+      assist.played?.([pitch]);
+    },
+    move() {},
+    up,
+    pressed: () => [...held.values()].map((h) => h.pitch),
+    chosen: () => [],
+    pull: () => undefined,
+  };
+}
+
+function pulled(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
+  const touching = new Map<number, { pitch: number; from: TouchPoint; to: TouchPoint; pulled: boolean }>();
+  let chosen: number[] = [];
+  // Whether the chosen set has sounded: then a note outside it starts a new set.
+  let sounded = false;
+  // The last pull's notes, ringing, and those still to start.
+  let ringing: Stop[] = [];
+  let waiting: ReturnType<typeof setTimeout>[] = [];
+
+  const sound = (pitch: number) => {
+    if (sounded && !chosen.includes(pitch)) chosen = [];
+    chosen = [...new Set([...chosen, pitch])].filter((p) => !assist.silent?.(p));
+    sounded = true;
+    ringing.forEach((stop) => stop());
+    waiting.forEach(clearTimeout);
+    ringing = [];
+    waiting = [];
+    const notes = [...chosen].sort((a, b) => a - b);
+    notes.forEach((p, i) => {
+      const start = () => {
+        const { sample, rate } = bankSample('guitar', p);
+        ringing.push(port.hold(sample, rate));
+      };
+      if (i === 0) start();
+      else waiting.push(setTimeout(start, i * STRUM_MS));
+    });
+    assist.played?.(notes);
+  };
+
+  const tap = (pitch: number) => {
+    if (chosen.includes(pitch)) chosen = chosen.filter((p) => p !== pitch);
+    else if (sounded) [chosen, sounded] = [[pitch], false];
+    else if (chosen.length < MOST_CHOSEN) chosen = [...chosen, pitch];
+  };
+
+  return {
+    down(id, pitch, point = { x: 0, y: 0 }) {
+      if (assist.silent?.(pitch)) return;
+      touching.set(id, { pitch, from: point, to: point, pulled: false });
+    },
+    move(id, point) {
+      const t = touching.get(id);
+      if (!t || t.pulled) return;
+      t.to = point;
+      if (Math.hypot(point.x - t.from.x, point.y - t.from.y) < PULL_POINTS) return;
+      t.pulled = true;
+      sound(t.pitch);
+    },
+    up(id) {
+      const t = touching.get(id);
+      touching.delete(id);
+      if (t && !t.pulled) tap(t.pitch);
+    },
+    pressed: () => [...touching.values()].map((t) => t.pitch),
+    chosen: () => [...chosen],
+    pull() {
+      const t = [...touching.values()].find((t) => !t.pulled);
+      return t && { from: t.from, to: t.to };
+    },
+  };
+}
