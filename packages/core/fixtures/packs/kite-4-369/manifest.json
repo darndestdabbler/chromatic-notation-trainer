@@ -9,5 +9,5 @@
   "config": "kite-4-369-config.json",
   "configSchema": "1.0",
   "lilypondInclude": "kite-4-369-from-configurator.ly",
-  "built": { "configurator": "1.1.0", "date": "2026-11-20" }
+  "built": { "configurator": "1.3.0", "date": "2026-12-13" }
 }

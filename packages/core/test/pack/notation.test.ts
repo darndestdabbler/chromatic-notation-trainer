@@ -287,3 +287,60 @@ test("loadNotation refuses a clef kind and a key signature style it does not dra
   );
   assert.equal(fieldOf(setAt(pack("oval-4-369"), "clef.enabled", true)), "clef.active");
 });
+
+const LINE_DEFAULTS = { reveal: "group", floating: "next-group", gapLedgersHold: true, lineStyle: "staff" };
+
+test("loadNotation reads each bundled pack's staff extensions: the octave pattern with the defaults", () => {
+  for (const name of ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"]) {
+    const { templates, proximityRule, ...rest } = loadNotation(pack(name)).ledgers;
+    assert.deepEqual(rest, { beyondStaff: "octave-pattern", ...LINE_DEFAULTS }, name);
+  }
+});
+
+test("loadNotation gives a config without the staff extensions' fields their defaults", () => {
+  const config = kite();
+  for (const field of ["beyondStaff", "reveal", "floating", "gapLedgersHold", "lineStyle"]) delete config.ledgers[field];
+  const { templates, proximityRule, ...rest } = loadNotation(config).ledgers;
+  assert.deepEqual(rest, { beyondStaff: "ledgers", ...LINE_DEFAULTS });
+});
+
+test("loadNotation reads the staff extensions' settings and a custom line style as given", () => {
+  const custom = { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false };
+  const config = kite();
+  Object.assign(config.ledgers, { reveal: "line", floating: "wait", gapLedgersHold: false, lineStyle: custom });
+  const { ledgers } = loadNotation(config);
+  assert.equal(ledgers.reveal, "line");
+  assert.equal(ledgers.floating, "wait");
+  assert.equal(ledgers.gapLedgersHold, false);
+  assert.deepEqual(ledgers.lineStyle, custom);
+  assert.equal(loadNotation(setAt(kite(), "ledgers.lineStyle", "ledgers")).ledgers.lineStyle, "ledgers");
+});
+
+test("loadNotation refuses each bad staff-extension value, naming the field and the value", () => {
+  const custom = () => ({ thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false });
+  const cases: [string, unknown, string, string][] = [
+    ["ledgers.beyondStaff", "octave-groups", "ledgers.beyondStaff", '"octave-groups"'],
+    ["ledgers.beyondStaff", "none", "ledgers.beyondStaff", '"none"'],
+    ["ledgers.reveal", "all", "ledgers.reveal", '"all"'],
+    ["ledgers.floating", "never", "ledgers.floating", '"never"'],
+    ["ledgers.gapLedgersHold", "yes", "ledgers.gapLedgersHold", '"yes"'],
+    ["ledgers.lineStyle", "dashed", "ledgers.lineStyle", '"dashed"'],
+    ["ledgers.lineStyle", { ...custom(), thickness: 0 }, "ledgers.lineStyle.thickness", "0"],
+    ["ledgers.lineStyle", { ...custom(), length: "2" }, "ledgers.lineStyle.length", '"2"'],
+    ["ledgers.lineStyle", { ...custom(), color: "black" }, "ledgers.lineStyle.color", '"black"'],
+    ["ledgers.lineStyle", { ...custom(), join: 1 }, "ledgers.lineStyle.join", "1"],
+  ];
+  for (const [path, value, field, shown] of cases) {
+    const what = `${path} = ${JSON.stringify(value)}`;
+    assert.throws(
+      () => loadNotation(setAt(kite(), path, value)),
+      (error: unknown) => error instanceof NotationError && error.field === field && error.message.includes(shown),
+      what,
+    );
+  }
+  for (const missing of ["thickness", "color", "length", "join"]) {
+    const style: Record<string, unknown> = custom();
+    delete style[missing];
+    assert.equal(fieldOf(setAt(kite(), "ledgers.lineStyle", style)), `ledgers.lineStyle.${missing}`, missing);
+  }
+});

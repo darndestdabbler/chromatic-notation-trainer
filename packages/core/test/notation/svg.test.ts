@@ -12,13 +12,14 @@ const notation = loadNotation(
   ),
 );
 
-/** Kite with the ledger template at C it carried before Configurator session 89, for the tests of how a ledger is drawn. */
+/** Kite with the ledger template at C it carried before Configurator session 89 and no staff extensions, for the tests of how a ledger is drawn. */
 const withLedger = loadNotation(
   JSON.parse(
     readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8"),
   ),
 );
 withLedger.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0, 1, 2], triggerMode: "override" }];
+withLedger.ledgers.beyondStaff = "ledgers";
 
 const count = (svg: string, tag: string) => svg.split(`<${tag} `).length - 1;
 
@@ -92,11 +93,12 @@ test("sceneToSvg draws the ledgers before the head", () => {
   }
 });
 
-test("sceneToSvg draws one line per staff line and ledger, and a stem", () => {
+test("sceneToSvg draws one line per staff line, continued line and ledger, and a stem", () => {
   for (const midi of [36, 48, 60, 66, 74]) {
     const scene = quarterNoteScene(notation, midi);
     const svg = sceneToSvg(scene, notation);
-    assert.equal(count(svg, "line"), scene.staffLines.length + scene.ledgers.length, `MIDI ${midi}`);
+    const lines = scene.staffLines.length + scene.continuedLines.length + scene.ledgers.length;
+    assert.equal(count(svg, "line"), lines, `MIDI ${midi}`);
     assert.equal(count(svg, "rect"), 1, `MIDI ${midi}`);
   }
 });
@@ -127,10 +129,10 @@ test("Kite 4-369's leftover line settings are not drawn: its lines and ledgers a
   const near = (actual: number, expected: number, message: string) =>
     assert.ok(Math.abs(actual - expected) < 0.002, `${message}: ${actual}, not ${expected}`);
 
-  // Kite 4-369 itself draws its staff lines and no ledger; its ledger settings are read with its former C ledger.
+  // Kite 4-369 itself draws its staff lines, its continued lines and no ledger; its ledger settings are read with its former C ledger.
   for (const midi of [36, 60, 72, 84]) {
-    const own = sceneToSvg(quarterNoteScene(notation, midi), notation);
-    assert.equal(horizontalLines(own).length, 6, `MIDI ${midi}`);
+    const own = quarterNoteScene(notation, midi);
+    assert.equal(horizontalLines(sceneToSvg(own, notation)).length, 6 + own.continuedLines.length, `MIDI ${midi}`);
   }
 
   // A scene: staff lines 0.1 staff spaces thick and four head widths long, ledgers 0.2 thick and 1.5 head widths.
@@ -205,7 +207,7 @@ test("phraseSceneToSvg draws a head path per head, a stem rect per stem, a polyg
         assert.equal(count(g, "path"), line.heads.length + line.heads.filter(isHollow).length, name);
         assert.equal(count(g, "rect"), line.heads.filter((h) => h.stem).length, name);
         assert.equal(count(g, "polygon"), line.beams.length + line.heads.reduce((sum, h) => sum + h.flags, 0), name);
-        const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length, 0);
+        const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length + h.continuedLines.length, 0);
         assert.equal(count(g, "line"), line.staffLines.length + ledgers + line.barLines.length, name);
         line.heads.forEach((h) => assert.match(g, new RegExp(`<path [^>]*fill="${h.color}"`), name));
       });
@@ -448,4 +450,103 @@ test("phraseSceneToSvg draws Kite 4-369 with neither clef nor key signature, the
   const svg = phraseSceneToSvg(phraseScene(kite, phrase, Infinity, 1, { signature: true }), kite);
   assert.equal(svg, phraseSceneToSvg(phraseScene(kite, phrase, Infinity), kite));
   assert.equal(count(svg, "text"), 0);
+});
+
+/** A pack's notation from the bundled fixtures. */
+const packNotation = (id: string) =>
+  loadNotation(JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8")));
+
+/** Every horizontal line: its scene height, length, colour, thickness and whether its ends are rounded. */
+const drawnLines = (svg: string) =>
+  [...svg.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)" stroke="([^"]+)" stroke-width="([-\d.]+)"( stroke-linecap="round")?\/>/g)]
+    .filter((m) => m[2] === m[4])
+    .map((m) => ({
+      y: 0 - Number(m[2]) || 0,
+      x1: Number(m[1]),
+      length: Number(m[3]) - Number(m[1]),
+      stroke: m[5],
+      thickness: Number(m[6]),
+      round: m[7] !== undefined,
+    }));
+
+const widthOf = (n: typeof notation, name: string) => {
+  const shape = n.shapes[name];
+  return shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight);
+};
+const close = (actual: number, expected: number, message: string) =>
+  assert.ok(Math.abs(actual - expected) < 0.002, `${message}: ${actual}, not ${expected}`);
+
+test("sceneToSvg draws Kite 4-369's C below the staff with the group below in the staff lines' ink, inside the viewBox", () => {
+  const kite = packNotation("kite-4-369");
+  const scene = quarterNoteScene(kite, 60);
+  const svg = sceneToSvg(scene, kite);
+  const space = kite.staff.semitonesPerStaffSpace;
+  const width = widthOf(kite, scene.head.shape);
+  const continued = drawnLines(svg).filter((l) => !scene.staffLines.includes(l.y));
+  assert.deepEqual(continued.map((l) => l.y), [-21, -18, -15]);
+  for (const l of continued) {
+    assert.equal(l.stroke, "#000000");
+    assert.equal(l.round, false);
+    close(l.thickness, 0.1 * space, "a staff line's thickness");
+    close(l.length, 2 * width, "two head widths");
+    close(l.x1, -width, "centred on the head");
+  }
+  const box = viewBox(svg);
+  assert.ok(box.y <= 15 && box.y + box.height >= 21, "the viewBox holds the lowest continued line");
+});
+
+test("sceneToSvg keeps Oval-3-48's C ledger inside its staff, drawn as a ledger", () => {
+  const oval = packNotation("oval-3-48");
+  const scene = quarterNoteScene(oval, 72);
+  const lines = drawnLines(sceneToSvg(scene, oval)).filter((l) => !scene.staffLines.includes(l.y));
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].y, 0);
+  close(lines[0].thickness, 0.2 * oval.staff.semitonesPerStaffSpace, "a ledger's thickness");
+  close(lines[0].length, 1.5 * widthOf(oval, scene.head.shape), "a ledger's length");
+});
+
+test("sceneToSvg draws the continued lines like ledgers, and in a custom style, as the pack sets", () => {
+  const kite = packNotation("kite-4-369");
+  const space = kite.staff.semitonesPerStaffSpace;
+  const scene = quarterNoteScene(kite, 60);
+  const width = widthOf(kite, scene.head.shape);
+  const continuedOf = (svg: string) => drawnLines(svg).filter((l) => !scene.staffLines.includes(l.y));
+
+  kite.ledgers.lineStyle = "ledgers";
+  const asLedgers = continuedOf(sceneToSvg(scene, kite));
+  assert.equal(asLedgers.length, 3);
+  for (const l of asLedgers) {
+    assert.equal(l.round, true);
+    assert.equal(l.stroke, "#000000");
+    close(l.thickness, 0.2 * space, "a ledger's thickness");
+    close(l.length, 1.5 * width, "a ledger's length");
+  }
+
+  kite.ledgers.lineStyle = { thickness: 0.15, color: "#1a1a1a", length: 3, join: false };
+  const custom = continuedOf(sceneToSvg(scene, kite));
+  assert.equal(custom.length, 3);
+  for (const l of custom) {
+    assert.equal(l.round, false);
+    assert.equal(l.stroke, "#1a1a1a");
+    close(l.thickness, 0.15 * space, "its thickness");
+    close(l.length, 3 * width, "its length");
+  }
+});
+
+test("phraseSceneToSvg draws each head's continued lines, unjoined, centred on the head", () => {
+  const kite = packNotation("kite-4-369");
+  const scene = phraseScene(kite, parsePhrase("\\time 4/4 \\key c \\major b4 c'4 c'''4 r4"), Infinity);
+  const [line] = scene.lines;
+  const svg = groups(phraseSceneToSvg(scene, kite))[0].svg;
+  const continued = drawnLines(svg).filter((l) => l.length < line.width);
+  const expected = line.heads.flatMap((h) =>
+    h.continuedLines.map((y) => ({ y, x1: h.x - widthOf(kite, h.shape) })),
+  );
+  // B at -1 and C at 0 take the group below, C at 24 the group above.
+  assert.equal(expected.length, 3 + 3 + 3);
+  assert.equal(continued.length, expected.length);
+  continued.forEach((l, i) => {
+    assert.equal(l.y, expected[i].y, `line ${i}`);
+    close(l.x1, expected[i].x1, `line ${i}'s start`);
+  });
 });

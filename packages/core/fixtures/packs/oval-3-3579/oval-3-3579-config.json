@@ -79,7 +79,12 @@
         "triggerMode": "override"
       }
     ],
-    "proximityRule": true
+    "proximityRule": true,
+    "beyondStaff": "octave-pattern",
+    "reveal": "group",
+    "floating": "next-group",
+    "gapLedgersHold": true,
+    "lineStyle": "staff"
   },
   "noteheadRules": [
     {

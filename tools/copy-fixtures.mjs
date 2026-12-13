@@ -2,10 +2,12 @@
 // records where they came from in packages/core/fixtures/SOURCES.json: the
 // Kite config, and the config and .ly export of each bundled pack directory
 // (packs/kite-4-369/, packs/oval-4-369/, packs/oval-3-3579/ and
-// packs/oval-3-48/, whose manifest.json files are written by hand). The ref
-// is Configurator session 89's commit on main, which takes Kite 4-369's
-// ledger away (no template, no ledger for any pitch in its export); no
-// release carries it yet, so the packs builder stays on v1.2.0.
+// packs/oval-3-48/, whose manifest.json files are written by hand), and the
+// lines beyond the staff of the four (lines-beyond-the-staff.json: each
+// notation's nominal head, and each semitone's continued lines and gap
+// ledgers under each setting). The ref is the Configurator's release
+// v1.3.0, which carries Kite 4-369 without its ledger and the lines beyond
+// the staff; the packs builder builds from the same tag.
 //
 //   node tools/copy-fixtures.mjs [--configurator <path>] [--check]
 //
@@ -18,10 +20,11 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REF = "148d81ca81d42480a48ac3ff4a04bad45639e3be";
+const REF = "v1.3.0";
 const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
 const FILES = {
   "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+  "lines-beyond-the-staff.json": "cnb/fixtures/lines-beyond-the-staff.json",
   ...Object.fromEntries(
     PACKS.flatMap((id) => [
       [`packs/${id}/${id}-config.json`, `cnb/fixtures/${id}-config.json`],

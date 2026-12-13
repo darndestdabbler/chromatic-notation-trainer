@@ -2384,9 +2384,17 @@ test.each(songs.map((song) => [song.title, song] as const))(
   },
 );
 
-/** A drawn staff's height in pixels: from its top staff line to its bottom one. */
+/**
+ * A drawn staff's height in pixels: from its top staff line to its bottom one. The staff lines run the line's whole
+ * width from 0; a first head's continued lines may start at 0 too, but end at the head.
+ */
 function staffHeight(drawn: ReturnType<typeof measure>) {
-  const ys = [...drawn.xml.matchAll(/<line x1="0" y1="([-\d.]+)" x2="[-\d.]+" y2="\1"/g)].map((m) => Number(m[1]));
+  const lines = [...drawn.xml.matchAll(/<line x1="0" y1="([-\d.]+)" x2="([-\d.]+)" y2="\1"/g)].map((m) => ({
+    y: Number(m[1]),
+    x2: Number(m[2]),
+  }));
+  const full = Math.max(...lines.map((l) => l.x2));
+  const ys = lines.filter((l) => l.x2 === full).map((l) => l.y);
   return (Math.max(...ys) - Math.min(...ys)) * drawn.scale;
 }
 

@@ -10,6 +10,6 @@
   "configSchema": "1.0",
   "lilypondInclude": "oval-3-48-from-configurator.ly",
   "built": {
-    "configurator": "1.2.0"
+    "configurator": "1.3.0"
   }
 }

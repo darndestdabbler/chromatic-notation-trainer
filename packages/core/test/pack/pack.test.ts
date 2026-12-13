@@ -53,7 +53,7 @@ test("loadManifest reads the Kite fixture's manifest", () => {
   assert.equal(m.name, "Kite 4-369");
   assert.equal(m.config, "kite-4-369-config.json");
   assert.equal(m.lilypondInclude, "kite-4-369-from-configurator.ly");
-  assert.equal(m.built.configurator, "1.1.0");
+  assert.equal(m.built.configurator, "1.3.0");
   assert.equal(m.printables, undefined);
 });
 

@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  linesBeyondStaff,
   loadNotation,
   majorKey,
   midiNumber,
+  nominalHead,
   NotationError,
   parsePhrase,
   scaleOctave,
@@ -943,8 +945,10 @@ test("phraseScene with signature draws Oval-4-369's key signature of C: C4 to C5
   const width = 400.029 / 100;
   assert.deepEqual(signature.heads.map((h) => h.x), [3, 3 + width, 3, 3 + width, 3, 3 + width, 3, 3 + width]);
   assert.deepEqual(signature.separator, { x: 3 + width / 2, y1: -12, y2: 12, thickness: 1.6, color: "#ffd42a" });
-  // C4, below the staff, takes the ledgers its pitch calls for, as a note's head.
-  assert.deepEqual(signature.heads[0].ledgers, quarterNoteScene(notation, 60).ledgers);
+  // C4, below the staff, takes the lines its pitch calls for, its continued lines as ledgers (design §6.1).
+  const note = quarterNoteScene(notation, 60);
+  assert.deepEqual(signature.heads[0].ledgers, [...note.ledgers, ...note.continuedLines].sort((a, b) => a - b));
+  assert.deepEqual(signature.heads[0].ledgers, [-21, -18, -15]);
 });
 
 test("phraseScene with signature draws Oval-4-369's key signature of G: G4 to G5 with F sharp", () => {
@@ -986,5 +990,73 @@ test("phraseScene without signature draws neither clef nor key signature", () =>
     const line = phraseScene(packNotation(id), parsePhrase(TUNE), Infinity).lines[0];
     assert.equal(line.clef, undefined, id);
     assert.equal(line.keySignature, undefined, id);
+  }
+});
+
+// The Configurator's lines beyond the staff (v1.3.0, lines-beyond-the-staff.json):
+// each reference notation's nominal head, and each semitone's continued lines
+// and gap ledgers under each combination of reveal, floating and gapLedgersHold.
+const fixturesDir = join(import.meta.dirname, "..", "..", "fixtures");
+const linesFixture = JSON.parse(readFileSync(join(fixturesDir, "lines-beyond-the-staff.json"), "utf8"));
+const packConfig = (id: string) =>
+  JSON.parse(readFileSync(join(fixturesDir, "packs", id, `${id}-config.json`), "utf8"));
+
+for (const entry of linesFixture.notations) {
+  const id = String(entry.config).replace(/^.*\//, "").replace(/-config\.json$/, "");
+
+  test(`nominalHead of ${entry.name} is the Configurator's`, () => {
+    assert.deepEqual(nominalHead(loadNotation(packConfig(id))), entry.nominalHead);
+  });
+
+  test(`linesBeyondStaff gives ${entry.name} the Configurator's lines for every semitone and setting`, () => {
+    assert.equal(entry.settings.length, 8);
+    for (const { reveal, floating, gapLedgersHold, pitches } of entry.settings) {
+      const config = packConfig(id);
+      Object.assign(config.ledgers, { reveal, floating, gapLedgersHold });
+      const notation = loadNotation(config);
+      assert.equal(pitches.length, linesFixture.semitones.to - linesFixture.semitones.from + 1);
+      for (const { semi, continued, gapLedgers } of pitches) {
+        assert.deepEqual(linesBeyondStaff(notation, semi), { continued, gapLedgers }, `${reveal} ${floating} ${gapLedgersHold} ${semi}`);
+      }
+    }
+  });
+}
+
+test("linesBeyondStaff gives no continued lines under beyondStaff \"ledgers\", the gap ledgers alone", () => {
+  const config = packConfig("oval-3-48");
+  config.ledgers.beyondStaff = "ledgers";
+  const notation = loadNotation(config);
+  assert.deepEqual(linesBeyondStaff(notation, -12), { continued: [], gapLedgers: [-12] });
+  assert.deepEqual(linesBeyondStaff(notation, -6), { continued: [], gapLedgers: [] });
+});
+
+test("quarterNoteScene gives Kite 4-369's C below the staff the group below it, and B below that the next group too, as continued lines", () => {
+  const notation = packNotation("kite-4-369");
+  // C at 0 (MIDI 60) takes -9 -6 -3: from the midpoint (12), -21 -18 -15.
+  const c = quarterNoteScene(notation, 60);
+  assert.deepEqual(c.continuedLines, [-21, -18, -15]);
+  assert.deepEqual(c.ledgers, []);
+  // B at -13 (MIDI 47) takes -21 -18 -15 beside them: from the midpoint -33 -30 -27.
+  const b = quarterNoteScene(notation, 47);
+  assert.deepEqual(b.continuedLines, [-33, -30, -27, -21, -18, -15]);
+  assert.deepEqual(b.ledgers, []);
+  // Inside the staff, none.
+  assert.deepEqual(quarterNoteScene(notation, 72).continuedLines, []);
+});
+
+test("quarterNoteScene keeps Oval-3-48's C ledger inside its staff as a gap ledger", () => {
+  const scene = quarterNoteScene(packNotation("oval-3-48"), 72);
+  assert.deepEqual(scene.ledgers, [0]);
+  assert.deepEqual(scene.continuedLines, []);
+});
+
+test("phraseScene gives each head the lines its single note takes", () => {
+  const notation = packNotation("kite-4-369");
+  const scene = phraseScene(notation, parsePhrase("\\time 4/4 \\key c \\major b4 c'4 e''4 c'''4"), 1000);
+  for (const head of scene.lines.flatMap((l) => l.heads)) {
+    const midi = [59, 60, 76, 84][head.note];
+    const single = quarterNoteScene(notation, midi);
+    assert.deepEqual(head.continuedLines, single.continuedLines, `note ${head.note}`);
+    assert.deepEqual(head.ledgers, single.ledgers, `note ${head.note}`);
   }
 });

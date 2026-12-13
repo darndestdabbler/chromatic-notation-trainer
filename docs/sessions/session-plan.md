@@ -3132,7 +3132,7 @@ plays and put twice to Sol and Argon (*The NoteComb* in
 in five fixed rows on one staff, with no octave strings, no scrolling and
 no lockout; a note struck by a tap, or plucked by pulling it; the
 instrument named the NoteComb in code, *Touch* still on the screen. V13
-is sessions 103–109. This session adds the NoteComb to the core beside
+is sessions 103–110. This session adds the NoteComb to the core beside
 the PitchOct, which the app goes on using until session 105.
 
 1. Register.
@@ -3488,12 +3488,46 @@ engine where the engine's harvest can say where it drew them.
    later session. Tests: the suites `app-check` and `core-oracle`
    passing.
 
-### Session 110: Demo 14 (V13 S8)
+### Session 110: Presentation mode while playing (V13 S8, from the operator's decision in session 108)
+
+Proposed in session 108, for the operator to approve. The lines beyond the
+staff make a staff taller where a note sits just beyond it (Oval-4-369's C4
+takes the line group below the staff), and on a 360 by 640 phone with Touch
+in portrait the screen no longer fit: session 108's run of record found it
+15 pixels over. Session 108 fitted it with a stop-gap, `touchSemitonePixels`
+in `apps/trainer/src/layout/fitMeasure.ts`: with Touch in portrait, a
+place's staff is drawn smaller where it would not fit over the NoteComb.
+The operator's direction (2026-12-13): "shrink or hide the other areas of
+the app while the app is playing … consider that we could have just one
+line that shows an abbreviated Series title and a play/pause button. When
+the music is stopped, the music staff can shrink and allow more controls
+to be seen, which can also have a popup for yet more detailed controls.
+When the person is playing along, consider it like PowerPoint in
+presentation mode."
+
+1. Register.
+2. Mock-ups first, for the operator's approval before any code: the
+   portrait screen while playing (one line with the abbreviated series
+   title and play/pause, then the staff and the NoteComb or the fingering
+   picture), and while stopped (the staff smaller, the description, the
+   chips, the instruction and the transport shown, and a popup for the
+   detailed controls), on a 360 by 640 phone with Touch and with the
+   piano, the staff drawn at `semitonePixels`' scale with its lines beyond
+   the staff. The mock-ups also weigh the idea of *Listen*/*Your turn* on
+   the transport row. Tests: a mechanical check that the mock-ups are
+   there.
+3. The approved screens in the app, with `touchSemitonePixels` and its
+   stop-gap removed: every staff at one scale again, with Touch too, and
+   the portrait screen fitting a 360 by 640 phone while playing and while
+   stopped, with Touch and the piano. Tests: the suite `app-check`
+   passing.
+
+### Session 111: Demo 14 (V13 S9)
 
 1. Register.
 2. Add a dated *Demo 14* heading to `docs/planning/feedback.md` (how to
    run it: `npm run phone` for the Samsung, `npm run web` for the
-   browser; what it shows: sessions 103–109), and write
+   browser; what it shows: sessions 103–110), and write
    `docs/planning/feedback/demo-14.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -3528,9 +3562,9 @@ engine where the engine's harvest can say where it drew them.
    change that matters most; anything else. `README.md`'s table of slices
    is brought up to date: V13 the NoteComb, V14 the instruments, V15 the
    program files and V16 the release. The operator fills the form in and
-   saves the completed copy before session 111.
+   saves the completed copy before session 112.
 
-### Session 111: Write V14's sessions from Demo 14's feedback
+### Session 112: Write V14's sessions from Demo 14's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-14.form.json`
@@ -3540,7 +3574,7 @@ engine where the engine's harvest can say where it drew them.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V14's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 112: first whatever the form asks of the
+   its suite), numbered from 113: first whatever the form asks of the
    NoteComb, and what session 101 left for this session to place; then
    the instruments, each picture laid out for the landscape strip and the
    portrait screen alike; ending with V14's demo, Demo 15, whose step

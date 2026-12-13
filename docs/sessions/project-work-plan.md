@@ -119,8 +119,10 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 105 | The NoteComb in the app, struck (V13 S3, from the operator's consultation) | no | 2026-12-11 |
 | 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | no | 2026-12-11 |
 | 107 | The Kite pack without its ledger (V13 S5, from the operator's consultation) | no | 2026-12-11 |
-| 108 | Demo 14 (V13 S6) | — | not declared |
-| 109 | Write V14's sessions from Demo 14's feedback | — | not declared |
+| 108 | The lines beyond the staff, by the Configurator's rule (V13 S6, from the operator's consultation) | no | 2026-12-13 |
+| 109 | The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation) | — | not declared |
+| 110 | Demo 14 (V13 S8) | — | not declared |
+| 111 | Write V14's sessions from Demo 14's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -826,3 +828,9 @@ Make the NoteComb's second mode, Pluck/Strum, played by pulling a note, beside S
 **Releasable: no.**
 
 Take the Kite 4-369 pack again from the Configurator commit that drops its ledger (the template at C for C, C♯ and D), so the trainer, which draws what the pack says, draws no ledger, kite or oval for Kite 4-369. tools/copy-fixtures.mjs pins that commit, the fixtures are copied again and SOURCES.json records it; packages/packs/build.mjs keeps its v1.2.0 tag unless a release carries the correction. The tests that pin Kite 4-369's ledgers (session 97's NoteComb test, the scene, SVG and pack-notation tests) now pin that it draws none, its staff lines unchanged, and the oracle follows the new export. If no Configurator commit has the correction when the step runs, the step is reported blocked, saying so, for the operator to decide.
+
+### Session 108 — The lines beyond the staff, by the Configurator's rule (V13 S6, from the operator's consultation)
+
+**Releasable: no.**
+
+Take the Configurator's 1.3.0 release and its rule for the lines beyond the staff, and draw each single note's lines. The fixture copier and the packs builder move to the v1.3.0 tag; the copier also brings cnb/fixtures/lines-beyond-the-staff.json into packages/core/fixtures, every built pack's config and export are then the bundled fixture's byte for byte (session 107's Kite exception goes), the bundled manifests name Configurator 1.3.0 and 2026-12-13, and the oracle's head comment and dabbler.yaml say the exports need engine 1.11.0. The pack loader reads and validates ledgers.beyondStaff, reveal, floating, gapLedgersHold and lineStyle as the Configurator's design §2 defines them, refusing "octave-groups". A new core function gives a notation's nominal head and, for a semitone, its continued lines and gap ledgers by design §1, pinned to every entry of the Configurator's fixture. The single-note scene and each phrase head carry the continued lines beside the gap ledgers (Touch's staffHead keeps the gap ledgers only), and svg.ts draws them in the pack's lineStyle (like the staff lines, like ledgers, or custom), the picture growing to hold them and the phrase drawing each head's lines unjoined until session 109.

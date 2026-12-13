@@ -9,5 +9,5 @@
   "config": "oval-3-48-config.json",
   "configSchema": "1.0",
   "lilypondInclude": "oval-3-48-from-configurator.ly",
-  "built": { "configurator": "1.1.0+28cb048", "date": "2026-11-29" }
+  "built": { "configurator": "1.3.0", "date": "2026-12-13" }
 }

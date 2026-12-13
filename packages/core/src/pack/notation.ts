@@ -51,12 +51,31 @@ export interface LedgerTemplate {
 }
 
 /**
- * Which ledgers a head gets. The retired `lineDefaults` and `lineOverrides`
- * are not read: ledgers are drawn at the engine's defaults (svg.ts).
+ * How the staff extensions are drawn (the Configurator's design §3): like
+ * the staff lines, like ledgers, or a custom line, its thickness in staff
+ * spaces, colour, isolated length in notehead widths and whether
+ * neighbouring notes' lines join.
+ */
+export type LineStyle = "staff" | "ledgers" | { thickness: number; color: string; length: number; join: boolean };
+
+/**
+ * Which ledgers a head gets, and the lines beyond the staff (the
+ * Configurator's lines-beyond-the-staff design §2). The retired
+ * `lineDefaults` and `lineOverrides` are not read: ledgers are drawn at the
+ * engine's defaults (svg.ts).
  */
 export interface Ledgers {
   templates: LedgerTemplate[];
   proximityRule: boolean;
+  /** "ledgers" (the default): ordinary ledgers; "octave-pattern": the staff's own lines continued. */
+  beyondStaff: "ledgers" | "octave-pattern";
+  /** A whole line group at a time ("group", the default) or one line ("line"). */
+  reveal: "group" | "line";
+  /** A note in a gap touching no line brings in the next group ("next-group", the default) or "wait"s. */
+  floating: "next-group" | "wait";
+  /** A gap ledger the head touches holds the note (true, the default). */
+  gapLedgersHold: boolean;
+  lineStyle: LineStyle;
 }
 
 export interface NoteheadRule {
@@ -277,6 +296,46 @@ function optional<T>(value: unknown, field: string, read: (v: unknown, f: string
   return value === undefined || value === null ? fallback : read(value, field);
 }
 
+/** An optional member that must be one of `values`, the first its default. */
+function oneOf<T extends string>(value: unknown, field: string, values: readonly T[]): T {
+  if (value === undefined || value === null) return values[0];
+  if (!values.includes(value as T)) {
+    throw new NotationError(field, `is not supported: ${JSON.stringify(value)}`);
+  }
+  return value as T;
+}
+
+function lineStyle(value: unknown): LineStyle {
+  const field = "ledgers.lineStyle";
+  if (value === undefined || value === null) return "staff";
+  if (value === "staff" || value === "ledgers") return value;
+  if (typeof value !== "object" || Array.isArray(value)) {
+    throw new NotationError(field, `is not supported: ${JSON.stringify(value)}`);
+  }
+  const s = value as Json;
+  const check = <T>(name: string, ok: (v: unknown) => boolean, why: string): T => {
+    const v = s[name];
+    if (v === undefined) throw new NotationError(`${field}.${name}`, "is missing");
+    if (!ok(v)) throw new NotationError(`${field}.${name}`, `${why}: ${JSON.stringify(v)}`);
+    return v as T;
+  };
+  const above0 = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0;
+  return {
+    thickness: check("thickness", above0, "must be a number above 0"),
+    color: check("color", (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v), "must be a #RRGGBB colour"),
+    length: check("length", above0, "must be a number above 0"),
+    join: check("join", (v) => typeof v === "boolean", "must be true or false"),
+  };
+}
+
+function gapLedgersHold(value: unknown): boolean {
+  if (value === undefined || value === null) return true;
+  if (typeof value !== "boolean") {
+    throw new NotationError("ledgers.gapLedgersHold", `must be true or false: ${JSON.stringify(value)}`);
+  }
+  return value;
+}
+
 function clef(value: unknown): Clef {
   const off: Clef = { enabled: false, kind: null, semitoneHeight: null, paddingH: DEFAULT_GUTTER };
   if (value === undefined) return off;
@@ -372,6 +431,11 @@ export function loadNotation(config: unknown): Notation {
   const ledgers: Ledgers = {
     templates: array(l.templates, "ledgers.templates", ledgerTemplate),
     proximityRule: boolean(l.proximityRule, "ledgers.proximityRule"),
+    beyondStaff: oneOf(l.beyondStaff, "ledgers.beyondStaff", ["ledgers", "octave-pattern"] as const),
+    reveal: oneOf(l.reveal, "ledgers.reveal", ["group", "line"] as const),
+    floating: oneOf(l.floating, "ledgers.floating", ["next-group", "wait"] as const),
+    gapLedgersHold: gapLedgersHold(l.gapLedgersHold),
+    lineStyle: lineStyle(l.lineStyle),
   };
 
   const noteheadRules = array(c.noteheadRules, "noteheadRules", (v, f) => rule(v, f, shapes)).sort(

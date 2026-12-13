@@ -10,6 +10,8 @@ import {
   STAFF_SHARE,
   staffSpacePixels,
   TALLEST_SEMITONES,
+  TOUCH_CHROME_PIXELS,
+  touchSemitonePixels,
   TWO_BAR_SHARE,
 } from '../src/layout/fitMeasure';
 import { landscapeRegions } from '../src/layout/landscape';
@@ -112,4 +114,13 @@ test('the landscape scale grows with the staff region up to the staff cap, and a
   expect(landscapeSemitonePixels({ width: 8000, height: 8000 }, PAD)).toBeCloseTo(cap);
   expect(landscapeSemitonePixels({ width: 20, height: 200 }, PAD)).toBe(0);
   expect(landscapeSemitonePixels({ width: 600, height: 0 }, PAD)).toBe(0);
+});
+
+test("with Touch in portrait a staff is drawn at semitonePixels where it fits over the NoteComb, and smaller where it would not", () => {
+  const phone = { width: 360, height: 640 };
+  const comb = 274;
+  expect(touchSemitonePixels(phone, PAD, comb, 30)).toBe(semitonePixels(phone, PAD));
+  const tall = touchSemitonePixels(phone, PAD, comb, 40);
+  expect(tall).toBeLessThan(semitonePixels(phone, PAD));
+  expect(TOUCH_CHROME_PIXELS + comb + 40 * tall).toBeCloseTo(phone.height, 9);
 });

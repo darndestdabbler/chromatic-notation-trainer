@@ -51,7 +51,10 @@ export interface SceneStem {
 
 export interface Scene {
   staffLines: number[];
+  /** The note's gap ledgers, in semitones from the midpoint (linesBeyondStaff). */
   ledgers: number[];
+  /** The note's continued lines, the staff's own lines beyond it, in semitones from the midpoint. */
+  continuedLines: number[];
   head: SceneHead;
   stem: SceneStem | null;
 }
@@ -95,6 +98,18 @@ function staffSemitones(notation: Notation): number[] {
   return lines.sort((a, b) => a - b);
 }
 
+/** The staff's pattern in every octave, from min to max (both included), ascending. */
+function patternLines(notation: Notation, min: number, max: number): number[] {
+  const lines: number[] = [];
+  for (let octave = Math.floor(min / 12) - 1; octave <= Math.floor(max / 12) + 1; octave++) {
+    for (const s of notation.staff.semitonePattern) {
+      const semi = s + octave * 12;
+      if (semi >= min && semi <= max) lines.push(semi);
+    }
+  }
+  return lines.sort((a, b) => a - b);
+}
+
 /**
  * True when the ledger lies on the way from the note to the staff: no staff
  * line between them (either included) and a staff line beyond the ledger.
@@ -119,13 +134,7 @@ function ledgerSemitones(notation: Notation, note: number): number[] {
   const { templates, proximityRule } = notation.ledgers;
   const min = note - 24;
   const max = note + 24;
-  const staff: number[] = [];
-  for (let octave = Math.floor(min / 12) - 1; octave <= Math.floor(max / 12) + 1; octave++) {
-    for (const s of notation.staff.semitonePattern) {
-      const semi = s + octave * 12;
-      if (semi >= min && semi <= max) staff.push(semi);
-    }
-  }
+  const staff = patternLines(notation, min, max);
   const pc = ((note % 12) + 12) % 12;
   const nearestStaff = Math.min(...staff.map((s) => Math.abs(note - s)));
   const shows = (t: LedgerTemplate, semi: number) =>
@@ -141,6 +150,118 @@ function ledgerSemitones(notation: Notation, note: number): number[] {
     }
   }
   return [...ledgers].sort((a, b) => a - b);
+}
+
+/** A head touches a line within half a staff line of its edge (design §1.3), and a thousandth of a semitone more. */
+const TOUCH_SPACES = 0.05;
+const EPS = 1e-9;
+
+/**
+ * The notation's nominal head (the Configurator's lines-beyond-the-staff
+ * design §1.2, CNBLedgerSet.nominalHead): the mean bottom and mean top, in
+ * semitones about the pitch, of its twelve crotchet heads, each its shape's
+ * height centred where its reference point puts it.
+ */
+export function nominalHead(notation: Notation): { bottom: number; top: number } {
+  let bottom = 0;
+  let top = 0;
+  for (let pc = 0; pc < 12; pc++) {
+    const name = resolveHead(notation, pc, "crotchet").shape;
+    const half = notation.shapes[name].semitoneHeight / 2;
+    const centre = headCentre(notation, name, 0);
+    bottom += centre - half;
+    top += centre + half;
+  }
+  return { bottom: bottom / 12, top: top / 12 };
+}
+
+/**
+ * The lines a note at `semi` (the config's semitones) takes beyond the
+ * staff, by the Configurator's lines-beyond-the-staff design §1
+ * (CNBLedgerSet.lines at v1.3.0): its continued lines, the staff's own lines
+ * beyond the engraved staff, and its gap ledgers, the templates' ledgers,
+ * less any at a continued line's height, which is drawn once as that line.
+ *
+ * Under beyondStaff "octave-pattern" a note beyond the engraved staff takes
+ * every continued line between the staff and it and the one it is on, the
+ * next one too when between two lines of a group (lines at most a staff
+ * space apart), and in a gap the next group (reveal "group") or line
+ * ("line") when its nominal head reaches that line or, under floating
+ * "next-group", touches neither its last line nor, under gapLedgersHold, a
+ * gap ledger in its gap. Under "group" a group drawn at all is drawn whole.
+ * Under "ledgers" it takes no continued line.
+ */
+export function linesBeyondStaff(notation: Notation, semi: number): { continued: number[]; gapLedgers: number[] } {
+  const gap = ledgerSemitones(notation, semi);
+  const none = { continued: [], gapLedgers: gap };
+  const { beyondStaff, reveal, floating, gapLedgersHold } = notation.ledgers;
+  if (beyondStaff !== "octave-pattern") return none;
+  const engraved = staffSemitones(notation);
+  const lo = engraved[0];
+  const hi = engraved[engraved.length - 1];
+  if (semi >= lo && semi <= hi) return none;
+
+  const dir = semi > hi ? 1 : -1;
+  const edge = dir > 0 ? hi : lo;
+  const space = notation.staff.semitonesPerStaffSpace;
+  const wholeGroup = reveal === "group";
+
+  // The line groups beyond the edge, nearest the staff first, each from the staff outward.
+  const groups: number[][] = [];
+  for (const l of patternLines(notation, Math.min(semi, edge) - 24, Math.max(semi, edge) + 24)) {
+    const g = groups[groups.length - 1];
+    if (g && l - g[g.length - 1] <= space + EPS) g.push(l);
+    else groups.push([l]);
+  }
+  const beyond = groups
+    .map((g) => g.filter((l) => dir * (l - edge) > 0))
+    .filter((g) => g.length)
+    .map((g) => (dir > 0 ? g : g.reverse()))
+    .sort((a, b) => dir * (a[0] - b[0]));
+
+  const taken = new Set<number>();
+  let last = edge;
+  let next: number | null = null;
+  let nextGroup: number[] = [];
+  for (const g of beyond) {
+    for (const l of g) {
+      if (dir * (l - semi) <= 0) {
+        taken.add(l);
+        last = l;
+      } else if (next === null) {
+        next = l;
+        nextGroup = g;
+      }
+    }
+    if (wholeGroup && g.some((l) => taken.has(l))) g.forEach((l) => taken.add(l));
+  }
+  if (next !== null && Math.abs(last - semi) > EPS) {
+    const inGroup = Math.abs(next - last) <= space + EPS;
+    const head = nominalHead(notation);
+    const tol = TOUCH_SPACES * space + 1e-3;
+    const bottom = semi + head.bottom;
+    const top = semi + head.top;
+    const touches = (l: number) => l >= bottom - tol && l <= top + tol;
+    const reaches = dir * ((dir > 0 ? top : bottom) - next) >= -tol;
+    const landmarks = [last];
+    if (gapLedgersHold) landmarks.push(...gap.filter((l) => dir * (l - last) > EPS && dir * (l - next!) < -EPS));
+    const floats = floating === "next-group" && !landmarks.some(touches);
+    if (inGroup || reaches || floats) {
+      if (wholeGroup) nextGroup.forEach((l) => taken.add(l));
+      else taken.add(next);
+    }
+  }
+  return {
+    continued: [...taken].sort((a, b) => a - b),
+    gapLedgers: gap.filter((l) => !taken.has(l)),
+  };
+}
+
+/** A note's gap ledgers and continued lines (linesBeyondStaff), in semitones from the midpoint. */
+function linesFromMidpoint(notation: Notation, semi: number): { ledgers: number[]; continuedLines: number[] } {
+  const { continued, gapLedgers } = linesBeyondStaff(notation, semi);
+  const { midpoint } = notation.staff;
+  return { ledgers: gapLedgers.map((s) => s - midpoint), continuedLines: continued.map((s) => s - midpoint) };
 }
 
 /** A written pitch's semitone on the config's grid, where middle C is 0. */
@@ -190,7 +311,7 @@ export function quarterNoteScene(notation: Notation, writtenMidi: number): Scene
   const hasStem = definitionOf(notation, "crotchet").hasStem;
   return {
     staffLines: staffSemitones(notation).map((s) => s - midpoint),
-    ledgers: ledgerSemitones(notation, semi).map((s) => s - midpoint),
+    ...linesFromMidpoint(notation, semi),
     head: { ...resolved, y },
     stem: hasStem ? stemFor(notation, resolved.shape, y, stemDirectionAt(pitch)) : null,
   };
@@ -242,6 +363,7 @@ export interface PhraseHead extends SceneHead {
   /** The head's centre, in semitones from the line's start. */
   x: number;
   ledgers: number[];
+  continuedLines: number[];
   /** x is from the head's centre, as in a Scene. */
   stem: SceneStem | null;
   /** The flags on its stem: 1 for an eighth with no group to beam to, 2 for such a sixteenth, else 0. */
@@ -493,7 +615,10 @@ function lineSignature(notation: Notation, key: Key): { lead: number; clef?: Sce
         ...resolved,
         x: start + (i % 2 === 1 ? headWidth(notation, resolved.shape) : 0),
         y: headCentre(notation, resolved.shape, semi - midpoint),
-        ledgers: ledgerSemitones(notation, semi).map((s) => s - midpoint),
+        // A signature's marks take their continued lines as ledgers (design §6.1).
+        ledgers: Object.values(linesFromMidpoint(notation, semi))
+          .flat()
+          .sort((a, b) => a - b),
       };
     });
     const widest = Math.max(...heads.map((h) => headWidth(notation, h.shape)));
@@ -674,7 +799,7 @@ export function phraseScene(
           ? head
           : {
               ...head,
-              dot: dotAt(head.x + headWidth(notation, head.shape) / 2 + DOT_GAP_SPACES * space, pitchY, [...staffLines, ...head.ledgers], space),
+              dot: dotAt(head.x + headWidth(notation, head.shape) / 2 + DOT_GAP_SPACES * space, pitchY, [...staffLines, ...head.ledgers, ...head.continuedLines], space),
             };
       const dotted = (head: PhraseHead) => dotOn(head, note.dots, y);
 
@@ -773,7 +898,7 @@ function placeHead(
     ...resolved,
     y: centre,
     x,
-    ledgers: ledgerSemitones(notation, gridSemitone(midi)).map((s) => s - midpoint),
+    ...linesFromMidpoint(notation, gridSemitone(midi)),
     stem: definitionOf(notation, durationName).hasStem ? stemFor(notation, resolved.shape, centre, direction) : null,
     flags: 0,
     bar,

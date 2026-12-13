@@ -66,6 +66,11 @@
   "ledgers": {
     "templates": [],
     "proximityRule": true,
+    "beyondStaff": "octave-pattern",
+    "reveal": "group",
+    "floating": "next-group",
+    "gapLedgersHold": true,
+    "lineStyle": "staff",
     "lineDefaults": {
       "thicknessPct": 40,
       "widthMultiplier": 2,

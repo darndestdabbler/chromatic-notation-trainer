@@ -1859,6 +1859,17 @@ the score, with room made for them (109). Demo 14 becomes session 110,
 with a test of the lines beyond the staff, and V14's plan session 111,
 numbering V14 from 112.
 
+Session 108's run of record found the portrait screen with Touch 15
+pixels over a 360 by 640 phone, the staff taller by its lines beyond the
+staff. The operator chose (2026-12-13) a stop-gap in session 108, Touch's
+staff drawn smaller where it would not fit (`touchSemitonePixels`), and a
+presentation mode while playing as a session of its own: one line with an
+abbreviated series title and play/pause while playing, the staff shrinking
+to show more controls when stopped, with a popup for the rest, "like
+PowerPoint in presentation mode". It is proposed as session 110, before
+Demo 14 (now 111), V14's plan session becoming 112 and V14 numbered from
+113.
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):

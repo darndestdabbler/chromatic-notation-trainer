@@ -6,7 +6,14 @@
 // and beams 0.48. A pack's retired line settings (`lineDefaults` and
 // `lineOverrides` on its staff and ledgers, not read since the Configurator's
 // 1.1.0) are not drawn, so every pack's lines are these, as the Configurator's
-// preview and the engine draw them. Ledgers are drawn before heads, so none crosses a head;
+// preview and the engine draw them. A note's continued lines, the staff's own
+// lines beyond it (linesBeyondStaff), are drawn in the pack's
+// `ledgers.lineStyle` (the Configurator's lines-beyond-the-staff design §3):
+// like the staff lines (0.1 thick, square ends, 2 head widths long), like
+// ledgers (0.2 thick, rounded ends, 1.5 head widths) or custom (its
+// thickness, colour and length, square ends), centred on the head; a phrase
+// draws each head's own, unjoined. Its gap ledgers are drawn as ledgers.
+// Every line is drawn before the heads, so none crosses a head;
 // a hollow head is drawn over a white fill of its outline, so no line shows
 // through the hollow (a dark mode, which the app does not have, would fill it
 // with its background instead).
@@ -19,6 +26,8 @@ const LEDGER_LENGTH_HEADS = 1.5;
 const STEM_SPACES = 0.13;
 /** The staff drawn either side of the head, in head widths. */
 const STAFF_HALF_WIDTH_HEADS = 2;
+/** A continued line drawn like the staff lines, in head widths: half a head beyond it on each side. */
+const CONTINUED_LENGTH_HEADS = 2;
 /** Room around the drawing, in staff spaces. */
 const MARGIN_SPACES = 1;
 /** The dozenal clef's face, LilyPond's own serif, and a digit's ink above and below its baseline per em (TeX Gyre Schola Bold: 708 and 14 of 1000). */
@@ -28,9 +37,26 @@ const DIGIT_DESCENT = 14 / 722;
 
 const n = (value: number) => String(Math.round(value * 1000) / 1000);
 
-/** A horizontal line from x1 to x2 at scene height y, thickness in staff spaces. */
-const hLine = (x1: number, x2: number, y: number, thickness: number, space: number) =>
-  `<line x1="${n(x1)}" y1="${n(-y)}" x2="${n(x2)}" y2="${n(-y)}" stroke="#000000" stroke-width="${n(thickness * space)}"/>`;
+/** A horizontal line from x1 to x2 at scene height y, thickness in staff spaces, rounded ends if `round`. */
+const hLine = (x1: number, x2: number, y: number, thickness: number, space: number, color = "#000000", round = false) =>
+  `<line x1="${n(x1)}" y1="${n(-y)}" x2="${n(x2)}" y2="${n(-y)}" stroke="${color}" stroke-width="${n(thickness * space)}"` +
+  `${round ? ` stroke-linecap="round"` : ""}/>`;
+
+/** How the pack's continued lines are drawn: thickness in staff spaces, colour, length in head widths, rounded ends. */
+function continuedInk(notation: Notation) {
+  const style = notation.ledgers.lineStyle;
+  if (style === "staff") return { thickness: STAFF_LINE_SPACES, color: "#000000", length: CONTINUED_LENGTH_HEADS, round: false };
+  if (style === "ledgers") return { thickness: LEDGER_SPACES, color: "#000000", length: LEDGER_LENGTH_HEADS, round: true };
+  return { thickness: style.thickness, color: style.color, length: style.length, round: false };
+}
+
+/** A head's continued lines centred on x, for a head `width` wide. */
+function continuedLines(notation: Notation, ys: number[], x: number, width: number): string[] {
+  const ink = continuedInk(notation);
+  const half = (width * ink.length) / 2;
+  const space = notation.staff.semitonesPerStaffSpace;
+  return ys.map((y) => hLine(x - half, x + half, y, ink.thickness, space, ink.color, ink.round));
+}
 
 /** The white fill under a hollow head, so nothing shows through its hollow. */
 const HOLLOW_FILL = "#ffffff";
@@ -67,17 +93,19 @@ export function sceneToSvg(scene: Scene, notation: Notation): string {
   const headWidth = shape.naturalWidth * scale;
   const headY = -scene.head.y;
 
-  const staffHalf = headWidth * STAFF_HALF_WIDTH_HEADS;
+  const staffHalf = Math.max(headWidth * STAFF_HALF_WIDTH_HEADS, (headWidth * continuedInk(notation).length) / 2);
   const ledgerHalf = (headWidth * LEDGER_LENGTH_HEADS) / 2;
 
   const parts = [
     ...scene.staffLines.map((y) => hLine(-staffHalf, staffHalf, y, STAFF_LINE_SPACES, space)),
+    ...continuedLines(notation, scene.continuedLines, 0, headWidth),
     ...scene.ledgers.map((y) => hLine(-ledgerHalf, ledgerHalf, y, LEDGER_SPACES, space)),
     headPath(scene.head, 0, notation),
   ];
 
   const ys = [
     ...scene.staffLines.map((y) => -y),
+    ...scene.continuedLines.map((y) => -y),
     ...scene.ledgers.map((y) => -y),
     headY - shape.semitoneHeight / 2,
     headY + shape.semitoneHeight / 2,
@@ -194,10 +222,13 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
       ys.push(-separator.y2 - separator.thickness / 2, -separator.y1 + separator.thickness / 2);
     }
     const signatureHeads = line.keySignature?.heads ?? [];
-    // Every ledger before any head, so no head's ledger crosses the head before it.
-    for (const head of [...signatureHeads, ...line.heads]) {
+    // Every ledger and continued line before any head, so none crosses the head before it.
+    // A signature's heads take their continued lines as ledgers (scene.ts).
+    for (const head of [...signatureHeads.map((h) => ({ ...h, continuedLines: [] })), ...line.heads]) {
       const shape = notation.shapes[head.shape];
-      const ledgerHalf = (shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight) * LEDGER_LENGTH_HEADS) / 2;
+      const width = shape.naturalWidth * (shape.semitoneHeight / shape.naturalHeight);
+      const ledgerHalf = (width * LEDGER_LENGTH_HEADS) / 2;
+      parts.push(...continuedLines(notation, head.continuedLines, head.x, width));
       parts.push(...head.ledgers.map((y) => hLine(head.x - ledgerHalf, head.x + ledgerHalf, y, LEDGER_SPACES, space)));
     }
     for (const head of signatureHeads) {
@@ -208,7 +239,7 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
     for (const head of line.heads) {
       const shape = notation.shapes[head.shape];
       parts.push(headPath(head, head.x, notation));
-      ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
+      ys.push(...head.ledgers.map((y) => -y), ...head.continuedLines.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
       if (head.stem) {
         const stem = stemRect(head.stem, head.x, space);
         parts.push(stem.svg);

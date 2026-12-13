@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buttonDrawer, KITE_SEQUENCE, polygonDistance, touchLetters } from "../../src/instruments/touch.ts";
+import { buttonDrawer, KITE_SEQUENCE, polygonDistance, staffHead, touchLetters } from "../../src/instruments/touch.ts";
 import { noteCombLayout } from "../../src/instruments/noteComb.ts";
 import { loadNotation, type Notation } from "../../src/pack/notation.ts";
-import { resolveHead } from "../../src/notation/scene.ts";
+import { quarterNoteScene, resolveHead } from "../../src/notation/scene.ts";
 import { majorKey } from "../../src/curriculum/key.ts";
 
 const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
@@ -84,4 +84,14 @@ test("touchLetters spells once from the key: flats in F, sharps in G and C", () 
   assert.equal(touchLetters(majorKey("Eb"))[1], "Db");
   assert.equal(touchLetters({ tonic: { step: "d", alter: 0 }, mode: "minor" })[10], "Bb");
   assert.match(drawings("kite-4-369", "letters", majorKey("F"))[10], />Bb<\/text>/);
+});
+
+test("staffHead draws a head's gap ledgers only, not its continued lines, on a face that draws the staff in every octave", () => {
+  const kite = notation("kite-4-369");
+  assert.deepEqual(quarterNoteScene(kite, 60).continuedLines, [-21, -18, -15]);
+  assert.doesNotMatch(staffHead(kite, 60, 1, (s) => -s), /<line/);
+  const oval48 = notation("oval-3-48");
+  const ledgers = staffHead(oval48, 72, 1, (s) => -s).match(/<line class="ledger"/g) ?? [];
+  assert.equal(ledgers.length, quarterNoteScene(oval48, 72).ledgers.length);
+  assert.equal(ledgers.length, 1);
 });

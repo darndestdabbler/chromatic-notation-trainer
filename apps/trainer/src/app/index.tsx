@@ -65,6 +65,7 @@ import {
   landscapeSemitonePixels,
   NUMBERS_ROW_PIXELS,
   semitonePixels,
+  touchSemitonePixels,
   STAFF_SHARE,
   TWO_BAR_SHARE,
 } from '@/layout/fitMeasure';
@@ -273,9 +274,29 @@ export default function PracticeScreen() {
   const tune = song ? group.melody : undefined;
   // A group of two bars, a series', or a song, is set closer and drawn wider than a bar, so it is drawn larger.
   const twoBars = phrase.bars.length > 1;
+  // With Touch in portrait the rhythm graph is not drawn, under the bars nor on a song's tape, and the transport is
+  // smaller, so the NoteComb has their room (session 95); the piano and the mandolin keep both, as landscape does.
+  const combRoom = touch && !wide;
+  // The NoteComb (session 105), with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole width, as a keyboard is, its thirty hexagons each one real pitch, F#3 to
+  // B5, the range every part is moved into (session 104). Its height is what the hexagons take at that width (the
+  // column is never wider than a portrait column, COLUMN_PIXELS).
+  const combWidth = column;
+  const comb = useMemo(() => (combRoom ? noteCombLayout(combWidth) : undefined), [combRoom, combWidth]);
+  // The NoteComb's drawing stands, made anew only for its layout, pack, face or key; what is pressed and ringed is
+  // drawn over it, a small drawing of its own, so as a head is lit the ring moves in the note's own time (Demo 11).
+  const touchXml = useMemo(
+    () => comb && noteCombSvg(comb, notation, stored.touchFace, { key: phrase.key }),
+    [comb, notation, stored.touchFace, phrase.key],
+  );
   // Every staff is drawn at one scale, its pixels to a semitone, whatever its notation and wherever in the program: a
-  // staff of one configuration is one height on a window, and a semitone one height in every configuration.
-  const unit = regions ? landscapeSemitonePixels(regions.staff, PAD) : semitonePixels({ width: column, height }, PAD);
+  // staff of one configuration is one height on a window, and a semitone one height in every configuration. With Touch
+  // in portrait, a stop-gap until a presentation mode (session 108): smaller where the place's staff, with its lines
+  // beyond the staff, would not fit over the NoteComb.
+  const unit = regions
+    ? landscapeSemitonePixels(regions.staff, PAD)
+    : combRoom && touchXml
+      ? touchSemitonePixels({ width: column, height }, PAD, column * aspect(touchXml), phraseSemitones(notation, phrase))
+      : semitonePixels({ width: column, height }, PAD);
   const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
   // The staff's spacing. A group's bars meet the share of the column they have by their spacing, set closer where they
   // would be wider, never by a smaller staff: a one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their
@@ -292,9 +313,6 @@ export default function PracticeScreen() {
       : STAFF_SHARE;
     return fitSpacing(units, base, (share * (column - 2 * PAD)) / unit);
   }, [notation, phrase, song, wide, twoBars, column, unit]);
-  // With Touch in portrait the rhythm graph is not drawn, under the bars nor on a song's tape, and the transport is
-  // smaller, so the NoteComb has their room (session 95); the piano and the mandolin keep both, as landscape does.
-  const combRoom = touch && !wide;
   const measure = useMemo(
     () => staffMeasure(notation, phrase, atUnit, !combRoom, true, spacing),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -329,11 +347,6 @@ export default function PracticeScreen() {
     ? Math.max(0, Math.min(regions.instrument.width - 2 * PAD, (regions.instrument.height - PAD) / aspect(fingering)))
     : column - 2 * PAD;
 
-  // The NoteComb (session 105), with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole width, as a keyboard is, its thirty hexagons each one real pitch, F#3 to
-  // B5, the range every part is moved into (session 104). Its height is what the hexagons take at that width (the
-  // column is never wider than a portrait column, COLUMN_PIXELS).
-  const combWidth = column;
-  const comb = useMemo(() => (combRoom ? noteCombLayout(combWidth) : undefined), [combRoom, combWidth]);
   // The aids act in Your turn (session 91): the next note is the one whose start is nearest the playhead, so a tap a
   // little early or late belongs to it. In the key dims every hexagon off the key's scale, which still sound, never
   // the next note's; Next note marked rings the next note's own hexagon; Next note only dims every other hexagon, the
@@ -382,12 +395,6 @@ export default function PracticeScreen() {
   useEffect(() => setTouched(touchedNow()), [touches]);
   // The hint rings the lit note's own hexagon; in Your turn, Next note marked rings the next note's.
   const touchHint = hint ? written : buttonsAid === 'marked' ? nextPitch : undefined;
-  // The NoteComb's drawing stands, made anew only for its layout, pack, face or key; what is pressed and ringed is
-  // drawn over it, a small drawing of its own, so as a head is lit the ring moves in the note's own time (Demo 11).
-  const touchXml = useMemo(
-    () => comb && noteCombSvg(comb, notation, stored.touchFace, { key: phrase.key }),
-    [comb, notation, stored.touchFace, phrase.key],
-  );
   // The drawing's frame, which has a margin round the layout for a pressed outline, and its units per pixel.
   const [left, top, frame] = touchXml ? viewBox(touchXml) : [0, 0, combWidth];
   const units = frame / combWidth;
@@ -1672,6 +1679,11 @@ function withBand(svg: string, line: PhraseLine, cursor: Cursor | null, pad: num
 function tapX(e: GestureResponderEvent, use: (x: number) => void) {
   const { pageX } = e.nativeEvent;
   (e.currentTarget as HostInstance).measure((_x, _y, _width, _height, left) => use(pageX - left));
+}
+
+/** A phrase's drawing's height in semitones, on one line with its clef and key signature, as staffMeasure draws it. */
+function phraseSemitones(notation: Notation, phrase: Phrase): number {
+  return viewBox(phraseSceneToSvg(phraseScene(notation, phrase, Infinity, 1, { signature: true }), notation))[3];
 }
 
 /** An SVG's height over its width, from its viewBox. */

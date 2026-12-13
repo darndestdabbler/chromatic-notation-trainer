@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const REF = "v1.2.0";
+export const REF = "v1.3.0";
 export const SITE = "https://notationtrainer.darndestdabbler.org/packs/";
 export const NOTATIONS = [
   {

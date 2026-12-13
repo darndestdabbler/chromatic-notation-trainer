@@ -1,10 +1,11 @@
 {
   "configurator": {
     "repository": "chromatic-notation-configurator",
-    "ref": "148d81ca81d42480a48ac3ff4a04bad45639e3be",
-    "commit": "148d81ca81d42480a48ac3ff4a04bad45639e3be",
+    "ref": "v1.3.0",
+    "commit": "b3d0880107c344fca759eba88982280032187167",
     "files": {
       "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+      "lines-beyond-the-staff.json": "cnb/fixtures/lines-beyond-the-staff.json",
       "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
       "packs/kite-4-369/kite-4-369-from-configurator.ly": "cnb/fixtures/kite-4-369-export-baseline.ly",
       "packs/oval-4-369/oval-4-369-config.json": "cnb/fixtures/oval-4-369-config.json",

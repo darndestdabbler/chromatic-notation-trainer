@@ -9,6 +9,7 @@ export type {
   KeySignature,
   LedgerTemplate,
   Ledgers,
+  LineStyle,
   Notation,
   NoteheadRule,
   Point,
@@ -43,7 +44,14 @@ export type { BarGroup, Curriculum, Place, Series, SongGroup } from "./curriculu
 export { song, songIn, songParts, songs } from "./curriculum/songs";
 export type { Accompaniment, ParsedSong, Part, Song } from "./curriculum/songs";
 
-export { phraseScene, quarterNoteScene, repeatedHeadOffsets, resolveHead } from "./notation/scene";
+export {
+  linesBeyondStaff,
+  nominalHead,
+  phraseScene,
+  quarterNoteScene,
+  repeatedHeadOffsets,
+  resolveHead,
+} from "./notation/scene";
 export type {
   Beam,
   ClefDigit,

@@ -119,7 +119,7 @@ test('each suggested site URL is a built pack’s homepage and loads that pack t
     await packs.load(url);
     expect(packs.get().error).toBeNull();
     expect(packs.get().pack.url).toBe(url);
-    expect(packs.get().pack.manifest).toMatchObject({ id, name, built: { configurator: '1.2.0' } });
+    expect(packs.get().pack.manifest).toMatchObject({ id, name, built: { configurator: '1.3.0' } });
   }
 });
 
