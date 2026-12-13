@@ -120,9 +120,10 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 106 | Pluck/Strum by pulling a note (V13 S4, from the operator's consultation) | no | 2026-12-11 |
 | 107 | The Kite pack without its ledger (V13 S5, from the operator's consultation) | no | 2026-12-11 |
 | 108 | The lines beyond the staff, by the Configurator's rule (V13 S6, from the operator's consultation) | no | 2026-12-13 |
-| 109 | The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation) | — | not declared |
-| 110 | Demo 14 (V13 S8) | — | not declared |
-| 111 | Write V14's sessions from Demo 14's feedback | — | not declared |
+| 109 | The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation) | no | 2026-12-13 |
+| 110 | Presentation mode while playing (V13 S8, from the operator's decision in session 108) | — | not declared |
+| 111 | Demo 14 (V13 S9) | — | not declared |
+| 112 | Write V14's sessions from Demo 14's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -834,3 +835,15 @@ Take the Kite 4-369 pack again from the Configurator commit that drops its ledge
 **Releasable: no.**
 
 Take the Configurator's 1.3.0 release and its rule for the lines beyond the staff, and draw each single note's lines. The fixture copier and the packs builder move to the v1.3.0 tag; the copier also brings cnb/fixtures/lines-beyond-the-staff.json into packages/core/fixtures, every built pack's config and export are then the bundled fixture's byte for byte (session 107's Kite exception goes), the bundled manifests name Configurator 1.3.0 and 2026-12-13, and the oracle's head comment and dabbler.yaml say the exports need engine 1.11.0. The pack loader reads and validates ledgers.beyondStaff, reveal, floating, gapLedgersHold and lineStyle as the Configurator's design §2 defines them, refusing "octave-groups". A new core function gives a notation's nominal head and, for a semitone, its continued lines and gap ledgers by design §1, pinned to every entry of the Configurator's fixture. The single-note scene and each phrase head carry the continued lines beside the gap ledgers (Touch's staffHead keeps the gap ledgers only), and svg.ts draws them in the pack's lineStyle (like the staff lines, like ledgers, or custom), the picture growing to hold them and the phrase drawing each head's lines unjoined until session 109.
+
+### Session 109 — The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation)
+
+**Releasable: no.**
+
+Join the lines beyond the staff in the trainer's score as the Configurator's design (section 3 and 6.3) and engine 1.11.0 engrave them (V13 S7). phraseScene gives each line of music its continued-line runs: with the pack's lineStyle "staff", or a custom style with join on, one run at each height across each run of neighbouring heads that take that line, from (length - 1)/2 notehead widths before the first head to as far after the last (half a width for like the staff lines, as the engine draws it), a run of one head being the isolated length; a run is broken by a rest, a head not taking the line and the end of a line of music (the trainer's phrases have no clef or key change, double or final bar inside a line), never by an ordinary bar line, an accidental or a tie, at any distance. With join off or like ledgers each head keeps its own line of the isolated length, shortened where it would touch its neighbour's. svg.ts draws the runs in the style's ink, square-ended for like the staff lines and custom, and a line of music's extent takes them in, so the score, the animated score, the NoteComb's score and the single-note views lay a passage beyond the staff out without cutting its lines, pinned by an app test. The oracle reads the continued lines engine 1.11.0's harvest reports (type continued-line, with their height and bounding box) and checks each run's height and ends against the scene's, for the four packs on LilyPond 2.24.2 and 2.26.0.
+
+**Amended after acceptance:**
+
+- 2026-12-13 — step 'continued-runs': its files: continuedRuns(notation, line) is exported from the core's index so a line whose heads the app moves (centreBar centres each bar's notes by its own amount) can have its runs recomputed; a joined run across bars cannot simply be shifted. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-13 — step 'score-room': its files: staffMeasure centres each bar's notes by its own amount (centreBar), which leaves the scene's joined continued-line runs where the heads were; it takes the line's runs anew with the core's continuedRuns after centring. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-13 — step 'oracle-runs': its files: Oval-3-48, under the oracle for the first time on the passage beyond the staff, shows the scene's dozenal clef baseline at -1.5 staff spaces (-6) where the engine engraves -4.5: the engine scales a sized numeral's vertical offsets by cnb:dozenal-clef-offset-scale (size / space / 3), so its baseline is half the clef's height below the middle line and the right digit a sixth of it higher. The fix lies in scene.ts's lineSignature, and scene.test.ts pins the wrong -6. (claude-code (anthropic, claude-opus-5-5))

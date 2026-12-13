@@ -45,6 +45,7 @@ export { song, songIn, songParts, songs } from "./curriculum/songs";
 export type { Accompaniment, ParsedSong, Part, Song } from "./curriculum/songs";
 
 export {
+  continuedRuns,
   linesBeyondStaff,
   nominalHead,
   phraseScene,
@@ -55,6 +56,7 @@ export {
 export type {
   Beam,
   ClefDigit,
+  ContinuedRun,
   PhraseHead,
   PhraseLine,
   PhraseRest,

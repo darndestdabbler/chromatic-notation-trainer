@@ -2467,6 +2467,53 @@ test.each(
   300_000,
 );
 
+// The lines beyond the staff (session 109): the measure, sized from its drawing, holds a passage's continued lines,
+// and the lines joined across its notes are taken where centring each bar has put the heads. No place of the program
+// reaches above Kite 4-369's staff (its top line is A5, and Touch's range ends at B5), so series 1's C4, below it,
+// stands for both sides; the core's svg test draws the step 4 strip above and below.
+test.each(['piano', 'touch'] as const)(
+  'with Kite 4-369 on a portrait phone with the %s, the measure holds the continued lines below the staff, each across the heads that take it',
+  async (instrument) => {
+    const kite = BUNDLED_PACKS[0];
+    await onWindow(PORTRAIT, async () => {
+      await act(() => packs.choose(kite));
+      await act(() => settings.update({ instrument, series: 1, group: 0 }));
+      await renderPractice();
+      const drawn = measure();
+      const { height } = screen.getByTestId('measure').props as { height: number };
+      const [, boxY, , boxHeight] = drawn.xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+      // Drawn at the picture's own aspect, so nothing of it is cut.
+      expect(height).toBeCloseTo(boxHeight * drawn.scale, 1);
+      const offset = Number(drawn.xml.match(/<g transform="translate\(0 ([-\d.]+)\)">/)![1]);
+      const lines = [...drawn.xml.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="\2"/g)].map((m) => ({
+        x1: Number(m[1]),
+        y: -Number(m[2]),
+        x2: Number(m[3]),
+      }));
+      const full = Math.max(...lines.map((l) => l.x2 - l.x1));
+      const staff = lines.filter((l) => l.x2 - l.x1 === full).map((l) => l.y);
+      const continued = lines.filter((l) => l.y < Math.min(...staff));
+      expect(continued.length).toBeGreaterThan(0);
+      // Inside the picture: the outermost line's height within the viewBox.
+      const lowest = Math.min(...continued.map((l) => l.y));
+      expect(offset - lowest).toBeLessThanOrEqual(boxY + boxHeight);
+      // Each head that takes a line lies on a drawn line at its height.
+      const phrase = seriesGroups(1, SEED, spanOf(piano, instrument === 'touch' ? TOUCH_RANGE : undefined))[0].phrase;
+      const heads = phraseScene(kite.notation, phrase, Infinity).lines[0].heads;
+      expect(drawn.heads).toHaveLength(heads.length);
+      heads.forEach((head, k) => {
+        for (const y of head.continuedLines) {
+          const under = continued.some((l) => l.y === y && l.x1 < drawn.heads[k] && l.x2 > drawn.heads[k]);
+          expect({ head: k, y, under }).toEqual({ head: k, y, under: true });
+        }
+      });
+      expect(heads.some((h) => h.continuedLines.length > 0)).toBe(true);
+      await screen.unmount();
+      await act(() => packs.choose(BUNDLED_PACKS[1]));
+    });
+  },
+);
+
 /** Runs `body` on a window of this size, and puts the window back after it, whether or not it passes. */
 async function onWindow(size: { width: number; height: number }, body: () => Promise<void>) {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };

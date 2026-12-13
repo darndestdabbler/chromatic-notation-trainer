@@ -2366,27 +2366,40 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "d38f3b4e35092b86d9e4dd8b8899647dd4b2debf",
-      "frameworkVersion": "3.43.3",
       "verification": {
         "rounds": 2,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.43.3",
+      "startCommit": "d38f3b4e35092b86d9e4dd8b8899647dd4b2debf"
+    },
+    {
+      "number": 109,
+      "title": "The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation)",
+      "status": "in-progress",
+      "startedAt": "2026-12-13T08:38:31.446000-05:00",
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "frameworkVersion": "3.44.0",
+      "startCommit": "27ed8471527ed65ffd41255feb073be26ada986a",
+      "completedAt": null,
+      "verificationVerdict": "VERIFIED",
+      "verification": {
+        "rounds": 1,
         "verifierModel": "gemini-4-argon",
         "verifierProvider": "google",
         "transport": "api"
       }
     },
     {
-      "number": 109,
-      "title": "The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation)",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
-    },
-    {
       "number": 110,
-      "title": "Demo 14 (V13 S8)",
+      "title": "Presentation mode while playing (V13 S8, from the operator's decision in session 108)",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,
@@ -2395,6 +2408,15 @@
     },
     {
       "number": 111,
+      "title": "Demo 14 (V13 S9)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 112,
       "title": "Write V14's sessions from Demo 14's feedback",
       "status": "not-started",
       "startedAt": null,

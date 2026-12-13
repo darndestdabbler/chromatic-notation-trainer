@@ -207,7 +207,7 @@ test("phraseSceneToSvg draws a head path per head, a stem rect per stem, a polyg
         assert.equal(count(g, "path"), line.heads.length + line.heads.filter(isHollow).length, name);
         assert.equal(count(g, "rect"), line.heads.filter((h) => h.stem).length, name);
         assert.equal(count(g, "polygon"), line.beams.length + line.heads.reduce((sum, h) => sum + h.flags, 0), name);
-        const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length + h.continuedLines.length, 0);
+        const ledgers = line.heads.reduce((sum, h) => sum + h.ledgers.length, line.continuedRuns.length);
         assert.equal(count(g, "line"), line.staffLines.length + ledgers + line.barLines.length, name);
         line.heads.forEach((h) => assert.match(g, new RegExp(`<path [^>]*fill="${h.color}"`), name));
       });
@@ -533,20 +533,75 @@ test("sceneToSvg draws the continued lines like ledgers, and in a custom style, 
   }
 });
 
-test("phraseSceneToSvg draws each head's continued lines, unjoined, centred on the head", () => {
+/** A phrase line's continued lines as drawn: every horizontal line but its staff lines, by height, then left to right. */
+const continuedDrawn = (svg: string, staffLines: number[]) =>
+  drawnLines(svg)
+    .filter((l) => !staffLines.includes(l.y))
+    .sort((a, b) => a.y - b.y || a.x1 - b.x1);
+
+test("phraseSceneToSvg draws a line's continued runs: B and C below joined, C above its own", () => {
   const kite = packNotation("kite-4-369");
   const scene = phraseScene(kite, parsePhrase("\\time 4/4 \\key c \\major b4 c'4 c'''4 r4"), Infinity);
   const [line] = scene.lines;
   const svg = groups(phraseSceneToSvg(scene, kite))[0].svg;
-  const continued = drawnLines(svg).filter((l) => l.length < line.width);
-  const expected = line.heads.flatMap((h) =>
-    h.continuedLines.map((y) => ({ y, x1: h.x - widthOf(kite, h.shape) })),
-  );
-  // B at -1 and C at 0 take the group below, C at 24 the group above.
-  assert.equal(expected.length, 3 + 3 + 3);
+  const continued = continuedDrawn(svg, line.staffLines);
+  // B at -1 and C at 0 take the group below, one run; C at 24 the group above, alone.
+  assert.equal(line.continuedRuns.length, 3 + 3);
+  const expected = [...line.continuedRuns].sort((a, b) => a.y - b.y || a.x1 - b.x1);
   assert.equal(continued.length, expected.length);
   continued.forEach((l, i) => {
     assert.equal(l.y, expected[i].y, `line ${i}`);
     close(l.x1, expected[i].x1, `line ${i}'s start`);
+    close(l.length, expected[i].x2 - expected[i].x1, `line ${i}'s length`);
   });
+});
+
+test("phraseSceneToSvg draws the Kite 4-369 strip joined across its eighths, square-ended in the staff lines' ink, inside the picture", () => {
+  const kite = packNotation("kite-4-369");
+  const space = kite.staff.semitonesPerStaffSpace;
+  const phrase = parsePhrase("\\time 4/4 a''8 b''8 c'''8 d'''8 e'''8 fis'''8 g'''8 a'''8 | dis'8 cis'8 c'8 bes8 gis8 fis8 f8 dis8");
+  const scene = phraseScene(kite, phrase, Infinity);
+  const [line] = scene.lines;
+  const svg = phraseSceneToSvg(scene, kite);
+  const [{ svg: g, offset }] = groups(svg);
+  const continued = continuedDrawn(g, line.staffLines);
+  // One line at each of -21 -18 -15 below and 15 18 21 above, each across six eighths.
+  assert.deepEqual(continued.map((l) => l.y), [-21, -18, -15, 15, 18, 21]);
+  const width = widthOf(kite, line.heads[0].shape);
+  for (const l of continued) {
+    assert.equal(l.stroke, "#000000");
+    assert.equal(l.round, false);
+    close(l.thickness, 0.1 * space, "a staff line's thickness");
+    close(l.length, 5 * 1.75 * width + 2 * width, "across six eighths, half a head beyond the outer heads");
+  }
+  const box = viewBox(svg);
+  assert.ok(box.y <= offset - 21 && box.y + box.height >= offset + 21, `the picture holds -21 and 21: ${JSON.stringify(box)}`);
+});
+
+test("phraseSceneToSvg draws like ledgers each head's own short rounded line, and a custom style unjoined in its ink", () => {
+  const phrase = parsePhrase("\\time 4/4 c'4 c'4 c'4 c'4");
+  const kite = packNotation("kite-4-369");
+  const space = kite.staff.semitonesPerStaffSpace;
+  const width = widthOf(kite, phraseScene(kite, phrase, Infinity).lines[0].heads[0].shape);
+
+  kite.ledgers.lineStyle = "ledgers";
+  let [line] = phraseScene(kite, phrase, Infinity).lines;
+  const asLedgers = continuedDrawn(groups(phraseSceneToSvg({ lines: [line] }, kite))[0].svg, line.staffLines);
+  assert.equal(asLedgers.length, 3 * 4, "each of the four heads its own line at each height");
+  for (const l of asLedgers) {
+    assert.equal(l.round, true);
+    close(l.thickness, 0.2 * space, "a ledger's thickness");
+    close(l.length, 1.5 * width, "a ledger's length");
+  }
+
+  kite.ledgers.lineStyle = { thickness: 0.15, color: "#1a1a1a", length: 1.25, join: false };
+  [line] = phraseScene(kite, phrase, Infinity).lines;
+  const custom = continuedDrawn(groups(phraseSceneToSvg({ lines: [line] }, kite))[0].svg, line.staffLines);
+  assert.equal(custom.length, 3 * 4);
+  for (const l of custom) {
+    assert.equal(l.round, false);
+    assert.equal(l.stroke, "#1a1a1a");
+    close(l.thickness, 0.15 * space, "its thickness");
+    close(l.length, 1.25 * width, "its length");
+  }
 });

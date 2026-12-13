@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  continuedRuns,
   linesBeyondStaff,
   loadNotation,
   majorKey,
@@ -17,8 +18,10 @@ import {
   resolveHead,
   type Notation,
   type Phrase,
+  type PhraseLine,
   type PhraseScene,
 } from "../../src/index.ts";
+import { continuedStyle } from "../../src/notation/scene.ts";
 import { phrases } from "../music/phrases.ts";
 
 const kite = () =>
@@ -926,10 +929,14 @@ test("phraseScene with signature draws Oval-3-3579's dozenal clef, 50, before th
   near(signed.heads[0].x - lead, opened(packNotation("oval-3-3579"), TUNE).plain.heads[0].x, "the first head");
 });
 
-test("phraseScene with signature sizes Oval-3-48's clef to three of its symbol spaces of 3", () => {
+test("phraseScene with signature sizes Oval-3-48's clef to three of its symbol spaces of 3, its offsets scaled with it", () => {
   const { signed } = opened(packNotation("oval-3-48"), TUNE);
-  near(signed.clef!.digits[0].height, 9, "the 5's height");
-  near(signed.clef!.digits[0].y, -6, "the 5's baseline");
+  const [five, zero] = signed.clef!.digits;
+  near(five.height, 9, "the 5's height");
+  // The engine scales the numeral's offsets by its size over 3 staff spaces of 4 (cnb:dozenal-clef-offset-scale):
+  // 1.5 of them below the middle line is half its height, and the 0's half a space higher a sixth of it.
+  near(five.y, -4.5, "the 5's baseline");
+  near(zero.y, -3, "the 0's baseline");
 });
 
 test("phraseScene with signature draws Oval-4-369's key signature of C: C4 to C5 in two columns, the separator between them", () => {
@@ -1048,6 +1055,130 @@ test("quarterNoteScene keeps Oval-3-48's C ledger inside its staff as a gap ledg
   const scene = quarterNoteScene(packNotation("oval-3-48"), 72);
   assert.deepEqual(scene.ledgers, [0]);
   assert.deepEqual(scene.continuedLines, []);
+});
+
+/** Kite 4-369 with its ledgers.lineStyle set. */
+const kiteStyled = (lineStyle: unknown) => {
+  const config = JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", "kite-4-369", "kite-4-369-config.json"), "utf8"),
+  );
+  config.ledgers.lineStyle = lineStyle;
+  return loadNotation(config);
+};
+
+/** A line's runs at height y, each [x1, x2], left to right. */
+const runsAt = (line: PhraseLine, y: number) =>
+  line.continuedRuns.filter((r) => r.y === y).map((r) => [r.x1, r.x2]).sort((a, b) => a[0] - b[0]);
+
+test("continuedStyle gives like the staff lines 2 widths joined, like ledgers 1.5 unjoined, custom its own", () => {
+  assert.deepEqual(continuedStyle(packNotation("kite-4-369")), { length: 2, join: true });
+  assert.deepEqual(continuedStyle(kiteStyled("ledgers")), { length: 1.5, join: false });
+  assert.deepEqual(continuedStyle(kiteStyled({ thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false })), {
+    length: 2.5,
+    join: false,
+  });
+});
+
+test("phraseScene joins the Configurator's step 4 strip on Kite 4-369: one line at each height across the eighths", () => {
+  // stripNotes: rising from the top line (21) through the next group, 21 23 24 26 28 30 31 33, and falling from the
+  // bottom line (3), 3 1 0 -2 -4 -6 -7 -9, eighths in pairs.
+  const notation = packNotation("kite-4-369");
+  const phrase = parsePhrase("\\time 4/4 a''8 b''8 c'''8 d'''8 e'''8 fis'''8 g'''8 a'''8 | dis'8 cis'8 c'8 bes8 gis8 fis8 f8 dis8");
+  const [line, ...more] = phraseScene(notation, phrase, 1000).lines;
+  assert.equal(more.length, 0);
+  assert.equal(line.beams.length, 8, "eighths beamed in pairs");
+  const width = 4;
+  const [up, down] = [line.heads.slice(2, 8), line.heads.slice(10, 16)];
+  // From the midpoint (12): the group 27 30 33 above, -9 -6 -3 below, each taken from C at 24 and C at 0 on.
+  for (const y of [15, 18, 21]) {
+    assert.deepEqual(runsAt(line, y), [[up[0].x - width, up.at(-1)!.x + width]], `above, ${y}`);
+  }
+  for (const y of [-21, -18, -15]) {
+    assert.deepEqual(runsAt(line, y), [[down[0].x - width, down.at(-1)!.x + width]], `below, ${y}`);
+  }
+  assert.equal(line.continuedRuns.length, 6);
+});
+
+test("phraseScene breaks a run at a rest, not at a bar line", () => {
+  const notation = packNotation("kite-4-369");
+  const [rested] = phraseScene(notation, parsePhrase("\\time 4/4 c'4 c'4 r4 c'4"), 1000).lines;
+  const h = rested.heads;
+  for (const y of [-21, -18, -15]) {
+    assert.deepEqual(runsAt(rested, y), [[h[0].x - 4, h[1].x + 4], [h[2].x - 4, h[2].x + 4]], `rest, ${y}`);
+  }
+  const [barred] = phraseScene(notation, parsePhrase("\\time 2/4 c'4 c'4 | c'4 c'4"), 1000).lines;
+  assert.equal(barred.barLines.length, 2);
+  for (const y of [-21, -18, -15]) {
+    assert.deepEqual(runsAt(barred, y), [[barred.heads[0].x - 4, barred.heads[3].x + 4]], `bar line, ${y}`);
+  }
+});
+
+test("phraseScene ends a group's run at a note that leaves it, the nearer group's going on", () => {
+  // C3 (-12) takes both groups below the staff, D3 (-10), in the gap between them, the nearer group alone.
+  const notation = packNotation("kite-4-369");
+  const [line] = phraseScene(notation, parsePhrase("\\time 4/4 c4 d4 c4 d4"), 1000).lines;
+  const h = line.heads;
+  for (const y of [-33, -30, -27]) {
+    assert.deepEqual(runsAt(line, y), [[h[0].x - 4, h[0].x + 4], [h[2].x - 4, h[2].x + 4]], `far group, ${y}`);
+  }
+  for (const y of [-21, -18, -15]) {
+    assert.deepEqual(runsAt(line, y), [[h[0].x - 4, h[3].x + 4]], `near group, ${y}`);
+  }
+});
+
+test("phraseScene ends every run at the end of a line of music", () => {
+  const notation = packNotation("kite-4-369");
+  const one = phraseScene(notation, parsePhrase("\\time 2/4 c'4 c'4"), 1000).lines[0];
+  const lines = phraseScene(notation, parsePhrase("\\time 2/4 c'4 c'4 | c'4 c'4"), one.width + 1).lines;
+  assert.equal(lines.length, 2);
+  for (const line of lines) {
+    for (const y of [-21, -18, -15]) {
+      assert.deepEqual(runsAt(line, y), [[line.heads[0].x - 4, line.heads[1].x + 4]], `${y}`);
+    }
+  }
+});
+
+test("phraseScene gives each head its own line unjoined: custom join off cut back between close neighbours, like ledgers", () => {
+  const phrase = parsePhrase("\\time 4/4 c'8 c'8 c'8 c'8 c'2");
+  // A custom 2 widths unjoined: eighths 1.75 widths apart, so neighbours' lines meet and are cut back to the gap.
+  const custom = phraseScene(kiteStyled({ thickness: 0.1, color: "#000000", length: 2, join: false }), phrase, 1000).lines[0];
+  const gap = (0.1 / (7 / 4)) * 3;
+  const xs = [...new Set(custom.heads.filter((h) => h.note < 4).map((h) => h.x))];
+  const runs = runsAt(custom, -18);
+  assert.equal(runs.length, 5, "one line per note, the half note's cluster one");
+  for (let k = 0; k < 3; k++) {
+    near(runs[k + 1][0] - runs[k][1], gap, `the gap between note ${k + 1}'s line and the next`);
+    near((runs[k][1] + runs[k + 1][0]) / 2, (xs[k] + xs[k + 1]) / 2, `cut back about the middle, note ${k + 1}`);
+  }
+  near(runs[0][0], xs[0] - 4, "the first line's left end, its full overhang");
+  // Like ledgers, 1.5 widths each: eighths apart they do not meet, so each is its own, centred on its head.
+  const ledgers = phraseScene(kiteStyled("ledgers"), phrase, 1000).lines[0];
+  assert.deepEqual(runsAt(ledgers, -18).slice(0, 4), xs.map((x) => [x - 3, x + 3]));
+});
+
+test("phraseScene overhangs a repeat-mode note by its whole cluster's width, as the engine's one notehead", () => {
+  // Kite 4-369's whole C3: four heads 4 wide, each 2/3 of a head past the last, so the cluster is 12 wide and a
+  // line 2 widths long overhangs it by half its width, 6, at each end.
+  const notation = packNotation("kite-4-369");
+  const [line] = phraseScene(notation, parsePhrase("\\time 4/4 c1"), 1000).lines;
+  const xs = line.heads.map((h) => h.x);
+  const [left, right] = [Math.min(...xs) - 2, Math.max(...xs) + 2];
+  near(right - left, 12, "the cluster's width");
+  for (const y of [-33, -21]) {
+    const [[x1, x2]] = runsAt(line, y);
+    near(x1, left - 6, `${y}: the left end`);
+    near(x2, right + 6, `${y}: the right end`);
+  }
+});
+
+test("continuedRuns takes a line's runs anew from its heads where they are", () => {
+  const notation = packNotation("kite-4-369");
+  const [line] = phraseScene(notation, parsePhrase("\\time 2/4 c'4 c'4 | c'4 c'4"), 1000).lines;
+  assert.deepEqual(continuedRuns(notation, line), line.continuedRuns);
+  const moved = { ...line, heads: line.heads.map((h) => ({ ...h, x: h.x + (h.bar === 1 ? 2 : 0) })) };
+  assert.deepEqual(runsAt({ ...moved, continuedRuns: continuedRuns(notation, moved) }, -18), [
+    [line.heads[0].x - 4, line.heads[3].x + 2 + 4],
+  ]);
 });
 
 test("phraseScene gives each head the lines its single note takes", () => {

@@ -19,6 +19,17 @@
 // note's heads are compared across, as offsets from the first head in head
 // widths.
 //
+// The continued lines beyond the staff too, on every phrase, and on a passage
+// beyond the staff (beamed eighths rising through the next line group above
+// the staff and falling through it below, with a rest and a bar line inside
+// the runs) compared for all three packs and, for this passage only,
+// Oval-3-48: the engine's lines (engine 1.11.0's "continued-line" elements)
+// against the scene's continuedRuns, as many at each height, each at the
+// run's height within TOLERANCE, and each end's reach past its run's first or
+// last note's heads, in head widths, within END_TOLERANCE. The engine and the
+// scene space notes differently, so the ends are measured from their heads,
+// not absolutely.
+//
 // The preamble too, against the scene drawn with `signature: true`: where
 // the pack enables the clef (Oval-3-3579's dozenal clef, on every phrase),
 // its digits' left edges, baselines and sizes; and where it enables the key
@@ -57,6 +68,15 @@ interface EngravedHead {
   hollow: boolean;
   copies: number[];
   width: number;
+  left: number;
+  right: number;
+}
+
+/** A continued line the engine engraves: its centre on the staff and its ends across, in staff spaces. */
+interface EngravedLine {
+  vertical: number;
+  left: number;
+  right: number;
 }
 
 interface EngravedClef {
@@ -82,14 +102,34 @@ const TOLERANCE = 0.1;
 const CLEF_TOLERANCE = TOLERANCE;
 /** How far the right clef digit's size, as a share of the left's, may be from the scene's (2/3): the SVG's four places. */
 const CLEF_SIZE_TOLERANCE = 0.001;
+/**
+ * How far, in head widths, a continued line's end may reach past its note
+ * other than the scene's: the engine overhangs its note column's heads by
+ * (length - 1)/2 of its widest notehead (a repeat-mode note's whole
+ * cluster), as the scene does, so only the SVG's three places and the
+ * head's drawn outline against its glyph's box lie between them.
+ */
+const END_TOLERANCE = 0.02;
 
 const VERSIONS = [
   { version: "2.24.2", lilypond: "lilypond", from: "the lilypond on PATH" },
   { version: "2.26.0", lilypond: process.env.CNB_LILYPOND_2_26, from: "CNB_LILYPOND_2_26" },
 ];
 
+/**
+ * A passage beyond the staff, as the Configurator's step 4 strip: beamed
+ * eighths rising through the next line group above the staff and falling
+ * through it below, a bar line inside each run and a rest breaking each, and
+ * C3 last, below the group under the staff.
+ */
+const BEYOND = {
+  name: "a passage beyond the staff",
+  phrase: parsePhrase("\\time 2/4 a''8 c'''8 d'''8 e'''8 | fis'''8 r8 a'''8 g'''8 | dis'8 c'8 r8 bes8 | gis8 fis8 f8 c8"),
+};
+
 /** The phrases compared, each by name. */
 const PHRASES: { name: string; phrase: Phrase }[] = [
+  BEYOND,
   {
     name: "the chromatic sequence in quarters",
     phrase: generateExercise(
@@ -158,6 +198,14 @@ for (const id of PACKS) {
   for (const { name, phrase } of phrases) comparePhrase(pack, manifest.name, notation, name, phrase);
 }
 
+// Oval-3-48 on the passage beyond the staff alone: its lines beyond the staff, beside its gap ledgers.
+{
+  const pack = join(import.meta.dirname, "..", "fixtures", "packs", "oval-3-48");
+  const manifest = JSON.parse(readFileSync(join(pack, "manifest.json"), "utf8"));
+  const notation = loadNotation(JSON.parse(readFileSync(join(pack, manifest.config), "utf8")));
+  comparePhrase(pack, manifest.name, notation, BEYOND.name, BEYOND.phrase);
+}
+
 /** A head's width in semitones, as the scene sizes it. */
 function headWidth(notation: Notation, shapeId: string): number {
   const shape = notation.shapes[shapeId];
@@ -191,14 +239,20 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
     lilypond: string | undefined,
     version: string,
     from: string,
-  ): { bars: (EngravedHead | undefined)[][]; clef: EngravedClef | null; keySignature: EngravedKeySignature | null } {
+  ): {
+    bars: (EngravedHead | undefined)[][];
+    clef: EngravedClef | null;
+    keySignature: EngravedKeySignature | null;
+    continuedLines: EngravedLine[];
+  } {
     assert.ok(lilypond, `${from} is not set: it names LilyPond ${version}'s lilypond executable`);
     const reported = execFileSync(lilypond, ["--version"], { encoding: "utf8", timeout: 60_000 }).split("\n")[0];
     assert.ok(reported.includes(`GNU LilyPond ${version}`), `${from} is ${reported.trim()}, not ${version}`);
-    const { heads: engraved, clef, keySignature } = engraving(printPhrase(phrase), { pack, lilypond }) as {
+    const { heads: engraved, clef, keySignature, continuedLines } = engraving(printPhrase(phrase), { pack, lilypond }) as {
       heads: EngravedHead[];
       clef: EngravedClef | null;
       keySignature: EngravedKeySignature | null;
+      continuedLines: EngravedLine[];
     };
     assert.equal(engraved.length, phrase.bars.flat().filter((n) => n.pitch).length, "engraved notes");
     const bars = phrase.bars.map((notes, b) => {
@@ -207,8 +261,27 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
       let next = 0;
       return notes.map((n) => (n.pitch ? heads[next++] : undefined));
     });
-    return { bars, clef, keySignature };
+    return { bars, clef, keySignature, continuedLines };
   }
+
+  // The scene's notes as the engine's columns: a repeat-mode cluster's heads together, one notehead to the engine,
+  // its extent across and its width that extent's, in the scene's semitones.
+  const columns = new Map<string, { bar: number; note: number; left: number; right: number; width: number }>();
+  for (const head of line.heads) {
+    const width = headWidth(notation, head.shape);
+    const key = `${head.bar}:${head.note}`;
+    const column = columns.get(key) ?? { bar: head.bar, note: head.note, left: Infinity, right: -Infinity, width: 0 };
+    const [left, right] = [Math.min(column.left, head.x - width / 2), Math.max(column.right, head.x + width / 2)];
+    columns.set(key, { ...column, left, right, width: right - left });
+  }
+  // Each scene run with the first and last columns it lies across.
+  const runs = line.continuedRuns.map((run) => {
+    const under = [...columns.values()].filter((c) => c.left >= run.x1 - 1e-9 && c.right <= run.x2 + 1e-9);
+    assert.ok(under.length > 0, `the scene's run at ${run.y} from ${run.x1} to ${run.x2} lies across no note`);
+    const first = under.reduce((a, b) => (b.left < a.left ? b : a));
+    const last = under.reduce((a, b) => (b.right > a.right ? b : a));
+    return { ...run, first, last };
+  });
 
   for (const { version, lilypond, from } of VERSIONS) {
     // One engraving per version, shared by the heads' tests and the preamble's.
@@ -246,6 +319,39 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
           const y = semitones(engine.vertical);
           assert.ok(Math.abs(y - head.y) <= TOLERANCE, `${at}: engine y ${y.toFixed(3)}, scene y ${head.y}`);
         });
+      });
+
+      // The engine and the scene set notes apart differently, so a line's ends are measured from the notes it
+      // overhangs: how far it reaches past its first note's left edge and its last note's right edge, in head widths.
+      test("draws the continued lines the scene draws, at its heights and joined across its notes", () => {
+        const { bars, continuedLines } = engraved();
+        const drawn = continuedLines.map((l) => ({ ...l, y: semitones(l.vertical) }));
+        for (const l of drawn) {
+          assert.ok(
+            runs.some((r) => Math.abs(l.y - r.y) <= TOLERANCE),
+            `the engine draws a continued line at ${l.y.toFixed(3)}, where the scene draws none`,
+          );
+        }
+        for (const y of new Set(runs.map((r) => r.y))) {
+          const engine = drawn.filter((l) => Math.abs(l.y - y) <= TOLERANCE).length;
+          assert.equal(engine, runs.filter((r) => r.y === y).length, `the lines at ${y}`);
+        }
+        for (const run of runs) {
+          const at = `the run at ${run.y} from bar ${run.first.bar + 1} note ${run.first.note + 1} to bar ${run.last.bar + 1} note ${run.last.note + 1}`;
+          const [first, last] = [bars[run.first.bar][run.first.note]!, bars[run.last.bar][run.last.note]!];
+          const engine = drawn.find((l) => Math.abs(l.y - run.y) <= TOLERANCE && l.left <= first.left && l.right >= last.right);
+          assert.ok(engine, `${at}: the engine draws no line at its height across those notes`);
+          const ends = [
+            ["left", ((first.left - engine.left) * space) / run.first.width, (run.first.left - run.x1) / run.first.width],
+            ["right", ((engine.right - last.right) * space) / run.last.width, (run.x2 - run.last.right) / run.last.width],
+          ] as const;
+          for (const [end, engineReach, sceneReach] of ends) {
+            assert.ok(
+              Math.abs(engineReach - sceneReach) <= END_TOLERANCE,
+              `${at}: its ${end} end reaches ${engineReach.toFixed(4)} head widths past the note in the engine, ${sceneReach.toFixed(4)} in the scene`,
+            );
+          }
+        }
       });
     });
 

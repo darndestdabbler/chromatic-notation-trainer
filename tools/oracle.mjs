@@ -1,7 +1,10 @@
 // The test oracle: a phrase engraved by the LilyPond engine, read back as
 // one record per notehead. The music is wrapped in a score that includes the
 // pack's .ly export and the engine's cnb/test-ids.ly, engraved to SVG, and
-// harvested with the engine's tools/harvest_svg.py.
+// harvested with the engine's tools/harvest_svg.py. The score is engraved
+// on one system (ly:one-line-breaking), as the scene draws a phrase on one
+// line, so no line break ends a continued line or moves a note's place
+// across onto another system.
 //
 //   node tools/oracle.mjs <music.ly> [--pack <dir>] [--lilypond <exe>]
 //
@@ -17,9 +20,11 @@
 // head's cut-out inside the head's element, as a path in white (the
 // config's falseHollow) or as a second subpath of the head's own path.
 //
-// `engraving` gives, from the same one engraving, the noteheads and the
-// preamble the engine draws before the first bar: the clef and the key
-// signature, read from their elements' SVG (see its comment).
+// `engraving` gives, from the same one engraving, the noteheads, the
+// preamble the engine draws before the first bar (the clef and the key
+// signature, read from their elements' SVG) and the continued lines beyond
+// the staff engine 1.11.0 draws, which the harvest reports as elements of
+// type "continued-line" (see its comment).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,13 +38,14 @@ const TIMEOUT_MS = 300_000;
 /**
  * The noteheads LilyPond engraves for `music` with the pack's include, in
  * the order of the harvest: { measure, beat, midi, duration, vertical,
- * color, hollow, copies, width }. `vertical` is the head's centre on the
+ * color, hollow, copies, width, left, right }. `vertical` is the head's centre on the
  * staff, 0 at the bottom line and 1 at the top; `color` is "#rrggbb";
  * `duration` is LilyPond's log (0 whole, 1 half, 2 quarter, 3 eighth).
  * `copies` is the horizontal place of each head the notehead draws, left to
  * right (a repeat-mode note is one notehead whose stencil holds its heads),
  * and `width` one head's width, both in the SVG's units inside the
- * notehead's element.
+ * notehead's element. `left` and `right` are its heads' ink across, every
+ * copy's, in staff spaces from the staff's start.
  */
 export function oracle(music, options = {}) {
   return engraving(music, options).heads;
@@ -47,7 +53,13 @@ export function oracle(music, options = {}) {
 
 /**
  * The noteheads as `oracle` gives them and the preamble the engine draws on
- * the first system, from one engraving: { heads, clef, keySignature }.
+ * the first system, from one engraving, and the continued lines: { heads,
+ * clef, keySignature, continuedLines }.
+ *
+ * `continuedLines` is every continued line engraved beyond the staff (a
+ * joined run, or a note's own), { vertical, left, right }: its centre on the
+ * staff as a head's `vertical` is given, and its ends in staff spaces from
+ * the staff's start, as a head's `left` and `right`.
  *
  * `clef` is null where none is engraved, else { digits }, left to right,
  * each { digit, left, baseline, size }: its left edge in staff spaces from
@@ -67,6 +79,7 @@ export function oracle(music, options = {}) {
  */
 export function engraving(music, options = {}) {
   const { harvested, svg } = engrave(music, options);
+  const frame = staffFrame(harvested, svg);
   return {
     heads: harvested.elements
       .filter((e) => e.type === "notehead")
@@ -79,9 +92,63 @@ export function engraving(music, options = {}) {
         color: hex(e.visual.color),
         hollow: isHollow(elementSvg(svg, e.id)),
         ...headPlaces(elementSvg(svg, e.id)),
+        ...headExtent(elementSvg(svg, e.id), frame),
       })),
-    ...preamble(harvested, svg),
+    ...preamble(harvested, svg, frame),
+    continuedLines: continuedLines(harvested, frame),
   };
+}
+
+/**
+ * The staff's frame across: the SVG's units per staff space, the scale
+ * LilyPond draws the first notehead's glyph at, and where the staff starts,
+ * where its first line starts (its translation and x1, inside the line's
+ * round cap).
+ */
+function staffFrame(harvested, svg) {
+  const firstHead = harvested.elements.find((e) => e.type === "notehead");
+  const space = firstHead ? Number(/scale\(([-\d.]+),/.exec(elementSvg(svg, firstHead.id))?.[1]) : NaN;
+  if (!(space > 0)) throw new Error("no notehead's scale in the SVG to give the staff space");
+  const staff = /translate\(([-\d.]+),[^)]*\)">\s*<line[^>]*\sx1="([-\d.]+)"/.exec(elementSvg(svg, "staff-symbol"));
+  if (!staff) throw new Error("the staff symbol has no translated line");
+  return { space, start: Number(staff[1]) + Number(staff[2]) };
+}
+
+/**
+ * A notehead's ink across, its heads' drawn outlines (a repeat-mode note's
+ * every copy), in staff spaces from the staff's start: { left, right }, as
+ * engine 1.11.0 takes a note column's heads' extent for its continued lines.
+ */
+function headExtent(element, frame) {
+  const drawn = heads(element);
+  if (drawn.length === 0) throw new Error("a notehead's element holds no translated head");
+  return {
+    left: (Math.min(...drawn.map((h) => h.x - h.width / 2)) - frame.start) / frame.space,
+    right: (Math.max(...drawn.map((h) => h.x + h.width / 2)) - frame.start) / frame.space,
+  };
+}
+
+/**
+ * The continued lines engine 1.11.0 engraves beyond the staff, each one
+ * line as drawn (a run, or a note's own), from the harvest's elements of
+ * type "continued-line" (cnb/test-ids.ly tags them): { vertical, left,
+ * right }, its centre on its system's staff as a head's `vertical` (0 the
+ * bottom line, 1 the top), and its square ends across, from its box, in
+ * staff spaces from the staff's start.
+ */
+function continuedLines(harvested, frame) {
+  return harvested.elements
+    .filter((e) => e.type === "continued-line")
+    .map((e) => {
+      const system = harvested.systems.find((s) => s.system === Number(e.data.system));
+      if (!system) throw new Error(`no system ${e.data.system} in the harvest for ${e.id}`);
+      const { x, y, w, h } = e.visual.bbox;
+      return {
+        vertical: (system.bottom_line_y - (y + h / 2)) / system.staff_height,
+        left: (x - frame.start) / frame.space,
+        right: (x + w - frame.start) / frame.space,
+      };
+    });
 }
 
 /** `music` engraved with the pack's include: the harvest and the SVG it was read from. */
@@ -107,6 +174,8 @@ function engrave(music, options) {
         '\\version "2.24.2"',
         `\\include "${lilypondInclude}"`,
         '\\include "cnb/test-ids.ly"',
+        // One system, as the scene draws a phrase on one line: a line break would end the continued lines there.
+        "\\paper { page-breaking = #ly:one-line-breaking }",
         `{ ${music} }`,
         "",
       ].join("\n"),
@@ -124,19 +193,12 @@ function engrave(music, options) {
 
 /**
  * The first system's clef and key signature (see `engraving`). Places
- * across are in staff spaces, the SVG's units per staff space being the
- * scale LilyPond draws the first notehead's glyph at; the staff starts where
- * its first line starts (its translation and x1, inside the line's round cap).
+ * across are in staff spaces from the staff's start (staffFrame).
  */
-function preamble(harvested, svg) {
+function preamble(harvested, svg, frame) {
   const [system] = harvested.systems;
   const onStaff = (y) => (system.bottom_line_y - y) / system.staff_height;
-  const firstHead = harvested.elements.find((e) => e.type === "notehead");
-  const space = firstHead ? Number(/scale\(([-\d.]+),/.exec(elementSvg(svg, firstHead.id))?.[1]) : NaN;
-  if (!(space > 0)) throw new Error("no notehead's scale in the SVG to give the staff space");
-  const staff = /translate\(([-\d.]+),[^)]*\)">\s*<line[^>]*\sx1="([-\d.]+)"/.exec(elementSvg(svg, "staff-symbol"));
-  if (!staff) throw new Error("the staff symbol has no translated line");
-  const staffStart = Number(staff[1]) + Number(staff[2]);
+  const { space, start: staffStart } = frame;
   const first = (type) => harvested.elements.find((e) => e.type === type && e.data.measure === "1");
 
   let clef = null;
@@ -210,21 +272,29 @@ function centreOnStaff(e, systems, element) {
  * An element's glyphs: each a coloured group, in a scaled one or not,
  * holding a translated path or line, as LilyPond draws a head, a key
  * signature's head or its separator: { sx, sy, color, tx, ty, tag, attributes }.
+ * The scale is every scaled group's that encloses the glyph, so a
+ * repeat-mode note's copies, which share one scaled group, are each scaled.
  */
 function glyphs(element) {
   return [
     ...element.matchAll(
-      /(?:<g transform="scale\(([-\d.]+),\s*([-\d.]+)\)">\s*)?<g color="([^"]*)">\s*<g transform="translate\(([-\d.]+),\s*([-\d.]+)\)">\s*<(path|line)\b([^>]*)>/g,
+      /<g color="([^"]*)">\s*<g transform="translate\(([-\d.]+),\s*([-\d.]+)\)">\s*<(path|line)\b([^>]*)>/g,
     ),
-  ].map(([, sx, sy, color, tx, ty, tag, attributes]) => ({
-    sx: Number(sx ?? 1),
-    sy: Number(sy ?? 1),
-    color,
-    tx: Number(tx),
-    ty: Number(ty),
-    tag,
-    attributes,
-  }));
+  ].map((match) => {
+    const [, color, tx, ty, tag, attributes] = match;
+    return { ...scaleAt(element, match.index), color, tx: Number(tx), ty: Number(ty), tag, attributes };
+  });
+}
+
+/** The scale at `index` in an element's SVG: the product of the scaled groups open there, { sx, sy }. */
+function scaleAt(element, index) {
+  const open = [];
+  for (const [, close, attributes, self] of element.slice(0, index).matchAll(/<(\/?)g\b([^>]*?)(\/?)>/g)) {
+    if (self) continue;
+    if (close) open.pop();
+    else open.push(/transform="scale\(([-\d.]+),\s*([-\d.]+)\)"/.exec(attributes));
+  }
+  return open.filter(Boolean).reduce((s, m) => ({ sx: s.sx * Number(m[1]), sy: s.sy * Number(m[2]) }), { sx: 1, sy: 1 });
 }
 
 /**

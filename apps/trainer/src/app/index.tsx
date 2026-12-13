@@ -2,6 +2,7 @@ import {
   barTime,
   cardBefore,
   colourblindSafe,
+  continuedRuns,
   curriculum,
   fingeringSvg,
   generateExercise,
@@ -1572,7 +1573,9 @@ function staffMeasure(
   const laid = phraseScene(notation, phrase, Infinity, spacing, { signature: true }).lines[0];
   // The room the clef and key signature take: how much wider the line is than without them.
   const lead = laid.width - phraseScene(notation, phrase, Infinity, spacing).lines[0].width;
-  const line = centred ? centreBar(laid, lead) : laid;
+  // Centring moves each bar's heads by its own amount, so the continued lines joined across them are taken anew.
+  const moved = centred ? centreBar(laid, lead) : laid;
+  const line = centred ? { ...moved, continuedRuns: continuedRuns(notation, moved) } : laid;
   const svg = phraseSceneToSvg({ lines: [line] }, notation);
   const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const room = withGraph ? GRAPH_SPACES * space : 0;

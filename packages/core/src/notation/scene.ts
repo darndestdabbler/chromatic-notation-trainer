@@ -439,6 +439,15 @@ export interface PhraseLine {
   clef?: SceneClef;
   /** The phrase's key signature after it, with `signature: true` where the pack enables it. */
   keySignature?: SceneKeySignature;
+  /** The continued lines as they are drawn: joined across neighbouring notes, or each note's own (continuedRuns). */
+  continuedRuns: ContinuedRun[];
+}
+
+/** One continued line as drawn: at y (semitones from the midpoint), from x1 to x2, in the line's coordinates. */
+export interface ContinuedRun {
+  y: number;
+  x1: number;
+  x2: number;
 }
 
 /**
@@ -589,17 +598,21 @@ function lineSignature(notation: Notation, key: Key): { lead: number; clef?: Sce
   const out: { lead: number; clef?: SceneClef; keySignature?: SceneKeySignature } = { lead: 0 };
   if (notation.clef.enabled) {
     // cnb:build-dozenal-clef-stencil: the left digit's ink scaled to the
-    // clef's height, its baseline 1.5 staff spaces below the middle line;
-    // each digit half as wide, the right one at 2/3 height and half a space up.
+    // clef's height, its baseline 1.5 staff spaces below the middle line and
+    // the right one's half a space higher, each digit half as wide and the
+    // right one at 2/3 height. The export sizes the numeral
+    // (cnb:clef-size-semitones), and the engine scales those offsets about
+    // the middle line by its height over 3 staff spaces
+    // (cnb:dozenal-clef-offset-scale): so half and a sixth of its height.
     const height = notation.clef.semitoneHeight ?? 3 * symbolSpace(notation);
     const width = (DIGIT_ADVANCE * height) / DIGIT_INK / 2;
     const x = CLEF_START_SPACES * space;
-    const y = -1.5 * space;
+    const y = -height / 2;
     const [left, right] = dozenalNumeral(midpoint);
     out.clef = {
       digits: [
         { digit: left, x, y, height, width },
-        { digit: right, x: x + width, y: y + space / 2, height: (2 * height) / 3, width },
+        { digit: right, x: x + width, y: y + height / 6, height: (2 * height) / 3, width },
       ],
     };
     out.lead = x + 2 * width + notation.clef.paddingH / PX_PER_SEMITONE;
@@ -761,7 +774,7 @@ export function phraseScene(
 
   phrase.bars.forEach((notes, b) => {
     if (b % barsPerLine === 0) {
-      lines.push({ staffLines, width: lead, barLines: [], heads: [], beams: [], rests: [], ties: [], onsets: [], ...opening });
+      lines.push({ staffLines, width: lead, barLines: [], heads: [], beams: [], rests: [], ties: [], onsets: [], continuedRuns: [], ...opening });
     }
     const line = lines[lines.length - 1];
     const start = line.width;
@@ -877,7 +890,106 @@ export function phraseScene(
     line.width = start + barWidth;
     line.barLines.push(line.width);
   });
+  for (const line of lines) line.continuedRuns = continuedRuns(notation, line);
   return { lines };
+}
+
+/**
+ * How the pack's continued lines are laid out (the Configurator's
+ * lines-beyond-the-staff design §3): an isolated line's length in notehead
+ * widths, and whether neighbouring notes' lines join. Like the staff lines,
+ * 2 and joined; like ledgers, 1.5 and each note its own; custom, its own.
+ */
+export function continuedStyle(notation: Notation): { length: number; join: boolean } {
+  const style = notation.ledgers.lineStyle;
+  if (style === "staff") return { length: 2, join: true };
+  if (style === "ledgers") return { length: 1.5, join: false };
+  return { length: style.length, join: style.join };
+}
+
+/**
+ * The room engine 1.11.0 leaves between two neighbours' unjoined lines, in
+ * staff spaces: LilyPond's ledger gap, 0.1 of the unmagnified staff space,
+ * at the packs' magnification of 7/4 (engine.defaultMagnify); and the least
+ * a cut-back line keeps beyond its head, in its head's widths.
+ */
+const UNJOINED_GAP_SPACES = 0.1 / (7 / 4);
+const UNJOINED_MIN_HEADS = 0.25;
+
+/**
+ * A line of music's continued lines as engine 1.11.0 draws them (design
+ * §6.3, cnb:continued-line-runs). A note is one column, a repeat-mode
+ * cluster's heads together, from its leftmost head's left edge to its
+ * rightmost's right edge, and its width that extent (the engine takes a
+ * column's widest notehead, and a repeat-mode note is one notehead whose
+ * stencil holds its heads: the design's "the head's or the repeated
+ * group's" width). Joined, at each height one line across each run of
+ * neighbouring columns that all take it, overhanging the first's left edge
+ * and the last's right edge by (length - 1)/2 of that column's width,
+ * so a column alone has the isolated length: a run is broken by a rest
+ * between two columns, by a column that does not take the line and by the
+ * end of the line of music, never by a bar line, an accidental or a tie, at
+ * any distance. (The engine also breaks at a clef or key change, a double or
+ * final bar and between voices with no note sounding; a trainer phrase has
+ * one voice and none of those inside a line.) Unjoined, each column has its
+ * own line, and two neighbours' lines at a height closer than the gap are cut
+ * back to leave it about the middle between their heads, though never to
+ * less than a quarter head beyond a head. A key signature's heads take their
+ * lines as ledgers, so none here. phraseScene gives each line its own; a
+ * line whose heads are moved after (the app's centreBar) takes them anew.
+ */
+export function continuedRuns(notation: Notation, line: PhraseLine): ContinuedRun[] {
+  const { length, join } = continuedStyle(notation);
+  const over = (length - 1) / 2;
+  const gap = UNJOINED_GAP_SPACES * notation.staff.semitonesPerStaffSpace;
+
+  type Column = { left: number; right: number; width: number; heights: number[]; breakBefore: boolean };
+  const columns: Column[] = [];
+  let key = "";
+  for (const head of [...line.heads].sort((a, b) => a.x - b.x)) {
+    const width = headWidth(notation, head.shape);
+    const at = `${head.bar}:${head.note}`;
+    const last = columns.at(-1);
+    if (last && at === key) {
+      // A repeat-mode note is one notehead to the engine, its width its heads' together.
+      last.right = Math.max(last.right, head.x + width / 2);
+      last.width = last.right - last.left;
+      continue;
+    }
+    const left = head.x - width / 2;
+    const breakBefore = !!last && line.rests.some((r) => r.x > last.right && r.x < left);
+    columns.push({ left, right: head.x + width / 2, width, heights: head.continuedLines, breakBefore });
+    key = at;
+  }
+
+  const runs: ContinuedRun[] = [];
+  const heights = [...new Set(columns.flatMap((c) => c.heights))].sort((a, b) => a - b);
+  for (const y of heights) {
+    // The runs of columns at this height, each as its first and last column.
+    const spans: { first: Column; last: Column }[] = [];
+    let open = false;
+    for (const c of columns) {
+      if (!c.heights.includes(y)) {
+        open = false;
+        continue;
+      }
+      if (open && join && !c.breakBefore) spans.at(-1)!.last = c;
+      else spans.push({ first: c, last: c });
+      open = true;
+    }
+    const lines = spans.map(({ first, last }) => ({ y, x1: first.left - over * first.width, x2: last.right + over * last.width }));
+    if (!join) {
+      for (let k = 1; k < lines.length; k++) {
+        if (lines[k].x1 - lines[k - 1].x2 >= gap) continue;
+        const [prev, next] = [spans[k - 1].last, spans[k].first];
+        const middle = (prev.right + next.left) / 2;
+        lines[k - 1].x2 = Math.max(middle - gap / 2, prev.right + UNJOINED_MIN_HEADS * prev.width);
+        lines[k].x1 = Math.min(middle + gap / 2, next.left - UNJOINED_MIN_HEADS * next.width);
+      }
+    }
+    runs.push(...lines);
+  }
+  return runs;
 }
 
 /** A head of `midi`, whose pitch is at y, its stem turned `direction`. */
