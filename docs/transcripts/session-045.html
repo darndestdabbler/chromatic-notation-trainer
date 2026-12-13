@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 045 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 045 transcript</h1>
+<p class="stamp">Rendered 2026-12-01T15:27:37.030Z by dabbler-ai-router 3.41.0 at 39b8fc9fdc63f69eca395ebb238c5937b9f3ce57.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-01T10:20:15.304-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 45: The song's keys, parts and passes in the core (V6 S3)</h3>
+<ol><li>Register.</li><li>Core <code>curriculum/songs.ts</code>: <code>songIn(id, key, part)</code>, the song moved to one of an instrument's beginner keys (the nearest octave that keeps it in the instrument's range) with the student's part chosen, <code>root</code> or <code>root-and-fifth</code>, as a melody phrase and a part phrase in that key; a key it is not offered in is a RangeError naming it. Tests in <code>packages/core/test/curriculum/songs.test.ts</code> (suite <code>core-unit</code>): *Frère Jacques* in each of piano's and mandolin's keys, its pitches moved by the key's interval and inside the range, and each part's pitches the key's root, or root and fifth.</li><li>Core <code>curriculum/curriculum.ts</code>: <code>songGroups(id, key, part)</code>, the song as a run of bar groups of two bars each, the part's bars with the melody's alongside, so the screen can practise it as Listen then Your turn; and <code>nextGroup</code> going from the last group of the series a song follows into that song, and from the song's last group into the next series. Tests in <code>packages/core/test/curriculum/curriculum.test.ts</code> (suite <code>core-unit</code>).</li></ol>
+<h2>Work Plan</h2>
+<p>Move the song into an instrument's keys, give it as two-bar groups, and step into it from the curriculum, all in the core (V6 S3). In packages/core/src/curriculum/songs.ts, <code>songIn(id, key, part, instrument)</code> gives the song moved to one of the instrument's beginner keys with the student's part chosen (<code>root</code> or <code>root-and-fifth</code>) as <code>{ melody, part }</code>, two phrases in that key: every voice is moved by the same interval, the one from the song's key up to the new key within an octave, shifted by whole octaves to the nearest octave (the smallest movement) at which all the song's voices lie inside the instrument's range, each pitch respelled diatonically in the new key (C to F gives b-flat, not a-sharp) and each phrase's key that key; the instrument is the fourth argument because its range and keys decide the octave and which keys are offered, and a key the instrument does not offer is a RangeError naming the key (an unknown id stays song's RangeError). In packages/core/src/curriculum/curriculum.ts, <code>songGroups(id, key, part, instrument)</code> gives the song as a run of two-bar groups, each a BarGroup of the part's bars with the melody's same bars alongside (<code>SongGroup</code>, a BarGroup with a <code>melody</code> phrase), so the screen can practise it as Listen then Your turn; and <code>nextGroup(series, group, count, song?)</code> takes an optional song id (the song that follows <code>series</code>) and its place gains an optional <code>song</code>: from the last group of a series that a song follows it goes to that song's first group ({ series, group: 0, song }), through the song's groups, and from the song's last group into the next series' first group; other series go on as now. songIn, songGroups and SongGroup are exported from src/index.ts. Tests (suite core-unit): in packages/core/test/curriculum/songs.test.ts, Frère Jacques in each of piano's keys (C, G, F) and mandolin's (G, D, A) with each part: every voice in that key, every pitch moved from the written song by one common number of semitones congruent to the key's interval mod 12, spelled in the key's scale, and inside the instrument's range, the melody's rhythm unchanged, and the part's pitches the key's root alone or its root and fifth; a key the instrument does not offer is a RangeError naming it. In packages/core/test/curriculum/curriculum.test.ts, songGroups gives four two-bar groups at bars 1, 3, 5 and 7 whose part and melody bars are songIn's; nextGroup goes from series 3's last group into Frère Jacques, through it and on to series 4, the walk through the whole curriculum now includes the song's groups, and an unknown song id is a RangeError.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/5a1b849311d7f7f0f317a5590115a798a13d2a6b"><code>5a1b849311d7f7f0f317a5590115a798a13d2a6b</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Song in key</td><td><p>In packages/core/src/curriculum/songs.ts add <code>songIn(id, key, part, instrument)</code>: a RangeError naming the key when the instrument's <code>keys</code> do not include it; otherwise the parsed song's voices moved together from the song's key to <code>key</code> -- the diatonic step count and semitones from the old tonic up to the new within an octave, then the whole-octave shift giving the smallest total movement at which every voice of the song (melody and both parts) lies inside the instrument's range (a RangeError if none does) -- each pitch respelled on its moved step with the alteration that gives its moved MIDI number, and each phrase's key majorKey(key); return <code>{ melody, part }</code> with the chosen part. Export songIn from packages/core/src/index.ts. Tests in packages/core/test/curriculum/songs.test.ts: for piano's and mandolin's every key and both parts, both phrases' key is majorKey(key), the melody's notes keep their rhythm, every pitch is the written pitch moved by one common shift congruent to the key's interval mod 12, every pitch is spelled in the key's scale and lies inside the instrument's range, and the part's pitch classes are the key's root alone (root) or root and fifth (root-and-fifth); a key the instrument does not offer (Eb on piano) is a RangeError naming it.</p></td><td><span class="mono">packages/core/src/curriculum/songs.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/curriculum/songs.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit -p .</code><br><code>npm exec -w packages/core -- node --import tsx --test test/curriculum/songs.test.ts</code></td><td>yes</td></tr>
+<tr><td>Song groups</td><td><p>In packages/core/src/curriculum/curriculum.ts add <code>SongGroup</code> (a BarGroup with a <code>melody</code> phrase of the same bars) and <code>songGroups(id, key, part, instrument)</code>: songIn's part as barGroups of two bars, each with the melody's matching two bars alongside. Change <code>nextGroup(series, group, count, song?)</code> so its place has an optional <code>song</code>: in a series, after its last group go to the first group of the song whose <code>after</code> is that series ({ series, group: 0, song }) when there is one, else the next series' first group as now; in a song (the song id given, <code>series</code> the series it follows), the next group of the song, and after its last the next series' first group, undefined after the curriculum's last; a RangeError naming an unknown song or series. Export songGroups and SongGroup from packages/core/src/index.ts. Tests in packages/core/test/curriculum/curriculum.test.ts: songGroups of Frère Jacques gives four groups at bars 1, 3, 5 and 7, each two bars, whose phrases and melodies are songIn's bars; nextGroup from series 3's last group goes into frere-jacques' group 0, from its group 0 to 1, from its last to series 4's first; the whole-curriculum walk (updated) passes through the song's four groups between series 3 and 4; an unknown song id is a RangeError naming it.</p></td><td><span class="mono">packages/core/src/curriculum/curriculum.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/curriculum/curriculum.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit -p .</code><br><code>npm exec -w packages/core -- node --import tsx --test test/curriculum/curriculum.test.ts</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to the app (apps/trainer): the player's place being a song, its key and part in the settings, the song's Listen and Your turn passes and its screen are session 46's; the app keeps calling nextGroup without a song this session.</li><li>No previous-group (Back) step and no group-in-words wording for a song in the core: the app's Back and the song's labels are session 46's.</li><li>No new songs, no change to Frère Jacques' written voices, and no change to the parser, printer, renderer, instruments or the curriculum's series: later songs are V7's.</li><li>No oracle comparison of the song's voices against the LilyPond engine: that is session 47's.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:20:15]</span> <span class="muted">run-started</span> session=045 mode=pull</div>
+<div class="line"><span class="at">[15:20:15]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:21:52]</span> <span class="muted">run-resumed</span> session=045 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:21:52]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[15:21:52]</span> <span class="muted">plan-accepted</span> steps=[&quot;song-in-key&quot;,&quot;song-groups&quot;] non_goals=4</div>
+<div class="line"><span class="at">[15:21:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:21:53]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=song-in-key</div>
+<div class="line"><span class="at">[15:22:43]</span> <span class="muted">run-resumed</span> session=045 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:22:43]</span> <span class="muted">answer-taken</span> seq=2 step=song-in-key status=done notes=songIn(id, key, part, instrument) moves the song diatonically to an offered key at the least-moving octave in range; tests for piano and mandolin keys, both parts, spelling, and the RangeErrors</div>
+<div class="line"><span class="at">[15:22:44]</span> <span class="muted">check-started</span> step=song-in-key argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;]</div>
+<div class="line"><span class="at">[15:22:46]</span> <span class="muted">check-ended</span> step=song-in-key argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:22:46]</span> <span class="muted">check-started</span> step=song-in-key argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/songs.test.ts&quot;]</div>
+<div class="line"><span class="at">[15:22:48]</span> <span class="muted">check-ended</span> step=song-in-key argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/songs.test.ts&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:22:48]</span> <span class="muted">report-accepted</span> seq=2 step=song-in-key files=[&quot;packages/core/src/curriculum/songs.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/curriculum/songs.test.ts&quot;] notes=songIn(id, key, part, instrument) moves the song diatonically to an offered key at the least-moving octave in range; tests for piano and mandolin keys, both parts, spelling, and the RangeErrors</div>
+<div class="line"><span class="at">[15:22:48]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=song-groups</div>
+<div class="line"><span class="at">[15:23:33]</span> <span class="muted">run-resumed</span> session=045 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:23:33]</span> <span class="muted">answer-taken</span> seq=3 step=song-groups status=done notes=songGroups gives the song as two-bar SongGroups with the melody alongside; nextGroup takes an optional song and goes series 3 -&gt; frere-jacques -&gt; series 4; walk test updated, unknown song a RangeError</div>
+<div class="line"><span class="at">[15:23:33]</span> <span class="muted">check-started</span> step=song-groups argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;]</div>
+<div class="line"><span class="at">[15:23:35]</span> <span class="muted">check-ended</span> step=song-groups argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:23:35]</span> <span class="muted">check-started</span> step=song-groups argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/curriculum.test.ts&quot;]</div>
+<div class="line"><span class="at">[15:23:37]</span> <span class="muted">check-ended</span> step=song-groups argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/curriculum.test.ts&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="muted">report-accepted</span> seq=3 step=song-groups files=[&quot;packages/core/src/curriculum/curriculum.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/curriculum/curriculum.test.ts&quot;] notes=songGroups gives the song as two-bar SongGroups with the melody alongside; nextGroup takes an optional song and goes series 3 -&gt; frere-jacques -&gt; series 4; walk test updated, unknown song a RangeError</div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="muted">job-started</span> name=verification pid=66412 log=.dabbler/runs/s45/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:25:05]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s45/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:25:05]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[15:25:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[15:25:05]</span> <span class="muted">instruction-issued</span> seq=4 kind=rejection reasons=3</div>
+<div class="line"><span class="at">[15:25:34]</span> <span class="muted">run-resumed</span> session=045 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[15:25:34]</span> <span class="muted">answer-taken</span> seq=4 round=1 dispositions=3</div>
+<div class="line"><span class="at">[15:25:34]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[15:25:34]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[1,2] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The session plan requires exactly this behaviour of nextGroup itself: 'nextGroup going from the last group of the series a song follows into that song, and from the song's last group into the next series' (session 45, step 3). It names no opt-in and no preserved three-argument path, and adding one would be machinery the plan does not ask for, which session 46 would only remove. The app's adoption of the song place is session 46's step 2 by name: 'the player's place may be a song (Next from series 3's last bar goes into Frere Jacques, and on from its last into series 4; Back the other way)'. Changing the app here is excluded by this session's declared non-goal, and nothing is released between sessions 45 and 46 (no release session is planned between them), so the interim app behaviour at the end of series 3 is never shipped. The walk test passes the song back because that is the contract the plan specifies and session 46 implements.&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:2,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[15:25:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[15:25:34]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[15:26:00]</span> <span class="muted">run-resumed</span> session=045 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[15:26:00]</span> <span class="muted">answer-taken</span> seq=5 step=fix-round-1 status=done notes=songIn's octave computed from the range with no search limit (clamped to the least movement); tests: unmoved in its own key on a wide range, G a fourth down, +48 on a high range, RangeError when no octave fits</div>
+<div class="line"><span class="at">[15:26:00]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;] owner=song-in-key</div>
+<div class="line"><span class="at">[15:26:02]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;] owner=song-in-key outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:26:02]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/songs.test.ts&quot;] owner=song-in-key</div>
+<div class="line"><span class="at">[15:26:04]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/songs.test.ts&quot;] owner=song-in-key outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:26:04]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;] owner=song-groups</div>
+<div class="line"><span class="at">[15:26:06]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;] owner=song-groups outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:26:06]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/curriculum.test.ts&quot;] owner=song-groups</div>
+<div class="line"><span class="at">[15:26:09]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/curriculum/curriculum.test.ts&quot;] owner=song-groups outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:26:09]</span> <span class="muted">report-accepted</span> seq=5 step=fix-round-1 files=[&quot;packages/core/src/curriculum/songs.ts&quot;,&quot;packages/core/test/curriculum/songs.test.ts&quot;] notes=songIn's octave computed from the range with no search limit (clamped to the least movement); tests: unmoved in its own key on a wide range, G a fourth down, +48 on a high range, RangeError when no octave fits</div>
+<div class="line"><span class="at">[15:26:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:26:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:26:09]</span> <span class="muted">job-started</span> name=verification pid=43364 log=.dabbler/runs/s45/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:26:59]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s45/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:26:59]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[15:26:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[15:26:59]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[15:26:59]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=62744 log=.dabbler/runs/s45/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[15:27:01]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s45/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[15:27:02]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[15:27:02]</span> <span class="muted">job-started</span> name=run of record: app-check pid=66428 log=.dabbler/runs/s45/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:27:21]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s45/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:27:21]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[15:27:21]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=65468 log=.dabbler/runs/s45/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[15:27:26]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s45/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[15:27:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[15:27:27]</span> <span class="muted">committing</span> subject=Session 45: The song's keys, parts and passes in the core (V6 S3)</div>
+<div class="line"><span class="at">[15:27:28]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[15:27:30]</span> <span class="muted">landed</span> commit=5a1b849311d7f7f0f317a5590115a798a13d2a6b</div>
+<div class="line"><span class="at">[15:27:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[15:27:30]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[15:27:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[15:27:30]</span> <span class="muted">job-started</span> name=close pid=65056 log=.dabbler/runs/s45/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:27:37]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s45/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:27:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[15:27:37]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Song insertion traps existing three-argument callers in series 3**</td><td>disputed — The session plan requires exactly this behaviour of nextGroup itself: 'nextGroup going from the last group of the series a song follows into that song, and from the song's last group into the next series' (session 45, step 3). It names no opt-in and no preserved three-argument path, and adding one would be machinery the plan does not ask for, which session 46 would only remove. The app's adoption of the song place is session 46's step 2 by name: 'the player's place may be a song (Next from series 3's last bar goes into Frere Jacques, and on from its last into series 4; Back the other way)'. Changing the app here is excluded by this session's declared non-goal, and nothing is released between sessions 45 and 46 (no release session is planned between them), so the interim app behaviour at the end of series 3 is never shipped. The walk test passes the song back because that is the contract the plan specifies and session 46 implements.</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nearest-octave test:** With a copy of `piano` whose range is `{ lowest: 0, highest: 127 }`, call `songIn(&quot;frere-jacques&quot;, &quot;C&quot;, &quot;root&quot;, instrument)` and assert every MIDI pitch is unchanged. Today’s implementation does that, but the visible tests only require a common congruent shift inside the range; an unnecessary octave shift can satisfy those assertions.</td><td>fixed — songIn's octave computed from the range with no search limit (clamped to the least movement); tests: unmoved in its own key on a wide range, G a fourth down, +48 on a high range, RangeError when no octave fits — (packages/core/src/curriculum/songs.ts, packages/core/test/curriculum/songs.test.ts)</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Octave search limit:** With a copy of `piano` whose range is `{ lowest: 96, highest: 117 }`, `songIn(&quot;frere-jacques&quot;, &quot;C&quot;, &quot;root&quot;, instrument)` can fit all written voices by shifting them up 48 semitones. It instead throws because the search is limited to three octaves in either direction. This is an unusual instrument range, so the impact is minor.</td><td>fixed — songIn's octave computed from the range with no search limit (clamped to the least movement); tests: unmoved in its own key on a wide range, G a fourth down, +48 on a high range, RangeError when no octave fits — (packages/core/src/curriculum/songs.ts, packages/core/test/curriculum/songs.test.ts)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `packages/core/test/curriculum/songs.test.ts`, add a downward counterpart to the +48-semitone case: set a piano copy’s range to the written voices’ minimum and maximum MIDI pitches minus 48, then call `songIn(&quot;frere-jacques&quot;, &quot;C&quot;, &quot;root-and-fifth&quot;, instrument)` and assert both returned voices move by −48. Current code should pass; the former three-octave limit would fail. The visible added test covers only the upward direction.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>233</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>18s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
