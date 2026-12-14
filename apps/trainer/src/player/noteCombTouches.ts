@@ -1,7 +1,8 @@
 // The NoteComb's touches, in two modes, the operator's (session 106).
 //
 // Strike (session 105): a touch that lands on a hexagon strikes its pitch at
-// once from the piano's bank, and lifting it ends the note. Any number of
+// once from the piano's bank, its tone sustaining it (session 115) while the
+// touch is held, and lifting it ends the note and its tone. Any number of
 // touches are held at once, each bound to the hexagon it landed on; none is
 // ignored for the side it is on (no lockout, the operator's choice on Sol's
 // and Argon's advice), and there is no octave to set: every hexagon is its
@@ -24,7 +25,7 @@
 // Assistance: Adaptive rhythm (session 92) is told the notes of each strike or
 // pull as they sound, a chord as one. No hexagon is silenced (Next note only
 // went in session 114).
-import { NOTE_COMB_PULL } from '@cnt/core';
+import { frequency, NOTE_COMB_PULL } from '@cnt/core';
 import type { AudioPort, Stop } from '@/audio/AudioPort';
 import { bankSample } from '@/audio/soundBank';
 
@@ -87,7 +88,15 @@ function struck(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
       // A touch the platform did not lift first ends its note before its new one.
       up(id);
       const { sample, rate } = bankSample('piano', pitch);
-      held.set(id, { pitch, stop: port.hold(sample, rate) });
+      const sampleStop = port.hold(sample, rate);
+      const toneStop = port.tone(frequency(pitch));
+      held.set(id, {
+        pitch,
+        stop: () => {
+          sampleStop();
+          toneStop();
+        },
+      });
       assist.played?.([pitch]);
     },
     move() {},

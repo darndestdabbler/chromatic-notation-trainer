@@ -1,5 +1,3 @@
-import { NUMBER_ROW } from '@cnt/core';
-
 /**
  * The home screen's staff height, in screen pixels: the largest a measure is
  * drawn, and since session 74 the largest each of the tallest place's two
@@ -28,19 +26,6 @@ export const STAFF_SHARE = 0.7;
 export const TWO_BAR_SHARE = 0.85;
 
 /**
- * The rhythm graph's waveform under the measure, in staff spaces at the
- * measure's scale: 2½ since session 38 (11 pixels a space on a 360 by 640
- * phone), up from the 1.25 Demo 5's point 3 compressed it to.
- */
-export const GRAPH_SPACES = 2.5;
-
-/** The rhythm graph's beat numbers' size, in pixels, whatever the measure's scale. */
-export const BEAT_NUMBER_PIXELS = 14;
-
-/** The beat numbers' row under the waveform, in pixels: a little taller than the numbers, as the graph draws it. */
-export const NUMBERS_ROW_PIXELS = NUMBER_ROW * BEAT_NUMBER_PIXELS;
-
-/**
  * A bar of four quarters, the room either side of it but not the clef and key
  * signature before it, in semitones (a drawing's unit): series 4's bar laid
  * out on one line in Oval-4-369 (62.004), the widest of the four bundled
@@ -53,11 +38,11 @@ export const BAR_SEMITONES = 62.01;
 
 /**
  * The tallest place's drawing, in semitones: a song's two staves, Yankee
- * Doodle's roots under its melody in C on the piano in Oval-4-369 (86), and
- * the rhythm graph's waveform under them (2½ staff spaces, 10 semitones at
- * most); its beat numbers' row is in pixels.
+ * Doodle's roots under its melody in C on the piano in Oval-4-369 (86). 96
+ * until session 115, when the rhythm graph under them (10 semitones at most,
+ * and its beat numbers' row) was removed.
  */
-export const TALLEST_SEMITONES = 96;
+export const TALLEST_SEMITONES = 86;
 
 /**
  * Since session 74, the pixels to a semitone every staff is drawn at in a
@@ -72,7 +57,7 @@ export const TALLEST_SEMITONES = 96;
  */
 export function semitonePixels(window: { width: number; height: number }, pad: number): number {
   const byWidth = (STAFF_SHARE * (window.width - 2 * pad)) / BAR_SEMITONES;
-  const byHeight = (window.height - 2 * pad - NUMBERS_ROW_PIXELS) / TALLEST_SEMITONES;
+  const byHeight = (window.height - 2 * pad) / TALLEST_SEMITONES;
   return Math.max(0, Math.min(byWidth, byHeight, (2 * STAFF_PIXELS) / TALLEST_SEMITONES));
 }
 
@@ -88,8 +73,7 @@ export const ONE_STAFF_SEMITONES = 36;
 
 /**
  * Since session 75, the pixels to a semitone every staff is drawn at in the
- * landscape screen's staff region (layout/landscape.ts), the rhythm graph
- * having its own region under it: the largest at which series 4's bar
+ * landscape screen's staff region (layout/landscape.ts): the largest at which series 4's bar
  * (BAR_SEMITONES) spans no more than STAFF_SHARE of the region's width less
  * `pad` either side, the tallest one-staff place's staff (ONE_STAFF_SEMITONES)
  * fits the region's height, and no larger than semitonePixels' cap. One scale
@@ -104,8 +88,8 @@ export function landscapeSemitonePixels(staff: { width: number; height: number }
 /**
  * Since session 110, the pixels to a semitone a staff is drawn at on the
  * portrait screen stopped: semitonePixels, but no larger than lets a drawing
- * `semitones` tall (the place's staff, its lines beyond the staff and its
- * graph too) fit in `room` pixels, what the screen's other parts leave. The
+ * `semitones` tall (the place's staff and its lines beyond the staff) fit in
+ * `room` pixels, what the screen's other parts leave. The
  * lines beyond the staff (Configurator 1.3.0) can make a place's staff taller
  * than that; there it is drawn smaller until it plays, when the screen is the
  * staff and the strip alone and every staff is at semitonePixels.

@@ -110,7 +110,8 @@ export interface PlayerState {
   pass: number;
 }
 
-export type Sound = { kind: 'note'; midi: number } | { kind: 'click'; accent: boolean };
+/** What an entry sounds: a note, with its written length in seconds at the pass's tempo, or a metronome click. */
+export type Sound = { kind: 'note'; midi: number; length: number } | { kind: 'click'; accent: boolean };
 
 /** One thing due in a pass: what to sound, the head lit from then, a rest that unlights it, or the pass's end. */
 export interface Entry {
@@ -509,7 +510,7 @@ function passBeat(state: PlayerState, range: PitchRange, position: number): numb
 
 /**
  * The beats of the group's bars elapsed `position` seconds into the current
- * pass, up to the group's beats: where the rhythm graph is played to, counted
+ * pass, up to the group's beats: where a song's tape is played to, counted
  * from a song's first bar when the pass starts from a later one. Before the
  * bars the pass starts from through the count-in. None when not playing, or
  * before the pass is heard. In an adaptive Your turn, whatever the clock, the
@@ -575,7 +576,7 @@ export function timeline(state: PlayerState, instrument: Instrument, range: Pitc
   });
   return [
     ...events.clicks.map((c) => entry(c.start, { sound: { kind: 'click', accent: c.accent } })),
-    ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
+    ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi, length: n.duration } })),
     ...events.heads.map((h) => entry(h.start, { head: { bar: from + h.bar, note: h.note } })),
     ...restStarts(group.phrase, pace[1], pace[2]).map((at) => entry(at, { rest: true })),
   ]

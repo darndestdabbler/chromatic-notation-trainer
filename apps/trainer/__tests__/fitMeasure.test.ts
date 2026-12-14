@@ -1,10 +1,7 @@
 import {
   BAR_SEMITONES,
-  BEAT_NUMBER_PIXELS,
   fittedSemitonePixels,
-  GRAPH_SPACES,
   landscapeSemitonePixels,
-  NUMBERS_ROW_PIXELS,
   ONE_STAFF_SEMITONES,
   semitonePixels,
   STAFF_PIXELS,
@@ -27,17 +24,8 @@ test("a bar takes 70% of the column's inner width, two bars more and less than t
   expect(TWO_BAR_SHARE).toBeLessThan(1);
 });
 
-test('the rhythm graph is 2½ staff spaces of waveform over a row of 14-pixel beat numbers', () => {
-  expect(GRAPH_SPACES).toBe(2.5);
-  expect(BEAT_NUMBER_PIXELS).toBe(14);
-  // The numbers' row a little taller than the numbers.
-  expect(NUMBERS_ROW_PIXELS).toBeGreaterThan(14);
-  expect(NUMBERS_ROW_PIXELS).toBeLessThan(1.5 * 14);
-  // On a 360 by 640 phone a 3-6-9 staff is about 11 pixels a space, and the graph under it 40 to 50 pixels high.
-  const space = staffSpacePixels({ width: 360, height: 640 }, 3, PAD);
-  const graph = GRAPH_SPACES * space + NUMBERS_ROW_PIXELS;
-  expect(graph).toBeGreaterThan(40);
-  expect(graph).toBeLessThan(50);
+test("the tallest place is a song's two staves, with no rhythm graph's room under them since session 115", () => {
+  expect(TALLEST_SEMITONES).toBe(86);
 });
 
 test("on a 360 by 640 phone a semitone is drawn so series 4's bar spans 70% of the column's inner width", () => {
@@ -46,8 +34,8 @@ test("on a 360 by 640 phone a semitone is drawn so series 4's bar spans 70% of t
   expect(semitone * BAR_SEMITONES).toBeCloseTo(STAFF_SHARE * (phone.width - 2 * PAD));
   // About 11 pixels a staff space on a 3-6-9 staff, as session 38 drew it.
   expect(staffSpacePixels(phone, 3, PAD)).toBeCloseTo(11, 0);
-  // The tallest place's drawing, its graph's numbers' row too, fits the window's height.
-  expect(semitone * TALLEST_SEMITONES + NUMBERS_ROW_PIXELS).toBeLessThanOrEqual(phone.height - 2 * PAD);
+  // The tallest place's drawing fits the window's height.
+  expect(semitone * TALLEST_SEMITONES).toBeLessThanOrEqual(phone.height - 2 * PAD);
 });
 
 test('on a desktop window the column binds: the scale is the 480-pixel column’s, the tallest place fitting its height', () => {
@@ -55,7 +43,7 @@ test('on a desktop window the column binds: the scale is the 480-pixel column’
   const semitone = semitonePixels(desktop, PAD);
   expect(semitone * BAR_SEMITONES).toBeCloseTo(STAFF_SHARE * (480 - 2 * PAD));
   expect(semitone).toBeGreaterThan(semitonePixels({ width: 360, height: 640 }, PAD));
-  expect(semitone * TALLEST_SEMITONES + NUMBERS_ROW_PIXELS).toBeLessThanOrEqual(desktop.height - 2 * PAD);
+  expect(semitone * TALLEST_SEMITONES).toBeLessThanOrEqual(desktop.height - 2 * PAD);
   // Each of the tallest place's two staves no taller than the staff cap.
   expect((semitone * TALLEST_SEMITONES) / 2).toBeLessThanOrEqual(STAFF_PIXELS);
 });
@@ -75,7 +63,7 @@ test('the scale grows with the window up to its cap: the width, then the height,
   for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]);
   // A short window (a phone in landscape) holds the tallest place to its height, however wide the column.
   const landscape = { width: 480, height: 390 };
-  expect(semitonePixels(landscape, PAD) * TALLEST_SEMITONES).toBeCloseTo(390 - 2 * PAD - NUMBERS_ROW_PIXELS);
+  expect(semitonePixels(landscape, PAD) * TALLEST_SEMITONES).toBeCloseTo(390 - 2 * PAD);
   expect(semitonePixels(landscape, PAD)).toBeLessThan(semitonePixels({ width: 480, height: 900 }, PAD));
   // A column wider than the screen's is held to the staff cap, whatever the window's height.
   expect(semitonePixels({ width: 4000, height: 4000 }, PAD)).toBeCloseTo((2 * STAFF_PIXELS) / TALLEST_SEMITONES);
@@ -84,7 +72,7 @@ test('the scale grows with the window up to its cap: the width, then the height,
 
 test('a window with no room left draws at no scale rather than a negative one', () => {
   expect(semitonePixels({ width: 20, height: 640 }, PAD)).toBe(0);
-  expect(semitonePixels({ width: 360, height: 40 }, PAD)).toBe(0);
+  expect(semitonePixels({ width: 360, height: 30 }, PAD)).toBe(0);
 });
 
 test('on a 640 by 360 phone the landscape staff region draws a semitone larger than the 360 by 640 portrait screen', () => {

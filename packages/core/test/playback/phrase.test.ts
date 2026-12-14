@@ -190,7 +190,7 @@ test("passEvents clicks the four quarter beats of an eighth bar with the click o
   );
 });
 
-test("passEvents gives no beat markers: the rhythm graph shows the beats", () => {
+test("passEvents gives no beat markers: only clicks, notes, heads and the end", () => {
   for (const phase of PHASES) {
     assert.deepEqual(Object.keys(passEvents(quarters, phase, true, 0, 60, 4)).sort(), ["clicks", "end", "heads", "notes"]);
   }

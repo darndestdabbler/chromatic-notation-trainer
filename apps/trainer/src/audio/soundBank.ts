@@ -1,3 +1,5 @@
+import { frequency } from '@cnt/core';
+
 import type { AudioPort, Cancel, SampleAsset } from './AudioPort';
 
 /**
@@ -78,10 +80,23 @@ export function bankSample(instrument: string, midi: number): { sample: SampleAs
   return { sample: bank[key], rate: 2 ** ((midi - key) / 12) };
 }
 
-/** Plays a sounding pitch from an instrument's bank through the port: in a pass, delay seconds into it; at once unless given. */
-export function playNote(port: AudioPort, instrument: string, midi: number, delay?: number): Cancel {
+/** The instruments whose notes are sustained by a tone under their sample: the piano's. Plucked notes ring alone. */
+const SUSTAINED = new Set(['piano']);
+
+/**
+ * Plays a sounding pitch from an instrument's bank through the port: in a pass, delay seconds into it; at once unless
+ * given. Given the note's `length` in seconds, a piano note's tone sustains it that long. What it returns cancels the
+ * sample not yet started and ends the tone.
+ */
+export function playNote(port: AudioPort, instrument: string, midi: number, delay?: number, length?: number): Cancel {
   const { sample, rate } = bankSample(instrument, midi);
-  return port.play(sample, rate, delay);
+  const cancel = port.play(sample, rate, delay);
+  if (length === undefined || !SUSTAINED.has(instrument)) return cancel;
+  const stop = port.tone(frequency(midi), delay, length);
+  return () => {
+    cancel();
+    stop();
+  };
 }
 
 /** The metronome's click, written by tools/make-click.mjs. */

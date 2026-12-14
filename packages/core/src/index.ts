@@ -76,19 +76,7 @@ export { phraseSceneToSvg, sceneToSvg } from "./notation/svg";
 export { tape } from "./notation/tape";
 export type { Tape } from "./notation/tape";
 export { colourblindSafe, OKABE_ITO } from "./notation/palette";
-export {
-  BAR_PITCH,
-  DOWNBEAT_PEAK,
-  GRAPH_FLASH,
-  GRAPH_GREY,
-  GRAPH_LIT,
-  HELD_PEAK,
-  NUMBER_ROW,
-  rhythmGraph,
-  rhythmGraphSvg,
-  START_PEAK,
-  SUSTAIN_HEIGHT,
-} from "./notation/rhythmGraph";
+export { rhythmGraph } from "./notation/rhythmGraph";
 export type { RhythmGraph } from "./notation/rhythmGraph";
 
 export { frequency, noteEvents, soundingPitch } from "./playback/note";

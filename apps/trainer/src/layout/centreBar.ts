@@ -33,7 +33,7 @@ export function centreBar(line: PhraseLine, lead: number): PhraseLine {
       const shift = shiftOf(rest.bar);
       return { ...rest, x: rest.x + shift, ...(rest.dot && { dot: { ...rest.dot, x: rest.dot.x + shift } }) };
     }),
-    // Each onset with its bar, so the rhythm graph's beats stay with the heads and rests.
+    // Each onset with its bar, so the line's onsets stay with its heads and rests.
     onsets: line.onsets.map((onset) => ({ ...onset, x: onset.x + shiftOf(onset.bar) })),
     beams: line.beams.map((beam) => {
       const shift = shifts[barOf(beam.x1)];

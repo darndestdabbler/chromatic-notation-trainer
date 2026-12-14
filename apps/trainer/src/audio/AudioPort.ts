@@ -24,6 +24,12 @@ export interface AudioPort {
   play(sample: SampleAsset, rate: number, delay?: number): Cancel;
   /** Starts the sample at once, as a tap's play does, and sounds it until it ends or its Stop is called. */
   hold(sample: SampleAsset, rate: number): Stop;
+  /**
+   * A piano note's sustain: a soft organ-like tone at `frequency` Hz, started as `play` starts a sample (at once with
+   * no delay, else `delay` into the task's pass), rising as the sample fades and held until its Stop or, given a
+   * `length` in seconds, for that long; either way then released over a short fade.
+   */
+  tone(frequency: number, delay?: number, length?: number): Stop;
   /** Decodes each sample now, so its first `play` sounds without delay. */
   preload(samples: SampleAsset[]): void;
   /** Starts the audio output and, the first time, primes it, so the first sound pays no start-up. */

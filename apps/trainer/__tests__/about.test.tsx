@@ -45,7 +45,7 @@ test('about says what the trainer does and links to the Configurator', async () 
   expect(screen.queryByText(/always heard/)).toBeNull();
   expect(screen.getByText(/if you choose it in Settings, the bar's last two beats/)).toBeTruthy();
   expect(
-    screen.getByText(/counted by the large digit over\s+the rhythm graph, and clicked too with the Metronome on/),
+    screen.getByText(/counted by the large digit over\s+the staff, and clicked too with the Metronome on/),
   ).toBeTruthy();
   expect(screen.getByText(/The Metronome beside the instrument governs every\s+click/)).toBeTruthy();
   expect(screen.getByText(/off by default, and struck through while it is off, it clicks nothing/)).toBeTruthy();

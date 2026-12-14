@@ -1,13 +1,14 @@
-import { mandolin, piano } from '@cnt/core';
+import { frequency, mandolin, piano } from '@cnt/core';
 
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
 import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
 
 const SEMITONE = 2 ** (1 / 12);
 
-/** A port that records each play as its sample, rate and delay. */
+/** A port that records each play as its sample, rate and delay, and each tone as its frequency, delay and length. */
 function fakePort() {
   const calls: [SampleAsset, number, number | undefined][] = [];
+  const tones: { frequency: number; delay?: number; length?: number; stop: jest.Mock }[] = [];
   const cancel = () => {};
   const port: AudioPort = {
     play: (sample, rate, delay) => {
@@ -15,12 +16,17 @@ function fakePort() {
       return cancel;
     },
     hold: () => cancel,
+    tone: (frequency, delay, length) => {
+      const stop = jest.fn();
+      tones.push({ frequency, delay, length, stop });
+      return stop;
+    },
     preload: () => {},
     prime: () => {},
     now: () => 0,
     latency: () => 0,
   };
-  return { port, calls, cancel };
+  return { port, calls, tones, cancel };
 }
 
 const keys = (instrument: string) => Object.keys(BANKS[instrument]).map(Number);
@@ -135,6 +141,69 @@ test("bankSamples holds every sample a note of the instrument's range or a click
 
 test('bankSample throws a RangeError for an instrument with no bank', () => {
   expect(() => bankSample('kazoo', 60)).toThrow(RangeError);
+});
+
+// A piano note sustained (session 115).
+test("a piano note given its length starts a tone of that length at its pitch, with the sample's delay; its cancel ends both", () => {
+  const { port, calls, tones } = fakePort();
+  const cancelled = jest.fn();
+  port.play = (sample, rate, delay) => {
+    calls.push([sample, rate, delay]);
+    return cancelled;
+  };
+  const cancel = playNote(port, 'piano', 61, 1.5, 4);
+  expect(calls).toEqual([[BANKS.piano[60], SEMITONE, 1.5]]);
+  expect(tones).toEqual([{ frequency: frequency(61), delay: 1.5, length: 4, stop: expect.any(Function) }]);
+  cancel();
+  expect(cancelled).toHaveBeenCalledTimes(1);
+  expect(tones[0].stop).toHaveBeenCalledTimes(1);
+});
+
+test('a mandolin or guitar note starts no tone, nor a piano note given no length (a tap)', () => {
+  const { port, calls, tones } = fakePort();
+  playNote(port, 'mandolin', 62, 0.5, 4);
+  playNote(port, 'guitar', 64, 0.5, 4);
+  playNote(port, 'piano', 60);
+  playNote(port, 'piano', 60, 1);
+  expect(calls).toHaveLength(4);
+  expect(tones).toEqual([]);
+});
+
+test("playNote and playClick through the app's port, its samples failing to decode, return a Cancel and throw nothing", async () => {
+  const unhandled = jest.fn();
+  process.on('unhandledRejection', unhandled);
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    await jest.isolateModulesAsync(async () => {
+      // A library whose every decode fails, as the phone's did for the 30 ms click (Demo 14's item 14).
+      jest.doMock('react-native-audio-api', () => {
+        const context = {
+          currentTime: 0,
+          state: 'running',
+          destination: {},
+          decodeAudioData: () => Promise.reject(new Error('Cannot decode audio data: unsupported or invalid audio format')),
+          createBufferSource: jest.fn(),
+        };
+        return { AudioContext: jest.fn(() => context), AudioManager: { setSystemOptions: jest.fn() }, context };
+      });
+      const { audioApiPort } = require('../src/audio/audioApiPort') as typeof import('../src/audio/audioApiPort');
+      const { playClick: click, playNote: note } = require('../src/audio/soundBank') as typeof import('../src/audio/soundBank');
+      const cancels = [note(audioApiPort, 'piano', 60), note(audioApiPort, 'mandolin', 62, 0.5), click(audioApiPort, true)];
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      for (const cancel of cancels) {
+        expect(typeof cancel).toBe('function');
+        expect(() => cancel()).not.toThrow();
+      }
+      const { context } = jest.requireMock('react-native-audio-api') as { context: { createBufferSource: jest.Mock } };
+      expect(context.createBufferSource).not.toHaveBeenCalled();
+    });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(unhandled).not.toHaveBeenCalled();
+  } finally {
+    process.off('unhandledRejection', unhandled);
+    warn.mockRestore();
+    jest.dontMock('react-native-audio-api');
+  }
 });
 
 // The click's file (session 114): the phone's decoder resamples without flushing its resampler at the end, so a

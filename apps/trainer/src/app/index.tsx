@@ -16,8 +16,6 @@ import {
   phraseSceneToSvg,
   piano,
   programPlaces,
-  rhythmGraph,
-  rhythmGraphSvg,
   songs,
   staffSpan,
   noteCombAt,
@@ -60,11 +58,8 @@ import { bankSamples, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
 import { metronomeSvg } from '@/icons/metronome';
 import {
-  BEAT_NUMBER_PIXELS,
-  GRAPH_SPACES,
   landscapeSemitonePixels,
   fittedSemitonePixels,
-  NUMBERS_ROW_PIXELS,
   semitonePixels,
   STAFF_SHARE,
   TWO_BAR_SHARE,
@@ -185,15 +180,15 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
  * The practice screen: the title, the banner (the series and its bars in
- * words), a strip with the instrument, the metronome and the bars, the group's measure with
- * its rhythm graph under it (none with Touch in portrait, session 95), the pass's instruction, the instrument's fingering picture
+ * words), a strip with the instrument, the metronome and the bars, the group's measure (its rhythm graph
+ * gone since session 115, the operator's choice), the pass's instruction, the instrument's fingering picture
  * (or, with Touch chosen, the NoteComb in portrait) marking the lit note in Listen and not
  * in Your turn, and the transport. A song after its series runs
  * whole on the tape, its melody alone, placed with the most notes on the pack's
  * staff, with a chip for the key. In a landscape window
  * (session 75) the same parts are laid out by layout/landscape.ts's regions,
  * as the mockup's frame 1 draws them: the chips, the place and the pass's
- * words on one top line, the measure and its graph, the fingering picture in
+ * words on one top line, the measure, the fingering picture in
  * the instrument's strip, and the transport a column down the right. Playing
  * in portrait (session 110, docs/planning/mockups/presentation-mode.svg) the
  * screen is one line, the series' short title, the pass and Pause, then the
@@ -247,7 +242,7 @@ export default function PracticeScreen() {
       ? stored.series
       : undefined,
   );
-  /** The beats of the pass heard so far, the rhythm graph's playhead; none before a pass is heard or out of one. */
+  /** The beats of the pass heard so far, a song's tape's playhead; none before a pass is heard or out of one. */
   const [clockPlayhead, setPlayhead] = useState<number | null>(null);
   /** The count-in digit at the playhead: the count heard and the beats since its click; none outside the count-in. */
   const [digit, setDigit] = useState<{ count: number; since: number } | null>(null);
@@ -285,8 +280,8 @@ export default function PracticeScreen() {
   const song = state.mode === 'program' && state.song ? songs.find((s) => s.id === state.song) : undefined;
   // A group of two bars, a series', or a song, is set closer and drawn wider than a bar, so it is drawn larger.
   const twoBars = phrase.bars.length > 1;
-  // With Touch in portrait the rhythm graph is not drawn, under the bars nor on a song's tape, and the transport is
-  // smaller, so the NoteComb has their room (session 95); the piano and the mandolin keep both, as landscape does.
+  // With Touch in portrait the transport is smaller, so the NoteComb has its room (session 95); the piano and the
+  // mandolin keep it, as landscape does. The rhythm graph, which Touch gave up first, is gone everywhere (session 115).
   const combRoom = touch && !wide;
   // The NoteComb (session 105), with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole width, as a keyboard is, its thirty hexagons each one real pitch, F#3 to
   // B5, the range every song is moved into (session 104). Its height is what the hexagons take at that width (the
@@ -299,7 +294,6 @@ export default function PracticeScreen() {
     () => comb && noteCombSvg(comb, notation, stored.touchFace, { key: phrase.key }),
     [comb, notation, stored.touchFace, phrase.key],
   );
-  const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
   const pass = practice(state);
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
@@ -333,7 +327,7 @@ export default function PracticeScreen() {
   const saysHow = state.status === 'touch' || (combRoom && stored.touchMode === 'guitar' && !pulledOnce);
   // Every staff is drawn at one scale, its pixels to a semitone, whatever its notation and wherever in the program: a
   // staff of one configuration is one height on a window, and a semitone one height in every configuration. Stopped in
-  // portrait (session 110), smaller only where the place's staff, its lines beyond the staff and its graph too, would
+  // portrait (session 110), smaller only where the place's staff and its lines beyond the staff would
   // not fit between the top lines and the instruction, the strip and the transport; playing, there is room.
   const unit = regions
     ? landscapeSemitonePixels(regions.staff, PAD)
@@ -347,9 +341,8 @@ export default function PracticeScreen() {
             (saysHow ? INSTRUCTION_PIXELS : 0) -
             (combRoom ? TRANSPORT_SMALL_PIXELS : TRANSPORT_PIXELS) -
             2 * PAD -
-            (touchXml ? column * aspect(touchXml) : fingeringWidth * aspect(fingering)) -
-            (combRoom ? 0 : NUMBERS_ROW_PIXELS),
-          phraseSemitones(notation, phrase) + (combRoom ? 0 : GRAPH_SPACES * notation.staff.semitonesPerStaffSpace),
+            (touchXml ? column * aspect(touchXml) : fingeringWidth * aspect(fingering)),
+          phraseSemitones(notation, phrase),
         );
   const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
   // The staff's spacing. A group's bars meet the share of the column they have by their spacing, set closer where they
@@ -368,9 +361,9 @@ export default function PracticeScreen() {
     return fitSpacing(units, base, (share * (column - 2 * PAD)) / unit);
   }, [notation, phrase, song, wide, twoBars, column, unit]);
   const measure = useMemo(
-    () => staffMeasure(notation, phrase, atUnit, !combRoom, true, spacing),
+    () => staffMeasure(notation, phrase, atUnit, true, spacing),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notation, phrase, unit, spacing, combRoom],
+    [notation, phrase, unit, spacing],
   );
 
   // The aids (session 91; session 114): In the key dims every hexagon off the key's scale, which still sound, in
@@ -533,7 +526,7 @@ export default function PracticeScreen() {
   const soundPass = (entries: Entry[], shift: number): Cancel[] =>
     entries.flatMap(({ sound, at }) =>
       sound?.kind === 'note'
-        ? [playNote(audioApiPort, instrument.id, sound.midi, at + shift)]
+        ? [playNote(audioApiPort, instrument.id, sound.midi, at + shift, sound.length)]
         : sound?.kind === 'click'
           ? [playClick(audioApiPort, sound.accent, at + shift)]
           : [],
@@ -541,7 +534,7 @@ export default function PracticeScreen() {
 
   // Run the current pass on the audio clock: every sound is started now at its time after the pass's start, and
   // each frame ticks the entries the clock has reached, less the output latency, so a head is lit when it is heard,
-  // and moves the rhythm graph's playhead to the same time.
+  // and moves a song's tape's playhead to the same time.
   useEffect(() => {
     setPlayhead(null);
     setDigit(null);
@@ -831,10 +824,8 @@ export default function PracticeScreen() {
       onStart={startSeries}
     />
   );
-  // A song: its melody on the tape, run past a fixed playhead, the count-in digit over the graph, or over the line
-  // where there is no graph.
+  // A song: its melody on the tape, run past a fixed playhead, the count-in digit over the line.
   const tapeWidth = regions ? regions.staff.width : column;
-  const digitBox = combRoom ? { top: 0, height: measure.height } : { top: measure.height, height: measure.graph.height };
   const songTape = song && (
     <View style={{ width: tapeWidth }}>
       <Tape
@@ -843,14 +834,12 @@ export default function PracticeScreen() {
         spacing={spacing}
         scale={unit}
         width={tapeWidth}
-        graphHeight={measure.graph.height}
-        numberSize={BEAT_NUMBER_PIXELS}
         playhead={playhead}
         cursor={state.head}
       />
       {digit && (
-        <View pointerEvents="none" style={[styles.graph, { top: digitBox.top }]}>
-          <CountInDigit {...digit} left={0} width={tapeWidth} height={digitBox.height} />
+        <View pointerEvents="none" style={styles.digitBox}>
+          <CountInDigit {...digit} left={0} width={tapeWidth} height={measure.height} />
         </View>
       )}
     </View>
@@ -869,27 +858,13 @@ export default function PracticeScreen() {
             {/* A head is lit in its note's time, in Listen and in Your turn. */}
             <SvgXml testID="measure" xml={measure.svg(state.head)} width={measure.width} height={measure.height} />
           </Pressable>
-          {/* With no graph (Touch in portrait), the count-in digit over the bars. */}
-          {combRoom && digit && (
-            <View pointerEvents="none" style={styles.graph}>
+          {/* The count-in digit over the bars. */}
+          {digit && (
+            <View pointerEvents="none" style={styles.digitBox}>
               <CountInDigit {...digit} left={0} width={measure.width} height={measure.height} />
             </View>
           )}
         </View>
-        {/* The rhythm graph under the bars, redrawn at each playhead as the pass is heard: its lit bars, ball and flash,
-            and the beat numbers carrying on the count-in digit's count, which is drawn over it. */}
-        {!combRoom && (
-          <View style={{ width: measure.width, height: measure.graph.height }}>
-            <SvgXml
-              testID="rhythm-graph"
-              xml={rhythmGraphSvg(graph, measure.graph.width, measure.graph.height, BEAT_NUMBER_PIXELS, playhead, measure.places)}
-              width={measure.graph.width}
-              height={measure.graph.height}
-              style={[styles.graph, { left: measure.graph.left }]}
-            />
-            {digit && <CountInDigit {...digit} {...measure.graph} />}
-          </View>
-        )}
       </View>
     </ScrollView>
   );
@@ -1078,7 +1053,7 @@ export default function PracticeScreen() {
         {title}
       </Text>
     );
-    const { topBar, staff, graph: graphRegion, instrument: strip, transport: side } = regions;
+    const { topBar, staff, instrument: strip, transport: side } = regions;
     // The one sheet and what is open in it: the menu, the instruments, the exercise's rows or the program's places.
     const [sheetTitle, sheetBody] = menuOpen
       ? ['Menu', menuList]
@@ -1111,9 +1086,9 @@ export default function PracticeScreen() {
                   {songChips}
                   {menuButton}
                 </ScrollView>
-                {/* The staff and its graph under it, or a song's tape. */}
+                {/* The staff, or a song's tape. */}
                 <ScrollView
-                  style={{ height: staff.height + graphRegion.height, flexGrow: 0 }}
+                  style={{ height: staff.height, flexGrow: 0 }}
                   contentContainerStyle={styles.stavesWide}>
                   {staves}
                 </ScrollView>
@@ -1463,7 +1438,7 @@ function ScaleCard({
   // clock, less the output latency, reaches it, as a pass's heads are; back on the tonic when the last note ends.
   useEffect(() => {
     const start = audioApiPort.now() + AUDIO_LEAD;
-    const sounds = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
+    const sounds = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start, e.duration));
     const last = events[events.length - 1];
     light(TONIC);
     const follow = () => {
@@ -1507,7 +1482,7 @@ function ScaleCard({
   const playTune = (events: typeof tunes[number]['events']) => {
     stopScale.current?.();
     stopTune();
-    tuneSounds.current = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
+    tuneSounds.current = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start, e.duration));
   };
   /** A tap on a note stops the scale and any tune playing, and lights the note and plays it. */
   const tap = (cursor: Cursor) => {
@@ -1619,16 +1594,6 @@ type Measure = {
   unit: number;
   /** The measure drawn with a band behind the cursor's heads, or with none. */
   svg: (cursor: Cursor | null) => string;
-  /**
-   * The rhythm graph's box under the measure, in pixels: from its first bar's start to its last bar line, its
-   * waveform GRAPH_SPACES staff spaces high and its beat numbers' row under it.
-   */
-  graph: { left: number; width: number; height: number };
-  /**
-   * Each note's and rest's onset in beats at its x in the graph's pixels: on its even beat in a bar set apart by
-   * time alone, as the graph has always drawn it; under its head or rest in a bar a short note has widened.
-   */
-  places: { beat: number; x: number }[];
   /** The note whose heads are nearest a tap this many pixels from the measure's left. */
   noteAt: (pixels: number) => Cursor;
 };
@@ -1638,14 +1603,12 @@ type Measure = {
  * them where it enables them, its notes centred in each bar unless not
  * `centred` and set apart at `spacing` (phraseScene's, 1 unless given),
  * drawn at the size `fit` gives for its aspect and its width in units, with
- * an outlined band behind the heads of the note at the cursor; `withGraph`,
- * with room for the rhythm graph's waveform under it.
+ * an outlined band behind the heads of the note at the cursor.
  */
 function staffMeasure(
   notation: Notation,
   phrase: Phrase,
   fit: (aspect: number, units: number) => { width: number; height: number },
-  withGraph = false,
   centred = true,
   spacing = 1,
 ): Measure {
@@ -1659,29 +1622,12 @@ function staffMeasure(
   const line = centred ? { ...moved, continuedRuns: continuedRuns(notation, moved) } : laid;
   const svg = phraseSceneToSvg({ lines: [line] }, notation);
   const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  const room = withGraph ? GRAPH_SPACES * space : 0;
-  const fitted = fit((h + room) / w, w);
+  const fitted = fit(h / w, w);
   const scale = fitted.width / w;
-  // The bars' width in pixels, from the first bar's start, after the clef and key signature, to the last bar line.
-  const barsWidth = (line.barLines.at(-1)! - lead) * scale;
-  // A bar whose notes are set apart by their time alone is graphed as before, its beats even; in a bar where short
-  // notes have widened their places (one, or all alike, as a bar of eighths), each onset is under its head or rest.
-  const beatWidth = barsWidth / (phrase.bars.length * phrase.time.beats);
-  const places = line.onsets.map((onset) => {
-    const bar = line.onsets.filter((o) => o.bar === onset.bar);
-    return { beat: onset.beat, x: byTime(bar, beatWidth / scale) ? onset.beat * beatWidth : (onset.x - lead) * scale };
-  });
   return {
     width: fitted.width,
     height: h * scale,
     unit: scale,
-    // The first bar starts after the clef and key signature; the last bar line ends the bars.
-    graph: {
-      left: (lead - left) * scale,
-      width: barsWidth,
-      height: withGraph ? room * scale + NUMBERS_ROW_PIXELS : 0,
-    },
-    places,
     svg: (cursor) => withBand(svg, line, cursor, space, y, h),
     noteAt: (px) => {
       const x = left + px / scale;
@@ -1731,15 +1677,6 @@ function fitSpacing(units: (spacing: number) => number, spacing: number, room: n
     else wide = mid;
   }
   return fits;
-}
-
-/**
- * True when a bar's onsets stand apart by their time alone, `perBeat` units a beat: no short note has widened its
- * place, nor all of them alike.
- */
-function byTime(bar: PhraseLine['onsets'], perBeat: number): boolean {
-  const [first] = bar;
-  return bar.every((o) => Math.abs(o.x - first.x - perBeat * (o.beat - first.beat)) < 1e-6 * Math.max(1, Math.abs(o.x)));
 }
 
 /** The line's SVG with an outlined, full-height band behind the cursor's heads, `pad` either side; with no cursor, none. */
@@ -1880,8 +1817,8 @@ const DIGIT_NARROW = 0.7;
 const DIGIT_SETTLE = 0.12;
 
 /**
- * The count-in digit: a single large, narrow numeral centred over the rhythm
- * graph's box (`left`, `width`, `height` in pixels), as high as the graph,
+ * The count-in digit: a single large, narrow numeral centred over the staff's
+ * box (`left`, `width`, `height` in pixels), as high as the staff,
  * popping on each count as its click is heard and fading as the bars begin.
  */
 function CountInDigit({
@@ -2001,7 +1938,7 @@ const styles = StyleSheet.create({
   fingering: { alignItems: 'center', paddingHorizontal: PAD },
   noteComb: { alignItems: 'center' },
   touchMarks: { position: 'absolute', left: 0, top: 0 },
-  graph: { position: 'absolute', top: 0 },
+  digitBox: { position: 'absolute', top: 0 },
   digit: {
     position: 'absolute',
     top: 0,

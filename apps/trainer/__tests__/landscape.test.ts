@@ -31,15 +31,17 @@ test.each([
 test.each([
   [640, 360],
   [800, 360],
-])('on %d by %d the top bar, staff, graph and strip run down the left and the transport down the right edge', (width, height) => {
-  const { topBar, staff, graph, instrument, transport } = landscapeRegions({ width, height });
+])('on %d by %d the top bar, staff and strip run down the left and the transport down the right edge', (width, height) => {
+  const regions = landscapeRegions({ width, height });
+  const { topBar, staff, instrument, transport } = regions;
+  // No rhythm graph's region since session 115: the staff has its room.
+  expect(Object.keys(regions).sort()).toEqual(['instrument', 'staff', 'topBar', 'transport']);
   expect(topBar.y).toBe(0);
   expect(topBar.y + topBar.height).toBeCloseTo(staff.y);
-  expect(staff.y + staff.height).toBeCloseTo(graph.y);
-  expect(graph.y + graph.height).toBeCloseTo(instrument.y);
+  expect(staff.y + staff.height).toBeCloseTo(instrument.y);
   expect(instrument.y + instrument.height).toBeCloseTo(height);
   expect(transport).toEqual({ x: width - TRANSPORT_PIXELS, y: 0, width: TRANSPORT_PIXELS, height });
-  // The staff is taller than the graph under it, and the strip two fifths of the height.
-  expect(staff.height).toBeGreaterThan(graph.height);
+  // The staff has what the top bar and the strip, two fifths of the height, leave.
   expect(instrument.height).toBeCloseTo(0.4 * height);
+  expect(staff.height).toBeCloseTo(height - topBar.height - instrument.height);
 });

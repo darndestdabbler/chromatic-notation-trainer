@@ -2498,7 +2498,29 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "d132adf3a7f1db4c15f06b0f8f7ca43f9cfba7f3",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.44.0",
+      "startCommit": "d132adf3a7f1db4c15f06b0f8f7ca43f9cfba7f3"
+    },
+    {
+      "number": 115,
+      "title": "A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback)",
+      "status": "in-progress",
+      "startedAt": "2026-12-14T17:06:41.667000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "4e176a8c24b81be6c2a3c64ac8be971d3dc32bc5",
       "frameworkVersion": "3.44.0",
       "verification": {
         "rounds": 1,
@@ -2506,15 +2528,6 @@
         "verifierProvider": "google",
         "transport": "api"
       }
-    },
-    {
-      "number": 115,
-      "title": "A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback)",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
     },
     {
       "number": 116,
@@ -2545,7 +2558,7 @@
     },
     {
       "number": 119,
-      "title": "The instruments' pictures, and the fretted strings (V14 S7)",
+      "title": "The ukulele, and the recorder's picture mocked up (V14 S7)",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,
@@ -2554,7 +2567,7 @@
     },
     {
       "number": 120,
-      "title": "The bowed strings (V14 S8)",
+      "title": "The soprano recorder, and the instrument list (V14 S8)",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,
@@ -2563,7 +2576,7 @@
     },
     {
       "number": 121,
-      "title": "The brass (V14 S9)",
+      "title": "Demo 15 (V14 S9)",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,
@@ -2572,7 +2585,7 @@
     },
     {
       "number": 122,
-      "title": "The woodwinds (V14 S10)",
+      "title": "Write V15's sessions from Demo 15's feedback",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,

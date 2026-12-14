@@ -16,8 +16,6 @@ import {
   piano,
   PRESSED_STROKE,
   programPlaces,
-  rhythmGraph as graphOfPhrase,
-  rhythmGraphSvg,
   scalePhrase,
   seriesGroups,
   songIn as songInCore,
@@ -56,10 +54,7 @@ import PracticeScreen, {
 import { PLAYHEAD_SHARE } from '../src/layout/Tape';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
 import {
-  BEAT_NUMBER_PIXELS,
-  GRAPH_SPACES,
   landscapeSemitonePixels,
-  NUMBERS_ROW_PIXELS,
   semitonePixels,
   STAFF_SHARE,
 } from '../src/layout/fitMeasure';
@@ -80,6 +75,8 @@ jest.mock('../src/audio/audioApiPort', () => ({
   audioApiPort: {
     play: jest.fn(),
     hold: jest.fn(),
+    // Each tone's Stop.
+    tone: jest.fn(() => jest.fn()),
     preload: jest.fn(),
     prime: jest.fn(),
     now: jest.fn(() => Date.now() / 1000),
@@ -303,32 +300,6 @@ type Drawn = { xml: string; width: number; height: number; style: object };
 /** The SVG drawn with a test ID, or none. */
 const drawnSvg = (testID: string) => screen.queryByTestId(testID)?.props as Drawn | undefined;
 
-/**
- * The rhythm graph under the measure: its box in pixels, its beat ticks' count, how many of its bars are lit,
- * whether its ball and a flash are drawn, and where its playhead is drawn in beats of its `beats` — the lit bars'
- * middle, or the ball — or none where neither is.
- */
-function rhythmGraph(beats: number) {
-  const { xml, width, height, style } = drawnSvg('rhythm-graph')!;
-  const { left } = StyleSheet.flatten(style) as { left: number };
-  const ticks = [...xml.matchAll(/class="tick"/g)].length;
-  const lit = [...xml.matchAll(/<rect class="lit" x="([^"]+)" y="[^"]+" width="([^"]+)"/g)].map(
-    (m) => Number(m[1]) + Number(m[2]) / 2,
-  );
-  const ball = xml.match(/<circle class="ball" cx="([^"]+)"/);
-  const at = lit.length > 0 ? lit.reduce((a, b) => a + b) / lit.length : ball ? Number(ball[1]) : null;
-  return {
-    left,
-    width,
-    height,
-    ticks,
-    lit: lit.length,
-    ball: ball !== null,
-    flash: xml.includes('class="flash"'),
-    playhead: at === null ? null : (at / width) * beats,
-  };
-}
-
 /** The count-in before every pass of a 4/4 group at 1x, in seconds: a full bar, a beat a second. */
 const IN = 4;
 /** A whole-note group's pass at 1x, in seconds: its count-in, then its bar. */
@@ -336,7 +307,7 @@ const PASS = IN + 4;
 /** Milliseconds from Play to when a beat of the bar is heard: the pass's lead, the count-in, then a second a beat at 1x. */
 const heard = (beat: number) => LEAD * 1000 + (IN + beat) * 1000;
 
-/** The count-in digit drawn over the rhythm graph, or none: its numeral, its opacity, and its box and alignment. */
+/** The count-in digit drawn over the staff, or none: its numeral, its opacity, and its box and alignment. */
 function digit() {
   const drawn = screen.queryByTestId('count-in');
   if (!drawn) return null;
@@ -350,14 +321,7 @@ function digit() {
   return { count: drawn.props.children as number, opacity, left, width, fontSize, textAlign };
 }
 
-/** The rhythm graph's dark beat number, from 1, or none. */
-function darkNumber() {
-  const { xml } = drawnSvg('rhythm-graph')!;
-  const now = xml.match(/<text class="number-now"[^>]*>(\d+)<\/text>/);
-  return now ? Number(now[1]) : null;
-}
-
-test('a whole-note group is one bar, its rhythm graph under it across the bar with a tick on each of its four beats and its end', async () => {
+test('a whole-note group is one bar, with no rhythm graph under it (session 115)', async () => {
   await renderPractice();
   const drawn = measure();
   expect(drawn.heads).toHaveLength(4);
@@ -366,34 +330,13 @@ test('a whole-note group is one bar, its rhythm graph under it across the bar wi
   const { width, height } = drawnSvg('measure')!;
   const [, , boxWidth, boxHeight] = drawn.xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(height / width).toBeCloseTo(boxHeight / boxWidth);
-  const graph = rhythmGraph(4);
-  // Stopped: the grid and the waveform, nothing lit, no ball and no flash.
-  expect(graph).toMatchObject({ ticks: 5, lit: 0, ball: false, flash: false, playhead: null });
-  expect(drawnSvg('rhythm-graph')!.xml).toMatch(/class="bar"/);
-  // The graph's box: GRAPH_SPACES staff spaces of waveform at the measure's scale over the beat numbers' row, the
-  // numbers BEAT_NUMBER_PIXELS high whatever the scale; lower than the measure.
-  const space = BUNDLED_PACKS[1].notation.staff.semitonesPerStaffSpace * drawn.scale;
-  expect(graph.height).toBeCloseTo(GRAPH_SPACES * space + NUMBERS_ROW_PIXELS);
-  expect(graph.height).toBeLessThan(height / 2);
-  const sizes = [...drawnSvg('rhythm-graph')!.xml.matchAll(/<text [^>]*font-size="([^"]+)"/g)].map((m) => Number(m[1]));
-  expect(sizes).toEqual([1, 2, 3, 4].map(() => BEAT_NUMBER_PIXELS));
-  // The waveform's baseline at the middle of the height above the numbers' row.
-  const baseline = Number(drawnSvg('rhythm-graph')!.xml.match(/<line class="baseline" [^>]*y1="([^"]+)"/)![1]);
-  expect(2 * baseline).toBeCloseTo(graph.height - NUMBERS_ROW_PIXELS, 2);
-  // Across the bar: every head over it, the graph within the measure's width.
-  for (const x of drawn.heads) {
-    const px = (x - drawn.left) * drawn.scale;
-    expect(px).toBeGreaterThan(graph.left);
-    expect(px).toBeLessThan(graph.left + graph.width);
-  }
-  expect(graph.left + graph.width).toBeLessThanOrEqual(width + 1e-6);
+  expect(drawnSvg('rhythm-graph')).toBeUndefined();
 });
 
 test("the whole scale's group is two bars of quarters side by side, its eight beats ticked; a tap reaches the second bar's notes", async () => {
   await renderQuarters();
   const drawn = measure();
   expect(drawn.heads).toHaveLength(8);
-  expect(rhythmGraph(8).ticks).toBe(9);
   expect(screen.getAllByTestId('measure')).toHaveLength(1);
   await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads.at(-1)! - drawn.left) * drawn.scale));
   expect(measure().highlighted).toEqual([drawn.heads.at(-1)]);
@@ -409,62 +352,7 @@ test('a group of four quarters of one pitch is one bar', async () => {
   expect(pressedKeys()).toEqual([64]);
 });
 
-test('with a fake audio clock, nothing is lit before the pass is heard, and the lit bars reach each beat on time', async () => {
-  await renderPractice();
-  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: false, playhead: null });
-  await press('Play');
-  expect(rhythmGraph(4).playhead).toBeNull();
-  // Within the pass's lead nothing is heard yet, so nothing is lit.
-  await advance(LEAD * 1000 - 20);
-  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: false, flash: false, playhead: null });
-  // Through the count-in the ball waits at the graph's start, nothing lit.
-  await advance(heard(-1) - (LEAD * 1000 - 20));
-  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, flash: false, playhead: 0 });
-  // A whole-note group at 1x: a beat a second, the lit bars at each beat within a frame and a bar of its time.
-  let elapsed = heard(-1);
-  for (const beat of [0, 1, 2, 3]) {
-    await advance(heard(beat) + 20 - elapsed);
-    elapsed = heard(beat) + 20;
-    const graph = rhythmGraph(4);
-    // The whole note sounds throughout: three bars lit, from its very start, and no ball.
-    expect(graph.lit).toBe(3);
-    expect(graph.ball).toBe(false);
-    expect(graph.playhead).toBeGreaterThanOrEqual(beat - 0.03);
-    expect(graph.playhead).toBeLessThan(beat + 0.07);
-    // The flash at the note's start, faded a beat later.
-    expect(graph.flash).toBe(beat === 0);
-  }
-});
-
-test('the lit bars start again from the left at each pass, in Listen and in Your turn, and nothing is lit when paused', async () => {
-  await renderPractice();
-  await press('Play');
-  await advance(heard(3.5));
-  expect(rhythmGraph(4).playhead).toBeGreaterThan(3);
-  expect(instruction().props.children).toBe('Listen');
-  // Into Your turn: once the screen has rendered the pass, the ball waits at the start through its count-in.
-  await advance(500);
-  await advance(LATE);
-  expect(instruction().props.children).toBe('Your turn');
-  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, playhead: 0 });
-  // Then the lit bars from the bar's start, the note's start flashing.
-  await advance(IN * 1000);
-  expect(rhythmGraph(4).playhead).toBeLessThan(0.1);
-  expect(rhythmGraph(4).flash).toBe(true);
-  await advance(2000);
-  expect(rhythmGraph(4).playhead).toBeGreaterThan(1.9);
-  expect(rhythmGraph(4).playhead).toBeLessThan(2.2);
-  expect(rhythmGraph(4).lit).toBe(3);
-  // And again into the next Listen, a pass after Your turn began.
-  await advance(2000 - LATE);
-  await advance(LATE);
-  expect(instruction().props.children).toBe('Listen');
-  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, playhead: 0 });
-  await press('Pause');
-  expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: false, flash: false, playhead: null });
-});
-
-test('the count-in digit counts 1 to 4 before each pass, silent with the Metronome off, the ball waiting, then the beat numbers count on', async () => {
+test('the count-in digit counts 1 to 4 over the staff before each pass, silent with the Metronome off, and fades as the bar begins', async () => {
   await renderPractice();
   const { heads } = measure();
   expect(digit()).toBeNull();
@@ -482,31 +370,26 @@ test('the count-in digit counts 1 to 4 before each pass, silent with the Metrono
   };
   for (const [pass, phase] of ['Listen', 'Your turn'].entries()) {
     const shift = pass * PASS * 1000;
-    // Each count on its beat, popping, the ball at the graph's start, no head lit and no beat number dark.
+    // Each count on its beat, popping, no head lit.
     for (const count of [1, 2, 3, 4]) {
       // A pass begins in the frame after the one that ends the pass before, once the screen has rendered it.
       await to(shift + heard(count - 1 - IN) + 20);
       await to(shift + heard(count - 1 - IN) + 40);
       expect(instruction().props.children).toBe(phase);
       expect(digit()).toMatchObject({ count, opacity: 1 });
-      // Centred over the rhythm graph, as high as it is.
-      const graph = rhythmGraph(4);
-      expect(digit()).toMatchObject({ left: graph.left, width: graph.width, fontSize: graph.height, textAlign: 'center' });
-      expect(rhythmGraph(4)).toMatchObject({ lit: 0, ball: true, playhead: 0 });
-      expect(darkNumber()).toBeNull();
+      // Centred over the staff, as high as it is.
+      const staff = drawnSvg('measure')!;
+      expect(digit()).toMatchObject({ left: 0, width: staff.width, fontSize: staff.height, textAlign: 'center' });
       expect(measure().highlighted).toEqual([]);
     }
-    // As the bar begins the digit fades, and the beat numbers take up the count from the bar's first beat.
+    // As the bar begins the digit fades, the bar's note lit.
     await to(shift + heard(0) + 100);
     expect(digit()!.count).toBe(4);
     expect(digit()!.opacity).toBeLessThan(1);
-    expect(darkNumber()).toBe(1);
     expect(measure().highlighted).toEqual(heads);
     await to(shift + heard(1) + 40);
     expect(digit()).toBeNull();
-    expect(darkNumber()).toBe(2);
-    await to(shift + heard(3) + 20);
-    expect(darkNumber()).toBe(4);
+    expect(drawnSvg('rhythm-graph')).toBeUndefined();
   }
 });
 
@@ -529,7 +412,6 @@ test('Next mid-count-in moves to the next group, silencing the count-in, and cou
     expect(rounded(play.mock.calls)).toEqual([...passCalls(first), ...passCalls(after(first), PASS)]);
     await advance(heard(-IN) + 20);
     expect(digit()).toMatchObject({ count: 1 });
-    expect(rhythmGraph(4)).toMatchObject({ ball: true, playhead: 0 });
   });
 });
 
@@ -680,10 +562,9 @@ test('a lead-in of two beats kept is where the screen starts: each pass counts i
   // No click in either pass: only Listen's note, two beats in.
   expect([two, after(two)].flatMap((state) => timeline(state, piano, RANGE).filter((e) => e.sound?.kind === 'click'))).toEqual([]);
   expect(rounded(play.mock.calls).map(([, , at]) => at)).toEqual([2]);
-  // The digit counts 3, then 4, the ball waiting, and is gone once the bar is under way.
+  // The digit counts 3, then 4, and is gone once the bar is under way.
   await advance(LEAD * 1000 + 40);
   expect(digit()!.count).toBe(3);
-  expect(rhythmGraph(4)).toMatchObject({ ball: true, playhead: 0 });
   await advance(1000);
   expect(digit()!.count).toBe(4);
   await advance(2000);
@@ -1110,7 +991,6 @@ test('a tap on a note mid-pass goes into Manual Touch: the pass stops, the note 
   expect(button('Listen')).toBeTruthy();
   expect(measure().highlighted).toEqual([drawn.heads[5]]);
   expect(digit()).toBeNull();
-  expect(rhythmGraph(8)).toMatchObject({ lit: 0, ball: false, playhead: null });
   expect(button('Play')).toBeTruthy();
   // Another note, before it in the bars: it sounds and is lit, and nothing else plays.
   play.mockClear();
@@ -1217,10 +1097,10 @@ test.each(['piano', 'mandolin'] as const)(
     // The key lesson before series 1: its scale and tunes, the metronome and the fingering.
     await render(<PracticeScreen />);
     check();
-    // Series 1's staff and rhythm graph.
+    // Series 1's staff.
     await press('Start series 1');
     check();
-    // A song's tape: its line and its graph.
+    // A song's tape: its line.
     await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 0 }));
     check();
     expect([...seen].sort()).toEqual(
@@ -1230,9 +1110,7 @@ test.each(['piano', 'mandolin'] as const)(
         'lesson-tune',
         'measure',
         'metronome',
-        'rhythm-graph',
         'scale-card',
-        'tape-graph',
         'tape-line',
         'transport-back',
         'transport-listen',
@@ -1392,75 +1270,18 @@ test("on a 360 by 640 phone series 4's bar is drawn within a tenth of its size b
   await act(() => Dimensions.set(before));
 });
 
-test("on a 360 by 640 phone series 18's sixteenths are drawn at series 4's scale, the graph's lit bars under each note's head", async () => {
+test("on a 360 by 640 phone series 18's sixteenths are drawn at series 4's scale", async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
   Dimensions.set({ window: phone, screen: phone });
-  /** The lit bars' middle in the graph, at each note's onset as it is heard, against its first head there: both in the graph's pixels. */
-  const litUnderHeads = async (phrase: Phrase) => {
-    const drawn = measure();
-    const graph = rhythmGraph(4);
-    const headsOf = headsOfNote(drawn, phrase);
-    const bar = phrase.bars[0];
-    const at = onsets(bar);
-    const rows: { lit: number; head: number; next: number }[] = [];
-    await press('Play');
-    let elapsed = 0;
-    for (const [i, n] of bar.entries()) {
-      await advance(heard(at[i]) + 20 - elapsed);
-      elapsed = heard(at[i]) + 20;
-      if (!n.pitch) continue;
-      const lit = [...drawnSvg('rhythm-graph')!.xml.matchAll(/<rect class="lit" x="([^"]+)" y="[^"]+" width="([^"]+)"/g)].map(
-        (m) => Number(m[1]) + Number(m[2]) / 2,
-      );
-      const px = (x: number) => (x - drawn.left) * drawn.scale - graph.left;
-      const next = i + 1 < bar.length ? at[i + 1] : 4;
-      rows.push({
-        lit: lit.reduce((a, b) => a + b) / lit.length,
-        head: px(headsOf(i)[0]),
-        next: i + 1 < bar.length && bar[i + 1].pitch ? px(headsOf(i + 1)[0]) : graph.width * (next / 4),
-      });
-    }
-    await press('Pause');
-    return { scale: drawn.scale, drawn, graph, rows };
-  };
-
   await act(() => settings.update({ series: 4, group: 0 }));
   await renderPractice();
-  const firstBar = { ...fixedExercise(4), bars: [fixedExercise(4).bars[0]] };
-  // Series 4's graph as before: its beats even, as with no places given.
-  const stopped = drawnSvg('rhythm-graph')!;
-  expect(stopped.xml).toBe(rhythmGraphSvg(graphOfPhrase(firstBar), stopped.width, stopped.height, BEAT_NUMBER_PIXELS, null));
-  const quarters = await litUnderHeads(firstBar);
+  const quarters = measure().scale;
   await screen.unmount();
-
-  const { phrase } = await laterSeriesWhere(18, (bar) => bar.slice(0, 4).every((n) => n.base === 16));
+  await laterSeriesWhere(18, (bar) => bar.slice(0, 4).every((n) => n.base === 16));
   await renderPractice();
-  const sixteenths = await litUnderHeads(phrase);
-
-  // Drawn at series 4's scale: the staff is one height at every place.
-  expect(sixteenths.scale).toBeCloseTo(quarters.scale, 6);
-  // Every head within its bar: over the graph, which runs from the bar's start to its bar line.
-  for (const x of sixteenths.drawn.heads) {
-    const px = (x - sixteenths.drawn.left) * sixteenths.drawn.scale;
-    expect(px).toBeGreaterThan(sixteenths.graph.left);
-    expect(px).toBeLessThan(sixteenths.graph.left + sixteenths.graph.width);
-  }
-  // At each sixteenth's attack the lit bars are under it, within its own stretch: past halfway from the note before's
-  // head, short of the next note's. Even beats would put the later sixteenths' lit bars a sixteenth or more early.
-  expect(sixteenths.rows.length).toBeGreaterThanOrEqual(4);
-  for (const { lit, head, next } of sixteenths.rows.slice(0, 4)) {
-    expect(lit).toBeGreaterThan(head - (next - head) / 2);
-    expect(lit).toBeLessThan(next);
-  }
-  // In the bar its sixteenths widen, the graph's beats are under the heads: beat 0's tick under the first sixteenth,
-  // beat ½'s under the third, beat 1's under the first quarter.
-  const { xml } = drawnSvg('rhythm-graph')!;
-  const ticks = (kind: string) => [...xml.matchAll(new RegExp(`<line class="${kind}" x1="([^"]+)"`, 'g'))].map((m) => Number(m[1]));
-  const [head0, head2, head4] = [0, 2, 4].map((i) => sixteenths.rows[i].head);
-  expect(ticks('tick')[0]).toBeCloseTo(head0, 1);
-  expect(ticks('half-tick')[0]).toBeCloseTo(head2, 1);
-  expect(ticks('tick')[1]).toBeCloseTo(head4, 1);
+  // The staff is one height at every place.
+  expect(measure().scale).toBeCloseTo(quarters, 6);
   await act(() => Dimensions.set(before));
 });
 
@@ -1898,10 +1719,10 @@ test('a scale of eight exactly as wide as the card is one bar; a pixel wider, tw
   const [kite, oval4] = BUNDLED_PACKS;
   await act(() => packs.choose(kite));
   // On the Kite staff, whose units are whole: the scale's one bar is 118 wide. A window this short is landscape (session
-  // 75): at 880/3 high the staff region is 108 high, the tallest one-staff place's 36 semitones at 3 pixels, so a
-  // semitone is 3 pixels and the scale's bar 354; in landscape the card fills the window (session 76), so a window 386
-  // wide makes a card 354 wide.
-  const height = 880 / 3;
+  // 75): at 700/3 high the staff region, all the top bar and the strip leave since the rhythm graph went (session 115),
+  // is 108 high, the tallest one-staff place's 36 semitones at 3 pixels, so a semitone is 3 pixels and the scale's bar
+  // 354; in landscape the card fills the window (session 76), so a window 386 wide makes a card 354 wide.
+  const height = 700 / 3;
   for (const width of [386, 385]) expect(landscapeSemitonePixels(landscapeRegions({ width, height }).staff, 16)).toBeCloseTo(3);
   for (const [width, bars] of [
     [386, 1],
@@ -2105,13 +1926,6 @@ const bandLit = () => screen.queryByTestId('tape-band') !== null;
 /** The tape's offset, in pixels: how far the strip is moved left of where it starts. */
 const tapeOffset = () =>
   (StyleSheet.flatten(screen.getByTestId('tape-strip').props.style).transform as { translateX: number }[])[0].translateX;
-/** The tape's graph: its box in pixels from the line's left, and its cue ticks' x, if it has any. */
-function tapeGraph() {
-  const { xml, width, height, style } = drawnSvg('tape-graph')!;
-  const { marginLeft } = StyleSheet.flatten(style) as { marginLeft: number };
-  const cues = [...xml.matchAll(/<line class="cue" x1="([^"]+)"/g)].map((m) => Number(m[1]));
-  return { left: marginLeft, width, height, cues, ticks: [...xml.matchAll(/class="tick"/g)].length };
-}
 /** The staves and labels the screen draws: a song's tape line alone, a series' measure alone. */
 const staves = () =>
   screen.queryAllByTestId(/^(melody|melody-label|measure|measure-label|tape-line)$/).map((d) => d.props.testID as string);
@@ -2129,10 +1943,8 @@ test("next from series 3's last bar shows Frère Jacques whole on the tape, its 
   const { phrase } = songIn();
   const line = measure('tape-line');
   expect(line.heads).toHaveLength(phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads.length);
-  // The graph under it across the song's 32 beats, with no cue ticks: no voice is under the melody.
-  const graph = tapeGraph();
-  expect(graph.ticks).toBe(SONG_BEATS + 1);
-  expect(graph.cues).toEqual([]);
+  // No rhythm graph under it (session 115).
+  expect(drawnSvg('tape-graph')).toBeUndefined();
   // A series shows no tape and no chips.
   await act(() => settings.update({ series: 3, song: null, group: 7 }));
   expect(screen.getByText('Series 3 · bar 8 of 8')).toBeTruthy();
@@ -2323,8 +2135,8 @@ test.each(songs.flatMap((song) => [piano, mandolin].map((instrument) => [song.ti
       where,
       heads: phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads.length,
     });
-    // No cue ticks: no voice is under the melody.
-    expect({ where, cues: tapeGraph().cues }).toEqual({ where, cues: [] });
+    // No rhythm graph under it (session 115).
+    expect({ where, graph: drawnSvg('tape-graph') }).toEqual({ where, graph: undefined });
     play.mockClear();
     await press('Play');
     // The melody sounds in Listen, every note to the song's end; Your turn sounds nothing.
@@ -2380,8 +2192,8 @@ function staffHeight(drawn: ReturnType<typeof measure>) {
 // The guard: every place of the program, walked from programPlaces() so a series or song added later
 // is held too, in each of the four bundled notations. Every staff of a notation, a song's on the tape too, is drawn
 // one height at every place, Kite 4-369's and Oval-4-369's (both 3-6-9) the same height, and a semitone one height,
-// within a tenth, in all four; each head between its own bar lines, and the rhythm graph under the bars, from the
-// first bar's start to the last bar line, so its lit bars fall under their heads.
+// within a tenth, in all four; each head between its own bar lines, the first bar's from its start after the clef and
+// key signature.
 test.each(
   [
     { width: 360, height: 640 },
@@ -2417,9 +2229,8 @@ test.each(
           const drawn = place.song ? measure('tape-line') : measure();
           expect({ where, staves: staves() }).toEqual({ where, staves: [place.song ? 'tape-line' : 'measure'] });
           const lines = barLinesOf(drawn);
-          const graph = place.song ? tapeGraph() : rhythmGraph(4);
-          // The graph under the bars: from the first bar's start, after the clef and key signature, to the last bar line.
-          expect({ where, end: graph.left + graph.width }).toMatchObject({ where, end: expect.closeTo(lines.at(-1)!, 1) });
+          // The first bar's start, after the clef and key signature, in the drawing's pixels.
+          const start = (signatureRoom(phrase, pack.notation) - drawn.left) * drawn.scale;
           heights.get(id)!.push(staffHeight(drawn));
           semitones.get(id)!.push(drawn.scale);
           const heads = phraseScene(pack.notation, phrase, Infinity).lines[0].heads;
@@ -2427,7 +2238,7 @@ test.each(
           drawn.heads.forEach((x, k) => {
             const at = (x - drawn.left) * drawn.scale;
             const bar = heads[k].bar;
-            const [from, to] = [bar === 0 ? graph.left : lines[bar - 1], lines[bar]];
+            const [from, to] = [bar === 0 ? start : lines[bar - 1], lines[bar]];
             expect({ where, at, inBar: at > from && at < to }).toMatchObject({ where, inBar: true });
           });
         }
@@ -2817,7 +2628,7 @@ function headsOfNote(drawn: ReturnType<typeof measure>, phrase: Phrase) {
 /** A rest after a note, with a note after it. */
 const midRest = (bar: Note[]) => bar.findIndex((n, i) => n.pitch === null && i > 0 && bar[i - 1].pitch !== null && i < bar.length - 1);
 
-test("on series 16 Play lights each note's heads as it is heard and nothing through a rest, the graph's ball crossing it", async () => {
+test("on series 16 Play lights each note's heads as it is heard and nothing through a rest", async () => {
   const { phrase } = await laterSeriesWhere(16, (bar) => midRest(bar) >= 0);
   await renderPractice();
   const bar = phrase.bars[0];
@@ -2837,14 +2648,10 @@ test("on series 16 Play lights each note's heads as it is heard and nothing thro
       expect(measure().highlighted).toEqual(headsOf(i));
       continue;
     }
-    // Through the rest nothing is lit, and the ball runs on across its beats.
+    // Through the rest nothing is lit.
     for (const beat of [at[i], (at[i] + end) / 2, end - 0.1]) {
       if (beat > at[i]) await to(beat);
       expect(measure().highlighted).toEqual([]);
-      const graph = rhythmGraph(4);
-      expect(graph).toMatchObject({ lit: 0, ball: true });
-      expect(graph.playhead).toBeGreaterThanOrEqual(beat - 0.03);
-      expect(graph.playhead).toBeLessThan(beat + 0.07);
     }
   }
 });
@@ -2957,37 +2764,69 @@ const transportPadding = () => {
   return (StyleSheet.flatten(view!.props.style) as { paddingVertical: number }).paddingVertical;
 };
 
-test('with Touch in portrait no rhythm graph is drawn under the bars and the transport is smaller; with the piano and the mandolin both are as before', async () => {
-  for (const [instrument, graph] of [['touch', false], ['piano', true], ['mandolin', true]] as const) {
+// The rhythm graph removed everywhere (session 115, the operator's choice of session 112).
+test.each([PORTRAIT, LANDSCAPE])(
+  'on a %o window no rhythm graph is drawn under the bars with the piano, the mandolin or Touch',
+  async (window) => {
+    for (const instrument of ['piano', 'mandolin', 'touch'] as const) {
+      await onWindow(window, async () => {
+        await act(() => settings.update({ instrument }));
+        await renderPractice();
+        expect({ instrument, measure: drawnSvg('measure') !== undefined }).toEqual({ instrument, measure: true });
+        expect({ instrument, graph: drawnSvg('rhythm-graph') }).toEqual({ instrument, graph: undefined });
+        await screen.unmount();
+      });
+    }
+  },
+);
+
+test('with Touch in portrait the transport is smaller; with the piano and the mandolin it is as before', async () => {
+  for (const [instrument, large] of [['touch', false], ['piano', true], ['mandolin', true]] as const) {
     await onWindow(PORTRAIT, async () => {
       await act(() => settings.update({ instrument }));
       await renderPractice();
       expect(drawnSvg('measure')).toBeDefined();
-      expect(drawnSvg('rhythm-graph') !== undefined).toBe(graph);
-      expect(transportRound('Next')).toEqual(graph ? { width: 48, height: 48 } : { width: 40, height: 40 });
-      expect(transportRound('Play')).toEqual(graph ? { width: 64, height: 64 } : { width: 52, height: 52 });
-      expect(transportPadding()).toBe(graph ? 12 : 6);
+      expect(transportRound('Next')).toEqual(large ? { width: 48, height: 48 } : { width: 40, height: 40 });
+      expect(transportRound('Play')).toEqual(large ? { width: 64, height: 64 } : { width: 52, height: 52 });
+      expect(transportPadding()).toBe(large ? 12 : 6);
       await screen.unmount();
     });
   }
 });
 
-test("with Touch in portrait a song's tape draws its line alone, no graph; with the piano its graph is drawn, with no cue ticks", async () => {
-  for (const [instrument, graph] of [['touch', false], ['piano', true]] as const) {
+test("a song's tape draws its line alone, no graph and no ball, with the piano, the mandolin or Touch", async () => {
+  for (const instrument of ['piano', 'mandolin', 'touch'] as const) {
     await onWindow(PORTRAIT, async () => {
       await act(() => settings.update({ instrument, song: null }));
       await renderSong();
-      expect(staves()).toEqual(['tape-line']);
-      expect(drawnSvg('tape-graph') !== undefined).toBe(graph);
-      if (graph) expect(tapeGraph().cues).toEqual([]);
+      expect({ instrument, staves: staves() }).toEqual({ instrument, staves: ['tape-line'] });
+      expect({ instrument, graph: drawnSvg('tape-graph') }).toEqual({ instrument, graph: undefined });
+      await press('Play');
+      await advance(heard(1));
+      expect({ instrument, ball: screen.queryByTestId('tape-ball') }).toEqual({ instrument, ball: null });
       await screen.unmount();
     });
   }
 });
 
-test('with Touch in portrait the count-in digit counts 1 to 4 over the bars, as high as the staff', async () => {
+test("a song's count-in digit counts over the tape's line, as high as the line, with the piano and with Touch", async () => {
+  for (const instrument of ['piano', 'touch'] as const) {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument, song: null }));
+      await renderSong();
+      await press('Play');
+      await advance(heard(-IN) + 40);
+      const line = drawnSvg('tape-line')!;
+      expect({ instrument, digit: digit() }).toMatchObject({ instrument, digit: { count: 1, left: 0, textAlign: 'center' } });
+      expect(digit()!.fontSize).toBeCloseTo(line.height, 6);
+      await screen.unmount();
+    });
+  }
+});
+
+test.each(['touch', 'piano', 'mandolin'] as const)('with %s in portrait the count-in digit counts 1 to 4 over the bars, as high as the staff', async (instrument) => {
   await onWindow(PORTRAIT, async () => {
-    await act(() => settings.update({ instrument: 'touch' }));
+    await act(() => settings.update({ instrument }));
     await renderPractice();
     expect(digit()).toBeNull();
     await press('Play');
@@ -3043,7 +2882,7 @@ function withGap(element: ReturnType<typeof button>) {
 
 /**
  * The portrait screen's height by its styles' own sizes: the description line, the chips' line, the staff with its
- * padding and graph (or the song's tape), the instruction, the NoteComb or the fingering picture, and the transport.
+ * padding (or the song's tape), the instruction, the NoteComb or the fingering picture, and the transport.
  */
 function portraitHeight() {
   const description = sized(screen.getByTestId('description').props.style).height!;
@@ -3057,15 +2896,15 @@ function portraitHeight() {
   return description + chips + staffHeightOnScreen() + instruction + strip + transport;
 }
 
-/** The staff on the screen with its padding and graph, or the song's tape. */
+/** The staff on the screen with its padding, or the song's tape. */
 function staffHeightOnScreen() {
   const tape = screen.queryByTestId('tape');
   if (tape) return sized(tape.props.style).height!;
   const box = sized(screen.getByTestId('measure-box').props.style);
-  return 2 * (box.paddingVertical ?? box.padding ?? 0) + drawnSvg('measure')!.height + (drawnSvg('rhythm-graph')?.height ?? 0);
+  return 2 * (box.paddingVertical ?? box.padding ?? 0) + drawnSvg('measure')!.height;
 }
 
-/** The portrait screen's height playing (session 110): the one line, the staff with its padding and graph or the tape, and the strip. */
+/** The portrait screen's height playing (session 110): the one line, the staff with its padding or the tape, and the strip. */
 function playingHeight() {
   const line = sized(screen.getByTestId('playing-line').props.style).height!;
   return line + staffHeightOnScreen() + (drawnSvg('touch') ?? drawnSvg('fingering'))!.height;
@@ -3887,8 +3726,8 @@ test('in an adaptive Your turn a tune played note by note at any pace reaches it
     await adaptiveTurn();
     const scale = SCALE();
     expect(scale).toEqual([60, 62, 64, 65, 67, 69, 71, 72]);
-    // No clock: however long it waits, the first note stays lit, with no count-in and nothing sounded. With Touch in
-    // portrait there is no rhythm graph (session 95): the lit head is the playhead.
+    // No clock: however long it waits, the first note stays lit, with no count-in and nothing sounded. There is no
+    // rhythm graph (session 115): the lit head is the playhead.
     await advance(30_000);
     expect(litHead()).toBe(0);
     expect(digit()).toBeNull();

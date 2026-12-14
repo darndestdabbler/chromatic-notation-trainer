@@ -76,8 +76,8 @@ export interface PassEvents {
  * count-in of `leadIn` beats, counted as the bar's last beats (in 4/4,
  * 1 2 3 4 or 3 4), then the bars. With `click` on, every beat clicks, the
  * count-in's and the bars'; with it off nothing clicks, and the count-in's
- * beats still come before the bars. The beats are shown by the rhythm graph
- * (notation/rhythmGraph.ts), which replaces the beat markers.
+ * beats still come before the bars. No beat markers: the beats are counted
+ * in and, with the click on, clicked.
  */
 export function passEvents(
   phrase: Phrase,
