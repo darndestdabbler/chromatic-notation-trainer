@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 097 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 097 transcript</h1>
+<p class="stamp">Rendered 2026-12-09T09:42:53.499Z by dabbler-ai-router 3.42.2 at d3c60861eca9ff7ced2fa61c0d71800917979567.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-09T03:22:23.078-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 97: The pack's lines as the pack draws them (V12 S3, from the operator's consultation)</h3>
+<p>The operator (2026-12-08): the PitchOct must show the heads faithfully, its ledgers drawn as the imported configuration says. The session was planned to read the staff's and ledgers' <code>lineDefaults</code> and <code>lineOverrides</code>, which Kite-4-369 and Oval-4-369 carry (staff lines at <code>thicknessPct</code> 20, ledgers at 40 with <code>widthMultiplier</code> 2 and <code>roundedEnds</code>). Planning it found them retired: the Configurator retired those settings in 1.1.0 (its session 34), and at v1.1.0 and v1.2.0, the tags the packs are built with, its CHANGELOG says none of them is read, its preview draws ledgers 0.2 staff spaces thick and 1.5 head widths long (<code>cnb-ledger-set.js</code>), its export writes no line settings, and the engine leaves LilyPond's defaults. The core's <code>svg.ts</code> and the PitchOct already draw exactly so; the two packs carry the fields only as leftovers. The operator chose (2026-12-09) to confirm and record that, not to draw the leftover fields (*The Real Staff PitchOct* in <code>docs/planning/solution-plan.md</code>).</p>
+<ol><li>Register.</li><li>Core <code>packages/core/src/pack/notation.ts</code>: its header comment and the <code>Staff</code> and <code>Ledgers</code> types say the four retired settings are not read. No code change. Test in <code>packages/core/test/pack/notation.test.ts</code> (suite <code>core-unit</code>): Kite-4-369's config, which carries them, loads to the same Notation as without them, and a malformed value in them is not refused.</li><li>Core <code>packages/core/src/notation/svg.ts</code>: its header comment says a pack's retired line settings are not drawn, so every pack's lines are the engine's. No drawing change. Test in <code>packages/core/test/notation/svg.test.ts</code> (suite <code>core-unit</code>): Kite-4-369's staff lines 0.1 staff spaces thick and its ledgers 0.2 thick and 1.5 head widths long, black, without round caps, in a scene and in a phrase.</li><li>The finding recorded here and in *The Real Staff PitchOct* in <code>docs/planning/solution-plan.md</code>.</li></ol>
+<h2>Work Plan</h2>
+<p>Session 97 set out to read the packs' staff and ledger <code>lineDefaults</code> and <code>lineOverrides</code> and draw lines from them, but the Configurator retired those settings in 1.1.0 (its session 34): at v1.1.0 and v1.2.0, the tags the packs are built with, its CHANGELOG lists them as retired and not read, its preview draws ledgers at the engine's defaults (cnb-ledger-set.js: 0.2 staff spaces thick, 1.5 head widths long), its LilyPond export writes no line settings, and the engine leaves LilyPond's defaults, which is exactly how the core's svg.ts and the PitchOct already draw. Kite-4-369 and Oval-4-369 carry the old fields only as leftovers of configs saved before the retirement. The operator chose (2026-12-09) to confirm and record rather than change the drawing: the loader's doc comments name the retired fields and why they are not read, with a test that a pack carrying them loads exactly as one without; svg.ts's comment says the same, with a test that Kite-4-369's lines and ledgers draw at the engine's defaults despite its leftover settings; and the solution plan and this session's section of the session plan record the finding in place of the planned reading.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/47e504d0410759b1c45419f6200ca2c4c7e340bf"><code>47e504d0410759b1c45419f6200ca2c4c7e340bf</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Core loader retired lines</td><td><p>In packages/core/src/pack/notation.ts, say in the file's header comment and on the Staff and Ledgers interfaces that <code>staff.lineDefaults</code>, <code>staff.lineOverrides</code>, <code>ledgers.lineDefaults</code> and <code>ledgers.lineOverrides</code> are retired in the Configurator since 1.1.0 (its session 34) and not read: lines are drawn at the engine's defaults (svg.ts). No code change. In packages/core/test/pack/notation.test.ts add a test that Kite-4-369's config, which carries them, loads to the same Notation as the same config with them removed, and that a malformed value in them is not refused.</p></td><td><span class="mono">packages/core/src/pack/notation.ts</span><br><span class="mono">packages/core/test/pack/notation.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/pack/notation.test.ts</code></td><td>yes</td></tr>
+<tr><td>Core svg engine lines</td><td><p>In packages/core/src/notation/svg.ts, add to the header comment that a pack's retired line settings are not read, so every pack's lines are drawn at these defaults, as the Configurator's preview and the engine draw them. No drawing change. In packages/core/test/notation/svg.test.ts add a test that Kite-4-369, whose config carries leftover line settings (staff thicknessPct 20; ledgers thicknessPct 40, widthMultiplier 2, roundedEnds), draws its staff lines 0.1 staff spaces thick and its ledgers 0.2 thick and 1.5 head widths long, in black, with no round caps, in a scene and in a phrase.</p></td><td><span class="mono">packages/core/src/notation/svg.ts</span><br><span class="mono">packages/core/test/notation/svg.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/notation/svg.test.ts</code></td><td>yes</td></tr>
+<tr><td>Plan record finding</td><td><p>Record the finding. In docs/planning/solution-plan.md, under The Real Staff PitchOct, amend the operator's decision about the ledgers and lines and the Session 97 bullet: the Configurator retired the line settings in 1.1.0, the core already draws as the Configurator's preview and the engine do, and the operator chose on 2026-12-09 to confirm and record that rather than draw the leftover fields. In docs/sessions/session-plan.md, rewrite Session 97's section to the work this session does, keeping its heading.</p></td><td><span class="mono">docs/planning/solution-plan.md</span><br><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const fs=require('fs');for(const f of ['docs/planning/solution-plan.md','docs/sessions/session-plan.md']){if(!/retired/.test(fs.readFileSync(f,'utf8').split('### Session 98')[0].split('Session 97').slice(1).join('')))throw new Error(f+': no retired line settings recorded for session 97')}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[08:22:23]</span> <span class="muted">run-started</span> session=097 mode=pull</div>
+<div class="line"><span class="at">[08:22:23]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[08:25:37]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[08:25:37]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[08:25:37]</span> <span class="muted">plan-accepted</span> steps=[&quot;core-loader-retired-lines&quot;,&quot;core-svg-engine-lines&quot;,&quot;plan-record-finding&quot;]</div>
+<div class="line"><span class="at">[08:25:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[08:25:37]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=core-loader-retired-lines</div>
+<div class="line"><span class="at">[08:26:01]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:26:01]</span> <span class="muted">answer-taken</span> seq=2 step=core-loader-retired-lines status=done notes=Doc comments name the four retired line settings as not read; test: Kite loads the same with, without and with malformed settings</div>
+<div class="line"><span class="at">[08:26:01]</span> <span class="muted">check-started</span> step=core-loader-retired-lines argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:26:03]</span> <span class="muted">check-ended</span> step=core-loader-retired-lines argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[08:26:03]</span> <span class="muted">check-started</span> step=core-loader-retired-lines argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;]</div>
+<div class="line"><span class="at">[08:26:03]</span> <span class="muted">check-ended</span> step=core-loader-retired-lines argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:26:03]</span> <span class="muted">report-accepted</span> seq=2 step=core-loader-retired-lines files=[&quot;packages/core/src/pack/notation.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] notes=Doc comments name the four retired line settings as not read; test: Kite loads the same with, without and with malformed settings</div>
+<div class="line"><span class="at">[08:26:03]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=core-svg-engine-lines</div>
+<div class="line"><span class="at">[08:26:35]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:26:35]</span> <span class="muted">answer-taken</span> seq=3 step=core-svg-engine-lines status=done notes=Header comment says retired line settings are not drawn; test pins Kite's staff lines (0.1) and ledgers (0.2, 1.5 head widths, black, no caps) in a scene and a phrase</div>
+<div class="line"><span class="at">[08:26:35]</span> <span class="muted">check-started</span> step=core-svg-engine-lines argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:26:36]</span> <span class="muted">check-ended</span> step=core-svg-engine-lines argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[08:26:36]</span> <span class="muted">check-started</span> step=core-svg-engine-lines argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;]</div>
+<div class="line"><span class="at">[08:26:37]</span> <span class="muted">check-ended</span> step=core-svg-engine-lines argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[08:26:37]</span> <span class="muted">report-accepted</span> seq=3 step=core-svg-engine-lines files=[&quot;packages/core/src/notation/svg.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] notes=Header comment says retired line settings are not drawn; test pins Kite's staff lines (0.1) and ledgers (0.2, 1.5 head widths, black, no caps) in a scene and a phrase</div>
+<div class="line"><span class="at">[08:26:37]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=plan-record-finding</div>
+<div class="line"><span class="at">[08:27:11]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:27:11]</span> <span class="muted">answer-taken</span> seq=4 step=plan-record-finding status=done notes=Solution plan's decision and Session 97 bullet record the retired settings and the 2026-12-09 choice; session plan's S97 rewritten to this work, S98's references to S97's settings now say the engine's defaults</div>
+<div class="line"><span class="at">[08:27:12]</span> <span class="muted">check-started</span> step=plan-record-finding argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['docs/planning/solution-plan.md','docs/sessions/session-plan.md']){if(!/retired/.test(fs.readFileSync(f,'utf8').split('### Session 98')[0].split('Session 97').slice(1).join('')))throw new Error(f+': no retired line settings recorded for session 97')}&quot;]</div>
+<div class="line"><span class="at">[08:27:12]</span> <span class="muted">check-ended</span> step=plan-record-finding argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['docs/planning/solution-plan.md','docs/sessions/session-plan.md']){if(!/retired/.test(fs.readFileSync(f,'utf8').split('### Session 98')[0].split('Session 97').slice(1).join('')))throw new Error(f+': no retired line settings recorded for session 97')}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:27:12]</span> <span class="muted">report-accepted</span> seq=4 step=plan-record-finding files=[&quot;docs/planning/solution-plan.md&quot;,&quot;docs/sessions/session-plan.md&quot;] notes=Solution plan's decision and Session 97 bullet record the retired settings and the 2026-12-09 choice; session plan's S97 rewritten to this work, S98's references to S97's settings now say the engine's defaults</div>
+<div class="line"><span class="at">[08:27:12]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[08:27:12]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[08:27:12]</span> <span class="muted">job-started</span> name=verification pid=32092 log=.dabbler/runs/s97/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:28:38]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s97/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:28:38]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[08:28:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[08:28:39]</span> <span class="muted">instruction-issued</span> seq=5 kind=rejection reasons=5</div>
+<div class="line"><span class="at">[08:28:54]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[08:28:54]</span> <span class="muted">answer-taken</span> seq=5 round=1 dispositions=5</div>
+<div class="line"><span class="at">[08:28:54]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[08:28:54]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[1,2,3,4] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The rescope is a change to the session plan that the operator approved on 2026-12-09, before the work plan was written. Planning found that the Configurator retired staff/ledgers lineDefaults and lineOverrides in 1.1.0 (its session 34): at v1.1.0 and v1.2.0, the tags the packs are built with (packages/packs/build.mjs REF), its CHANGELOG lists them as retired and not read, its cnb-ledger-set.js draws ledgers at LEDGER_THICKNESS 0.2 and LEDGER_LENGTH 1.5, and its LilyPond export writes no line settings (the fixture include sets none). Drawing the leftover fields would make the core differ from the Configurator's preview and the engine, against the operator's own aim of showing heads as the score shows them. The operator was asked and chose 'confirm and record'; the session plan and solution plan record that choice. A person should judge this.&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:2,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:3,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:4,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[08:28:54]</span> <span class="muted">mechanic-called</span> stop=verification model=claude-fable-5-1</div>
+<div class="line"><span class="at">[08:28:55]</span> <span class="muted">mechanic-handed-back</span> stop=verification</div>
+<div class="line"><span class="at">[09:36:30]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">dispositions</span> mode=pull after=verification</div>
+<div class="line"><span class="at">[09:36:30]</span> <span class="muted">answer-taken</span> seq=5 round=1 dispositions=5</div>
+<div class="line"><span class="at">[09:36:30]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[1,2,3,4] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The rescope is a change to the session plan that the operator approved on 2026-12-09, before the work plan was written. Planning found that the Configurator retired staff/ledgers lineDefaults and lineOverrides in 1.1.0 (its session 34): at v1.1.0 and v1.2.0, the tags the packs are built with (packages/packs/build.mjs REF), its CHANGELOG lists them as retired and not read, its cnb-ledger-set.js draws ledgers at LEDGER_THICKNESS 0.2 and LEDGER_LENGTH 1.5, and its LilyPond export writes no line settings (the fixture include sets none). Drawing the leftover fields would make the core differ from the Configurator's preview and the engine, against the operator's own aim of showing heads as the score shows them. The operator was asked and chose 'confirm and record'; the session plan and solution plan record that choice. A person should judge this.&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:2,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:3,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:4,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[09:36:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[09:36:30]</span> <span class="good">progress-resumed</span> past=verification from=dispositions phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[09:36:30]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[09:36:42]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[09:36:42]</span> <span class="muted">answer-taken</span> seq=6 step=fix-round-1 status=done notes=Retired-settings test covers all four paths malformed on Kite and Oval-4-369 with and without its fields</div>
+<div class="line"><span class="at">[09:36:43]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=core-loader-retired-lines</div>
+<div class="line"><span class="at">[09:36:44]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=core-loader-retired-lines outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[09:36:44]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] owner=core-loader-retired-lines</div>
+<div class="line"><span class="at">[09:36:45]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] owner=core-loader-retired-lines outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:36:45]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=core-svg-engine-lines</div>
+<div class="line"><span class="at">[09:36:46]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=core-svg-engine-lines outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[09:36:46]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] owner=core-svg-engine-lines</div>
+<div class="line"><span class="at">[09:36:47]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] owner=core-svg-engine-lines outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:36:47]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['docs/planning/solution-plan.md','docs/sessions/session-plan.md']){if(!/retired/.test(fs.readFileSync(f,'utf8').split('### Session 98')[0].split('Session 97').slice(1).join('')))throw new Error(f+': no retired line settings recorded for session 97')}&quot;] owner=plan-record-finding</div>
+<div class="line"><span class="at">[09:36:47]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['docs/planning/solution-plan.md','docs/sessions/session-plan.md']){if(!/retired/.test(fs.readFileSync(f,'utf8').split('### Session 98')[0].split('Session 97').slice(1).join('')))throw new Error(f+': no retired line settings recorded for session 97')}&quot;] owner=plan-record-finding outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:36:47]</span> <span class="muted">report-accepted</span> seq=6 step=fix-round-1 files=[&quot;packages/core/test/pack/notation.test.ts&quot;] notes=Retired-settings test covers all four paths malformed on Kite and Oval-4-369 with and without its fields</div>
+<div class="line"><span class="at">[09:36:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:36:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:36:47]</span> <span class="muted">job-started</span> name=verification pid=17436 log=.dabbler/runs/s97/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:37:15]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:37:15]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:37:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:37:15]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[09:37:15]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=20732 log=.dabbler/runs/s97/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:37:17]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:37:17]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[09:37:17]</span> <span class="muted">job-started</span> name=run of record: app-check pid=41332 log=.dabbler/runs/s97/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:40:03]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:40:03]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[09:40:03]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=35568 log=.dabbler/runs/s97/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:42:42]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:42:42]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[09:42:42]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=22400 log=.dabbler/runs/s97/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[09:42:45]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[09:42:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:42:45]</span> <span class="muted">committing</span> subject=Session 97: The pack's lines as the pack draws them (V12 S3, from the o…</div>
+<div class="line"><span class="at">[09:42:45]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:42:48]</span> <span class="muted">landed</span> commit=47e504d0410759b1c45419f6200ca2c4c7e340bf</div>
+<div class="line"><span class="at">[09:42:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:42:48]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:42:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:42:48]</span> <span class="muted">job-started</span> name=close pid=15440 log=.dabbler/runs/s97/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:42:53]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:42:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:42:53]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details open><summary>5 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Session 97 rewrites its section of `docs/sessions/session-plan.md` in the working tree to remove the committed Step 2 and Step 3 deliverables — loading `staff` and `ledgers` `lineDefaults` and `lineOverrides` in `packages/core/src/pack/notation.ts` and drawing lines from those settings in `packages/core/src/notation/svg.ts` and `packages/core/src/instruments/touch.ts` — replacing them with doc comments and tests asserting that the fields are ignored.</td><td>disputed — The rescope is a change to the session plan that the operator approved on 2026-12-09, before the work plan was written. Planning found that the Configurator retired staff/ledgers lineDefaults and lineOverrides in 1.1.0 (its session 34): at v1.1.0 and v1.2.0, the tags the packs are built with (packages/packs/build.mjs REF), its CHANGELOG lists them as retired and not read, its cnb-ledger-set.js draws ledgers at LEDGER_THICKNESS 0.2 and LEDGER_LENGTH 1.5, and its LilyPond export writes no line settings (the fixture include sets none). Drawing the leftover fields would make the core differ from the Configurator's preview and the engine, against the operator's own aim of showing heads as the score shows them. The operator was asked and chose 'confirm and record'; the session plan and solution plan record that choice. A person should judge this.</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `packages/core/test/pack/notation.test.ts` (`&quot;loadNotation reads none of the retired line settings, malformed or not&quot;`), the malformed-value check only mutates `staff.lineDefaults` (to `&quot;thick&quot;`) and `ledgers.lineOverrides` (to `{ &quot;0&quot;: { thicknessPct: &quot;x&quot; } }`) on `kite()`. To cover all four retired paths and both packs named in the plan as carrying leftover fields:</td><td>fixed — Retired-settings test covers all four paths malformed on Kite and Oval-4-369 with and without its fields — (packages/core/test/pack/notation.test.ts)</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Precondition:** `kite()` fixture and parsed `packages/core/fixtures/packs/oval-4-369/oval-4-369-config.json`.</td><td>fixed — Retired-settings test covers all four paths malformed on Kite and Oval-4-369 with and without its fields — (packages/core/test/pack/notation.test.ts)</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Input:** Call `loadNotation` on `kite()` with `staff.lineOverrides` set to `&quot;bad&quot;` and `ledgers.lineDefaults` set to `null`, and call `loadNotation` on `oval-4-369-config.json` with and without its `staff.lineDefaults` and `ledgers.lineDefaults` stripped.</td><td>fixed — Retired-settings test covers all four paths malformed on Kite and Oval-4-369 with and without its fields — (packages/core/test/pack/notation.test.ts)</td></tr>
+<tr><td>4</td><td><strong>minor</strong></td><td>**Expectation:** Both calls on `kite()` equal `expected`, and both calls on `oval-4-369` produce identical `Notation` objects (as today's code does, since none of the four paths is read).</td><td>fixed — Retired-settings test covers all four paths malformed on Kite and Oval-4-369 with and without its fields — (packages/core/test/pack/notation.test.ts)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>361</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>165s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>159s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
