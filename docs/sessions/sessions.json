@@ -2510,9 +2510,9 @@
     {
       "number": 115,
       "title": "A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-14T17:06:41.667000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-14T17:42:57.890000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
