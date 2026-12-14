@@ -122,7 +122,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 108 | The lines beyond the staff, by the Configurator's rule (V13 S6, from the operator's consultation) | no | 2026-12-13 |
 | 109 | The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation) | no | 2026-12-13 |
 | 110 | Presentation mode while playing (V13 S8, from the operator's decision in session 108) | no | 2026-12-13 |
-| 111 | Demo 14 (V13 S9) | — | not declared |
+| 111 | Demo 14 (V13 S9) | no | 2026-12-13 |
 | 112 | Write V14's sessions from Demo 14's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
@@ -857,3 +857,9 @@ Session 110 brings a presentation mode to the portrait screen, as the operator d
 **Amended after acceptance:**
 
 - 2026-12-13 — step 'mockups': its files: The operator asked to review the mock-ups in a Form App form (formapp.darndestdabbler.org); the form, with the operator's answers once saved, is the record of the approval. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 111 — Demo 14 (V13 S9)
+
+**Releasable: no.**
+
+Write Demo 14 (V13 S9). docs/planning/feedback.md gains a dated '## Demo 14 (2026-12-13)' heading in Demo 13's style: what it shows from sessions 103-110, each by number (the NoteComb laid out and drawn, thirty hexagons in five rows of six, F#3-B5 (103); Touch's own range and the songs fitted to it (104); the NoteComb on the screen in the PitchOct's place, struck (105); Pluck/Strum by pulling a note (106); Kite 4-369 without its ledger (107); the lines beyond the staff by the Configurator's rule (108), joined in the score (109); the presentation mode while playing (110)); how to run it (npm run phone for the Samsung, npm run web for the browser); what to look at; what to measure; and the Form App paragraph pointing to the form, to be completed and saved before session 112. docs/planning/feedback/demo-14.form.json, laid out as demo-13.form.json is and valid against the Form App's schemas/form-schema.json, is the only form of this demo: a dozen to two dozen targeted tests, each **Do** first saying how to set the app up (the instrument chip, Touch, and each list entry by its exact name on the screen) and then what to do -- the thirty hexagons each head on its staff in each of the four packs; the same note an octave up two rows above; Yankee Doodle in G drawn higher where it sounds higher; the top and bottom rows reached by each thumb without shifting the grip; a run across the seam and two quick notes under one thumb; a tap in a seam and beyond the face; each bundled song in each key; the hint on the next note's hexagon; the buttons' settings; Strike against the piano for evenness; Pluck/Strum (one note pulled, two and three tapped and strummed, a chord repeated, a new chord begun, a tap pulled by mistake and a pull that did not sound); the pull's lateness against the Metronome; Adaptive rhythm in each mode; the score left above the NoteComb; Kite 4-369 without ledgers in the score and on the NoteComb; the lines beyond the staff in each pack -- then the measurements (tap to sound in Strike and touch to sound in Pluck/Strum from the About screen after ten notes each; drift with the Metronome) and the closing questions (the pull's distance; the strum's order; the range F#3-B5; a pull back sounding again; landscape; the change that matters most; anything else). README.md's table of slices is brought up to date: V13 the NoteComb, V14 the instruments, V15 the program files, V16 the release, with the README's other mentions of the release's slice following to V16.

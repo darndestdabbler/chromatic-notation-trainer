@@ -1732,3 +1732,104 @@ way to the NoteComb (sessions 103–107), and the next feedback is Demo
 14's form on it (session 108). Tap to sound and drift, on the phone and
 on the web, are still unmeasured.
 
+## Demo 14 (2026-12-13)
+
+V13, the NoteComb: sessions 103–110 together — the NoteComb laid out and
+drawn, thirty hexagons in five rows of six real pitches, F♯3 to B5, a
+semitone a step to the right and a tritone a row up, so the same note an
+octave higher is two rows above, the rows tilted so that every step
+climbs, and the pack's staff behind them in every octave the face
+covers, each head at its pitch's true height (103); **Touch** given its
+own range, F♯3–B5, a song's student part moved by whole octaves to lie
+in it and the **Key** chip stepping only through the keys that fit
+(104); the NoteComb on the screen in the PitchOct's place, struck from
+the piano's bank, any number of notes held at once, the hint ringing the
+next note's own hexagon, and the PitchOct removed (105); the second
+mode, **Pluck/Strum**, where a touch that lands sounds nothing and a
+pull of a little way, in any direction, sounds it from the guitar's
+bank, a tap choosing up to three notes first for a chord that a pull on
+any of them strums lowest first, the chord kept so a pull strums it
+again and a tap outside it beginning a new one, with a short vibration
+at each pull where the phone gives one (106); Kite 4-369 taken again
+from the Configurator without its ledger (107); the lines beyond the
+staff by the Configurator's rule, each note above or below the staff
+carrying the lines it would have on a continuous staff (108), joined in
+the score across neighbouring notes that take the same line and broken
+at rests (109); and the presentation mode, where while the music plays
+the portrait screen is one line (the series' short title and
+play/pause), the staff and the NoteComb, and when it stops the
+description, the chips, the instruction and the transport come back,
+Touch's choices moving to the gear's popup (110).
+
+**Run it.** From the repository's root:
+
+- on the operator's Samsung: `npm run phone`, the phone attached by USB,
+  then open the app in Demo 11's development build and choose
+  `http://localhost:8081`; the build still serves, since
+  `apps/trainer/app.json` has not changed since session 75;
+- in a browser: `npm run web`. The NoteComb is played with two thumbs at
+  once, so on the web it needs a touch screen; with a mouse alone its
+  tests are *Did not test*.
+
+**Look at and listen for.** On the phone in portrait, unless a test says
+otherwise. Every test of the form begins with how to set the app up: the
+instrument chip (*Touch ▾*, read aloud as *Instrument: Touch*) opens the
+instrument list, **Piano**, **Mandolin** and **Touch**; with Touch
+chosen, the gear beside the description opens the **Series settings**
+popup, whose **Touch** heading lists its faces (**Heads on a staff**,
+**Letters**, **Large heads**), its modes (**Strike (like a piano, one
+note at a time)**, **Pluck/Strum (like a guitar: pull a note to pluck
+it, tap notes first to strum a chord)**), **Buttons: All**, **Buttons:
+In the key**, **Buttons: Next note marked**, **Buttons: Next note only
+(rhythm practice)**, and **Fixed rhythm** or **Adaptive rhythm**; its
+**Place** dropdown holds the series and the songs (*Song · Frère
+Jacques*, *Song · Mary Had a Little Lamb*, *Song · Yankee Doodle*,
+*Song · Ode to Joy*). The notation pack is chosen from the gear,
+**Settings**, **Notation pack**, *Use Kite 4-369* (or *Use Oval-4-369*,
+*Use Oval-3-48*, *Use Oval-3-3579*).
+
+- **The NoteComb's face**: the thirty hexagons, each head on its staff,
+  in each of the four packs; the same note an octave up two rows above
+  it; Yankee Doodle in G, the notes that sound higher drawn higher
+  throughout; a tap in a seam and beyond the face.
+- **The hands**: the top row reached by each thumb without shifting the
+  grip, and the bottom row; a run across the seam, and two quick notes
+  under one thumb.
+- **The songs and the practice loop**: each bundled song in each key,
+  every note on the face and the score showing what sounds; the hint on
+  the next note's hexagon; each **Buttons** setting; a tune in
+  *Adaptive rhythm* in each mode; how much of the score is left above
+  the NoteComb, playing and stopped.
+- **Strike**: against the piano, for evenness of sound.
+- **Pluck/Strum**: one note pulled; two and three notes tapped and
+  strummed; a chord repeated; a new chord begun; a tap that pulled by
+  mistake and a pull that did not sound; whether the pull sounds late
+  against the Metronome.
+- **The staff**: Kite 4-369 without ledgers, in the score and on the
+  NoteComb; the lines beyond the staff in each pack, a tune that rises
+  above the staff and one that falls below it, read for where each note
+  would fall on a continuous staff, the lines joined across neighbouring
+  notes and broken at rests, and whether they draw less attention than
+  ledger lines did.
+
+**Measure**: **tap to sound** in *Strike* and **touch to sound** in
+*Pluck/Strum*, each read from the About screen (the gear, **About**,
+*Tap to sound: … ms*, the average of the last ten notes) after ten notes
+played in that mode — in Pluck/Strum the figure starts when the pull is
+taken, not when the finger lands; and **drift** (with the **Metronome**
+on, over one minute at 1x, how far the clicks drift from a reference
+metronome started with them). Both are still unmeasured since Demo 10.
+
+**Feedback, through the Form App.** Demo 14's tests, measurements and
+closing questions (the pull's distance shorter, as it is or longer; the
+strum's notes lowest first or in the order tapped; the range F♯3–B5
+kept, or moved; whether a pull back without lifting should sound again;
+whether landscape is wanted; the change that matters most; anything
+else) are in [`feedback/demo-14.form.json`](feedback/demo-14.form.json),
+the only form of this demo. Open <https://formapp.darndestdabbler.org/>,
+press **Choose a Form File**, pick the file, fill it in (saving and
+reopening as needed), press **Mark Feedback as Complete**, and save the
+completed copy over the form in the repository, or say where it was
+saved, before session 112, which reads it and writes its summary under
+this heading.
+
