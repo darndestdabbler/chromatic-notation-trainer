@@ -4,7 +4,7 @@
   "formVersion": "1.0",
   "createdBy": "Claude (session 111)",
   "createdDate": "2026-12-13T00:00:00Z",
-  "status": "blank",
+  "status": "submitted",
   "configuration": {
     "activeTabs": {}
   },
@@ -115,6 +115,9 @@
               "value": "web-touch",
               "label": "Web on a touch screen"
             }
+          ],
+          "value": [
+            "phone"
           ]
         }
       ]
@@ -147,7 +150,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "hexagons-packs-notes",
@@ -158,7 +162,8 @@
           "visibleWhen": {
             "fieldId": "hexagons-packs",
             "operator": "notEmpty"
-          }
+          },
+          "value": "1. Oval 3-3579 seems to be missing the bottom-most two staff lines in the bottom staff group.\n2. Oval 3-48, Kite 4-369, and Oval 4-369 seem to be missing the bottom-most staff line in the bottom staff group\nOtherwise, the NoteComb works well.\n"
         },
         {
           "fieldId": "octave-two-rows",
@@ -183,7 +188,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "octave-two-rows-notes",
@@ -194,7 +200,8 @@
           "visibleWhen": {
             "fieldId": "octave-two-rows",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "yankee-higher",
@@ -219,7 +226,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "yankee-higher-notes",
@@ -230,7 +238,8 @@
           "visibleWhen": {
             "fieldId": "yankee-higher",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "seam-beyond",
@@ -255,7 +264,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "seam-beyond-notes",
@@ -266,7 +276,8 @@
           "visibleWhen": {
             "fieldId": "seam-beyond",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -298,7 +309,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "reach-rows-notes",
@@ -309,7 +321,8 @@
           "visibleWhen": {
             "fieldId": "reach-rows",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "seam-run",
@@ -334,7 +347,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "seam-run-notes",
@@ -345,7 +359,8 @@
           "visibleWhen": {
             "fieldId": "seam-run",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -377,7 +392,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "songs-keys-notes",
@@ -388,7 +404,8 @@
           "visibleWhen": {
             "fieldId": "songs-keys",
             "operator": "notEmpty"
-          }
+          },
+          "value": "Frere Jacques and Mary had a Little Lamb have noteheads not on the Staff Core.  Ode to Joy have most of the notes not on the Staff Core.  Music needs to be adjusted so that as much of the score as possible is placed on on the Staff Core."
         },
         {
           "fieldId": "hint",
@@ -413,7 +430,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "hint-notes",
@@ -424,7 +442,8 @@
           "visibleWhen": {
             "fieldId": "hint",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "buttons-settings",
@@ -449,7 +468,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "buttons-settings-notes",
@@ -460,7 +480,8 @@
           "visibleWhen": {
             "fieldId": "buttons-settings",
             "operator": "notEmpty"
-          }
+          },
+          "value": "1. Right now \"Buttons: In the key\" only seems to work with the Your Turn.\n2. I have no idea what the \"Buttons: next note only (rhythm practice)\" is supposed to do.  Are we overcomplicating this?  It seems like we are."
         },
         {
           "fieldId": "adaptive-modes",
@@ -485,7 +506,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "adaptive-modes-notes",
@@ -496,7 +518,8 @@
           "visibleWhen": {
             "fieldId": "adaptive-modes",
             "operator": "notEmpty"
-          }
+          },
+          "value": "Adaptive mode works pretty well, and I'm not sure that this is an issue with adaptive mode, but when in guitar mode, if I accidentally hit the wrong button, I have to toggle off the wrong button before playing the right note or the adaptive mode won't regard it as correct.  For play along that involves only individual notes, I am wondering if it makes sense to keep restrict it to plucking.  We can discuss, if needed.  But it just adds a little complexity to allow strumming when strumming only creates errors."
         },
         {
           "fieldId": "score-room",
@@ -521,7 +544,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "score-room-notes",
@@ -532,7 +556,8 @@
           "visibleWhen": {
             "fieldId": "score-room",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -564,7 +589,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "strike-even-notes",
@@ -575,7 +601,8 @@
           "visibleWhen": {
             "fieldId": "strike-even",
             "operator": "notEmpty"
-          }
+          },
+          "value": "I mention it below, but I think that we need just a bit more sustain with the piano.  It doesn't have enough for a whole note."
         }
       ]
     },
@@ -607,7 +634,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "pull-one-notes",
@@ -618,7 +646,8 @@
           "visibleWhen": {
             "fieldId": "pull-one",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "strum-chords",
@@ -643,7 +672,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "strum-chords-notes",
@@ -654,7 +684,8 @@
           "visibleWhen": {
             "fieldId": "strum-chords",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "chord-repeat",
@@ -679,7 +710,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "chord-repeat-notes",
@@ -690,7 +722,8 @@
           "visibleWhen": {
             "fieldId": "chord-repeat",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "new-chord",
@@ -715,7 +748,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "new-chord-notes",
@@ -726,7 +760,8 @@
           "visibleWhen": {
             "fieldId": "new-chord",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "mistakes",
@@ -751,7 +786,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "mistakes-notes",
@@ -762,7 +798,8 @@
           "visibleWhen": {
             "fieldId": "mistakes",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "pull-late",
@@ -787,7 +824,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "broken"
         },
         {
           "fieldId": "pull-late-notes",
@@ -798,7 +836,8 @@
           "visibleWhen": {
             "fieldId": "pull-late",
             "operator": "notEmpty"
-          }
+          },
+          "value": "I don't hear the metronome in fixed rhythm.  "
         }
       ]
     },
@@ -830,7 +869,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "kite-no-ledgers-notes",
@@ -841,7 +881,8 @@
           "visibleWhen": {
             "fieldId": "kite-no-ledgers",
             "operator": "notEmpty"
-          }
+          },
+          "value": "Again, we are missing the bottom-most staff line in NoteComb."
         },
         {
           "fieldId": "lines-below",
@@ -866,7 +907,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "lines-below-notes",
@@ -877,7 +919,8 @@
           "visibleWhen": {
             "fieldId": "lines-below",
             "operator": "notEmpty"
-          }
+          },
+          "value": "Did you intend to have Mary Had a Little Lamb rendered totally outside of the Staff Core when using Touch?  If this was only for testing, that's OK, but generally speaking a score should be adjusted so that as many notes as possible fall within the Staff Core."
         },
         {
           "fieldId": "lines-above",
@@ -902,7 +945,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "not-tested"
         },
         {
           "fieldId": "lines-above-notes",
@@ -913,7 +957,8 @@
           "visibleWhen": {
             "fieldId": "lines-above",
             "operator": "notEmpty"
-          }
+          },
+          "value": "I don't think that we have a song that does rises above the Staff Core."
         },
         {
           "fieldId": "lines-joined",
@@ -938,7 +983,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "lines-joined-notes",
@@ -949,7 +995,8 @@
           "visibleWhen": {
             "fieldId": "lines-joined",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "lines-attention",
@@ -974,7 +1021,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "lines-attention-notes",
@@ -985,7 +1033,8 @@
           "visibleWhen": {
             "fieldId": "lines-attention",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -1004,25 +1053,29 @@
           "fieldId": "tap-to-sound-strike",
           "fieldLabel": "Tap to sound in Strike, on the phone",
           "fieldType": "text",
-          "helpText": "The About screen's figure after ten notes in Strike, e.g. \"24 ms\"; and whether it feels immediate."
+          "helpText": "The About screen's figure after ten notes in Strike, e.g. \"24 ms\"; and whether it feels immediate.",
+          "value": "did not measure"
         },
         {
           "fieldId": "touch-to-sound-pluck",
           "fieldLabel": "Touch to sound in Pluck/Strum, on the phone",
           "fieldType": "text",
-          "helpText": "The About screen's figure after ten pulls, e.g. \"26 ms\"; and whether the sound feels late after the touch."
+          "helpText": "The About screen's figure after ten pulls, e.g. \"26 ms\"; and whether the sound feels late after the touch.",
+          "value": "did not measure"
         },
         {
           "fieldId": "drift-phone",
           "fieldLabel": "Drift with the Metronome after one minute, on the phone",
           "fieldType": "text",
-          "helpText": "How far the clicks were from the reference after a minute, e.g. \"none\", \"about half a beat late\"."
+          "helpText": "How far the clicks were from the reference after a minute, e.g. \"none\", \"about half a beat late\".",
+          "value": "did not measure"
         },
         {
           "fieldId": "drift-web",
           "fieldLabel": "Drift with the Metronome after one minute, on the web",
           "fieldType": "text",
-          "helpText": "As above, in the browser."
+          "helpText": "As above, in the browser.",
+          "value": "did not measure"
         }
       ]
     },
@@ -1053,7 +1106,8 @@
               "value": "unsure",
               "label": "Not sure yet"
             }
-          ]
+          ],
+          "value": "as-is"
         },
         {
           "fieldId": "pull-distance-notes",
@@ -1063,7 +1117,8 @@
           "visibleWhen": {
             "fieldId": "pull-distance",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "strum-order",
@@ -1083,7 +1138,8 @@
               "value": "unsure",
               "label": "Not sure yet"
             }
-          ]
+          ],
+          "value": "unsure"
         },
         {
           "fieldId": "strum-order-notes",
@@ -1093,7 +1149,8 @@
           "visibleWhen": {
             "fieldId": "strum-order",
             "operator": "notEmpty"
-          }
+          },
+          "value": "See below"
         },
         {
           "fieldId": "range",
@@ -1117,7 +1174,8 @@
               "value": "unsure",
               "label": "Not sure yet"
             }
-          ]
+          ],
+          "value": "keep"
         },
         {
           "fieldId": "range-notes",
@@ -1127,7 +1185,8 @@
           "visibleWhen": {
             "fieldId": "range",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "pull-back",
@@ -1147,7 +1206,8 @@
               "value": "unsure",
               "label": "Not sure yet"
             }
-          ]
+          ],
+          "value": "unsure"
         },
         {
           "fieldId": "pull-back-notes",
@@ -1157,7 +1217,8 @@
           "visibleWhen": {
             "fieldId": "pull-back",
             "operator": "notEmpty"
-          }
+          },
+          "value": "It might be interesting to allow a strum up and strum down and produce different sounds.  So a strum down would be lowest to highest and a strum up would be highest to lowest.  I seem to recall that mandolin has this.  Maybe guitar does, too."
         },
         {
           "fieldId": "landscape-wanted",
@@ -1177,7 +1238,8 @@
               "value": "unsure",
               "label": "Not sure yet"
             }
-          ]
+          ],
+          "value": "no"
         },
         {
           "fieldId": "landscape-wanted-notes",
@@ -1187,23 +1249,29 @@
           "visibleWhen": {
             "fieldId": "landscape-wanted",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "most-important",
           "fieldLabel": "The one change that matters most next",
           "fieldType": "textarea",
           "rows": 3,
-          "helpText": "V14 brings the instruments (strings, brass, woodwinds and bells); say what should come first, or what must be fixed on the NoteComb before it."
+          "helpText": "V14 brings the instruments (strings, brass, woodwinds and bells); say what should come first, or what must be fixed on the NoteComb before it.",
+          "value": ""
         },
         {
           "fieldId": "anything-else",
           "fieldLabel": "Anything else",
           "fieldType": "textarea",
           "rows": 4,
-          "helpText": "Something not covered above, or an idea for later."
+          "helpText": "Something not covered above, or an idea for later.",
+          "value": "1. The stems in the musical score (looking at Yankee Doodle) seem to be way too tall for 3-48 (they seem to span an octave), a tiny bit too small for 3-3579 (they seem to be about 5 semitones), and a bit too long for 4-369 (they seem to be about 9 semitones).  I think that stems on a 3-48 should be 8 semitones, just like what we see on Clairnote's website landing page.  I think that 3-3579 should be 6 semitones (just a little bit longer than they are now).  I think that 4-369 should be 8 or perhaps 7.5 or 7.  We should probably mock it up.  Maybe there is a mathematical formula for it, based upon 3-48 being 8 semitones. (We might need to subtract 3 from the notehead height, and add the result of that to the height of the gap.  We should do some mockups here with all staff configurations side by side (plus perhaps conventional notation, which is an octave -- 3.5 staff spaces) so that we can see the differences.  I suspect that we should have a smart default, but make it configurable, and we may need changes to the engine.  Please note that the required length may depend upon the shape of the notehead and the stem's attachment position on the notehead.\n2. The settings is a bit awkward to navigate.  It might make it better to have the settings in the popup organized by tabs at the top:   Series | General | Progress | About -- and make the tabs big enough that it is apparent.\n3. The settings options also close after a change is made.  That isn't ideal.  First, you can see that the change has been made.  Second, you might want to make multiple changes.\n4. Each group of options should be an option group with option buttons for that group, and the groups need to be separated by horizontal lines \n5. The sustain for the NoteComb piano seems to be a little short.  For whole notes, especially, the sustain can't span the note duration. I wonder if the strike should have a strong initial attack, followed by a sustain that is a bit softer but more organ-like in sustain.  We could have a sustain control or make it a setting, but if we make the sustain a little more organ-like, that might be sufficient.\n6. It is not obvious that the menu having the Instrument and Series actually scrolls horizontally.  I would have very obvious ellipses on the right to indicate that the menu continues.  It is OK to have it scroll, but it isn't obvious that it does.\n7. When I press Your Turn to toggle it to Listen or vice-versa, it pauses the music and I can't see that the option has been changed. I don't know that we need to show the series both in the dropdown and at the top.  I would suggest moving the series dropdown to the top and have enough room beside it for the Your Turn/Listen icon.  Those two settings seem to go together.  We will move the settings icon elsewhere.\n8. Let's have the settings icon on the scrolling menu line as the first item -- to the left of Touch.  \n9. I am thinking that we don't really need to have multiple parts.  That just adds complication.  Yes, that means that students wouldn't get to play a musical score until later, but I think that's OK.  The multiple parts was confusing to me.  It also requires more vertical space on a staff.  Finally, it takes up some room in the scrolling menu.  I would just eliminate it.  Initially, I was thinking that we would keep it, but remove the word \"Part\" from the dropdown.  But I honestly think that it just adds more complexity than is needed for this simple app.\n9. The new configuration for the scrolling menu line would be ... Settings Icon | Instrument Dropdown | Key | Got it | Metronome.  \n10. Perhaps there is a better way to represent Got it -- like a check mark that toggles from light gray to blue-green \n11. I created an icon for the Notation Trainer at d:\\chromatic-notation-trainer-icon.svg  It isn't to scale.  But I was thinking that rather than having the name of the app, we could show the icon, followed by the Series name, followed by Your Turn/Listen.  When clicked, the icon could show a closeable About popup.  In presentation mode, we could probably have more media icons at the top like repeat, back, play/pause and next\n12. I thought that we eliminated the rhythm bar.  I still see it in some screens.  Do we need it?\n13. Right now, the pause button exits presentation mode.  I am wondering if it would be better to have a separate exit button for presentation mode because sometimes I would like to pause and then continue.\n14. I am still sometimes getting a Console Error. Uncaught (in promise, id:216) Error: Cannot decode audio data: unsupported or invalid audio format.\n15.  I think that the musical score should be centered in the area between the horizontally scrolling menu and the instrument.  Right now it varies.\n"
         }
       ]
     }
-  ]
+  ],
+  "submittedBy": "",
+  "submittedDate": "2026-12-14T09:18:50.261Z",
+  "branding": null
 }
