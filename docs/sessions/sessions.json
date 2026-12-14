@@ -2422,9 +2422,9 @@
     {
       "number": 111,
       "title": "Demo 14 (V13 S9)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-13T20:17:38.498000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-13T20:33:08.458000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
