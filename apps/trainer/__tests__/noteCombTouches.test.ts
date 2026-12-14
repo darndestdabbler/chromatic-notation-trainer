@@ -84,32 +84,17 @@ test('a touch in the seam strikes the nearer hexagon, and one beyond reach finds
   expect(at({ x: COMB.width / 2, y: COMB.height + 0.3 * COMB.hexWidth })).toBeUndefined();
 });
 
-test('a silenced hexagon sounds nothing, holds nothing and tells played nothing, the same note an octave away still sounding', () => {
-  const { port, held } = fakePort();
-  const played: number[][] = [];
-  const touches = noteCombTouches(port, { silent: (pitch) => pitch !== 67, played: (m) => played.push(m) });
-  touches.down(1, 60);
-  touches.down(2, 55);
-  expect(held).toEqual([]);
-  expect(played).toEqual([]);
-  expect(touches.pressed()).toEqual([]);
-  touches.up(1);
-  touches.down(3, 67);
-  expect(held).toEqual([note(67)]);
-  expect(played).toEqual([[67]]);
-});
-
 // ---- Pluck/Strum (session 106) ---------------------------------------------
 
 /** A note as the port would hold it from the guitar's bank, stopped or not. */
 const plucked = (midi: number, stopped = false) => ({ ...bankSample('guitar', midi), stopped });
 
 /** Touches in Pluck/Strum, with the notes they told played, on fake timers so a strum's later notes are stepped to. */
-function pluckStrum(silent?: (pitch: number) => boolean) {
+function pluckStrum(playing = false) {
   jest.useFakeTimers();
   const { port, held } = fakePort();
   const played: number[][] = [];
-  const touches = noteCombTouches(port, { silent, played: (m) => played.push(m) }, 'pluck-strum');
+  const touches = noteCombTouches(port, { played: (m) => played.push(m) }, 'pluck-strum', playing);
   const O = { x: 100, y: 100 };
   /** A touch on a pitch lifted where it landed. */
   const tap = (id: number, pitch: number) => {
@@ -218,15 +203,55 @@ test('a touch that drifts over a neighbouring hexagon still sounds its own note 
   expect(held).toEqual([plucked(60)]);
 });
 
-test('a silenced hexagon is neither chosen nor pulled', () => {
-  const { held, played, touches, tap, pull } = pluckStrum((pitch) => pitch !== 67);
+test('while a passage plays, a tap marks nothing and a pull after it sounds its own note alone, told played as that note', () => {
+  const { held, played, touches, tap, pull } = pluckStrum(true);
   tap(1, 60);
-  pull(2, 64);
+  tap(2, 67);
   expect(touches.chosen()).toEqual([]);
   expect(held).toEqual([]);
   expect(played).toEqual([]);
-  pull(3, 67);
-  expect(held).toEqual([plucked(67)]);
+  pull(3, 64);
+  expect(held).toEqual([plucked(64)]);
+  expect(played).toEqual([[64]]);
+  expect(touches.chosen()).toEqual([]);
+  pull(4, 64);
+  pull(5, 71);
+  expect(held).toEqual([plucked(64, true), plucked(64, true), plucked(71)]);
+  expect(played).toEqual([[64], [64], [71]]);
+});
+
+test('stopped, tapped notes still chord with a pull, as before', () => {
+  const { held, played, touches, tap, pull } = pluckStrum(false);
+  tap(1, 60);
+  tap(2, 67);
+  expect(touches.chosen()).toEqual([60, 67]);
+  pull(3, 64);
+  expect(held).toEqual([plucked(60), plucked(64), plucked(67)]);
+  expect(played).toEqual([[60, 64, 67]]);
+});
+
+test('three chosen notes pulled down sound low to high, pulled up high to low, pulled sideways low to high', () => {
+  for (const [to, order] of [
+    [{ x: 0, y: PULL_POINTS }, [60, 64, 67]],
+    [{ x: 0, y: -PULL_POINTS }, [67, 64, 60]],
+    [{ x: PULL_POINTS, y: 0 }, [60, 64, 67]],
+    [{ x: -PULL_POINTS, y: 0 }, [60, 64, 67]],
+    // More across than up: sideways.
+    [{ x: PULL_POINTS, y: -PULL_POINTS / 2 }, [60, 64, 67]],
+  ] as const) {
+    const { held, played, touches, O, tap } = pluckStrum();
+    tap(1, 67);
+    tap(2, 60);
+    touches.down(3, 64, O);
+    touches.move(3, { x: O.x + to.x, y: O.y + to.y });
+    expect(held).toEqual([plucked(order[0])]);
+    jest.advanceTimersByTime(STRUM_MS);
+    expect(held).toEqual([plucked(order[0]), plucked(order[1])]);
+    jest.advanceTimersByTime(STRUM_MS);
+    expect(held).toEqual(order.map((p) => plucked(p)));
+    expect(played).toEqual([[...order]]);
+    jest.useRealTimers();
+  }
 });
 
 test('in Strike a moving touch still strikes on landing and pulls nothing', () => {

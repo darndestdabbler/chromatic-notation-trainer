@@ -100,14 +100,13 @@ test("Touch's two modes, Strike and Pluck/Strum, are each kept and read back; St
   expect(readSettings(JSON.stringify({ touchMode: 1 })).touchMode).toBe('piano');
 });
 
-test("each of the buttons' settings is kept and read back; All by default, and a setting not understood is All", async () => {
+test("each of the buttons' three settings is kept and read back; All by default, and a setting not understood is All", async () => {
   expect(TOUCH_BUTTONS).toEqual([
     { id: 'all', name: 'All' },
     { id: 'key', name: 'In the key' },
     { id: 'marked', name: 'Next note marked' },
-    { id: 'only', name: 'Next note only (rhythm practice)' },
   ]);
-  for (const touchButtons of ['all', 'key', 'marked', 'only'] as const) {
+  for (const touchButtons of ['all', 'key', 'marked'] as const) {
     const { storage, items } = fakeStorage();
     await settingsStore(storage).update({ instrument: TOUCH, touchButtons });
     const restarted = settingsStore(fakeStorage(items).storage);
@@ -117,6 +116,14 @@ test("each of the buttons' settings is kept and read back; All by default, and a
   expect(readSettings(null).touchButtons).toBe('all');
   expect(readSettings(JSON.stringify({ touchButtons: 'some' })).touchButtons).toBe('all');
   expect(readSettings(JSON.stringify({ touchButtons: 2 })).touchButtons).toBe('all');
+});
+
+test('a stored Next note only, which went in session 114, is read as Next note marked, through the store too', async () => {
+  const last = { ...DEFAULT_SETTINGS, instrument: TOUCH, touchButtons: 'only' };
+  expect(readSettings(JSON.stringify(last))).toEqual({ ...DEFAULT_SETTINGS, instrument: TOUCH, touchButtons: 'marked' });
+  const restarted = settingsStore(fakeStorage({ settings: JSON.stringify(last) }).storage);
+  await restarted.restore();
+  expect(restarted.get().touchButtons).toBe('marked');
 });
 
 test("settings stored by an earlier build, with the octave's setting and a Pluck or Strum mode, load without error, with no octave setting and as Pluck/Strum", async () => {

@@ -634,6 +634,41 @@ async function metronomeOnAndOff() {
   expect(rounded(play.mock.calls)).toEqual([...passCalls(silent), ...passCalls(after(silent), PASS)]);
 }
 
+// Demo 14's test 18 (session 114): the Metronome was not heard with Touch in Fixed rhythm. The screen scheduled its
+// clicks all along; the phone could not decode the 30 ms click (see tools/make-click.mjs, and soundBank.test.ts for
+// the file's length), with any instrument. This holds the screen's side with Touch.
+test('with Touch in Fixed rhythm the Metronome on clicks the count-in and every beat in Listen and in Your turn, playing in presentation mode; off, nothing clicks', async () => {
+  for (const click of [true, false]) {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument: 'touch', touchRhythm: 'fixed', click }));
+      await renderPractice();
+      play.mockClear();
+      await press('Play');
+      // Presentation mode: the one line, the chips gone.
+      expect(screen.getByTestId('playing-line')).toBeTruthy();
+      expect(screen.queryByTestId('chips')).toBeNull();
+      const listen = reduce(initialState(SEED, { click, rhythm: 'fixed', partRange: TOUCH_RANGE }), { type: 'play' });
+      const yourTurn = reduce(listen, { type: 'tick', entry: timeline(listen, piano, TOUCH_SPAN).at(-1)! });
+      expect([listen, yourTurn].map((s) => practice(s).phase)).toEqual(['listen', 'your-turn']);
+      // Both passes are scheduled at Play, Your turn a whole pass ahead.
+      expect(notesPlayed()).toEqual(rounded([...notePlays(listen, TOUCH_SPAN), ...notePlays(yourTurn, TOUCH_SPAN).map(([s, r, at]) => [s, r, (at as number) + PASS])]));
+      // A click on every beat of the count-in and the bar in each pass, each downbeat accented; none with it off.
+      const clicks = [listen, yourTurn].flatMap((state, p) =>
+        timeline(state, piano, TOUCH_SPAN).flatMap(({ sound, at }) => (sound?.kind === 'click' ? [[sound.accent, at + PASS * p]] : [])),
+      );
+      expect(clicks).toEqual(click ? Array.from({ length: 2 * PASS }, (_, beat) => [beat % 4 === 0, beat]) : []);
+      // Into Your turn, still presenting: nothing scheduled is cancelled, so its clicks are heard.
+      await advance(heard(4) + 100);
+      expect(instruction().props.children).toBe('Your turn');
+      expect(screen.getByTestId('playing-line')).toBeTruthy();
+      const yourTurnPlays = play.mock.results.slice(notePlays(listen, TOUCH_SPAN).length).map((r) => r.value as jest.Mock);
+      for (const cancel of yourTurnPlays.slice(0, notePlays(yourTurn, TOUCH_SPAN).length)) expect(cancel).not.toHaveBeenCalled();
+      await press('Pause');
+      await screen.unmount();
+    });
+  }
+});
+
 test('a lead-in of two beats kept is where the screen starts: each pass counts in 3 and 4, silent with the Metronome off, then its bar', async () => {
   await act(() => settings.update({ leadIn: 'two' }));
   await renderPractice();
@@ -3540,6 +3575,23 @@ test('in Pluck/Strum tapped notes are drawn chosen and sound nothing; a pull str
   });
 });
 
+test('in Pluck/Strum notes chosen while stopped are cleared when Play starts the passage, and a tap while it plays chooses nothing', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await renderPractice();
+    for (const [id, pitch] of [[1, 67], [2, 60]]) {
+      await fingerDown(id, pitch);
+      await fingerUp(id, pitch);
+    }
+    expect(combChosen()).toEqual([60, 67]);
+    await press('Play');
+    expect(combChosen()).toEqual([]);
+    await fingerDown(3, 64);
+    await fingerUp(3, 64);
+    expect(combChosen()).toEqual([]);
+  });
+});
+
 test("in Pluck/Strum the instruction says how to pull and strum until the first pull, then the pass's words", async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
@@ -3677,8 +3729,6 @@ test('songSpacing is two bars\' spacing where the widest bar fits, and else as c
 const CHROMATIC_QUARTERS: ExerciseParams = { ...FOUR_EIGHTHS, rhythm: 'quarter', sequenceType: 'whole-scale' };
 /** The NoteComb's hexagons drawn dimmed, by pitch: the face over the drawing (touch.ts's DIMMED_OPACITY). */
 const touchDimmed = () => combMarked('fill-opacity="0.7"').sort((a, b) => a - b);
-/** Every hexagon's pitch but this one, in order. */
-const allBut = (kept: number) => COMB_PITCHES.filter((p) => p !== kept);
 /**
  * Under Touch, with the buttons' setting given, Your turn on the chromatic quarters: stopped, its next note C4 (in the
  * key), then playing, just after C#4's beat is heard, C#4 next (outside it); `at` checks each.
@@ -3697,8 +3747,8 @@ async function buttonsAt(touchButtons: TouchButtons, at: (next: number) => Promi
   });
 }
 
-test("the buttons' four settings are offered in the gear's popup with Touch chosen, All at first, and the one chosen is kept", async () => {
-  const names = ['All', 'In the key', 'Next note marked', 'Next note only (rhythm practice)'].map((n) => `Buttons: ${n}`);
+test("the buttons' three settings are offered in the gear's popup with Touch chosen, All at first, and the one chosen is kept", async () => {
+  const names = ['All', 'In the key', 'Next note marked'].map((n) => `Buttons: ${n}`);
   await renderPractice();
   await press('Series settings');
   expect(screen.queryByRole('button', { name: names[1] })).toBeNull();
@@ -3706,11 +3756,12 @@ test("the buttons' four settings are offered in the gear's popup with Touch chos
   await press('Instrument: Piano');
   await press('Touch');
   await press('Series settings');
+  expect(screen.getAllByRole('button', { name: /^Buttons: / }).map((b) => b.props.accessibilityLabel)).toEqual(names);
   for (const name of names) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === names[0] });
-  await press(names[3]);
-  expect(settings.get().touchButtons).toBe('only');
+  await press(names[2]);
+  expect(settings.get().touchButtons).toBe('marked');
   await press('Series settings');
-  expect(button(names[3]).props.accessibilityState).toMatchObject({ selected: true });
+  expect(button(names[2]).props.accessibilityState).toMatchObject({ selected: true });
   // The mode stays as it was: each is chosen by itself.
   expect(settings.get().touchMode).toBe('piano');
 });
@@ -3736,15 +3787,7 @@ test("with the buttons at Next note marked the next note's own hexagon alone is 
   });
 });
 
-test("with the buttons at Next note only every hexagon but the next note's own is dimmed, the same note an octave away too, and nothing ringed", async () => {
-  await buttonsAt('only', (next) => {
-    expect(touchDimmed()).toEqual(allBut(next));
-    expect(touchDimmed()).toContain(next + 12);
-    expect(touchHinted()).toEqual([]);
-  });
-});
-
-test('a dimmed hexagon still sounds In the key, and sounds nothing at Next note only, where the next note sounds', async () => {
+test('a dimmed hexagon still sounds In the key', async () => {
   await buttonsAt('key', async (next) => {
     if (next !== 60) return;
     // C#4 is dimmed, C4 next: it still strikes.
@@ -3752,25 +3795,30 @@ test('a dimmed hexagon still sounds In the key, and sounds nothing at Next note 
     expect(held()).toEqual([heldNote('piano', 61)]);
     await fingerUp(1, 61);
   });
-  hold.mockClear();
-  await buttonsAt('only', async (next) => {
-    if (next !== 60) return;
-    // C#4, and C5 an octave over the next note, sound nothing; C4 sounds.
-    for (const silent of [61, 72]) {
-      await fingerDown(1, silent);
-      expect(held()).toEqual([]);
-      expect(combPressed()).toEqual([]);
-      await fingerUp(1, silent);
-    }
-    await fingerDown(2, 60);
-    expect(held()).toEqual([heldNote('piano', 60)]);
-    await fingerUp(2, 60);
+});
+
+/** The hexagons off C major's scale, in order. */
+const OFF_C_MAJOR = COMB_PITCHES.filter((p) => [1, 3, 6, 8, 10].includes(p % 12));
+
+test('with the buttons In the key every hexagon off the scale is dimmed in Listen too, stopped and playing, the note heard ringed', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchButtons: 'key' }));
+    await renderAlaCarte(CHROMATIC_QUARTERS);
+    expect(instruction().props.children).toBe('Listen');
+    expect(touchDimmed()).toEqual(OFF_C_MAJOR);
+    await press('Play');
+    for (let left = heard(1) + 20; left > 0; left -= 1000) await advance(Math.min(1000, left));
+    expect(instruction().props.children).toBe('Listen');
+    expect(touchHinted()).toEqual([61]);
+    expect(touchDimmed()).toEqual(OFF_C_MAJOR);
+    await press('Pause');
+    expect(touchDimmed()).toEqual(OFF_C_MAJOR);
   });
 });
 
-test('the buttons\' settings leave Listen as it was: the note heard ringed, nothing dimmed, every hexagon sounding', async () => {
+test('Next note marked leaves Listen as it was: the note heard ringed, nothing dimmed, every hexagon sounding', async () => {
   await onWindow(PORTRAIT, async () => {
-    await act(() => settings.update({ instrument: 'touch', touchButtons: 'only' }));
+    await act(() => settings.update({ instrument: 'touch', touchButtons: 'marked' }));
     await renderAlaCarte(CHROMATIC_QUARTERS);
     await press('Play');
     for (let left = heard(1) + 20; left > 0; left -= 1000) await advance(Math.min(1000, left));

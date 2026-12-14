@@ -373,32 +373,31 @@ export default function PracticeScreen() {
     [notation, phrase, unit, spacing, combRoom],
   );
 
-  // The aids act in Your turn (session 91): the next note is the one whose start is nearest the playhead, so a tap a
-  // little early or late belongs to it. In the key dims every hexagon off the key's scale, which still sound, never
-  // the next note's; Next note marked rings the next note's own hexagon; Next note only dims every other hexagon, the
-  // same note an octave away too, and they sound nothing. In an adaptive Your turn, the next note is the note waited for.
+  // The aids (session 91; session 114): In the key dims every hexagon off the key's scale, which still sound, in
+  // Listen, in Your turn and stopped, never Your turn's next note's; Next note marked rings the next note's own hexagon
+  // in Your turn. The next note is the one whose start is nearest the playhead, so a tap a little early or late
+  // belongs to it; in an adaptive Your turn, the note waited for.
   const yourTurn = !hint;
   const waitedFor = adaptive(state) && state.status === 'playing' ? state.head : undefined;
   const coming = yourTurn ? (waitedFor ?? nextNote(phrase, playhead)) : undefined;
   const nextPitch = coming && midiNumber(phrase.bars[coming.bar][coming.note].pitch!);
-  const buttonsAid = yourTurn && touch ? stored.touchButtons : 'all';
+  const buttonsAid = touch ? stored.touchButtons : 'all';
   const dimmed = useMemo(() => {
-    if (!comb || nextPitch === undefined || buttonsAid === 'all' || buttonsAid === 'marked') return undefined;
-    const kept = buttonsAid === 'key' ? scalePitchClasses(phrase.key) : [];
+    if (!comb || buttonsAid !== 'key') return undefined;
+    const kept = scalePitchClasses(phrase.key);
     return comb.cells.map((c) => c.pitch).filter((p) => p !== nextPitch && !kept.includes(p % 12));
   }, [comb, buttonsAid, nextPitch, phrase.key]);
-  // Read as each touch lands, so the touches follow the next note without being made anew.
-  const silent = useRef<number[]>([]);
-  silent.current = buttonsAid === 'only' ? (dimmed ?? []) : [];
   // The NoteComb struck, or plucked and strummed by pulling a note (src/player/noteCombTouches.ts): what is touched is
   // drawn pressed, the notes tapped for a strum chosen, and nothing of it is graded.
   const pluckStrum = stored.touchMode === 'guitar';
+  // While a passage plays Pluck/Strum only plucks (session 114): its touches are made anew as it starts or stops, the
+  // chosen notes cleared.
+  const passagePlays = pluckStrum && state.status === 'playing';
   const touches = useMemo(
     () =>
       noteCombTouches(
         audioApiPort,
         {
-          silent: (pitch) => silent.current.includes(pitch),
           // Each note sounded is given to the player: in an adaptive Your turn the note waited for moves it on.
           played: (midis) => {
             dispatch({ type: 'played', midis });
@@ -410,8 +409,9 @@ export default function PracticeScreen() {
           },
         },
         pluckStrum ? 'pluck-strum' : 'strike',
+        passagePlays,
       ),
-    [pluckStrum],
+    [pluckStrum, passagePlays],
   );
   const touchedNow = () => ({ pressed: touches.pressed(), chosen: touches.chosen(), pull: touches.pull() });
   const [touched, setTouched] = useState(touchedNow);

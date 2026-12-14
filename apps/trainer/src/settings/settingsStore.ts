@@ -55,16 +55,15 @@ export const TOUCH_MODES: readonly { id: TouchMode; name: string; like: string }
 ];
 
 /**
- * What the NoteComb's hexagons give in Your turn (session 91): every hexagon, as before; the key's scale, the others
- * dimmed and still sounding; the next note's own hexagon ringed; or that hexagon alone, every other dimmed and
- * silent, for rhythm practice. No touch is ever moved to another hexagon.
+ * What the NoteComb's hexagons give (session 91, three since session 114): every hexagon, as before; the key's
+ * scale, the others dimmed and still sounding, in Listen, in Your turn and stopped; or in Your turn the next note's
+ * own hexagon ringed. No touch is ever moved to another hexagon.
  */
-export type TouchButtons = 'all' | 'key' | 'marked' | 'only';
+export type TouchButtons = 'all' | 'key' | 'marked';
 export const TOUCH_BUTTONS: readonly { id: TouchButtons; name: string }[] = [
   { id: 'all', name: 'All' },
   { id: 'key', name: 'In the key' },
   { id: 'marked', name: 'Next note marked' },
-  { id: 'only', name: 'Next note only (rhythm practice)' },
 ];
 
 /**
@@ -229,7 +228,8 @@ export function readSettings(text: string | null): Settings {
     touchFace: TOUCH_FACES.includes(touchFace as TouchFace) ? (touchFace as TouchFace) : DEFAULT_SETTINGS.touchFace,
     // The Strum of before is Pluck/Strum.
     touchMode: TOUCH_MODES.find((m) => m.id === (touchMode === 'guitar-chords' ? 'guitar' : touchMode))?.id ?? DEFAULT_SETTINGS.touchMode,
-    touchButtons: TOUCH_BUTTONS.find((b) => b.id === touchButtons)?.id ?? DEFAULT_SETTINGS.touchButtons,
+    // Next note only of before is Next note marked.
+    touchButtons: TOUCH_BUTTONS.find((b) => b.id === (touchButtons === 'only' ? 'marked' : touchButtons))?.id ?? DEFAULT_SETTINGS.touchButtons,
     touchRhythm: TOUCH_RHYTHMS.find((r) => r.id === touchRhythm)?.id ?? DEFAULT_SETTINGS.touchRhythm,
     gotIt: readMarks(gotIt),
   };

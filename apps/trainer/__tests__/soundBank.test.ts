@@ -136,3 +136,26 @@ test("bankSamples holds every sample a note of the instrument's range or a click
 test('bankSample throws a RangeError for an instrument with no bank', () => {
   expect(() => bankSample('kazoo', 60)).toThrow(RangeError);
 });
+
+// The click's file (session 114): the phone's decoder resamples without flushing its resampler at the end, so a
+// file shorter than its warm-up decodes to nothing and the Metronome was never heard there.
+// The app's types carry no Node: the test reads the file through Jest's require.
+declare const __dirname: string;
+const { readFileSync } = require('fs') as { readFileSync: (path: string) => Uint8Array };
+
+test("the click's file is a 16-bit mono 44.1 kHz PCM WAV of half a second: its burst in the first 30 ms, then silence", () => {
+  const file = readFileSync(`${__dirname}/../assets/sounds/click.wav`);
+  const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
+  const text = (at: number) => String.fromCharCode(...file.subarray(at, at + 4));
+  expect([text(0), text(8), text(12), text(36)]).toEqual(['RIFF', 'WAVE', 'fmt ', 'data']);
+  // PCM, mono, 44.1 kHz, 16 bits.
+  expect([view.getUint16(20, true), view.getUint16(22, true), view.getUint32(24, true), view.getUint16(34, true)]).toEqual([1, 1, 44100, 16]);
+  const frames = view.getUint32(40, true) / 2;
+  expect(frames).toBe(22050);
+  const sample = (i: number) => Math.abs(view.getInt16(44 + 2 * i, true)) / 32768;
+  const peak = (from: number, to: number) => Math.max(...Array.from({ length: to - from }, (_, i) => sample(from + i)));
+  const ms = (t: number) => Math.round((44100 * t) / 1000);
+  expect(peak(0, ms(30))).toBeGreaterThan(0.5);
+  expect(peak(ms(30), frames)).toBeLessThan(0.01);
+  expect(peak(ms(50), frames)).toBe(0);
+});
