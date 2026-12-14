@@ -1,0 +1,45 @@
+import { isLandscape, landscapeRegions, TRANSPORT_PIXELS, type Region } from '../src/layout/landscape';
+
+const area = (r: Region) => r.width * r.height;
+const overlaps = (a: Region, b: Region) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+test('a portrait window is not landscape, a wide one is', () => {
+  expect(isLandscape({ width: 360, height: 640 })).toBe(false);
+  expect(isLandscape({ width: 640, height: 360 })).toBe(true);
+  expect(isLandscape({ width: 800, height: 360 })).toBe(true);
+});
+
+test.each([
+  [640, 360],
+  [800, 360],
+])('on %d by %d the regions fill the window and none overlaps another', (width, height) => {
+  const regions = landscapeRegions({ width, height });
+  const all = Object.values(regions);
+  for (const r of all) {
+    expect(r.width).toBeGreaterThan(0);
+    expect(r.height).toBeGreaterThan(0);
+    expect(r.x).toBeGreaterThanOrEqual(0);
+    expect(r.y).toBeGreaterThanOrEqual(0);
+    expect(r.x + r.width).toBeLessThanOrEqual(width + 1e-9);
+    expect(r.y + r.height).toBeLessThanOrEqual(height + 1e-9);
+  }
+  expect(all.reduce((sum, r) => sum + area(r), 0)).toBeCloseTo(width * height, 6);
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(overlaps(all[i], all[j])).toBe(false);
+});
+
+test.each([
+  [640, 360],
+  [800, 360],
+])('on %d by %d the top bar, staff, graph and strip run down the left and the transport down the right edge', (width, height) => {
+  const { topBar, staff, graph, instrument, transport } = landscapeRegions({ width, height });
+  expect(topBar.y).toBe(0);
+  expect(topBar.y + topBar.height).toBeCloseTo(staff.y);
+  expect(staff.y + staff.height).toBeCloseTo(graph.y);
+  expect(graph.y + graph.height).toBeCloseTo(instrument.y);
+  expect(instrument.y + instrument.height).toBeCloseTo(height);
+  expect(transport).toEqual({ x: width - TRANSPORT_PIXELS, y: 0, width: TRANSPORT_PIXELS, height });
+  // The staff is taller than the graph under it, and the strip two fifths of the height.
+  expect(staff.height).toBeGreaterThan(graph.height);
+  expect(instrument.height).toBeCloseTo(0.4 * height);
+});
