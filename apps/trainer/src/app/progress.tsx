@@ -22,7 +22,7 @@ export default function ProgressScreen() {
   // The bars' places do not depend on the seed or the range.
   const groups = seriesGroups(series.id, 0, RANGE);
 
-  /** On to the place at its first group, the song's key and part kept, and back to the practice screen. */
+  /** On to the place at its first group, the song's key kept, and back to the practice screen. */
   const goTo = (place: Place) => {
     void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
     if (router.canGoBack()) router.back();

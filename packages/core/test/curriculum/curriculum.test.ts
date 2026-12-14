@@ -130,7 +130,7 @@ test("nextGroup goes through each series' groups, on from its last to the next s
   while (at) {
     order.push(at.song ? `${at.song}.${at.group}` : `${at.series}.${at.group}`);
     const count = at.song
-      ? songGroups(at.song, "C", "root", piano).length
+      ? songGroups(at.song, "C", piano).length
       : seriesGroups(at.series, 1, C4_C6).length;
     at = nextGroup(at.series, at.group, count, at.song);
   }
@@ -186,7 +186,7 @@ test("programPlaces is the order nextGroup walks from series 1's first group", (
     const place = `${at.series}${at.song ? `.${at.song}` : ""}`;
     if (met.at(-1) !== place) met.push(place);
     const count = at.song
-      ? songGroups(at.song, "C", "root", piano).length
+      ? songGroups(at.song, "C", piano).length
       : seriesGroups(at.series, 1, C4_C6).length;
     at = nextGroup(at.series, at.group, count, at.song);
   }
@@ -196,30 +196,27 @@ test("programPlaces is the order nextGroup walks from series 1's first group", (
   );
 });
 
-test("songGroups gives Frère Jacques as four two-bar groups of the part, the melody's bars alongside", () => {
+test("songGroups gives Frère Jacques' melody as four two-bar groups", () => {
   for (const instrument of [piano, mandolin]) {
     for (const key of instrument.keys) {
-      for (const part of ["root", "root-and-fifth"] as const) {
-        const moved = songIn("frere-jacques", key, part, instrument);
-        const groups = songGroups("frere-jacques", key, part, instrument);
-        assert.deepEqual(
-          groups.map((g) => g.bar),
-          [1, 3, 5, 7],
-          `${key} on ${instrument.name}, ${part}`,
-        );
-        groups.forEach((g, i) => {
-          assert.deepEqual(g.phrase, { ...moved.part, bars: moved.part.bars.slice(2 * i, 2 * i + 2) });
-          assert.deepEqual(g.melody, { ...moved.melody, bars: moved.melody.bars.slice(2 * i, 2 * i + 2) });
-          assert.equal(g.phrase.bars.length, 2);
-        });
-      }
+      const moved = songIn("frere-jacques", key, instrument);
+      const groups = songGroups("frere-jacques", key, instrument);
+      assert.deepEqual(
+        groups.map((g) => g.bar),
+        [1, 3, 5, 7],
+        `${key} on ${instrument.name}`,
+      );
+      groups.forEach((g, i) => {
+        assert.deepEqual(g, { phrase: { ...moved, bars: moved.bars.slice(2 * i, 2 * i + 2) }, bar: 2 * i + 1 });
+        assert.equal(g.phrase.bars.length, 2);
+      });
     }
   }
 });
 
 test("nextGroup and songGroups name an unknown song", () => {
   assert.throws(() => nextGroup(3, 0, 4, "greensleeves"), { name: "RangeError", message: /greensleeves/ });
-  assert.throws(() => songGroups("greensleeves", "C", "root", piano), { name: "RangeError", message: /greensleeves/ });
+  assert.throws(() => songGroups("greensleeves", "C", piano), { name: "RangeError", message: /greensleeves/ });
 });
 
 test("cardBefore gives the scale card before series 1 and 15 (C major) and series 8 (chromatic), and none before the others", () => {

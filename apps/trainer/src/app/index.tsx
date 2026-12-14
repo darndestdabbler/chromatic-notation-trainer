@@ -18,8 +18,8 @@ import {
   programPlaces,
   rhythmGraph,
   rhythmGraphSvg,
-  songParts,
   songs,
+  staffSpan,
   noteCombAt,
   noteCombLayout,
   noteCombMarks,
@@ -30,7 +30,6 @@ import {
   type Instrument,
   type Notation,
   type Pack,
-  type Part,
   type Phrase,
   type PhraseLine,
   type PitchRange,
@@ -88,7 +87,6 @@ import {
   reduce,
   songKeyOf,
   songKeys,
-  songPartOf,
   soundAt,
   spanOf,
   SPEEDS,
@@ -177,13 +175,6 @@ const RHYTHM_TYPES: [ExerciseParams['rhythmType'], string][] = [
   ['sixteenths', 'Sixteenths'],
   ['syncopated', 'Syncopation'],
 ];
-/** Each of a song's parts' caption. */
-const PART_CAPTIONS: Record<Part, string> = {
-  root: 'Root',
-  'root-and-fifth': 'Root and fifth',
-  roots: 'Roots (I, IV, V)',
-  melody: 'Melody',
-};
 /** The touch instrument's faces, each with its name in the instrument list. */
 const TOUCH_FACES: [TouchFace, string][] = [
   ['staff', 'Heads on a staff'],
@@ -198,8 +189,8 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * its rhythm graph under it (none with Touch in portrait, session 95), the pass's instruction, the instrument's fingering picture
  * (or, with Touch chosen, the NoteComb in portrait) marking the lit note in Listen and not
  * in Your turn, and the transport. A song after its series runs
- * whole on the tape, the student's part alone drawn and the app's voice heard,
- * with chips for the part (only those the song offers) and the key. In a landscape window
+ * whole on the tape, its melody alone, placed with the most notes on the pack's
+ * staff, with a chip for the key. In a landscape window
  * (session 75) the same parts are laid out by layout/landscape.ts's regions,
  * as the mockup's frame 1 draws them: the chips, the place and the pass's
  * words on one top line, the measure and its graph, the fingering picture in
@@ -222,6 +213,8 @@ export default function PracticeScreen() {
     () => (stored.colourblindSafe ? colourblindSafe(pack.notation) : pack.notation),
     [pack, stored.colourblindSafe],
   );
+  // The pack's staff, its outer lines' pitches: a song is placed with the most notes on it.
+  const staff = useMemo(() => staffSpan(pack.notation), [pack]);
   const [state, dispatch] = useReducer(reduce, undefined, () =>
     initialState(newSeed(), {
       speed: stored.speed,
@@ -237,7 +230,7 @@ export default function PracticeScreen() {
       instrument,
       partRange,
       songKey: stored.songKey,
-      songPart: stored.songPart,
+      staff,
     }),
   );
   const [menuOpen, setMenuOpen] = useState(false);
@@ -282,22 +275,21 @@ export default function PracticeScreen() {
   const range = span;
   const groups = useMemo(
     () => playerGroups(state, range),
-    [state.mode, state.params, state.series, state.song, state.songKey, state.songPart, state.instrument, state.partRange, state.seed, range],
+    [state.mode, state.params, state.series, state.song, state.songKey, state.instrument, state.partRange, state.staff, state.seed, range],
   );
   const group = groups[state.group];
   const phrase = group.phrase;
   // In an adaptive Your turn there is no clock: the playhead, and a song's tape with it, stands at the note waited for.
   const playhead = adaptive(state) ? playheadAt(state, range, 0) : clockPlayhead;
-  /** The song played, in the program: the student's whole part runs past on the tape, the app's voice heard only. */
+  /** The song played, in the program: its whole melody runs past on the tape. */
   const song = state.mode === 'program' && state.song ? songs.find((s) => s.id === state.song) : undefined;
-  const tune = song ? group.melody : undefined;
   // A group of two bars, a series', or a song, is set closer and drawn wider than a bar, so it is drawn larger.
   const twoBars = phrase.bars.length > 1;
   // With Touch in portrait the rhythm graph is not drawn, under the bars nor on a song's tape, and the transport is
   // smaller, so the NoteComb has their room (session 95); the piano and the mandolin keep both, as landscape does.
   const combRoom = touch && !wide;
   // The NoteComb (session 105), with Touch chosen, in portrait only (the operator's choice of 2026-12-06): across the column's whole width, as a keyboard is, its thirty hexagons each one real pitch, F#3 to
-  // B5, the range every part is moved into (session 104). Its height is what the hexagons take at that width (the
+  // B5, the range every song is moved into (session 104). Its height is what the hexagons take at that width (the
   // column is never wider than a portrait column, COLUMN_PIXELS).
   const combWidth = column;
   const comb = useMemo(() => (combRoom ? noteCombLayout(combWidth) : undefined), [combRoom, combWidth]);
@@ -308,13 +300,11 @@ export default function PracticeScreen() {
     [comb, notation, stored.touchFace, phrase.key],
   );
   const graph = useMemo(() => rhythmGraph(phrase), [phrase]);
-  /** A song's app voice's onsets in beats, ticked on the tape's graph so an entry after a long note or a rest is seen coming. */
-  const cues = useMemo(() => tune && rhythmGraph(tune).notes.map((n) => n.start), [tune]);
   // The pass played, or to be played: its instruction is shown under the measure, or Manual Touch's while in it.
   const pass = practice(state);
   const words = state.status === 'touch' ? MANUAL_TOUCH : pass.words;
-  // The note lit when it is a note of the group's part, else the group's first note (not a rest): the fingering
-  // picture marks it, of the song's part, and the touch instrument rings its button, as a hint in Listen and in
+  // The note lit when it is a note of the group, else the group's first note (not a rest): the fingering
+  // picture marks it, and the touch instrument rings its button, as a hint in Listen and in
   // Manual Touch, where it sounds; in Your turn nothing is marked, so the staff is what is read, but for the NoteComb's
   // aids the learner chooses.
   const hint = pass.phase === 'listen' || state.status === 'touch';
@@ -324,7 +314,7 @@ export default function PracticeScreen() {
   // A song's keyboard spans the whole song, whose octave the instrument's range decides.
   const keys = useMemo(() => {
     if (!song) return span;
-    const midis = groups.flatMap((g) => [...g.phrase.bars, ...g.melody!.bars].flat().map((n) => midiNumber(n.pitch!)));
+    const midis = groups.flatMap((g) => g.phrase.bars.flat().map((n) => midiNumber(n.pitch!)));
     return { lowest: Math.min(...midis), highest: Math.max(...midis) };
   }, [song, groups, span]);
   const fingering = useMemo(
@@ -442,11 +432,13 @@ export default function PracticeScreen() {
         chosen: touched.chosen,
         hint: touchHint,
         dimmed,
+        // In the drawing's own frame, which the pack's lines may grow.
+        notation,
         // The pull's line, until it sounds, in the drawing's units.
         pull: touched.pull && { from: inDrawing(touched.pull.from), to: inDrawing(touched.pull.to) },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [comb, touched, touchHint, dimmed, left, top, units],
+    [comb, touched, touchHint, dimmed, notation, left, top, units],
   );
   /** Each finger that lands on the NoteComb, moves on it or lifts from it, by its identifier, its place in pixels. */
   const touchComb = (e: GestureResponderEvent, how: 'down' | 'move' | 'up') => {
@@ -481,6 +473,12 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.instrument]);
 
+  // Another pack's staff places a song anew.
+  useEffect(() => {
+    if (staff !== state.staff) dispatch({ type: 'setStaff', staff });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staff]);
+
   // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
   useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
 
@@ -490,11 +488,10 @@ export default function PracticeScreen() {
     if (stored.click !== state.click) dispatch({ type: 'setClick', click: stored.click });
     if (stored.leadIn !== state.leadIn) dispatch({ type: 'setLeadIn', leadIn: stored.leadIn });
     if (stored.songKey !== state.songKey) dispatch({ type: 'setSongKey', key: stored.songKey });
-    if (stored.songPart !== state.songPart) dispatch({ type: 'setSongPart', part: stored.songPart });
     if (rhythm !== state.rhythm) dispatch({ type: 'setRhythm', rhythm });
     // Only a change of the stored values is followed; the player's own changes are stored first.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.speed, stored.click, stored.leadIn, stored.songKey, stored.songPart, rhythm]);
+  }, [stored.speed, stored.click, stored.leadIn, stored.songKey, rhythm]);
 
   // Follow the stored mode, à la carte parameters and program's place: each is stored first, then followed here.
   useEffect(() => {
@@ -612,16 +609,9 @@ export default function PracticeScreen() {
     ? `${song.title} · ${groupInWords(groups, state.group).replace(/^B/, 'b')}`
     : groupInWords(groups, state.group, alaCarte ? undefined : series.id);
   const songKey = songKeyOf(state);
-  // The Part chip steps on through the parts the song offers, in its order; the Key chip through the keys in which the
-  // song and part fit.
-  const songPart = songPartOf(state);
-  const fitting = useMemo(
-    () => songKeys(song?.id ?? null, songPart, instrument, partRange),
-    [song, songPart, instrument, partRange],
-  );
+  // The Key chip steps on through the keys in which the song fits.
+  const fitting = useMemo(() => songKeys(song?.id ?? null, instrument, partRange), [song, instrument, partRange]);
   const nextKey = fitting[(fitting.indexOf(songKey) + 1) % fitting.length];
-  const offered = song ? songParts(song.id) : [songPart];
-  const nextPart = offered[(offered.indexOf(songPart) + 1) % offered.length];
   /** Out of the scale card into its series from its first group, which the player follows. */
   const startSeries = () => {
     setCard(undefined);
@@ -710,7 +700,7 @@ export default function PracticeScreen() {
   // The series' description: its title, and its words read with it. À la carte's opens the rows, as the gear does.
   const title = song ? song.title : alaCarte ? pack.manifest.name : `Series ${series.id} · ${series.name}`;
   const titleWords = song
-    ? `The song after series ${series.id}: play your part over the melody, in ${songKey} major`
+    ? `The song after series ${series.id}: play its melody, in ${songKey} major`
     : paramsInWords(alaCarte ? stored.alaCarte : series.params);
   const instrumentChip = (
     <Pressable
@@ -774,12 +764,9 @@ export default function PracticeScreen() {
       <Text style={styles.chipText}>New</Text>
     </Pressable>
   );
-  // A song's part and key, each stepping on with a tap and kept.
+  // A song's key, stepping on with a tap and kept.
   const songChips = song && (
-    <>
-      <Chip label={`Part: ${PART_CAPTIONS[songPart]}`} compact={wide} onPress={() => void settings.update({ songPart: nextPart })} />
-      <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
-    </>
+    <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
   );
   /** A choice of Touch's: stored, and the list or popup it was made in closed. */
   const chooseTouch = (change: Parameters<typeof settings.update>[0]) => {
@@ -844,8 +831,8 @@ export default function PracticeScreen() {
       onStart={startSeries}
     />
   );
-  // A song: the student's part alone on the tape, run past a fixed playhead, its graph ticked at the app's onsets,
-  // the count-in digit over the graph, or over the line where there is no graph. The app's part is heard, not drawn.
+  // A song: its melody on the tape, run past a fixed playhead, the count-in digit over the graph, or over the line
+  // where there is no graph.
   const tapeWidth = regions ? regions.staff.width : column;
   const digitBox = combRoom ? { top: 0, height: measure.height } : { top: measure.height, height: measure.graph.height };
   const songTape = song && (
@@ -860,7 +847,6 @@ export default function PracticeScreen() {
         numberSize={BEAT_NUMBER_PIXELS}
         playhead={playhead}
         cursor={state.head}
-        cues={cues}
       />
       {digit && (
         <View pointerEvents="none" style={[styles.graph, { top: digitBox.top }]}>

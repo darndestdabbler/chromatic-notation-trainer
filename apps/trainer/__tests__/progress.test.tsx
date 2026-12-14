@@ -60,11 +60,11 @@ test("the map lists the program's places in order, the current one marked and se
   expect(screen.getAllByText('✓')).toHaveLength(2);
 });
 
-test('a press on series 12 opens it at its first group, the song key and part kept, and goes back to practice', async () => {
-  await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 2, songKey: 'G', songPart: 'root-and-fifth' }));
+test('a press on series 12 opens it at its first group, the song key kept, and goes back to practice', async () => {
+  await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 2, songKey: 'G' }));
   await render(<ProgressScreen />);
   await press(seriesPlace(12));
-  expect(settings.get()).toMatchObject({ series: 12, song: null, group: 0, songKey: 'G', songPart: 'root-and-fifth' });
+  expect(settings.get()).toMatchObject({ series: 12, song: null, group: 0, songKey: 'G' });
   expect(router.back).toHaveBeenCalled();
   expect(screen.getByText('Series 12 · bar 1 of 4')).toBeTruthy();
 });

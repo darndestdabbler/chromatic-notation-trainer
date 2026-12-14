@@ -7,12 +7,10 @@ import {
   piano,
   programPlaces,
   seriesGroups,
-  songParts,
   songs,
   type ExerciseParams,
   type Instrument,
   type LeadIn,
-  type Part,
   type PitchRange,
   type Place,
   type TouchFace,
@@ -82,7 +80,6 @@ export const TOUCH_RHYTHMS: readonly { id: Rhythm; name: string }[] = [
 export type Mode = 'program' | 'a-la-carte';
 const MODES: readonly Mode[] = ['program', 'a-la-carte'];
 const LEAD_INS: readonly LeadIn[] = ['full', 'two'];
-const PARTS: readonly Part[] = ['root', 'root-and-fifth', 'roots', 'melody'];
 
 /** A place's name in the dropdown and the map: "Series 12 · Two halves, two pitches", or a song's "Song · Frère Jacques". */
 export const placeLabel = (place: Place) =>
@@ -131,8 +128,6 @@ export interface Settings {
   group: number;
   /** The song's key, by tonic: one of the instrument's beginner keys. */
   songKey: string;
-  /** The student's part of the song. */
-  songPart: Part;
   /** The exercise player's speed. */
   speed: Speed;
   /** Whether noteheads are drawn in the colourblind-safe palette rather than the pack's own colours. */
@@ -158,7 +153,7 @@ export interface Settings {
 /**
  * A new learner's settings: the training program from its first bar, à la
  * carte ready with the chromatic sequence in four beamed eighths, the click
- * off and a full bar's count-in; a song in the piano's first key, on its root.
+ * off and a full bar's count-in; a song in the piano's first key.
  */
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'program',
@@ -167,7 +162,6 @@ export const DEFAULT_SETTINGS: Settings = {
   song: null,
   group: 0,
   songKey: piano.keys[0],
-  songPart: 'root',
   speed: 1,
   colourblindSafe: false,
   click: false,
@@ -202,7 +196,6 @@ export function readSettings(text: string | null): Settings {
     song,
     group,
     songKey,
-    songPart,
     speed,
     colourblindSafe,
     click,
@@ -218,12 +211,8 @@ export function readSettings(text: string | null): Settings {
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
   const keptSong = songs.find((s) => s.id === song && s.after === kept)?.id ?? null;
   const chosen = CHOICES.find((c) => c.id === instrument)?.id ?? piano.id;
-  // A part the kept song does not offer is its root; with no song, any part is kept for the next.
-  const keptPart = (keptSong ? songParts(keptSong) : PARTS).includes(songPart as Part)
-    ? (songPart as Part)
-    : DEFAULT_SETTINGS.songPart;
-  // The keys offered: the instrument's in which the kept song and part fit in the range played.
-  const offered = songKeys(keptSong, keptPart, playedInstrument(chosen), playedRange(chosen));
+  // The keys offered: the instrument's in which the kept song fits in the range played.
+  const offered = songKeys(keptSong, playedInstrument(chosen), playedRange(chosen));
   return {
     mode: MODES.includes(mode as Mode) ? (mode as Mode) : DEFAULT_SETTINGS.mode,
     alaCarte: readParams(alaCarte) ?? DEFAULT_SETTINGS.alaCarte,
@@ -232,7 +221,6 @@ export function readSettings(text: string | null): Settings {
     group: keptGroup(kept, keptSong, group),
     // A key not offered is the first that is.
     songKey: offered.includes(songKey as string) ? (songKey as string) : offered[0],
-    songPart: keptPart,
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,

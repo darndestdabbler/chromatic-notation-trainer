@@ -124,6 +124,19 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 110 | Presentation mode while playing (V13 S8, from the operator's decision in session 108) | no | 2026-12-13 |
 | 111 | Demo 14 (V13 S9) | no | 2026-12-13 |
 | 112 | Write V14's sessions from Demo 14's feedback | no | 2026-12-14 |
+| 113 | The NoteComb's staff whole and the songs on the staff (V14 S1, from Demo 14's feedback) | no | 2026-12-14 |
+| 114 | Pluck while playing, a strum down and up, the buttons simpler and the Metronome heard (V14 S2, from Demo 14's feedback) | — | not declared |
+| 115 | A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback) | — | not declared |
+| 116 | The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback) | — | not declared |
+| 117 | The settings popup in tabs (V14 S5, from Demo 14's feedback) | — | not declared |
+| 118 | Stems by the pack (V14 S6, from Demo 14's feedback) | — | not declared |
+| 119 | The instruments' pictures, and the fretted strings (V14 S7) | — | not declared |
+| 120 | The bowed strings (V14 S8) | — | not declared |
+| 121 | The brass (V14 S9) | — | not declared |
+| 122 | The woodwinds (V14 S10) | — | not declared |
+| 123 | The bells, and the instrument list (V14 S11) | — | not declared |
+| 124 | Demo 15 (V14 S12) | — | not declared |
+| 125 | Write V15's sessions from Demo 15's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -869,3 +882,13 @@ Write Demo 14 (V13 S9). docs/planning/feedback.md gains a dated '## Demo 14 (202
 **Releasable: no.**
 
 Write V14's sessions from Demo 14's feedback. The form, docs/planning/feedback/demo-14.form.json, came back submitted (2026-12-14T09:18Z), tested on the phone. Works as described: tests 2-6, 8, 11, 13-17, 22 and 23. Off: 1 and 19, the NoteComb's bottom line group missing its lowest line (Oval-3-3579 its lowest two); 7 and 20, the songs placed off the staff with Touch (Mary Had a Little Lamb wholly, Ode to Joy mostly), the operator asking that a score be placed so that as many notes as possible lie on the staff; 9, Buttons: In the key dimming only in Your turn, and Next note only not understood ('are we overcomplicating this?'); 10, in Pluck/Strum a wrong tap stays chosen and spoils the next note in Adaptive rhythm; 12, the piano's sustain too short for a whole note. Broken: 18, the Metronome not heard in Fixed rhythm. Not tested: 21 (nothing Touch plays rises above the staff). Nothing was measured. Closing questions: the pull's distance as it is; the range F#3-B5 kept; landscape not wanted; the strum's order and a pull back answered by a proposal to strum down (lowest first) and up (highest first); and fifteen further items: stems by the pack (3-48 eight semitones, 3-3579 six, 4-369 seven to eight, to be mocked up with conventional notation beside them), the settings popup in tabs (Series | General | Progress | About), staying open after a change, its groups as option buttons between rules, the piano held longer and more organ-like, the chips line's scroll made obvious, Listen/Your turn on a top line beside the series' dropdown without pausing, the gear first on the chips line (gear | instrument | Key | Got it | Metronome), the parts removed, Got it a check mark, the operator's app icon (d:\chromatic-notation-trainer-icon.svg) opening an About popup, more media icons and a separate exit in presentation mode, the rhythm graph, the web's 'Cannot decode audio data' error, and the score centred between the chips line and the instrument. The operator answered in this session (2026-12-14): the rhythm graph removed everywhere; Pluck/Strum plucking only while a passage plays, chords chosen only when stopped; and every layout change mocked up for approval before it is built. This session writes the summary under Demo 14's heading in docs/planning/feedback.md, records in docs/planning/solution-plan.md what the form changes and that nothing was measured (bringing the Phases table in step: V13 the NoteComb, V14 Demo 14's fixes and the instruments, V15 the program files, V16 the release), and appends V14's sessions 113-125 to docs/sessions/session-plan.md, moving V14 out of Later slices. Session 101 left nothing to place. This session writes the plan and nothing else.
+
+### Session 113 — The NoteComb's staff whole and the songs on the staff (V14 S1, from Demo 14's feedback)
+
+**Releasable: no.**
+
+From Demo 14's feedback: the NoteComb's staff face draws every line group it reaches whole, so the bottom group gains its lowest line (Oval-3-3579 its lowest two), the drawing grown to hold lines beyond the hexagons; and a song becomes its melody alone. The parts, the accompaniments and the app's voice under the melody go from the core, the player, the settings and the practice screen (no Part chip, a stored part ignored, Listen playing the melody alone). songIn takes the staff's span, the pitches of the chosen pack's outer staff lines, and moves the melody by the whole octaves that, of those keeping it in range, put the most notes on the staff. A tie goes to the fewest octaves moved, then upward, and a melody that fits no octave is a RangeError naming the song and the key. With Touch, Mary Had a Little Lamb then lies on the staff.
+
+**Amended after acceptance:**
+
+- 2026-12-14 — step 'songs-melody-alone': its files: keyLesson's G tune on piano now moves down a fourth (G3): the song's low parts no longer hold it up, so key.test.ts's expectation changes (claude-code (anthropic, claude-opus-5-5))

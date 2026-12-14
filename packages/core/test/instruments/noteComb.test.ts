@@ -186,25 +186,62 @@ test("noteCombSvg draws every hexagon once, in its place, in one self-contained 
   }
 });
 
-test("noteCombSvg's staff face draws the pack's staff pattern in every octave from the face's lowest note to its highest, edge to edge, at the score's thickness", () => {
+/** An SVG's viewBox: its left, top, width and height. */
+const viewBox = (svg: string) => svg.match(/viewBox="([^"]+)"/)![1].split(" ").map(Number);
+
+/** The lines the face drew before session 113, a line only at a pitch one of its hexagons has, and the bottom group's lines under F#3 it now adds. */
+const UNDER: Record<string, number[]> = {
+  "kite-4-369": [51],
+  "oval-4-369": [51],
+  "oval-3-3579": [51, 53],
+  "oval-3-48": [52],
+};
+
+test("noteCombSvg's staff face draws every line group it reaches whole, the bottom group's lowest line among them, edge to edge, at the score's thickness, inside its frame", () => {
   for (const id of PACKS) {
     const n = notation(id);
     const { midpoint, semitonePattern, semitonesPerStaffSpace: space } = n.staff;
     const svg = noteCombSvg(COMB, n, "staff", { key: C });
     const lines = linesOf(svg, "line");
     const pattern = semitonePattern.map(pitchClass);
-    const expected = range(54, 83).filter((m) => pattern.includes(pitchClass(m - 60)));
+    const onHexagons = range(54, 83).filter((m) => pattern.includes(pitchClass(m - 60)));
+    const expected = [...UNDER[id], ...onHexagons];
     assert.deepEqual(lines.map((l) => rounded(pitchAt(l.y))), expected, id);
+    // Each group whole: the pattern in each octave a line is drawn in, every line of it.
+    const groups = new Set(expected.map((m) => Math.floor((m - 60 - Math.min(...semitonePattern)) / 12)));
+    for (const g of groups) {
+      for (const s of semitonePattern) assert.ok(expected.includes(60 + 12 * g + s), `${id}: ${60 + 12 * g + s} missing`);
+    }
     // The score's own staff among them, and its pattern an octave under it in the bottom row.
     const score = quarterNoteScene(n, 72).staffLines.map((s) => s + midpoint + 60);
     assert.deepEqual(expected.filter((m) => m >= 60), score, id);
-    assert.ok(expected.some((m) => m < 60), `${id}: the bottom row bare`);
+    const [, top, , height] = viewBox(svg);
     for (const l of lines) {
       assert.ok(l.x1 === 0 && near(l.x2, WIDTH), `${id}: from edge to edge`);
       assert.ok(near(l.thickness, 0.1 * space * COMB.semitone), `${id}: ${l.thickness}`);
+      assert.ok(l.y - l.thickness / 2 >= top && l.y + l.thickness / 2 <= top + height, `${id}: ${pitchAt(l.y)} outside the frame`);
     }
     for (const d of drawings(svg)) assert.ok(!d.drawing.includes('class="line"'), `${id}: ${d.pitch} draws a line`);
   }
+});
+
+test("noteCombSvg grows its frame to hold a line under the hexagons, in every face, the hexagons unmoved, and noteCombMarks given the pack shares it", () => {
+  // A staff with a line on C: the bottom group, C3 to A3, reaches F#3, and C3 lies under every hexagon.
+  const kite = notation("kite-4-369");
+  const low = { ...kite, staff: { ...kite.staff, semitonePattern: [0, 3, 6, 9] } };
+  const box = viewBox(noteCombMarks(COMB, {}));
+  const svg = noteCombSvg(COMB, low, "staff", { key: C });
+  const c3 = linesOf(svg, "line").find((l) => rounded(pitchAt(l.y)) === 48)!;
+  assert.ok(c3.y > COMB.height, "C3 under the hexagons");
+  const [left, top, width, height] = viewBox(svg);
+  assert.deepEqual([left, top, width], box.slice(0, 3));
+  assert.ok(top + height >= c3.y && height > box[3], `${top + height} holds ${c3.y}`);
+  for (const face of FACES) {
+    const drawn = noteCombSvg(COMB, low, face, { key: C });
+    assert.deepEqual(viewBox(drawn), [left, top, width, height], face);
+    for (const d of drawings(drawn)) assert.ok(near(d.x, cell(COMB, d.pitch).x) && near(d.y, cell(COMB, d.pitch).y), `${face}: ${d.pitch}`);
+  }
+  assert.deepEqual(viewBox(noteCombMarks(COMB, { notation: low, hint: 60 })), [left, top, width, height]);
 });
 
 test("noteCombSvg's staff face draws each head at its pitch's height, a quarter of a semitone off its hexagon's centre, with the scene's ledgers", () => {
@@ -227,15 +264,11 @@ test("noteCombSvg's staff face draws each head at its pitch's height, a quarter 
   }
 });
 
-test("noteCombSvg's staff face draws no ledger for Kite 4-369, and the 3-6-9 staff in every octave", () => {
+test("noteCombSvg's staff face draws no ledger for Kite 4-369, and the 3-6-9 staff in every octave from E-flat 3", () => {
   const n = notation("kite-4-369");
   const svg = noteCombSvg(COMB, n, "staff", { key: C });
   assert.deepEqual(linesOf(svg, "ledger"), []);
-  const pattern = [3, 6, 9].map(pitchClass);
-  assert.deepEqual(
-    linesOf(svg, "line").map((l) => rounded(pitchAt(l.y))),
-    range(54, 83).filter((m) => pattern.includes(pitchClass(m - 60))),
-  );
+  assert.deepEqual(linesOf(svg, "line").map((l) => rounded(pitchAt(l.y))), [51, 54, 57, 63, 66, 69, 75, 78, 81]);
 });
 
 test("noteCombSvg's letters and large heads draw no staff line nor ledger", () => {
@@ -253,11 +286,14 @@ test("noteCombSvg's hexagons are pale with white seams and no outline", () => {
   for (const f of faces) assert.match(f, /fill="#(ececec|f5f5f5)" stroke="#ffffff"/);
 });
 
-test("noteCombMarks draws nothing when given nothing, in noteCombSvg's own frame", () => {
+test("noteCombMarks draws nothing when given nothing, in noteCombSvg's own frame for every bundled pack", () => {
   const marks = noteCombMarks(COMB, {});
   assert.deepEqual(drawings(marks), []);
-  const frame = (svg: string) => svg.match(/viewBox="([^"]+)"/)![1];
-  assert.equal(frame(marks), frame(noteCombSvg(COMB, notation("kite-4-369"), "staff", { key: C })));
+  for (const id of PACKS) {
+    const drawn = viewBox(noteCombSvg(COMB, notation(id), "staff", { key: C }));
+    assert.deepEqual(viewBox(marks), drawn, id);
+    assert.deepEqual(viewBox(noteCombMarks(COMB, { notation: notation(id) })), drawn, id);
+  }
 });
 
 test("noteCombMarks draws each mark on its own hexagon: pressed and chosen pitches, the hint, and each dimmed pitch, no other of its pitch class", () => {

@@ -16,6 +16,7 @@ import {
   quarterNoteScene,
   repeatedHeadOffsets,
   resolveHead,
+  staffSpan,
   type Notation,
   type Phrase,
   type PhraseLine,
@@ -81,6 +82,23 @@ test("quarterNoteScene places each of the twelve pitch classes a semitone apart,
 
 test("quarterNoteScene draws the 3-6-9 staff around the midpoint", () => {
   assert.deepEqual(quarterNoteScene(kite(), 72).staffLines, [-9, -6, -3, 3, 6, 9]);
+});
+
+test("staffSpan gives each bundled pack's outer staff lines as written pitches, as quarterNoteScene draws them", () => {
+  const spans: Record<string, { lowest: number; highest: number }> = {
+    "kite-4-369": { lowest: 63, highest: 81 },
+    "oval-4-369": { lowest: 63, highest: 81 },
+    "oval-3-3579": { lowest: 63, highest: 81 },
+    "oval-3-48": { lowest: 64, highest: 80 },
+  };
+  for (const [id, span] of Object.entries(spans)) {
+    const notation = loadNotation(
+      JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8")),
+    );
+    const lines = quarterNoteScene(notation, 72).staffLines.map((s) => s + notation.staff.midpoint + 60);
+    assert.deepEqual(staffSpan(notation), { lowest: lines[0], highest: lines[lines.length - 1] }, id);
+    assert.deepEqual(staffSpan(notation), span, id);
+  }
 });
 
 test("quarterNoteScene puts the stem up below the midpoint and down from it, on the shape's anchor", () => {

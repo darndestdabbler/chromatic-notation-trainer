@@ -98,6 +98,12 @@ function staffSemitones(notation: Notation): number[] {
   return lines.sort((a, b) => a - b);
 }
 
+/** The written MIDI pitches of the staff's lowest and highest lines, as quarterNoteScene draws the staff. */
+export function staffSpan(notation: Notation): { lowest: number; highest: number } {
+  const lines = staffSemitones(notation);
+  return { lowest: lines[0] + MIDDLE_C_MIDI, highest: lines[lines.length - 1] + MIDDLE_C_MIDI };
+}
+
 /** The staff's pattern in every octave, from min to max (both included), ascending. */
 function patternLines(notation: Notation, min: number, max: number): number[] {
   const lines: number[] = [];

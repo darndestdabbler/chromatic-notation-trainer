@@ -53,6 +53,7 @@ import {
   piano,
   printPhrase,
   songIn,
+  songs,
   type Notation,
   type Phrase,
 } from "../src/index.ts";
@@ -152,27 +153,9 @@ const PHRASES: { name: string; phrase: Phrase }[] = [
       "\\time 4/4 c'4 r4 e'4. f'8 | g'8 a'8~ a'8 b'8 c''2~ | c''4 d''16 e''16 f''16 g''16 a'8. b'16 r8 d'16 r16",
     ),
   },
-  ...piano.keys.flatMap((key) => {
-    const root = songIn("frere-jacques", key, "root", piano);
-    return [
-      { name: `Frère Jacques' melody in ${key}`, phrase: root.melody },
-      { name: `Frère Jacques' root part in ${key}`, phrase: root.part },
-      { name: `Frère Jacques' root-and-fifth part in ${key}`, phrase: songIn("frere-jacques", key, "root-and-fifth", piano).part },
-    ];
-  }),
-  // The later songs' melodies and parts; their melody part is the roots part and the melody swapped, compared here.
-  ...[
-    { id: "mary-had-a-little-lamb", title: "Mary Had a Little Lamb" },
-    { id: "yankee-doodle", title: "Yankee Doodle" },
-    { id: "ode-to-joy", title: "Ode to Joy" },
-  ].flatMap(({ id, title }) =>
-    piano.keys.flatMap((key) => [
-      { name: `${title}'s melody in ${key}`, phrase: songIn(id, key, "root", piano).melody },
-      ...(["root", "root-and-fifth", "roots"] as const).map((part) => ({
-        name: `${title}'s ${part} part in ${key}`,
-        phrase: songIn(id, key, part, piano).part,
-      })),
-    ]),
+  // Each song, its melody alone, in each of the piano's keys.
+  ...songs.flatMap(({ id, title }) =>
+    piano.keys.map((key) => ({ name: `${title}'s melody in ${key}`, phrase: songIn(id, key, piano) })),
   ),
 ];
 

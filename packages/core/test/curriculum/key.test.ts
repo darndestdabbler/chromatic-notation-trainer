@@ -158,8 +158,8 @@ test("keyLesson gives C major's lesson on the piano: its scale C to C, Frère Ja
   }
   assert.deepEqual(names(tunes[0].melody.bars[0].map((n) => n.pitch!)), ["c'", "d'", "e'", "c'"]);
   assert.deepEqual(names(tunes[0].melody.bars[2].map((n) => n.pitch!)), ["e'", "f'", "g'"]);
-  // Up a fifth: a fourth down would take the song's root part under the piano's C3.
-  assert.deepEqual(names(tunes[1].melody.bars[0].map((n) => n.pitch!)), ["g'", "a'", "b'", "g'"]);
+  // Down a fourth, the shorter way: a song is its melody alone, and the melody lies in the piano's range there.
+  assert.deepEqual(names(tunes[1].melody.bars[0].map((n) => n.pitch!)), ["g", "a", "b", "g"]);
 });
 
 test("keyLesson gives G major's lesson on the mandolin in G and D, and C's in C and the mandolin's first key", () => {

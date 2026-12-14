@@ -114,7 +114,7 @@ export function keyLesson(
   // The tune may be asked for in a key the instrument does not offer: the series' C on the mandolin.
   const offering = { ...instrument, keys: [...keys, key] };
   const tunes = [key, next].map((k) => {
-    const { melody } = songIn("frere-jacques", k, "root", offering);
+    const melody = songIn("frere-jacques", k, offering);
     return { key: k, melody: { ...melody, bars: melody.bars.slice(0, 4) } };
   });
   return { scale: scalePhrase("scale", key, range), tunes };

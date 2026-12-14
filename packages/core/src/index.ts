@@ -40,9 +40,9 @@ export {
 export { chromaticPitches, keyLesson, majorKey, scaleOctave, scalePhrase, scalePitches } from "./curriculum/key";
 export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
-export type { BarGroup, Curriculum, Place, Series, SongGroup } from "./curriculum/curriculum";
-export { song, songIn, songParts, songs } from "./curriculum/songs";
-export type { Accompaniment, ParsedSong, Part, Song } from "./curriculum/songs";
+export type { BarGroup, Curriculum, Place, Series } from "./curriculum/curriculum";
+export { song, songIn, songs } from "./curriculum/songs";
+export type { ParsedSong, Song } from "./curriculum/songs";
 
 export {
   continuedRuns,
@@ -52,6 +52,7 @@ export {
   quarterNoteScene,
   repeatedHeadOffsets,
   resolveHead,
+  staffSpan,
 } from "./notation/scene";
 export type {
   Beam,

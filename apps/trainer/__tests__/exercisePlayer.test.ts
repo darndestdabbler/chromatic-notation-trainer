@@ -8,11 +8,11 @@ import {
   piano,
   seriesGroups,
   songIn,
-  songParts,
   songs,
   type ExerciseParams,
   type Instrument,
   type Phrase,
+  type PitchRange,
 } from '@cnt/core';
 
 import {
@@ -29,7 +29,6 @@ import {
   reduce,
   songKeyOf,
   songKeys,
-  songPartOf,
   soundAt,
   spanOf,
   timeline,
@@ -97,11 +96,12 @@ test('the player starts stopped on series 1, its first group, looping until Next
   expect(timeline(state, mandolin, RANGE)).toEqual([]);
 });
 
-test("the player starts on no song, in the piano's first key on the root, and on the song, key, part and instrument given", () => {
-  expect(initialState(5)).toMatchObject({ song: null, songKey: 'C', songPart: 'root', instrument: piano, melodyHead: null });
+test("the player starts on no song, in the piano's first key, and on the song, key, instrument and staff given", () => {
+  expect(initialState(5)).toMatchObject({ song: null, songKey: 'C', instrument: piano, staff: undefined });
+  expect(initialState(5)).not.toHaveProperty('songPart');
   expect(
-    initialState(5, { series: 3, song: SONG, group: 2, instrument: mandolin, songKey: 'D', songPart: 'root-and-fifth' }),
-  ).toMatchObject({ series: 3, song: SONG, group: 2, instrument: mandolin, songKey: 'D', songPart: 'root-and-fifth' });
+    initialState(5, { series: 3, song: SONG, group: 2, instrument: mandolin, songKey: 'D', staff: STAFF }),
+  ).toMatchObject({ series: 3, song: SONG, group: 2, instrument: mandolin, songKey: 'D', staff: STAFF });
   // A mandolin's song starts in its own first key.
   expect(initialState(5, { instrument: mandolin }).songKey).toBe('G');
 });
@@ -142,7 +142,7 @@ test("togglePass stops on the group's other pass, from Listen and from Your turn
   const listening = tickUntil(run(stopped, { type: 'play' }), IN + 1.5);
   expect(listening.head).not.toBeNull();
   const fromListen = run(listening, { type: 'togglePass' });
-  expect(fromListen).toMatchObject({ status: 'stopped', head: null, melodyHead: null, pass: listening.pass + 1 });
+  expect(fromListen).toMatchObject({ status: 'stopped', head: null, pass: listening.pass + 1 });
   expect(practice(fromListen).phase).toBe('your-turn');
   expect(timeline(fromListen, mandolin, RANGE)).toEqual([]);
   expect(passesOf(run(fromListen, { type: 'play' }), 3)).toEqual(['your-turn', 'listen', 'your-turn']);
@@ -496,15 +496,16 @@ test('goTo moves to a group of a series, stopped on its first pass', () => {
 
 /** Frère Jacques, the song after series 3: eight 4/4 bars, played whole. */
 const SONG = 'frere-jacques';
-/** The song, stopped, in C on the piano with the student on the root. */
+/** The song, stopped, in C on the piano. */
 const SONG_START = () => initialState(5, { series: 3, song: SONG });
 /** The song's beats: eight bars of four. */
 const SONG_BEATS = 32;
+/** A staff's outer lines, E-flat 4 to A5: Kite 4-369's. */
+const STAFF = { lowest: 63, highest: 81 };
 
-/** A song as the player plays it: one group, its whole part with its whole melody, as songIn moves them. */
-function wholeSong(id: string, key: string, part: Parameters<typeof songIn>[2], instrument: Instrument): Group[] {
-  const moved = songIn(id, key, part, instrument);
-  return [{ phrase: moved.part, bar: 1, melody: moved.melody }];
+/** A song as the player plays it: one group, its whole melody, as songIn moves it. */
+function wholeSong(id: string, key: string, instrument: Instrument, staff?: PitchRange, range?: PitchRange): Group[] {
+  return [{ phrase: songIn(id, key, instrument, staff, range), bar: 1 }];
 }
 
 /** The entries before the song's third bar: its first two bars' and the count-in's. */
@@ -513,10 +514,9 @@ const firstTwoBars = (times: number[]) => times.filter((t) => t < IN + 8);
 test("next from series 3's last group goes into Frère Jacques, one group of all its bars, and on into series 4; back stays in it", () => {
   let state = reduce(initialState(5, { series: 3, group: 7 }), { type: 'next' });
   expect(state).toMatchObject({ series: 3, song: SONG, group: 0, from: 0 });
-  expect(groups(state, RANGE)).toEqual(wholeSong(SONG, 'C', 'root', piano));
+  expect(groups(state, RANGE)).toEqual(wholeSong(SONG, 'C', piano));
   const [song] = groups(state, RANGE);
   expect(song.phrase.bars).toHaveLength(8);
-  expect(song.melody!.bars).toHaveLength(8);
   // Next goes on from the song.
   state = reduce(state, { type: 'next' });
   expect(state).toMatchObject({ series: 4, song: null, group: 0 });
@@ -535,7 +535,7 @@ test("Back in a song starts its pass again two bars before the bar heard, held t
   const lit = tickUntil(listen, IN + 5 * 4 + 1, piano);
   expect(lit.head).toMatchObject({ bar: 5 });
   const back = reduce(lit, { type: 'back', bar: 5 });
-  expect(back).toMatchObject({ status: 'playing', series: 3, song: SONG, from: 3, played: 0, head: null, melodyHead: null });
+  expect(back).toMatchObject({ status: 'playing', series: 3, song: SONG, from: 3, played: 0, head: null });
   expect(back.pass).toBe(lit.pass + 1);
   expect(practice(back).phase).toBe('listen');
   // In Your turn it stays Your turn.
@@ -576,7 +576,7 @@ test("a song's pass from a later bar sounds and lights from it after its count-i
   expect(entries.slice(0, -1)).toEqual(later.map((e) => ({ ...e, at: e.at - 8, pass: back.pass })));
   expect(kinds(entries).end).toMatchObject({ at: IN + SONG_BEATS - 8, end: true });
   // The heads name the song's bars: bar 3 (2 from 0) first.
-  expect(tickUntil(back, IN + 0.5, piano)).toMatchObject({ head: { bar: 2, note: 0 }, melodyHead: { bar: 2, note: 0 } });
+  expect(tickUntil(back, IN + 0.5, piano)).toMatchObject({ head: { bar: 2, note: 0 } });
   // The playhead counts from the song's start: the count-in the bar before, then on to the song's end.
   expect(playhead(back, RANGE, 0)).toBe(4);
   expect(playhead(back, RANGE, IN)).toBe(8);
@@ -597,8 +597,8 @@ test("a change that starts the pass again, or a move, starts a song from its fir
     { type: 'setClick', click: true },
     { type: 'setLeadIn', leadIn: 'two' },
     { type: 'setSongKey', key: 'G' },
-    { type: 'setSongPart', part: 'root-and-fifth' },
     { type: 'setInstrument', instrument: mandolin },
+    { type: 'setStaff', staff: STAFF },
     { type: 'goTo', series: 3, group: 0, song: SONG },
   ];
   for (const change of changes) expect(reduce(back, change).from).toBe(0);
@@ -612,46 +612,37 @@ test('goTo moves to the song after a series, and without one to the series', () 
   expect(reduce(state, { type: 'goTo', series: 3, group: 5 })).toMatchObject({ series: 3, song: null, group: 5 });
 });
 
-test("a song's Listen sounds the part and the melody and lights heads on both; its Your turn sounds the melody alone and lights both", () => {
+test("a song's Listen sounds its melody alone and lights its heads; its Your turn sounds nothing and lights them in their time", () => {
   const listen = run(SONG_START(), { type: 'play' });
   const group = groups(listen, RANGE)[0];
-  const pitches = (bars: typeof group.phrase.bars) => bars.flat().map((n) => midiNumber(n.pitch!));
   const sounded = (entries: Entry[]) => entries.flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : [])).sort();
-  // The first two bars: the root in two whole notes, the melody in eight quarters.
-  expect(group.phrase.bars.slice(0, 2).flat()).toHaveLength(2);
-  expect(group.melody!.bars.slice(0, 2).flat()).toHaveLength(8);
-  const melodyTimes = [0, 1, 2, 3, 4, 5, 6, 7].map((t) => t + IN);
+  // The first two bars: the melody in eight quarters.
+  expect(group.phrase.bars.slice(0, 2).flat()).toHaveLength(8);
+  const quarters = [0, 1, 2, 3, 4, 5, 6, 7].map((t) => t + IN);
   const entries = timeline(listen, piano, RANGE);
-  // The whole song, both parts, to its last bar.
-  expect(sounded(entries)).toEqual([...pitches(group.phrase.bars), ...pitches(group.melody!.bars)].sort());
-  expect(firstTwoBars(kinds(entries).notes)).toEqual([IN, IN + 4, ...melodyTimes].sort((a, b) => a - b));
-  const partHeads = entries.filter((e) => e.head && !e.head.melody).map((e) => e.at);
-  const melodyHeads = entries.filter((e) => e.head?.melody).map((e) => e.at);
-  expect(firstTwoBars(partHeads)).toEqual([IN, IN + 4]);
-  // Both parts lit to the song's last bar.
-  expect(partHeads.at(-1)).toBeGreaterThanOrEqual(IN + SONG_BEATS - 4);
-  expect(melodyHeads.at(-1)).toBeGreaterThanOrEqual(IN + SONG_BEATS - 4);
-  expect(firstTwoBars(melodyHeads)).toEqual(melodyTimes);
-  expect(melodyHeads).toHaveLength(group.melody!.bars.flat().length);
+  // The whole melody, and nothing under it, to its last bar.
+  expect(sounded(entries)).toEqual(pitchesOf(group.phrase.bars).sort());
+  expect(firstTwoBars(kinds(entries).notes)).toEqual(quarters);
+  const heads = entries.filter((e) => e.head).map((e) => e.at);
+  expect(firstTwoBars(heads)).toEqual(quarters);
+  expect(heads).toHaveLength(group.phrase.bars.flat().length);
   expect(kinds(entries).end).toMatchObject({ at: SONG_BEATS + IN, end: true });
 
   const yourTurn = tickPass(listen, piano);
   expect(practice(yourTurn).phase).toBe('your-turn');
   const turn = timeline(yourTurn, piano, RANGE);
-  expect(sounded(turn)).toEqual(pitches(group.melody!.bars).sort());
-  expect(firstTwoBars(kinds(turn).notes)).toEqual(melodyTimes);
-  expect(turn.filter((e) => e.head && !e.head.melody).map((e) => e.at)).toEqual(partHeads);
-  expect(turn.filter((e) => e.head?.melody).map((e) => e.at)).toEqual(melodyHeads);
+  expect(sounded(turn)).toEqual([]);
+  expect(turn.filter((e) => e.head).map((e) => e.at)).toEqual(heads);
   expect(kinds(turn).end).toMatchObject({ at: SONG_BEATS + IN, end: true });
 
-  // Each staff's head is lit in its own note's time, and nothing through the count-in.
+  // Each head is lit in its own note's time, and nothing through the count-in.
   for (const state of [listen, yourTurn]) {
-    expect(tickUntil(state, IN, piano)).toMatchObject({ head: null, melodyHead: null });
-    expect(tickUntil(state, IN + 2.5, piano)).toMatchObject({ head: { bar: 0, note: 0 }, melodyHead: { bar: 0, note: 2 } });
-    expect(tickUntil(state, IN + 4.5, piano)).toMatchObject({ head: { bar: 1, note: 0 }, melodyHead: { bar: 1, note: 0 } });
+    expect(tickUntil(state, IN, piano)).toMatchObject({ head: null });
+    expect(tickUntil(state, IN + 2.5, piano)).toMatchObject({ head: { bar: 0, note: 2 } });
+    expect(tickUntil(state, IN + 4.5, piano)).toMatchObject({ head: { bar: 1, note: 0 } });
   }
   // The pass's end lights nothing.
-  expect(tickPass(listen, piano)).toMatchObject({ head: null, melodyHead: null });
+  expect(tickPass(listen, piano)).toMatchObject({ head: null });
 });
 
 test("a song's pass has the count-in, the Metronome's clicks, the speed and the pair count as an exercise's, counting whole songs", () => {
@@ -675,58 +666,49 @@ test("a song's pass has the count-in, the Metronome's clicks, the speed and the 
   expect(twice).toMatchObject({ status: 'stopped', series: 3, song: SONG, group: 0, from: 0, played: 0 });
 });
 
-test('a touch on a note of the melody or the part goes into Manual Touch on it, lit on its staff, its sound its pitch', () => {
+test('a touch on a note of the song goes into Manual Touch on it, lit, its sound its pitch', () => {
   const playing = tickUntil(run(SONG_START(), { type: 'play' }), IN + 2.5, piano);
   const group = groups(playing, RANGE)[0];
-  const tune = reduce(playing, { type: 'replayNote', cursor: { bar: 1, note: 2, melody: true } });
-  expect(tune).toMatchObject({ status: 'touch', head: null, melodyHead: { bar: 1, note: 2 } });
-  expect(timeline(tune, piano, RANGE)).toEqual([]);
-  expect(soundAt(tune, RANGE, { bar: 1, note: 2, melody: true })).toBe(midiNumber(group.melody!.bars[1][2].pitch!));
-  const part = reduce(tune, { type: 'replayNote', cursor: { bar: 1, note: 0 } });
-  expect(part).toMatchObject({ status: 'touch', head: { bar: 1, note: 0 }, melodyHead: null });
-  expect(soundAt(part, RANGE, { bar: 1, note: 0 })).toBe(midiNumber(group.phrase.bars[1][0].pitch!));
+  const touched = reduce(playing, { type: 'replayNote', cursor: { bar: 1, note: 2 } });
+  expect(touched).toMatchObject({ status: 'touch', head: { bar: 1, note: 2 } });
+  expect(timeline(touched, piano, RANGE)).toEqual([]);
+  expect(soundAt(touched, RANGE, { bar: 1, note: 2 })).toBe(midiNumber(group.phrase.bars[1][2].pitch!));
   // Play plays the pass it left again, nothing lit.
-  expect(reduce(tune, { type: 'play' })).toMatchObject({ status: 'playing', head: null, melodyHead: null });
+  expect(reduce(touched, { type: 'play' })).toMatchObject({ status: 'playing', head: null });
 });
 
-test("a change of the song's key, part or instrument moves the song and, while playing, starts its pass again", () => {
+test("a change of the song's key, instrument or staff moves the song and, while playing, starts its pass again", () => {
   const lit = tickUntil(run(SONG_START(), { type: 'play' }), IN + 2.5, piano);
   const changes: [Action, unknown][] = [
-    [{ type: 'setSongKey', key: 'G' }, wholeSong(SONG, 'G', 'root', piano)],
-    [{ type: 'setSongPart', part: 'root-and-fifth' }, wholeSong(SONG, 'C', 'root-and-fifth', piano)],
-    [{ type: 'setInstrument', instrument: mandolin }, wholeSong(SONG, 'G', 'root', mandolin)],
+    [{ type: 'setSongKey', key: 'G' }, wholeSong(SONG, 'G', piano)],
+    [{ type: 'setInstrument', instrument: mandolin }, wholeSong(SONG, 'G', mandolin)],
+    [{ type: 'setStaff', staff: STAFF }, wholeSong(SONG, 'C', piano, STAFF)],
   ];
   for (const [change, moved] of changes) {
     const again = reduce(lit, change);
-    expect(again).toMatchObject({ status: 'playing', head: null, melodyHead: null, pass: lit.pass + 1, played: 0 });
+    expect(again).toMatchObject({ status: 'playing', head: null, pass: lit.pass + 1, played: 0 });
     expect(groups(again, RANGE)).toEqual(moved);
   }
+  // The staff moves Frère Jacques up an octave, onto it.
+  expect(wholeSong(SONG, 'C', piano, STAFF)).not.toEqual(wholeSong(SONG, 'C', piano));
   // Stopped, a change moves the song without a pass.
-  expect(reduce(SONG_START(), { type: 'setSongPart', part: 'root-and-fifth' })).toMatchObject({ songPart: 'root-and-fifth', pass: 0 });
+  expect(reduce(SONG_START(), { type: 'setStaff', staff: STAFF })).toMatchObject({ staff: STAFF, pass: 0 });
 });
 
-test("a change of the song's key, part or instrument clears the lit note, stopped, in Manual Touch and playing", () => {
-  const start = initialState(5, { series: 7, song: MARY, songPart: 'melody' });
+test("a change of the song's key, instrument or staff clears the lit note, stopped, in Manual Touch and playing", () => {
+  const start = initialState(5, { series: 7, song: MARY });
   const head = { ...start, head: { bar: 1, note: 2 } };
-  const melodyHead = { ...start, melodyHead: { bar: 0, note: 0 } };
-  const lit: PlayerState[] = [
-    head,
-    melodyHead,
-    reduce(start, { type: 'replayNote', cursor: { bar: 1, note: 2 } }),
-    reduce(start, { type: 'replayNote', cursor: { bar: 0, note: 0, melody: true } }),
-    { ...head, status: 'playing' },
-    { ...melodyHead, status: 'playing' },
-  ];
+  const lit: PlayerState[] = [head, reduce(start, { type: 'replayNote', cursor: { bar: 1, note: 2 } }), { ...head, status: 'playing' }];
   const changes: Action[] = [
     { type: 'setSongKey', key: 'G' },
-    { type: 'setSongPart', part: 'root' },
     { type: 'setInstrument', instrument: mandolin },
+    { type: 'setStaff', staff: STAFF },
   ];
   for (const state of lit) {
     for (const change of changes) {
       // Nothing lit, the status kept: a pass playing starts again, one stopped or touched starts no pass.
       const pass = state.status === 'playing' ? state.pass + 1 : state.pass;
-      expect(reduce(state, change)).toMatchObject({ status: state.status, head: null, melodyHead: null, pass });
+      expect(reduce(state, change)).toMatchObject({ status: state.status, head: null, pass });
     }
   }
 });
@@ -734,54 +716,23 @@ test("a change of the song's key, part or instrument clears the lit note, stoppe
 test("a song key the instrument does not offer is the instrument's first", () => {
   const state = initialState(5, { series: 3, song: SONG, instrument: mandolin, songKey: 'C' });
   expect(songKeyOf(state)).toBe('G');
-  expect(groups(state, RANGE)).toEqual(wholeSong(SONG, 'G', 'root', mandolin));
+  expect(groups(state, RANGE)).toEqual(wholeSong(SONG, 'G', mandolin));
   expect(songKeyOf(reduce(state, { type: 'setSongKey', key: 'A' }))).toBe('A');
   expect(songKeyOf(reduce(state, { type: 'setInstrument', instrument: piano }))).toBe('C');
 });
 
 const MARY = 'mary-had-a-little-lamb';
 
-test("songPartOf is the kept part where the song offers it, else the song's root", () => {
-  for (const songPart of ['root', 'root-and-fifth', 'roots', 'melody'] as const) {
-    const state = initialState(5, { series: 7, song: MARY, songPart });
-    expect(songPartOf(state)).toBe(songPart);
-    expect(groups(state, RANGE)).toEqual(wholeSong(MARY, 'C', songPart, piano));
+test('a song is placed on the staff given: Mary Had a Little Lamb with Touch lies wholly on it', () => {
+  for (const songKey of piano.keys) {
+    const state = initialState(5, { series: 7, song: MARY, songKey, partRange: COMB, staff: STAFF });
+    const [group] = groups(state, spanOf(piano, COMB));
+    expect(group).toEqual(wholeSong(MARY, songKey, piano, STAFF, COMB)[0]);
+    for (const midi of pitchesOf(group.phrase.bars)) {
+      expect(midi).toBeGreaterThanOrEqual(STAFF.lowest);
+      expect(midi).toBeLessThanOrEqual(STAFF.highest);
+    }
   }
-  // Frère Jacques offers no melody part: the learner on Melody plays its root.
-  const jacques = initialState(5, { series: 3, song: SONG, songPart: 'melody' });
-  expect(songPartOf(jacques)).toBe('root');
-  expect(groups(jacques, RANGE)).toEqual(wholeSong(SONG, 'C', 'root', piano));
-  expect(songPartOf(reduce(jacques, { type: 'next' }))).toBe('root');
-  expect(songPartOf(reduce(jacques, { type: 'setSongPart', part: 'root-and-fifth' }))).toBe('root-and-fifth');
-});
-
-test("with Melody, Listen sounds the roots and the melody; Your turn the roots alone, the melody's heads lit in their time", () => {
-  const listen = run(initialState(5, { series: 7, song: MARY, songPart: 'melody' }), { type: 'play' });
-  const group = groups(listen, RANGE)[0];
-  const pitches = (bars: typeof group.phrase.bars) => bars.flat().map((n) => midiNumber(n.pitch!));
-  const sounded = (entries: Entry[]) => entries.flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.midi] : [])).sort();
-  // The app's voice is the roots, its first two bars two whole Cs; the student's the melody, which begins
-  // e' d' c' d' | e' e' e'2.
-  expect(group.melody!.bars).toHaveLength(8);
-  expect(group.melody!.bars.slice(0, 2).flat().map((n) => n.pitch!.step)).toEqual(['c', 'c']);
-  expect(group.phrase.bars.slice(0, 2).flat().map((n) => n.pitch!.step)).toEqual(['e', 'd', 'c', 'd', 'e', 'e', 'e']);
-  const melodyTimes = [0, 1, 2, 3, 4, 5, 6].map((t) => t + IN);
-  const entries = timeline(listen, piano, RANGE);
-  const rootTimes = entries.filter((e) => e.head?.melody).map((e) => e.at);
-  expect(firstTwoBars(rootTimes)).toEqual([IN, IN + 4]);
-  expect(rootTimes.at(-1)).toBeGreaterThanOrEqual(IN + SONG_BEATS - 4);
-  expect(sounded(entries)).toEqual([...pitches(group.melody!.bars), ...pitches(group.phrase.bars)].sort());
-
-  const yourTurn = tickPass(listen, piano);
-  expect(practice(yourTurn).phase).toBe('your-turn');
-  const turn = timeline(yourTurn, piano, RANGE);
-  expect(sounded(turn)).toEqual(pitches(group.melody!.bars).sort());
-  expect(kinds(turn).notes).toEqual(rootTimes);
-  // The melody's heads, the student's, lit at each note's start; the roots' at theirs.
-  expect(firstTwoBars(turn.filter((e) => e.head && !e.head.melody).map((e) => e.at))).toEqual(melodyTimes);
-  expect(turn.filter((e) => e.head?.melody).map((e) => e.at)).toEqual(rootTimes);
-  expect(tickUntil(yourTurn, IN + 2.5, piano)).toMatchObject({ head: { bar: 0, note: 2 }, melodyHead: { bar: 0, note: 0 } });
-  expect(tickUntil(yourTurn, IN + 6.5, piano)).toMatchObject({ head: { bar: 1, note: 2 }, melodyHead: { bar: 1, note: 0 } });
 });
 
 const THREE_QUARTERS: ExerciseParams = {
@@ -1032,19 +983,16 @@ test("with the student's range F#3 to B5 the span is C4 to B5, and every note of
   }
 });
 
-test("with the student's range F#3 to B5 every song's part in each key lies in it, moved as songIn moves it", () => {
+test("with the student's range F#3 to B5 every song in each key lies in it, moved as songIn moves it onto the staff", () => {
   for (const s of songs) {
-    for (const songPart of songParts(s.id)) {
-      expect(songKeys(s.id, songPart, piano, COMB)).toEqual(piano.keys);
-      for (const songKey of piano.keys) {
-        const state = initialState(5, { series: s.after, song: s.id, songKey, songPart, partRange: COMB });
-        const moved = songIn(s.id, songKey, songPart, piano, COMB);
-        const [group] = groups(state, spanOf(piano, COMB));
-        expect(group).toEqual({ phrase: moved.part, bar: 1, melody: moved.melody });
-        for (const midi of pitchesOf(group.phrase.bars)) {
-          expect(midi).toBeGreaterThanOrEqual(COMB.lowest);
-          expect(midi).toBeLessThanOrEqual(COMB.highest);
-        }
+    expect(songKeys(s.id, piano, COMB)).toEqual(piano.keys);
+    for (const songKey of piano.keys) {
+      const state = initialState(5, { series: s.after, song: s.id, songKey, partRange: COMB, staff: STAFF });
+      const [group] = groups(state, spanOf(piano, COMB));
+      expect(group).toEqual({ phrase: songIn(s.id, songKey, piano, STAFF, COMB), bar: 1 });
+      for (const midi of pitchesOf(group.phrase.bars)) {
+        expect(midi).toBeGreaterThanOrEqual(COMB.lowest);
+        expect(midi).toBeLessThanOrEqual(COMB.highest);
       }
     }
   }
@@ -1057,23 +1005,26 @@ test('setInstrument carries the range the student plays in, and leaves none wher
   expect(initialState(5).partRange).toBeUndefined();
 });
 
-test("songKeys gives the instrument's keys in which the song and part fit: all of them with no song, none where nothing fits", () => {
-  expect(songKeys(null, 'root', mandolin)).toEqual(mandolin.keys);
+test('setStaff carries the pack\'s staff, and leaves none where none is given', () => {
+  const placed = reduce(initialState(5), { type: 'setStaff', staff: STAFF });
+  expect(placed.staff).toEqual(STAFF);
+  expect(reduce(placed, { type: 'setStaff' }).staff).toBeUndefined();
+  expect(initialState(5).staff).toBeUndefined();
+});
+
+test("songKeys gives the instrument's keys in which the song fits: all of them with no song, none where nothing fits", () => {
+  expect(songKeys(null, mandolin)).toEqual(mandolin.keys);
   for (const s of songs) {
-    for (const songPart of songParts(s.id)) {
-      expect(songKeys(s.id, songPart, piano)).toEqual(piano.keys);
-      expect(songKeys(s.id, songPart, mandolin)).toEqual(mandolin.keys);
-    }
+    expect(songKeys(s.id, piano)).toEqual(piano.keys);
+    expect(songKeys(s.id, mandolin)).toEqual(mandolin.keys);
   }
-  // Frère Jacques' root and fifth spans seven semitones: six refuse it in every key.
-  expect(songKeys(SONG, 'root-and-fifth', piano, { lowest: 60, highest: 66 })).toEqual([]);
-  // A key kept that does not fit falls to the first that does.
-  const narrow = { lowest: 60, highest: 62 };
-  const fitting = songKeys(SONG, 'root', piano, narrow);
-  expect(fitting.length).toBeGreaterThan(0);
-  expect(fitting.length).toBeLessThan(piano.keys.length);
-  const unfit = piano.keys.find((k) => !fitting.includes(k))!;
-  expect(songKeyOf(initialState(5, { series: 3, song: SONG, songKey: unfit, partRange: narrow }))).toBe(fitting[0]);
+  // Frère Jacques spans fourteen semitones: thirteen refuse it in every key.
+  expect(songKeys(SONG, piano, { lowest: 60, highest: 73 })).toEqual([]);
+  // A key kept that does not fit falls to the first that does: G3 to A4 holds it in C alone.
+  const narrow = { lowest: 55, highest: 69 };
+  const fitting = songKeys(SONG, piano, narrow);
+  expect(fitting).toEqual(['C']);
+  expect(songKeyOf(initialState(5, { series: 3, song: SONG, songKey: 'G', partRange: narrow }))).toBe('C');
 });
 
 test('an adaptive Your turn has no clock: nothing in its timeline, no count-in, its first note lit and the playhead at it', () => {
@@ -1086,7 +1037,7 @@ test('an adaptive Your turn has no clock: nothing in its timeline, no count-in, 
     expect(countIn(turn, RANGE, position)).toBeNull();
     expect(playhead(turn, RANGE, position)).toBe(0);
   }
-  // A song's melody is not heard in it either, and its part waits on its first note.
+  // A song is not heard in it either, and waits on its first note.
   const song = adaptiveTurn(SONG_START());
   expect(timeline(song, piano, RANGE)).toEqual([]);
   expect(song.head).toEqual({ bar: 0, note: 0 });
@@ -1135,7 +1086,7 @@ test('in an adaptive Your turn the last note ends the pass as a fixed one ends, 
   const last = [...Array(7)].reduce((s: PlayerState) => strike(s), turn);
   expect(last.head).toEqual({ bar: 1, note: 3 });
   const ended = strike(last);
-  expect(ended).toMatchObject({ status: 'playing', played: 2, head: null, melodyHead: null, pass: last.pass + 1 });
+  expect(ended).toMatchObject({ status: 'playing', played: 2, head: null, pass: last.pass + 1 });
   expect(practice(ended).phase).toBe('listen');
   expect(timeline(ended, piano, RANGE).length).toBeGreaterThan(0);
   // Its Listen played, the next Your turn waits on the first note again.

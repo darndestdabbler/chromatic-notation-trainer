@@ -1,4 +1,4 @@
-import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, songIn, songParts, songs } from '@cnt/core';
+import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, songIn, songs } from '@cnt/core';
 
 import {
   CHOICES,
@@ -36,7 +36,6 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     song: null,
     group: 0,
     songKey: 'C',
-    songPart: 'root',
     speed: 1,
     colourblindSafe: false,
     click: false,
@@ -167,20 +166,18 @@ test("Touch plays in F#3 to B5, the NoteComb's thirty notes from NOTE_COMB_LOWES
   expect(playedRange('mandolin')).toBeUndefined();
 });
 
-test("under Touch every bundled song keeps each of the piano's keys with each part, the part in F#3 to B5; a key not offered falls to the first that is", () => {
+test("under Touch every bundled song keeps each of the piano's keys, the melody in F#3 to B5; a key not offered falls to the first that is", () => {
   for (const s of songs) {
-    for (const songPart of songParts(s.id)) {
-      for (const songKey of piano.keys) {
-        const stored = { instrument: TOUCH, series: s.after, song: s.id, songKey, songPart };
-        expect(readSettings(JSON.stringify(stored))).toMatchObject({ song: s.id, songKey, songPart });
-        const part = songIn(s.id, songKey, songPart, piano, TOUCH_RANGE).part.bars.flat();
-        const midis = part.flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
-        expect(Math.min(...midis)).toBeGreaterThanOrEqual(TOUCH_RANGE.lowest);
-        expect(Math.max(...midis)).toBeLessThanOrEqual(TOUCH_RANGE.highest);
-      }
-      const unoffered = { instrument: TOUCH, series: s.after, song: s.id, songKey: 'Eb', songPart };
-      expect(readSettings(JSON.stringify(unoffered)).songKey).toBe(piano.keys[0]);
+    for (const songKey of piano.keys) {
+      const stored = { instrument: TOUCH, series: s.after, song: s.id, songKey };
+      expect(readSettings(JSON.stringify(stored))).toMatchObject({ song: s.id, songKey });
+      const melody = songIn(s.id, songKey, piano, undefined, TOUCH_RANGE).bars.flat();
+      const midis = melody.flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
+      expect(Math.min(...midis)).toBeGreaterThanOrEqual(TOUCH_RANGE.lowest);
+      expect(Math.max(...midis)).toBeLessThanOrEqual(TOUCH_RANGE.highest);
     }
+    const unoffered = { instrument: TOUCH, series: s.after, song: s.id, songKey: 'Eb' };
+    expect(readSettings(JSON.stringify(unoffered)).songKey).toBe(piano.keys[0]);
   }
   // With the piano the same keys are kept, as before.
   for (const songKey of piano.keys) {
@@ -188,10 +185,10 @@ test("under Touch every bundled song keeps each of the piano's keys with each pa
   }
 });
 
-test("update keeps the song after series 3, its group, key and part, and a restart restores them", async () => {
+test("update keeps the song after series 3, its group and key, and a restart restores them", async () => {
   const { storage } = fakeStorage();
   const store = settingsStore(storage);
-  await store.update({ series: 3, song: 'frere-jacques', group: 0, songKey: 'F', songPart: 'root-and-fifth' });
+  await store.update({ series: 3, song: 'frere-jacques', group: 0, songKey: 'F' });
   const restarted = settingsStore(storage);
   await restarted.restore();
   expect(restarted.get()).toEqual({
@@ -200,11 +197,10 @@ test("update keeps the song after series 3, its group, key and part, and a resta
     song: 'frere-jacques',
     group: 0,
     songKey: 'F',
-    songPart: 'root-and-fifth',
   });
 });
 
-test("readSettings keeps a song after its own series and a group of its run, a key the instrument offers and a known part, else the defaults", () => {
+test("readSettings keeps a song after its own series and a group of its run and a key the instrument offers, else the defaults", () => {
   const read = (kept: object) => readSettings(JSON.stringify(kept));
   const place = (s: { series: number; song: string | null; group: number }) => [s.series, s.song, s.group];
   // Frère Jacques follows series 3, played whole as one group: a group kept from when a song was cut into two-bar
@@ -220,22 +216,16 @@ test("readSettings keeps a song after its own series and a group of its run, a k
   expect(read({ songKey: 'D', instrument: 'mandolin' }).songKey).toBe('D');
   expect(read({ instrument: 'mandolin' }).songKey).toBe('G');
   expect(read({ songKey: 'F', instrument: 'mandolin' }).songKey).toBe('G');
-  expect(read({ songPart: 'root-and-fifth' }).songPart).toBe('root-and-fifth');
-  expect(read({ songPart: 'fifth' }).songPart).toBe('root');
 });
 
-test("readSettings keeps any of the four parts with no song, and on a song a part it offers, else its root", () => {
-  const part = (kept: object) => readSettings(JSON.stringify(kept)).songPart;
-  // Mary Had a Little Lamb, after series 7, offers all four.
-  for (const songPart of ['roots', 'melody']) {
-    expect(part({ series: 7, song: 'mary-had-a-little-lamb', songPart })).toBe(songPart);
-    expect(part({ series: 7, songPart })).toBe(songPart);
+test('settings stored by the last build load with no part: a song is its melody alone', () => {
+  for (const songPart of ['root', 'root-and-fifth', 'roots', 'melody']) {
+    const stored = { series: 7, song: 'mary-had-a-little-lamb', songKey: 'G', songPart };
+    const read = readSettings(JSON.stringify(stored));
+    expect(read).toMatchObject({ series: 7, song: 'mary-had-a-little-lamb', songKey: 'G' });
+    expect(read).not.toHaveProperty('songPart');
+    expect(read).toEqual({ ...DEFAULT_SETTINGS, series: 7, song: 'mary-had-a-little-lamb', songKey: 'G' });
   }
-  // Frère Jacques offers the root and the root and fifth alone.
-  expect(part({ series: 3, song: 'frere-jacques', songPart: 'root-and-fifth' })).toBe('root-and-fifth');
-  expect(part({ series: 3, song: 'frere-jacques', songPart: 'melody' })).toBe('root');
-  expect(part({ series: 3, song: 'frere-jacques', songPart: 'roots' })).toBe('root');
-  expect(part({ series: 7, song: 'mary-had-a-little-lamb', songPart: 'fifth' })).toBe('root');
 });
 
 test('a new store holds the defaults, and restores them when nothing is kept', async () => {
@@ -411,7 +401,7 @@ test('placeLabel names a series by its number and a song by its title', () => {
 test('resetProgress clears the marks and puts the learner at series 1, keeping every other setting, across a restart', async () => {
   const { storage } = fakeStorage();
   const store = settingsStore(storage);
-  const kept = { instrument: 'mandolin', songKey: 'D', songPart: 'root-and-fifth' as const, speed: 0.5 as const, click: true, colourblindSafe: true, leadIn: 'two' as const };
+  const kept = { instrument: 'mandolin', songKey: 'D', speed: 0.5 as const, click: true, colourblindSafe: true, leadIn: 'two' as const };
   await store.update({ ...kept, series: 3, song: 'frere-jacques', group: 2, gotIt: [{ series: 1, song: null }] });
   await store.resetProgress();
   expect(store.get()).toEqual({ ...DEFAULT_SETTINGS, ...kept });

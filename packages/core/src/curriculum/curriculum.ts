@@ -3,7 +3,7 @@
 import data from "./curriculum.json";
 import { generateExercise, type ExerciseParams, type PitchRange } from "./generator";
 import { scalePhrase } from "./key";
-import { song as findSong, songIn, songs, type Part } from "./songs";
+import { song as findSong, songIn, songs } from "./songs";
 import type { Instrument } from "../instruments/instrument";
 import type { Phrase } from "../music/phrase";
 
@@ -50,16 +50,9 @@ export function seriesGroups(series: number, seed: number, range: PitchRange): B
   return barGroups(generateExercise(params, seed, range), params.sequenceType === "whole-scale" ? 2 : 1);
 }
 
-/** A group of a song: the student's part's bars, with the melody's same bars alongside. */
-export interface SongGroup extends BarGroup {
-  melody: Phrase;
-}
-
-/** A song in one of the instrument's keys, as `songIn` gives it, as a run of two-bar groups of the part with the melody's. */
-export function songGroups(id: string, key: string, part: Part, instrument: Instrument): SongGroup[] {
-  const moved = songIn(id, key, part, instrument);
-  const melodies = barGroups(moved.melody, 2);
-  return barGroups(moved.part, 2).map((group, i) => ({ ...group, melody: melodies[i].phrase }));
+/** A song's melody in one of the instrument's keys, as `songIn` gives it, as a run of two-bar groups. */
+export function songGroups(id: string, key: string, instrument: Instrument): BarGroup[] {
+  return barGroups(songIn(id, key, instrument), 2);
 }
 
 /** A group's place in its run, in words: "Series 1 · bar 3 of 8", "Series 7 · bars 1–2 of 2", or with no series "Bar 3 of 12". */

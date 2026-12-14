@@ -8,6 +8,7 @@
 // Pitches are written MIDI numbers (60 is middle C).
 import type { Key } from "../music/phrase";
 import type { Notation } from "../pack/notation";
+import { PRESSED_STROKE } from "./keyboard";
 import {
   buttonDrawer,
   hexFace,
@@ -19,7 +20,6 @@ import {
   SET_FILL,
   staffHead,
   staffLine,
-  svgOf,
   type TouchFace,
 } from "./touch";
 
@@ -142,32 +142,68 @@ const PULL_STROKE = { from: 2, to: 6 } as const;
 const placed = (cell: NoteComb["cells"][number], drawing: string) =>
   `<g id="note-comb-${cell.pitch}" transform="translate(${n(cell.x)} ${n(cell.y)})">${drawing}</g>`;
 
+/** The y of a written pitch's own height on the face. */
+const heightOf = (comb: NoteComb, midi: number) => comb.base - (midi - comb.lowest) * comb.semitone;
+
+/**
+ * The written pitches of the staff face's lines, lowest first: every line
+ * group the face reaches, whole. A group is the pack's staff pattern in one
+ * octave, and the face reaches it when its lines span any of the face's
+ * pitches, so the group the lowest hexagon lies in is drawn down to its
+ * lowest line, under the hexagons.
+ */
+function combLines(comb: NoteComb, notation: Notation): number[] {
+  const pattern = notation.staff.semitonePattern;
+  const [low, high] = [Math.min(...pattern), Math.max(...pattern)];
+  const highest = Math.max(...comb.cells.map((c) => c.pitch));
+  const lines: number[] = [];
+  for (let octave = 60 + 12 * Math.ceil((comb.lowest - 60 - high) / 12); octave + low <= highest; octave += 12) {
+    lines.push(...pattern.map((s) => octave + s));
+  }
+  return lines.sort((a, b) => a - b);
+}
+
+/**
+ * The NoteComb's frame, its box with a margin round it for a pressed outline,
+ * grown where the pack's lines lie beyond the hexagons, as one SVG of what is
+ * drawn. In every face alike, so a change of face moves nothing.
+ */
+function combSvg(comb: NoteComb, notation: Notation | undefined, drawn: string[]): string {
+  const ys = notation ? combLines(comb, notation).map((midi) => heightOf(comb, midi)) : [];
+  const top = Math.min(0, ...ys);
+  const bottom = Math.max(comb.height, ...ys);
+  const margin = PRESSED_STROKE / 2;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-margin)} ${n(top - margin)} ` +
+    `${n(comb.width + 2 * margin)} ${n(bottom - top + 2 * margin)}">` +
+    drawn.join("") +
+    "</svg>"
+  );
+}
+
 /**
  * The NoteComb drawn as one SVG from the pack: pale hexagons with white seams
- * and no outline, in one of Touch's three faces. Heads on a staff: the
- * staff's pattern in every octave the face covers, each line unbroken from
- * edge to edge (so the bottom row carries the lines an octave under the
- * score's staff, which the score does not draw), and each hexagon's crotchet
- * head at its pitch's own height on them with the ledgers the pack gives it,
- * as the score draws them. Letters and large heads as buttonDrawer draws
- * them, without staff lines. What is marked is drawn over it by noteCombMarks.
+ * and no outline, in one of Touch's three faces. Heads on a staff: every line
+ * group of the staff the face reaches, whole, each line unbroken from edge to
+ * edge (so the bottom row carries the lines an octave under the score's
+ * staff, which the score does not draw, and the lowest of them may lie under
+ * the hexagons, the frame grown to hold it), and each hexagon's crotchet head
+ * at its pitch's own height on them with the ledgers the pack gives it, as
+ * the score draws them. Letters and large heads as buttonDrawer draws them,
+ * without staff lines, in the same frame. What is marked is drawn over it by
+ * noteCombMarks.
  */
 export function noteCombSvg(comb: NoteComb, notation: Notation, face: TouchFace, options: { key: Key }): string {
   const faces = comb.cells.map((c) => hexFace(comb, c, pitchClass(c.pitch)));
   let lines = "";
   let draw: (cell: NoteComb["cells"][number]) => string;
   if (face === "staff") {
-    const { midpoint, semitonePattern } = notation.staff;
+    const { midpoint } = notation.staff;
     const u = comb.semitone;
-    // The height of a written pitch, and of a semitone over the staff's middle (on a grid where middle C is 0).
-    const heightOf = (midi: number) => comb.base - (midi - comb.lowest) * u;
-    const y = (semitone: number) => heightOf(semitone + midpoint + 60);
-    const pattern = new Set(semitonePattern.map(pitchClass));
-    lines = comb.cells
-      .map((c) => c.pitch)
-      .sort((a, b) => a - b)
-      .filter((midi) => pattern.has(pitchClass(midi - 60)))
-      .map((midi) => staffLine(notation, comb.width, heightOf(midi), u))
+    // The height of a semitone over the staff's middle (on a grid where middle C is 0).
+    const y = (semitone: number) => heightOf(comb, semitone + midpoint + 60);
+    lines = combLines(comb, notation)
+      .map((midi) => staffLine(notation, comb.width, heightOf(comb, midi), u))
       .join("");
     draw = (c) => staffHead(notation, c.pitch, u, (s) => y(s) - c.y);
   } else {
@@ -175,11 +211,12 @@ export function noteCombSvg(comb: NoteComb, notation: Notation, face: TouchFace,
     draw = (c) => button(pitchClass(c.pitch));
   }
   // The hexagons, then the staff's lines over their seams, then each hexagon's drawing.
-  return svgOf(comb, "", [`<g class="faces">${faces.join("")}${lines}</g>`, ...comb.cells.map((c) => placed(c, draw(c)))]);
+  return combSvg(comb, notation, [`<g class="faces">${faces.join("")}${lines}</g>`, ...comb.cells.map((c) => placed(c, draw(c)))]);
 }
 
 /**
- * What is marked on the NoteComb, alone, as one SVG of noteCombSvg's frame to
+ * What is marked on the NoteComb, alone, as one SVG of noteCombSvg's frame
+ * for the pack given (the layout's box with its margin when none is) to
  * be drawn over its drawing; a hexagon with no mark is not drawn. Pressed and
  * chosen pitches (a chosen note is one tapped for a strum), the hint, one
  * pitch, ringing its own hexagon and nothing when it lies outside the face,
@@ -197,6 +234,8 @@ export function noteCombMarks(
     /** The pitches whose hexagons are dimmed. */
     dimmed?: number[];
     pull?: { from: Point; to: Point };
+    /** The pack noteCombSvg draws the NoteComb with, whose frame the marks share. */
+    notation?: Notation;
   },
 ): string {
   const pressed = new Set(options.pressed ?? []);
@@ -208,10 +247,10 @@ export function noteCombMarks(
     return [placed(c, hexMark(comb, pitchClass(c.pitch), mark))];
   });
   const { pull } = options;
-  if (!pull) return svgOf(comb, "", cells);
+  if (!pull) return combSvg(comb, options.notation, cells);
   const share = Math.min(1, Math.hypot(pull.to.x - pull.from.x, pull.to.y - pull.from.y) / NOTE_COMB_PULL);
   const line =
     `<line class="pull" x1="${n(pull.from.x)}" y1="${n(pull.from.y)}" x2="${n(pull.to.x)}" y2="${n(pull.to.y)}" ` +
     `stroke="${SET_FILL}" stroke-width="${n(PULL_STROKE.from + share * (PULL_STROKE.to - PULL_STROKE.from))}" stroke-linecap="round"/>`;
-  return svgOf(comb, "", [...cells, line]);
+  return combSvg(comb, options.notation, [...cells, line]);
 }

@@ -38,7 +38,7 @@ export interface TapeProps {
   playhead: number | null;
   /** The note sounding, lit by the band at the playhead; none while none is. */
   cursor: { bar: number; note: number } | null;
-  /** A song's app part's onsets in beats, ticked on the graph; none for a phrase alone. */
+  /** Onsets in beats of another voice, ticked on the graph; none for a phrase alone. */
   cues?: number[];
 }
 
@@ -47,7 +47,7 @@ export interface TapeProps {
  * by a native-driven transform so the beat sounding stands under a playhead
  * fixed PLAYHEAD_SHARE of the width from the left. The lit band and the
  * graph's ball are drawn over the tape at the playhead, not into it. Given
- * `cues`, the graph ticks each of the app's onsets.
+ * `cues`, the graph ticks each of those onsets.
  */
 export function Tape({ notation, phrase, spacing = 1, scale, width, graphHeight, numberSize, playhead, cursor, cues }: TapeProps) {
   const drawn = useMemo(() => {
