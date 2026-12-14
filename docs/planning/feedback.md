@@ -1833,3 +1833,122 @@ completed copy over the form in the repository, or say where it was
 saved, before session 112, which reads it and writes its summary under
 this heading.
 
+**Read in session 112.** The form came back submitted (2026-12-14),
+tested on the phone only. What works, by the form's tests: 2, the same
+note an octave up two rows above it; 3, Yankee Doodle in G drawn higher
+where it sounds higher; 4, a tap in a seam and beyond the face; 5, the
+top and bottom rows reached by each thumb; 6, a run across the seam and
+two quick notes under one thumb; 8, the hint on the next note's hexagon;
+11, the score left above the NoteComb; 13, one note pulled; 14, two and
+three notes tapped and strummed; 15, a chord repeated; 16, a new chord
+begun; 17, no tap pulled by mistake and no pull silent; 22, the lines
+beyond the staff joined across neighbouring notes and broken at rests;
+23, those lines drawing less attention than ledgers did.
+
+What is off:
+
+1. **The NoteComb's bottom line group** (tests 1 and 19). "Oval 3-3579
+   seems to be missing the bottom-most two staff lines in the bottom
+   staff group. Oval 3-48, Kite 4-369, and Oval 4-369 seem to be missing
+   the bottom-most staff line in the bottom staff group. Otherwise, the
+   NoteComb works well." And of Kite 4-369: "Again, we are missing the
+   bottom-most staff line in NoteComb." The face draws a line only at a
+   pitch one of its thirty hexagons has, so the group under F♯3 is cut.
+2. **The songs off the staff with Touch** (tests 7 and 20). "Frere
+   Jacques and Mary had a Little Lamb have noteheads not on the Staff
+   Core. Ode to Joy have most of the notes not on the Staff Core. Music
+   needs to be adjusted so that as much of the score as possible is
+   placed on the Staff Core." Of Mary Had a Little Lamb: "Did you intend
+   to have Mary Had a Little Lamb rendered totally outside of the Staff
+   Core when using Touch? … generally speaking a score should be adjusted
+   so that as many notes as possible fall within the Staff Core."
+3. **The buttons' settings** (test 9). "Right now 'Buttons: In the key'
+   only seems to work with the Your Turn." And: "I have no idea what the
+   'Buttons: next note only (rhythm practice)' is supposed to do. Are we
+   overcomplicating this? It seems like we are." *Next note only* silences
+   every hexagon but the next note's; *In the key* dims, outside Your
+   turn, nothing.
+4. **A wrong tap in Pluck/Strum** (test 10). Adaptive rhythm "works
+   pretty well", but "if I accidentally hit the wrong button, I have to
+   toggle off the wrong button before playing the right note or the
+   adaptive mode won't regard it as correct. For play along that involves
+   only individual notes, I am wondering if it makes sense to … restrict
+   it to plucking … it just adds a little complexity to allow strumming
+   when strumming only creates errors."
+5. **The piano's sustain** (test 12). "We need just a bit more sustain
+   with the piano. It doesn't have enough for a whole note."
+
+Broken: 18, the pull against the Metronome: "I don't hear the metronome
+in fixed rhythm." Not tested: 21, a tune rising above the staff: "I don't
+think that we have a song that does rise above the Staff Core" (nothing
+Touch plays does, F♯3–B5 lying under every pack's upper lines).
+
+**Measured.** Nothing: tap to sound in *Strike*, touch to sound in
+*Pluck/Strum*, and drift on the phone and on the web were each answered
+"did not measure". Tap to sound on the phone is still unmeasured since
+Demo 10.
+
+**Closing questions.** The pull's distance: as it is (12 points). The
+strum's order: not sure yet, "see below"; a pull back sounding again: not
+sure yet, with a proposal in its place: "allow a strum up and strum down
+and produce different sounds. So a strum down would be lowest to highest
+and a strum up would be highest to lowest. I seem to recall that mandolin
+has this." The range F♯3–B5: kept. The NoteComb in landscape: not
+wanted, portrait is enough, so Touch stays portrait-only. The change that matters most: left
+blank.
+
+**Anything else**, the operator's fifteen items as numbered (two are
+numbered 9), summarised:
+
+1. **Stems by the pack.** In Yankee Doodle's score the stems are far too
+   tall in 3-48 (about an octave), a little short in 3-3579 (about five
+   semitones) and a little long in 4-369 (about nine). The operator would
+   have 3-48 at eight semitones, as on Clairnote's landing page, 3-3579
+   at six, and 4-369 at eight or perhaps seven and a half or seven,
+   perhaps by a formula from 3-48's eight that weighs the head's height
+   and the stem's attachment; mocked up first with every staff side by
+   side, and conventional notation (3.5 staff spaces, an octave) beside
+   them; a smart default, configurable, which may need the engine.
+2. **The settings popup in tabs**, large enough to be seen: *Series |
+   General | Progress | About*.
+3. **A choice not closing the popup**, so the change is seen and several
+   can be made.
+4. **Each group of options an option group** of option buttons, the
+   groups between horizontal lines.
+5. **The piano's sustain**: too short for a whole note on the NoteComb;
+   perhaps a strong initial attack, then a softer, more organ-like
+   sustain, or a sustain setting.
+6. **The chips line's scroll made obvious**, with a clear ellipsis on the
+   right.
+7. **Listen/Your turn**: tapping it pauses the music and the change cannot
+   be seen. The series need not be shown both in the dropdown and at the
+   top: the series' dropdown moves to the top line with Listen/Your turn
+   beside it, the two going together; the settings icon moves elsewhere.
+8. **The gear first on the chips line**, left of the instrument.
+9. **The parts removed.** "We don't really need to have multiple parts.
+   That just adds complication." Students play a score later; the parts
+   confused the operator, took vertical space on the staff and room on the
+   chips line.
+9. (second) **The chips line** becomes: settings icon | instrument | Key
+   | Got it | Metronome.
+10. **Got it** as a check mark that toggles from light grey to blue-green.
+11. **The app's icon**, which the operator drew (`d:\chromatic-notation-trainer-icon.svg`,
+    not to scale): the top line shows the icon, the series' name and
+    Listen/Your turn in place of the app's name, the icon opening a
+    closeable About popup; in presentation mode more media icons at the
+    top: repeat, back, play/pause and next.
+12. **The rhythm bar**: still seen on some screens. "Do we need it?"
+13. **Presentation mode's exit**: pause leaves presentation mode today; a
+    separate exit button, so a pause can be followed by carrying on.
+14. **The web's error**, still sometimes: "Uncaught (in promise, id:216)
+    Error: Cannot decode audio data: unsupported or invalid audio
+    format."
+15. **The score centred** in the area between the chips line and the
+    instrument; today its place varies.
+
+**Answered in session 112** (the operator, 2026-12-14): the rhythm graph
+is removed everywhere, not only with Touch; *Pluck/Strum* plucks only
+while a passage plays, a tap then choosing nothing, and chords are chosen
+when stopped; and every layout change is mocked up and approved before it
+is built, as session 110's presentation mode was.
+

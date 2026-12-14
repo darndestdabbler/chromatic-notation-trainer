@@ -3585,6 +3585,397 @@ presentation mode."
    that writes V15's. Move V14 out of *Later slices*. This session writes
    the plan and nothing else.
 
+### Session 113: The NoteComb's staff whole and the songs on the staff (V14 S1, from Demo 14's feedback)
+
+Demo 14's tests 1 and 19: the NoteComb's bottom line group lacks its
+lowest line (Oval-3-3579 its lowest two), the face drawing a line only at
+a pitch one of its hexagons has. Tests 7 and 20: with Touch the songs lie
+off the staff, Mary Had a Little Lamb wholly; the operator asks that a
+score be placed so that as many notes as possible lie on the staff. And
+the operator's item 9: the parts removed, a song being its melody alone.
+
+1. Register.
+2. Core `packages/core/src/instruments/noteComb.ts`: the face draws every
+   line group it reaches whole, from the lowest line of the group under
+   its lowest note to the highest line of the group over its highest, the
+   face's drawing grown to hold them where they lie beyond the hexagons.
+   Tests in `packages/core/test/instruments/noteComb.test.ts` (suite
+   `core-unit`): for each bundled pack, every group the face reaches drawn
+   with each of its lines, the bottom group's lowest line among them (two
+   more lines than today in Oval-3-3579, one more in the others), each at
+   the score's thickness.
+3. Core `packages/core/src/curriculum/songs.ts`: a song is its melody
+   alone; `Part`, `Accompaniment`, `offers`, `parts` and `songParts` go,
+   with the app's voice under the melody. `songIn` takes the staff's span,
+   the pitches of its outer lines, and moves the melody by the whole
+   octaves that, of those putting it in the instrument's range, put the
+   most notes between those lines, both included; a tie goes to the fewest
+   octaves moved, then upward. A melody no octave of which fits is a
+   RangeError naming the song and the key. Tests in
+   `packages/core/test/curriculum/songs.test.ts` (suite `core-unit`): each
+   bundled song in each key, with F♯3–B5 and with the piano's range, in
+   each pack's span, has as many notes on the staff as any octave in range
+   gives; Mary Had a Little Lamb with Touch lies on the staff; a melody
+   wider than the range refused. The oracle and the packs' printables
+   follow the one voice (suites `core-oracle` and `packs-build`).
+4. App `src/app/index.tsx` and `src/settings/settingsStore.ts`: no
+   *Part* chip, a stored part ignored, Listen playing the melody alone,
+   and each song placed by `songIn` with the chosen pack's span. Jest
+   tests in `__tests__/index.test.tsx` and `__tests__/settingsStore.test.ts`
+   (suite `app-check`): settings stored by the last build load with no
+   part; no Part chip; with Touch, each song in each key and pack drawn
+   with the notes `songIn` gives, the most on the staff.
+
+### Session 114: Pluck while playing, a strum down and up, the buttons simpler and the Metronome heard (V14 S2, from Demo 14's feedback)
+
+Demo 14's test 10: in *Pluck/Strum* a wrong tap left chosen spoils the next
+note; the operator chose (2026-12-14, session 112) that it plucks only
+while a passage plays. The closing questions: a strum down sounding lowest
+to highest and a strum up highest to lowest. Test 9: *In the key* dims only
+in Your turn, and *Next note only* is one setting too many. Test 18: the
+Metronome is not heard in Fixed rhythm.
+
+1. Register.
+2. App `src/player/noteCombTouches.ts`: while a passage plays (Listen or
+   Your turn, with or without Adaptive rhythm), *Pluck/Strum* plucks: a
+   tap chooses nothing and a pull sounds its own note alone, the chosen
+   notes cleared as the passage starts; stopped, notes are tapped and
+   strummed as now. A strum's order follows the pull: a pull moving down
+   the screen sounds lowest first, one moving up highest first, one
+   moving sideways lowest first. Jest tests in
+   `__tests__/noteCombTouches.test.ts` (suite `app-check`): while playing,
+   a tap marks nothing and a pull after it sounds its note alone and tells
+   Adaptive rhythm that note; stopped, chords as before; three chosen
+   notes pulled down sound low to high, pulled up high to low, pulled
+   sideways low to high.
+3. App `src/settings/settingsStore.ts`, `src/app/index.tsx` and the gear's
+   popup: *Buttons* has three values, *All*, *In the key* and *Next note
+   marked*; *Next note only* goes, and a stored one reads as *Next note
+   marked*. *In the key* dims the hexagons outside the key in Listen, in
+   Your turn and stopped. Jest tests in `__tests__/settingsStore.test.ts`
+   and `__tests__/index.test.tsx` (suite `app-check`): the three values
+   listed and stored; the old id read; the dimming in each pass and
+   stopped.
+4. The Metronome in Fixed rhythm: the step finds why it is not heard with
+   Touch in Fixed rhythm (in each pass, in presentation mode and out of
+   it), mends it, and says in its notes what it was. Jest tests in
+   `__tests__/exercisePlayer.test.ts` or `__tests__/index.test.tsx`, after
+   what it was (suite `app-check`): with the Metronome on and Touch in
+   Fixed rhythm, the clicks of the count-in and of every beat are
+   scheduled in Listen and in Your turn, while playing in presentation
+   mode; with it off, none.
+
+### Session 115: A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback)
+
+Demo 14's test 12 and the operator's item 5: the piano's sound does not
+last a whole note; the operator would keep a strong attack and follow it
+with a softer, more organ-like sustain. Item 14: on the web, now and then,
+*Uncaught (in promise) Error: Cannot decode audio data: unsupported or
+invalid audio format*. Item 12: the rhythm graph, which the operator chose
+(2026-12-14, session 112) to remove everywhere.
+
+1. Register.
+2. A piano note sustained, the Piano's and Touch's *Strike*: its sample
+   plays as now and, under it, an organ-like tone at the note's pitch (a
+   few harmonics, softer than the attack) rises as the sample fades and
+   is held while the key or hexagon is held, or for the note's written
+   length in Listen and Your turn, then released over a short fade. The
+   guitar's and the mandolin's plucked notes are left to ring as now.
+   `src/audio/AudioPort.ts` and `src/audio/audioApiPort.ts` gain what the
+   tone needs, on the phone and the web alike. Jest tests in
+   `__tests__/audioApiPort.test.ts`, `__tests__/exercisePlayer.test.ts`
+   and `__tests__/noteCombTouches.test.ts` (suite `app-check`): a held
+   Strike note starts its tone and lifting ends it; a whole note in Listen
+   holds its tone for its length and no longer; a plucked note starts
+   none.
+3. The decode error: the step finds which file the web fails to decode
+   and why, and mends it, saying so in its notes; whatever the cause, a
+   sample that will not decode leaves its notes silent, logged once, with
+   no uncaught rejection. Jest tests in `__tests__/audioApiPort.test.ts`
+   and `__tests__/soundBank.test.ts` (suite `app-check`): a failing decode
+   rejects nothing uncaught and later notes of other samples still sound.
+4. The rhythm graph removed everywhere: from the practice screen with
+   every instrument and from a song's tape (`src/app/index.tsx`,
+   `src/layout/Tape.tsx`), and `rhythmGraphSvg` with the graph's drawing
+   from `packages/core/src/notation/rhythmGraph.ts` and
+   `src/index.ts`; what else uses its timing (the tape's cues, the
+   count-in's digit over the staff) keeps it, moved where it belongs.
+   Tests: `packages/core/test/notation/rhythmGraph.test.ts` keeps what
+   tests the timing and loses the rest; `__tests__/index.test.tsx` and
+   `__tests__/Tape.test.tsx` find no rhythm graph with the piano, the
+   mandolin or Touch, the count-in still shown (suites `core-unit` and
+   `app-check`).
+
+### Session 116: The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback)
+
+The operator's items 6–11, 13 and 15, and their word (2026-12-14, session
+112) that every layout change is mocked up and approved before it is
+built, as session 110's presentation mode was. The top line shows the
+operator's icon (`d:\chromatic-notation-trainer-icon.svg`, not to scale),
+then the series, then Listen/Your turn; the chips line becomes the gear,
+the instrument, Key, Got it and the Metronome; presentation mode gains
+its media icons and its own exit.
+
+1. Register.
+2. Mock-ups first, for the operator's approval before any code, in
+   `docs/planning/mockups/` with a form,
+   `docs/planning/feedback/session-116-mockups.form.json`, valid against
+   the Form App's `schemas/form-schema.json`, as session 110's was: on a
+   360 by 640 phone in portrait with Touch and with the piano, and in
+   landscape with the piano. The top line: the icon, which opens a
+   closeable About popup; the series' dropdown in place of the
+   description; a Listen/Your turn toggle beside it that changes the pass
+   without pausing and shows which is on. The chips line: the gear, the
+   instrument, *Key*, *Got it* as a check mark from light grey to
+   blue-green, and the Metronome, with an obvious mark on the right while
+   it scrolls. Presentation mode: its top line with repeat, back,
+   play/pause and next, and an exit of its own, pause staying in it. The
+   score centred between the chips line and the instrument. The operator
+   fills the form in and saves it before step 3; the step's notes say so.
+   Tests: a mechanical check that the mock-ups and the form are there and
+   the form parses.
+3. The top line and the chips line built as approved, the icon copied
+   into the app (as `src/icons/` draws the Metronome) and the About popup
+   opened from it. Jest tests in `__tests__/index.test.tsx` (suite
+   `app-check`): the top line's icon, series and toggle; the toggle
+   changing the pass with the music still playing; the chips in the
+   approved order; Got it's two states; the scroll's mark shown while the
+   chips overflow; the About popup opened and closed.
+4. Presentation mode built as approved, and the score centred. Jest
+   tests in `__tests__/index.test.tsx` and `__tests__/fitMeasure.test.ts`
+   (suite `app-check`): the media icons while playing; pause staying in
+   presentation mode and the exit leaving it; the score's centre midway
+   between the chips line and the instrument, playing and stopped, and
+   the portrait screen fitting 360 by 640 with Touch and the piano.
+
+### Session 117: The settings popup in tabs (V14 S5, from Demo 14's feedback)
+
+The operator's items 2–4: the popup is awkward to navigate; it closes
+after each choice, hiding the change and stopping a second; its choices
+are not grouped. Mocked up first.
+
+1. Register.
+2. Mock-ups first, for the operator's approval before any code, in
+   `docs/planning/mockups/` with a form,
+   `docs/planning/feedback/session-117-mockups.form.json`, valid against
+   the Form App's schema: the popup with large tabs, *Series | General |
+   Progress | About*, each holding what today's popup and its *Settings*,
+   *Progress* and *About* screens hold; a choice leaving the popup open
+   and showing what is chosen; each group of options a row of option
+   buttons, the groups between horizontal rules; on a 360 by 640 phone in
+   portrait and in landscape. The operator fills the form in and saves it
+   before step 3. Tests: a mechanical check that the mock-ups and the form
+   are there and the form parses.
+3. The popup built as approved: the tabs, the option groups and their
+   rules, the popup staying open after a choice and closed by its own
+   button or a tap outside. Jest tests in `__tests__/index.test.tsx`,
+   `__tests__/settings.test.tsx`, `__tests__/progress.test.tsx` and
+   `__tests__/about.test.tsx` (suite `app-check`): each tab shows its
+   groups; a choice is stored and shown chosen with the popup still open;
+   two choices made in one visit; every setting reachable as before.
+
+### Session 118: Stems by the pack (V14 S6, from Demo 14's feedback)
+
+The operator's item 1: in Yankee Doodle the stems are far too tall in
+3-48 (about an octave), a little short in 3-3579 (about five semitones)
+and a little long in 4-369 (about nine); 3-48's should be eight
+semitones, as on Clairnote's landing page, 3-3579's six, 4-369's seven to
+eight; perhaps a rule from 3-48's eight that weighs the head's height
+and where the stem meets it; a smart default, configurable, which may
+need the engine; mocked up first, every staff side by side with
+conventional notation. Today the trainer draws every stem 3.5 staff
+spaces (`STEM_LENGTH_SPACES` in `packages/core/src/notation/scene.ts`),
+and the oracle does not check stems.
+
+1. Register.
+2. Mock-ups first, for the operator's approval before any code:
+   `docs/planning/mockups/stems.svg` and a form,
+   `docs/planning/feedback/session-118-mockups.form.json`, valid against
+   the Form App's schema. The four packs and conventional notation side
+   by side, a bar of Yankee Doodle in each with stems up and down, at
+   candidate lengths: 3-48 at eight semitones; 3-3579 at five (today's)
+   and six; 4-369 at seven, seven and a half, eight and nine (today's);
+   conventional at 3.5 staff spaces; and a rule from 3-48's eight that
+   weighs each pack's head height and the stem's attachment, its lengths
+   shown beside the operator's. The operator chooses in the form and
+   saves it before step 3. Tests: a mechanical check that the mock-up and
+   the form are there and the form parses.
+3. Core `scene.ts`: each notation's stem length by the approved rule, in
+   place of `STEM_LENGTH_SPACES`; the beams and the flags follow. Tests in
+   `packages/core/test/notation/scene.test.ts` and `svg.test.ts` (suite
+   `core-unit`): each pack's stem the approved length; and the app's
+   room for the score still fitting (suite `app-check`). The setting the
+   operator wants configurable is recorded in
+   `docs/planning/solution-plan.md` as a handoff to the Configurator, whose
+   packs hold the notation's settings, and to the engine, which engraves
+   stems; the trainer reads it from the pack once a Configurator release
+   carries it.
+
+### Session 119: The instruments' pictures, and the fretted strings (V14 S7)
+
+V14's instruments, from the brief: strings, brass, woodwinds and bells,
+each with its JSON, coverage test, a method-book check with the source
+noted, and its picture laid out for the landscape strip and the portrait
+screen. Every new picture is mocked up first. The fretted strings use the
+fretboard the mandolin has.
+
+1. Register.
+2. Mock-ups first, for the operator's approval before any code, in
+   `docs/planning/mockups/` with a form,
+   `docs/planning/feedback/session-119-mockups.form.json`, valid against
+   the Form App's schema: the bowed strings' fingerboard (fingers without
+   frets), the brass's valves and the trombone's slide positions, the
+   woodwinds' keys and holes, and the bells, each showing one written note
+   in the landscape strip and on the portrait screen; and the instrument
+   list grouped by family. The operator fills the form in and saves it
+   before step 3. Tests: a mechanical check that the mock-ups and the form
+   are there and the form parses.
+3. Core `packages/core/src/instruments/`: `guitar.json`, `bassGuitar.json`
+   and `ukulele.json` on the fretboard template, each with its
+   transposition (the guitar and the bass guitar sounding an octave below
+   their written notes), start, range, keys and tuning, and its range and
+   keys checked against a beginner's method book with the source noted
+   (or, as `mandolin.json` does, saying no book was opened). Tests in
+   `packages/core/test/instruments/instrument.test.ts` and
+   `fretboard.test.ts` (suite `core-unit`): each loads; every written
+   pitch of its range has a fingering, and none outside it.
+4. Their banks: `tools/build-bank.mjs` gains the bass guitar's and the
+   ukulele's (the guitar's bank is there), each from MS Basic's preset or
+   the nearest it has, named in its `LICENSE.md`; the app offers the three
+   with their banks. Tests: `node tools/build-bank.mjs --check
+   --instrument <id>` for each new bank, and Jest tests in
+   `__tests__/soundBank.test.ts` and `__tests__/index.test.tsx` (suite
+   `app-check`): each instrument listed, its picture drawn in both
+   orientations, its notes sounding from its bank.
+
+### Session 120: The bowed strings (V14 S8)
+
+1. Register.
+2. Core: the fingerboard template as approved in session 119's form,
+   drawn for the landscape strip and the portrait screen. Tests in a new
+   `packages/core/test/instruments/fingerboard.test.ts` after its source
+   file (suite `core-unit`).
+3. Core: `violin.json`, `viola.json`, `cello.json` and `doubleBass.json`
+   (the double bass sounding an octave below its written notes), each with
+   its tuning, start, range and keys checked against a beginner's method
+   book with the source noted. Tests in `instrument.test.ts` (suite
+   `core-unit`): each loads, and every written pitch of its range has a
+   fingering.
+4. Their banks by `tools/build-bank.mjs` and the app offering them. Tests:
+   each bank's `--check`, and Jest tests in `__tests__/soundBank.test.ts`
+   and `__tests__/index.test.tsx` (suite `app-check`): each listed, drawn
+   in both orientations and sounding from its bank.
+
+### Session 121: The brass (V14 S9)
+
+1. Register.
+2. Core: the valves template and the trombone's slide as approved in
+   session 119's form, each drawn for the landscape strip and the
+   portrait screen. Tests in new test files named after their source files
+   (suite `core-unit`): each written pitch's valves or slide position, the
+   alternates the method book gives noted.
+3. Core: `trumpet.json` (in B♭), `frenchHorn.json` (in F),
+   `trombone.json`, baritone/euphonium as two instruments,
+   `baritoneBassClef.json` at pitch and `baritoneTrebleClef.json` in B♭
+   (the operator's answer, 2026-12-05), and `tuba.json`, each with its
+   transposition, start, range and keys checked against a beginner's
+   method book with the source noted. Tests in `instrument.test.ts` (suite
+   `core-unit`): each loads, every written pitch of its range has a
+   fingering.
+4. Their banks by `tools/build-bank.mjs` (the two baritones sharing one,
+   or the nearest preset where MS Basic has none, named in `LICENSE.md`)
+   and the app offering them. Tests: each bank's `--check`, and Jest tests
+   in `__tests__/soundBank.test.ts` and `__tests__/index.test.tsx` (suite
+   `app-check`): each listed, drawn in both orientations and sounding
+   from its bank at its transposition.
+
+### Session 122: The woodwinds (V14 S10)
+
+1. Register.
+2. Core: the woodwinds' keys-and-holes template as approved in session
+   119's form, one chart per instrument's fingering system, drawn for the
+   landscape strip and the portrait screen. Tests in a new test file named
+   after its source file (suite `core-unit`).
+3. Core: `flute.json`, `clarinet.json` (in B♭), `altoSax.json` (in E♭),
+   `tenorSax.json` (in B♭) and the soprano recorder's
+   `sopranoRecorder.json`, each with its
+   transposition, start, range, keys and fingerings checked against a
+   beginner's method book with the source noted. Tests in
+   `instrument.test.ts` (suite `core-unit`): each loads, every written
+   pitch of its range has a fingering.
+4. Their banks by `tools/build-bank.mjs` and the app offering them. Tests:
+   each bank's `--check`, and Jest tests in `__tests__/soundBank.test.ts`
+   and `__tests__/index.test.tsx` (suite `app-check`): each listed, drawn
+   in both orientations and sounding from its bank at its transposition.
+
+### Session 123: The bells, and the instrument list (V14 S11)
+
+1. Register.
+2. Core and banks: `bells.json` on the keyboard template, the bells
+   sounding two octaves above their written notes, its range and keys
+   checked against a beginner's percussion method with the source noted,
+   and its bank by `tools/build-bank.mjs`. Tests in `instrument.test.ts`
+   and `keyboard.test.ts` (suite `core-unit`), and the bank's `--check`.
+3. App: the instrument list grouped by family as approved in session
+   119's form (keyboards, Touch, strings, brass, woodwinds), every
+   instrument of V14 in it, a stored instrument kept. Jest tests in
+   `__tests__/index.test.tsx` and `__tests__/settingsStore.test.ts` (suite
+   `app-check`): the families in order, each instrument once; the bells
+   drawn in both orientations and sounding two octaves up; the portrait
+   screen fitting 360 by 640 with the largest picture.
+
+### Session 124: Demo 15 (V14 S12)
+
+1. Register.
+2. Add a dated *Demo 15* heading to `docs/planning/feedback.md` (how to
+   run it: `npm run phone` for the Samsung, `npm run web` for the
+   browser; what it shows: sessions 113–123), and write
+   `docs/planning/feedback/demo-15.form.json` for the Form App, valid
+   against its `schemas/form-schema.json`, as *Demo feedback through the
+   Form App* in `docs/planning/solution-plan.md` says: a dozen to two
+   dozen targeted tests, the only form of this demo. Every test's **Do**
+   first says how to set the app up — the gear, the instrument chip, and
+   each tab and option by its exact name on the screen — then what to do.
+   The tests: the NoteComb's line groups whole in each pack; each song in
+   each key on the staff, its melody alone; *Pluck/Strum* plucking while
+   playing and strumming when stopped; a strum down and up; the buttons'
+   three settings, *In the key* in every pass; the Metronome in Fixed
+   rhythm; a held note and a whole note sustained, on the piano and in
+   *Strike*; no decode error on the web; the top line, the toggle not
+   pausing, the chips line and its scroll's mark, *Got it*'s check, the
+   About popup; presentation mode's media icons, pause and exit; the score
+   centred; the settings popup's tabs and groups, staying open; the stems
+   in each pack; no rhythm graph anywhere; one exercise on three borrowed
+   instruments, each picture against the real instrument, in landscape
+   and in portrait; the instrument list. The measurements (tap to sound in
+   *Strike* and touch to sound in *Pluck/Strum*, read from the About
+   screen after ten notes each; drift with the Metronome on the phone and
+   the web) and the closing questions: the sustain's level; the stems;
+   the instrument list; the change that matters most; anything else.
+   `README.md`'s table of slices is brought up to date: V14 Demo 14's
+   fixes and the instruments, V15 the program files and V16 the release.
+   The operator fills the form in and saves the completed copy before
+   session 125.
+
+### Session 125: Write V15's sessions from Demo 15's feedback
+
+1. Register.
+2. Read the completed form, `docs/planning/feedback/demo-15.form.json`
+   (its `status` `"submitted"`; each answer at
+   `sections[].fields[].value`). Write a summary of its answers and
+   measurements under Demo 15's heading in `docs/planning/feedback.md`,
+   record in `docs/planning/solution-plan.md` what they change and the
+   latency and drift measured, and append V15's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite), numbered from 126: first whatever the form asks of V14's
+   fixes and instruments, each layout change mocked up and approved
+   before it is built; then the teacher program files; ending with V15's
+   demo, Demo 16, whose step adds its heading and writes
+   `docs/planning/feedback/demo-16.form.json`, one form, each test saying
+   how to set the app up, and a plan session that writes V16's. Move V15
+   out of *Later slices*. A form left blank is recorded as blank and
+   changes nothing. This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -3671,14 +4062,12 @@ thirty real pitches on one staff, struck or pulled, sessions 103–111
 above (108 and 109, the lines beyond the staff, inserted 2026-12-13), written in the consultation with Sol's and Argon's advice — and
 moved the slices below back by one: the instruments are V14, the teacher
 program files V15 and the release V16. Session 101 reads Demo 13's form
-into those sessions and writes none of its own.
-
-**V14 — Instruments (about 5 sessions).** Strings, brass, woodwinds and
-bells, with their banks; each instrument's JSON, coverage test and a
-method-book check with the source noted; each picture laid out for the
-landscape strip and the portrait screen. Baritone/euphonium is two
-instruments, bass clef at pitch and treble clef in Bb (the operator's
-answer, 2026-12-05). It opens with what Demo 14 asks of the NoteComb. *Demo 15:* one exercise on three borrowed instruments.
+into those sessions and writes none of its own. Demo 14's feedback, read
+by session 112 with the operator's answers of 2026-12-14, opened V14 with
+its fixes and the screen's redesign, every layout change mocked up and
+approved before it is built, before the instruments, and V14 moved out of
+this list: it is sessions 113–125 above, the slices below keeping their
+numbers.
 
 **V15 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file

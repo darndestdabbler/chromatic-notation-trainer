@@ -388,24 +388,26 @@ Each later slice ends the same way, with a plan session writing the next.
 | V10 Landscape, the scrolling song and the touch instrument | 12 (74–85); its form is read by plan session 94 | the orientation unlocked and the practice screen laid out for a wide window, the rest of the app in a sheet from the right; a song drawn once as a tape and moved past a fixed playhead, played whole, the student's part alone drawn and the app's heard, its onsets ticked on the rhythm graph, a full bar ahead in portrait; the guiano in portrait, twelve pitch-class buttons in three faces (heads on a staff, letters, large heads) and three octave strings, struck or plucked, nothing graded; the hint shown in Listen and not in Your turn | 11: practice in landscape, a song scrolling, the guiano on the phone and the web, tap to sound measured on it |
 | V11 The guiano for two thumbs (the PitchOct) | 8 (86–93), then plan session 94 | the two rows of six for two thumbs (the hollow loop built in session 86 and dropped), four octave strings, mirrored so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two rows on the phone, the modes, the assistance and adaptive rhythm |
 | V12 The PitchOct's fixes and its real staff | 6 (95–100), then plan session 101 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94); the pack's own line settings drawn, and the Real Staff PitchOct, its hexagons on one staff of the pack (the operator's consultation of 2026-12-08) | 13: the fixes and the real staff, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
-| V13 Instruments | 5 | what Demo 13 asks of the PitchOct; strings, brass, woodwinds, bells and their banks; each with JSON, coverage test and a method-book check; each picture laid out for the landscape strip and the portrait screen | 14: one exercise on three borrowed instruments |
-| V14 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 15: a teacher's program opened on the phone and the web |
-| V15 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| V13 The NoteComb | 10 (102–111), then plan session 112 | one command to start the app on the phone (102); thirty real-pitch hexagons in five rows, F♯3–B5, on the pack's staff, struck or pulled, the PitchOct removed; Touch's own range and the songs fitted to it; Kite 4-369 without its ledger; the lines beyond the staff, joined in the score; presentation mode while playing (the operator's consultations of 2026-12-10 to 2026-12-13) | 14: the NoteComb, its modes, the songs and the lines beyond the staff |
+| V14 Demo 14's fixes and the instruments | 12 (113–124), then plan session 125 | the NoteComb's line groups whole, a song its melody alone placed for the most notes on the staff, Pluck while playing, a strum down and up, the buttons simpler, the Metronome heard, a held note sustained, the web's decode error, the rhythm graph removed (from Demo 14's feedback); from mock-ups approved first, the top line, the chips line and presentation mode, the settings popup in tabs and stems by the pack; then strings, brass, woodwinds, bells and their banks, each with JSON, coverage test and a method-book check, each picture laid out for the landscape strip and the portrait screen | 15: the fixes and the screen, then one exercise on three borrowed instruments |
+| V15 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 16: a teacher's program opened on the phone and the web |
+| V16 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
 **Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
 each gated by its demo; session 24 starts only after Configurator session
 85 closes. V9 waits for the Configurator release that carries the reference
 notations (1.2.0, proposed there) and may follow V7 if that lands early.
 V10 follows V9. V11, the guiano for two thumbs, follows V10. V12, the
-PitchOct's fixes, follows V11. V13, the instruments, follows V12, and
-V10's landscape strip is what its pictures are laid out for. V14 follows
-V8, whose curriculum and progress it builds on. V15 is last. Until V9, nothing is needed from the sibling
+PitchOct's fixes, follows V11. V13, the NoteComb, follows V12. V14,
+Demo 14's fixes and the instruments, follows V13, and V10's landscape
+strip is what its pictures are laid out for. V15 follows V8, whose
+curriculum and progress it builds on. V16 is last. Until V9, nothing is needed from the sibling
 repositories beyond the Configurator's fixtures (copied by a script that
 records the pinned ref) and the engine checkout for `core-oracle`. Pins:
 the Configurator ref that carries session 85, engine `v1.2.0`, or their
 `main` commits until tagged.
 
-**Releases.** Proposed: **1.0.0** at the end of V15 (the first public
+**Releases.** Proposed: **1.0.0** at the end of V16 (the first public
 release). No release before it; demos run from the working tree.
 
 ### Demo 1 feedback (2026-11-20, session 7)
@@ -1869,6 +1871,75 @@ to show more controls when stopped, with a popup for the rest, "like
 PowerPoint in presentation mode". It is proposed as session 110, before
 Demo 14 (now 111), V14's plan session becoming 112 and V14 numbered from
 113.
+
+### Demo 14's feedback (2026-12-14, session 112)
+
+Demo 14's form (`docs/planning/feedback/demo-14.form.json`) came back
+submitted, tested on the phone; its summary is under Demo 14's heading in
+`feedback.md`. The NoteComb itself holds: the octave two rows up, the
+thumbs' reach, the seam, the hint, Strike's runs and every Pluck/Strum
+test but the Metronome's work as described, and the lines beyond the
+staff read well. What the form asks is in the NoteComb's details, in the
+sound, and above all in the screen around it, where the operator listed
+fifteen further items.
+
+**Decided by the operator in this session (2026-12-14).**
+
+- **The rhythm graph removed everywhere**, not only with Touch, on the
+  practice screen and on a song's tape.
+- ***Pluck/Strum* plucks only while a passage plays.** Every passage the
+  trainer gives is single notes, and a wrong tap left chosen spoiled the
+  next note in Adaptive rhythm: while a passage plays a tap chooses
+  nothing and a pull sounds its own note alone; stopped, notes are tapped
+  for chords as now.
+- **Every layout change mocked up and approved before it is built**, as
+  session 110's presentation mode was: each session that changes the
+  screen's layout or draws a new picture opens with its mock-ups and a
+  form for the operator's approval, and builds only what was approved.
+
+**Kept, as the form answered:** the pull's 12 points; F♯3–B5; Touch
+portrait-only, the NoteComb not wanted in landscape.
+
+**What changes, each with the session that does it.**
+
+- The NoteComb's line groups drawn whole, the lowest group's lowest line
+  included; a song is its melody alone, the parts and the app's voice
+  under it removed; and a song is moved by the whole octaves that, of
+  those putting it in the instrument's range, put the most notes on the
+  pack's staff, between its outer lines (113).
+- *Pluck/Strum* plucking only while a passage plays; a pull moving down
+  the screen strumming lowest first and one moving up highest first, the
+  operator's answer to the strum's order; *Buttons: Next note only*
+  removed and *In the key* dimming in every pass and when stopped; the
+  Metronome heard in Fixed rhythm (114).
+- A held piano note sustained: the sample's attack kept and, under it, a
+  softer organ-like tone at the note's pitch held while the note is held
+  or for its written length; the web's *Cannot decode audio data* found
+  and mended; the rhythm graph removed everywhere (115).
+- From mock-ups approved first: the top line (the operator's icon opening
+  an About popup, the series' dropdown, Listen/Your turn beside it without
+  pausing), the chips line (gear, instrument, Key, Got it as a check,
+  Metronome, its scroll made plain), presentation mode's media icons and
+  its own exit, and the score centred between the chips line and the
+  instrument (116); the settings popup in tabs, *Series | General |
+  Progress | About*, staying open after a choice, its groups rows of
+  option buttons between rules (117); stems by the pack, the four packs
+  and conventional notation side by side, built by the approved rule in
+  the trainer's engraving, the setting the operator wants configurable
+  handed to the Configurator and the engine, whose repositories own the
+  pack's settings (118).
+- The instruments: the new pictures mocked up first, and the fretted
+  strings (119); the bowed strings (120); the brass (121); the woodwinds
+  (122); the bells and the instrument list by family (123). Then Demo 15
+  (124) and V15's plan session (125).
+
+The instruments are still V14, now sessions 113–125 with Demo 14's fixes
+before them; the teacher program files stay V15 and the release V16.
+
+**Latency and drift:** nothing measured. Tap to sound in Strike, touch to
+sound in Pluck/Strum, and drift on the phone and on the web were all left
+unmeasured, as they have been since Demo 10; Demo 15's form asks for them
+again.
 
 ## Open points for the operator
 
