@@ -25,7 +25,8 @@ What it does:
 - Loads a **notation pack** from a URL: the Configurator's JSON config,
   its `.ly` export and metadata (format in §3). The trainer's site's
   Kite 4-369 and 45deg-369 packs are the defaults.
-- Lets the student pick an **instrument** from twenty-one (§3), each with
+- Lets the student pick an **instrument** from four (§3; twenty-one
+  until the operator's word of 2026-12-14), each with
   fingering pictures drawn from data, a transposition, a starting range
   and three beginner keys.
 - Runs a **curriculum** of eleven series of progressive exercises (§3):
@@ -43,7 +44,8 @@ What it does:
 - **Plays each phrase first**, with the instrument's sampled sound and a
   metronome, then counts the student in to play along. Playback follows
   the written pitch with the instrument's transposition applied, so a
-  trumpet hears what it will sound like.
+  soprano recorder hears what it will sound like, an octave above its
+  written notes.
 - After each series offers a **public domain song** in three keys chosen
   for the instrument. Early on the student holds the root, then root and
   fifth, then the roots of I, IV and V, in the melody's own rhythm while
@@ -70,9 +72,12 @@ Success:
 - The core's oracle suite agrees with the engine on notehead positions,
   colours and hollowness for a fixed set of phrases in both reference
   notations on LilyPond 2.24.2 and 2.26.0.
-- Twenty-one instruments with fingering pictures that a teacher of that
-  instrument accepts; the ranges and keys in §3 checked against a
-  beginner method book.
+- Four instruments — the piano, the mandolin, the ukulele and the
+  soprano recorder — with fingering pictures that a teacher of that
+  instrument accepts; their ranges and keys checked against a beginner
+  method book. Four, and not the twenty-one first planned, by the
+  operator's word of 2026-12-14: the release does not set out to cover
+  every instrument.
 - iOS and Android builds in TestFlight and Play internal testing; the
   web build hosted on the trainer's site.
 
@@ -133,15 +138,54 @@ the gate each song must pass (pitch count of the student part, rhythm
 vocabulary, range inside every instrument's range in at least three of
 its beginner keys) are plan §4.
 
-**Instruments** (plan §3, §3.1): piano, bells/xylophone, guitar, bass
-guitar, mandolin, ukulele, violin, viola, cello, double bass, flute,
-soprano recorder, clarinet, alto sax, tenor sax, trumpet, French horn,
-trombone, baritone/euphonium (bass clef and treble clef variants), tuba.
-Seven SVG templates draw them: keyboard, fretboard, fingerboard, three
-valves, horn, slide, woodwind keys. Transposing instruments read written
-pitch; fingerings are keyed by written pitch; audio plays the sounding
-pitch. Plan §3.1 has each instrument's transposition, starting range,
-range and beginner keys, to be verified against a method book.
+**Instruments** (plan §3, §3.1): four, by the operator's word of
+2026-12-14 — the piano, the mandolin, the ukulele (standard tuning,
+G4 C4 E4 A4 with the G string high, at pitch) and the soprano recorder
+(Baroque fingering, sounding an octave above its written notes). Three
+SVG templates draw them: the keyboard, the fretboard (the mandolin and the
+ukulele) and the recorder's holes. *Touch*, the NoteComb on the screen, is
+beside them for a learner with no instrument at hand. Transposing
+instruments read written pitch; fingerings are keyed by written pitch;
+audio plays the sounding pitch. Each instrument's starting range, range
+and beginner keys are verified against a method book.
+
+**Instruments documented, not planned.** The plan first named twenty-one
+instruments. The operator's word of 2026-12-14 keeps four, so that the
+release says plainly that it is not a complete solution, and the seventeen
+below are in no session. They are recorded here so that whoever takes one
+up later starts from what was already known; plan §3.1 has each one's
+starting range, range and beginner keys, none of them verified against a
+method book.
+
+| Instrument | Family | Picture template | Sounds, against its written notes |
+|---|---|---|---|
+| Bells / xylophone | percussion | keyboard (built) | two octaves above |
+| Guitar | fretted strings | fretboard (built) | an octave below |
+| Bass guitar | fretted strings | fretboard (built) | an octave below |
+| Violin | bowed strings | fingerboard, fingers without frets (not built) | at pitch |
+| Viola | bowed strings | fingerboard (not built) | at pitch |
+| Cello | bowed strings | fingerboard (not built) | at pitch |
+| Double bass | bowed strings | fingerboard (not built) | an octave below |
+| Flute | woodwinds | woodwind keys (not built) | at pitch |
+| Clarinet in B♭ | woodwinds | woodwind keys (not built) | a major second below |
+| Alto sax in E♭ | woodwinds | woodwind keys (not built) | a major sixth below |
+| Tenor sax in B♭ | woodwinds | woodwind keys (not built) | a major ninth below |
+| Trumpet in B♭ | brass | three valves (not built) | a major second below |
+| French horn in F | brass | horn (not built) | a perfect fifth below |
+| Trombone | brass | slide (not built) | at pitch |
+| Baritone / euphonium, bass clef | brass | three valves (not built) | at pitch |
+| Baritone, treble clef, in B♭ | brass | three valves (not built) | a major ninth below |
+| Tuba | brass | three valves (not built) | at pitch |
+
+What is already there for them: the instrument JSON schema and loader take
+a transposition, a tuning, a range and keys for any instrument; the
+keyboard and fretboard templates draw from data; `tools/build-bank.mjs`
+builds a bank from a soundfont preset by instrument id (the guitar's bank
+is bundled, for *Touch*'s *Pluck/Strum*); and the song gate checks any
+instrument's range against every song. What each family still needs: its
+picture template, mocked up and approved first; a way to hold a note for
+the bowed strings and the winds; the baritone as two instruments (the
+operator, 2026-12-05); and a method-book check of every range and key.
 
 **Audio**: samples cut from MuseScore General or FluidR3 GM (both MIT)
 with `fluidsynth`, one every three semitones, pitch-shifted by playback
@@ -302,7 +346,9 @@ variants, tuba); woodwinds (flute, clarinet, alto sax, tenor sax,
 soprano recorder); bells; banks for all. Each instrument: the JSON, the
 coverage test, range and keys checked against a method book with the
 source noted. **Demo 7 and feedback:** the operator plays one exercise
-on three instruments they can borrow.
+on three instruments they can borrow. *(Narrowed 2026-12-14 to the
+ukulele and the soprano recorder; the others are documented in §3 and
+not planned.)*
 
 ### V7 — Release (3 sessions)
 

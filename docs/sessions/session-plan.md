@@ -3811,125 +3811,85 @@ and the oracle does not check stems.
    stems; the trainer reads it from the pack once a Configurator release
    carries it.
 
-### Session 119: The instruments' pictures, and the fretted strings (V14 S7)
+### Session 119: The ukulele, and the recorder's picture mocked up (V14 S7)
 
-V14's instruments, from the brief: strings, brass, woodwinds and bells,
-each with its JSON, coverage test, a method-book check with the source
+V14's instruments are two, by the operator's word in the consultation of
+2026-12-14: the ukulele and the soprano recorder, beside the piano and the
+mandolin. Four instruments say what this release is: not every instrument.
+The seventeen others of the brief are documented in its §3 and are in no
+session (*Four instruments* in `docs/planning/solution-plan.md`). Each of
+the two has its JSON, coverage test, a method-book check with the source
 noted, and its picture laid out for the landscape strip and the portrait
-screen. Every new picture is mocked up first. The fretted strings use the
+screen. The recorder's picture is mocked up first. The ukulele uses the
 fretboard the mandolin has.
 
 1. Register.
 2. Mock-ups first, for the operator's approval before any code, in
    `docs/planning/mockups/` with a form,
    `docs/planning/feedback/session-119-mockups.form.json`, valid against
-   the Form App's schema: the bowed strings' fingerboard (fingers without
-   frets), the brass's valves and the trombone's slide positions, the
-   woodwinds' keys and holes, and the bells, each showing one written note
-   in the landscape strip and on the portrait screen; and the instrument
-   list grouped by family. The operator fills the form in and saves it
-   before step 3. Tests: a mechanical check that the mock-ups and the form
-   are there and the form parses.
-3. Core `packages/core/src/instruments/`: `guitar.json`, `bassGuitar.json`
-   and `ukulele.json` on the fretboard template, each with its
-   transposition (the guitar and the bass guitar sounding an octave below
-   their written notes), start, range, keys and tuning, and its range and
-   keys checked against a beginner's method book with the source noted
-   (or, as `mandolin.json` does, saying no book was opened). Tests in
+   the Form App's schema: the soprano recorder's holes (the thumb hole and
+   seven, a half-covered hole and the two double holes shown), one written
+   note in the landscape strip and on the portrait screen; and the
+   instrument list of four with Touch. The operator fills the form in and
+   saves it before session 120. Tests: a mechanical check that the
+   mock-ups and the form are there and the form parses.
+3. Core `packages/core/src/instruments/`: `ukulele.json` on the fretboard
+   template, at pitch, in the standard tuning G4 C4 E4 A4 with the G
+   string high (the guitar's top four strings a fourth up, so its chord
+   shapes are the guitar's), with its start, range and keys checked
+   against a beginner's method book with the source noted (or, as
+   `mandolin.json` does, saying no book was opened). Tests in
    `packages/core/test/instruments/instrument.test.ts` and
-   `fretboard.test.ts` (suite `core-unit`): each loads; every written
-   pitch of its range has a fingering, and none outside it.
-4. Their banks: `tools/build-bank.mjs` gains the bass guitar's and the
-   ukulele's (the guitar's bank is there), each from MS Basic's preset or
-   the nearest it has, named in its `LICENSE.md`; the app offers the three
-   with their banks. Tests: `node tools/build-bank.mjs --check
-   --instrument <id>` for each new bank, and Jest tests in
+   `fretboard.test.ts` (suite `core-unit`): it loads; every written pitch
+   of its range has a fingering, and none outside it; the fretboard draws
+   a tuning whose first string is not its lowest; every song's part lies
+   in its range in each of its keys.
+4. Its bank: `tools/build-bank.mjs` gains the ukulele's, from MS Basic's
+   preset or the nearest it has, named in its `LICENSE.md`; the app offers
+   the ukulele with its bank. Tests: `node tools/build-bank.mjs --check
+   --instrument ukulele`, and Jest tests in `__tests__/soundBank.test.ts`
+   and `__tests__/index.test.tsx` (suite `app-check`): the ukulele listed,
+   its picture drawn in both orientations, its notes sounding from its
+   bank.
+
+### Session 120: The soprano recorder, and the instrument list (V14 S8)
+
+1. Register.
+2. Core: the recorder's holes template as approved in session 119's form,
+   drawn for the landscape strip and the portrait screen, and
+   `sopranoRecorder.json` in Baroque (English) fingering, the fingering of
+   the school recorders and beginner methods the operator's students meet
+   (the operator, 2026-12-14), sounding an octave above its written notes,
+   with its start, range, keys and fingerings checked against a beginner's
+   method book with the source noted. Tests in a new test file named after
+   the template's source file, and in
+   `packages/core/test/instruments/instrument.test.ts` (suite
+   `core-unit`): it loads; every written pitch of its range has a
+   fingering, and none outside it; every song's part lies in its range in
+   each of its keys.
+3. Its bank by `tools/build-bank.mjs`, from MS Basic's recorder preset or
+   the nearest it has, named in its `LICENSE.md`, and the app offering the
+   recorder: the first instrument whose sound does not die away, so a held
+   note sounds for its written length, by session 115's held tone under
+   the sample or by a looped sample, whichever keeps a whole note whole at
+   the slowest pace. Tests: the bank's `--check`, and Jest tests in
    `__tests__/soundBank.test.ts` and `__tests__/index.test.tsx` (suite
-   `app-check`): each instrument listed, its picture drawn in both
-   orientations, its notes sounding from its bank.
+   `app-check`): the recorder listed, drawn in both orientations, sounding
+   from its bank an octave up, a whole note at the slowest pace sounding
+   to its end.
+4. App: the instrument list as approved in session 119's form — the
+   piano, the mandolin, the ukulele, the soprano recorder and Touch — a
+   stored instrument kept. Jest tests in `__tests__/index.test.tsx` and
+   `__tests__/settingsStore.test.ts` (suite `app-check`): each instrument
+   once, in the approved order; the portrait screen fitting 360 by 640
+   with the largest picture.
 
-### Session 120: The bowed strings (V14 S8)
-
-1. Register.
-2. Core: the fingerboard template as approved in session 119's form,
-   drawn for the landscape strip and the portrait screen. Tests in a new
-   `packages/core/test/instruments/fingerboard.test.ts` after its source
-   file (suite `core-unit`).
-3. Core: `violin.json`, `viola.json`, `cello.json` and `doubleBass.json`
-   (the double bass sounding an octave below its written notes), each with
-   its tuning, start, range and keys checked against a beginner's method
-   book with the source noted. Tests in `instrument.test.ts` (suite
-   `core-unit`): each loads, and every written pitch of its range has a
-   fingering.
-4. Their banks by `tools/build-bank.mjs` and the app offering them. Tests:
-   each bank's `--check`, and Jest tests in `__tests__/soundBank.test.ts`
-   and `__tests__/index.test.tsx` (suite `app-check`): each listed, drawn
-   in both orientations and sounding from its bank.
-
-### Session 121: The brass (V14 S9)
-
-1. Register.
-2. Core: the valves template and the trombone's slide as approved in
-   session 119's form, each drawn for the landscape strip and the
-   portrait screen. Tests in new test files named after their source files
-   (suite `core-unit`): each written pitch's valves or slide position, the
-   alternates the method book gives noted.
-3. Core: `trumpet.json` (in B♭), `frenchHorn.json` (in F),
-   `trombone.json`, baritone/euphonium as two instruments,
-   `baritoneBassClef.json` at pitch and `baritoneTrebleClef.json` in B♭
-   (the operator's answer, 2026-12-05), and `tuba.json`, each with its
-   transposition, start, range and keys checked against a beginner's
-   method book with the source noted. Tests in `instrument.test.ts` (suite
-   `core-unit`): each loads, every written pitch of its range has a
-   fingering.
-4. Their banks by `tools/build-bank.mjs` (the two baritones sharing one,
-   or the nearest preset where MS Basic has none, named in `LICENSE.md`)
-   and the app offering them. Tests: each bank's `--check`, and Jest tests
-   in `__tests__/soundBank.test.ts` and `__tests__/index.test.tsx` (suite
-   `app-check`): each listed, drawn in both orientations and sounding
-   from its bank at its transposition.
-
-### Session 122: The woodwinds (V14 S10)
-
-1. Register.
-2. Core: the woodwinds' keys-and-holes template as approved in session
-   119's form, one chart per instrument's fingering system, drawn for the
-   landscape strip and the portrait screen. Tests in a new test file named
-   after its source file (suite `core-unit`).
-3. Core: `flute.json`, `clarinet.json` (in B♭), `altoSax.json` (in E♭),
-   `tenorSax.json` (in B♭) and the soprano recorder's
-   `sopranoRecorder.json`, each with its
-   transposition, start, range, keys and fingerings checked against a
-   beginner's method book with the source noted. Tests in
-   `instrument.test.ts` (suite `core-unit`): each loads, every written
-   pitch of its range has a fingering.
-4. Their banks by `tools/build-bank.mjs` and the app offering them. Tests:
-   each bank's `--check`, and Jest tests in `__tests__/soundBank.test.ts`
-   and `__tests__/index.test.tsx` (suite `app-check`): each listed, drawn
-   in both orientations and sounding from its bank at its transposition.
-
-### Session 123: The bells, and the instrument list (V14 S11)
-
-1. Register.
-2. Core and banks: `bells.json` on the keyboard template, the bells
-   sounding two octaves above their written notes, its range and keys
-   checked against a beginner's percussion method with the source noted,
-   and its bank by `tools/build-bank.mjs`. Tests in `instrument.test.ts`
-   and `keyboard.test.ts` (suite `core-unit`), and the bank's `--check`.
-3. App: the instrument list grouped by family as approved in session
-   119's form (keyboards, Touch, strings, brass, woodwinds), every
-   instrument of V14 in it, a stored instrument kept. Jest tests in
-   `__tests__/index.test.tsx` and `__tests__/settingsStore.test.ts` (suite
-   `app-check`): the families in order, each instrument once; the bells
-   drawn in both orientations and sounding two octaves up; the portrait
-   screen fitting 360 by 640 with the largest picture.
-
-### Session 124: Demo 15 (V14 S12)
+### Session 121: Demo 15 (V14 S9)
 
 1. Register.
 2. Add a dated *Demo 15* heading to `docs/planning/feedback.md` (how to
    run it: `npm run phone` for the Samsung, `npm run web` for the
-   browser; what it shows: sessions 113–123), and write
+   browser; what it shows: sessions 113–120), and write
    `docs/planning/feedback/demo-15.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -3945,19 +3905,21 @@ fretboard the mandolin has.
    pausing, the chips line and its scroll's mark, *Got it*'s check, the
    About popup; presentation mode's media icons, pause and exit; the score
    centred; the settings popup's tabs and groups, staying open; the stems
-   in each pack; no rhythm graph anywhere; one exercise on three borrowed
-   instruments, each picture against the real instrument, in landscape
-   and in portrait; the instrument list. The measurements (tap to sound in
+   in each pack; no rhythm graph anywhere; one exercise on the ukulele
+   and on the soprano recorder, each picture against the real instrument
+   where one is at hand, in landscape and in portrait; a whole note held
+   on the recorder; the instrument list. The measurements (tap to sound in
    *Strike* and touch to sound in *Pluck/Strum*, read from the About
    screen after ten notes each; drift with the Metronome on the phone and
    the web) and the closing questions: the sustain's level; the stems;
    the instrument list; the change that matters most; anything else.
    `README.md`'s table of slices is brought up to date: V14 Demo 14's
-   fixes and the instruments, V15 the program files and V16 the release.
+   fixes, the ukulele and the soprano recorder, V15 the program files and
+   V16 the release.
    The operator fills the form in and saves the completed copy before
-   session 125.
+   session 122.
 
-### Session 125: Write V15's sessions from Demo 15's feedback
+### Session 122: Write V15's sessions from Demo 15's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-15.form.json`
@@ -3967,7 +3929,7 @@ fretboard the mandolin has.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V15's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 126: first whatever the form asks of V14's
+   its suite), numbered from 123: first whatever the form asks of V14's
    fixes and instruments, each layout change mocked up and approved
    before it is built; then the teacher program files; ending with V15's
    demo, Demo 16, whose step adds its heading and writes
@@ -4067,7 +4029,16 @@ by session 112 with the operator's answers of 2026-12-14, opened V14 with
 its fixes and the screen's redesign, every layout change mocked up and
 approved before it is built, before the instruments, and V14 moved out of
 this list: it is sessions 113–125 above, the slices below keeping their
-numbers.
+numbers. The operator's consultation of 2026-12-14, after session 114,
+kept V14's instruments to two, the ukulele and the soprano recorder in
+Baroque fingering, beside the piano and the mandolin — four instruments,
+saying that this release is not every instrument — and took the seventeen
+others of the brief out of the plan, documented in the brief's §3 and in
+no session: the fretted strings, the bowed strings, the brass, the
+woodwinds and the bells (sessions 119–123 as session 112 wrote them)
+became the ukulele (119) and the recorder with the instrument list (120),
+Demo 15 and V15's plan session moved to 121 and 122, and V14 is sessions
+113–122 above, the slices below keeping their numbers.
 
 **V15 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file

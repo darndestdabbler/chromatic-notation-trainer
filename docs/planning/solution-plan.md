@@ -12,7 +12,9 @@
 
 Build one cross-platform app (iPhone, Android and the web, one Expo code
 base) that loads a chromatic notation **pack** from a URL and teaches a
-beginner to play from that notation on one of twenty-one instruments:
+beginner to play from that notation on one of four instruments (the
+piano, the mandolin, the ukulele and the soprano recorder; twenty-one
+until *Four instruments*, 2026-12-14, below):
 
 - an eleven-series **curriculum** of seeded, reproducible exercises (one
   pitch across whole to eighth notes, then two, three and four pitches
@@ -47,7 +49,7 @@ browser, a piano or mandolin beginner plays series 1–11 and every song with
 fingerings and sound; the same build pointed at Oval-4-369 (formerly 45deg-369) shows the same
 exercises with no code change; the oracle suite agrees with the engine on
 notehead positions, colours and hollowness for a fixed phrase set in both
-notations on LilyPond 2.24.2 and 2.26.0; all twenty-one instruments have
+notations on LilyPond 2.24.2 and 2.26.0; the four instruments have
 fingerings a teacher accepts and ranges and keys checked against a method
 book; iOS and Android builds are in TestFlight and Play internal testing
 and the web build is hosted on the trainer's site,
@@ -1940,6 +1942,59 @@ before them; the teacher program files stay V15 and the release V16.
 sound in Pluck/Strum, and drift on the phone and on the web were all left
 unmeasured, as they have been since Demo 10; Demo 15's form asks for them
 again.
+
+### Four instruments (2026-12-14, the operator's consultation)
+
+After session 114 the operator limited the instruments to four: the
+piano, the mandolin, the ukulele and the soprano recorder. The reason is
+the operator's: four instruments make a statement that the trainer is not
+trying to be a complete solution now. The brief's twenty-one, and the
+objective's and the done-when's above, are four from this date.
+
+**Decided by the operator in this consultation.**
+
+- **The seventeen others documented, and out of the plan.** They are
+  listed in the brief's §3, *Instruments documented, not planned*, each
+  with its family, its picture template and its transposition, and what
+  the code already has for them. No session builds them and no later
+  slice holds them; one taken up later is a new plan the operator
+  approves.
+- **The soprano recorder in Baroque (English) fingering.** The operator
+  first said German, "whichever is more popular for young students", and
+  chose Baroque on being told that the school recorders and beginner
+  methods of the United States and Britain are Baroque, German being the
+  school standard of Germany and Austria. That was said from memory in the
+  consultation and no source was opened: session 120's method-book check
+  is where it is confirmed.
+- **The ukulele in standard tuning**, G4 C4 E4 A4 with the G string high,
+  "to align with guitar": its strings are the guitar's top four a fourth
+  up, so a guitar's chord shapes are its own.
+
+**What changes, each with the session that does it.**
+
+- The ukulele, on the mandolin's fretboard, which must draw a tuning whose
+  first string is not its lowest; and the mock-ups of the recorder's holes
+  and of the instrument list of four with Touch (119).
+- The soprano recorder, its holes template built as approved, sounding an
+  octave above its written notes; and the instrument list (120). It is the
+  first instrument whose sound does not die away, so a held note must
+  sound for its written length, by session 115's held tone or a looped
+  sample: the *longer or looped samples for sustained instruments* that
+  *Later slices* deferred comes forward for this one instrument.
+- Demo 15 (121, was 124), its test of three borrowed instruments now the
+  ukulele and the recorder; and V15's plan session (122, was 125),
+  numbering from 123.
+
+Sessions 119–123 as session 112 wrote them — the fretted strings, the
+bowed strings, the brass, the woodwinds, the bells — are replaced by
+those two. V14 is sessions 113–122; the teacher program files stay V15 and
+the release V16.
+
+**Not checked in the consultation, for the sessions to find:** what MS
+Basic has for a ukulele (General MIDI has no ukulele; the nearest is a
+nylon guitar) and for a recorder; whether every song lies in the
+recorder's beginner range in three keys, or the range must be the wider
+one a method book reaches later.
 
 ## Open points for the operator
 
