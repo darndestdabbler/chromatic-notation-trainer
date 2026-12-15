@@ -1,12 +1,11 @@
-import { frequency, noteCombAt, noteCombLayout } from '@cnt/core';
+import { noteCombAt, noteCombLayout } from '@cnt/core';
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
 import { bankSample } from '../src/audio/soundBank';
 import { noteCombTouches, PULL_POINTS, STRUM_MS } from '../src/player/noteCombTouches';
 
-/** A port that records each held note and each tone, whether it was stopped, and that nothing is played with a delay. */
+/** A port that records each held note, whether it was stopped, and that nothing is played with a delay. */
 function fakePort() {
   const held: { sample: SampleAsset; rate: number; stopped: boolean }[] = [];
-  const tones: { frequency: number; delay?: number; length?: number; stopped: boolean }[] = [];
   const port: AudioPort = {
     play: jest.fn(() => () => {}),
     hold: (sample, rate) => {
@@ -16,19 +15,12 @@ function fakePort() {
         note.stopped = true;
       };
     },
-    tone: (frequency, delay, length) => {
-      const tone = { frequency, delay, length, stopped: false };
-      tones.push(tone);
-      return () => {
-        tone.stopped = true;
-      };
-    },
     preload: () => {},
     prime: () => {},
     now: () => 0,
     latency: () => 0,
   };
-  return { port, held, tones };
+  return { port, held };
 }
 
 /** A note as the port would hold it: the piano's sample of the pitch, stopped or not. */
@@ -97,12 +89,17 @@ test('a touch in the seam strikes the nearer hexagon, and one beyond reach finds
 /** A note as the port would hold it from the guitar's bank, stopped or not. */
 const plucked = (midi: number, stopped = false) => ({ ...bankSample('guitar', midi), stopped });
 
-/** Touches in Pluck/Strum, with the notes they told played, on fake timers so a strum's later notes are stepped to. */
+/**
+ * Touches in Pluck/Strum, with the notes they told played, on fake timers so a strum's later notes are stepped to;
+ * `plays` sets whether a passage plays, which the touches ask as each pull sounds.
+ */
 function pluckStrum(playing = false) {
   jest.useFakeTimers();
-  const { port, held, tones } = fakePort();
+  const { port, held } = fakePort();
   const played: number[][] = [];
-  const touches = noteCombTouches(port, { played: (m) => played.push(m) }, 'pluck-strum', playing);
+  let passage = playing;
+  const plays = (on: boolean) => (passage = on);
+  const touches = noteCombTouches(port, { played: (m) => played.push(m) }, 'pluck-strum', () => passage);
   const O = { x: 100, y: 100 };
   /** A touch on a pitch lifted where it landed. */
   const tap = (id: number, pitch: number) => {
@@ -116,7 +113,7 @@ function pluckStrum(playing = false) {
     jest.advanceTimersByTime(STRUM_MS * 3);
     touches.up(id);
   };
-  return { port, held, tones, played, touches, O, tap, pull };
+  return { port, held, played, touches, O, tap, pull, plays };
 }
 
 afterEach(() => jest.useRealTimers());
@@ -238,6 +235,45 @@ test('stopped, tapped notes still chord with a pull, as before', () => {
   expect(played).toEqual([[60, 64, 67]]);
 });
 
+// Every pull plucks (session 118): the touches are made once, and whether a passage plays is asked as each pull sounds.
+test('a pull begun while stopped and finished after the passage starts plucks its own note alone; one begun playing and finished stopped strums the chosen notes', () => {
+  const { held, played, touches, O, tap, plays } = pluckStrum();
+  tap(1, 60);
+  tap(2, 67);
+  touches.down(3, 64, O);
+  plays(true);
+  touches.move(3, { x: O.x, y: O.y + PULL_POINTS });
+  jest.advanceTimersByTime(STRUM_MS * 3);
+  touches.up(3);
+  expect(held).toEqual([plucked(64)]);
+  expect(played).toEqual([[64]]);
+  touches.down(4, 64, O);
+  plays(false);
+  touches.move(4, { x: O.x, y: O.y + PULL_POINTS });
+  jest.advanceTimersByTime(STRUM_MS * 3);
+  expect(held).toEqual([plucked(64, true), plucked(60), plucked(64), plucked(67)]);
+  expect(played).toEqual([[64], [60, 64, 67]]);
+});
+
+test('a lone note pulled down, up, left and right each sounds, stopped and while a passage plays', () => {
+  for (const playing of [false, true]) {
+    for (const to of [
+      { x: 0, y: PULL_POINTS },
+      { x: 0, y: -PULL_POINTS },
+      { x: -PULL_POINTS, y: 0 },
+      { x: PULL_POINTS, y: 0 },
+    ]) {
+      const { held, played, touches, O } = pluckStrum(playing);
+      touches.down(1, 64, O);
+      touches.move(1, { x: O.x + to.x, y: O.y + to.y });
+      touches.up(1);
+      expect(held).toEqual([plucked(64)]);
+      expect(played).toEqual([[64]]);
+      jest.useRealTimers();
+    }
+  }
+});
+
 test('three chosen notes pulled down sound low to high, pulled up high to low, pulled sideways low to high', () => {
   for (const [to, order] of [
     [{ x: 0, y: PULL_POINTS }, [60, 64, 67]],
@@ -277,30 +313,16 @@ test('in Strike a moving touch still strikes on landing and pulls nothing', () =
   expect(held).toEqual([note(64, true)]);
 });
 
-// A piano note sustained (session 115): Strike's held note has a tone under its sample, held while the touch is.
-test("a held Strike note starts its tone at its pitch, at once and of no length, and lifting the touch ends it with the sample", () => {
-  const { port, held, tones } = fakePort();
+// The piano as it was (session 118): Strike's held note is its sample alone, nothing played beside it.
+test('a held Strike note holds its piano sample and nothing else, and lifting the touch ends it', () => {
+  const { port, held } = fakePort();
   const touches = noteCombTouches(port);
   touches.down(1, at(cell(64))!);
   touches.down(2, at(cell(67))!);
-  expect(tones).toEqual([
-    { frequency: frequency(64), delay: undefined, length: undefined, stopped: false },
-    { frequency: frequency(67), delay: undefined, length: undefined, stopped: false },
-  ]);
+  expect(held).toEqual([note(64), note(67)]);
+  expect(port.play).not.toHaveBeenCalled();
   touches.up(1);
-  expect(tones.map((t) => t.stopped)).toEqual([true, false]);
-  expect(held.map((h) => h.stopped)).toEqual([true, false]);
+  expect(held).toEqual([note(64, true), note(67)]);
   touches.up(2);
-  expect(tones.map((t) => t.stopped)).toEqual([true, true]);
-});
-
-test('a plucked note, alone or strummed, starts no tone', () => {
-  const { held, tones, tap, pull } = pluckStrum();
-  pull(1, 64);
-  tap(2, 60);
-  tap(3, 64);
-  tap(4, 67);
-  pull(5, 67);
-  expect(held).toHaveLength(4);
-  expect(tones).toEqual([]);
+  expect(held).toEqual([note(64, true), note(67, true)]);
 });

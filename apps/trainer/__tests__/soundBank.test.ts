@@ -1,32 +1,30 @@
-import { frequency, mandolin, piano } from '@cnt/core';
+import { mandolin, piano } from '@cnt/core';
 
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
 import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
 
 const SEMITONE = 2 ** (1 / 12);
 
-/** A port that records each play as its sample, rate and delay, and each tone as its frequency, delay and length. */
+/** A port that records each play as its sample, rate and delay, and each held note's sample and rate. */
 function fakePort() {
   const calls: [SampleAsset, number, number | undefined][] = [];
-  const tones: { frequency: number; delay?: number; length?: number; stop: jest.Mock }[] = [];
+  const held: [SampleAsset, number][] = [];
   const cancel = () => {};
   const port: AudioPort = {
     play: (sample, rate, delay) => {
       calls.push([sample, rate, delay]);
       return cancel;
     },
-    hold: () => cancel,
-    tone: (frequency, delay, length) => {
-      const stop = jest.fn();
-      tones.push({ frequency, delay, length, stop });
-      return stop;
+    hold: (sample, rate) => {
+      held.push([sample, rate]);
+      return cancel;
     },
     preload: () => {},
     prime: () => {},
     now: () => 0,
     latency: () => 0,
   };
-  return { port, calls, tones, cancel };
+  return { port, calls, held, cancel };
 }
 
 const keys = (instrument: string) => Object.keys(BANKS[instrument]).map(Number);
@@ -143,30 +141,19 @@ test('bankSample throws a RangeError for an instrument with no bank', () => {
   expect(() => bankSample('kazoo', 60)).toThrow(RangeError);
 });
 
-// A piano note sustained (session 115).
-test("a piano note given its length starts a tone of that length at its pitch, with the sample's delay; its cancel ends both", () => {
-  const { port, calls, tones } = fakePort();
+// The piano as it was (session 118): session 115's sustain tone went, and a note is its sample alone.
+test("a piano note in a pass starts its sample at its delay and nothing else; its cancel is the sample's", () => {
+  const { port, calls, held } = fakePort();
   const cancelled = jest.fn();
   port.play = (sample, rate, delay) => {
     calls.push([sample, rate, delay]);
     return cancelled;
   };
-  const cancel = playNote(port, 'piano', 61, 1.5, 4);
+  const cancel = playNote(port, 'piano', 61, 1.5);
   expect(calls).toEqual([[BANKS.piano[60], SEMITONE, 1.5]]);
-  expect(tones).toEqual([{ frequency: frequency(61), delay: 1.5, length: 4, stop: expect.any(Function) }]);
+  expect(held).toEqual([]);
   cancel();
   expect(cancelled).toHaveBeenCalledTimes(1);
-  expect(tones[0].stop).toHaveBeenCalledTimes(1);
-});
-
-test('a mandolin or guitar note starts no tone, nor a piano note given no length (a tap)', () => {
-  const { port, calls, tones } = fakePort();
-  playNote(port, 'mandolin', 62, 0.5, 4);
-  playNote(port, 'guitar', 64, 0.5, 4);
-  playNote(port, 'piano', 60);
-  playNote(port, 'piano', 60, 1);
-  expect(calls).toHaveLength(4);
-  expect(tones).toEqual([]);
 });
 
 test("playNote and playClick through the app's port, its samples failing to decode, return a Cancel and throw nothing", async () => {

@@ -1055,6 +1055,13 @@
       "what": "step 'popup-tabs': its files",
       "reason": "The operator asked on 2026-12-15 for the NoteComb's sound to be fixed (pulls not always plucking; the piano Strike's session-115 tone sounding bad) in a new session after 117; it is inserted into session-plan.md while this step waits on the form.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 118,
+      "dateTime": "2026-12-15T18:33:17.774000-05:00",
+      "task": "From the operator's report of 2026-12-15: with Touch in Pluck/Strum every pull plucks, and the piano sounds as it did before session 115. The NoteComb claims the touch it starts and keeps it until the finger lifts -- it becomes the touch's responder, blocks the native scroll view from intercepting it and refuses to give it up -- so a pull up or down the comb is no longer taken by the practice screen's scroll view and cancelled before it has pulled. The NoteComb's touches are made once for a mode, not anew as a passage starts or stops: whether a passage plays is read as each pull sounds, so a pull begun while stopped and finished after Play still plucks. Session 115's sustain tone is removed: `tone` goes from the AudioPort and the audio-api port with its envelope constants, playNote plays a note's sample alone, Strike holds its sample alone, and a note's Sound in the player no longer carries the written length only the tone used; session 115's decode fix stays. Tests in noteCombTouches, index, audioApiPort, soundBank and exercisePlayer are updated: the tone's tests go, and a pull down, up and sideways each sounds.",
+      "releasable": false
     }
   ]
 }

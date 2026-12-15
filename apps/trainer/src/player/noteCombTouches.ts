@@ -1,9 +1,9 @@
 // The NoteComb's touches, in two modes, the operator's (session 106).
 //
 // Strike (session 105): a touch that lands on a hexagon strikes its pitch at
-// once from the piano's bank, its tone sustaining it (session 115) while the
-// touch is held, and lifting it ends the note and its tone. Any number of
-// touches are held at once, each bound to the hexagon it landed on; none is
+// once from the piano's bank, its sample alone (session 115's tone went in
+// session 118) held while the touch is, and lifting it ends the note. Any
+// number of touches are held at once, each bound to the hexagon it landed on; none is
 // ignored for the side it is on (no lockout, the operator's choice on Sol's
 // and Argon's advice), and there is no octave to set: every hexagon is its
 // own pitch. A touch that moves strikes nothing more.
@@ -19,13 +19,15 @@
 // outside it starts a new set, and a pull outside it sounds that note alone as
 // a new set. Each touch stays bound to the hexagon it landed on, however far
 // it is pulled. While a passage plays (session 114) it only plucks: a tap
-// chooses nothing and a pull sounds its own note alone, so a wrong tap cannot
-// spoil the next note.
+// chooses nothing, none is drawn chosen, and a pull sounds its own note alone,
+// so a wrong tap cannot spoil the next note. Whether a passage plays is asked as each pull sounds
+// and each tap lands (session 118), so a pull begun stopped and finished after
+// Play still plucks.
 //
 // Assistance: Adaptive rhythm (session 92) is told the notes of each strike or
 // pull as they sound, a chord as one. No hexagon is silenced (Next note only
 // went in session 114).
-import { frequency, NOTE_COMB_PULL } from '@cnt/core';
+import { NOTE_COMB_PULL } from '@cnt/core';
 import type { AudioPort, Stop } from '@/audio/AudioPort';
 import { bankSample } from '@/audio/soundBank';
 
@@ -67,12 +69,12 @@ export interface NoteCombTouches {
   pull(): { from: TouchPoint; to: TouchPoint } | undefined;
 }
 
-/** The touches through the port; in Pluck/Strum, `playing` while a passage plays, when it only plucks. */
+/** The touches through the port; in Pluck/Strum, `playing` says whether a passage plays, when it only plucks. */
 export function noteCombTouches(
   port: AudioPort,
   assist: NoteCombAssist = {},
   mode: NoteCombMode = 'strike',
-  playing = false,
+  playing: () => boolean = () => false,
 ): NoteCombTouches {
   return mode === 'strike' ? struck(port, assist) : pulled(port, assist, playing);
 }
@@ -88,15 +90,7 @@ function struck(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
       // A touch the platform did not lift first ends its note before its new one.
       up(id);
       const { sample, rate } = bankSample('piano', pitch);
-      const sampleStop = port.hold(sample, rate);
-      const toneStop = port.tone(frequency(pitch));
-      held.set(id, {
-        pitch,
-        stop: () => {
-          sampleStop();
-          toneStop();
-        },
-      });
+      held.set(id, { pitch, stop: port.hold(sample, rate) });
       assist.played?.([pitch]);
     },
     move() {},
@@ -107,7 +101,7 @@ function struck(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
   };
 }
 
-function pulled(port: AudioPort, assist: NoteCombAssist, playing: boolean): NoteCombTouches {
+function pulled(port: AudioPort, assist: NoteCombAssist, playing: () => boolean): NoteCombTouches {
   const touching = new Map<number, { pitch: number; from: TouchPoint; to: TouchPoint; pulled: boolean }>();
   let chosen: number[] = [];
   // Whether the chosen set has sounded: then a note outside it starts a new set.
@@ -118,7 +112,8 @@ function pulled(port: AudioPort, assist: NoteCombAssist, playing: boolean): Note
 
   /** Sounds the chosen notes with `pitch`, highest first if `upward`, else lowest; while playing, `pitch` alone, choosing nothing. */
   const sound = (pitch: number, upward: boolean) => {
-    if (!playing) {
+    const plucking = playing();
+    if (!plucking) {
       if (sounded && !chosen.includes(pitch)) chosen = [];
       chosen = [...new Set([...chosen, pitch])];
       sounded = true;
@@ -127,7 +122,7 @@ function pulled(port: AudioPort, assist: NoteCombAssist, playing: boolean): Note
     waiting.forEach(clearTimeout);
     ringing = [];
     waiting = [];
-    const notes = (playing ? [pitch] : [...chosen]).sort((a, b) => (upward ? b - a : a - b));
+    const notes = (plucking ? [pitch] : [...chosen]).sort((a, b) => (upward ? b - a : a - b));
     notes.forEach((p, i) => {
       const start = () => {
         const { sample, rate } = bankSample('guitar', p);
@@ -140,7 +135,7 @@ function pulled(port: AudioPort, assist: NoteCombAssist, playing: boolean): Note
   };
 
   const tap = (pitch: number) => {
-    if (playing) return;
+    if (playing()) return;
     if (chosen.includes(pitch)) chosen = chosen.filter((p) => p !== pitch);
     else if (sounded) [chosen, sounded] = [[pitch], false];
     else if (chosen.length < MOST_CHOSEN) chosen = [...chosen, pitch];
@@ -166,7 +161,7 @@ function pulled(port: AudioPort, assist: NoteCombAssist, playing: boolean): Note
       if (t && !t.pulled) tap(t.pitch);
     },
     pressed: () => [...touching.values()].map((t) => t.pitch),
-    chosen: () => [...chosen],
+    chosen: () => (playing() ? [] : [...chosen]),
     pull() {
       const t = [...touching.values()].find((t) => !t.pulled);
       return t && { from: t.from, to: t.to };

@@ -422,9 +422,10 @@ export default function PracticeScreen() {
   // The NoteComb struck, or plucked and strummed by pulling a note (src/player/noteCombTouches.ts): what is touched is
   // drawn pressed, the notes tapped for a strum chosen, and nothing of it is graded.
   const pluckStrum = stored.touchMode === 'guitar';
-  // While a passage plays Pluck/Strum only plucks (session 114): its touches are made anew as it starts or stops, the
-  // chosen notes cleared.
-  const passagePlays = pluckStrum && state.status === 'playing';
+  // While a passage plays Pluck/Strum only plucks (session 114). The touches are made once for a mode, so a pull under
+  // way when a passage starts or stops is kept, and whether one plays is read as each pull sounds (session 118).
+  const passagePlays = useRef(false);
+  passagePlays.current = state.status === 'playing';
   const touches = useMemo(
     () =>
       noteCombTouches(
@@ -441,14 +442,14 @@ export default function PracticeScreen() {
           },
         },
         pluckStrum ? 'pluck-strum' : 'strike',
-        passagePlays,
+        () => passagePlays.current,
       ),
-    [pluckStrum, passagePlays],
+    [pluckStrum],
   );
   const touchedNow = () => ({ pressed: touches.pressed(), chosen: touches.chosen(), pull: touches.pull() });
   const [touched, setTouched] = useState(touchedNow);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => setTouched(touchedNow()), [touches]);
+  useEffect(() => setTouched(touchedNow()), [touches, state.status]);
   // The hint rings the lit note's own hexagon; in Your turn, Next note marked rings the next note's.
   const touchHint = hint ? written : buttonsAid === 'marked' ? nextPitch : undefined;
   // The drawing's frame, which has a margin round the layout for a pressed outline, and its units per pixel.
@@ -565,7 +566,7 @@ export default function PracticeScreen() {
   const soundPass = (entries: Entry[], shift: number): Cancel[] =>
     entries.flatMap(({ sound, at }) =>
       sound?.kind === 'note'
-        ? [playNote(audioApiPort, instrument.id, sound.midi, at + shift, sound.length)]
+        ? [playNote(audioApiPort, instrument.id, sound.midi, at + shift)]
         : sound?.kind === 'click'
           ? [playClick(audioApiPort, sound.accent, at + shift)]
           : [],
@@ -971,10 +972,15 @@ export default function PracticeScreen() {
   // the word to turn the phone.
   const touchPicture = touchXml ? (
     <View style={styles.noteComb}>
-      {/* The view takes every finger's touch itself, so each touch's place is from the NoteComb's top left. */}
+      {/* The view takes every finger's touch itself, so each touch's place is from the NoteComb's top left. It claims
+          the touch it starts and keeps it until the finger lifts, the scroll view round the screen blocked from taking
+          it, so a pull up or down the comb is never cancelled before it has pulled (session 118). */}
       <View
         testID="noteComb"
         pointerEvents="box-only"
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={() => true}
+        onResponderTerminationRequest={() => false}
         onTouchStart={(e) => touchComb(e, 'down')}
         onTouchMove={(e) => touchComb(e, 'move')}
         onTouchEnd={(e) => touchComb(e, 'up')}
@@ -1608,7 +1614,7 @@ function ScaleCard({
   // clock, less the output latency, reaches it, as a pass's heads are; back on the tonic when the last note ends.
   useEffect(() => {
     const start = audioApiPort.now() + AUDIO_LEAD;
-    const sounds = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start, e.duration));
+    const sounds = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
     const last = events[events.length - 1];
     light(TONIC);
     const follow = () => {
@@ -1652,7 +1658,7 @@ function ScaleCard({
   const playTune = (events: typeof tunes[number]['events']) => {
     stopScale.current?.();
     stopTune();
-    tuneSounds.current = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start, e.duration));
+    tuneSounds.current = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
   };
   /** A tap on a note stops the scale and any tune playing, and lights the note and plays it. */
   const tap = (cursor: Cursor) => {

@@ -129,12 +129,12 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 115 | A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback) | no | 2026-12-14 |
 | 116 | The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback) | no | 2026-12-14 |
 | 117 | The settings popup in tabs (V14 S5, from Demo 14's feedback) | no | 2026-12-15 |
-| 118 | Stems by the pack (V14 S6, from Demo 14's feedback) | — | not declared |
-| 119 | The ukulele, and the recorder's picture mocked up (V14 S7) | — | not declared |
-| 120 | The soprano recorder, and the instrument list (V14 S8) | — | not declared |
-| 121 | Demo 15 (V14 S9) | — | not declared |
-| 122 | Write V15's sessions from Demo 15's feedback | — | not declared |
-| 123 | The bells, and the instrument list (V14 S11) | — | not declared |
+| 118 | Every pull plucks, and the piano as it was (V14 S6, the operator's report of 2026-12-15) | no | 2026-12-15 |
+| 119 | Stems by the pack (V14 S7, from Demo 14's feedback) | — | not declared |
+| 120 | The ukulele, and the recorder's picture mocked up (V14 S8) | — | not declared |
+| 121 | The soprano recorder, and the instrument list (V14 S9) | — | not declared |
+| 122 | Demo 15 (V14 S10) | — | not declared |
+| 123 | Write V15's sessions from Demo 15's feedback | — | not declared |
 | 124 | Demo 15 (V14 S12) | — | not declared |
 | 125 | Write V15's sessions from Demo 15's feedback | — | not declared |
 
@@ -933,3 +933,9 @@ From Demo 14's feedback (the operator's items 2-4), session 117 rebuilds the gea
 **Amended after acceptance:**
 
 - 2026-12-15 — step 'popup-tabs': its files: The operator asked on 2026-12-15 for the NoteComb's sound to be fixed (pulls not always plucking; the piano Strike's session-115 tone sounding bad) in a new session after 117; it is inserted into session-plan.md while this step waits on the form. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 118 — Every pull plucks, and the piano as it was (V14 S6, the operator's report of 2026-12-15)
+
+**Releasable: no.**
+
+From the operator's report of 2026-12-15: with Touch in Pluck/Strum every pull plucks, and the piano sounds as it did before session 115. The NoteComb claims the touch it starts and keeps it until the finger lifts -- it becomes the touch's responder, blocks the native scroll view from intercepting it and refuses to give it up -- so a pull up or down the comb is no longer taken by the practice screen's scroll view and cancelled before it has pulled. The NoteComb's touches are made once for a mode, not anew as a passage starts or stops: whether a passage plays is read as each pull sounds, so a pull begun while stopped and finished after Play still plucks. Session 115's sustain tone is removed: `tone` goes from the AudioPort and the audio-api port with its envelope constants, playNote plays a note's sample alone, Strike holds its sample alone, and a note's Sound in the player no longer carries the written length only the tone used; session 115's decode fix stays. Tests in noteCombTouches, index, audioApiPort, soundBank and exercisePlayer are updated: the tone's tests go, and a pull down, up and sideways each sounds.

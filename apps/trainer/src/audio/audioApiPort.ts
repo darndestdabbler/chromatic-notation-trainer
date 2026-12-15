@@ -2,7 +2,7 @@ import { Asset } from 'expo-asset';
 import { Platform } from 'react-native';
 import { AudioContext, AudioManager, type AudioBuffer } from 'react-native-audio-api';
 
-import { LEAD, type AudioPort, type Cancel, type SampleAsset, type Stop } from './AudioPort';
+import { LEAD, type AudioPort, type Cancel, type SampleAsset } from './AudioPort';
 
 let context: AudioContext | undefined;
 /** Whether the silent primer has been played. */
@@ -147,68 +147,7 @@ export const audioApiPort: AudioPort = {
   hold(sample, rate) {
     return startSource(sample, rate, undefined, true);
   },
-  tone(frequency, delay, length) {
-    return startTone(frequency, delay, length);
-  },
 };
-
-/*
- * A piano note's sustain (Demo 14's test 12): its sample's attack fades within
- * a second or so, so under it a soft tone of a few harmonics, like an organ's,
- * rises as the sample fades and is held while the note is.
- */
-/** The tone's level held, against a sample's peak near 1: clearly softer than the attack. */
-export const TONE_LEVEL = 0.12;
-/** Seconds the tone takes to rise to its level, about as the piano's sample fades. */
-export const TONE_RISE = 0.6;
-/** Seconds the tone takes to fade out when its note ends. */
-export const TONE_RELEASE = 0.1;
-/** The tone's harmonics' amplitudes, the fundamental first: a few, falling off, as an organ's flute stop. */
-const HARMONICS = [1, 0.5, 0.25, 0.12];
-
-/** The tone's wave, made once a context: its sine terms are the harmonics. */
-let wave: ReturnType<AudioContext['createPeriodicWave']> | undefined;
-
-/** Starts a tone through its own gain: its envelope scheduled on the clock, its Stop releasing it from then. */
-function startTone(frequency: number, delay: number | undefined, length: number | undefined): Stop {
-  const ctx = audio();
-  const at = delay === undefined ? ctx.currentTime : now(ctx) + LEAD + delay;
-  wave ??= ctx.createPeriodicWave(new Float32Array(HARMONICS.length + 1), new Float32Array([0, ...HARMONICS]));
-  const oscillator = ctx.createOscillator();
-  oscillator.setPeriodicWave(wave);
-  oscillator.frequency.value = frequency;
-  const gain = ctx.createGain();
-  oscillator.connect(gain);
-  gain.connect(ctx.destination);
-  /** The envelope's level at a time, before any release: silent, rising, then held. */
-  const level = (t: number) => (t <= at ? 0 : TONE_LEVEL * Math.min(1, (t - at) / TONE_RISE));
-  /** Fades the tone out from a time: from the level it has then to silence. */
-  const release = (from: number) => {
-    gain.gain.setValueAtTime(level(from), from);
-    gain.gain.linearRampToValueAtTime(0, from + TONE_RELEASE);
-  };
-  const rise = at + Math.min(TONE_RISE, length ?? TONE_RISE);
-  gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(level(rise), rise);
-  oscillator.start(at);
-  // Given a length, the release is scheduled now, and the oscillator's one stop with it.
-  const end = length === undefined ? undefined : at + length;
-  if (end !== undefined) {
-    release(end);
-    oscillator.stop(end + TONE_RELEASE);
-  }
-  let stopped = false;
-  return () => {
-    const t = ctx.currentTime;
-    // A tone already released at its length's end is left to fade.
-    if (stopped || (end !== undefined && t >= end)) return;
-    stopped = true;
-    gain.gain.cancelScheduledValues(t);
-    release(t);
-    // A tone of a length keeps the stop it was given, silent after this release.
-    if (end === undefined) oscillator.stop(t + TONE_RELEASE);
-  };
-}
 
 /**
  * Starts a source of the sample: at once with no delay (a tap's or a held note), else `delay` into the task's pass.

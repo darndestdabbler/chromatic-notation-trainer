@@ -1,7 +1,6 @@
 import {
   barGroups,
   curriculum,
-  frequency,
   generateExercise,
   mandolin,
   midiNumber,
@@ -39,7 +38,7 @@ import {
   type PlayerState,
 } from '../src/player/exercisePlayer';
 import type { AudioPort } from '../src/audio/AudioPort';
-import { playNote } from '../src/audio/soundBank';
+import { bankSample, playNote } from '../src/audio/soundBank';
 
 const run = (state: PlayerState, ...actions: Action[]) => actions.reduce(reduce, state);
 
@@ -319,15 +318,14 @@ test('turning the click while playing starts a new pass with or without clicks, 
   expect(reduce(initialState(5), { type: 'setClick', click: true })).toMatchObject({ click: true, pass: 0 });
 });
 
-test("the speed scales the tempo: at 2x a pass takes half the time, its sounds unchanged but each note's length halved", () => {
+test('the speed scales the tempo: at 2x a pass takes half the time, its sounds unchanged', () => {
   const normal = run(initialState(5, { ...QUARTERS, click: true }), { type: 'play' });
   const fast = reduce(normal, { type: 'setSpeed', speed: 2 });
   expect(fast.pass).toBe(normal.pass + 1);
   const a = timeline(normal, mandolin, RANGE);
   const b = timeline(fast, mandolin, RANGE);
   expect(b.map((e) => e.at * 2)).toEqual(a.map((e) => e.at));
-  const halved = (sound: Entry['sound']) => (sound?.kind === 'note' ? { ...sound, length: sound.length / 2 } : sound);
-  expect(b.map((e) => e.sound)).toEqual(a.map((e) => halved(e.sound)));
+  expect(b.map((e) => e.sound)).toEqual(a.map((e) => e.sound));
 });
 
 test('the loop button steps through ∞ and the set counts of pairs', () => {
@@ -876,28 +874,15 @@ test('a rest lights no head: the note before it stays lit to its start, nothing 
   expect(tickUntil(tickPass(state), IN + at[rest] + 0.001).head).toBeNull();
 });
 
-// A piano note sustained (session 115): a note's Sound carries its written length, which its tone is held for.
-const lengths = (entries: Entry[]) => entries.flatMap((e) => (e.sound?.kind === 'note' ? [e.sound.length] : []));
-
-test("a note's Sound in a pass carries its written length in seconds at the pass's tempo: a whole note four beats, a quarter one", () => {
-  const whole = run(initialState(5, { series: 1, group: WHOLE }), { type: 'play' });
-  expect(lengths(timeline(whole, piano, RANGE))).toEqual([4]);
-  // At half speed a beat lasts two seconds.
-  const slow = run(initialState(5, { series: 1, group: WHOLE, speed: 0.5 }), { type: 'play' });
-  expect(lengths(timeline(slow, piano, RANGE))).toEqual([8]);
-  const quarters = run(initialState(5, QUARTERS), { type: 'play' });
-  expect(lengths(timeline(quarters, piano, RANGE))).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
-});
-
-test('a whole note in Listen on the piano holds its tone for its length and no longer, at its pitch', () => {
-  const tones: [number, number | undefined, number | undefined][] = [];
+// The piano as it was (session 118): a note's Sound is its pitch alone, and a piano note sounds its sample alone.
+test('a whole note in Listen on the piano sounds its sample alone, once, at its time', () => {
+  const plays: unknown[][] = [];
   const port: AudioPort = {
-    play: () => () => {},
-    hold: () => () => {},
-    tone: (frequency, delay, length) => {
-      tones.push([frequency, delay, length]);
+    play: (sample, rate, delay) => {
+      plays.push([sample, rate, delay]);
       return () => {};
     },
+    hold: () => () => {},
     preload: () => {},
     prime: () => {},
     now: () => 0,
@@ -905,11 +890,14 @@ test('a whole note in Listen on the piano holds its tone for its length and no l
   };
   const state = run(initialState(5, { series: 1, group: WHOLE }), { type: 'play' });
   expect(practice(state).phase).toBe('listen');
-  for (const { sound, at } of timeline(state, piano, RANGE)) {
-    if (sound?.kind === 'note') playNote(port, 'piano', sound.midi, at, sound.length);
-  }
   const midi = soundAt(state, RANGE, { bar: 0, note: 0 });
-  expect(tones).toEqual([[frequency(midi), IN, 4]]);
+  const entries = timeline(state, piano, RANGE);
+  expect(entries.filter((e) => e.sound?.kind === 'note').map((e) => e.sound)).toEqual([{ kind: 'note', midi }]);
+  for (const { sound, at } of entries) {
+    if (sound?.kind === 'note') playNote(port, 'piano', sound.midi, at);
+  }
+  const { sample, rate } = bankSample('piano', midi);
+  expect(plays).toEqual([[sample, rate, IN]]);
 });
 
 test('a tied note is lit once at its attack and stays lit through the note it is tied to, sounding once for both', () => {
@@ -925,8 +913,7 @@ test('a tied note is lit once at its attack and stays lit through the note it is
   // One note sounds for the tied note, none at the note it is tied to.
   expect(kinds(entries).notes).toEqual(at.filter((_, i) => i !== tied + 1).map((t) => t + IN));
   const sounded = entries.find((e) => e.sound?.kind === 'note' && e.at === IN + at[tied])!;
-  // Its length both notes' (a quarter beat is a second at 1x), so a piano's tone holds through the tie.
-  expect(sounded.sound).toEqual({ kind: 'note', midi: midiNumber(bar[tied].pitch!), length: at[tied + 2] - at[tied] });
+  expect(sounded.sound).toEqual({ kind: 'note', midi: midiNumber(bar[tied].pitch!) });
   // Lit from its attack until the next attack, through the tie.
   for (const t of [at[tied], at[tied + 1], at[tied + 2] - 0.001]) {
     expect(tickUntil(state, IN + t + 0.0001).head).toEqual({ bar: 0, note: tied });

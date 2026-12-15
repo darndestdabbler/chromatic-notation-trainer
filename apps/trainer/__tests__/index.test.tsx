@@ -79,8 +79,6 @@ jest.mock('../src/audio/audioApiPort', () => ({
   audioApiPort: {
     play: jest.fn(),
     hold: jest.fn(),
-    // Each tone's Stop.
-    tone: jest.fn(() => jest.fn()),
     preload: jest.fn(),
     prime: jest.fn(),
     now: jest.fn(() => Date.now() / 1000),
@@ -3784,6 +3782,35 @@ test('in Pluck/Strum notes chosen while stopped are cleared when Play starts the
     await fingerDown(3, 64);
     await fingerUp(3, 64);
     expect(combChosen()).toEqual([]);
+  });
+});
+
+// Every pull plucks (session 118).
+test('the NoteComb claims the touch it starts and keeps it until the finger lifts, the scroll view round it blocked from taking it', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await renderPractice();
+    const { props } = screen.getByTestId('noteComb');
+    expect(props.onStartShouldSetResponder()).toBe(true);
+    // Its grant returning true blocks the native scroll view from intercepting the touch.
+    expect(props.onResponderGrant()).toBe(true);
+    expect(props.onResponderTerminationRequest()).toBe(false);
+  });
+});
+
+test('in Pluck/Strum a pull begun while stopped and finished after Play still plucks its note, alone', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await renderPractice();
+    await fingerDown(1, 67);
+    await fingerUp(1, 67);
+    await fingerDown(2, 64);
+    await press('Play');
+    hold.mockClear();
+    await fingerMove(2, rightOf(64, 13));
+    await advance(100);
+    expect(held()).toEqual([heldNote('guitar', 64)]);
+    await fingerUp(2, rightOf(64, 13));
   });
 });
 

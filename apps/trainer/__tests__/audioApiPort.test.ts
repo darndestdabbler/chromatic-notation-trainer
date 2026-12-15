@@ -1,7 +1,7 @@
 import { AudioContext, AudioManager } from 'react-native-audio-api';
 
 import { LEAD } from '../src/audio/AudioPort';
-import { audioApiPort, TONE_LEVEL, TONE_RELEASE, TONE_RISE } from '../src/audio/audioApiPort';
+import { audioApiPort } from '../src/audio/audioApiPort';
 
 /** A buffer source that records how it was set up, started and stopped. */
 function fakeSource() {
@@ -22,28 +22,6 @@ jest.mock('react-native-audio-api', () => {
     createBufferSource: jest.fn(),
     // A made buffer names its channels, frames and rate.
     createBuffer: jest.fn((channels: number, frames: number, rate: number) => ({ channels, frames, rate })),
-    // A tone's nodes: each records how it was set up, and its gain each automation call, in order.
-    createPeriodicWave: jest.fn((real: Float32Array, imag: Float32Array) => ({ real: [...real], imag: [...imag] })),
-    createOscillator: jest.fn(() => ({
-      frequency: { value: 0 },
-      setPeriodicWave: jest.fn(),
-      connect: jest.fn(),
-      start: jest.fn(),
-      stop: jest.fn(),
-    })),
-    createGain: jest.fn(() => {
-      const calls: [string, ...number[]][] = [];
-      const record = (name: string) => jest.fn((...args: number[]) => calls.push([name, ...args]));
-      return {
-        calls,
-        gain: {
-          setValueAtTime: record('set'),
-          linearRampToValueAtTime: record('ramp'),
-          cancelScheduledValues: record('cancel'),
-        },
-        connect: jest.fn(),
-      };
-    }),
   };
   return {
     AudioContext: jest.fn(() => context),
@@ -69,9 +47,6 @@ const context = () =>
         resume: jest.Mock;
         decodeAudioData: jest.Mock;
         createBufferSource: jest.Mock;
-        createOscillator: jest.Mock;
-        createGain: jest.Mock;
-        createPeriodicWave: jest.Mock;
       };
     }
   ).fakeContext;
@@ -251,127 +226,6 @@ test("a sample that will not decode is silent, warned of once, and rejects nothi
     process.off('unhandledRejection', unhandled);
     warn.mockRestore();
   }
-});
-
-// A piano note's sustain (session 115): a tone of a few harmonics through its own gain.
-type FakeOscillator = { frequency: { value: number }; setPeriodicWave: jest.Mock; connect: jest.Mock; start: jest.Mock; stop: jest.Mock };
-type FakeGain = { calls: [string, ...number[]][]; connect: jest.Mock };
-
-/** The last tone's oscillator and gain. */
-function lastTone() {
-  const ctx = context();
-  const oscillator = ctx.createOscillator.mock.results.at(-1)!.value as FakeOscillator;
-  const gain = ctx.createGain.mock.results.at(-1)!.value as FakeGain;
-  return { oscillator, gain };
-}
-
-/** A gain's calls with their numbers rounded, so sums of times compare. */
-const rounded = (calls: [string, ...number[]][]) =>
-  calls.map(([name, ...args]) => [name, ...args.map((n) => Math.round(n * 1e6) / 1e6)]);
-
-test('a held tone starts at once at its frequency, a few harmonics through its gain, rising from silence to its soft level', () => {
-  const ctx = context();
-  ctx.currentTime = 30;
-  audioApiPort.tone(261.63);
-  const { oscillator, gain } = lastTone();
-  expect(oscillator.frequency.value).toBe(261.63);
-  // The wave's sine terms are the harmonics, the fundamental the loudest, a few and falling.
-  const wave = oscillator.setPeriodicWave.mock.calls[0][0] as { real: number[]; imag: number[] };
-  expect(wave.real.every((r) => r === 0)).toBe(true);
-  expect(wave.imag[0]).toBe(0);
-  expect(wave.imag.slice(1).length).toBeGreaterThanOrEqual(3);
-  expect(wave.imag.slice(1)).toEqual([...wave.imag.slice(1)].sort((a, b) => b - a));
-  expect(oscillator.connect).toHaveBeenCalledWith(gain);
-  expect(gain.connect).toHaveBeenCalledWith(ctx.destination);
-  expect(oscillator.start).toHaveBeenCalledWith(30);
-  expect(rounded(gain.calls)).toEqual([
-    ['set', 0, 30],
-    ['ramp', TONE_LEVEL, 30 + TONE_RISE],
-  ]);
-  // Softer than the attack, a sample's peak near 1; rising about as the sample fades; released quickly.
-  expect(TONE_LEVEL).toBeLessThan(0.25);
-  expect(TONE_RISE).toBeGreaterThan(0.2);
-  expect(TONE_RELEASE).toBeCloseTo(0.1, 5);
-  expect(oscillator.stop).not.toHaveBeenCalled();
-});
-
-test("a held tone's Stop ramps it down from the level it has then over the release and stops it, once", () => {
-  const ctx = context();
-  ctx.currentTime = 40;
-  const stop = audioApiPort.tone(440);
-  const { oscillator, gain } = lastTone();
-  // Half-way up its rise.
-  ctx.currentTime = 40 + TONE_RISE / 2;
-  stop();
-  stop();
-  expect(rounded(gain.calls.slice(2))).toEqual(
-    rounded([
-      ['cancel', 40 + TONE_RISE / 2],
-      ['set', TONE_LEVEL / 2, 40 + TONE_RISE / 2],
-      ['ramp', 0, 40 + TONE_RISE / 2 + TONE_RELEASE],
-    ]),
-  );
-  expect(oscillator.stop).toHaveBeenCalledTimes(1);
-  expect(oscillator.stop.mock.calls[0][0]).toBeCloseTo(40 + TONE_RISE / 2 + TONE_RELEASE, 10);
-});
-
-test("a tone of a length starts with the pass's delay, is held for its length and no longer, then released and stopped", async () => {
-  const ctx = context();
-  await settle();
-  ctx.currentTime = 50;
-  const stop = audioApiPort.tone(440, 2, 4);
-  const { oscillator, gain } = lastTone();
-  const at = 50 + LEAD + 2;
-  expect(oscillator.start.mock.calls[0][0]).toBeCloseTo(at, 10);
-  expect(rounded(gain.calls)).toEqual(
-    rounded([
-      ['set', 0, at],
-      ['ramp', TONE_LEVEL, at + TONE_RISE],
-      ['set', TONE_LEVEL, at + 4],
-      ['ramp', 0, at + 4 + TONE_RELEASE],
-    ]),
-  );
-  expect(oscillator.stop).toHaveBeenCalledTimes(1);
-  expect(oscillator.stop.mock.calls[0][0]).toBeCloseTo(at + 4 + TONE_RELEASE, 10);
-  // Stopped after its end, it is left to its own release.
-  ctx.currentTime = at + 4.05;
-  stop();
-  expect(gain.calls).toHaveLength(4);
-  expect(oscillator.stop).toHaveBeenCalledTimes(1);
-});
-
-test('a tone of a length stopped before its end (a pass left) is released from then, its one stop kept', async () => {
-  const ctx = context();
-  await settle();
-  ctx.currentTime = 60;
-  const stop = audioApiPort.tone(440, 0, 4);
-  const { oscillator, gain } = lastTone();
-  const at = 60 + LEAD;
-  ctx.currentTime = at + 1;
-  stop();
-  expect(rounded(gain.calls.slice(4))).toEqual(
-    rounded([
-      ['cancel', at + 1],
-      ['set', TONE_LEVEL, at + 1],
-      ['ramp', 0, at + 1 + TONE_RELEASE],
-    ]),
-  );
-  expect(oscillator.stop).toHaveBeenCalledTimes(1);
-});
-
-test("a short note's tone rises only for its length, to the level its rise has reached then", async () => {
-  const ctx = context();
-  await settle();
-  ctx.currentTime = 70;
-  audioApiPort.tone(440, 0, TONE_RISE / 4);
-  const { gain } = lastTone();
-  const at = 70 + LEAD;
-  expect(rounded(gain.calls.slice(0, 2))).toEqual(
-    rounded([
-      ['set', 0, at],
-      ['ramp', TONE_LEVEL / 4, at + TONE_RISE / 4],
-    ]),
-  );
 });
 
 test('prime plays one silent frame through the output, once however often it is called', () => {
