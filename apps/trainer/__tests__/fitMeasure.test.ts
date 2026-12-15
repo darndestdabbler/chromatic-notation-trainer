@@ -3,6 +3,7 @@ import {
   fittedSemitonePixels,
   landscapeSemitonePixels,
   ONE_STAFF_SEMITONES,
+  scoreRoom,
   semitonePixels,
   STAFF_PIXELS,
   STAFF_SHARE,
@@ -112,4 +113,17 @@ test('stopped in portrait a staff is drawn at semitonePixels where it fits the r
   expect(50 * tall).toBeCloseTo(room, 9);
   // No room left draws at no scale rather than a negative one.
   expect(fittedSemitonePixels(phone, PAD, -10, 30)).toBe(0);
+});
+
+test("the score's room runs from the line above it to the instrument, its centre midway between them, stopped and playing", () => {
+  // Stopped on a 640-high phone: the top line and the chips line (96) above, Touch's NoteComb and the transport below.
+  const stopped = scoreRoom(640, 96, 300);
+  expect(stopped).toEqual({ top: 96, height: 244, centre: 218 });
+  expect(stopped.centre - 96).toBeCloseTo(640 - 300 - stopped.centre);
+  // Playing: presentation mode's one top line (48) above, the instrument alone below.
+  const playing = scoreRoom(640, 48, 232);
+  expect(playing).toEqual({ top: 48, height: 360, centre: 228 });
+  expect(playing.centre - 48).toBeCloseTo(640 - 232 - playing.centre);
+  // The rest filling the screen leaves no room, centred on the line above rather than a negative height.
+  expect(scoreRoom(300, 96, 300)).toEqual({ top: 96, height: 0, centre: 96 });
 });

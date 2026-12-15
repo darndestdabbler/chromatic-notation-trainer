@@ -127,7 +127,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 113 | The NoteComb's staff whole and the songs on the staff (V14 S1, from Demo 14's feedback) | no | 2026-12-14 |
 | 114 | Pluck while playing, a strum down and up, the buttons simpler and the Metronome heard (V14 S2, from Demo 14's feedback) | no | 2026-12-14 |
 | 115 | A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback) | no | 2026-12-14 |
-| 116 | The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback) | — | not declared |
+| 116 | The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback) | no | 2026-12-14 |
 | 117 | The settings popup in tabs (V14 S5, from Demo 14's feedback) | — | not declared |
 | 118 | Stems by the pack (V14 S6, from Demo 14's feedback) | — | not declared |
 | 119 | The ukulele, and the recorder's picture mocked up (V14 S7) | — | not declared |
@@ -913,3 +913,13 @@ From Demo 14's feedback: a piano note is sustained -- with the Piano and with To
 **Amended after acceptance:**
 
 - 2026-12-14 — step 'graph-gone-app': its files: centreBar.ts carries a comment naming the rhythm graph's beats; with the graph gone it is brought up to date (comment only). (claude-code (anthropic, claude-opus-5-5))
+
+### Session 116 — The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback)
+
+**Releasable: no.**
+
+From Demo 14's feedback (the operator's items 6-11, 13 and 15), session 116 redraws the practice screen's top two lines and presentation mode, mock-ups first, as the operator asked on 2026-12-14 for every layout change. The mock-ups, on a 360 by 640 phone in portrait with Touch and with the piano and in landscape with the piano, go to the operator with a Form App form, and are filled in and saved before any code. Then the top line is built as approved: the operator's icon, copied into the app as src/icons/ draws the Metronome, opening a closeable About popup; the series' dropdown in place of the description; and a Listen/Your turn toggle beside it that changes the pass without pausing and shows which is on. The chips line becomes the gear, the instrument, Key, Got it (a check mark from light grey to blue-green) and the Metronome, with an obvious mark on the right while it scrolls. Last, presentation mode gains a top line with repeat, back, play/pause and next and an exit of its own, pause staying in it, and the score is centred between the chips line and the instrument.
+
+**Amended after acceptance:**
+
+- 2026-12-15 — step 'top-and-chips': its files: The approved landscape frame (7) puts the top line and the chips on one line of 40 pixels, which is landscape.ts's TOP_BAR_PIXELS (32 today); and the operator saved their answers into the mock-ups' form during this step, before it was built. (claude-code (anthropic, claude-opus-5-5))

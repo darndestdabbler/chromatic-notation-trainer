@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Dimensions, Linking, StyleSheet } from 'react-native';
 
-import AboutScreen, { CONFIGURATOR_URL } from '../src/app/about';
+import AboutScreen, { AboutText, CONFIGURATOR_URL } from '../src/app/about';
 import { tapToSound } from '../src/audio/audioApiPort';
 
 jest.mock('../src/audio/audioApiPort', () => ({ tapToSound: jest.fn() }));
@@ -64,6 +64,16 @@ test('about says what the trainer does and links to the Configurator', async () 
   await fireEvent.press(link);
   expect(open).toHaveBeenCalledWith(CONFIGURATOR_URL);
   open.mockRestore();
+});
+
+test('AboutText is the words alone, for the About popup: no scroll of its own, the link and the tap to sound in it', async () => {
+  figure.mockReturnValue({ seconds: 0.0234, taps: 7 });
+  await render(<AboutText />);
+  expect(screen.queryByTestId('about-screen')).toBeNull();
+  expect(screen.getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
+  expect(screen.getByText(/Switch between them in Settings/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: CONFIGURATOR_URL })).toBeTruthy();
+  expect(screen.getByText(/^Tap to sound: 23 ms, the average of the last 7 taps/)).toBeTruthy();
 });
 
 /** A host element of the rendered tree: its props and its children. */

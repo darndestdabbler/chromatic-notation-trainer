@@ -1,4 +1,5 @@
 import {
+  appTitle,
   barTime,
   cardBefore,
   colourblindSafe,
@@ -48,6 +49,8 @@ import {
   View,
   type GestureResponderEvent,
   type HostInstance,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
@@ -56,10 +59,12 @@ import { LEAD as AUDIO_LEAD, type Cancel } from '@/audio/AudioPort';
 import { audioApiPort } from '@/audio/audioApiPort';
 import { bankSamples, playClick, playNote } from '@/audio/soundBank';
 import { centreBar } from '@/layout/centreBar';
-import { metronomeSvg } from '@/icons/metronome';
+import { appIconSvg } from '@/icons/appIcon';
+import { METRONOME_OFF, metronomeSvg } from '@/icons/metronome';
 import {
   landscapeSemitonePixels,
   fittedSemitonePixels,
+  scoreRoom,
   semitonePixels,
   STAFF_SHARE,
   TWO_BAR_SHARE,
@@ -106,12 +111,14 @@ import {
   useSettings,
 } from '@/settings/settingsStore';
 
+import { AboutText } from './about';
+
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
 const PAD = 16;
 /** The metronome icon's size in the strip, in a touch target a little larger. */
 const METRONOME_PIXELS = 32;
-/** The gear beside the series' description, which opens its settings (session 99): eight teeth round a ring. */
+/** The gear, first on the chips line, which opens the series' settings (session 99; session 116): eight teeth round a ring. */
 const GEAR_PIXELS = 24;
 const GEAR_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#333333">' +
@@ -119,7 +126,27 @@ const GEAR_SVG =
     .map((a) => `<rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(${a} 12 12)"/>`)
     .join('') +
   '</g><circle cx="12" cy="12" r="6" fill="none" stroke="#333333" stroke-width="3.5"/></svg>';
-/** The portrait screen's description line and chips' line, stopped: 48 each (styles.descriptionLine, styles.chipsLine). */
+/** The app's icon (session 116), first on the top line, where it opens the About popup, and larger in the popup. */
+const APP_ICON_SVG = appIconSvg();
+const APP_ICON_PIXELS = 32;
+const APP_ICON_COMPACT_PIXELS = 28;
+const ABOUT_ICON_PIXELS = 120;
+/** Got it's check mark (session 116): light grey until the place is got, blue-green once it is. */
+export const GOT_IT_OFF = METRONOME_OFF;
+export const GOT_IT_ON = '#00897b';
+const GOT_IT_PIXELS = 28;
+const gotItSvg = (got: boolean) =>
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" ' +
+  `stroke="${got ? GOT_IT_ON : GOT_IT_OFF}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/** The chips line's scroll mark: the chips fading under white at the right edge, an ellipsis over it. */
+const CHIPS_FADE_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 48" preserveAspectRatio="none"><defs>' +
+  '<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/>' +
+  '<stop offset="0.55" stop-color="#ffffff"/></linearGradient></defs><rect width="52" height="48" fill="url(#fade)"/></svg>';
+/** The Listen/Your turn toggle's icons, and the colour of the half that is off. */
+const TOGGLE_ICON_PIXELS = 24;
+const TOGGLE_OFF = '#6b6a65';
+/** The portrait screen's top line and chips line, stopped: 48 each (styles.topLine, styles.chipsLine). */
 const TOP_LINES_PIXELS = 48 + 48;
 /** The instruction's line (styles.instruction's line height). */
 const INSTRUCTION_PIXELS = 22;
@@ -127,9 +154,17 @@ const INSTRUCTION_PIXELS = 22;
 const TRANSPORT_PIXELS = 2 * 12 + 64 + 4 + 16;
 /** The smaller transport with Touch in portrait (session 95). */
 const TRANSPORT_SMALL_PIXELS = 2 * 6 + 52 + 4 + 16;
-/** The one line while playing in portrait (session 110), and its Pause round. */
-const PLAYING_LINE_PIXELS = 44;
-const PLAYING_PAUSE_PIXELS = 36;
+/**
+ * Presentation mode's one top line in portrait (session 110; its buttons since session 116, frames 4 and 5 of
+ * docs/planning/mockups/top-line-and-chips.svg): its exit and its Play/Pause 40 across, Passes, Back and Next 36.
+ */
+const PLAYING_LINE_PIXELS = 48;
+const PRESENT_ROUND_PIXELS = 36;
+const PRESENT_MAIN_PIXELS = 40;
+/** Presentation mode's exit: four corners turned inward, as a full screen is left (the operator's choice). */
+const EXIT_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" ' +
+  'fill="none" stroke="#1d1f22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /** The scale card's padding. */
 const CARD_PAD = 12;
 /** The landscape sheet's share of the window's width: frame 10 of docs/planning/mockups/landscape.svg, 280 of 640 pixels. */
@@ -179,20 +214,16 @@ const TOUCH_FACES: [TouchFace, string][] = [
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
- * The practice screen: the title, the banner (the series and its bars in
- * words), a strip with the instrument, the metronome and the bars, the group's measure (its rhythm graph
- * gone since session 115, the operator's choice), the pass's instruction, the instrument's fingering picture
- * (or, with Touch chosen, the NoteComb in portrait) marking the lit note in Listen and not
- * in Your turn, and the transport. A song after its series runs
- * whole on the tape, its melody alone, placed with the most notes on the pack's
- * staff, with a chip for the key. In a landscape window
- * (session 75) the same parts are laid out by layout/landscape.ts's regions,
- * as the mockup's frame 1 draws them: the chips, the place and the pass's
- * words on one top line, the measure, the fingering picture in
- * the instrument's strip, and the transport a column down the right. Playing
- * in portrait (session 110, docs/planning/mockups/presentation-mode.svg) the
- * screen is one line, the series' short title, the pass and Pause, then the
- * staff and the strip, as a presentation is; stopped, the rest comes back.
+ * The practice screen (session 116, docs/planning/mockups/top-line-and-chips.svg): the top line, the app's icon (which
+ * opens the About popup), the series' dropdown (its bars in its name) and the Listen/Your turn toggle; the chips line,
+ * the gear, the instrument, a song's Key, Got it and the Metronome, scrolling with a mark on the right where it is
+ * wider; then the group's measure, the instrument's fingering picture (or, with Touch chosen, the NoteComb in
+ * portrait) marking the lit note in Listen and not in Your turn, and the transport. A song after its series runs
+ * whole on the tape, its melody alone, placed with the most notes on the pack's staff. In a landscape window
+ * (session 75) the same parts are laid out by layout/landscape.ts's regions: the top line and the chips on one line,
+ * the measure, the fingering picture in the instrument's strip, and the transport a column down the right. Playing
+ * in portrait (session 110, docs/planning/mockups/presentation-mode.svg) the screen is one line, the series' short
+ * title, the toggle and Pause, then the staff and the strip, as a presentation is; stopped, the rest comes back.
  */
 export default function PracticeScreen() {
   const stored = useSettings();
@@ -250,6 +281,8 @@ export default function PracticeScreen() {
   const [pulledOnce, setPulledOnce] = useState(false);
   /** Whether the gear's popup has the program's places open under its place dropdown (session 110). */
   const [placesShown, setPlacesShown] = useState(false);
+  /** Whether the About popup is open, from the app's icon (session 116). */
+  const [aboutOpen, setAboutOpen] = useState(false);
   /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
   const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
 
@@ -320,30 +353,41 @@ export default function PracticeScreen() {
     ? Math.max(0, Math.min(regions.instrument.width - 2 * PAD, (regions.instrument.height - PAD) / aspect(fingering)))
     : column - 2 * PAD;
 
-  /** Playing in portrait (session 110): the screen is the one line, the staff and the strip, as a presentation is. */
-  const presenting = !wide && card === undefined && state.status === 'playing';
+  /**
+   * Presentation mode in portrait (session 110; since session 116 a mode of its own): the screen is its one top line,
+   * the staff and the strip. Play enters it; Pause keeps it, its round turning to Play; only its exit leaves it, as does
+   * a scale card or turning the phone.
+   */
+  const [presentation, setPresentation] = useState(false);
+  const presenting = !wide && card === undefined && (state.status === 'playing' || presentation);
+  useEffect(() => {
+    if (state.status === 'playing' && !wide && card === undefined) setPresentation(true);
+  }, [state.status, wide, card]);
+  useEffect(() => {
+    if (wide || card !== undefined) setPresentation(false);
+  }, [wide, card]);
   // The instruction's line in portrait, since session 110 shown only while it says how to play: in Manual Touch, and in
-  // Pluck/Strum on the NoteComb until the first pull since the screen opened. The pass's words are on the transport.
+  // Pluck/Strum on the NoteComb until the first pull since the screen opened. The pass is the top line's toggle.
   const saysHow = state.status === 'touch' || (combRoom && stored.touchMode === 'guitar' && !pulledOnce);
+  // The score's room in portrait (session 116): from the line above it (the top line and the chips line, or
+  // presentation mode's one line) to the instrument and what is under it, the score centred in it.
+  const stripPixels = touchXml ? column * aspect(touchXml) : fingeringWidth * aspect(fingering);
+  const room = scoreRoom(
+    height,
+    presenting ? PLAYING_LINE_PIXELS : TOP_LINES_PIXELS,
+    (saysHow ? INSTRUCTION_PIXELS : 0) +
+      stripPixels +
+      (presenting ? 0 : combRoom ? TRANSPORT_SMALL_PIXELS : TRANSPORT_PIXELS),
+  );
   // Every staff is drawn at one scale, its pixels to a semitone, whatever its notation and wherever in the program: a
   // staff of one configuration is one height on a window, and a semitone one height in every configuration. Stopped in
-  // portrait (session 110), smaller only where the place's staff and its lines beyond the staff would
-  // not fit between the top lines and the instruction, the strip and the transport; playing, there is room.
+  // portrait (session 110), smaller only where the place's staff and its lines beyond the staff would not fit the
+  // score's room, its padding inside it; in presentation mode there is room.
   const unit = regions
     ? landscapeSemitonePixels(regions.staff, PAD)
     : presenting
       ? semitonePixels({ width: column, height }, PAD)
-      : fittedSemitonePixels(
-          { width: column, height },
-          PAD,
-          height -
-            TOP_LINES_PIXELS -
-            (saysHow ? INSTRUCTION_PIXELS : 0) -
-            (combRoom ? TRANSPORT_SMALL_PIXELS : TRANSPORT_PIXELS) -
-            2 * PAD -
-            (touchXml ? column * aspect(touchXml) : fingeringWidth * aspect(fingering)),
-          phraseSemitones(notation, phrase),
-        );
+      : fittedSemitonePixels({ width: column, height }, PAD, room.height - 2 * PAD, phraseSemitones(notation, phrase));
   const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
   // The staff's spacing. A group's bars meet the share of the column they have by their spacing, set closer where they
   // would be wider, never by a smaller staff: a one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their
@@ -628,7 +672,11 @@ export default function PracticeScreen() {
     closeSheet();
     dispatch({ type: 'pause' });
     if (!place.song && cardBefore(place.series, range)) setCard(place.series);
-    else void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
+    else {
+      // The top line's dropdown is there while a card is open: a place chosen from it leaves the card.
+      setCard(undefined);
+      void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
+    }
   };
   /** In a song, the bar the playhead is in (from 0), the bar the pass starts from through its count-in; else none. */
   const barHeard = () =>
@@ -646,7 +694,7 @@ export default function PracticeScreen() {
   };
   const nextPasses = PASS_COUNTS[(PASS_COUNTS.indexOf(state.passes) + 1) % PASS_COUNTS.length];
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
-  const open = (path: '/settings' | '/progress' | '/about') => {
+  const open = (path: '/settings' | '/progress') => {
     closeSheet();
     router.push(path);
   };
@@ -671,13 +719,14 @@ export default function PracticeScreen() {
   };
 
   // The screen's parts, laid out as a column in portrait and by the landscape regions in a wide window.
+  // About is the app's icon's popup since session 116: the menu keeps Settings and Progress.
   const menuList = (
     <View style={styles.list}>
       <ListItem label="Settings" onPress={() => open('/settings')} />
       <ListItem label="Progress" onPress={() => open('/progress')} />
-      <ListItem label="About" onPress={() => open('/about')} />
     </View>
   );
+  // In landscape the gear, on the one top line, opens the menu in the sheet.
   const menuButton = (
     <Pressable
       accessibilityRole="button"
@@ -685,16 +734,54 @@ export default function PracticeScreen() {
       accessibilityState={{ expanded: menuOpen }}
       onPress={() => (menuOpen ? setMenuOpen(false) : openList(() => setMenuOpen(true)))}
       style={[styles.menuButton, wide && styles.compactButton]}>
-      <Text style={styles.glyph}>☰</Text>
+      <SvgXml testID="gear" xml={GEAR_SVG} width={GEAR_PIXELS} height={GEAR_PIXELS} />
     </Pressable>
   );
   const openRows = () => openList(() => setRowsOpen(true));
   const rows = <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={closeSheet} />;
-  // The series' description: its title, and its words read with it. À la carte's opens the rows, as the gear does.
+  // The series' title, and its words read with it on the dropdown. À la carte's opens the rows, as the gear does.
   const title = song ? song.title : alaCarte ? pack.manifest.name : `Series ${series.id} · ${series.name}`;
   const titleWords = song
     ? `The song after series ${series.id}: play its melody, in ${songKey} major`
     : paramsInWords(alaCarte ? stored.alaCarte : series.params);
+  // The short title, on the top line's dropdown and on the one line while playing.
+  const shortTitle = song ? song.title : alaCarte ? pack.manifest.name : `S${series.id} · ${series.name}`;
+  // The app's icon, which opens the About popup.
+  const appIcon = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="About"
+      accessibilityHint="Opens about the trainer"
+      accessibilityState={{ expanded: aboutOpen }}
+      onPress={() => openList(() => setAboutOpen(true))}
+      style={[styles.iconButton, wide && styles.compactButton]}>
+      <SvgXml
+        testID="app-icon"
+        xml={APP_ICON_SVG}
+        width={wide ? APP_ICON_COMPACT_PIXELS : APP_ICON_PIXELS}
+        height={wide ? APP_ICON_COMPACT_PIXELS : APP_ICON_PIXELS}
+      />
+    </Pressable>
+  );
+  // The series' dropdown in the description's place (session 116): its short title. The bars are off the screen (the
+  // operator's choice), read with it as its value. It opens the program's series and songs; à la carte, the pack's
+  // name, which opens the exercise's rows.
+  const seriesDropdown = (
+    <Pressable
+      testID="series-dropdown"
+      accessibilityRole="button"
+      accessibilityValue={{ text: bar }}
+      accessibilityLabel={alaCarte ? `Exercise: ${title}, ${titleWords}` : `Place: ${bar}`}
+      accessibilityHint={alaCarte ? "Opens the exercise's rows" : "Opens the program's series and songs"}
+      accessibilityState={{ expanded: alaCarte ? rowsOpen : choosingPlace }}
+      onPress={alaCarte ? openRows : () => openList(() => setChoosingPlace(true))}
+      style={[styles.seriesDropdown, wide && styles.seriesCompact]}>
+      <Text testID="series" numberOfLines={1} style={styles.seriesText}>
+        {shortTitle}
+      </Text>
+      <Text style={styles.seriesText}>▾</Text>
+    </Pressable>
+  );
   const instrumentChip = (
     <Pressable
       accessibilityRole="button"
@@ -716,36 +803,21 @@ export default function PracticeScreen() {
       <SvgXml testID="metronome" xml={metronomeSvg(state.click)} width={METRONOME_PIXELS} height={METRONOME_PIXELS} />
     </Pressable>
   );
-  // While the scale card is open, Next moves on from it in place of the bars left behind.
-  const place =
-    card !== undefined ? (
-      <Chip label="Next" name="Next" compact={wide} onPress={startSeries} />
-    ) : alaCarte ? (
-      <Text style={styles.bar}>{bar}</Text>
-    ) : (
-      // In the program the place is a dropdown of the program's places.
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Place: ${bar}`}
-        accessibilityHint="Opens the program's series and songs"
-        accessibilityState={{ expanded: choosingPlace }}
-        onPress={() => openList(() => setChoosingPlace(true))}
-        style={[styles.place, wide && styles.placeCompact]}>
-        <Text style={styles.bar}>{bar}</Text>
-        <Text style={styles.bar}>▾</Text>
-      </Pressable>
-    );
-  // Got it marks the place the learner is on, and shows it marked once it is.
+  // While the scale card is open, Next moves on from it, in Got it's place.
+  const nextChip = card !== undefined && <Chip label="Next" name="Next" compact={wide} onPress={startSeries} />;
+  // Got it marks the place the learner is on: a check mark, light grey until it is marked, blue-green once it is.
   const gotItChip = card === undefined && !alaCarte && (
-    <Chip
-      label={gotIt ? 'Got it ✓' : 'Got it'}
-      name="Got it"
-      selected={gotIt}
-      compact={wide}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Got it"
+      accessibilityHint={gotIt ? undefined : 'Marks this place got'}
+      accessibilityState={{ selected: gotIt }}
       onPress={() => {
         if (!gotIt) void settings.update({ gotIt: [...stored.gotIt, { series: state.series, song: state.song ?? null }] });
       }}
-    />
+      style={[styles.chipIcon, wide && styles.compactButton]}>
+      <SvgXml testID="got-it" xml={gotItSvg(gotIt)} width={GOT_IT_PIXELS} height={GOT_IT_PIXELS} />
+    </Pressable>
   );
   const newChip = alaCarte && (
     <Pressable
@@ -846,7 +918,8 @@ export default function PracticeScreen() {
   );
   // Every staff at one scale: a group wider than the column scrolls sideways.
   const staves = songTape || (
-    <ScrollView horizontal contentContainerStyle={styles.measureRow}>
+    // In portrait as tall as the staff, so the score's room centres it (session 116).
+    <ScrollView horizontal style={!wide && styles.stavesFit} contentContainerStyle={styles.measureRow}>
       <View testID="measure-box" style={[styles.measure, wide && styles.measureWide]}>
         <View>
           {/* Only the drawn measure takes the tap, so a tap's x is from the measure's left. The note sounds on the
@@ -868,47 +941,63 @@ export default function PracticeScreen() {
       </View>
     </ScrollView>
   );
-  // The pass's words change the pass at a tap, Listen to Your turn or back, stopping what is playing (Demo 11).
+  // The Listen/Your turn toggle changes the pass at a tap (session 116): music playing plays on, the other pass from
+  // its count-in; stopped, it stays stopped, and Play plays the pass chosen.
   const other = practice(reduce(state, { type: 'togglePass' })).words;
   // In Pluck/Strum on the NoteComb, until the first pull since the screen opened, the line says how to play it.
   const said = combRoom && pluckStrum && !pulledOnce && state.status !== 'touch' ? PULL_HOW : words;
-  const togglePass = () => dispatch({ type: 'togglePass' });
+  const togglePass = () => {
+    dispatch({ type: 'togglePass' });
+    if (running) dispatch({ type: 'play' });
+  };
+  const passToggle = <PassToggle phase={pass.phase} onToggle={togglePass} />;
   const instruction = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={said}
-      accessibilityHint={`Stops and changes to ${other}`}
-      onPress={togglePass}>
+    <Pressable accessibilityRole="button" accessibilityLabel={said} accessibilityHint={`Changes to ${other}`} onPress={togglePass}>
       <Text testID="instruction" style={styles.instruction}>{said}</Text>
     </Pressable>
   );
-  // The one line while playing in portrait (session 110): the series' short title, the pass's words, which change the
-  // pass at a tap as the transport's round does, and Pause, which stops and brings the screen's controls back.
-  const shortTitle = song ? song.title : alaCarte ? pack.manifest.name : `S${series.id} · ${series.name}`;
+  /** Leaves presentation mode for the stopped screen, pausing what plays. */
+  const leavePresentation = () => {
+    dispatch({ type: 'pause' });
+    setPresentation(false);
+  };
+  // Presentation mode's one top line (session 116, frames 4 and 5): its exit, Passes, Back, Play/Pause and Next, then
+  // the Listen/Your turn toggle. Pause stays in presentation mode; only the exit leaves it.
   const playingLine = (
     <View testID="playing-line" style={styles.playingLine}>
-      <Text numberOfLines={1} style={styles.playingTitle}>
-        {shortTitle}
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={pass.words}
-        accessibilityHint={`Stops and changes to ${other}`}
-        onPress={togglePass}>
-        <Text style={styles.instruction}>{pass.words}</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Pause"
-        onPress={() => dispatch({ type: 'pause' })}
-        style={[styles.round, styles.roundOn, styles.playingPause]}>
-        <SvgXml
-          testID="transport-pause"
-          xml={transportIconSvg('pause', '#ffffff')}
-          width={PLAYING_PAUSE_PIXELS / 2}
-          height={PLAYING_PAUSE_PIXELS / 2}
-        />
-      </Pressable>
+      <PresentRound label="Leave presentation mode" xml={EXIT_SVG} testID="present-exit" main onPress={leavePresentation} />
+      <PresentRound
+        label={`Passes: ${passesCaption(state.passes)}`}
+        xml={transportIconSvg('passes', state.passes !== null ? '#ffffff' : '#1d1f22')}
+        testID="present-passes"
+        on={state.passes !== null}
+        onPress={() => dispatch({ type: 'setPasses', passes: nextPasses })}
+      />
+      <PresentRound
+        label="Back"
+        hint="Hold to go to the first bars"
+        xml={transportIconSvg('back', '#1d1f22')}
+        testID="present-back"
+        onPress={() => dispatch({ type: 'back', bar: barHeard() })}
+        onLongPress={() => dispatch({ type: 'toStart' })}
+      />
+      <PresentRound
+        label={running ? 'Pause' : 'Play'}
+        xml={transportIconSvg(running ? 'pause' : 'play', '#ffffff')}
+        testID={running ? 'present-pause' : 'present-play'}
+        main
+        on
+        onPress={() => dispatch({ type: running ? 'pause' : 'play' })}
+      />
+      <PresentRound
+        label="Next"
+        xml={transportIconSvg('next', '#1d1f22')}
+        testID="present-next"
+        disabled={atEnd}
+        onPress={next}
+      />
+      <View style={styles.playingSpace} />
+      {passToggle}
     </View>
   );
   const fingeringPicture = (
@@ -963,18 +1052,7 @@ export default function PracticeScreen() {
   const stripPicture = touch ? touchPicture : fingeringPicture;
   const transport = (
     <View style={wide ? styles.transportColumn : [styles.transport, combRoom && styles.transportSmall]}>
-      {/* In portrait (session 110) the pass on its own round, an ear for Listen and a hand for Your turn, its words
-          under it: a tap changes the pass, stopping what is playing. In landscape its words are on the top line. */}
-      {!wide && (
-        <TransportButton
-          label={pass.words}
-          hint={`Stops and changes to ${other}`}
-          icon={pass.phase === 'listen' ? 'listen' : 'turn'}
-          caption={pass.words}
-          small={combRoom}
-          onPress={togglePass}
-        />
-      )}
+      {/* The pass is the top line's toggle since session 116, in portrait and in landscape. */}
       <TransportButton
         label={`Passes: ${passesCaption(state.passes)}`}
         icon="passes"
@@ -1036,23 +1114,32 @@ export default function PracticeScreen() {
       </View>
     </Modal>
   );
+  // The About popup from the app's icon (session 116): the icon large enough to show the mortarboard and its tassels,
+  // beamed notes, then the About page's words, scrolling. Its ✕ or a press outside closes it.
+  const closeAbout = () => setAboutOpen(false);
+  const about = (
+    <Modal transparent visible={aboutOpen} animationType="none" onRequestClose={closeAbout}>
+      <View style={styles.overlay}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close about" onPress={closeAbout} style={StyleSheet.absoluteFill} />
+        <View testID="about" style={[styles.places, { width: Math.min(windowSize.width, COLUMN_PIXELS) - 2 * PAD }]}>
+          <View style={styles.sheetHeader}>
+            <Text style={styles.sheetTitle}>{appTitle}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={closeAbout} style={styles.sheetClose}>
+              <Text style={styles.glyph}>✕</Text>
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={styles.aboutBody}>
+            <View style={styles.aboutIcon}>
+              <SvgXml testID="about-icon" xml={APP_ICON_SVG} width={ABOUT_ICON_PIXELS} height={ABOUT_ICON_PIXELS} />
+            </View>
+            <AboutText />
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
 
   if (regions) {
-    // The banner's title on the top line, its words read with it; à la carte's opens the rows, as Change does.
-    const banner = alaCarte ? (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Exercise: ${title}, ${titleWords}`}
-        accessibilityHint="Opens the exercise's rows"
-        accessibilityState={{ expanded: rowsOpen }}
-        onPress={openRows}>
-        <Text style={styles.topTitle}>{title}</Text>
-      </Pressable>
-    ) : (
-      <Text accessibilityLabel={`${title}: ${titleWords}`} style={styles.topTitle}>
-        {title}
-      </Text>
-    );
     const { topBar, staff, instrument: strip, transport: side } = regions;
     // The one sheet and what is open in it: the menu, the instruments, the exercise's rows or the program's places.
     const [sheetTitle, sheetBody] = menuOpen
@@ -1073,19 +1160,21 @@ export default function PracticeScreen() {
           ) : (
             <>
               <View style={{ width: topBar.width }}>
-                {/* The top line: the banner's title, the place, the pass's words and the screen's chips, scrolling sideways where it is wider. */}
-                <ScrollView horizontal style={{ height: topBar.height, flexGrow: 0 }} contentContainerStyle={styles.topBar}>
-                  {banner}
-                  {place}
-                  {instruction}
+                {/* One line (session 116, frame 7): the icon, the series and the toggle, then the gear, the instrument,
+                    Key, Got it or New and the Metronome, scrolling sideways with the mark where it is wider. */}
+                <ChipsScroll testID="top-bar" style={{ height: topBar.height, flexGrow: 0 }} contentContainerStyle={styles.topBar}>
+                  {appIcon}
+                  {seriesDropdown}
+                  {passToggle}
+                  {saysHow && instruction}
+                  <View style={styles.divider} />
+                  {menuButton}
                   {instrumentChip}
-                  {metronome}
+                  {songChips}
                   {gotItChip}
                   {newChip}
-                  {alaCarte && <Chip label="Change" compact onPress={openRows} />}
-                  {songChips}
-                  {menuButton}
-                </ScrollView>
+                  {metronome}
+                </ChipsScroll>
                 {/* The staff, or a song's tape. */}
                 <ScrollView
                   style={{ height: staff.height, flexGrow: 0 }}
@@ -1116,6 +1205,7 @@ export default function PracticeScreen() {
           )}
         </View>
         {places}
+        {about}
       </SafeAreaView>
     );
   }
@@ -1123,39 +1213,24 @@ export default function PracticeScreen() {
   // The series' settings in portrait (session 99), a popup over the screen from the gear: à la carte the exercise's
   // rows, in the program its places, and under them the app's Settings, Progress and About. A press outside closes it.
   const popupOpen = menuOpen || (alaCarte && rowsOpen);
-  const descriptionText = (
-    <Text numberOfLines={1} style={styles.description}>
-      <Text style={styles.descriptionTitle}>{title}</Text>
-      {'  '}
-      <Text style={styles.descriptionWords}>{titleWords}</Text>
-    </Text>
-  );
-  const descriptionLine = (
-    <View testID="description" style={styles.descriptionLine}>
-      {alaCarte ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Exercise: ${title}, ${titleWords}`}
-          accessibilityHint="Opens the exercise's rows"
-          accessibilityState={{ expanded: popupOpen }}
-          onPress={openRows}
-          style={styles.descriptionBox}>
-          {descriptionText}
-        </Pressable>
-      ) : (
-        <View accessibilityLabel={`${title}: ${titleWords}`} style={styles.descriptionBox}>
-          {descriptionText}
-        </View>
-      )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Series settings"
-        accessibilityState={{ expanded: popupOpen }}
-        onPress={() => (popupOpen ? closeSheet() : setMenuOpen(true))}
-        style={styles.menuButton}>
-        <SvgXml testID="gear" xml={GEAR_SVG} width={GEAR_PIXELS} height={GEAR_PIXELS} />
-      </Pressable>
+  // The top line (session 116): the app's icon, the series' dropdown in the description's place, and the toggle.
+  const topLine = (
+    <View testID="top-line" style={styles.topLine}>
+      {appIcon}
+      {seriesDropdown}
+      {passToggle}
     </View>
+  );
+  // The gear, first on the chips line, opens the series' settings.
+  const gear = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Series settings"
+      accessibilityState={{ expanded: popupOpen }}
+      onPress={() => (popupOpen ? closeSheet() : setMenuOpen(true))}
+      style={styles.chipIcon}>
+      <SvgXml testID="gear" xml={GEAR_SVG} width={GEAR_PIXELS} height={GEAR_PIXELS} />
+    </Pressable>
   );
   // The program's place in the popup (session 110): a dropdown of its series and songs, the place it is on shown.
   const current = PLACES.find((p) => p.series === state.series && (p.song ?? null) === (state.song ?? null));
@@ -1214,29 +1289,32 @@ export default function PracticeScreen() {
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.screen} onLayout={(e) => setView(e.nativeEvent.layout)}>
         {presenting ? (
-          // Playing (session 110): the one line, then the staff in the room over the strip, as a presentation is.
+          // Presentation mode (sessions 110 and 116): its one line, then the score centred in its room over the strip.
           <View style={[styles.column, { width: column }]}>
             {playingLine}
-            <View style={styles.presented}>{staves}</View>
-            {stripPicture}
+            <View testID="score" style={[styles.score, { minHeight: room.height }]}>
+              {staves}
+            </View>
+            <View>
+              {saysHow && <View style={styles.instructionRow}>{instruction}</View>}
+              {stripPicture}
+            </View>
           </View>
         ) : (
           <View style={[styles.column, { width: column }]}>
             <View>
-              {descriptionLine}
-              {/* The chips on one line, scrolling sideways where it is wider than the column. */}
-              <ScrollView
-                testID="chips"
-                horizontal
-                style={styles.chipsLine}
-                contentContainerStyle={styles.chipsRow}>
+              {topLine}
+              {/* The chips on one line (session 116): the gear, the instrument, a song's Key, Got it (or New, or a
+                  card's Next) and the Metronome, scrolling sideways with a mark on the right where it is wider. */}
+              <ChipsScroll testID="chips" style={styles.chipsLine} contentContainerStyle={styles.chipsRow}>
+                {gear}
                 {instrumentChip}
-                {metronome}
-                {place}
-                {gotItChip}
-                {newChip}
                 {songChips}
-              </ScrollView>
+                {gotItChip}
+                {nextChip}
+                {newChip}
+                {metronome}
+              </ChipsScroll>
               {instrumentList}
             </View>
 
@@ -1244,7 +1322,10 @@ export default function PracticeScreen() {
               scaleCard
             ) : (
               <>
-                {staves}
+                {/* The score centred between the chips line and the instrument (session 116). */}
+                <View testID="score" style={[styles.score, { minHeight: room.height }]}>
+                  {staves}
+                </View>
                 <View>
                   {saysHow && <View style={styles.instructionRow}>{instruction}</View>}
                   {stripPicture}
@@ -1257,7 +1338,130 @@ export default function PracticeScreen() {
       </ScrollView>
       {places}
       {popup}
+      {about}
     </SafeAreaView>
+  );
+}
+
+/**
+ * A line of chips scrolling sideways (session 116): where it is wider than its room and not scrolled to its end, the
+ * chips fade under white at the right edge with an ellipsis over them, so it is plain that the line goes on.
+ */
+function ChipsScroll({
+  testID,
+  style,
+  contentContainerStyle,
+  children,
+}: {
+  testID: string;
+  style: StyleProp<ViewStyle>;
+  contentContainerStyle: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const [room, setRoom] = useState({ width: 0, content: 0, x: 0 });
+  const more = room.content - room.x > room.width + 1;
+  return (
+    <View>
+      <ScrollView
+        testID={testID}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onLayout={(e) => {
+          const width = e.nativeEvent.layout.width;
+          setRoom((r) => ({ ...r, width }));
+        }}
+        onContentSizeChange={(content) => setRoom((r) => ({ ...r, content }))}
+        onScroll={(e) => {
+          const x = e.nativeEvent.contentOffset.x;
+          setRoom((r) => ({ ...r, x }));
+        }}
+        style={style}
+        contentContainerStyle={contentContainerStyle}>
+        {children}
+      </ScrollView>
+      {more && (
+        <View testID={`${testID}-more`} pointerEvents="none" style={styles.chipsMore}>
+          <SvgXml xml={CHIPS_FADE_SVG} width={52} height="100%" style={StyleSheet.absoluteFill} />
+          <Text style={styles.chipsMoreText}>…</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The Listen/Your turn toggle (session 116): two halves, an ear and a hand, the pass on filled dark. A tap on the
+ * other half changes the pass; a tap on the half on changes nothing.
+ */
+function PassToggle({ phase, onToggle }: { phase: 'listen' | 'your-turn'; onToggle: () => void }) {
+  return (
+    <View testID="pass-toggle" style={styles.toggle}>
+      {(['listen', 'your-turn'] as const).map((half) => {
+        const on = half === phase;
+        const name = half === 'listen' ? 'Listen' : 'Your turn';
+        return (
+          <Pressable
+            key={half}
+            accessibilityRole="button"
+            accessibilityLabel={name}
+            accessibilityHint={on ? undefined : `Changes to ${name}`}
+            accessibilityState={{ selected: on }}
+            onPress={on ? undefined : onToggle}
+            style={[styles.toggleHalf, on && styles.toggleOn]}>
+            <SvgXml
+              testID={`pass-${half}`}
+              xml={transportIconSvg(half === 'listen' ? 'listen' : 'turn', on ? '#ffffff' : TOGGLE_OFF)}
+              width={TOGGLE_ICON_PIXELS}
+              height={TOGGLE_ICON_PIXELS}
+            />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A round of presentation mode's top line (session 116): an icon in a circle, 40 across for the main ones, else 36. */
+function PresentRound({
+  label,
+  hint,
+  xml,
+  testID,
+  main = false,
+  on = false,
+  disabled = false,
+  onPress,
+  onLongPress,
+}: {
+  label: string;
+  hint?: string;
+  xml: string;
+  testID: string;
+  main?: boolean;
+  on?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+  onLongPress?: () => void;
+}) {
+  const pixels = main ? PRESENT_MAIN_PIXELS : PRESENT_ROUND_PIXELS;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ selected: on, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={[
+        styles.round,
+        { width: pixels, height: pixels, borderRadius: pixels / 2 },
+        on && styles.roundOn,
+        disabled && styles.disabled,
+      ]}>
+      <SvgXml testID={testID} xml={xml} width={pixels / 2} height={pixels / 2} />
+    </Pressable>
   );
 }
 
@@ -1885,15 +2089,37 @@ const styles = StyleSheet.create({
   // Scrolls, so a short screen still reaches every control; the column centred on a wide window.
   screen: { flexGrow: 1, alignItems: 'center' },
   column: { flexGrow: 1 },
-  // The portrait screen's top (session 99): the series' description and the gear on one line, the chips on one under it.
-  descriptionLine: { flexDirection: 'row', alignItems: 'center', height: 48, paddingLeft: PAD },
-  descriptionBox: { flex: 1 },
-  description: { fontSize: 15, lineHeight: 20 },
-  descriptionTitle: { fontWeight: '600' },
-  descriptionWords: { color: '#444444' },
+  // The portrait screen's top (session 116): the top line, the icon, the series' dropdown and the toggle; the chips
+  // line under it.
+  topLine: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: PAD },
+  iconButton: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
+  seriesDropdown: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#c8c6bf',
+  },
+  seriesCompact: { flex: 0, width: 170, height: 30 },
+  seriesText: { flexShrink: 1, fontSize: 15, fontWeight: '600' },
+  toggle: { flexDirection: 'row', height: 36, borderRadius: 18, backgroundColor: '#e8e8e8' },
+  toggleHalf: { width: 42, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  toggleOn: { backgroundColor: '#1d1f22' },
   chipsLine: { height: 48, flexGrow: 0 },
   chipsRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD },
+  // The gear and Got it on the chips line: an icon in a touch target a chip high.
+  chipIcon: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // The chips line's scroll mark, over the line's right edge.
+  chipsMore: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 52, justifyContent: 'center', alignItems: 'flex-end' },
+  chipsMoreText: { paddingRight: 10, fontSize: 26, fontWeight: '700', color: '#1d1f22' },
+  divider: { width: 1, height: 24, backgroundColor: '#d0d0d0' },
   menuButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  aboutBody: { gap: 12, padding: PAD },
+  aboutIcon: { alignItems: 'center' },
   list: { marginHorizontal: PAD, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: '#cccccc' },
   listItem: { paddingHorizontal: 16, paddingVertical: 12 },
   listText: { fontSize: 16 },
@@ -1926,8 +2152,6 @@ const styles = StyleSheet.create({
   rowChoices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   count: { minWidth: 24, textAlign: 'center', fontSize: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
   rowNote: { fontSize: 15, color: '#444444' },
-  bar: { fontSize: 15, fontVariant: ['tabular-nums'] },
-  place: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10 },
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0, 0, 0, 0.3)' },
   places: { maxHeight: '80%', borderRadius: 8, backgroundColor: '#ffffff' },
   // The measure centred in the column where it fits, from the column's left where it is wider.
@@ -1957,18 +2181,19 @@ const styles = StyleSheet.create({
   // 52 across at least: six rounds fit a 360-wide portrait column (session 110).
   transportItem: { alignItems: 'center', gap: 4, minWidth: 52 },
   // The one line while playing in portrait (session 110): the short title, the pass's words and Pause.
+  // 16 + 40 + 36 + 36 + 40 + 36 + 84 (the toggle) + 16 and six gaps of 8: 352, inside a 360 column.
   playingLine: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     height: PLAYING_LINE_PIXELS,
     paddingHorizontal: PAD,
     backgroundColor: '#f4f6f8',
   },
-  playingTitle: { flex: 1, fontSize: 15, fontWeight: '600' },
-  playingPause: { width: PLAYING_PAUSE_PIXELS, height: PLAYING_PAUSE_PIXELS, borderRadius: PLAYING_PAUSE_PIXELS / 2 },
-  // The staff in the room between the line and the strip, centred in it.
-  presented: { flex: 1, justifyContent: 'center' },
+  playingSpace: { flex: 1 },
+  // The score in its room between the line above it and the instrument, centred in it (session 116).
+  score: { justifyContent: 'center' },
+  stavesFit: { flexGrow: 0 },
   // The gear's popup's headings, and its place dropdown (session 110).
   popupLabel: { marginHorizontal: PAD, marginTop: 8, marginBottom: 4, fontSize: 12, fontWeight: '700', color: '#666666' },
   dropdown: {
@@ -2004,10 +2229,8 @@ const styles = StyleSheet.create({
   // The landscape screen (layout/landscape.ts): the left side's regions in a column, the transport's beside it.
   wide: { flex: 1, flexDirection: 'row' },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
-  topTitle: { fontSize: 15, fontWeight: '600' },
   chipCompact: { paddingHorizontal: 10, paddingVertical: 4 },
   compactButton: { width: 32, height: 32 },
-  placeCompact: { paddingVertical: 0 },
   measureWide: { paddingVertical: 0 },
   stavesWide: { flexGrow: 1, justifyContent: 'center' },
   stripWide: { alignItems: 'center', justifyContent: 'center' },

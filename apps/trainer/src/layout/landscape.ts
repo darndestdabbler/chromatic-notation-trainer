@@ -3,7 +3,7 @@ export type Region = { x: number; y: number; width: number; height: number };
 
 /** The landscape practice screen's regions. */
 export type LandscapeRegions = {
-  /** One line across the top: the place, the pass's words and the screen's chips. */
+  /** One line across the top (session 116): the top line's icon, series and pass, then the chips. */
   topBar: Region;
   /** The measure, between the top bar and the strip: the rhythm graph's region under it too until session 115. */
   staff: Region;
@@ -13,8 +13,11 @@ export type LandscapeRegions = {
   transport: Region;
 };
 
-/** The top bar's height: one line, a chip high. */
-export const TOP_BAR_PIXELS = 32;
+/**
+ * The top bar's height: one line of 40, the Listen/Your turn toggle's 36 with room round it (session 116,
+ * docs/planning/mockups/top-line-and-chips.svg, frame 7).
+ */
+export const TOP_BAR_PIXELS = 40;
 /** The transport column's width: a button and its caption. */
 export const TRANSPORT_PIXELS = 64;
 /** The instrument's strip's share of the window's height: the mockup's two rows of buttons. */

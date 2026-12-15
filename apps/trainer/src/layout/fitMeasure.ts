@@ -103,6 +103,18 @@ export function fittedSemitonePixels(
   return Math.max(0, Math.min(semitonePixels(window, pad), room / semitones));
 }
 
+/**
+ * Since session 116 (Demo 14's item 15), the score's room on the portrait screen `height` pixels high: from the line
+ * above it, `above` pixels from the screen's top (the top line and the chips line stopped, presentation mode's top
+ * line playing), down to what is under it, `below` pixels at the screen's foot (the instrument and, stopped, the
+ * transport and the instruction's line where it shows). The score is centred in it, so its centre is midway between
+ * the line above and the instrument; none where the rest leaves no room.
+ */
+export function scoreRoom(height: number, above: number, below: number): { top: number; height: number; centre: number } {
+  const room = Math.max(0, height - above - below);
+  return { top: above, height: room, centre: above + room / 2 };
+}
+
 /** The pixels to a staff space of a notation of `semitonesPerStaffSpace`: semitonePixels' semitone times its space. */
 export function staffSpacePixels(
   window: { width: number; height: number },

@@ -8,10 +8,21 @@ export const CONFIGURATOR_URL = 'https://configurator.darndestdabbler.org/';
 
 /** What the trainer does, and where a notation of your own is made; it scrolls, so a short window reads it all. */
 export default function AboutScreen() {
-  // The last taps' tap to sound, read as the screen opens; none before a tap.
-  const [figure] = useState(tapToSound);
   return (
     <ScrollView testID="about-screen" contentContainerStyle={styles.screen}>
+      <AboutText />
+    </ScrollView>
+  );
+}
+
+/**
+ * The About page's words (session 116): the screen's, and the practice screen's About popup's, which the app's
+ * icon opens. The last taps' tap to sound is read as they are shown; none before a tap.
+ */
+export function AboutText() {
+  const [figure] = useState(tapToSound);
+  return (
+    <>
       <Text style={styles.text}>
         The Chromatic Notation Trainer teaches you to read music written in a chromatic notation, where each of the
         twelve semitones has its own place on the staff.
@@ -46,7 +57,7 @@ export default function AboutScreen() {
             ": from a tap to its note's start on the audio clock, with the output latency the device reports."}
         </Text>
       )}
-    </ScrollView>
+    </>
   );
 }
 

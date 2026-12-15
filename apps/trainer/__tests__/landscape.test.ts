@@ -1,4 +1,4 @@
-import { isLandscape, landscapeRegions, TRANSPORT_PIXELS, type Region } from '../src/layout/landscape';
+import { isLandscape, landscapeRegions, TOP_BAR_PIXELS, TRANSPORT_PIXELS, type Region } from '../src/layout/landscape';
 
 const area = (r: Region) => r.width * r.height;
 const overlaps = (a: Region, b: Region) =>
@@ -37,6 +37,9 @@ test.each([
   // No rhythm graph's region since session 115: the staff has its room.
   expect(Object.keys(regions).sort()).toEqual(['instrument', 'staff', 'topBar', 'transport']);
   expect(topBar.y).toBe(0);
+  // One line of 40 (session 116): the top line and the chips on it, the toggle's 36 with room round it.
+  expect(TOP_BAR_PIXELS).toBe(40);
+  expect(topBar.height).toBe(TOP_BAR_PIXELS);
   expect(topBar.y + topBar.height).toBeCloseTo(staff.y);
   expect(staff.y + staff.height).toBeCloseTo(instrument.y);
   expect(instrument.y + instrument.height).toBeCloseTo(height);
