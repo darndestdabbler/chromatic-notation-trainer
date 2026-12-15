@@ -1040,6 +1040,21 @@
       "what": "step 'top-and-chips': its files",
       "reason": "The approved landscape frame (7) puts the top line and the chips on one line of 40 pixels, which is landscape.ts's TOP_BAR_PIXELS (32 today); and the operator saved their answers into the mock-ups' form during this step, before it was built.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 117,
+      "dateTime": "2026-12-15T12:07:13.294000-05:00",
+      "task": "From Demo 14's feedback (the operator's items 2-4), session 117 rebuilds the gear's settings popup, mock-ups first, and gives the app the operator's icon as its launcher icon. The mock-ups, on a 360 by 640 phone in portrait and in landscape, show the popup with large tabs, Series | General | Progress | About, each holding what today's popup and its Settings, Progress and About screens hold; each group of options a row of option buttons, the groups between horizontal rules; and a choice leaving the popup open and showing what is chosen. They go to the operator with a Form App form, filled in and saved before the popup is built. Meanwhile the launcher icon, the adaptive icon, its monochrome layer, the splash and the favicon are rendered from the operator's concept-4 icon (the one the app already draws), as the operator asked on 2026-12-15, and app.json points at them. Last, the popup is built as approved: the tabs, the option groups and their rules, the popup staying open after a choice and closed by its own button or a tap outside, with every setting reachable as before.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 117,
+      "dateTime": "2026-12-15T15:48:12.305000-05:00",
+      "what": "step 'popup-tabs': its files",
+      "reason": "The operator asked on 2026-12-15 for the NoteComb's sound to be fixed (pulls not always plucking; the piano Strike's session-115 tone sounding bad) in a new session after 117; it is inserted into session-plan.md while this step waits on the form.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

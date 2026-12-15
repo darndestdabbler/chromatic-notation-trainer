@@ -66,7 +66,7 @@ test('about says what the trainer does and links to the Configurator', async () 
   open.mockRestore();
 });
 
-test('AboutText is the words alone, for the About popup: no scroll of its own, the link and the tap to sound in it', async () => {
+test("AboutText is the words alone, for the settings popup's About tab: no scroll of its own, the link and the tap to sound in it", async () => {
   figure.mockReturnValue({ seconds: 0.0234, taps: 7 });
   await render(<AboutText />);
   expect(screen.queryByTestId('about-screen')).toBeNull();

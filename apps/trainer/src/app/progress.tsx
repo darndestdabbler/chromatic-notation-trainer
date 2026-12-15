@@ -6,6 +6,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { RANGE } from '@/player/exercisePlayer';
 import { isGotIt, placeLabel, settings, useSettings } from '@/settings/settingsStore';
 
+import { Groups } from './settings';
+
 /** The training program's places, in its order. */
 const PLACES = programPlaces();
 
@@ -16,12 +18,6 @@ const PLACES = programPlaces();
  * once confirmed, clears the checks and starts the program again.
  */
 export default function ProgressScreen() {
-  const { series: seriesId, song, group, gotIt } = useSettings();
-  const [confirming, setConfirming] = useState(false);
-  const series = curriculum.series.find((s) => s.id === seriesId)!;
-  // The bars' places do not depend on the seed or the range.
-  const groups = seriesGroups(series.id, 0, RANGE);
-
   /** On to the place at its first group, the song's key kept, and back to the practice screen. */
   const goTo = (place: Place) => {
     void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
@@ -31,11 +27,31 @@ export default function ProgressScreen() {
 
   return (
     <ScrollView testID="progress-screen" contentContainerStyle={styles.screen}>
-      <Text style={styles.heading}>Training program</Text>
-      <Text style={styles.place}>{groupInWords(groups, group, series.id)}</Text>
-      <Text style={styles.detail}>
-        {series.name} · {paramsInWords(series.params)}
-      </Text>
+      <ProgressGroups onGo={goTo} />
+    </ScrollView>
+  );
+}
+
+/**
+ * The Progress tab's groups (session 117), and the screen's: where the learner is, the program's places, `onGo`
+ * called with the one pressed, and Reset.
+ */
+export function ProgressGroups({ onGo }: { onGo: (place: Place) => void }) {
+  const { series: seriesId, song, group, gotIt } = useSettings();
+  const [confirming, setConfirming] = useState(false);
+  const series = curriculum.series.find((s) => s.id === seriesId)!;
+  // The bars' places do not depend on the seed or the range.
+  const groups = seriesGroups(series.id, 0, RANGE);
+
+  return (
+    <Groups>
+      <View style={styles.where}>
+        <Text style={styles.heading}>Training program</Text>
+        <Text style={styles.place}>{groupInWords(groups, group, series.id)}</Text>
+        <Text style={styles.detail}>
+          {series.name} · {paramsInWords(series.params)}
+        </Text>
+      </View>
 
       <View style={styles.map}>
         {PLACES.map((place) => {
@@ -48,7 +64,7 @@ export default function ProgressScreen() {
               accessibilityRole="button"
               accessibilityLabel={label}
               accessibilityState={{ selected: current, checked: got }}
-              onPress={() => goTo(place)}
+              onPress={() => onGo(place)}
               style={[styles.item, current && styles.itemCurrent, !!place.song && styles.itemSong]}>
               <Text style={[styles.itemText, current && styles.itemTextCurrent]}>{label}</Text>
               {got && <Text style={styles.check}>✓</Text>}
@@ -78,7 +94,7 @@ export default function ProgressScreen() {
           <Button label="Reset progress" onPress={() => setConfirming(true)} />
         </View>
       )}
-    </ScrollView>
+    </Groups>
   );
 }
 
@@ -95,11 +111,12 @@ function Button({ label, danger = false, onPress }: { label: string; danger?: bo
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: 8, padding: 16 },
+  screen: { padding: 16 },
+  where: { gap: 4 },
   heading: { fontSize: 16, fontWeight: '600', color: '#444444' },
   place: { fontSize: 20, fontWeight: '600' },
   detail: { fontSize: 15, color: '#555555' },
-  map: { marginTop: 8, borderRadius: 8, borderWidth: 1, borderColor: '#cccccc', overflow: 'hidden' },
+  map: { borderRadius: 8, borderWidth: 1, borderColor: '#cccccc', overflow: 'hidden' },
   item: {
     flexDirection: 'row',
     alignItems: 'center',

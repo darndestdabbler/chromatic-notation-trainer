@@ -128,7 +128,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 114 | Pluck while playing, a strum down and up, the buttons simpler and the Metronome heard (V14 S2, from Demo 14's feedback) | no | 2026-12-14 |
 | 115 | A held note sustained, the web's decode error and the rhythm graph gone (V14 S3, from Demo 14's feedback) | no | 2026-12-14 |
 | 116 | The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback) | no | 2026-12-14 |
-| 117 | The settings popup in tabs (V14 S5, from Demo 14's feedback) | — | not declared |
+| 117 | The settings popup in tabs (V14 S5, from Demo 14's feedback) | no | 2026-12-15 |
 | 118 | Stems by the pack (V14 S6, from Demo 14's feedback) | — | not declared |
 | 119 | The ukulele, and the recorder's picture mocked up (V14 S7) | — | not declared |
 | 120 | The soprano recorder, and the instrument list (V14 S8) | — | not declared |
@@ -923,3 +923,13 @@ From Demo 14's feedback (the operator's items 6-11, 13 and 15), session 116 redr
 **Amended after acceptance:**
 
 - 2026-12-15 — step 'top-and-chips': its files: The approved landscape frame (7) puts the top line and the chips on one line of 40 pixels, which is landscape.ts's TOP_BAR_PIXELS (32 today); and the operator saved their answers into the mock-ups' form during this step, before it was built. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 117 — The settings popup in tabs (V14 S5, from Demo 14's feedback)
+
+**Releasable: no.**
+
+From Demo 14's feedback (the operator's items 2-4), session 117 rebuilds the gear's settings popup, mock-ups first, and gives the app the operator's icon as its launcher icon. The mock-ups, on a 360 by 640 phone in portrait and in landscape, show the popup with large tabs, Series | General | Progress | About, each holding what today's popup and its Settings, Progress and About screens hold; each group of options a row of option buttons, the groups between horizontal rules; and a choice leaving the popup open and showing what is chosen. They go to the operator with a Form App form, filled in and saved before the popup is built. Meanwhile the launcher icon, the adaptive icon, its monochrome layer, the splash and the favicon are rendered from the operator's concept-4 icon (the one the app already draws), as the operator asked on 2026-12-15, and app.json points at them. Last, the popup is built as approved: the tabs, the option groups and their rules, the popup staying open after a choice and closed by its own button or a tap outside, with every setting reachable as before.
+
+**Amended after acceptance:**
+
+- 2026-12-15 — step 'popup-tabs': its files: The operator asked on 2026-12-15 for the NoteComb's sound to be fixed (pulls not always plucking; the piano Strike's session-115 tone sounding bad) in a new session after 117; it is inserted into session-plan.md while this step waits on the form. (claude-code (anthropic, claude-opus-5-5))

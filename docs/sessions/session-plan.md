@@ -3773,8 +3773,46 @@ are not grouped. Mocked up first.
    `__tests__/about.test.tsx` (suite `app-check`): each tab shows its
    groups; a choice is stored and shown chosen with the popup still open;
    two choices made in one visit; every setting reachable as before.
+4. The launcher icon, as the operator asked on 2026-12-15: the app's
+   launcher, adaptive and monochrome icons, its splash and its favicon
+   rendered from the operator's icon
+   (`d:/chromatic-notation-trainer-icon-concept-4.svg`, the drawing
+   `src/icons/appIcon.ts` holds), black on white, in place of Expo's
+   defaults in `assets/images/`, and `app.json`'s adaptive icon and splash
+   backgrounds white. Done before step 3, while the operator fills the
+   form in. Tests: a mechanical check that each image is a PNG of its
+   size and `app.json` names them on white.
 
-### Session 118: Stems by the pack (V14 S6, from Demo 14's feedback)
+### Session 118: Every pull plucks, and the piano as it was (V14 S6, the operator's report of 2026-12-15)
+
+The operator, 2026-12-15, during session 117: with Touch in *Pluck/Strum*
+a pull sometimes sounds nothing and has to be made again; in *Strike* the
+piano sounds bad since session 115's sustain tone. The operator chose to
+remove the tone: a piano note is its sample alone, as before session 115.
+
+1. Register.
+2. Every pull plucks. The practice screen scrolls, and a pull up or down
+   the NoteComb can be taken by its scroll view, the touch cancelled
+   before it has pulled: the NoteComb keeps every touch it starts until
+   the finger lifts. Since session 114 the touches are made anew as a
+   passage starts or stops, dropping a pull then under way: they are made
+   once, and whether a passage plays is read as each pull sounds
+   (`src/app/index.tsx`, `src/player/noteCombTouches.ts`). Jest tests in
+   `__tests__/noteCombTouches.test.ts` and `__tests__/index.test.tsx`
+   (suite `app-check`): a pull begun while stopped and finished after Play
+   still plucks; the NoteComb does not give its touch up to the scroll
+   view; a pull down, up and sideways each sounds.
+3. The piano as it was: session 115's tone removed, `tone` from
+   `src/audio/AudioPort.ts` and `src/audio/audioApiPort.ts` and its uses
+   in `src/audio/soundBank.ts`, `src/player/noteCombTouches.ts` and the
+   player; session 115's decode fix stays. Tests in
+   `__tests__/audioApiPort.test.ts`, `__tests__/soundBank.test.ts`,
+   `__tests__/noteCombTouches.test.ts` and
+   `__tests__/exercisePlayer.test.ts` (suite `app-check`): the tone's
+   tests go; a note in *Strike* and a piano note in Listen start their
+   sample and no tone.
+
+### Session 119: Stems by the pack (V14 S7, from Demo 14's feedback)
 
 The operator's item 1: in Yankee Doodle the stems are far too tall in
 3-48 (about an octave), a little short in 3-3579 (about five semitones)
@@ -3790,7 +3828,7 @@ and the oracle does not check stems.
 1. Register.
 2. Mock-ups first, for the operator's approval before any code:
    `docs/planning/mockups/stems.svg` and a form,
-   `docs/planning/feedback/session-118-mockups.form.json`, valid against
+   `docs/planning/feedback/session-119-mockups.form.json`, valid against
    the Form App's schema. The four packs and conventional notation side
    by side, a bar of Yankee Doodle in each with stems up and down, at
    candidate lengths: 3-48 at eight semitones; 3-3579 at five (today's)
@@ -3811,7 +3849,7 @@ and the oracle does not check stems.
    stems; the trainer reads it from the pack once a Configurator release
    carries it.
 
-### Session 119: The ukulele, and the recorder's picture mocked up (V14 S7)
+### Session 120: The ukulele, and the recorder's picture mocked up (V14 S8)
 
 V14's instruments are two, by the operator's word in the consultation of
 2026-12-14: the ukulele and the soprano recorder, beside the piano and the
@@ -3826,12 +3864,12 @@ fretboard the mandolin has.
 1. Register.
 2. Mock-ups first, for the operator's approval before any code, in
    `docs/planning/mockups/` with a form,
-   `docs/planning/feedback/session-119-mockups.form.json`, valid against
+   `docs/planning/feedback/session-120-mockups.form.json`, valid against
    the Form App's schema: the soprano recorder's holes (the thumb hole and
    seven, a half-covered hole and the two double holes shown), one written
    note in the landscape strip and on the portrait screen; and the
    instrument list of four with Touch. The operator fills the form in and
-   saves it before session 120. Tests: a mechanical check that the
+   saves it before session 121. Tests: a mechanical check that the
    mock-ups and the form are there and the form parses.
 3. Core `packages/core/src/instruments/`: `ukulele.json` on the fretboard
    template, at pitch, in the standard tuning G4 C4 E4 A4 with the G
@@ -3852,10 +3890,10 @@ fretboard the mandolin has.
    its picture drawn in both orientations, its notes sounding from its
    bank.
 
-### Session 120: The soprano recorder, and the instrument list (V14 S8)
+### Session 121: The soprano recorder, and the instrument list (V14 S9)
 
 1. Register.
-2. Core: the recorder's holes template as approved in session 119's form,
+2. Core: the recorder's holes template as approved in session 120's form,
    drawn for the landscape strip and the portrait screen, and
    `sopranoRecorder.json` in Baroque (English) fingering, the fingering of
    the school recorders and beginner methods the operator's students meet
@@ -3877,19 +3915,19 @@ fretboard the mandolin has.
    `app-check`): the recorder listed, drawn in both orientations, sounding
    from its bank an octave up, a whole note at the slowest pace sounding
    to its end.
-4. App: the instrument list as approved in session 119's form — the
+4. App: the instrument list as approved in session 120's form — the
    piano, the mandolin, the ukulele, the soprano recorder and Touch — a
    stored instrument kept. Jest tests in `__tests__/index.test.tsx` and
    `__tests__/settingsStore.test.ts` (suite `app-check`): each instrument
    once, in the approved order; the portrait screen fitting 360 by 640
    with the largest picture.
 
-### Session 121: Demo 15 (V14 S9)
+### Session 122: Demo 15 (V14 S10)
 
 1. Register.
 2. Add a dated *Demo 15* heading to `docs/planning/feedback.md` (how to
    run it: `npm run phone` for the Samsung, `npm run web` for the
-   browser; what it shows: sessions 113–120), and write
+   browser; what it shows: sessions 113–121), and write
    `docs/planning/feedback/demo-15.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -3900,8 +3938,9 @@ fretboard the mandolin has.
    each key on the staff, its melody alone; *Pluck/Strum* plucking while
    playing and strumming when stopped; a strum down and up; the buttons'
    three settings, *In the key* in every pass; the Metronome in Fixed
-   rhythm; a held note and a whole note sustained, on the piano and in
-   *Strike*; no decode error on the web; the top line, the toggle not
+   rhythm; every pull plucking, down, up and sideways, while playing
+   and stopped; the piano in *Strike* its sample alone; no decode error
+   on the web; the top line, the toggle not
    pausing, the chips line and its scroll's mark, *Got it*'s check, the
    About popup; presentation mode's media icons, pause and exit; the score
    centred; the settings popup's tabs and groups, staying open; the stems
@@ -3911,15 +3950,15 @@ fretboard the mandolin has.
    on the recorder; the instrument list. The measurements (tap to sound in
    *Strike* and touch to sound in *Pluck/Strum*, read from the About
    screen after ten notes each; drift with the Metronome on the phone and
-   the web) and the closing questions: the sustain's level; the stems;
+   the web) and the closing questions: the stems;
    the instrument list; the change that matters most; anything else.
    `README.md`'s table of slices is brought up to date: V14 Demo 14's
    fixes, the ukulele and the soprano recorder, V15 the program files and
    V16 the release.
    The operator fills the form in and saves the completed copy before
-   session 122.
+   session 123.
 
-### Session 122: Write V15's sessions from Demo 15's feedback
+### Session 123: Write V15's sessions from Demo 15's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-15.form.json`
@@ -3929,7 +3968,7 @@ fretboard the mandolin has.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V15's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 123: first whatever the form asks of V14's
+   its suite), numbered from 124: first whatever the form asks of V14's
    fixes and instruments, each layout change mocked up and approved
    before it is built; then the teacher program files; ending with V15's
    demo, Demo 16, whose step adds its heading and writes
@@ -4038,7 +4077,11 @@ no session: the fretted strings, the bowed strings, the brass, the
 woodwinds and the bells (sessions 119–123 as session 112 wrote them)
 became the ukulele (119) and the recorder with the instrument list (120),
 Demo 15 and V15's plan session moved to 121 and 122, and V14 is sessions
-113–122 above, the slices below keeping their numbers.
+113–122 above, the slices below keeping their numbers. The operator's
+report of 2026-12-15, during session 117 (pulls that sound nothing, the
+piano's sustain tone sounding bad), put session 118 — every pull plucks,
+the tone removed — after it, moving the sessions after it on by one, to
+119–123, and V14 is sessions 113–123.
 
 **V15 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file

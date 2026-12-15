@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { router } from 'expo-router';
 import { Dimensions, StyleSheet } from 'react-native';
 
-import ProgressScreen from '../src/app/progress';
+import ProgressScreen, { ProgressGroups } from '../src/app/progress';
 import { DEFAULT_SETTINGS, placeLabel, settings } from '../src/settings/settingsStore';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) } }));
@@ -67,6 +67,22 @@ test('a press on series 12 opens it at its first group, the song key kept, and g
   expect(settings.get()).toMatchObject({ series: 12, song: null, group: 0, songKey: 'G' });
   expect(router.back).toHaveBeenCalled();
   expect(screen.getByText('Series 12 · bar 1 of 4')).toBeTruthy();
+});
+
+// Session 117: the screen's groups are the settings popup's Progress tab, which stays where it is.
+test("ProgressGroups, the Progress tab, has the place, every place of the map and Reset between rules; a press hands the place on and goes nowhere", async () => {
+  const onGo = jest.fn();
+  await act(() => settings.update({ series: 5, group: 2 }));
+  await render(<ProgressGroups onGo={onGo} />);
+  expect(screen.queryByTestId('progress-screen')).toBeNull();
+  expect(screen.getByText('Series 5 · bar 3 of 4')).toBeTruthy();
+  for (const place of programPlaces()) expect(button(placeLabel(place))).toBeTruthy();
+  expect(button('Reset progress')).toBeTruthy();
+  expect(screen.getAllByTestId('rule')).toHaveLength(2);
+  await press(seriesPlace(12));
+  expect(onGo).toHaveBeenCalledWith(programPlaces().find((p) => p.series === 12 && !p.song));
+  expect(router.back).not.toHaveBeenCalled();
+  expect(router.replace).not.toHaveBeenCalled();
 });
 
 test('Reset asks first; Cancel keeps everything, and Reset clears the marks and the place, the instrument kept', async () => {

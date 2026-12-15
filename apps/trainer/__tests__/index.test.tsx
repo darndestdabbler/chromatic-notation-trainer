@@ -240,7 +240,7 @@ test("the screen draws the top line, the chips with the gear, the measure, the k
   await renderPractice();
   expect(screen.queryByText(appTitle)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
-  expect(button('Series settings')).toBeTruthy();
+  expect(button('Settings')).toBeTruthy();
   expect(drawnSvg('gear')).toBeDefined();
   // The series' short title on its dropdown, its words and its bars off the screen (session 116).
   expect(screen.getByTestId('series').props.children).toBe('S1 · Whole notes');
@@ -1163,21 +1163,106 @@ test('choosing another instrument while playing pauses, so nothing scheduled wit
   expect(play).not.toHaveBeenCalled();
 });
 
-test("the gear's popup links to Settings and Progress, closing as it goes; About is the app's icon's since session 116", async () => {
+// ---- The settings popup in tabs (session 117, docs/planning/mockups/settings-tabs.svg as the operator approved it) ----
+
+/** The popup's tabs' names, in their order, and the one shown. */
+const tabs = () => {
+  const all = within(screen.getByTestId('tabs')).getAllByRole('tab');
+  return { names: all.map((t) => t.props.accessibilityLabel), shown: all.find((t) => t.props.accessibilityState.selected)?.props.accessibilityLabel };
+};
+const showTab = (name: string) => fireEvent.press(within(screen.getByTestId('tabs')).getByRole('tab', { name }));
+/** The names of the buttons in the popup. */
+const inPopup = () =>
+  within(screen.getByTestId('popup'))
+    .getAllByRole('button')
+    .map((b) => b.props.accessibilityLabel as string);
+
+test("the gear opens the settings popup on General, its large tabs General, Series, Progress and About; each tab shows its groups between rules", async () => {
   await renderPractice();
-  expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
-  for (const [name, path] of [
-    ['Settings', '/settings'],
-    ['Progress', '/progress'],
-  ]) {
-    await press('Series settings');
-    expect(button('Series settings').props.accessibilityState).toMatchObject({ expanded: true });
-    expect(within(screen.getByTestId('popup')).queryByRole('button', { name: 'About' })).toBeNull();
-    await press(name);
-    expect(router.push).toHaveBeenLastCalledWith(path);
-    expect(screen.queryByRole('button', { name })).toBeNull();
-    expect(screen.queryByTestId('popup')).toBeNull();
+  expect(screen.queryByTestId('popup')).toBeNull();
+  await press('Settings');
+  expect(button('Settings').props.accessibilityState).toMatchObject({ expanded: true });
+  expect(screen.getByTestId('popup-title').props.children).toBe('Settings');
+  expect(tabs()).toEqual({ names: ['General', 'Series', 'Progress', 'About'], shown: 'General' });
+  // General: Settings' screen, each group a row of option buttons, the one chosen shown.
+  for (const name of ['Piano', 'Mandolin', 'Touch', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colourblind-safe', 'Notation pack']) {
+    expect(inPopup()).toContain(name);
   }
+  expect(button('Piano').props.accessibilityState).toMatchObject({ selected: true });
+  expect(within(screen.getByTestId('popup')).getAllByTestId('rule')).toHaveLength(4);
+  // Series: Practise, and the program's place.
+  await showTab('Series');
+  expect(tabs().shown).toBe('Series');
+  expect(inPopup()).toEqual(expect.arrayContaining(['Training program', 'À la carte', 'Series and songs: ' + placeLabel(PLACES[0])]));
+  expect(inPopup()).not.toContain('Piano');
+  expect(button('Training program').props.accessibilityState).toMatchObject({ selected: true });
+  // Progress: where you are, the map and Reset.
+  await showTab('Progress');
+  expect(within(screen.getByTestId('popup')).getByText('Series 1 · bar 1 of 8')).toBeTruthy();
+  for (const place of PLACES) expect(inPopup()).toContain(placeLabel(place));
+  expect(inPopup()).toContain('Reset progress');
+  // About: the icon large and the About page's words.
+  await showTab('About');
+  expect(drawnSvg('about-icon')!.xml).toBe(appIconSvg());
+  expect(within(screen.getByTestId('popup')).getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
+  expect(router.push).not.toHaveBeenCalled();
+});
+
+test('a choice is stored at once and shown chosen with the popup still open, and two choices are made in one visit', async () => {
+  await renderPractice();
+  await press('Settings');
+  await press('Mandolin');
+  expect(settings.get().instrument).toBe('mandolin');
+  expect(screen.getByTestId('popup')).toBeTruthy();
+  expect(button('Mandolin').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Piano').props.accessibilityState).toMatchObject({ selected: false });
+  // The screen follows it beneath.
+  expect(button('Instrument: Mandolin')).toBeTruthy();
+  await press('Two beats');
+  expect(settings.get()).toMatchObject({ instrument: 'mandolin', leadIn: 'two' });
+  expect(button('Two beats').props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.getByTestId('popup')).toBeTruthy();
+  // One on another tab in the same visit.
+  await showTab('Series');
+  await press('À la carte');
+  expect(settings.get().mode).toBe('a-la-carte');
+  expect(button('À la carte').props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.getByTestId('popup')).toBeTruthy();
+});
+
+test('the popup closes by its ✕, by a press outside it or by the gear, and opens again on the tab last shown', async () => {
+  await renderPractice();
+  for (const close of ['Close', 'Close the settings', 'Settings']) {
+    await press('Settings');
+    expect(screen.getByTestId('popup')).toBeTruthy();
+    await press(close);
+    expect(screen.queryByTestId('popup')).toBeNull();
+    expect(button('Settings').props.accessibilityState).toMatchObject({ expanded: false });
+  }
+  await press('Settings');
+  await showTab('Progress');
+  await press('Close');
+  await press('Settings');
+  expect(tabs().shown).toBe('Progress');
+});
+
+test('Notation pack in General opens the pack screen, closing the popup as it goes', async () => {
+  await renderPractice();
+  await press('Settings');
+  await press('Notation pack');
+  expect(router.push).toHaveBeenLastCalledWith('/pack');
+  expect(screen.queryByTestId('popup')).toBeNull();
+});
+
+test('a place pressed on the Progress tab goes there, the popup staying open with it marked', async () => {
+  await renderPractice();
+  await press('Settings');
+  await showTab('Progress');
+  const series2 = placeLabel(PLACES.find((p) => p.series === 2 && !p.song)!);
+  await press(series2);
+  expect(place()).toBe('Series 2 · bar 1 of 8');
+  expect(screen.getByTestId('popup')).toBeTruthy();
+  expect(button(series2).props.accessibilityState).toMatchObject({ selected: true });
 });
 
 // ---- The top line and the chips line (session 116, docs/planning/mockups/top-line-and-chips.svg) -------------------
@@ -1232,10 +1317,10 @@ test('the toggle changes the pass with the music playing on: the other pass from
 
 test('the chips line is the gear, the instrument, Got it and the Metronome on a series; a song adds Key after the instrument', async () => {
   await renderPractice();
-  expect(labelsIn('chips')).toEqual(['Series settings', 'Instrument: Piano', 'Got it', 'Metronome off']);
+  expect(labelsIn('chips')).toEqual(['Settings', 'Instrument: Piano', 'Got it', 'Metronome off']);
   await screen.unmount();
   await renderSong();
-  expect(labelsIn('chips')).toEqual(['Series settings', 'Instrument: Piano', 'Key: C', 'Got it', 'Metronome off']);
+  expect(labelsIn('chips')).toEqual(['Settings', 'Instrument: Piano', 'Key: C', 'Got it', 'Metronome off']);
 });
 
 test('Got it is a check mark, light grey until the place is marked and blue-green once it is', async () => {
@@ -1264,30 +1349,27 @@ test('the scroll mark shows on the right while the chips overflow, and goes once
   expect(screen.queryByTestId('chips-more')).toBeNull();
 });
 
-test("the app's icon opens the About popup, the icon large and the About page's words in it; its ✕ or a press outside closes it", async () => {
+test("the app's icon opens the settings popup on its About tab (the operator's choice, session 117), the icon large and the About page's words in it", async () => {
   await renderPractice();
-  expect(screen.queryByTestId('about')).toBeNull();
+  expect(screen.queryByTestId('popup')).toBeNull();
   await press('About');
-  const popup = screen.getByTestId('about');
-  expect(within(popup).getByText(appTitle)).toBeTruthy();
+  expect(tabs().shown).toBe('About');
+  const popup = screen.getByTestId('popup');
   expect(within(popup).getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
   const icon = drawnSvg('about-icon')!;
   expect(icon.xml).toBe(appIconSvg());
   expect(icon.width).toBeGreaterThanOrEqual(96);
   expect(button('About').props.accessibilityState).toMatchObject({ expanded: true });
   await press('Close');
-  expect(screen.queryByTestId('about')).toBeNull();
-  await press('About');
-  await press('Close about');
-  expect(screen.queryByTestId('about')).toBeNull();
+  expect(screen.queryByTestId('popup')).toBeNull();
+  expect(button('About').props.accessibilityState).toMatchObject({ expanded: false });
   expect(router.push).not.toHaveBeenCalled();
 });
 
-test("in portrait the gear opens the series' settings as a popup, the program's places under its dropdown; a press outside, its ✕ or a place closes it", async () => {
+test("the Series tab has the program's places under its dropdown; a place chosen goes there and folds the list, the popup staying open", async () => {
   await renderPractice();
-  expect(screen.queryByTestId('popup')).toBeNull();
-  await press('Series settings');
-  expect(screen.getByTestId('popup-title').props.children).toBe('Series settings');
+  await press('Settings');
+  await showTab('Series');
   // The place a dropdown (session 110): the place it is on, the places under it once opened, and closed again.
   const dropdown = 'Series and songs: ' + placeLabel(PLACES[0]);
   expect(button(dropdown).props.accessibilityState).toMatchObject({ expanded: false });
@@ -1297,23 +1379,14 @@ test("in portrait the gear opens the series' settings as a popup, the program's 
   for (const place of PLACES) expect(button(placeLabel(place))).toBeTruthy();
   await press(dropdown);
   expect(screen.queryByRole('button', { name: placeLabel(PLACES[1]) })).toBeNull();
+  // A place chosen goes there and folds the list; the popup stays open, the dropdown showing the place.
+  const series2 = placeLabel(PLACES.find((p) => p.series === 2 && !p.song)!);
   await press(dropdown);
-  // A press outside the popup closes it, and so does its ✕.
-  await press('Close the series settings');
-  expect(screen.queryByTestId('popup')).toBeNull();
-  expect(button('Series settings').props.accessibilityState).toMatchObject({ expanded: false });
-  await press('Series settings');
-  await press('Close');
-  expect(screen.queryByTestId('popup')).toBeNull();
-  // A place chosen goes there and closes it; the gear again closes it too.
-  await press('Series settings');
-  await press(dropdown);
-  await press(placeLabel(PLACES.find((p) => p.series === 2 && !p.song)!));
-  expect(screen.queryByTestId('popup')).toBeNull();
+  await press(series2);
   expect(place()).toBe('Series 2 · bar 1 of 8');
-  await press('Series settings');
-  await press('Series settings');
-  expect(screen.queryByTestId('popup')).toBeNull();
+  expect(screen.getByTestId('popup')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: placeLabel(PLACES[1]) })).toBeNull();
+  expect(button('Series and songs: ' + series2)).toBeTruthy();
 });
 
 test('choosing a la carte in Settings shows the rows, folded, and New on the practice screen', async () => {
@@ -1499,7 +1572,7 @@ async function renderAlaCarte(params = FOUR_EIGHTHS) {
   await renderPractice();
 }
 
-test("a la carte the top line's dropdown shows the notation, its words read with it, and a tap opens the rows; Done folds them", async () => {
+test("a la carte the top line's dropdown shows the notation, its words read with it, and a tap opens the rows on the settings popup's Series tab; ✕ closes it", async () => {
   await renderAlaCarte();
   expect(screen.queryByText(/^Series 1/)).toBeNull();
   expect(screen.getByTestId('series').props.children).toBe('Oval-4-369');
@@ -1511,20 +1584,26 @@ test("a la carte the top line's dropdown shows the notation, its words read with
   }
   expect(button('Beamed eighths').props.accessibilityState).toMatchObject({ selected: true });
   expect(screen.getByText('= one 2/4 bar')).toBeTruthy();
-  await press('Fold the rows');
+  expect(tabs().shown).toBe('Series');
+  expect(button(/^Exercise: /).props.accessibilityState).toMatchObject({ expanded: true });
+  // Done is gone (session 117): the popup stays open after a choice, and its ✕ closes it.
+  expect(screen.queryByRole('button', { name: 'Fold the rows' })).toBeNull();
+  await press('Close');
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   expect(button(/^Exercise: /)).toBeTruthy();
 });
 
-test("a la carte in portrait the gear opens the exercise's rows in the popup with the app's links, and Done closes it; no Change button", async () => {
+test("a la carte the gear's Series tab has Practise, then the exercise's rows, each a group between rules; no Change button", async () => {
   await renderAlaCarte();
   expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
-  await press('Series settings');
-  expect(screen.getByTestId('popup-title').props.children).toBe('Exercise');
+  await press('Settings');
+  await showTab('Series');
+  expect(button('À la carte').props.accessibilityState).toMatchObject({ selected: true });
   expect(button('Beamed eighths')).toBeTruthy();
-  expect(button('Settings')).toBeTruthy();
-  await press('Fold the rows');
+  // Practise, Notation, Sequence, Rhythm and Note count.
+  expect(within(screen.getByTestId('popup')).getAllByTestId('rule')).toHaveLength(4);
+  await press('Close');
   expect(screen.queryByTestId('popup')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   await act(() => settings.update({ mode: 'program' }));
@@ -2003,7 +2082,7 @@ test("a la carte the sequence row offers each beginner key's scale and random no
   expect(settings.get().alaCarte).toMatchObject({ pitchDomain: 'chromatic', sequenceType: 'chromatic' });
   expect(place()).toBe('Bar 1 of 12');
   await press('F major random');
-  await press('Fold the rows');
+  await press('Close');
   expect(button('Exercise: Oval-4-369, F major random · 4 beamed eighths')).toBeTruthy();
 });
 
@@ -2476,17 +2555,17 @@ test('on a 640 by 360 phone every control of the portrait screen is there, the t
   await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ series: 7, group: 0 }));
     await renderPractice();
-    for (const name of ['Menu', 'Instrument: Piano', /^Metronome (on|off)$/, /^Place: /, 'Got it', /^Passes: /, 'Back', 'Play', 'Next', /^Speed /]) {
+    for (const name of ['Settings', 'Instrument: Piano', /^Metronome (on|off)$/, /^Place: /, 'Got it', /^Passes: /, 'Back', 'Play', 'Next', /^Speed /]) {
       expect(button(name)).toBeTruthy();
     }
-    // One line of 40 (session 116, frame 7): the icon, the series and the toggle, then the gear (the menu), the
+    // One line of 40 (session 116, frame 7): the icon, the series and the toggle, then the gear (the settings), the
     // instrument, Got it and the Metronome.
     expect(labelsIn('top-bar')).toEqual([
       'About',
       'Place: Series 7 · bars 1–2 of 2',
       'Listen',
       'Your turn',
-      'Menu',
+      'Settings',
       'Instrument: Piano',
       'Got it',
       'Metronome off',
@@ -2499,23 +2578,27 @@ test('on a 640 by 360 phone every control of the portrait screen is there, the t
     const column = boxAround('Play', transport.width)!;
     expect(column).toBeTruthy();
     for (const name of [/^Passes: /, 'Back', 'Next', /^Speed /]) expect(boxAround(name, transport.width)).toBe(column);
-    expect(boxAround('Menu', transport.width)).toBeUndefined();
+    expect(boxAround('Settings', transport.width)).toBeUndefined();
     expect(StyleSheet.flatten(column.parent!.props.style)).toMatchObject({ flexDirection: 'row' });
     expect(column.parent!.children.at(-1)).toBe(column);
-    // The menu opens in the sheet.
-    await press('Menu');
-    expect(button('Settings')).toBeTruthy();
+    // The gear opens the settings popup, its tabs and ✕ on one line (session 117), and no sheet.
+    await press('Settings');
+    expect(tabs().shown).toBe('General');
+    expect(screen.queryByTestId('popup-title')).toBeNull();
+    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(button('Mandolin')).toBeTruthy();
     await screen.unmount();
     // A song's Key.
     await act(() => settings.update({ series: 3, song: SONG, group: 0 }));
     await renderPractice();
     expect(button(/^Key: /)).toBeTruthy();
     await screen.unmount();
-    // À la carte's New, and its dropdown, which opens the rows; no Change chip since session 116.
+    // À la carte's New, and its dropdown, which opens the rows on the popup's Series tab; no Change chip since session 116.
     await renderAlaCarte();
     expect(button('New')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
     await press(/^Exercise: /);
+    expect(tabs().shown).toBe('Series');
     expect(screen.getByText('Note count')).toBeTruthy();
   });
 });
@@ -2533,12 +2616,11 @@ function sheetTitle() {
   return screen.getByTestId('sheet-title').props.children;
 }
 
-test("on a 640 by 360 phone the Menu, the instrument, the place and à la carte's dropdown each open the sheet at the right, its title on it, and its ✕ closes it", async () => {
+test("on a 640 by 360 phone the instrument and the place each open the sheet at the right, its title on it, and its ✕ closes it; the settings are the popup's", async () => {
   await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ series: 5, group: 2 }));
     await renderPractice();
     const opens: [string | RegExp, string, string][] = [
-      ['Menu', 'Menu', 'Settings'],
       ['Instrument: Piano', 'Instrument', 'Mandolin'],
       [/^Place: /, 'Places', seriesPlace(12)],
     ];
@@ -2553,27 +2635,30 @@ test("on a 640 by 360 phone the Menu, the instrument, the place and à la carte'
     }
     // The places open in the sheet, not over the screen as in portrait.
     expect(screen.queryByRole('button', { name: 'Close the places' })).toBeNull();
-    // One at a time: the instrument, opened with the menu open, takes the menu's place.
-    await press('Menu');
+    // One at a time: the settings popup, opened with the instruments open, takes their place; the gear closes it.
     await press('Instrument: Piano');
-    expect(sheetTitle()).toBe('Instrument');
-    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+    await press('Settings');
+    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(screen.getByTestId('popup')).toBeTruthy();
+    await press('Settings');
+    expect(screen.queryByTestId('popup')).toBeNull();
     await screen.unmount();
-    // À la carte's dropdown opens the exercise's rows.
+    // À la carte's dropdown opens the exercise's rows, on the popup's Series tab.
     await renderAlaCarte();
     await press(/^Exercise: /);
-    expect(sheetTitle()).toBe('Exercise');
+    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(tabs().shown).toBe('Series');
     expect(button('Beamed eighths')).toBeTruthy();
     await press('Close');
-    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(screen.queryByTestId('popup')).toBeNull();
   });
 });
 
-test('on a 640 by 360 phone opening the sheet while playing pauses, and closing it by ✕ leaves the place as it was', async () => {
+test('on a 640 by 360 phone opening the sheet or the settings while playing pauses, and closing it by ✕ leaves the place as it was', async () => {
   await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ series: 5, group: 2 }));
     await renderPractice();
-    for (const name of ['Menu', 'Instrument: Piano', /^Place: /]) {
+    for (const name of ['Settings', 'Instrument: Piano', /^Place: /]) {
       await press('Play');
       expect(button('Pause')).toBeTruthy();
       await press(name);
@@ -2595,7 +2680,7 @@ test('on a 640 by 360 phone the scale card, reached by Next, fills the window wi
     let card = title.parent;
     while (card && StyleSheet.flatten(card.props.style)?.width === undefined) card = card.parent;
     expect(StyleSheet.flatten(card!.props.style).width).toBe(LANDSCAPE.width - 2 * 16);
-    for (const name of ['Menu', 'Play', 'Back', /^Passes: /, /^Speed /]) {
+    for (const name of ['Settings', 'Play', 'Back', /^Passes: /, /^Speed /]) {
       expect(screen.queryByRole('button', { name })).toBeNull();
     }
     await press('Start series 8');
@@ -2857,9 +2942,8 @@ test("a la carte the rhythm row offers the later series' rhythm types: each draw
     expect(button('Fewer notes').props.accessibilityState).toMatchObject({ disabled: true });
     expect(button('More notes').props.accessibilityState).toMatchObject({ disabled: true });
     expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
-    // Folded, the banner's words name the rhythm type.
-    await press('Fold the rows');
-    await press(`Exercise: Oval-4-369, ${paramsInWords(params)}`);
+    // The top line's dropdown, under the popup, names the rhythm type.
+    expect(button(`Exercise: Oval-4-369, ${paramsInWords(params)}`)).toBeTruthy();
   }
   expect(paramsInWords(settings.get().alaCarte)).toMatch(/syncopation$/);
   await press('Quarter');
@@ -3056,7 +3140,7 @@ test('in portrait the chips are on one line under the top line, scrolling sidewa
     const chips = screen.getByTestId('chips');
     expect(chips.props.horizontal).toBe(true);
     const [gear, instrument, key, ...rest] = labelsIn('chips');
-    expect([gear, instrument, rest]).toEqual(['Series settings', 'Instrument: Piano', ['Got it', 'Metronome off']]);
+    expect([gear, instrument, rest]).toEqual(['Settings', 'Instrument: Piano', ['Got it', 'Metronome off']]);
     expect(key).toMatch(/^Key: /);
     // The place is the top line's, the song's title on its dropdown.
     expect(within(chips).queryByRole('button', { name: /^Place: / })).toBeNull();
@@ -3294,9 +3378,9 @@ test("Touch sounds and preloads the piano's bank", async () => {
   expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
 });
 
-test("in portrait Touch's faces are offered in the gear's popup with Touch chosen, not in the instrument list, and each redraws the NoteComb", async () => {
+test("in portrait Touch's faces are offered on the settings popup's General tab with Touch chosen, not in the instrument list, and each redraws the NoteComb", async () => {
   await renderPractice();
-  await press('Series settings');
+  await press('Settings');
   expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
   await press('Close');
   await press('Instrument: Piano');
@@ -3315,27 +3399,28 @@ test("in portrait Touch's faces are offered in the gear's popup with Touch chose
     ['Large heads', (svg) => !svg.includes('class="colour"') && !svg.includes('class="line"')],
     ['Heads on a staff', (svg) => svg.includes('class="line"') && !svg.includes('class="colour"')],
   ];
+  // Each chosen in one visit (session 117): the popup stays open, the face shown chosen and drawn beneath.
+  await press('Settings');
   for (const [name, drawn] of faces) {
-    await press('Series settings');
     await press(name);
-    // A choice closes the popup.
-    expect(screen.queryByTestId('popup')).toBeNull();
-    expect(drawn(xml())).toBe(true);
-    await press('Series settings');
+    expect(screen.getByTestId('popup')).toBeTruthy();
     expect(button(name).props.accessibilityState).toMatchObject({ selected: true });
-    await press('Close');
+    expect(drawn(xml())).toBe(true);
   }
+  await press('Close');
   expect(settings.get().touchFace).toBe('staff');
 });
 
-test("on a 640 by 360 phone Touch's faces are still chosen in the sheet", async () => {
+test("on a 640 by 360 phone Touch's faces are chosen on the settings popup's General tab, not in the instrument sheet", async () => {
   await onWindow(LANDSCAPE, async () => {
     await act(() => settings.update({ instrument: 'touch', series: 5, group: 2 }));
     await renderPractice();
     await press('Instrument: Touch');
     expect(sheetTitle()).toBe('Instrument');
+    expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
+    await press('Settings');
     await press('Letters');
-    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(screen.getByTestId('popup')).toBeTruthy();
     expect(settings.get().touchFace).toBe('letters');
   });
 });
@@ -3604,11 +3689,11 @@ const OCTAVE_ROW = /^Octave: /;
 const STRIKE_ROW = 'Strike (like a piano, one note at a time)';
 const PLUCK_STRUM_ROW = 'Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)';
 
-test("with Touch chosen the gear's popup offers the two modes, Strike and Pluck/Strum, each with what it is like, and keeps the one chosen; no octave row, and the instrument list offers neither", async () => {
+test("with Touch chosen the settings popup offers the two modes, Strike and Pluck/Strum, each with what it is like, and keeps the one chosen; no octave row, and the instrument list offers neither", async () => {
   await renderPractice();
   await press('Instrument: Piano');
   await press('Touch');
-  await press('Series settings');
+  await press('Settings');
   expect(button('Letters')).toBeTruthy();
   expect(button('Buttons: All')).toBeTruthy();
   expect(button('Adaptive rhythm')).toBeTruthy();
@@ -3616,9 +3701,10 @@ test("with Touch chosen the gear's popup offers the two modes, Strike and Pluck/
   expect(screen.queryByRole('button', { name: OCTAVE_ROW })).toBeNull();
   await press(PLUCK_STRUM_ROW);
   expect(settings.get().touchMode).toBe('guitar');
-  await press('Series settings');
   await press(STRIKE_ROW);
   expect(settings.get().touchMode).toBe('piano');
+  expect(button(STRIKE_ROW).props.accessibilityState).toMatchObject({ selected: true });
+  await press('Close');
   await press('Instrument: Touch');
   expect(screen.queryByRole('button', { name: MODE_ROW })).toBeNull();
   expect(screen.queryByRole('button', { name: OCTAVE_ROW })).toBeNull();
@@ -3856,20 +3942,19 @@ async function buttonsAt(touchButtons: TouchButtons, at: (next: number) => Promi
   });
 }
 
-test("the buttons' three settings are offered in the gear's popup with Touch chosen, All at first, and the one chosen is kept", async () => {
+test("the buttons' three settings are offered in the settings popup with Touch chosen, All at first, and the one chosen is kept", async () => {
   const names = ['All', 'In the key', 'Next note marked'].map((n) => `Buttons: ${n}`);
   await renderPractice();
-  await press('Series settings');
+  await press('Settings');
   expect(screen.queryByRole('button', { name: names[1] })).toBeNull();
   await press('Close');
   await press('Instrument: Piano');
   await press('Touch');
-  await press('Series settings');
+  await press('Settings');
   expect(screen.getAllByRole('button', { name: /^Buttons: / }).map((b) => b.props.accessibilityLabel)).toEqual(names);
   for (const name of names) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === names[0] });
   await press(names[2]);
   expect(settings.get().touchButtons).toBe('marked');
-  await press('Series settings');
   expect(button(names[2]).props.accessibilityState).toMatchObject({ selected: true });
   // The mode stays as it was: each is chosen by itself.
   expect(settings.get().touchMode).toBe('piano');
@@ -3964,17 +4049,17 @@ const litHead = () => {
 
 test('the rhythm is offered with Touch alone, Fixed at first, and the one chosen is kept', async () => {
   await renderPractice();
-  await press('Series settings');
+  await press('Settings');
   for (const name of RHYTHM_NAMES) expect(screen.queryByRole('button', { name })).toBeNull();
   await press('Close');
   await press('Instrument: Piano');
   await press('Mandolin');
-  await press('Series settings');
+  await press('Settings');
   for (const name of RHYTHM_NAMES) expect(screen.queryByRole('button', { name })).toBeNull();
   await press('Close');
   await press('Instrument: Mandolin');
   await press('Touch');
-  await press('Series settings');
+  await press('Settings');
   for (const name of RHYTHM_NAMES) expect(button(name).props.accessibilityState).toMatchObject({ selected: name === RHYTHM_NAMES[0] });
   await press('Adaptive rhythm');
   expect(settings.get().touchRhythm).toBe('adaptive');

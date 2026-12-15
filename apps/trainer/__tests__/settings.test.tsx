@@ -17,8 +17,9 @@ afterEach(async () => {
 
 test('the settings screen shows the defaults', async () => {
   await render(<SettingsScreen />);
-  expect(screen.getByText('1x')).toBeTruthy();
-  expect(screen.getByLabelText('Colourblind-safe palette').props.value).toBe(false);
+  expect(button('Speed 1x').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Standard').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Colourblind-safe').props.accessibilityState).toMatchObject({ selected: false });
   expect(screen.queryByText('Half speed first')).toBeNull();
   expect(screen.queryByLabelText('Half speed first')).toBeNull();
   expect(screen.queryByLabelText('Metronome')).toBeNull();
@@ -80,19 +81,48 @@ test('the notation pack button opens the pack screen', async () => {
   expect(router.push).toHaveBeenCalledWith('/pack');
 });
 
-test('the speed slider sets and keeps the speed', async () => {
+// Session 117: the speed's slider and the palette's switch are each a row of option buttons.
+test('the speed buttons set and keep the speed, every speed offered, the one chosen shown', async () => {
   await render(<SettingsScreen />);
-  await fireEvent(screen.getByLabelText('Speed'), 'valueChange', 1);
-  expect(screen.getByText('0.5x')).toBeTruthy();
+  const speeds = screen.getAllByRole('button', { name: /^Speed / }).map((b) => b.props.accessibilityLabel);
+  expect(speeds).toEqual(['Speed 0.25x', 'Speed 0.5x', 'Speed 0.75x', 'Speed 1x', 'Speed 1.25x', 'Speed 1.5x', 'Speed 2x']);
+  await fireEvent.press(button('Speed 0.5x'));
+  expect(button('Speed 0.5x').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Speed 1x').props.accessibilityState).toMatchObject({ selected: false });
   expect(settings.get().speed).toBe(0.5);
-  expect(JSON.parse((await AsyncStorage.getItem('settings'))!).speed).toBe(0.5);
+  expect((await kept()).speed).toBe(0.5);
 });
 
-test('the switch sets and keeps the palette', async () => {
+test('the palette buttons set and keep the palette: Colourblind-safe, then Standard', async () => {
   await render(<SettingsScreen />);
-  await fireEvent(screen.getByLabelText('Colourblind-safe palette'), 'valueChange', true);
-  expect(screen.getByLabelText('Colourblind-safe palette').props.value).toBe(true);
-  expect(JSON.parse((await AsyncStorage.getItem('settings'))!)).toMatchObject({ colourblindSafe: true });
+  await fireEvent.press(button('Colourblind-safe'));
+  expect(button('Colourblind-safe').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Standard').props.accessibilityState).toMatchObject({ selected: false });
+  expect(await kept()).toMatchObject({ colourblindSafe: true });
+  await fireEvent.press(button('Standard'));
+  expect(await kept()).toMatchObject({ colourblindSafe: false });
+});
+
+test("with Touch chosen its face, how it plays, its buttons and its rhythm are offered, each kept; without it, none", async () => {
+  await render(<SettingsScreen />);
+  expect(screen.queryByRole('button', { name: 'Letters' })).toBeNull();
+  await fireEvent.press(button('Touch'));
+  for (const [name, key, value] of [
+    ['Letters', 'touchFace', 'letters'],
+    ['Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)', 'touchMode', 'guitar'],
+    ['Buttons: In the key', 'touchButtons', 'key'],
+    ['Adaptive rhythm', 'touchRhythm', 'adaptive'],
+  ] as const) {
+    await fireEvent.press(button(name));
+    expect(button(name).props.accessibilityState).toMatchObject({ selected: true });
+    expect((await kept())[key]).toBe(value);
+  }
+});
+
+test('the groups are between horizontal rules, one fewer than the groups', async () => {
+  await render(<SettingsScreen />);
+  // Practise, Instrument, Speed, Lead-in, Palette and Notation pack.
+  expect(screen.getAllByTestId('rule')).toHaveLength(5);
 });
 
 /** A host element of the rendered tree: its props and its children. */
@@ -120,11 +150,9 @@ test('on a 640 by 360 window the settings scroll, every setting on them and no w
     await render(<SettingsScreen />);
     const scroll = screen.getByTestId('settings-screen');
     expect(scroll.props.horizontal).toBeFalsy();
-    for (const name of ['Training program', 'À la carte', 'Piano', 'Mandolin', 'Full bar', 'Two beats', 'Notation pack']) {
+    for (const name of ['Training program', 'À la carte', 'Piano', 'Mandolin', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colourblind-safe', 'Notation pack']) {
       expect(within(scroll).getByRole('button', { name })).toBeTruthy();
     }
-    expect(within(scroll).getByLabelText('Speed')).toBeTruthy();
-    expect(within(scroll).getByLabelText('Colourblind-safe palette')).toBeTruthy();
     for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
   });
 });

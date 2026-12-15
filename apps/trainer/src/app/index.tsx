@@ -1,5 +1,4 @@
 import {
-  appTitle,
   barTime,
   cardBefore,
   colourblindSafe,
@@ -34,7 +33,6 @@ import {
   type PitchRange,
   type Place,
   type Rhythm,
-  type TouchFace,
 } from '@cnt/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
@@ -105,13 +103,16 @@ import {
   playedRange,
   settings,
   TOUCH,
-  TOUCH_BUTTONS,
-  TOUCH_MODES,
-  TOUCH_RHYTHMS,
   useSettings,
 } from '@/settings/settingsStore';
 
 import { AboutText } from './about';
+import { ProgressGroups } from './progress';
+import { GeneralGroups, Groups, OptionGroup, PractiseGroup } from './settings';
+
+/** The settings popup's tabs (session 117, the operator's order), General shown first. */
+const TABS = ['General', 'Series', 'Progress', 'About'] as const;
+type Tab = (typeof TABS)[number];
 
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
@@ -205,12 +206,6 @@ const RHYTHM_TYPES: [ExerciseParams['rhythmType'], string][] = [
   ['sixteenths', 'Sixteenths'],
   ['syncopated', 'Syncopation'],
 ];
-/** The touch instrument's faces, each with its name in the instrument list. */
-const TOUCH_FACES: [TouchFace, string][] = [
-  ['staff', 'Heads on a staff'],
-  ['letters', 'Letters'],
-  ['heads', 'Large heads'],
-];
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
@@ -259,8 +254,10 @@ export default function PracticeScreen() {
       staff,
     }),
   );
+  /** Whether the settings popup is open (session 117), from the gear, the app's icon or à la carte's dropdown. */
   const [menuOpen, setMenuOpen] = useState(false);
-  const [rowsOpen, setRowsOpen] = useState(false);
+  /** The popup's tab: General at first, then the one last shown. */
+  const [tab, setTab] = useState<Tab>('General');
   const [choosingInstrument, setChoosingInstrument] = useState(false);
   /** Whether the program's places are open, from the strip's place. */
   const [choosingPlace, setChoosingPlace] = useState(false);
@@ -279,10 +276,8 @@ export default function PracticeScreen() {
   const [digit, setDigit] = useState<{ count: number; since: number } | null>(null);
   /** Whether a pull has sounded since the screen opened: until then Pluck/Strum's instruction says how to play it. */
   const [pulledOnce, setPulledOnce] = useState(false);
-  /** Whether the gear's popup has the program's places open under its place dropdown (session 110). */
+  /** Whether the popup's Series tab has the program's places open under its place dropdown (session 110). */
   const [placesShown, setPlacesShown] = useState(false);
-  /** Whether the About popup is open, from the app's icon (session 116). */
-  const [aboutOpen, setAboutOpen] = useState(false);
   /** A loop's next pass, its sounds started a pass ahead by the pass before, so it begins on the beat that one ends on. */
   const ahead = useRef<{ pass: number; start: number; sounds: Cancel[] }>(undefined);
 
@@ -669,7 +664,6 @@ export default function PracticeScreen() {
    * where one comes before it, as Next goes. The song's key and part are kept.
    */
   const goToPlace = (place: Place) => {
-    closeSheet();
     dispatch({ type: 'pause' });
     if (!place.song && cardBefore(place.series, range)) setCard(place.series);
     else {
@@ -694,13 +688,9 @@ export default function PracticeScreen() {
   };
   const nextPasses = PASS_COUNTS[(PASS_COUNTS.indexOf(state.passes) + 1) % PASS_COUNTS.length];
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
-  const open = (path: '/settings' | '/progress') => {
-    closeSheet();
-    router.push(path);
-  };
   /**
-   * Opens the menu, the instruments, the rows or the places by `show`. In landscape they open one at a time in the
-   * sheet, over a stopped screen: opening one pauses and closes any other.
+   * Opens the settings popup, the instruments or the places by `show`. In landscape they open one at a time, over a
+   * stopped screen: opening one pauses and closes any other.
    */
   const openList = (show: () => void) => {
     if (wide) {
@@ -709,51 +699,47 @@ export default function PracticeScreen() {
     }
     show();
   };
-  /** Closes the sheet, whichever is open in it, leaving the place where it was. */
+  /** Closes the sheet or the popup, whichever is open, leaving the place where it was. */
   const closeSheet = () => {
     setMenuOpen(false);
     setChoosingInstrument(false);
-    setRowsOpen(false);
     setChoosingPlace(false);
     setPlacesShown(false);
   };
+  /** Opens the settings popup on the tab given, else on the one last shown. */
+  const openSettings = (on?: Tab) =>
+    openList(() => {
+      if (on) setTab(on);
+      setMenuOpen(true);
+    });
 
   // The screen's parts, laid out as a column in portrait and by the landscape regions in a wide window.
-  // About is the app's icon's popup since session 116: the menu keeps Settings and Progress.
-  const menuList = (
-    <View style={styles.list}>
-      <ListItem label="Settings" onPress={() => open('/settings')} />
-      <ListItem label="Progress" onPress={() => open('/progress')} />
-    </View>
-  );
-  // In landscape the gear, on the one top line, opens the menu in the sheet.
+  // In landscape the gear, on the one top line, opens the settings popup.
   const menuButton = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Menu"
+      accessibilityLabel="Settings"
       accessibilityState={{ expanded: menuOpen }}
-      onPress={() => (menuOpen ? setMenuOpen(false) : openList(() => setMenuOpen(true)))}
+      onPress={() => (menuOpen ? closeSheet() : openSettings())}
       style={[styles.menuButton, wide && styles.compactButton]}>
       <SvgXml testID="gear" xml={GEAR_SVG} width={GEAR_PIXELS} height={GEAR_PIXELS} />
     </Pressable>
   );
-  const openRows = () => openList(() => setRowsOpen(true));
-  const rows = <Rows pack={pack} params={stored.alaCarte} keys={instrument.keys} onFold={closeSheet} />;
-  // The series' title, and its words read with it on the dropdown. À la carte's opens the rows, as the gear does.
+  // The series' title, and its words read with it on the dropdown. À la carte's opens the Series tab's rows.
   const title = song ? song.title : alaCarte ? pack.manifest.name : `Series ${series.id} · ${series.name}`;
   const titleWords = song
     ? `The song after series ${series.id}: play its melody, in ${songKey} major`
     : paramsInWords(alaCarte ? stored.alaCarte : series.params);
   // The short title, on the top line's dropdown and on the one line while playing.
   const shortTitle = song ? song.title : alaCarte ? pack.manifest.name : `S${series.id} · ${series.name}`;
-  // The app's icon, which opens the About popup.
+  // The app's icon, which opens the settings popup on its About tab (session 117, the operator's choice).
   const appIcon = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="About"
       accessibilityHint="Opens about the trainer"
-      accessibilityState={{ expanded: aboutOpen }}
-      onPress={() => openList(() => setAboutOpen(true))}
+      accessibilityState={{ expanded: menuOpen && tab === 'About' }}
+      onPress={() => openSettings('About')}
       style={[styles.iconButton, wide && styles.compactButton]}>
       <SvgXml
         testID="app-icon"
@@ -765,7 +751,7 @@ export default function PracticeScreen() {
   );
   // The series' dropdown in the description's place (session 116): its short title. The bars are off the screen (the
   // operator's choice), read with it as its value. It opens the program's series and songs; à la carte, the pack's
-  // name, which opens the exercise's rows.
+  // name, which opens the exercise's rows on the settings popup's Series tab.
   const seriesDropdown = (
     <Pressable
       testID="series-dropdown"
@@ -773,8 +759,8 @@ export default function PracticeScreen() {
       accessibilityValue={{ text: bar }}
       accessibilityLabel={alaCarte ? `Exercise: ${title}, ${titleWords}` : `Place: ${bar}`}
       accessibilityHint={alaCarte ? "Opens the exercise's rows" : "Opens the program's series and songs"}
-      accessibilityState={{ expanded: alaCarte ? rowsOpen : choosingPlace }}
-      onPress={alaCarte ? openRows : () => openList(() => setChoosingPlace(true))}
+      accessibilityState={{ expanded: alaCarte ? menuOpen && tab === 'Series' : choosingPlace }}
+      onPress={alaCarte ? () => openSettings('Series') : () => openList(() => setChoosingPlace(true))}
       style={[styles.seriesDropdown, wide && styles.seriesCompact]}>
       <Text testID="series" numberOfLines={1} style={styles.seriesText}>
         {shortTitle}
@@ -833,40 +819,7 @@ export default function PracticeScreen() {
   const songChips = song && (
     <Chip label={`Key: ${songKey}`} compact={wide} onPress={() => void settings.update({ songKey: nextKey })} />
   );
-  /** A choice of Touch's: stored, and the list or popup it was made in closed. */
-  const chooseTouch = (change: Parameters<typeof settings.update>[0]) => {
-    closeSheet();
-    void settings.update(change);
-  };
-  // With Touch chosen, its faces, its modes, each with what it is like, the buttons' settings and the rhythms after
-  // them: in portrait in the gear's popup (session 110), in landscape after the instruments in the sheet.
-  const touchList = touch && (
-    <>
-      {TOUCH_FACES.map(([face, name]) => (
-        <ListItem key={face} label={name} selected={face === stored.touchFace} onPress={() => chooseTouch({ touchFace: face })} />
-      ))}
-      {TOUCH_MODES.map((m) => (
-        <ListItem
-          key={m.id}
-          label={`${m.name} (${m.like})`}
-          selected={m.id === stored.touchMode}
-          onPress={() => chooseTouch({ touchMode: m.id })}
-        />
-      ))}
-      {TOUCH_BUTTONS.map((b) => (
-        <ListItem
-          key={b.id}
-          label={`Buttons: ${b.name}`}
-          selected={b.id === stored.touchButtons}
-          onPress={() => chooseTouch({ touchButtons: b.id })}
-        />
-      ))}
-      {TOUCH_RHYTHMS.map((r) => (
-        <ListItem key={r.id} label={r.name} selected={r.id === stored.touchRhythm} onPress={() => chooseTouch({ touchRhythm: r.id })} />
-      ))}
-    </>
-  );
-  // The instruments and Touch; in landscape, with Touch chosen, Touch's own choices after them.
+  // The instruments and Touch; Touch's own choices are the settings popup's General tab's (session 117).
   const instrumentList = choosingInstrument && (
     <View style={styles.list}>
       {CHOICES.map((i) => (
@@ -880,7 +833,6 @@ export default function PracticeScreen() {
           }}
         />
       ))}
-      {wide && touchList}
     </View>
   );
   const scaleCard = card !== undefined && (
@@ -1095,7 +1047,12 @@ export default function PracticeScreen() {
       label={placeLabel(place)}
       selected={place.series === state.series && (place.song ?? null) === (state.song ?? null)}
       marked={isGotIt(stored.gotIt, place)}
-      onPress={() => goToPlace(place)}
+      onPress={() => {
+        // The list folds, and the popup it may be in stays open.
+        setChoosingPlace(false);
+        setPlacesShown(false);
+        goToPlace(place);
+      }}
     />
   ));
   // In portrait the places open over the screen; a press outside the list closes it. In landscape they open in the sheet.
@@ -1114,25 +1071,100 @@ export default function PracticeScreen() {
       </View>
     </Modal>
   );
-  // The About popup from the app's icon (session 116): the icon large enough to show the mortarboard and its tassels,
-  // beamed notes, then the About page's words, scrolling. Its ✕ or a press outside closes it.
-  const closeAbout = () => setAboutOpen(false);
-  const about = (
-    <Modal transparent visible={aboutOpen} animationType="none" onRequestClose={closeAbout}>
+  // The settings popup (session 117, docs/planning/mockups/settings-tabs.svg as the operator approved it): large tabs,
+  // General, Series, Progress and About, each its groups of option buttons between rules. A choice is stored at once
+  // and shown chosen, the popup staying open; its ✕, a press outside it or the back button closes it. In portrait the
+  // title and ✕ head the tabs; in landscape the tabs and ✕ share one line.
+  const current = PLACES.find((p) => p.series === state.series && (p.song ?? null) === (state.song ?? null));
+  const placeGroup = (
+    <OptionGroup label="Place" under={`${bar} · ${titleWords}`}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Series and songs: ${current ? placeLabel(current) : bar}`}
+        accessibilityState={{ expanded: placesShown }}
+        onPress={() => setPlacesShown(!placesShown)}
+        style={styles.dropdown}>
+        <Text numberOfLines={1} style={[styles.listText, styles.dropdownText]}>
+          {current ? placeLabel(current) : bar}
+        </Text>
+        <Text style={styles.listText}>▾</Text>
+      </Pressable>
+      {placesShown && <View style={styles.popupList}>{placeList}</View>}
+    </OptionGroup>
+  );
+  const tabBody =
+    tab === 'General' ? (
+      <GeneralGroups onLeave={closeSheet} />
+    ) : tab === 'Series' ? (
+      <Groups>
+        <PractiseGroup />
+        {alaCarte ? rowGroups(pack, stored.alaCarte, instrument.keys, closeSheet) : placeGroup}
+      </Groups>
+    ) : tab === 'Progress' ? (
+      <ProgressGroups onGo={goToPlace} />
+    ) : (
+      // The icon large enough to show the mortarboard and its tassels, beamed notes, then the About page's words.
+      <View style={styles.aboutBody}>
+        <View style={styles.aboutIcon}>
+          <SvgXml testID="about-icon" xml={APP_ICON_SVG} width={ABOUT_ICON_PIXELS} height={ABOUT_ICON_PIXELS} />
+        </View>
+        <AboutText />
+      </View>
+    );
+  const tabBar = (
+    <View testID="tabs" accessibilityRole="tablist" style={[styles.tabs, wide && styles.tabsWide]}>
+      {TABS.map((t) => (
+        <Pressable
+          key={t}
+          accessibilityRole="tab"
+          accessibilityLabel={t}
+          accessibilityState={{ selected: t === tab }}
+          onPress={() => setTab(t)}
+          style={[styles.tab, t === tab && styles.tabOn]}>
+          <Text style={[styles.tabText, t === tab && styles.tabTextOn]}>{t}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+  const closePopup = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={closeSheet} style={styles.sheetClose}>
+      <Text style={styles.glyph}>✕</Text>
+    </Pressable>
+  );
+  const popup = (
+    <Modal transparent visible={menuOpen} animationType="none" onRequestClose={closeSheet}>
       <View style={styles.overlay}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close about" onPress={closeAbout} style={StyleSheet.absoluteFill} />
-        <View testID="about" style={[styles.places, { width: Math.min(windowSize.width, COLUMN_PIXELS) - 2 * PAD }]}>
-          <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>{appTitle}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={closeAbout} style={styles.sheetClose}>
-              <Text style={styles.glyph}>✕</Text>
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={styles.aboutBody}>
-            <View style={styles.aboutIcon}>
-              <SvgXml testID="about-icon" xml={APP_ICON_SVG} width={ABOUT_ICON_PIXELS} height={ABOUT_ICON_PIXELS} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close the settings"
+          onPress={closeSheet}
+          style={StyleSheet.absoluteFill}
+        />
+        <View
+          testID="popup"
+          style={[
+            styles.popup,
+            { width: wide ? windowSize.width - 3 * PAD : Math.min(windowSize.width, COLUMN_PIXELS) - 2 * PAD },
+            wide && styles.popupWide,
+          ]}>
+          {wide ? (
+            <View style={styles.popupHeader}>
+              {tabBar}
+              {closePopup}
             </View>
-            <AboutText />
+          ) : (
+            <>
+              <View style={styles.sheetHeader}>
+                <Text testID="popup-title" style={styles.popupTitle}>
+                  Settings
+                </Text>
+                {closePopup}
+              </View>
+              {tabBar}
+            </>
+          )}
+          <ScrollView testID={`tab-${tab.toLowerCase()}`} contentContainerStyle={styles.tabBody}>
+            {tabBody}
           </ScrollView>
         </View>
       </View>
@@ -1141,16 +1173,12 @@ export default function PracticeScreen() {
 
   if (regions) {
     const { topBar, staff, instrument: strip, transport: side } = regions;
-    // The one sheet and what is open in it: the menu, the instruments, the exercise's rows or the program's places.
-    const [sheetTitle, sheetBody] = menuOpen
-      ? ['Menu', menuList]
-      : choosingInstrument
-        ? ['Instrument', instrumentList]
-        : alaCarte && rowsOpen
-          ? ['Exercise', rows]
-          : choosingPlace
-            ? ['Places', placeList]
-            : [undefined, undefined];
+    // The one sheet and what is open in it: the instruments or the program's places. The settings are the popup's.
+    const [sheetTitle, sheetBody] = choosingInstrument
+      ? ['Instrument', instrumentList]
+      : choosingPlace
+        ? ['Places', placeList]
+        : [undefined, undefined];
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.wide} onLayout={(e) => setView(e.nativeEvent.layout)}>
@@ -1205,14 +1233,11 @@ export default function PracticeScreen() {
           )}
         </View>
         {places}
-        {about}
+        {popup}
       </SafeAreaView>
     );
   }
 
-  // The series' settings in portrait (session 99), a popup over the screen from the gear: à la carte the exercise's
-  // rows, in the program its places, and under them the app's Settings, Progress and About. A press outside closes it.
-  const popupOpen = menuOpen || (alaCarte && rowsOpen);
   // The top line (session 116): the app's icon, the series' dropdown in the description's place, and the toggle.
   const topLine = (
     <View testID="top-line" style={styles.topLine}>
@@ -1221,67 +1246,16 @@ export default function PracticeScreen() {
       {passToggle}
     </View>
   );
-  // The gear, first on the chips line, opens the series' settings.
+  // The gear, first on the chips line, opens the settings popup.
   const gear = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Series settings"
-      accessibilityState={{ expanded: popupOpen }}
-      onPress={() => (popupOpen ? closeSheet() : setMenuOpen(true))}
+      accessibilityLabel="Settings"
+      accessibilityState={{ expanded: menuOpen }}
+      onPress={() => (menuOpen ? closeSheet() : openSettings())}
       style={styles.chipIcon}>
       <SvgXml testID="gear" xml={GEAR_SVG} width={GEAR_PIXELS} height={GEAR_PIXELS} />
     </Pressable>
-  );
-  // The program's place in the popup (session 110): a dropdown of its series and songs, the place it is on shown.
-  const current = PLACES.find((p) => p.series === state.series && (p.song ?? null) === (state.song ?? null));
-  const placeDropdown = (
-    <>
-      <Text style={styles.popupLabel}>Place</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Series and songs: ${current ? placeLabel(current) : bar}`}
-        accessibilityState={{ expanded: placesShown }}
-        onPress={() => setPlacesShown(!placesShown)}
-        style={styles.dropdown}>
-        <Text numberOfLines={1} style={[styles.listText, styles.dropdownText]}>
-          {current ? placeLabel(current) : bar}
-        </Text>
-        <Text style={styles.listText}>▾</Text>
-      </Pressable>
-      {placesShown && <View style={styles.list}>{placeList}</View>}
-    </>
-  );
-  const popup = (
-    <Modal transparent visible={popupOpen && !wide} animationType="none" onRequestClose={closeSheet}>
-      <View style={styles.overlay}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close the series settings"
-          onPress={closeSheet}
-          style={StyleSheet.absoluteFill}
-        />
-        <View testID="popup" style={[styles.places, { width: Math.min(column, COLUMN_PIXELS) - 2 * PAD }]}>
-          <View style={styles.sheetHeader}>
-            <Text testID="popup-title" style={styles.sheetTitle}>
-              {alaCarte ? 'Exercise' : 'Series settings'}
-            </Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={closeSheet} style={styles.sheetClose}>
-              <Text style={styles.glyph}>✕</Text>
-            </Pressable>
-          </View>
-          <ScrollView>
-            {alaCarte ? rows : placeDropdown}
-            {touchList && (
-              <>
-                <Text style={styles.popupLabel}>Touch</Text>
-                <View style={styles.list}>{touchList}</View>
-              </>
-            )}
-            {menuList}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
   );
 
   return (
@@ -1338,7 +1312,6 @@ export default function PracticeScreen() {
       </ScrollView>
       {places}
       {popup}
-      {about}
     </SafeAreaView>
   );
 }
@@ -1466,23 +1439,13 @@ function PresentRound({
 }
 
 /**
- * The à la carte rows (the mockup's frame 2): the notation, the sequence, the
- * rhythm and the note count with the bar it makes. The rhythm is a note value,
- * every note of the bar alike, or one of the later series' rhythm types, a 4/4
- * bar whose note count is fixed. Each change is stored, and the screen follows it.
+ * The à la carte rows, the settings popup's Series tab's groups (session 117): the notation, the sequence, the rhythm
+ * and the note count with the bar it makes. The rhythm is a note value, every note of the bar alike, or one of the
+ * later series' rhythm types, a 4/4 bar whose note count is fixed. Each change is stored, and the screen follows it.
+ * `keys` are the instrument's beginner keys, each offering its scale and random notes from it; `onLeave` is called as
+ * the pack screen is opened.
  */
-function Rows({
-  pack,
-  params,
-  keys,
-  onFold,
-}: {
-  pack: Pack;
-  params: ExerciseParams;
-  /** The instrument's beginner keys, each offering its scale and random notes from it. */
-  keys: string[];
-  onFold: () => void;
-}) {
+function rowGroups(pack: Pack, params: ExerciseParams, keys: string[], onLeave: () => void): ReactNode[] {
   const change = (next: Partial<ExerciseParams>) => void settings.update({ alaCarte: { ...params, ...next } });
   const count = params.notesPerMeasure;
   // Every note of the bar alike: the note count may change.
@@ -1491,75 +1454,78 @@ function Rows({
   const time = barTime(count, base);
   // The bundled packs, and the current one when it was loaded from a URL.
   const choices = BUNDLED_PACKS.some((p) => p.url === pack.url) ? BUNDLED_PACKS : [...BUNDLED_PACKS, pack];
-  return (
-    <View style={styles.rows}>
-      <Row label="Notation">
-        {choices.map((p) => (
-          <Chip key={p.url} label={p.manifest.name} selected={p.url === pack.url} onPress={() => void packs.choose(p)} />
-        ))}
-        <Chip label="Load from URL" onPress={() => router.push('/pack')} />
-      </Row>
-      <Row label="Sequence">
-        {SEQUENCES.map(([value, label]) => (
-          <Chip
-            key={value}
-            label={label}
-            selected={params.sequenceType === value}
-            onPress={() => change({ pitchDomain: 'chromatic', sequenceType: value })}
-          />
-        ))}
-        {keys.flatMap((key) =>
-          KEY_SEQUENCES.map(([value, words]) => (
-            <Chip
-              key={`${key} ${value}`}
-              label={`${key} major ${words}`}
-              selected={params.sequenceType === value && params.key === key}
-              onPress={() => change({ pitchDomain: 'scale', sequenceType: value, key })}
-            />
-          )),
-        )}
-      </Row>
-      <Row label="Rhythm">
-        {RHYTHMS.map(([value, label]) => (
-          <Chip
-            key={value}
-            label={label}
-            selected={uniform && params.rhythm === value}
-            onPress={() => change({ rhythm: value, rhythmType: 'uniform' })}
-          />
-        ))}
-        {RHYTHM_TYPES.map(([value, label]) => (
-          <Chip
-            key={value}
-            label={label}
-            selected={params.rhythmType === value}
-            onPress={() => change({ notesPerMeasure: 4, rhythm: 'quarter', rhythmType: value })}
-          />
-        ))}
-      </Row>
-      <Row label="Note count">
+  return [
+    <OptionGroup key="notation" label="Notation">
+      {choices.map((p) => (
+        <Chip key={p.url} label={p.manifest.name} selected={p.url === pack.url} onPress={() => void packs.choose(p)} />
+      ))}
+      <Chip
+        label="Load from URL"
+        onPress={() => {
+          onLeave();
+          router.push('/pack');
+        }}
+      />
+    </OptionGroup>,
+    <OptionGroup key="sequence" label="Sequence">
+      {SEQUENCES.map(([value, label]) => (
         <Chip
-          label="−"
-          name="Fewer notes"
-          disabled={!uniform || count <= 1}
-          onPress={() => change({ notesPerMeasure: count - 1 })}
+          key={value}
+          label={label}
+          selected={params.sequenceType === value}
+          onPress={() => change({ pitchDomain: 'chromatic', sequenceType: value })}
         />
-        <Text style={styles.count} accessibilityLabel={`Note count: ${count}`}>
-          {count}
-        </Text>
+      ))}
+      {keys.flatMap((key) =>
+        KEY_SEQUENCES.map(([value, words]) => (
+          <Chip
+            key={`${key} ${value}`}
+            label={`${key} major ${words}`}
+            selected={params.sequenceType === value && params.key === key}
+            onPress={() => change({ pitchDomain: 'scale', sequenceType: value, key })}
+          />
+        )),
+      )}
+    </OptionGroup>,
+    <OptionGroup key="rhythm" label="Rhythm">
+      {RHYTHMS.map(([value, label]) => (
         <Chip
-          label="+"
-          name="More notes"
-          disabled={!uniform || count >= 8}
-          onPress={() => change({ notesPerMeasure: count + 1 })}
+          key={value}
+          label={label}
+          selected={uniform && params.rhythm === value}
+          onPress={() => change({ rhythm: value, rhythmType: 'uniform' })}
         />
-        <Text style={styles.rowNote}>
-          = one {time.beats}/{time.beatUnit} bar
-        </Text>
-      </Row>
-      <Chip label="Done" name="Fold the rows" onPress={onFold} />
-    </View>
-  );
+      ))}
+      {RHYTHM_TYPES.map(([value, label]) => (
+        <Chip
+          key={value}
+          label={label}
+          selected={params.rhythmType === value}
+          onPress={() => change({ notesPerMeasure: 4, rhythm: 'quarter', rhythmType: value })}
+        />
+      ))}
+    </OptionGroup>,
+    <OptionGroup key="count" label="Note count">
+      <Chip
+        label="−"
+        name="Fewer notes"
+        disabled={!uniform || count <= 1}
+        onPress={() => change({ notesPerMeasure: count - 1 })}
+      />
+      <Text style={styles.count} accessibilityLabel={`Note count: ${count}`}>
+        {count}
+      </Text>
+      <Chip
+        label="+"
+        name="More notes"
+        disabled={!uniform || count >= 8}
+        onPress={() => change({ notesPerMeasure: count + 1 })}
+      />
+      <Text style={styles.rowNote}>
+        = one {time.beats}/{time.beatUnit} bar
+      </Text>
+    </OptionGroup>,
+  ];
 }
 
 /** The scale card's tonic, the scale's first note. */
@@ -1749,15 +1715,6 @@ function ScaleCard({
         />
         <Chip label={`Start series ${series}`} onPress={onStart} />
       </View>
-    </View>
-  );
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <View style={styles.rowChoices}>{children}</View>
     </View>
   );
 }
@@ -2118,7 +2075,7 @@ const styles = StyleSheet.create({
   chipsMoreText: { paddingRight: 10, fontSize: 26, fontWeight: '700', color: '#1d1f22' },
   divider: { width: 1, height: 24, backgroundColor: '#d0d0d0' },
   menuButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  aboutBody: { gap: 12, padding: PAD },
+  aboutBody: { gap: 12 },
   aboutIcon: { alignItems: 'center' },
   list: { marginHorizontal: PAD, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: '#cccccc' },
   listItem: { paddingHorizontal: 16, paddingVertical: 12 },
@@ -2143,12 +2100,9 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: '#1e88e5' },
   chipTextSelected: { color: '#ffffff' },
   disabled: { opacity: 0.4 },
-  rows: { marginHorizontal: PAD, padding: 12, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
   card: { alignSelf: 'center', marginTop: 12, padding: CARD_PAD, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
   cardStaff: { marginHorizontal: -CARD_PAD, alignItems: 'center', gap: 8 },
   cardTonic: { fontSize: 16, fontWeight: '600' },
-  row: { gap: 6 },
-  rowLabel: { fontSize: 14, fontWeight: '600', color: '#444444' },
   rowChoices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   count: { minWidth: 24, textAlign: 'center', fontSize: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
   rowNote: { fontSize: 15, color: '#444444' },
@@ -2194,14 +2148,25 @@ const styles = StyleSheet.create({
   // The score in its room between the line above it and the instrument, centred in it (session 116).
   score: { justifyContent: 'center' },
   stavesFit: { flexGrow: 0 },
-  // The gear's popup's headings, and its place dropdown (session 110).
-  popupLabel: { marginHorizontal: PAD, marginTop: 8, marginBottom: 4, fontSize: 12, fontWeight: '700', color: '#666666' },
+  // The settings popup (session 117): its header, its large tabs, the tab shown underlined in blue, and its column.
+  popup: { maxHeight: '90%', borderRadius: 14, backgroundColor: '#ffffff', overflow: 'hidden' },
+  popupWide: { maxHeight: '96%' },
+  popupHeader: { flexDirection: 'row', alignItems: 'center', paddingRight: 4 },
+  popupTitle: { fontSize: 18, fontWeight: '700' },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1.5, borderBottomColor: '#d6dade' },
+  tabsWide: { flex: 1, borderBottomWidth: 0 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: 52, borderBottomWidth: 4, borderBottomColor: 'transparent' },
+  tabOn: { borderBottomColor: '#1e88e5' },
+  tabText: { fontSize: 17, fontWeight: '600', color: '#5f6368' },
+  tabTextOn: { fontWeight: '700', color: '#1e63b5' },
+  tabBody: { padding: PAD },
+  popupList: { borderRadius: 8, borderWidth: 1, borderColor: '#cccccc', width: '100%' },
+  // The Series tab's place dropdown (session 110).
   dropdown: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginHorizontal: PAD,
-    marginBottom: 8,
+    width: '100%',
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderRadius: 6,
