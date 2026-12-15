@@ -1,0 +1,230 @@
+import { frequency, mandolin, piano } from '@cnt/core';
+
+import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
+import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
+
+const SEMITONE = 2 ** (1 / 12);
+
+/** A port that records each play as its sample, rate and delay, and each tone as its frequency, delay and length. */
+function fakePort() {
+  const calls: [SampleAsset, number, number | undefined][] = [];
+  const tones: { frequency: number; delay?: number; length?: number; stop: jest.Mock }[] = [];
+  const cancel = () => {};
+  const port: AudioPort = {
+    play: (sample, rate, delay) => {
+      calls.push([sample, rate, delay]);
+      return cancel;
+    },
+    hold: () => cancel,
+    tone: (frequency, delay, length) => {
+      const stop = jest.fn();
+      tones.push({ frequency, delay, length, stop });
+      return stop;
+    },
+    preload: () => {},
+    prime: () => {},
+    now: () => 0,
+    latency: () => 0,
+  };
+  return { port, calls, tones, cancel };
+}
+
+const keys = (instrument: string) => Object.keys(BANKS[instrument]).map(Number);
+
+test('playClick plays the click at once at rate 1, and higher on an accent', () => {
+  const { port, calls } = fakePort();
+  playClick(port, false);
+  playClick(port, true);
+  expect(calls).toEqual([
+    [CLICK_SAMPLE, 1, undefined],
+    [CLICK_SAMPLE, ACCENT_RATE, undefined],
+  ]);
+  expect(ACCENT_RATE).toBeGreaterThan(1);
+});
+
+test('playNote and playClick pass the delay to the port and return its cancel', () => {
+  const { port, calls, cancel } = fakePort();
+  expect(playNote(port, 'piano', 60, 1.5)).toBe(cancel);
+  expect(playClick(port, true, 2.25)).toBe(cancel);
+  expect(calls).toEqual([
+    [BANKS.piano[60], 1, 1.5],
+    [CLICK_SAMPLE, ACCENT_RATE, 2.25],
+  ]);
+});
+
+test('the piano bank has twenty samples, one every three semitones from 39 to 96', () => {
+  expect(keys('piano')).toEqual([39, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93, 96]);
+});
+
+test('the mandolin bank has ten samples, one every three semitones from 56 to 83', () => {
+  expect(keys('mandolin')).toEqual([56, 59, 62, 65, 68, 71, 74, 77, 80, 83]);
+});
+
+test('the guitar bank has sixteen samples, one every three semitones from 49 to 94', () => {
+  expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]);
+});
+
+test("every pitch from C3 (48) to B6 (95), the NoteComb's F#3 (54) to B5 (83) among them, has a sample within a semitone in both the piano's and the guitar's bank", () => {
+  for (const instrument of ['piano', 'guitar']) {
+    for (let midi = 48; midi <= 95; midi++) expect(() => bankSample(instrument, midi)).not.toThrow();
+  }
+});
+
+test('the guitar bank covers nothing below 48 or above 95', () => {
+  expect(() => bankSample('guitar', 47)).toThrow(RangeError);
+  expect(() => bankSample('guitar', 96)).toThrow(RangeError);
+});
+
+test("the guitar's samples fall between the piano's and the mandolin's", () => {
+  const others = [...keys('piano'), ...keys('mandolin')].map((k) => k % 3);
+  for (const key of keys('guitar')) expect(others).not.toContain(key % 3);
+});
+
+test("every pitch of each instrument's range has a sample within a semitone in its own bank", () => {
+  for (const instrument of [piano, mandolin]) {
+    for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) {
+      expect(() => bankSample(instrument.id, midi)).not.toThrow();
+    }
+  }
+});
+
+test('playNote plays each sample of each bank at once at its own pitch at rate 1', () => {
+  for (const instrument of ['piano', 'mandolin', 'guitar']) {
+    for (const key of keys(instrument)) {
+      const { port, calls } = fakePort();
+      playNote(port, instrument, key);
+      expect(calls).toEqual([[BANKS[instrument][key], 1, undefined]]);
+    }
+  }
+});
+
+test("the banks' samples fall between each other's, so a pitch never takes the same rate from both", () => {
+  for (let midi = 55; midi <= 84; midi++) {
+    expect(bankSample('mandolin', midi).rate).not.toBeCloseTo(bankSample('piano', midi).rate, 10);
+  }
+  expect(bankSample('mandolin', 57)).toEqual({ sample: BANKS.mandolin[56], rate: expect.closeTo(SEMITONE, 10) });
+  expect(bankSample('piano', 57)).toEqual({ sample: BANKS.piano[57], rate: 1 });
+});
+
+test('bankSample shifts the nearest sample up or down a semitone', () => {
+  const up = bankSample('piano', 61);
+  expect(up.sample).toBe(BANKS.piano[60]);
+  expect(up.rate).toBeCloseTo(SEMITONE, 10);
+  const down = bankSample('mandolin', 61);
+  expect(down.sample).toBe(BANKS.mandolin[62]);
+  expect(down.rate).toBeCloseTo(1 / SEMITONE, 10);
+});
+
+test('bankSample covers a semitone beyond each end of a bank and no further', () => {
+  expect(bankSample('piano', 38).sample).toBe(BANKS.piano[39]);
+  expect(bankSample('piano', 38).rate).toBeCloseTo(1 / SEMITONE, 10);
+  expect(bankSample('piano', 97).sample).toBe(BANKS.piano[96]);
+  expect(bankSample('piano', 97).rate).toBeCloseTo(SEMITONE, 10);
+  expect(() => bankSample('piano', 37)).toThrow(RangeError);
+  expect(() => bankSample('piano', 98)).toThrow(RangeError);
+  expect(bankSample('mandolin', 55).sample).toBe(BANKS.mandolin[56]);
+  expect(bankSample('mandolin', 84).sample).toBe(BANKS.mandolin[83]);
+  expect(() => bankSample('mandolin', 54)).toThrow(RangeError);
+  expect(() => bankSample('mandolin', 85)).toThrow(RangeError);
+});
+
+test("bankSamples holds every sample a note of the instrument's range or a click plays, so nothing is decoded on a tap's path once the bank is primed", () => {
+  for (const instrument of [piano, mandolin]) {
+    const primed = bankSamples(instrument.id);
+    const { port, calls } = fakePort();
+    for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) playNote(port, instrument.id, midi);
+    playClick(port, false);
+    playClick(port, true);
+    for (const [sample] of calls) expect(primed).toContain(sample);
+  }
+});
+
+test('bankSample throws a RangeError for an instrument with no bank', () => {
+  expect(() => bankSample('kazoo', 60)).toThrow(RangeError);
+});
+
+// A piano note sustained (session 115).
+test("a piano note given its length starts a tone of that length at its pitch, with the sample's delay; its cancel ends both", () => {
+  const { port, calls, tones } = fakePort();
+  const cancelled = jest.fn();
+  port.play = (sample, rate, delay) => {
+    calls.push([sample, rate, delay]);
+    return cancelled;
+  };
+  const cancel = playNote(port, 'piano', 61, 1.5, 4);
+  expect(calls).toEqual([[BANKS.piano[60], SEMITONE, 1.5]]);
+  expect(tones).toEqual([{ frequency: frequency(61), delay: 1.5, length: 4, stop: expect.any(Function) }]);
+  cancel();
+  expect(cancelled).toHaveBeenCalledTimes(1);
+  expect(tones[0].stop).toHaveBeenCalledTimes(1);
+});
+
+test('a mandolin or guitar note starts no tone, nor a piano note given no length (a tap)', () => {
+  const { port, calls, tones } = fakePort();
+  playNote(port, 'mandolin', 62, 0.5, 4);
+  playNote(port, 'guitar', 64, 0.5, 4);
+  playNote(port, 'piano', 60);
+  playNote(port, 'piano', 60, 1);
+  expect(calls).toHaveLength(4);
+  expect(tones).toEqual([]);
+});
+
+test("playNote and playClick through the app's port, its samples failing to decode, return a Cancel and throw nothing", async () => {
+  const unhandled = jest.fn();
+  process.on('unhandledRejection', unhandled);
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    await jest.isolateModulesAsync(async () => {
+      // A library whose every decode fails, as the phone's did for the 30 ms click (Demo 14's item 14).
+      jest.doMock('react-native-audio-api', () => {
+        const context = {
+          currentTime: 0,
+          state: 'running',
+          destination: {},
+          decodeAudioData: () => Promise.reject(new Error('Cannot decode audio data: unsupported or invalid audio format')),
+          createBufferSource: jest.fn(),
+        };
+        return { AudioContext: jest.fn(() => context), AudioManager: { setSystemOptions: jest.fn() }, context };
+      });
+      const { audioApiPort } = require('../src/audio/audioApiPort') as typeof import('../src/audio/audioApiPort');
+      const { playClick: click, playNote: note } = require('../src/audio/soundBank') as typeof import('../src/audio/soundBank');
+      const cancels = [note(audioApiPort, 'piano', 60), note(audioApiPort, 'mandolin', 62, 0.5), click(audioApiPort, true)];
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      for (const cancel of cancels) {
+        expect(typeof cancel).toBe('function');
+        expect(() => cancel()).not.toThrow();
+      }
+      const { context } = jest.requireMock('react-native-audio-api') as { context: { createBufferSource: jest.Mock } };
+      expect(context.createBufferSource).not.toHaveBeenCalled();
+    });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(unhandled).not.toHaveBeenCalled();
+  } finally {
+    process.off('unhandledRejection', unhandled);
+    warn.mockRestore();
+    jest.dontMock('react-native-audio-api');
+  }
+});
+
+// The click's file (session 114): the phone's decoder resamples without flushing its resampler at the end, so a
+// file shorter than its warm-up decodes to nothing and the Metronome was never heard there.
+// The app's types carry no Node: the test reads the file through Jest's require.
+declare const __dirname: string;
+const { readFileSync } = require('fs') as { readFileSync: (path: string) => Uint8Array };
+
+test("the click's file is a 16-bit mono 44.1 kHz PCM WAV of half a second: its burst in the first 30 ms, then silence", () => {
+  const file = readFileSync(`${__dirname}/../assets/sounds/click.wav`);
+  const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
+  const text = (at: number) => String.fromCharCode(...file.subarray(at, at + 4));
+  expect([text(0), text(8), text(12), text(36)]).toEqual(['RIFF', 'WAVE', 'fmt ', 'data']);
+  // PCM, mono, 44.1 kHz, 16 bits.
+  expect([view.getUint16(20, true), view.getUint16(22, true), view.getUint32(24, true), view.getUint16(34, true)]).toEqual([1, 1, 44100, 16]);
+  const frames = view.getUint32(40, true) / 2;
+  expect(frames).toBe(22050);
+  const sample = (i: number) => Math.abs(view.getInt16(44 + 2 * i, true)) / 32768;
+  const peak = (from: number, to: number) => Math.max(...Array.from({ length: to - from }, (_, i) => sample(from + i)));
+  const ms = (t: number) => Math.round((44100 * t) / 1000);
+  expect(peak(0, ms(30))).toBeGreaterThan(0.5);
+  expect(peak(ms(30), frames)).toBeLessThan(0.01);
+  expect(peak(ms(50), frames)).toBe(0);
+});
