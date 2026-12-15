@@ -2532,9 +2532,9 @@
     {
       "number": 116,
       "title": "The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-14T18:26:39.544000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-15T07:20:37.011000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
