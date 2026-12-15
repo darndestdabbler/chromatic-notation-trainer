@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 116 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 116 transcript</h1>
+<p class="stamp">Rendered 2026-12-15T12:20:47.440Z by dabbler-ai-router 3.44.0 at 183a3b8038e020997efc3fb082f5c4aa260eba08.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-14T18:26:54.752-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 116: The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback)</h3>
+<p>The operator's items 6–11, 13 and 15, and their word (2026-12-14, session</p>
+<ol><li>that every layout change is mocked up and approved before it is built, as session 110's presentation mode was. The top line shows the operator's icon (<code>d:\chromatic-notation-trainer-icon.svg</code>, not to scale), then the series, then Listen/Your turn; the chips line becomes the gear, the instrument, Key, Got it and the Metronome; presentation mode gains its media icons and its own exit.</li></ol>
+<ol><li>Register.</li><li>Mock-ups first, for the operator's approval before any code, in <code>docs/planning/mockups/</code> with a form, <code>docs/planning/feedback/session-116-mockups.form.json</code>, valid against the Form App's <code>schemas/form-schema.json</code>, as session 110's was: on a 360 by 640 phone in portrait with Touch and with the piano, and in landscape with the piano. The top line: the icon, which opens a closeable About popup; the series' dropdown in place of the description; a Listen/Your turn toggle beside it that changes the pass without pausing and shows which is on. The chips line: the gear, the instrument, *Key*, *Got it* as a check mark from light grey to blue-green, and the Metronome, with an obvious mark on the right while it scrolls. Presentation mode: its top line with repeat, back, play/pause and next, and an exit of its own, pause staying in it. The score centred between the chips line and the instrument. The operator fills the form in and saves it before step 3; the step's notes say so. Tests: a mechanical check that the mock-ups and the form are there and the form parses.</li><li>The top line and the chips line built as approved, the icon copied into the app (as <code>src/icons/</code> draws the Metronome) and the About popup opened from it. Jest tests in <code>__tests__/index.test.tsx</code> (suite <code>app-check</code>): the top line's icon, series and toggle; the toggle changing the pass with the music still playing; the chips in the approved order; Got it's two states; the scroll's mark shown while the chips overflow; the About popup opened and closed.</li><li>Presentation mode built as approved, and the score centred. Jest tests in <code>__tests__/index.test.tsx</code> and <code>__tests__/fitMeasure.test.ts</code> (suite <code>app-check</code>): the media icons while playing; pause staying in presentation mode and the exit leaving it; the score's centre midway between the chips line and the instrument, playing and stopped, and the portrait screen fitting 360 by 640 with Touch and the piano.</li></ol>
+<h2>Work Plan</h2>
+<p>From Demo 14's feedback (the operator's items 6-11, 13 and 15), session 116 redraws the practice screen's top two lines and presentation mode, mock-ups first, as the operator asked on 2026-12-14 for every layout change. The mock-ups, on a 360 by 640 phone in portrait with Touch and with the piano and in landscape with the piano, go to the operator with a Form App form, and are filled in and saved before any code. Then the top line is built as approved: the operator's icon, copied into the app as src/icons/ draws the Metronome, opening a closeable About popup; the series' dropdown in place of the description; and a Listen/Your turn toggle beside it that changes the pass without pausing and shows which is on. The chips line becomes the gear, the instrument, Key, Got it (a check mark from light grey to blue-green) and the Metronome, with an obvious mark on the right while it scrolls. Last, presentation mode gains a top line with repeat, back, play/pause and next and an exit of its own, pause staying in it, and the score is centred between the chips line and the instrument.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/5d46c848f4695caae8979bd88fdd62599e0b4f85"><code>5d46c848f4695caae8979bd88fdd62599e0b4f85</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Mockups</td><td><p>Draw the mock-ups in docs/planning/mockups/top-line-and-chips.svg, on a 360 by 640 phone in portrait and a 640 by 360 phone in landscape, one frame each with an id: stopped-touch and stopped-piano (portrait, stopped: the top line with the operator's icon from d:/chromatic-notation-trainer-icon.svg, the series' dropdown and the Listen/Your turn toggle showing which is on; the chips line with the gear, the instrument, Key, Got it as a check mark in light grey and in blue-green, and the Metronome, with an obvious mark on the right while it scrolls; the score centred between the chips line and the instrument), landscape-piano (the same lines in landscape with the piano), about-popup (the closeable About popup the icon opens), and presenting-touch and presenting-piano (presentation mode: its top line with repeat, back, play/pause and next and an exit of its own, the score centred between that line and the instrument, and a note that pause stays in it). Write docs/planning/feedback/session-116-mockups.form.json as session 110's form was, valid against the Form App's schemas/form-schema.json (../html-json-form-app), asking the operator to approve or amend each frame and each choice. Draw nothing in the app. The step's notes say that the operator fills the form in and saves it before step 3 (top-and-chips) is built.</p></td><td><span class="mono">docs/planning/mockups/top-line-and-chips.svg</span><br><span class="mono">docs/planning/feedback/session-116-mockups.form.json</span></td><td><code>node -e const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/top-line-and-chips.svg','utf8');const want=['stopped-touch','stopped-piano','landscape-piano','about-popup','presenting-touch','presenting-piano'];const miss=want.filter(id=&gt;!s.includes('id=&quot;'+id+'&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-116-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Top and chips</td><td><p>Build the top line and the chips line as the operator approved them in docs/planning/feedback/session-116-mockups.form.json (read it first; it must be saved filled in). Copy the operator's icon into apps/trainer/src/icons/appIcon.ts as apps/trainer/src/icons/metronome.ts draws the Metronome (its paths as drawn, without Inkscape's metadata, a view box in their coordinates, and a function giving it as a self-contained SVG), tested in apps/trainer/__tests__/appIcon.test.ts. In apps/trainer/src/app/index.tsx, the top line is the icon, which opens a closeable About popup showing the About page's words (apps/trainer/src/app/about.tsx exports them for it, tested in apps/trainer/__tests__/about.test.tsx), then the series' dropdown in place of the description, then a Listen/Your turn toggle that changes the pass without pausing the music and shows which is on. The chips line is the gear, the instrument, Key, Got it as a check mark from light grey to blue-green, and the Metronome, in that order, with an obvious mark on the right while the chips overflow. Jest tests in apps/trainer/__tests__/index.test.tsx: the top line's icon, series and toggle; the toggle changing the pass with the music still playing; the chips in the approved order; Got it's two states; the scroll's mark shown while the chips overflow; the About popup opened and closed.</p></td><td><span class="mono">apps/trainer/src/icons/appIcon.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/app/about.tsx</span><br><span class="mono">apps/trainer/src/layout/landscape.ts</span><br><span class="mono">apps/trainer/__tests__/appIcon.test.ts</span><br><span class="mono">apps/trainer/__tests__/about.test.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/landscape.test.ts</span><br><span class="mono">docs/planning/feedback/session-116-mockups.form.json</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Presentation</td><td><p>Build presentation mode as the operator approved it in docs/planning/feedback/session-116-mockups.form.json, in apps/trainer/src/app/index.tsx: its top line with repeat, back, play/pause and next, and an exit of its own; pause stays in presentation mode and the exit leaves it. Centre the score midway between the chips line (or presentation mode's top line) and the instrument, playing and stopped, the room it is given computed in apps/trainer/src/layout/fitMeasure.ts. Jest tests in apps/trainer/__tests__/index.test.tsx: the media icons while playing; pause staying in presentation mode and the exit leaving it; the portrait screen fitting 360 by 640 with Touch and with the piano. In apps/trainer/__tests__/fitMeasure.test.ts: the score's centre midway between the chips line and the instrument, playing and stopped.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/fitMeasure.test.ts</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[23:26:54]</span> <span class="muted">run-started</span> session=116 mode=pull</div>
+<div class="line"><span class="at">[23:26:55]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[23:28:15]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[23:28:15]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[23:28:16]</span> <span class="muted">plan-accepted</span> steps=[&quot;mockups&quot;,&quot;top-and-chips&quot;,&quot;presentation&quot;]</div>
+<div class="line"><span class="at">[23:28:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[23:28:21]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=mockups</div>
+<div class="line"><span class="at">[23:33:30]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[23:33:30]</span> <span class="muted">answer-taken</span> seq=2 step=mockups status=done notes=Seven frames (stopped Touch/piano, chips scrolling on a song, About popup, presenting Touch/piano, landscape piano) plus five choices in the form, valid against the Form App schema; the operator fills in docs/planning/feedback/session-116-mockups.form.json and saves it before step 3 (top-and-chips) is built.</div>
+<div class="line"><span class="at">[23:33:32]</span> <span class="muted">check-started</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/top-line-and-chips.svg','utf8');const want=['stopped-touch','stopped-piano','landscape-piano','about-popup','presenting-touch','presenting-piano'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-116-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[23:33:34]</span> <span class="muted">check-ended</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/top-line-and-chips.svg','utf8');const want=['stopped-touch','stopped-piano','landscape-piano','about-popup','presenting-touch','presenting-piano'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-116-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[23:33:36]</span> <span class="muted">report-accepted</span> seq=2 step=mockups files=[&quot;docs/planning/mockups/top-line-and-chips.svg&quot;,&quot;docs/planning/feedback/session-116-mockups.form.json&quot;] notes=Seven frames (stopped Touch/piano, chips scrolling on a song, About popup, presenting Touch/piano, landscape piano) plus five choices in the form, valid against the Form App schema; the operator fills in docs/planning/feedback/session-116-mockups.form.json and saves it before step 3 (top-and-chips) is built.</div>
+<div class="line"><span class="at">[23:33:36]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=top-and-chips</div>
+<div class="line"><span class="at">[12:03:00]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:03:00]</span> <span class="muted">answer-taken</span> seq=3 step=top-and-chips status=done notes=Built as the operator approved every frame and choice: icon concept-4 (their form's closing note) copied into appIcon.ts, opening an About popup with it at 120; series dropdown (bars as its value, off screen); Listen/Your turn halves that change the pass playing on; chips gear, instrument, Key, Got it check (grey to #00897b), Metronome with a fade-and-ellipsis mark; landscape one line of 40; the transport's pass round and About in the menu gone.</div>
+<div class="line"><span class="at">[12:03:03]</span> <span class="muted">check-started</span> step=top-and-chips argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[12:04:15]</span> <span class="muted">check-ended</span> step=top-and-chips argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=72</div>
+<div class="line"><span class="at">[12:04:16]</span> <span class="muted">report-accepted</span> seq=3 step=top-and-chips files=[&quot;apps/trainer/src/icons/appIcon.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/app/about.tsx&quot;,&quot;apps/trainer/src/layout/landscape.ts&quot;,&quot;apps/trainer/__tests__/appIcon.test.ts&quot;,&quot;apps/trainer/__tests__/about.test.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/landscape.test.ts&quot;,&quot;docs/planning/feedback/session-116-mockups.form.json&quot;] notes=Built as the operator approved every frame and choice: icon concept-4 (their form's closing note) copied into appIcon.ts, opening an About popup with it at 120; series dropdown (bars as its value, off screen); Listen/Your turn halves that change the pass playing on; chips gear, instrument, Key, Got it check (grey to #00897b), Metronome with a fade-and-ellipsis mark; landscape one line of 40; the transport's pass round and About in the menu gone.</div>
+<div class="line"><span class="at">[12:04:16]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=presentation</div>
+<div class="line"><span class="at">[12:12:30]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:12:30]</span> <span class="muted">answer-taken</span> seq=4 step=presentation status=done notes=Presentation mode as approved (frames 4-5): a 48 line of exit (corners turned in), Passes, Back, Play/Pause and Next as icons, then the toggle; Play enters it, Pause keeps it, only the exit (or a scale card, or landscape) leaves it. The score sits centred in scoreRoom (fitMeasure.ts), from the chips line or that line down to the instrument, stopped and playing; the portrait staff ScrollView no longer grows, so the room centres it.</div>
+<div class="line"><span class="at">[12:12:33]</span> <span class="muted">check-started</span> step=presentation argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[12:13:47]</span> <span class="muted">check-ended</span> step=presentation argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=74</div>
+<div class="line"><span class="at">[12:13:49]</span> <span class="muted">report-accepted</span> seq=4 step=presentation files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/fitMeasure.test.ts&quot;] notes=Presentation mode as approved (frames 4-5): a 48 line of exit (corners turned in), Passes, Back, Play/Pause and Next as icons, then the toggle; Play enters it, Pause keeps it, only the exit (or a scale card, or landscape) leaves it. The score sits centred in scoreRoom (fitMeasure.ts), from the chips line or that line down to the instrument, stopped and playing; the portrait staff ScrollView no longer grows, so the room centres it.</div>
+<div class="line"><span class="at">[12:13:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:13:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:13:51]</span> <span class="muted">job-started</span> name=verification pid=36196 log=.dabbler/runs/s116/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:15:42]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:15:42]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:15:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:15:44]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[12:15:44]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=44968 log=.dabbler/runs/s116/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:16:04]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:16:05]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[12:16:05]</span> <span class="muted">job-started</span> name=run of record: app-check pid=56868 log=.dabbler/runs/s116/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:17:11]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:17:13]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[12:17:13]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=50436 log=.dabbler/runs/s116/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:19:31]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:19:32]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[12:19:33]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=45732 log=.dabbler/runs/s116/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:19:50]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:19:51]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[12:19:51]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=42728 log=.dabbler/runs/s116/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:19:58]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:19:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:20:08]</span> <span class="muted">committing</span> subject=Session 116: The top line, the chips line and presentation mode (V14 S4…</div>
+<div class="line"><span class="at">[12:20:10]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:20:16]</span> <span class="muted">landed</span> commit=5d46c848f4695caae8979bd88fdd62599e0b4f85</div>
+<div class="line"><span class="at">[12:20:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:20:17]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:20:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:20:18]</span> <span class="muted">job-started</span> name=close pid=47908 log=.dabbler/runs/s116/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:20:47]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:20:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:20:47]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `ChipsScroll` (`apps/trainer/src/app/index.tsx:1362`), `const more = room.content - room.x &gt; room.width + 1` does not check `room.width &gt; 0`. If `onContentSizeChange` fires before `onLayout` on mount, `room.width` is `0` and the overflow mark renders until `onLayout` arrives. A test starting from `await renderSong()`, driving `await fireEvent(screen.getByTestId('chips'), 'contentSizeChange', 200, 48)` before any `layout` event, and asserting `expect(screen.queryByTestId('chips-more')).toBeNull()` would fail on today's code (which renders `chips-more` because `200 &gt; 1`) and pass with `room.width &gt; 0 &amp;&amp; room.content - room.x &gt; room.width + 1`.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `AboutText` (`apps/trainer/src/app/about.tsx:35`), the prose still reads `&quot;The Metronome beside the instrument governs every click&quot;`, although Session 116 moved the Metronome to the end of the chips line after *Key* and *Got it*.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>16s</td><td>362</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>62s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>135s</td><td>646</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>13s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
