@@ -2620,9 +2620,9 @@
     {
       "number": 120,
       "title": "Every line equally thick in semitones (V14 S8, from session 119's second form)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-16T05:07:29.424000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-16T05:29:01.766000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
