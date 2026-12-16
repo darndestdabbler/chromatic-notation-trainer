@@ -3849,7 +3849,41 @@ and the oracle does not check stems.
    stems; the trainer reads it from the pack once a Configurator release
    carries it.
 
-### Session 120: The ukulele, and the recorder's picture mocked up (V14 S8)
+### Session 120: Every line equally thick in semitones (V14 S8, from session 119's second form)
+
+The operator approved in session 119's second form
+(`docs/planning/feedback/session-119-mockups-2.form.json`, 2026-12-16)
+every pack's lines drawn equally thick in semitones, as Kite 4-369 draws
+them, exactly as round 2 of `docs/planning/mockups/stems.svg` shows them:
+stems 0.39, staff lines 0.3, ledger lines 0.6, beams 1.44 and bar lines
+0.57 semitones. Today `packages/core/src/notation/svg.ts` gives each
+thickness in staff spaces (`STAFF_LINE_SPACES`, `LEDGER_SPACES`,
+`STEM_SPACES`, `BEAM_SPACES`, `BAR_LINE_SPACES`), as LilyPond does, so the
+lines grow with a pack's staff space: a 3-48 stem is 0.52 semitones thick,
+a 3-3579 stem 0.26. The mock-up is approved already; this session builds
+it. The thicknesses are also handed to the Configurator and the engine as
+settings of the pack (*Stems and line thickness* in
+`docs/planning/solution-plan.md`): the trainer holds the approved values
+until a Configurator release carries them, and then reads them from the
+pack.
+
+1. Register.
+2. Core `svg.ts`: the score's ink drawn as the mock-up drew it, at Kite's
+   sizes in semitones in every pack: the staff lines, ledger lines, stems,
+   beams and bar lines at the thicknesses above, and the flags, dots,
+   ties, rests and continued lines at Kite's sizes too. The scene's
+   geometry stays as it is, except that a second beam (`SECOND_BEAM_SPACES`
+   in `scene.ts`) stays clear of the first in every pack. Touch's own staff
+   (`packages/core/src/instruments/touch.ts`) draws its lines and ledger
+   lines at the same thicknesses. Tests in
+   `packages/core/test/notation/svg.test.ts`, `scene.test.ts` and
+   `packages/core/test/instruments/touch.test.ts` (suite `core-unit`):
+   each pack's staff lines, ledger lines, stems, beams and bar lines the
+   approved thickness in semitones; a second beam clear of the first in
+   3-3579, the narrowest staff space; and the app's room for the score
+   still fitting (suite `app-check`).
+
+### Session 121: The ukulele, and the recorder's picture mocked up (V14 S9)
 
 V14's instruments are two, by the operator's word in the consultation of
 2026-12-14: the ukulele and the soprano recorder, beside the piano and the
@@ -3864,12 +3898,12 @@ fretboard the mandolin has.
 1. Register.
 2. Mock-ups first, for the operator's approval before any code, in
    `docs/planning/mockups/` with a form,
-   `docs/planning/feedback/session-120-mockups.form.json`, valid against
+   `docs/planning/feedback/session-121-mockups.form.json`, valid against
    the Form App's schema: the soprano recorder's holes (the thumb hole and
    seven, a half-covered hole and the two double holes shown), one written
    note in the landscape strip and on the portrait screen; and the
    instrument list of four with Touch. The operator fills the form in and
-   saves it before session 121. Tests: a mechanical check that the
+   saves it before session 122. Tests: a mechanical check that the
    mock-ups and the form are there and the form parses.
 3. Core `packages/core/src/instruments/`: `ukulele.json` on the fretboard
    template, at pitch, in the standard tuning G4 C4 E4 A4 with the G
@@ -3890,10 +3924,10 @@ fretboard the mandolin has.
    its picture drawn in both orientations, its notes sounding from its
    bank.
 
-### Session 121: The soprano recorder, and the instrument list (V14 S9)
+### Session 122: The soprano recorder, and the instrument list (V14 S10)
 
 1. Register.
-2. Core: the recorder's holes template as approved in session 120's form,
+2. Core: the recorder's holes template as approved in session 121's form,
    drawn for the landscape strip and the portrait screen, and
    `sopranoRecorder.json` in Baroque (English) fingering, the fingering of
    the school recorders and beginner methods the operator's students meet
@@ -3915,19 +3949,19 @@ fretboard the mandolin has.
    `app-check`): the recorder listed, drawn in both orientations, sounding
    from its bank an octave up, a whole note at the slowest pace sounding
    to its end.
-4. App: the instrument list as approved in session 120's form — the
+4. App: the instrument list as approved in session 121's form — the
    piano, the mandolin, the ukulele, the soprano recorder and Touch — a
    stored instrument kept. Jest tests in `__tests__/index.test.tsx` and
    `__tests__/settingsStore.test.ts` (suite `app-check`): each instrument
    once, in the approved order; the portrait screen fitting 360 by 640
    with the largest picture.
 
-### Session 122: Demo 15 (V14 S10)
+### Session 123: Demo 15 (V14 S11)
 
 1. Register.
 2. Add a dated *Demo 15* heading to `docs/planning/feedback.md` (how to
    run it: `npm run phone` for the Samsung, `npm run web` for the
-   browser; what it shows: sessions 113–121), and write
+   browser; what it shows: sessions 113–122), and write
    `docs/planning/feedback/demo-15.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -3944,21 +3978,22 @@ fretboard the mandolin has.
    pausing, the chips line and its scroll's mark, *Got it*'s check, the
    About popup; presentation mode's media icons, pause and exit; the score
    centred; the settings popup's tabs and groups, staying open; the stems
-   in each pack; no rhythm graph anywhere; one exercise on the ukulele
-   and on the soprano recorder, each picture against the real instrument
+   and the lines' thickness in each pack; no rhythm graph anywhere; one
+   exercise on the ukulele and on the soprano recorder, each picture
+   against the real instrument
    where one is at hand, in landscape and in portrait; a whole note held
    on the recorder; the instrument list. The measurements (tap to sound in
    *Strike* and touch to sound in *Pluck/Strum*, read from the About
    screen after ten notes each; drift with the Metronome on the phone and
-   the web) and the closing questions: the stems;
+   the web) and the closing questions: the stems and the lines' thickness;
    the instrument list; the change that matters most; anything else.
    `README.md`'s table of slices is brought up to date: V14 Demo 14's
    fixes, the ukulele and the soprano recorder, V15 the program files and
    V16 the release.
    The operator fills the form in and saves the completed copy before
-   session 123.
+   session 124.
 
-### Session 123: Write V15's sessions from Demo 15's feedback
+### Session 124: Write V15's sessions from Demo 15's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-15.form.json`
@@ -3968,7 +4003,7 @@ fretboard the mandolin has.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V15's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 124: first whatever the form asks of V14's
+   its suite), numbered from 125: first whatever the form asks of V14's
    fixes and instruments, each layout change mocked up and approved
    before it is built; then the teacher program files; ending with V15's
    demo, Demo 16, whose step adds its heading and writes
@@ -4081,7 +4116,10 @@ Demo 15 and V15's plan session moved to 121 and 122, and V14 is sessions
 report of 2026-12-15, during session 117 (pulls that sound nothing, the
 piano's sustain tone sounding bad), put session 118 — every pull plucks,
 the tone removed — after it, moving the sessions after it on by one, to
-119–123, and V14 is sessions 113–123.
+119–123, and V14 is sessions 113–123. Session 119's second form
+(2026-12-16) approved every line equally thick in semitones, and session
+120 builds it, moving the sessions after it on by one, to 121–124: V14
+is sessions 113–124.
 
 **V15 — Teacher program files (about 2 sessions).** From Demo 3's
 feedback, as Sol and Argon advised and the operator chose: a program file

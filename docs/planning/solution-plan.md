@@ -2055,8 +2055,10 @@ Kite's own engraving has stems 0.4 thick and staff lines 0.3.
   `scene.ts`, measuring each head's area from its outline.
 - **Equal thickness approved as drawn**: stems 0.39, staff lines 0.3,
   ledger lines 0.6, beams 1.44 and bar lines 0.57 semitones in every pack,
-  where the trainer now draws them in staff spaces. `svg.ts` is changed to
-  match in a session of its own, not yet in the session plan.
+  where the trainer now draws them in staff spaces. Session 120, inserted
+  on the operator's word after session 119 (2026-12-16), changes `svg.ts`
+  and Touch's staff to match. The ukulele, the soprano recorder, Demo 15
+  and V15's plan session move on by one, to sessions 121–124.
 - **The Configurator to look at it systematically, with mock-ups.** Where
   a pack's stems still look wrong under the rule, the Configurator should
   study the proportions across shapes with mock-ups of its own, as part of
