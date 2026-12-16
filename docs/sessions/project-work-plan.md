@@ -130,7 +130,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 116 | The top line, the chips line and presentation mode (V14 S4, from Demo 14's feedback) | no | 2026-12-14 |
 | 117 | The settings popup in tabs (V14 S5, from Demo 14's feedback) | no | 2026-12-15 |
 | 118 | Every pull plucks, and the piano as it was (V14 S6, the operator's report of 2026-12-15) | no | 2026-12-15 |
-| 119 | Stems by the pack (V14 S7, from Demo 14's feedback) | — | not declared |
+| 119 | Stems by the pack (V14 S7, from Demo 14's feedback) | no | 2026-12-15 |
 | 120 | The ukulele, and the recorder's picture mocked up (V14 S8) | — | not declared |
 | 121 | The soprano recorder, and the instrument list (V14 S9) | — | not declared |
 | 122 | Demo 15 (V14 S10) | — | not declared |
@@ -939,3 +939,13 @@ From Demo 14's feedback (the operator's items 2-4), session 117 rebuilds the gea
 **Releasable: no.**
 
 From the operator's report of 2026-12-15: with Touch in Pluck/Strum every pull plucks, and the piano sounds as it did before session 115. The NoteComb claims the touch it starts and keeps it until the finger lifts -- it becomes the touch's responder, blocks the native scroll view from intercepting it and refuses to give it up -- so a pull up or down the comb is no longer taken by the practice screen's scroll view and cancelled before it has pulled. The NoteComb's touches are made once for a mode, not anew as a passage starts or stops: whether a passage plays is read as each pull sounds, so a pull begun while stopped and finished after Play still plucks. Session 115's sustain tone is removed: `tone` goes from the AudioPort and the audio-api port with its envelope constants, playNote plays a note's sample alone, Strike holds its sample alone, and a note's Sound in the player no longer carries the written length only the tone used; session 115's decode fix stays. Tests in noteCombTouches, index, audioApiPort, soundBank and exercisePlayer are updated: the tone's tests go, and a pull down, up and sideways each sounds.
+
+### Session 119 — Stems by the pack (V14 S7, from Demo 14's feedback)
+
+**Releasable: no.**
+
+From Demo 14's feedback (the operator's item 1), session 119 gives each notation its own stem length, mock-ups first. Today every stem is 3.5 staff spaces (STEM_LENGTH_SPACES in packages/core/src/notation/scene.ts), which the operator finds far too tall in 3-48, a little short in 3-3579 and a little long in 4-369. The mock-up, docs/planning/mockups/stems.svg, shows a bar of Yankee Doodle with stems up and down in conventional notation (3.5 staff spaces) and in each of the four packs (Oval 3-48, Oval 3-3579, Oval 4-369 and Kite 4-369) at candidate lengths: 3-48 at eight semitones; 3-3579 at five and six; 4-369 at seven, seven and a half, eight and nine; and a rule fixed by 3-48's eight that weighs each pack's head height and where the stem meets the head, its lengths shown beside the operator's. The operator chooses in a Form App form, docs/planning/feedback/session-119-mockups.form.json, and saves it before the code changes. Then scene.ts draws each notation's stems at the approved length, the beams and flags following, with tests that each pack's stem is that length and that the app's room for the score still fits; and the setting the operator wants configurable is recorded in docs/planning/solution-plan.md as a handoff to the Configurator, whose packs hold the notation's settings, and to the engine, which engraves stems.
+
+**Amended after acceptance:**
+
+- 2026-12-16 — step 'stem-lengths': its files: The operator's form (2026-12-16) asked for a second round before building: rules weighing head area as well as staff space, drawn at line thicknesses equal in semitones across packs. The redrawn sheet and a second form ride in this step, before its code. (claude-code (anthropic, claude-opus-5-5))

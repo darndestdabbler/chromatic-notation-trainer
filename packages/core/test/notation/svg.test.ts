@@ -103,6 +103,24 @@ test("sceneToSvg draws one line per staff line, continued line and ledger, and a
   }
 });
 
+test("sceneToSvg draws each pack's stem from where it meets the head to the approved length past the head", () => {
+  // The operator's rule 3 (session 119): past the head by 0.52 of a staff space and 1.92 times the head's size.
+  const past: Record<string, number> = { "oval-3-48": 7.0334, "oval-3-3579": 5.9934, "oval-4-369": 7.9535, "kite-4-369": 6.9906 };
+  for (const [id, length] of Object.entries(past)) {
+    const pack = loadNotation(
+      JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8")),
+    );
+    for (const midi of [64, 79]) {
+      const scene = quarterNoteScene(pack, midi);
+      const rect = sceneToSvg(scene, pack).match(/<rect [^>]*y="([-\d.]+)"[^>]*height="([-\d.]+)"/)!;
+      const shape = pack.shapes[scene.head.shape];
+      const anchor = Math.abs(scene.stem!.y1 - scene.head.y);
+      const expected = length + shape.semitoneHeight / 2 - anchor;
+      assert.ok(Math.abs(Number(rect[2]) - expected) < 2e-3, `${id}, MIDI ${midi}: ${rect[2]}, not ${expected}`);
+    }
+  }
+});
+
 /** Every horizontal line's length, colour and thickness, staff lines and ledgers alike. */
 const horizontalLines = (svg: string) =>
   [...svg.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)" stroke="([^"]+)" stroke-width="([-\d.]+)"\/>/g)]

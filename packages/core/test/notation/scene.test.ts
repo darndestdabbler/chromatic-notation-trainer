@@ -32,6 +32,13 @@ const kite = () =>
     ),
   );
 
+/**
+ * Kite's stem from its head's centre: the operator's rule 3 (session 119),
+ * 0.52 of its staff space (3) and 1.92 times its head's size (√8, a kite 4
+ * by 4 semitones) past the head, and half the head's 4.
+ */
+const KITE_STEM = 0.52 * 3 + 1.92 * Math.sqrt(8) + 2;
+
 const SKYBLUE = "#50b4e9";
 const ROSE = "#cc79a7";
 const BLACK = "#000000";
@@ -107,11 +114,11 @@ test("quarterNoteScene puts the stem up below the midpoint and down from it, on 
   assert.equal(low.stem?.direction, "up");
   assert.equal(low.stem?.x, 0);
   assert.equal(low.stem?.y1, -3 + 1.8);
-  assert.equal(low.stem?.y2, -3 + 10.5);
+  assert.ok(Math.abs(low.stem!.y2 - (-3 + KITE_STEM)) < 1e-9);
   const middle = quarterNoteScene(notation, 72);
   assert.equal(middle.stem?.direction, "down");
   assert.equal(middle.stem?.y1, -1.8);
-  assert.equal(middle.stem?.y2, -10.5);
+  assert.ok(Math.abs(middle.stem!.y2 + KITE_STEM) < 1e-9);
 });
 
 /** Kite with the ledger template at C it carried before Configurator session 89, for the tests of how a ledger is drawn. */
@@ -388,6 +395,62 @@ const packNotation = (id: string) =>
   );
 const near = (actual: number, expected: number, message: string) =>
   assert.ok(Math.abs(actual - expected) < 1e-3, `${message}: ${actual}, not ${expected}`);
+
+/**
+ * Each pack's stem past its head (from the head's far edge to the tip), in
+ * semitones, by the operator's rule 3 (session 119's second form): 0.52 of a
+ * staff space and 1.92 times the head's size, the square root of its area.
+ */
+const STEM_PAST_HEAD: Record<string, number> = {
+  "oval-3-48": 7.0334,
+  "oval-3-3579": 5.9934,
+  "oval-4-369": 7.9535,
+  "kite-4-369": 6.9906,
+};
+
+test("quarterNoteScene stems each pack's notes up and down past the head by the approved rule", () => {
+  for (const [id, past] of Object.entries(STEM_PAST_HEAD)) {
+    const notation = packNotation(id);
+    for (const midi of [62, 64, 79, 81]) {
+      const scene = quarterNoteScene(notation, midi);
+      const half = notation.shapes[scene.head.shape].semitoneHeight / 2;
+      const outward = scene.stem!.direction === "up" ? 1 : -1;
+      near(outward * (scene.stem!.y2 - scene.head.y) - half, past, `${id}, MIDI ${midi}`);
+    }
+    const directions = [62, 81].map((midi) => quarterNoteScene(notation, midi).stem!.direction);
+    assert.deepEqual(directions, ["up", "down"], id);
+  }
+});
+
+test("phraseScene ends each pack's beams on their stems' tips, the stems at least the approved length", () => {
+  const yankee = parsePhrase("c'8 c'8 d'8 e'8 c'8 e'8 d'4 | c''8 c''8 d''8 e''8 c''8 e''8 d''4");
+  for (const [id, past] of Object.entries(STEM_PAST_HEAD)) {
+    const notation = packNotation(id);
+    const [line] = phraseScene(notation, yankee, Infinity).lines;
+    assert.equal(line.beams.length, 6, id);
+    for (const beam of line.beams) {
+      const tips = line.heads.filter((h) => h.stem && [beam.x1, beam.x2].includes(h.x + h.stem.x));
+      assert.equal(tips.length, 2, id);
+      assert.deepEqual([tips[0].stem!.y2, tips[1].stem!.y2], [beam.y1, beam.y2], id);
+    }
+    for (const h of line.heads) {
+      const outward = h.stem!.direction === "up" ? 1 : -1;
+      const half = notation.shapes[h.shape].semitoneHeight / 2;
+      assert.ok(outward * (h.stem!.y2 - h.y) - half >= past - 1e-3, `${id}: a stem shorter than the rule`);
+    }
+    // The unbeamed quarter's stem is the rule's length exactly.
+    const quarter = line.heads.find((h) => h.bar === 0 && h.note === 6)!;
+    near((quarter.stem!.direction === "up" ? 1 : -1) * (quarter.stem!.y2 - quarter.y) - notation.shapes[quarter.shape].semitoneHeight / 2, past, id);
+  }
+});
+
+test("quarterNoteScene takes a head whose outline is not lines and cubics as the ellipse in its box", () => {
+  const notation = packNotation("kite-4-369");
+  for (const shape of Object.values(notation.shapes)) shape.svgPath = "M 0 -200 A 200 200 0 1 1 0 200 A 200 200 0 1 1 0 -200 Z";
+  const scene = quarterNoteScene(notation, 81);
+  // The circle in a 4 by 4 box: area 4π, so a size of 2√π.
+  near(-(scene.stem!.y2 - scene.head.y) - 2, 0.52 * 3 + 1.92 * 2 * Math.sqrt(Math.PI), "an arc's head");
+});
 
 test("quarterNoteScene puts an Oval-3-3579 head's centre half a semitone below its pitch, its stem turned by the pitch", () => {
   const notation = packNotation("oval-3-3579");
@@ -812,7 +875,7 @@ test("phraseScene beams a beat's four sixteenths under two beams, every stem mee
     near(secondary.y2, primary.y2 + inward * 0.75 * space, `${text}: the second beam towards the heads`);
     // No stem is shorter than its full length from its head.
     const outward = primary.direction === "up" ? 1 : -1;
-    for (const h of group) assert.ok(outward * (h.stem!.y2 - h.y) >= 3.5 * space - 1e-9, `${text}: a stem cut short`);
+    for (const h of group) assert.ok(outward * (h.stem!.y2 - h.y) >= KITE_STEM - 1e-9, `${text}: a stem cut short`);
   }
 });
 

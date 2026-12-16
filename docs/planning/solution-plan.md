@@ -79,6 +79,16 @@ bank) by URL.
 | Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site under `packs/`, published by `.github/workflows/pages.yml` |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs` (MIT soundfont → one sample every three semitones via `fluidsynth`, notice carried along) | bundled with the app |
 
+**Handed to the Configurator and the engine (session 119):** the
+notation's proportions as settings of the pack, so a notationist can adjust
+them. These are the stem length (the rule's weights, 0.52 of a staff space
+and 1.92 times the head's size past the head, and a length per pack that
+overrides the rule) and the thickness of stems, staff lines, ledger lines
+and beams. The Configurator holds them in the pack and the engine engraves
+them. Until a Configurator release carries them, the trainer holds the
+approved values itself; after that, it reads them from the pack. See
+*Stems and line thickness* below.
+
 The easiest form to test, used from the first slice on, is
 `npx expo start`: the web build in a browser (`--web`) and the app in the
 free Expo Go client by QR code, with no build and no store account. A
@@ -1995,6 +2005,73 @@ Basic has for a ukulele (General MIDI has no ukulele; the nearest is a
 nylon guitar) and for a recorder; whether every song lies in the
 recorder's beginner range in three keys, or the range must be the wider
 one a method book reaches later.
+
+### Stems and line thickness: the notation's proportions (2026-12-16, session 119)
+
+Session 119's first form (`docs/planning/feedback/session-119-mockups.form.json`)
+came back with a length per pack, counted past the head (from the head's
+far edge to the stem's tip): 3-48 8, 3-3579 6, Oval 4-369 8, Kite 8. The
+operator's notes asked for a second round before anything is built: a rule
+weighing the head's area as well as its height, since a larger head seems
+to need a longer stem, and every line drawn equally thick in semitones, so
+thickness no longer muddies the comparison. The operator measured
+Clairnote's engraving for comparison: a head 2.72 semitones tall, its
+stems 8.65–8.84 semitones long, attached about 0.50 short of the head's
+centre, 0.27 thick against staff lines of 0.21 and ledger lines of 0.41.
+Kite's own engraving has stems 0.4 thick and staff lines 0.3.
+
+**Decided by the operator (2026-12-16).**
+
+- **A second round of mock-ups, mock-ups only.** Rules 3 and 3a (the
+  staff space and the head's size, the square root of its area; 3a with a
+  constant), the first form's choices and rule 2 redrawn, every line
+  equally thick in semitones, at the top of `docs/planning/mockups/stems.svg`
+  with a second form, `docs/planning/feedback/session-119-mockups-2.form.json`.
+- **The trainer follows what the mock-ups decide.** Today the trainer draws
+  every stem 3.5 staff spaces and every line's thickness in staff spaces,
+  as LilyPond does, so a 3-48 stem is 0.52 semitones thick and a 3-3579
+  stem 0.26. The thickness is changed in the mock-ups only for now. Once
+  the operator has chosen, the trainer's engraving (`scene.ts` for the
+  stems, `svg.ts` for the thicknesses) is adjusted to match: the stems in
+  session 119, and the thicknesses in a session of their own if they are
+  chosen.
+- **All of it configurable.** Notationists will want to adjust the
+  proportions: the stem length (the rule's weights, and a length per
+  pack overriding it) and the thicknesses of stems, staff lines, ledger
+  lines and beams. These are settings of the notation, so they are a
+  **handoff to the Configurator**, whose packs hold the notation's settings,
+  **and to the engine**, which engraves them. The trainer holds the chosen
+  values itself until a Configurator release carries them in the pack, and
+  then reads them from the pack.
+
+**Decided in the second form (2026-12-16).**
+
+- **Rule 3, not rounded.** A stem reaches past its head by 0.52 of a staff
+  space and 1.92 times the head's size, the square root of its area: 3-48
+  7.03, 3-3579 5.99, Oval 4-369 7.95, Kite 6.99 semitones. The operator
+  chose not to round the lengths because heads vary a good deal in area.
+  For example, the operator once considered wider Kite heads so they show
+  better, and those would take longer stems. Session 119 builds it in
+  `scene.ts`, measuring each head's area from its outline.
+- **Equal thickness approved as drawn**: stems 0.39, staff lines 0.3,
+  ledger lines 0.6, beams 1.44 and bar lines 0.57 semitones in every pack,
+  where the trainer now draws them in staff spaces. `svg.ts` is changed to
+  match in a session of its own, not yet in the session plan.
+- **The Configurator to look at it systematically, with mock-ups.** Where
+  a pack's stems still look wrong under the rule, the Configurator should
+  study the proportions across shapes with mock-ups of its own, as part of
+  making them configurable.
+
+**Later, not in session 119:** Elaine Gould's stem rules in *Behind Bars*,
+which the operator summarised: shorter stems for two voices whose heads
+are close, a stem reaching the middle of the nearest ledger line beyond
+three staff spaces for a note with more than one ledger line, chords'
+stems held to 2.5 staff spaces beyond the staff, inward stems reaching the
+middle line, and the beam's rules. Beamed stems already vary in length
+because a beam follows the notes' slope; those rules would make that
+variation deliberate. LilyPond applies many of them in the engine. The
+trainer's aim for now is notation that never looks bad or unclear to a
+musician, not a complete engraving system.
 
 ## Open points for the operator
 

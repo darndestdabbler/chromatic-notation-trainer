@@ -2,11 +2,12 @@
 // vertical position is in semitones above the staff midpoint (up is
 // positive); horizontal positions are in semitones from the head's centre.
 //
-// Sizes the engine fixes rather than the config (stem length, and the line
-// thicknesses svg.ts draws) are LilyPond's defaults in staff spaces, as the
-// Configurator's own preview draws them: its display.stemExtension and
-// lineDefaults change none of them.
-import { NotationError, type Notation, type LedgerTemplate } from "../pack/notation";
+// Sizes the config does not give yet: the stem length is the operator's rule
+// by the staff space and the head's size (session 119), until a Configurator
+// release carries it in the pack; the line thicknesses svg.ts draws are
+// LilyPond's defaults in staff spaces, as the Configurator's own preview
+// draws them. Its display.stemExtension and lineDefaults change neither.
+import { NotationError, type Notation, type LedgerTemplate, type Shape } from "../pack/notation";
 import { add, duration } from "../music/duration";
 import {
   barLength,
@@ -26,8 +27,15 @@ import {
  */
 const MIDDLE_C_MIDI = 60;
 const MIDDLE_C_SEMI = 0;
-/** LilyPond's crotchet stem: 3.5 staff spaces from the head's position. */
-const STEM_LENGTH_SPACES = 3.5;
+/**
+ * A stem reaches past its head (from the head's far edge to the tip) by this
+ * much of a staff space and this many times the head's size, the square root
+ * of its area: the operator's rule 3 (session 119), fitted to the stems
+ * judged right in Oval 3-3579 and Kite 4-369, and not rounded, so a larger
+ * head takes a longer stem. It replaces LilyPond's 3.5 staff spaces for all.
+ */
+const STEM_PER_STAFF_SPACE = 0.52;
+const STEM_PER_HEAD_SIZE = 1.92;
 
 export interface ResolvedHead {
   shape: string;
@@ -287,12 +295,58 @@ function headCentre(notation: Notation, shapeName: string, y: number): number {
   return y + shape.reference.y * (shape.semitoneHeight / shape.naturalHeight);
 }
 
+const cross = (a: number[], b: number[]) => a[0] * b[1] - a[1] * b[0];
+
+/**
+ * The area inside a head's outline, in its own units: Green's theorem over
+ * the absolute M, L, C and Z the Configurator writes, each cubic exactly. An
+ * outline with any other command is taken as the ellipse in its box.
+ */
+function outlineArea(shape: Shape): number {
+  const tokens = shape.svgPath.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g) ?? [];
+  if (tokens.some((t) => /[A-Za-z]/.test(t) && !/[MLCZ]/.test(t))) {
+    return (Math.PI / 4) * shape.naturalWidth * shape.naturalHeight;
+  }
+  let twice = 0;
+  let command = "";
+  let at = [0, 0];
+  let start = at;
+  for (let i = 0; i < tokens.length; ) {
+    if (/[MLCZ]/.test(tokens[i])) command = tokens[i++];
+    const point = () => [Number(tokens[i++]), Number(tokens[i++])];
+    if (command === "M") {
+      at = start = point();
+      command = "L";
+    } else if (command === "L") {
+      const to = point();
+      twice += cross(at, to);
+      at = to;
+    } else if (command === "C") {
+      const [p1, p2, p3] = [point(), point(), point()];
+      twice += (6 * cross(at, p1) + 3 * cross(at, p2) + cross(at, p3) + 3 * cross(p1, p2) + 3 * cross(p1, p3) + 6 * cross(p2, p3)) / 10;
+      at = p3;
+    } else if (command === "Z") {
+      twice += cross(at, start);
+      at = start;
+      command = "";
+    } else break;
+  }
+  return Math.abs(twice) / 2;
+}
+
+/** A shape's stem length from its head's centre, in semitones (STEM_PER_STAFF_SPACE). */
+function stemLength(notation: Notation, shape: Shape): number {
+  const scale = shape.semitoneHeight / shape.naturalHeight;
+  const size = Math.sqrt(outlineArea(shape)) * scale;
+  return STEM_PER_STAFF_SPACE * notation.staff.semitonesPerStaffSpace + STEM_PER_HEAD_SIZE * size + shape.semitoneHeight / 2;
+}
+
 /** A stem from the shape's anchor of a head centred at y, one stem length long. */
 function stemFor(notation: Notation, shapeName: string, y: number, direction: "up" | "down"): SceneStem {
   const shape = notation.shapes[shapeName];
   const scale = shape.semitoneHeight / shape.naturalHeight;
   const anchor = direction === "up" ? shape.anchors.crotchetUp : shape.anchors.crotchetDown;
-  const length = STEM_LENGTH_SPACES * notation.staff.semitonesPerStaffSpace;
+  const length = stemLength(notation, shape);
   return {
     direction,
     x: anchor.x * scale,
