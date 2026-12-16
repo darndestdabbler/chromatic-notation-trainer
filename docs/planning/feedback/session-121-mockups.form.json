@@ -4,7 +4,7 @@
   "formVersion": "1.0",
   "createdBy": "Claude (session 121)",
   "createdDate": "2026-12-16T00:00:00Z",
-  "status": "blank",
+  "status": "submitted",
   "sections": [
     {
       "sectionId": "holes",
@@ -31,7 +31,7 @@
               "label": "Not this: redraw it (say why below)"
             }
           ],
-          "value": ""
+          "value": "approve"
         },
         {
           "fieldId": "holes-notes",
@@ -65,7 +65,7 @@
               "label": "Another mark: I describe it below"
             }
           ],
-          "value": ""
+          "value": "approve"
         },
         {
           "fieldId": "half-marks-notes",
@@ -99,7 +99,7 @@
               "label": "Upright in both (say where below)"
             }
           ],
-          "value": ""
+          "value": "lying"
         },
         {
           "fieldId": "orientation-notes",
@@ -140,7 +140,7 @@
               "label": "Not this: redraw it (say why below)"
             }
           ],
-          "value": ""
+          "value": "approve"
         },
         {
           "fieldId": "landscape-notes",
@@ -174,7 +174,7 @@
               "label": "Not this: redraw it (say why below)"
             }
           ],
-          "value": ""
+          "value": "change"
         },
         {
           "fieldId": "portrait-notes",
@@ -186,7 +186,7 @@
             "fieldId": "portrait",
             "operator": "notEmpty"
           },
-          "value": ""
+          "value": "Yes, just keep in mind that there is no \"Got It\" button any more.  As long as the other buttons are correct, it's fine."
         }
       ]
     },
@@ -215,7 +215,7 @@
               "label": "Not this: redraw it (say why below)"
             }
           ],
-          "value": ""
+          "value": "change"
         },
         {
           "fieldId": "list-notes",
@@ -227,7 +227,7 @@
             "fieldId": "list",
             "operator": "notEmpty"
           },
-          "value": ""
+          "value": "I think that it would be better to label it Recorder.  Baroque Soprano recorders are the most common recorder."
         },
         {
           "fieldId": "recorder-name",
@@ -253,7 +253,7 @@
               "label": "Another name (below)"
             }
           ],
-          "value": ""
+          "value": "recorder"
         },
         {
           "fieldId": "recorder-name-notes",
@@ -283,7 +283,7 @@
               "label": "Another order (write it below)"
             }
           ],
-          "value": ""
+          "value": "other"
         },
         {
           "fieldId": "order-notes",
@@ -295,7 +295,7 @@
             "fieldId": "order",
             "operator": "notEmpty"
           },
-          "value": ""
+          "value": "Touch first, followed by alphabetical list of external instruments -- Mandolin, Piano, Recorder, Ukulele"
         },
         {
           "fieldId": "most-important",
@@ -307,5 +307,11 @@
         }
       ]
     }
-  ]
+  ],
+  "submittedBy": "",
+  "submittedDate": "2026-12-16T17:31:03.511Z",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "branding": null
 }
