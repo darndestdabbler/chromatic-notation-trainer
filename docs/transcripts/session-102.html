@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 102 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 102 transcript</h1>
+<p class="stamp">Rendered 2026-12-11T02:38:24.425Z by dabbler-ai-router 3.42.2 at 0b636bea699f04fc700531771202299665316274.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-10T21:26:28.977-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 102: One command to start the app on the phone (from the operator's consultation)</h3>
+<p>The operator, starting Demo 13 on the Samsung (consultation of 2026-12-10): <code>npx expo start</code> typed at the repository's root started Metro there, which looked for an <code>App</code> file the root does not have, and the development build stopped with *keeps stopping*; before that the QR code hung, the desktop's network being Public (the firewall refusing the phone) and Expo free to advertise a virtual adapter's address. What worked was the USB route: <code>adb reverse tcp:8081 tcp:8081</code>, the server started from <code>apps/trainer</code>, and <code>http://localhost:8081</code> entered in the development build. This session makes that one command. It changes no app code, no native package and nothing of <code>apps/trainer/app.json</code>, so Demo 11's development build still serves.</p>
+<ol><li>Register.</li><li><code>tools/phone.mjs</code> and the root <code>package.json</code>'s scripts. <code>npm run phone</code>, from the root or any folder under it, finds <code>adb</code> (on <code>PATH</code>, else under <code>ANDROID_HOME</code>, else under <code>%LOCALAPPDATA%\Android\Sdk\platform-tools</code>), reads <code>adb devices</code>, runs <code>adb reverse tcp:8081 tcp:8081</code>, and starts <code>expo start --localhost</code> in <code>apps/trainer</code>, printing first the one line the operator needs: open the app and choose <code>http://localhost:8081</code>. It stops before starting the server, with a plain sentence and a non-zero exit, when <code>adb</code> is not found, when no phone is attached, when the phone is <code>unauthorized</code> (allow this computer on the phone) or <code>offline</code>, and when more than one device is attached (it names them). The root also gets <code>npm start</code> and <code>npm run web</code>, which run the app's own scripts in <code>apps/trainer</code>. The parsing of <code>adb devices</code> and the choice of commands are pure functions the script exports, and the script runs nothing when it is imported. Tests in <code>tools/phone.test.mjs</code>, run with <code>node --test</code> as a new suite, <code>tools-unit</code>, added to <code>dabbler.yaml</code> (covering <code>tools/phone.mjs</code>, its command <code>node --test tools/phone.test.mjs</code>): one device attached gives the reverse and then the start with <code>--localhost</code> in <code>apps/trainer</code>; no device, an unauthorized one, an offline one and two devices each give their sentence and no command; <code>adb</code>'s three places are tried in that order; Windows' line endings in <code>adb devices</code> are read.</li><li>The mistake at the root answered in words. <code>npx expo start</code> run at the repository's root ends at once with one sentence — the app is in <code>apps/trainer</code>; run <code>npm run phone</code>, or <code>npm run web</code> — instead of serving a bundle that stops the app on the phone; by a root <code>metro.config.js</code> that says so and exits, or by whatever means the step finds that leaves <code>apps/trainer</code>'s own Metro configuration and the suites as they are. The step runs <code>npx expo start</code> at the root and in <code>apps/trainer</code> and records in its notes what each printed. If no means does it without touching the app's project, the step says so in its notes and leaves the root as it is, and item 4's words carry the warning alone.</li><li>The words. <code>README.md</code>'s *Run the app*: <code>npm run phone</code> for the Samsung, with what it does, the phone plugged in, and <code>http://localhost:8081</code> chosen in the development build (listed under its recent servers after the first time); <code>npm run web</code> for the browser; <code>npx expo start</code> from <code>apps/trainer</code> kept as the long way, with the note that it is never run from the root; and Wi-Fi as the route without the cable, which needs the network Private or Node let through the firewall on port 8081. <code>docs/planning/solution-plan.md</code>, where it names the phone's start and under *Demo feedback through the Form App*: each demo's *Run it* and each form's *How to run* give <code>npm run phone</code> for the Samsung from Demo 14 on. No test beyond item 2's.</li></ol>
+<h2>Work Plan</h2>
+<p>Make starting the app on the Samsung one command, changing no app code, no native package and nothing of apps/trainer/app.json, so Demo 11's development build still serves. <code>npm run phone</code> (tools/phone.mjs, from the root or any folder under it) finds adb (PATH, then ANDROID_HOME, then %LOCALAPPDATA%\Android\Sdk\platform-tools), reads <code>adb devices</code>, runs <code>adb reverse tcp:8081 tcp:8081</code> and starts <code>expo start --localhost</code> in apps/trainer, first printing the line the operator needs (open the app and choose http://localhost:8081); it stops with a plain sentence and a non-zero exit when adb is missing, no phone is attached, the phone is unauthorized or offline, or more than one device is attached. Its parsing and command choice are exported pure functions tested by tools/phone.test.mjs in a new suite, tools-unit. The root also gets <code>npm start</code> and <code>npm run web</code>. A root app.config.js makes <code>npx expo start</code> at the root end at once with one sentence pointing to apps/trainer, <code>npm run phone</code> and <code>npm run web</code> (Expo reads app config only from the folder it starts in, whereas a root metro.config.js would be found by Metro's upward search from apps/trainer, which has none of its own). README.md's Run the app and the solution plan's phone start and Form App passages are rewritten around <code>npm run phone</code>.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/8e6d6a737bc8cad36da7f9ddba3e22048128dc04"><code>8e6d6a737bc8cad36da7f9ddba3e22048128dc04</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Phone script</td><td><p>Write tools/phone.mjs: exported pure functions that find adb (candidates in order: on PATH, under ANDROID_HOME/platform-tools, under %LOCALAPPDATA%\Android\Sdk\platform-tools), parse <code>adb devices</code> output (CRLF or LF) into devices with states, and choose from that either the commands to run (adb reverse tcp:8081 tcp:8081, then expo start --localhost with apps/trainer as its folder) or the one sentence to stop with (adb not found; no phone attached; phone unauthorized -- allow this computer on the phone; phone offline; more than one device, naming them). Run as a script (not when imported), it resolves the repository root from its own location, prints the line to open the app and choose http://localhost:8081, and runs the commands, exiting non-zero with the sentence when it stops. Add to the root package.json the scripts phone (node tools/phone.mjs), start and web (the app's own start and web scripts in apps/trainer via -w apps/trainer). Write tools/phone.test.mjs (node:test): one device gives the reverse then the --localhost start in apps/trainer; no device, unauthorized, offline and two devices each give their sentence and no command; adb's three places are tried in order; Windows line endings are read. Add suite tools-unit to dabbler.yaml: command <code>node --test tools/phone.test.mjs</code>, covering tools/phone.mjs and tools/phone.test.mjs.</p></td><td><span class="mono">tools/phone.mjs</span><br><span class="mono">tools/phone.test.mjs</span><br><span class="mono">package.json</span><br><span class="mono">dabbler.yaml</span><br><span class="mono">apps/trainer/package.json</span></td><td><code>node --test tools/phone.test.mjs</code><br><code>node -e const s=require('./package.json').scripts||{};process.exit(s.phone&amp;&amp;s.start&amp;&amp;s.web?0:1)</code></td><td>yes</td></tr>
+<tr><td>Root guard</td><td><p>Write a root app.config.js that, when Expo CLI loads it (as <code>npx expo start</code> at the repository's root does), prints one sentence -- the app is in apps/trainer; run <code>npm run phone</code>, or <code>npm run web</code> -- and exits non-zero, so no bundle is served. Leave apps/trainer and its (default) Metro configuration as they are. Run <code>npx expo start</code> at the root and in apps/trainer (stopping the latter once it serves) and record in the step's notes what each printed. If this means proves not to work without touching the app's project, remove it, say so in the notes, and leave the root as it is.</p></td><td><span class="mono">app.config.js</span></td><td><code>node -e const r=require('child_process').spawnSync(process.execPath,['app.config.js'],{encoding:'utf8'});const o=(r.stdout||'')+(r.stderr||'');process.exit(r.status!==0&amp;&amp;o.includes('apps/trainer')&amp;&amp;o.includes('npm run phone')?0:1)</code></td><td>yes</td></tr>
+<tr><td>Words</td><td><p>Rewrite README.md's Run the app: <code>npm run phone</code> for the Samsung (what it does, the phone plugged in by USB, http://localhost:8081 chosen in the development build, listed under its recent servers after the first time); <code>npm run web</code> for the browser; <code>npx expo start</code> from apps/trainer kept as the long way, never run from the root; Wi-Fi as the route without the cable, needing the network Private or Node let through the firewall on port 8081. Keep the one-time development build instructions. In docs/planning/solution-plan.md, where it names the phone's start and under Demo feedback through the Form App, say that each demo's Run it and each form's How to run give <code>npm run phone</code> for the Samsung from Demo 14 on.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/planning/solution-plan.md</span></td><td><code>node -e const f=require('fs');const r=f.readFileSync('README.md','utf8');const p=f.readFileSync('docs/planning/solution-plan.md','utf8');process.exit(['npm run phone','npm run web','http://localhost:8081','8081'].every(w=&gt;r.includes(w))&amp;&amp;p.includes('npm run phone')&amp;&amp;p.includes('Demo 14')?0:1)</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[02:26:28]</span> <span class="muted">run-started</span> session=102 mode=pull</div>
+<div class="line"><span class="at">[02:26:29]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[02:27:19]</span> <span class="muted">run-resumed</span> session=102 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[02:27:19]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[02:27:19]</span> <span class="muted">plan-accepted</span> steps=[&quot;phone-script&quot;,&quot;root-guard&quot;,&quot;words&quot;]</div>
+<div class="line"><span class="at">[02:27:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[02:27:19]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=phone-script</div>
+<div class="line"><span class="at">[02:30:16]</span> <span class="muted">run-resumed</span> session=102 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:30:16]</span> <span class="muted">answer-taken</span> seq=2 step=phone-script status=done notes=npm run phone added (tools/phone.mjs, pure parsing/choice exported, 7 tests pass); root start/web scripts; tools-unit suite; apps/trainer gets a phone script (amended) because npm inside a workspace folder runs that workspace's scripts. Run for real with the Samsung attached from the root, tools/ and apps/trainer: each printed the open line and started Metro in apps/trainer; stopped by me.</div>
+<div class="line"><span class="at">[02:30:17]</span> <span class="muted">config-malformed</span> step=phone-script reason=testing.suites is malformed: testing.suites 'tools-unit' is not expensive and covers 'tools/phone.mjs', which no expensive suite covers: its run would never be the run of record, and nothing would notice the run was missing. Declare it expensive, or cover 'tools/phone.mjs' from a suite that is.; testing.suites 'tools-unit' is not expensive and covers 'tools/phone.test.mjs', which no expensive suite covers: its run would never be the run of record, and nothing would notice the run was missing. Declare it expensive, or cover 'tools/phone.test.mjs' from a suite that is.</div>
+<div class="line"><span class="at">[02:30:17]</span> <span class="muted">report-rejected</span> seq=2 step=phone-script rejection=1 reasons=[&quot;[config-malformed] the repository's configuration does not load: testing.suites is malformed: testing.suites 'tools-unit' is not expensive and covers 'tools/phone.mjs', which no expensive suite covers: its run would never be the run of record, and nothing would notice the run was missing. Declare it expensive, or cover 'tools/phone.mjs' from a suite that is.; testing.suites 'tools-unit' is not expensive and covers 'tools/phone.test.mjs', which no expensive suite covers: its run would never be the run of record, and nothing would notice the run was missing. Declare it expensive, or cover 'tools/phone.test.mjs' from a suite that is.. Repair dabbler.yaml, or the file the message names&quot;]</div>
+<div class="line"><span class="at">[02:30:17]</span> <span class="muted">instruction-issued</span> seq=3 kind=rejection step=phone-script reasons=1</div>
+<div class="line"><span class="at">[02:30:25]</span> <span class="muted">run-resumed</span> session=102 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:30:25]</span> <span class="muted">answer-taken</span> seq=3 step=phone-script status=done notes=tools-unit now declared expensive, as every suite here is. npm run phone (tools/phone.mjs, 7 tests pass); root start/web; apps/trainer phone script (amended). Run for real with the Samsung from the root, tools/ and apps/trainer: each printed the open line and started Metro in apps/trainer; stopped by me.</div>
+<div class="line"><span class="at">[02:30:25]</span> <span class="muted">check-started</span> step=phone-script argv=[&quot;node&quot;,&quot;--test&quot;,&quot;tools/phone.test.mjs&quot;]</div>
+<div class="line"><span class="at">[02:30:26]</span> <span class="muted">check-ended</span> step=phone-script argv=[&quot;node&quot;,&quot;--test&quot;,&quot;tools/phone.test.mjs&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[02:30:26]</span> <span class="muted">check-started</span> step=phone-script argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('./package.json').scripts||{};process.exit(s.phone&amp;&amp;s.start&amp;&amp;s.web?0:1)&quot;]</div>
+<div class="line"><span class="at">[02:30:26]</span> <span class="muted">check-ended</span> step=phone-script argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('./package.json').scripts||{};process.exit(s.phone&amp;&amp;s.start&amp;&amp;s.web?0:1)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[02:30:26]</span> <span class="muted">report-accepted</span> seq=3 step=phone-script files=[&quot;tools/phone.mjs&quot;,&quot;tools/phone.test.mjs&quot;,&quot;package.json&quot;,&quot;dabbler.yaml&quot;,&quot;apps/trainer/package.json&quot;] notes=tools-unit now declared expensive, as every suite here is. npm run phone (tools/phone.mjs, 7 tests pass); root start/web; apps/trainer phone script (amended). Run for real with the Samsung from the root, tools/ and apps/trainer: each printed the open line and started Metro in apps/trainer; stopped by me.</div>
+<div class="line"><span class="at">[02:30:26]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=root-guard</div>
+<div class="line"><span class="at">[02:31:24]</span> <span class="muted">run-resumed</span> session=102 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:31:24]</span> <span class="muted">answer-taken</span> seq=4 step=root-guard status=done notes=Root app.config.js (Expo reads app config only from the folder it starts in; a root metro.config.js would be found by Metro's upward search from apps/trainer, which has none). npx expo start at the root printed 'Starting project at D:\Projects\chromatic-notation-trainer' then 'The app is in apps/trainer: run npm run phone for the phone, or npm run web for the browser.' and exited 1. In apps/trainer (--port 8082, the operator's own server holding 8081) it printed 'Starting project at ...\apps\trainer', 'Using src/app as the root directory for Expo Router', 'Starting Metro Bundler', 'Waiting on http://localhost:8082' and served; stopped by me.</div>
+<div class="line"><span class="at">[02:31:24]</span> <span class="muted">check-started</span> step=root-guard argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const r=require('child_process').spawnSync(process.execPath,['app.config.js'],{encoding:'utf8'});const o=(r.stdout||'')+(r.stderr||'');process.exit(r.status!==0&amp;&amp;o.includes('apps/trainer')&amp;&amp;o.includes('npm run phone')?0:1)&quot;]</div>
+<div class="line"><span class="at">[02:31:25]</span> <span class="muted">check-ended</span> step=root-guard argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const r=require('child_process').spawnSync(process.execPath,['app.config.js'],{encoding:'utf8'});const o=(r.stdout||'')+(r.stderr||'');process.exit(r.status!==0&amp;&amp;o.includes('apps/trainer')&amp;&amp;o.includes('npm run phone')?0:1)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[02:31:25]</span> <span class="muted">report-accepted</span> seq=4 step=root-guard files=[&quot;app.config.js&quot;] notes=Root app.config.js (Expo reads app config only from the folder it starts in; a root metro.config.js would be found by Metro's upward search from apps/trainer, which has none). npx expo start at the root printed 'Starting project at D:\Projects\chromatic-notation-trainer' then 'The app is in apps/trainer: run npm run phone for the phone, or npm run web for the browser.' and exited 1. In apps/trainer (--port 8082, the operator's own server holding 8081) it printed 'Starting project at ...\apps\trainer', 'Using src/app as the root directory for Expo Router', 'Starting Metro Bundler', 'Waiting on http://localhost:8082' and served; stopped by me.</div>
+<div class="line"><span class="at">[02:31:25]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=words</div>
+<div class="line"><span class="at">[02:31:51]</span> <span class="muted">run-resumed</span> session=102 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:31:51]</span> <span class="muted">answer-taken</span> seq=5 step=words status=done notes=README's Run the app: npm run phone (what it does, USB, http://localhost:8081, recent servers), npm run web, npx expo start from apps/trainer as the long way and never at the root, Wi-Fi needing a Private network or Node through the firewall on 8081; step 4 of the build now npm run phone; tools-unit added to Run the tests. Solution plan: the phone's start (Tooling) and a Form App bullet giving npm run phone from Demo 14 on.</div>
+<div class="line"><span class="at">[02:31:52]</span> <span class="muted">check-started</span> step=words argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs');const r=f.readFileSync('README.md','utf8');const p=f.readFileSync('docs/planning/solution-plan.md','utf8');process.exit(['npm run phone','npm run web','http://localhost:8081','8081'].every(w=&gt;r.includes(w))&amp;&amp;p.includes('npm run phone')&amp;&amp;p.includes('Demo 14')?0:1)&quot;]</div>
+<div class="line"><span class="at">[02:31:52]</span> <span class="muted">check-ended</span> step=words argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs');const r=f.readFileSync('README.md','utf8');const p=f.readFileSync('docs/planning/solution-plan.md','utf8');process.exit(['npm run phone','npm run web','http://localhost:8081','8081'].every(w=&gt;r.includes(w))&amp;&amp;p.includes('npm run phone')&amp;&amp;p.includes('Demo 14')?0:1)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[02:31:52]</span> <span class="muted">report-accepted</span> seq=5 step=words files=[&quot;README.md&quot;,&quot;docs/planning/solution-plan.md&quot;] notes=README's Run the app: npm run phone (what it does, USB, http://localhost:8081, recent servers), npm run web, npx expo start from apps/trainer as the long way and never at the root, Wi-Fi needing a Private network or Node through the firewall on 8081; step 4 of the build now npm run phone; tools-unit added to Run the tests. Solution plan: the phone's start (Tooling) and a Form App bullet giving npm run phone from Demo 14 on.</div>
+<div class="line"><span class="at">[02:31:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[02:31:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[02:31:52]</span> <span class="muted">job-started</span> name=verification pid=56908 log=.dabbler/runs/s102/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:32:37]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s102/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:32:37]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[02:32:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[02:32:37]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[02:32:37]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=19208 log=.dabbler/runs/s102/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:32:39]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s102/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:32:39]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[02:32:39]</span> <span class="muted">job-started</span> name=run of record: app-check pid=19548 log=.dabbler/runs/s102/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:35:33]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s102/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:35:33]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[02:35:33]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=34344 log=.dabbler/runs/s102/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:38:12]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s102/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:38:13]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[02:38:13]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=40780 log=.dabbler/runs/s102/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:38:14]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s102/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:38:15]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[02:38:15]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=51392 log=.dabbler/runs/s102/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[02:38:15]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s102/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[02:38:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[02:38:16]</span> <span class="muted">committing</span> subject=Session 102: One command to start the app on the phone (from the operat…</div>
+<div class="line"><span class="at">[02:38:16]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[02:38:18]</span> <span class="muted">landed</span> commit=8e6d6a737bc8cad36da7f9ddba3e22048128dc04</div>
+<div class="line"><span class="at">[02:38:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[02:38:19]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[02:38:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[02:38:19]</span> <span class="muted">job-started</span> name=close pid=55520 log=.dabbler/runs/s102/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:38:24]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s102/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:38:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[02:38:24]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `tools/phone.mjs`, `choose()` includes a fallback guard for unexpected device states (`if (state !== 'device')`), such as `recovery` or `authorizing`, which is not exercised in `tools/phone.test.mjs`. A test case starting with `options` and input `choose([{ serial: 'R58M', state: 'recovery' }], options)` asserting `assert.match(plan.stop, /is not ready \(recovery\)/)` and `assert.equal(plan.commands, undefined)` would pin that branch.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** The `&quot;phone&quot;` script is defined in the root `package.json` and `apps/trainer/package.json`, but not in `packages/core/package.json` or `packages/packs/package.json`, so running `npm run phone` while inside `packages/core` or `packages/packs` would not resolve to the root script.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>366</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>173s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>159s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
