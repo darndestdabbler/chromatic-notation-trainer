@@ -1,0 +1,1277 @@
+{
+  "formTitle": "Chromatic Notation Trainer: Demo 14",
+  "formDescription": "The end of V13 (sessions 103–110), the NoteComb: thirty real-pitch hexagons in five rows of six, F♯3–B5, on the pack's staff (103); Touch's own range and the songs fitted to it (104); the NoteComb struck (105); Pluck/Strum, a note pulled and a chord tapped and strummed (106); Kite 4-369 without its ledger (107); the lines beyond the staff (108), joined in the score (109); and the presentation mode while playing (110). 23 short tests, each saying first how to set the app up, then the measurements and the closing questions. Save as you go; press Mark Feedback as Complete when done, and save the completed copy over this file in the repository before session 112.",
+  "formVersion": "1.0",
+  "createdBy": "Claude (session 111)",
+  "createdDate": "2026-12-13T00:00:00Z",
+  "status": "submitted",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "navigation": {
+    "navigationTitle": "Demo 14",
+    "groups": [
+      {
+        "groupId": "setup",
+        "groupLabel": "Before you start",
+        "target": {
+          "sectionId": "setup",
+          "fieldId": "tested-on"
+        }
+      },
+      {
+        "groupId": "face",
+        "groupLabel": "The NoteComb's face",
+        "target": {
+          "sectionId": "face",
+          "fieldId": "hexagons-packs"
+        }
+      },
+      {
+        "groupId": "hands",
+        "groupLabel": "The hands",
+        "target": {
+          "sectionId": "hands",
+          "fieldId": "reach-rows"
+        }
+      },
+      {
+        "groupId": "songs",
+        "groupLabel": "The songs and the practice loop",
+        "target": {
+          "sectionId": "songs",
+          "fieldId": "songs-keys"
+        }
+      },
+      {
+        "groupId": "strike",
+        "groupLabel": "Strike",
+        "target": {
+          "sectionId": "strike",
+          "fieldId": "strike-even"
+        }
+      },
+      {
+        "groupId": "pluck",
+        "groupLabel": "Pluck/Strum",
+        "target": {
+          "sectionId": "pluck",
+          "fieldId": "pull-one"
+        }
+      },
+      {
+        "groupId": "staff",
+        "groupLabel": "The staff: no ledgers, and the lines beyond it",
+        "target": {
+          "sectionId": "staff",
+          "fieldId": "kite-no-ledgers"
+        }
+      },
+      {
+        "groupId": "measurements",
+        "groupLabel": "Measurements",
+        "target": {
+          "sectionId": "measurements",
+          "fieldId": "tap-to-sound-strike"
+        }
+      },
+      {
+        "groupId": "overall",
+        "groupLabel": "Closing questions",
+        "target": {
+          "sectionId": "overall",
+          "fieldId": "pull-distance"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "setup",
+      "sectionTitle": "Before you start",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "how-to-run",
+          "fieldLabel": "How to run Demo 14",
+          "fieldType": "html-block",
+          "questionHtml": "<p>From the repository's root:</p><ul><li><strong>Phone:</strong> attach the Samsung by USB and run <code>npm run phone</code>; then open the app in Demo 11's development build and choose <code>http://localhost:8081</code>. The build still serves: <code>apps/trainer/app.json</code> has not changed since session 75.</li><li><strong>Web:</strong> <code>npm run web</code>. The NoteComb is played with two thumbs at once, so on the web it needs a touch screen; with a mouse alone, mark its tests <em>Did not test</em>.</li></ul><p><strong>Where things are.</strong> At the top of the portrait screen is one line, the series' description, with a gear beside it; under it, one line of chips. The <strong>instrument chip</strong> (the first chip, <em>Touch ▾</em> or <em>Piano ▾</em>) opens the instrument list: <strong>Piano</strong>, <strong>Mandolin</strong> and <strong>Touch</strong>. With Touch chosen, the <strong>gear</strong> opens the <strong>Series settings</strong> popup: a <strong>Place</strong> dropdown of the series and the songs (<em>Song · Frère Jacques</em>, <em>Song · Mary Had a Little Lamb</em>, <em>Song · Yankee Doodle</em>, <em>Song · Ode to Joy</em>); under <strong>Touch</strong> its faces (<strong>Heads on a staff</strong>, <strong>Letters</strong>, <strong>Large heads</strong>), its modes (<strong>Strike (like a piano, one note at a time)</strong>, <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong>), <strong>Buttons: All</strong>, <strong>Buttons: In the key</strong>, <strong>Buttons: Next note marked</strong>, <strong>Buttons: Next note only (rhythm practice)</strong>, and <strong>Fixed rhythm</strong> or <strong>Adaptive rhythm</strong>; then <strong>Settings</strong>, <strong>Progress</strong> and <strong>About</strong>. Each choice closes the popup; tap the gear again for the next. With a song chosen, the chips include <em>Part: …</em> and <em>Key: …</em>, each stepping on at a tap. The notation pack is chosen from the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em> (or <em>Use Oval-4-369</em>, <em>Use Oval-3-48</em>, <em>Use Oval-3-3579</em>).</p><p><strong>The NoteComb.</strong> Thirty hexagons in five rows of six, F♯3 at the bottom left to B5 at the top right: a semitone a step to the right, a tritone a row up (F♯3–B3, C4–F4, F♯4–B4, C5–F5, F♯5–B5), so the same note an octave higher is two rows above. A wider guide seam runs between the third and fourth columns, one thumb's side from the other's. While the music plays the portrait screen is one line (the series' short title and play/pause), the staff and the NoteComb; stopped, the description, the chips, the instruction and the transport come back. Touch asks for portrait: hold the phone upright.</p><p>Each test says how to set the app up, then what to do and what should happen. Choose a result for each; <em>Did not test</em> is fine.</p>"
+        },
+        {
+          "fieldId": "tested-on",
+          "fieldLabel": "Where did you test?",
+          "fieldType": "checkbox-group",
+          "required": true,
+          "options": [
+            {
+              "value": "phone",
+              "label": "Phone (Samsung)"
+            },
+            {
+              "value": "web",
+              "label": "Web"
+            },
+            {
+              "value": "web-touch",
+              "label": "Web on a touch screen"
+            }
+          ],
+          "value": [
+            "phone"
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "face",
+      "sectionTitle": "The NoteComb's face",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "hexagons-packs",
+          "fieldLabel": "1. The thirty hexagons, each head on its staff, in each of the four packs",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>1. The thirty hexagons, each head on its staff, in each of the four packs</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>, then <strong>Strike (like a piano, one note at a time)</strong>. For each pack in turn (tap the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em>, and come back; then Oval-4-369, Oval-3-48 and Oval-3-3579 the same way), look at the NoteComb, and tap a few hexagons in each row.</p><p><strong>Expect:</strong> Thirty hexagons in five rows of six, the pack's staff behind them from edge to edge, each hexagon's head at its pitch's true height on that staff, drawn as the score draws that note in the same pack; each tap sounds the note its head shows, from F♯3 bottom left to B5 top right.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "hexagons-packs-notes",
+          "fieldLabel": "1. The thirty hexagons, each head on its staff, in each of the four packs: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "hexagons-packs",
+            "operator": "notEmpty"
+          },
+          "value": "1. Oval 3-3579 seems to be missing the bottom-most two staff lines in the bottom staff group.\n2. Oval 3-48, Kite 4-369, and Oval 4-369 seem to be missing the bottom-most staff line in the bottom staff group\nOtherwise, the NoteComb works well.\n"
+        },
+        {
+          "fieldId": "octave-two-rows",
+          "fieldLabel": "2. The same note an octave up, two rows above it",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>2. The same note an octave up, two rows above it</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>, then <strong>Strike (like a piano, one note at a time)</strong>. Tap a C on the second row (C4), then the hexagon two rows straight above it (C5); do the same from F♯3 on the bottom row to F♯4 and from A4 to A5.</p><p><strong>Expect:</strong> The hexagon two rows above is always the same note an octave higher: it sounds an octave up, and its head is the same shape and colour, drawn one octave higher on the staff.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "octave-two-rows-notes",
+          "fieldLabel": "2. The same note an octave up, two rows above it: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "octave-two-rows",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "yankee-higher",
+          "fieldLabel": "3. Yankee Doodle in G, the notes that sound higher drawn higher throughout",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>3. Yankee Doodle in G, the notes that sound higher drawn higher throughout</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>, then <strong>Strike (like a piano, one note at a time)</strong>; tap the gear, open the <strong>Place</strong> dropdown and choose <em>Song · Yankee Doodle</em>; tap the <em>Key: …</em> chip until it reads <em>Key: G</em>, and the <em>Part: …</em> chip until <em>Part: Melody</em>. Press Play and follow a Listen and a Your turn, playing the tune on the NoteComb.</p><p><strong>Expect:</strong> Throughout the tune, a note that sounds higher is drawn higher, in the score and on the NoteComb; no note is drawn in a different octave from the one it sounds in, and every note of the tune is on the face.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "yankee-higher-notes",
+          "fieldLabel": "3. Yankee Doodle in G, the notes that sound higher drawn higher throughout: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "yankee-higher",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "seam-beyond",
+          "fieldLabel": "4. A tap in a seam, and beyond the face",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>4. A tap in a seam, and beyond the face</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Strike (like a piano, one note at a time)</strong>. Tap exactly on the white seam between two hexagons, several times along different seams; then tap just outside the face's edge (beyond the face, less than a quarter of a hexagon off), and well outside it.</p><p><strong>Expect:</strong> A tap in a seam sounds the nearer hexagon, never two and never nothing; a tap just beyond the face sounds the nearest hexagon; a tap well outside it sounds nothing.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "seam-beyond-notes",
+          "fieldLabel": "4. A tap in a seam, and beyond the face: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "seam-beyond",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "hands",
+      "sectionTitle": "The hands",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "reach-rows",
+          "fieldLabel": "5. The top row reached by each thumb without shifting the grip, and the bottom row",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>5. The top row reached by each thumb without shifting the grip, and the bottom row</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Strike (like a piano, one note at a time)</strong>. Hold the phone upright in both hands as you would to play, thumbs over the NoteComb. Without moving your grip, reach the top row's hexagons with the left thumb (its three left of the seam) and with the right (its three right of it), then the bottom row's the same way.</p><p><strong>Expect:</strong> Each thumb reaches every hexagon of its half on the top row and on the bottom row without shifting the grip, and each hexagon is large enough to hit without touching its neighbour.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "reach-rows-notes",
+          "fieldLabel": "5. The top row reached by each thumb without shifting the grip, and the bottom row: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "reach-rows",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "seam-run",
+          "fieldLabel": "6. A run across the seam, and two quick notes under one thumb",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>6. A run across the seam, and two quick notes under one thumb</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Strike (like a piano, one note at a time)</strong>. Play a run along a row across the guide seam (for example C4 C♯4 D4 D♯4 E4 F4 and back), the left thumb handing over to the right at the seam; then play two quick notes under one thumb, a hexagon and its neighbour, and the same hexagon twice.</p><p><strong>Expect:</strong> Every note of the run sounds, none dropped or doubled where the thumbs hand over; the two quick notes under one thumb both sound, in order, as quickly as they are played.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "seam-run-notes",
+          "fieldLabel": "6. A run across the seam, and two quick notes under one thumb: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "seam-run",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "songs",
+      "sectionTitle": "The songs and the practice loop",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "songs-keys",
+          "fieldLabel": "7. Each bundled song in each key, every note on the face, the score showing what sounds",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>7. Each bundled song in each key, every note on the face, the score showing what sounds</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>, then <strong>Strike (like a piano, one note at a time)</strong>. For each song (tap the gear, open the <strong>Place</strong> dropdown and choose <em>Song · Frère Jacques</em>; then Mary Had a Little Lamb, Yankee Doodle and Ode to Joy the same way), tap the <em>Key: …</em> chip through each key it offers, and in each press Play and watch a Listen.</p><p><strong>Expect:</strong> The Key chip offers only the keys whose part fits the NoteComb (of C, G and F); in each, every note of the part is on the face, its hexagon lit as it sounds, and the score shows each note at the octave it sounds in; none fails to load.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "songs-keys-notes",
+          "fieldLabel": "7. Each bundled song in each key, every note on the face, the score showing what sounds: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "songs-keys",
+            "operator": "notEmpty"
+          },
+          "value": "Frere Jacques and Mary had a Little Lamb have noteheads not on the Staff Core.  Ode to Joy have most of the notes not on the Staff Core.  Music needs to be adjusted so that as much of the score as possible is placed on on the Staff Core."
+        },
+        {
+          "fieldId": "hint",
+          "fieldLabel": "8. The hint on the next note's hexagon",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>8. The hint on the next note's hexagon</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Strike (like a piano, one note at a time)</strong>; then tap the gear again and choose <strong>Buttons: Next note marked</strong>. Press Play on any series: watch Listen, then play along in Your turn.</p><p><strong>Expect:</strong> In Listen each note's own hexagon is ringed as it sounds; in Your turn the next note's own hexagon is ringed, always the hexagon of the octave written, never another.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "hint-notes",
+          "fieldLabel": "8. The hint on the next note's hexagon: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "hint",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "buttons-settings",
+          "fieldLabel": "9. The buttons' settings",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>9. The buttons' settings</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Strike (like a piano, one note at a time)</strong>. In turn, choose from the gear <strong>Buttons: All</strong>, <strong>Buttons: In the key</strong>, <strong>Buttons: Next note marked</strong> and <strong>Buttons: Next note only (rhythm practice)</strong>, and play a series' Your turn with each.</p><p><strong>Expect:</strong> <em>All</em>: every hexagon plain and sounding. <em>In the key</em>: the hexagons out of the key dimmed, still sounding. <em>Next note marked</em>: the next note's hexagon ringed. <em>Next note only</em>: that hexagon alone, every other dimmed and silent.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "buttons-settings-notes",
+          "fieldLabel": "9. The buttons' settings: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "buttons-settings",
+            "operator": "notEmpty"
+          },
+          "value": "1. Right now \"Buttons: In the key\" only seems to work with the Your Turn.\n2. I have no idea what the \"Buttons: next note only (rhythm practice)\" is supposed to do.  Are we overcomplicating this?  It seems like we are."
+        },
+        {
+          "fieldId": "adaptive-modes",
+          "fieldLabel": "10. A tune in Adaptive rhythm, in each mode",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>10. A tune in Adaptive rhythm, in each mode</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Adaptive rhythm</strong>; then <strong>Strike (like a piano, one note at a time)</strong>; tap the gear, open the <strong>Place</strong> dropdown and choose <em>Song · Mary Had a Little Lamb</em>. Press Play and, in Your turn, play the part slowly, pausing now and then. Then choose <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong> from the gear and do it again, pulling each note (or strumming each chord) in turn.</p><p><strong>Expect:</strong> In Your turn the playhead waits on each note until it is played, then moves on; in Pluck/Strum each pull's notes count as one note, and a tap (choosing a note) moves nothing on. Nothing is scored.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "adaptive-modes-notes",
+          "fieldLabel": "10. A tune in Adaptive rhythm, in each mode: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "adaptive-modes",
+            "operator": "notEmpty"
+          },
+          "value": "Adaptive mode works pretty well, and I'm not sure that this is an issue with adaptive mode, but when in guitar mode, if I accidentally hit the wrong button, I have to toggle off the wrong button before playing the right note or the adaptive mode won't regard it as correct.  For play along that involves only individual notes, I am wondering if it makes sense to keep restrict it to plucking.  We can discuss, if needed.  But it just adds a little complexity to allow strumming when strumming only creates errors."
+        },
+        {
+          "fieldId": "score-room",
+          "fieldLabel": "11. How much of the score is left above the NoteComb",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>11. How much of the score is left above the NoteComb</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>, then <strong>Strike (like a piano, one note at a time)</strong>; tap the gear, open the <strong>Place</strong> dropdown and choose <em>Song · Ode to Joy</em>. Look at the screen stopped, then press Play and look at it while it plays.</p><p><strong>Expect:</strong> Stopped: the staff smaller, with the description, the chips, the instruction and the transport. Playing: one line (the short title and play/pause), the staff and the NoteComb, with enough of the score above the NoteComb to read ahead. Say in the notes how many beats or bars you could read ahead, and whether it is enough.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "score-room-notes",
+          "fieldLabel": "11. How much of the score is left above the NoteComb: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "score-room",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "strike",
+      "sectionTitle": "Strike",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "strike-even",
+          "fieldLabel": "12. Strike against the piano, for evenness of sound",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>12. Strike against the piano, for evenness of sound</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Piano</strong>, press Play on any series and listen to a Listen. Then tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Strike (like a piano, one note at a time)</strong>, and play B4 C5 D5 C5 B4, then a run along each row.</p><p><strong>Expect:</strong> Strike sounds like the piano: the same tone, every note at about the same loudness, none jumping out or falling away, with no click or gap at the start of a note; a note rings while its hexagon is held and ends when the thumb lifts.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "strike-even-notes",
+          "fieldLabel": "12. Strike against the piano, for evenness of sound: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "strike-even",
+            "operator": "notEmpty"
+          },
+          "value": "I mention it below, but I think that we need just a bit more sustain with the piano.  It doesn't have enough for a whole note."
+        }
+      ]
+    },
+    {
+      "sectionId": "pluck",
+      "sectionTitle": "Pluck/Strum",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "pull-one",
+          "fieldLabel": "13. Pluck/Strum: one note pulled",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>13. Pluck/Strum: one note pulled</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong>. Touch a hexagon and, without lifting, pull the thumb a little way (any direction), then lift. Do it on several hexagons, and pull one slowly.</p><p><strong>Expect:</strong> Touching sounds nothing; the note sounds, from the guitar's bank, once the thumb has moved a little, with a short vibration where the phone gives one, and rings on after the thumb lifts until it fades or the next pull sounds. Until the first pull, the instruction line says to touch a note and pull it a little.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "pull-one-notes",
+          "fieldLabel": "13. Pluck/Strum: one note pulled: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "pull-one",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "strum-chords",
+          "fieldLabel": "14. Pluck/Strum: two and three notes tapped and strummed",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>14. Pluck/Strum: two and three notes tapped and strummed</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong>. Tap two hexagons (touch and lift without moving), then pull one of them. Then tap three (for example C4 E4 G4) and pull one of them.</p><p><strong>Expect:</strong> Each tap marks its hexagon chosen and sounds nothing; the pull strums the chosen notes together with the pulled one, lowest first, quickly one after another; a tap on a chosen hexagon unchooses it; no more than three are chosen.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "strum-chords-notes",
+          "fieldLabel": "14. Pluck/Strum: two and three notes tapped and strummed: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "strum-chords",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "chord-repeat",
+          "fieldLabel": "15. Pluck/Strum: a chord repeated",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>15. Pluck/Strum: a chord repeated</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong>. Tap three hexagons and pull one to strum them; then pull any of the three again, several times, in time.</p><p><strong>Expect:</strong> The chord stays chosen after it sounds, so each pull on any of its notes strums the whole chord again, with no tap needed between.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "chord-repeat-notes",
+          "fieldLabel": "15. Pluck/Strum: a chord repeated: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "chord-repeat",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "new-chord",
+          "fieldLabel": "16. Pluck/Strum: a new chord begun",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>16. Pluck/Strum: a new chord begun</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong>. Strum a chord of three; then tap a hexagon outside it, add one or two more taps and pull. Then, with a chord chosen, pull a hexagon outside it without tapping first.</p><p><strong>Expect:</strong> A tap outside the sounded chord starts a new one (the old chord unchosen), and its pull strums only the new notes; a pull outside the chord sounds that note alone, as a new set.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "new-chord-notes",
+          "fieldLabel": "16. Pluck/Strum: a new chord begun: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "new-chord",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "mistakes",
+          "fieldLabel": "17. Pluck/Strum: a tap that pulled by mistake, and a pull that did not sound",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>17. Pluck/Strum: a tap that pulled by mistake, and a pull that did not sound</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong>. Play a tune for a minute or two, tapping chords and pulling notes as you would, and watch for a tap that sounded when you meant only to choose (pulled by mistake), and a pull that sounded nothing.</p><p><strong>Expect:</strong> Neither happens, or rarely. Say in the notes how often each happened, and on which hexagons or rows.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "mistakes-notes",
+          "fieldLabel": "17. Pluck/Strum: a tap that pulled by mistake, and a pull that did not sound: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "mistakes",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "pull-late",
+          "fieldLabel": "18. Whether the pull sounds late against the Metronome",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>18. Whether the pull sounds late against the Metronome</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong>, then <strong>Fixed rhythm</strong>. Turn the <strong>Metronome</strong> on (the button beside the instrument chip), press Play on a series, and in Your turn pull each note on its click.</p><p><strong>Expect:</strong> The pulled note sounds with the click, not noticeably after it, as a Strike tap does.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "broken"
+        },
+        {
+          "fieldId": "pull-late-notes",
+          "fieldLabel": "18. Whether the pull sounds late against the Metronome: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "pull-late",
+            "operator": "notEmpty"
+          },
+          "value": "I don't hear the metronome in fixed rhythm.  "
+        }
+      ]
+    },
+    {
+      "sectionId": "staff",
+      "sectionTitle": "The staff: no ledgers, and the lines beyond it",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "kite-no-ledgers",
+          "fieldLabel": "19. Kite 4-369 without ledgers, in the score and on the NoteComb",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>19. Kite 4-369 without ledgers, in the score and on the NoteComb</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>; tap the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em>, and come back. Look at the NoteComb's C, C♯ and D hexagons in each row, then press Play on a series with C, C♯ or D in it and look at those heads in the score.</p><p><strong>Expect:</strong> No head of C, C♯ or D carries a ledger, kite or oval line of its own, on the NoteComb or in the score; the staff's own lines are as before. (C4 and below lie under the staff and carry only the lines beyond the staff, test 20.)</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "kite-no-ledgers-notes",
+          "fieldLabel": "19. Kite 4-369 without ledgers, in the score and on the NoteComb: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "kite-no-ledgers",
+            "operator": "notEmpty"
+          },
+          "value": "Again, we are missing the bottom-most staff line in NoteComb."
+        },
+        {
+          "fieldId": "lines-below",
+          "fieldLabel": "20. The lines beyond the staff: a tune that falls below it, in each pack",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>20. The lines beyond the staff: a tune that falls below it, in each pack</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>, then <strong>Strike (like a piano, one note at a time)</strong>; tap the gear, open the <strong>Place</strong> dropdown and choose <em>Song · Mary Had a Little Lamb</em>; tap the <em>Key: …</em> chip to <em>Key: G</em> and the <em>Part: …</em> chip to <em>Part: Melody</em>. Press Play and read the score in each pack (tap the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em>, and come back; then Oval-4-369, Oval-3-48 and Oval-3-3579).</p><p><strong>Expect:</strong> The notes under the staff (F♯3 to C4 in the four-line packs, fewer in the others) carry the staff's own pattern of lines carried on below it, so that each note sits where it would fall on a continuous staff; read each for its place, as on the NoteComb's staff.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "problem"
+        },
+        {
+          "fieldId": "lines-below-notes",
+          "fieldLabel": "20. The lines beyond the staff: a tune that falls below it, in each pack: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "lines-below",
+            "operator": "notEmpty"
+          },
+          "value": "Did you intend to have Mary Had a Little Lamb rendered totally outside of the Staff Core when using Touch?  If this was only for testing, that's OK, but generally speaking a score should be adjusted so that as many notes as possible fall within the Staff Core."
+        },
+        {
+          "fieldId": "lines-above",
+          "fieldLabel": "21. The lines beyond the staff: a tune that rises above it",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>21. The lines beyond the staff: a tune that rises above it</strong></p><p><strong>Do:</strong> Nothing Touch plays rises above the staff: F♯3–B5 lies under the top of every pack's staff (the lines above begin at C6, at D6 in Oval-3-3579 and D♯6 in Oval-3-48). So tap the instrument chip and choose <strong>Piano</strong> (not Touch); tap the gear, <strong>Settings</strong>, <strong>Notation pack</strong>, <em>Use Kite 4-369</em>, and come back; press Play on a series and press Next until a bar reaches C6, the piano's top note; then the same in Oval-4-369.</p><p><strong>Expect:</strong> A C6 above the staff carries the staff's pattern carried on above it, read for where it would fall on a continuous staff. (In the Oval-3 packs nothing the app plays rises above the staff.)</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "not-tested"
+        },
+        {
+          "fieldId": "lines-above-notes",
+          "fieldLabel": "21. The lines beyond the staff: a tune that rises above it: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "lines-above",
+            "operator": "notEmpty"
+          },
+          "value": "I don't think that we have a song that does rises above the Staff Core."
+        },
+        {
+          "fieldId": "lines-joined",
+          "fieldLabel": "22. The lines joined across neighbouring notes, and broken at rests",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>22. The lines joined across neighbouring notes, and broken at rests</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>. Look at test 20's song, then tap the gear, <strong>Settings</strong>, <strong>Practise</strong>, <strong>À la carte</strong>, and come back; tap the description line to open the exercise's rows and choose <strong>Chromatic sequence</strong> and, under <strong>Rhythm</strong>, <strong>With rests</strong>; press New until the notes lie low, under the staff, and look at the score. (Choose <strong>Training program</strong> again afterwards.)</p><p><strong>Expect:</strong> Neighbouring notes beyond the staff that take the same line share one line, drawn across them through bar lines; the line is broken at a rest and where a note does not take it, and at the end of a line of music.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "lines-joined-notes",
+          "fieldLabel": "22. The lines joined across neighbouring notes, and broken at rests: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "lines-joined",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "lines-attention",
+          "fieldLabel": "23. The lines beyond the staff drawing less attention than ledger lines did",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>23. The lines beyond the staff drawing less attention than ledger lines did</strong></p><p><strong>Do:</strong> Tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Heads on a staff</strong>; with tests 20 and 22's score in front of you, in each pack, read the low notes.</p><p><strong>Expect:</strong> The lines beyond the staff read as the staff carried on, drawing less of the eye than the ledger lines of Demo 13 did, while each note's place is still clear. Say in the notes which pack reads best.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ],
+          "value": "works"
+        },
+        {
+          "fieldId": "lines-attention-notes",
+          "fieldLabel": "23. The lines beyond the staff drawing less attention than ledger lines did: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "lines-attention",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "measurements",
+      "sectionTitle": "Measurements",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "measure-how",
+          "fieldLabel": "What to measure",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Rough figures are fine, and so is leaving one blank. <strong>Tap to sound in Strike:</strong> tap the instrument chip and choose <strong>Touch</strong>; tap the gear and, under <strong>Touch</strong>, choose <strong>Strike (like a piano, one note at a time)</strong>; play ten notes on the NoteComb, then tap the gear, <strong>About</strong>, and read <em>Tap to sound: … ms</em>, the average of the last ten notes. <strong>Touch to sound in Pluck/Strum:</strong> the same, with <strong>Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)</strong> and ten pulls; the figure starts when the pull is taken, not when the thumb lands, so say too whether the sound feels late after the touch. <strong>Drift:</strong> turn the <strong>Metronome</strong> on (the button beside the instrument chip), set the speed to 1x, and play a series at 60 beats a minute for one minute beside a reference metronome started with it.</p>"
+        },
+        {
+          "fieldId": "tap-to-sound-strike",
+          "fieldLabel": "Tap to sound in Strike, on the phone",
+          "fieldType": "text",
+          "helpText": "The About screen's figure after ten notes in Strike, e.g. \"24 ms\"; and whether it feels immediate.",
+          "value": "did not measure"
+        },
+        {
+          "fieldId": "touch-to-sound-pluck",
+          "fieldLabel": "Touch to sound in Pluck/Strum, on the phone",
+          "fieldType": "text",
+          "helpText": "The About screen's figure after ten pulls, e.g. \"26 ms\"; and whether the sound feels late after the touch.",
+          "value": "did not measure"
+        },
+        {
+          "fieldId": "drift-phone",
+          "fieldLabel": "Drift with the Metronome after one minute, on the phone",
+          "fieldType": "text",
+          "helpText": "How far the clicks were from the reference after a minute, e.g. \"none\", \"about half a beat late\".",
+          "value": "did not measure"
+        },
+        {
+          "fieldId": "drift-web",
+          "fieldLabel": "Drift with the Metronome after one minute, on the web",
+          "fieldType": "text",
+          "helpText": "As above, in the browser.",
+          "value": "did not measure"
+        }
+      ]
+    },
+    {
+      "sectionId": "overall",
+      "sectionTitle": "Closing questions",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "pull-distance",
+          "fieldLabel": "The pull's distance: shorter, as it is, or longer?",
+          "fieldType": "radio",
+          "helpText": "Now a note sounds once the thumb has moved 12 points (about 2 mm) from where it landed.",
+          "options": [
+            {
+              "value": "shorter",
+              "label": "Shorter"
+            },
+            {
+              "value": "as-is",
+              "label": "As it is"
+            },
+            {
+              "value": "longer",
+              "label": "Longer"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ],
+          "value": "as-is"
+        },
+        {
+          "fieldId": "pull-distance-notes",
+          "fieldLabel": "Why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "pull-distance",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "strum-order",
+          "fieldLabel": "The strum's notes: lowest first, or in the order tapped?",
+          "fieldType": "radio",
+          "helpText": "Now a chord is strummed lowest first, 30 ms apart.",
+          "options": [
+            {
+              "value": "lowest-first",
+              "label": "Lowest first, as now"
+            },
+            {
+              "value": "order-tapped",
+              "label": "In the order tapped"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ],
+          "value": "unsure"
+        },
+        {
+          "fieldId": "strum-order-notes",
+          "fieldLabel": "Why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "strum-order",
+            "operator": "notEmpty"
+          },
+          "value": "See below"
+        },
+        {
+          "fieldId": "range",
+          "fieldLabel": "The range F♯3–B5: kept, or moved?",
+          "fieldType": "radio",
+          "helpText": "Thirty notes, F♯3 to B5; the songs' part is moved by whole octaves to lie in it.",
+          "options": [
+            {
+              "value": "keep",
+              "label": "Kept as it is"
+            },
+            {
+              "value": "lower",
+              "label": "Moved lower"
+            },
+            {
+              "value": "higher",
+              "label": "Moved higher"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ],
+          "value": "keep"
+        },
+        {
+          "fieldId": "range-notes",
+          "fieldLabel": "Where to, and why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "range",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "pull-back",
+          "fieldLabel": "Should a pull back, without lifting, sound the note again?",
+          "fieldType": "radio",
+          "helpText": "Now a touch pulls once: moving back towards where it landed, without lifting, sounds nothing more.",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes, sound it again"
+            },
+            {
+              "value": "no",
+              "label": "No, once per touch as now"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ],
+          "value": "unsure"
+        },
+        {
+          "fieldId": "pull-back-notes",
+          "fieldLabel": "Why",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "pull-back",
+            "operator": "notEmpty"
+          },
+          "value": "It might be interesting to allow a strum up and strum down and produce different sounds.  So a strum down would be lowest to highest and a strum up would be highest to lowest.  I seem to recall that mandolin has this.  Maybe guitar does, too."
+        },
+        {
+          "fieldId": "landscape-wanted",
+          "fieldLabel": "Is the NoteComb wanted in landscape?",
+          "fieldType": "radio",
+          "helpText": "Today the screen asks to turn the phone to portrait to play Touch.",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No, portrait is enough"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ],
+          "value": "no"
+        },
+        {
+          "fieldId": "landscape-wanted-notes",
+          "fieldLabel": "How it should look",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "landscape-wanted",
+            "operator": "notEmpty"
+          },
+          "value": ""
+        },
+        {
+          "fieldId": "most-important",
+          "fieldLabel": "The one change that matters most next",
+          "fieldType": "textarea",
+          "rows": 3,
+          "helpText": "V14 brings the instruments (strings, brass, woodwinds and bells); say what should come first, or what must be fixed on the NoteComb before it.",
+          "value": ""
+        },
+        {
+          "fieldId": "anything-else",
+          "fieldLabel": "Anything else",
+          "fieldType": "textarea",
+          "rows": 4,
+          "helpText": "Something not covered above, or an idea for later.",
+          "value": "1. The stems in the musical score (looking at Yankee Doodle) seem to be way too tall for 3-48 (they seem to span an octave), a tiny bit too small for 3-3579 (they seem to be about 5 semitones), and a bit too long for 4-369 (they seem to be about 9 semitones).  I think that stems on a 3-48 should be 8 semitones, just like what we see on Clairnote's website landing page.  I think that 3-3579 should be 6 semitones (just a little bit longer than they are now).  I think that 4-369 should be 8 or perhaps 7.5 or 7.  We should probably mock it up.  Maybe there is a mathematical formula for it, based upon 3-48 being 8 semitones. (We might need to subtract 3 from the notehead height, and add the result of that to the height of the gap.  We should do some mockups here with all staff configurations side by side (plus perhaps conventional notation, which is an octave -- 3.5 staff spaces) so that we can see the differences.  I suspect that we should have a smart default, but make it configurable, and we may need changes to the engine.  Please note that the required length may depend upon the shape of the notehead and the stem's attachment position on the notehead.\n2. The settings is a bit awkward to navigate.  It might make it better to have the settings in the popup organized by tabs at the top:   Series | General | Progress | About -- and make the tabs big enough that it is apparent.\n3. The settings options also close after a change is made.  That isn't ideal.  First, you can see that the change has been made.  Second, you might want to make multiple changes.\n4. Each group of options should be an option group with option buttons for that group, and the groups need to be separated by horizontal lines \n5. The sustain for the NoteComb piano seems to be a little short.  For whole notes, especially, the sustain can't span the note duration. I wonder if the strike should have a strong initial attack, followed by a sustain that is a bit softer but more organ-like in sustain.  We could have a sustain control or make it a setting, but if we make the sustain a little more organ-like, that might be sufficient.\n6. It is not obvious that the menu having the Instrument and Series actually scrolls horizontally.  I would have very obvious ellipses on the right to indicate that the menu continues.  It is OK to have it scroll, but it isn't obvious that it does.\n7. When I press Your Turn to toggle it to Listen or vice-versa, it pauses the music and I can't see that the option has been changed. I don't know that we need to show the series both in the dropdown and at the top.  I would suggest moving the series dropdown to the top and have enough room beside it for the Your Turn/Listen icon.  Those two settings seem to go together.  We will move the settings icon elsewhere.\n8. Let's have the settings icon on the scrolling menu line as the first item -- to the left of Touch.  \n9. I am thinking that we don't really need to have multiple parts.  That just adds complication.  Yes, that means that students wouldn't get to play a musical score until later, but I think that's OK.  The multiple parts was confusing to me.  It also requires more vertical space on a staff.  Finally, it takes up some room in the scrolling menu.  I would just eliminate it.  Initially, I was thinking that we would keep it, but remove the word \"Part\" from the dropdown.  But I honestly think that it just adds more complexity than is needed for this simple app.\n9. The new configuration for the scrolling menu line would be ... Settings Icon | Instrument Dropdown | Key | Got it | Metronome.  \n10. Perhaps there is a better way to represent Got it -- like a check mark that toggles from light gray to blue-green \n11. I created an icon for the Notation Trainer at d:\\chromatic-notation-trainer-icon.svg  It isn't to scale.  But I was thinking that rather than having the name of the app, we could show the icon, followed by the Series name, followed by Your Turn/Listen.  When clicked, the icon could show a closeable About popup.  In presentation mode, we could probably have more media icons at the top like repeat, back, play/pause and next\n12. I thought that we eliminated the rhythm bar.  I still see it in some screens.  Do we need it?\n13. Right now, the pause button exits presentation mode.  I am wondering if it would be better to have a separate exit button for presentation mode because sometimes I would like to pause and then continue.\n14. I am still sometimes getting a Console Error. Uncaught (in promise, id:216) Error: Cannot decode audio data: unsupported or invalid audio format.\n15.  I think that the musical score should be centered in the area between the horizontally scrolling menu and the instrument.  Right now it varies.\n"
+        }
+      ]
+    }
+  ],
+  "submittedBy": "",
+  "submittedDate": "2026-12-14T09:18:50.261Z",
+  "branding": null
+}

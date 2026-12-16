@@ -1,0 +1,44 @@
+# Publishes site/, the trainer's Coming Soon page, to GitHub Pages
+# (https://notationtrainer.darndestdabbler.org/), with the reference
+# notation packs from packages/packs/built/ beside it as packs/, served at
+# https://notationtrainer.darndestdabbler.org/packs/<id>/. It runs on a push
+# to main that changes site/ or packages/packs/built/, or by hand. The
+# custom domain is set in the repository's Pages settings, not by a CNAME
+# file. The release's web export (V13) deploys the trainer's web build here
+# in the Coming Soon page's place, and keeps packs/ beside it.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "packages/packs/built/**"]
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - name: Assemble the site and the packs
+        run: |
+          mkdir _site
+          cp -R site/. _site/
+          cp -R packages/packs/built _site/packs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
