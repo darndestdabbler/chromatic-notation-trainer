@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 111 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 111 transcript</h1>
+<p class="stamp">Rendered 2026-12-14T01:33:16.064Z by dabbler-ai-router 3.44.0 at 79d226f4cff1afd36b6c876f031456d7e11def97.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-13T20:17:50.851-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 111: Demo 14 (V13 S9)</h3>
+<ol><li>Register.</li><li>Add a dated *Demo 14* heading to <code>docs/planning/feedback.md</code> (how to run it: <code>npm run phone</code> for the Samsung, <code>npm run web</code> for the browser; what it shows: sessions 103–110), and write <code>docs/planning/feedback/demo-14.form.json</code> for the Form App, valid against its <code>schemas/form-schema.json</code>, as *Demo feedback through the Form App* in <code>docs/planning/solution-plan.md</code> says: a dozen to two dozen targeted tests, the only form of this demo. Every test's <strong>Do</strong> first says how to set the app up — the instrument chip, <strong>Touch</strong>, and each list entry by its exact name on the screen — then what to do. The tests: the NoteComb's thirty hexagons, each head on its staff, in each of the four packs; the same note an octave up found two rows above it; Yankee Doodle in G, the notes that sound higher drawn higher throughout; the top row reached by each thumb without shifting the grip, and the bottom row; a run across the seam and two quick notes under one thumb; a tap in a seam and beyond the face; each bundled song in each key, every note on the face and the score showing what sounds; the hint on the next note's hexagon; the buttons' settings; *Strike* against the piano for evenness of sound; *Pluck/Strum*: one note pulled, two and three notes tapped and strummed, a chord repeated, a new chord begun, a tap that pulled by mistake and a pull that did not sound; whether the pull sounds late against the Metronome; a tune in *Adaptive rhythm* in each mode; how much of the score is left above the NoteComb; Kite 4-369 without ledgers in the score and on the NoteComb (left out, and said so, if session 107 was blocked); the lines beyond the staff in each pack — a tune that rises above the staff and one that falls below it, read for where each note would fall on a continuous staff, the lines joined across neighbouring notes and broken at rests, and whether they draw less attention than ledger lines did. The measurements (tap to sound in Strike and touch to sound in Pluck/Strum, read from the About screen after ten notes each; drift with the Metronome) and the closing questions: the pull's distance shorter, as it is or longer; the strum's notes lowest first or in the order tapped; the range F♯3–B5 kept, or moved; whether a pull back without lifting should sound again; whether landscape is wanted; the change that matters most; anything else. <code>README.md</code>'s table of slices is brought up to date: V13 the NoteComb, V14 the instruments, V15 the program files and V16 the release. The operator fills the form in and saves the completed copy before session 112.</li></ol>
+<h2>Work Plan</h2>
+<p>Write Demo 14 (V13 S9). docs/planning/feedback.md gains a dated '## Demo 14 (2026-12-13)' heading in Demo 13's style: what it shows from sessions 103-110, each by number (the NoteComb laid out and drawn, thirty hexagons in five rows of six, F#3-B5 (103); Touch's own range and the songs fitted to it (104); the NoteComb on the screen in the PitchOct's place, struck (105); Pluck/Strum by pulling a note (106); Kite 4-369 without its ledger (107); the lines beyond the staff by the Configurator's rule (108), joined in the score (109); the presentation mode while playing (110)); how to run it (npm run phone for the Samsung, npm run web for the browser); what to look at; what to measure; and the Form App paragraph pointing to the form, to be completed and saved before session 112. docs/planning/feedback/demo-14.form.json, laid out as demo-13.form.json is and valid against the Form App's schemas/form-schema.json, is the only form of this demo: a dozen to two dozen targeted tests, each <strong>Do</strong> first saying how to set the app up (the instrument chip, Touch, and each list entry by its exact name on the screen) and then what to do -- the thirty hexagons each head on its staff in each of the four packs; the same note an octave up two rows above; Yankee Doodle in G drawn higher where it sounds higher; the top and bottom rows reached by each thumb without shifting the grip; a run across the seam and two quick notes under one thumb; a tap in a seam and beyond the face; each bundled song in each key; the hint on the next note's hexagon; the buttons' settings; Strike against the piano for evenness; Pluck/Strum (one note pulled, two and three tapped and strummed, a chord repeated, a new chord begun, a tap pulled by mistake and a pull that did not sound); the pull's lateness against the Metronome; Adaptive rhythm in each mode; the score left above the NoteComb; Kite 4-369 without ledgers in the score and on the NoteComb; the lines beyond the staff in each pack -- then the measurements (tap to sound in Strike and touch to sound in Pluck/Strum from the About screen after ten notes each; drift with the Metronome) and the closing questions (the pull's distance; the strum's order; the range F#3-B5; a pull back sounding again; landscape; the change that matters most; anything else). README.md's table of slices is brought up to date: V13 the NoteComb, V14 the instruments, V15 the program files, V16 the release, with the README's other mentions of the release's slice following to V16.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/f14315d1174fcab68908fc7048a48bc630fb3086"><code>f14315d1174fcab68908fc7048a48bc630fb3086</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Demo 14 heading</td><td><p>Append to docs/planning/feedback.md, after Demo 13's heading, a '## Demo 14 (2026-12-13)' heading in Demo 13's style. What it shows, sessions 103-110, each by number, with the names the app actually uses (read apps/trainer/src/app/index.tsx and src/settings/settingsStore.ts for how Touch, its faces, its modes Strike and Pluck/Strum, the Buttons setting, the rhythm, the gear popup, the presentation mode and the transport are reached and named): the NoteComb's thirty hexagons in five rows of six real pitches, F#3-B5, a semitone a step and a tritone a row, the staff of the pack behind them (103); Touch's own range and the songs' student part fitted to it, the Key chip stepping only through keys that fit (104); the NoteComb on the screen in the PitchOct's place, struck from the piano's bank, the hint on the next note's own hexagon (105); Pluck/Strum, a note pulled to sound, taps choosing up to three notes for a chord, strummed lowest first from the guitar's bank (106); Kite 4-369 without its ledger (107); the lines beyond the staff by the Configurator's rule (108), joined across neighbouring notes in the score and broken at rests (109); the presentation mode, one line and the staff and the NoteComb while playing, the controls back when stopped (110). Run it from the repository's root: npm run phone for the Samsung, npm run web for the browser (a touch screen needed for two thumbs). Look at and listen for: the items the form tests. Measure: tap to sound in Strike and touch to sound in Pluck/Strum, read from the About screen after ten notes each; drift with the Metronome. Then the Form App paragraph: the tests are in feedback/demo-14.form.json, the only form of this demo, opened at https://formapp.darndestdabbler.org/, completed and saved over the form before session 112, which reads it.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 14 (2026-12-13)');if(i&lt;0)throw new Error('no Demo 14 heading');const d=t.slice(i);for(const w of ['npm run phone','npm run web','NoteComb','Touch','hexagon','Strike','Pluck/Strum','Kite 4-369','lines beyond the staff','About','Metronome','feedback/demo-14.form.json','formapp.darndestdabbler.org','session 112','103','104','105','106','107','108','109','110'])if(!d.includes(w))throw new Error('Demo 14 does not mention '+JSON.stringify(w))</code></td><td>yes</td></tr>
+<tr><td>Demo 14 form</td><td><p>Write docs/planning/feedback/demo-14.form.json for the Form App, laid out as demo-13.form.json is (formTitle 'Chromatic Notation Trainer: Demo 14', a formDescription naming sessions 103-110, createdBy 'Claude (session 111)', status 'blank', no submittedDate and no answers filled in), valid against ../html-json-form-app/schemas/form-schema.json: a setup section (how to run it, where it was tested); a dozen to two dozen targeted tests, each a required radio (Works as described, Works, but something is off, Does not work, Did not test) whose questionHtml's <strong>Do</strong> first says how to set the app up -- the instrument chip, Touch, and each list entry by its exact name on the screen, read from apps/trainer/src -- and then what to do, with an <strong>Expect</strong>, and an optional notes field shown once a result is chosen; in sections: the NoteComb's face (the thirty hexagons each head on its staff in each of the four packs; the same note an octave up two rows above; Yankee Doodle in G, the notes that sound higher drawn higher throughout; a tap in a seam and beyond the face), the hands (the top row reached by each thumb without shifting the grip, and the bottom row; a run across the seam and two quick notes under one thumb), the songs and the practice loop (each bundled song in each key, every note on the face and the score showing what sounds; the hint on the next note's hexagon; the buttons' settings; a tune in Adaptive rhythm in each mode; how much of the score is left above the NoteComb), Strike (against the piano for evenness of sound), Pluck/Strum (one note pulled; two and three notes tapped and strummed; a chord repeated; a new chord begun; a tap that pulled by mistake and a pull that did not sound; whether the pull sounds late against the Metronome), the staff (Kite 4-369 without ledgers in the score and on the NoteComb; the lines beyond the staff in each pack, a tune rising above the staff and one falling below it, read for where each note would fall on a continuous staff, the lines joined across neighbouring notes and broken at rests, and whether they draw less attention than ledger lines did); the measurements as optional fields (tap to sound in Strike and touch to sound in Pluck/Strum, read from the About screen after ten notes each; drift with the Metronome); and closing questions (the pull's distance shorter, as it is or longer; the strum's notes lowest first or in the order tapped; the range F#3-B5 kept or moved; whether a pull back without lifting should sound again; whether landscape is wanted; the change that matters most; anything else); with a navigation entry for each section.</p></td><td><span class="mono">docs/planning/feedback/demo-14.form.json</span></td><td><code>python -c import json,jsonschema
+schema=json.load(open('../html-json-form-app/schemas/form-schema.json',encoding='utf-8'))
+form=json.load(open('docs/planning/feedback/demo-14.form.json',encoding='utf-8'))
+jsonschema.Draft202012Validator(schema).validate(form)
+tests=[f for s in form['sections'] for f in s['fields'] if f.get('fieldType')=='radio' and f.get('required')]
+assert 12&lt;=len(tests)&lt;=24, f'{len(tests)} tests, not a dozen to two dozen'
+for f in tests:
+    q=f.get('questionHtml','')
+    assert 'chip' in q and 'Do:' in q and 'Touch' in q, f['fieldId']+' does not say how to set the app up'
+assert form.get('status')!='submitted', 'the form is already submitted'
+sections={s['sectionId'] for s in form['sections']}
+assert sections=={g['target']['sectionId'] for g in form['navigation']['groups']}, 'navigation and sections differ'
+text=json.dumps(form,ensure_ascii=False).lower()
+for w in ['notecomb','hexagon','two rows above','yankee doodle','thumb','seam','beyond the face','hint','buttons','strike','pluck/strum','pull','strum','chord','by mistake','metronome','adaptive rhythm','kite 4-369','ledger','lines beyond the staff','rest','about','lowest first','landscape','anything else']:
+    assert w in text, 'the form does not mention '+w</code></td><td>yes</td></tr>
+<tr><td>Readme slices</td><td><p>Bring README.md's table of slices under 'The work ahead' up to date: the finished V12 leaves the table; V13 is the NoteComb (thirty real-pitch hexagons in five rows, F#3-B5, Strike and Pluck/Strum, Kite 4-369 without its ledger, the lines beyond the staff, the presentation mode), ending with Demo 14; V14 the instruments (strings, brass, woodwinds and bells); V15 the program files a teacher writes and a student opens from a file or a link; V16 the release. The README's other mentions of the release's slice (the first release at the end of V15, and the store and web builds in the handoff table and the sentence after it) follow to V16.</p></td><td><span class="mono">README.md</span></td><td><code>node -e const t=require('fs').readFileSync('README.md','utf8');const a=t.indexOf('## The work ahead'),b=t.indexOf('## Layout');if(a&lt;0||b&lt;a)throw new Error('no work-ahead section');const s=t.slice(a,b);for(const r of [/\| V13 \|[^\n]*NoteComb/,/\| V14 \|[^\n]*instruments/i,/\| V15 \|[^\n]*[Pp]rogram files/,/\| V16 \|[^\n]*release/])if(!r.test(s))throw new Error('the table lacks '+r);if(/\| V12 \|/.test(s))throw new Error('a finished slice is still listed');if(/\(V15\)/.test(t)||/slice V15/.test(t)||/arrive with V15/.test(t))throw new Error('the release is still placed in V15')</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:17:50]</span> <span class="muted">run-started</span> session=111 mode=pull</div>
+<div class="line"><span class="at">[01:17:51]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:19:13]</span> <span class="muted">run-resumed</span> session=111 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:19:13]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[01:19:13]</span> <span class="muted">plan-accepted</span> steps=[&quot;demo-14-heading&quot;,&quot;demo-14-form&quot;,&quot;readme-slices&quot;]</div>
+<div class="line"><span class="at">[01:19:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:19:15]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=demo-14-heading</div>
+<div class="line"><span class="at">[01:20:42]</span> <span class="muted">run-resumed</span> session=111 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:20:42]</span> <span class="muted">answer-taken</span> seq=2 step=demo-14-heading status=done notes=Demo 14 heading added: sessions 103-110, npm run phone / npm run web, the gear popup's Touch choices by their exact names, measurements, Form App paragraph</div>
+<div class="line"><span class="at">[01:20:44]</span> <span class="muted">check-started</span> step=demo-14-heading argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 14 (2026-12-13)');if(i&lt;0)throw new Error('no Demo 14 heading');const d=t.slice(i);for(const w of ['npm run phone','npm run web','NoteComb','Touch','hexagon','Strike','Pluck/Strum','Kite 4-369','lines beyond the staff','About','Metronome','feedback/demo-14.form.json','formapp.darndestdabbler.org','session 112','103','104','105','106','107','108','109','110'])if(!d.includes(w))throw new Error('Demo 14 does not mention '+JSON.stringify(w))&quot;]</div>
+<div class="line"><span class="at">[01:20:46]</span> <span class="muted">check-ended</span> step=demo-14-heading argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 14 (2026-12-13)');if(i&lt;0)throw new Error('no Demo 14 heading');const d=t.slice(i);for(const w of ['npm run phone','npm run web','NoteComb','Touch','hexagon','Strike','Pluck/Strum','Kite 4-369','lines beyond the staff','About','Metronome','feedback/demo-14.form.json','formapp.darndestdabbler.org','session 112','103','104','105','106','107','108','109','110'])if(!d.includes(w))throw new Error('Demo 14 does not mention '+JSON.stringify(w))&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:20:46]</span> <span class="muted">report-accepted</span> seq=2 step=demo-14-heading files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 14 heading added: sessions 103-110, npm run phone / npm run web, the gear popup's Touch choices by their exact names, measurements, Form App paragraph</div>
+<div class="line"><span class="at">[01:20:46]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=demo-14-form</div>
+<div class="line"><span class="at">[01:24:47]</span> <span class="muted">run-resumed</span> session=111 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:24:47]</span> <span class="muted">answer-taken</span> seq=3 step=demo-14-form status=done notes=Demo 14 form: 23 tests in 7 sections, 4 measurements, 7 closing questions; valid against the Form App schema. Nothing Touch plays (F#3-B5) rises above any pack's staff, so the lines-above test uses the Piano's C6 in Kite 4-369/Oval-4-369 and says so; songs have no rests, so the rests test uses a la carte With rests</div>
+<div class="line"><span class="at">[01:24:50]</span> <span class="muted">check-started</span> step=demo-14-form argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import json,jsonschema\nschema=json.load(open('../html-json-form-app/schemas/form-schema.json',encoding='utf-8'))\nform=json.load(open('docs/planning/feedback/demo-14.form.json',encoding='utf-8'))\njsonschema.Draft202012Validator(schema).validate(form)\ntests=[f for s in form['sections'] for f in s['fields'] if f.get('fieldType')=='radio' and f.get('required')]\nassert 12&lt;=len(tests)&lt;=24, f'{len(tests)} tests, not a dozen to two dozen'\nfor f in tests:\n    q=f.get('questionHtml','')\n    assert 'chip' in q and 'Do:' in q and 'Touch' in q, f['fieldId']+' does not say how to set the app up'\nassert form.get('status')!='submitted', 'the form is already submitted'\nsections={s['sectionId'] for s in form['sections']}\nassert sections=={g['target']['sectionId'] for g in form['navigation']['groups']}, 'navigation and sections differ'\ntext=json.dumps(form,ensure_ascii=False).lower()\nfor w in ['notecomb','hexagon','two rows above','yankee doodle','thumb','seam','beyond the face','hint','buttons','strike','pluck/strum','pull','strum','chord','by mistake','metronome','adaptive rhythm','kite 4-369','ledger','lines beyond the staff','rest','about','lowest first','landscape','anything else']:\n    assert w in text, 'the form does not mention '+w&quot;]</div>
+<div class="line"><span class="at">[01:24:53]</span> <span class="muted">check-ended</span> step=demo-14-form argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import json,jsonschema\nschema=json.load(open('../html-json-form-app/schemas/form-schema.json',encoding='utf-8'))\nform=json.load(open('docs/planning/feedback/demo-14.form.json',encoding='utf-8'))\njsonschema.Draft202012Validator(schema).validate(form)\ntests=[f for s in form['sections'] for f in s['fields'] if f.get('fieldType')=='radio' and f.get('required')]\nassert 12&lt;=len(tests)&lt;=24, f'{len(tests)} tests, not a dozen to two dozen'\nfor f in tests:\n    q=f.get('questionHtml','')\n    assert 'chip' in q and 'Do:' in q and 'Touch' in q, f['fieldId']+' does not say how to set the app up'\nassert form.get('status')!='submitted', 'the form is already submitted'\nsections={s['sectionId'] for s in form['sections']}\nassert sections=={g['target']['sectionId'] for g in form['navigation']['groups']}, 'navigation and sections differ'\ntext=json.dumps(form,ensure_ascii=False).lower()\nfor w in ['notecomb','hexagon','two rows above','yankee doodle','thumb','seam','beyond the face','hint','buttons','strike','pluck/strum','pull','strum','chord','by mistake','metronome','adaptive rhythm','kite 4-369','ledger','lines beyond the staff','rest','about','lowest first','landscape','anything else']:\n    assert w in text, 'the form does not mention '+w&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:24:54]</span> <span class="muted">report-accepted</span> seq=3 step=demo-14-form files=[&quot;docs/planning/feedback/demo-14.form.json&quot;] notes=Demo 14 form: 23 tests in 7 sections, 4 measurements, 7 closing questions; valid against the Form App schema. Nothing Touch plays (F#3-B5) rises above any pack's staff, so the lines-above test uses the Piano's C6 in Kite 4-369/Oval-4-369 and says so; songs have no rests, so the rests test uses a la carte With rests</div>
+<div class="line"><span class="at">[01:24:54]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=readme-slices</div>
+<div class="line"><span class="at">[01:25:11]</span> <span class="muted">run-resumed</span> session=111 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:25:11]</span> <span class="muted">answer-taken</span> seq=4 step=readme-slices status=done notes=README's slices: V12 gone, V13 the NoteComb ending with Demo 14, V14 instruments, V15 program files, V16 release; the release's other mentions follow to V16</div>
+<div class="line"><span class="at">[01:25:13]</span> <span class="muted">check-started</span> step=readme-slices argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('README.md','utf8');const a=t.indexOf('## The work ahead'),b=t.indexOf('## Layout');if(a&lt;0||b&lt;a)throw new Error('no work-ahead section');const s=t.slice(a,b);for(const r of [/\\| V13 \\|[^\\n]*NoteComb/,/\\| V14 \\|[^\\n]*instruments/i,/\\| V15 \\|[^\\n]*[Pp]rogram files/,/\\| V16 \\|[^\\n]*release/])if(!r.test(s))throw new Error('the table lacks '+r);if(/\\| V12 \\|/.test(s))throw new Error('a finished slice is still listed');if(/\\(V15\\)/.test(t)||/slice V15/.test(t)||/arrive with V15/.test(t))throw new Error('the release is still placed in V15')&quot;]</div>
+<div class="line"><span class="at">[01:25:15]</span> <span class="muted">check-ended</span> step=readme-slices argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('README.md','utf8');const a=t.indexOf('## The work ahead'),b=t.indexOf('## Layout');if(a&lt;0||b&lt;a)throw new Error('no work-ahead section');const s=t.slice(a,b);for(const r of [/\\| V13 \\|[^\\n]*NoteComb/,/\\| V14 \\|[^\\n]*instruments/i,/\\| V15 \\|[^\\n]*[Pp]rogram files/,/\\| V16 \\|[^\\n]*release/])if(!r.test(s))throw new Error('the table lacks '+r);if(/\\| V12 \\|/.test(s))throw new Error('a finished slice is still listed');if(/\\(V15\\)/.test(t)||/slice V15/.test(t)||/arrive with V15/.test(t))throw new Error('the release is still placed in V15')&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:25:16]</span> <span class="muted">report-accepted</span> seq=4 step=readme-slices files=[&quot;README.md&quot;] notes=README's slices: V12 gone, V13 the NoteComb ending with Demo 14, V14 instruments, V15 program files, V16 release; the release's other mentions follow to V16</div>
+<div class="line"><span class="at">[01:25:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:25:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:25:18]</span> <span class="muted">job-started</span> name=verification pid=48040 log=.dabbler/runs/s111/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:26:16]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s111/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:26:16]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[01:26:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[01:26:17]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[01:26:17]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=14724 log=.dabbler/runs/s111/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:26:27]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s111/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:26:28]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[01:26:28]</span> <span class="muted">job-started</span> name=run of record: app-check pid=55768 log=.dabbler/runs/s111/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:27:26]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s111/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:27:28]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[01:27:28]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=35740 log=.dabbler/runs/s111/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:32:19]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s111/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:32:21]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[01:32:22]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=20724 log=.dabbler/runs/s111/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[01:32:33]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s111/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[01:32:34]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[01:32:34]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=18820 log=.dabbler/runs/s111/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[01:32:39]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s111/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[01:32:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[01:32:45]</span> <span class="muted">committing</span> subject=Session 111: Demo 14 (V13 S9)</div>
+<div class="line"><span class="at">[01:32:48]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[01:32:53]</span> <span class="muted">landed</span> commit=f14315d1174fcab68908fc7048a48bc630fb3086</div>
+<div class="line"><span class="at">[01:32:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[01:32:53]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[01:32:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[01:32:54]</span> <span class="muted">job-started</span> name=close pid=40868 log=.dabbler/runs/s111/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:33:16]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s111/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:33:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[01:33:16]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>391</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>56s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>287s</td><td>1867</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
