@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 062 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 062 transcript</h1>
+<p class="stamp">Rendered 2026-12-05T18:58:25.449Z by dabbler-ai-router 3.42.2 at f47765bc1ea17473848ca127289efa8da61d581f.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-05T13:43:41.592-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 62: The key lesson (V8 S5)</h3>
+<p>The brief's key lesson in full: the scale on this staff, the pack's key signature if enabled, the same tune in two keys; with it the clef and the key signature come onto the practice staff.</p>
+<ol><li>Register.</li><li>Core <code>curriculum/key.ts</code>: <code>keyLesson(key, instrument)</code>, the lesson's phrases: the key's scale from its tonic, as the scale card's, and *Frère Jacques*' first four bars in the key and in the next of the instrument's three keys. Tests in <code>packages/core/test/curriculum/key.test.ts</code> (suite <code>core-unit</code>): C major's lesson on piano, its tune in C and G; G major's on the mandolin, in G and D; each in the instrument's range.</li><li>App <code>src/app/index.tsx</code> (and <code>src/layout/fitMeasure.ts</code> if the fit needs it): the scale card before series 1, 8 and 15 grown into the key lesson — the scale drawn with the clef and key signature where the pack enables them, heard and lit note by note as now; under it the same tune in two keys, each with its signature, played on a tap; Next going on into the series as from the card — and the practice staff drawing the clef and key signature before its first bar where the pack enables them, the room for them taken so a bar keeps its size within a tenth. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): the lesson before series 1 in Oval-4-369 shows the key signature and in Kite 4-369 none; a tap on each tune plays it; Next from it opens series 1; series 4's bar on a 360 by 640 window within a tenth of its size before.</li></ol>
+<h2>Work Plan</h2>
+<p>Grow the scale card into the brief's key lesson and put the pack's clef and key signature on the practice staff (V8 S5). The core gains <code>keyLesson(key, instrument, range = instrument.range)</code> in packages/core/src/curriculum/key.ts: the lesson's phrases -- the key's major scale from its tonic as the scale card's (<code>scalePhrase</code> over the range), and the first four bars of Frere Jacques' melody in the key and in the next of the instrument's three keys (its first key where the key is not one of them), each moved into the instrument's range as <code>songIn</code> moves a song. In the app (apps/trainer/src/app/index.tsx) every staff the practice screen draws is laid out with <code>phraseScene</code>'s <code>signature</code> option, so the clef and the key signature stand before the first bar where the pack enables them, the room they take found from the drawn line and given to the measure so a bar keeps its size within a tenth; and the scale card before series 1, 8 and 15 becomes the key lesson: the scale drawn, heard and lit note by note as now, with the same tune in two keys under it, each with its signature and played on a tap, and the way on into the series as from the card. Tests cover the lesson's phrases for C major on the piano (tune in C and G) and G major on the mandolin (in G and D), each in range; the lesson before series 1 with the key signature in Oval-4-369 and none in Kite 4-369; a tap on each tune playing it; the way on from the lesson opening series 1; and series 4's bar on a 360 by 640 window within a tenth of its size before.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/9ba342d436700d8aed082096c38efd9dcc4c14d4"><code>9ba342d436700d8aed082096c38efd9dcc4c14d4</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Key lesson</td><td><p>In packages/core/src/curriculum/key.ts add <code>keyLesson(key, instrument, range = instrument.range)</code>, returning <code>{ scale, tunes }</code>: <code>scale</code> the key's major scale as the scale card's (<code>scalePhrase('scale', key, range)</code>), <code>tunes</code> two <code>{ key, melody }</code> -- the first four bars of Frere Jacques' melody (songs.ts, <code>songIn</code>'s moving: the interval up to the key and the octaves that keep it in the instrument's range) in the key and in the instrument's key after it in <code>instrument.keys</code> (its first key when the key is not one of them, so C on the mandolin is followed by G). A RangeError as <code>scalePhrase</code>'s and <code>songIn</code>'s. Export it from packages/core/src/index.ts. Tests in packages/core/test/curriculum/key.test.ts: C major's lesson on the piano, its scale C to C and its tunes in C and in G, each the tune's four bars with its key; G major's on the mandolin, its tunes in G and in D; every pitch of each tune inside the instrument's range.</p></td><td><span class="mono">packages/core/src/curriculum/key.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/curriculum/key.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node node_modules/typescript/bin/tsc -p apps/trainer</code><br><code>node --import tsx --test packages/core/test/curriculum/key.test.ts</code></td><td>yes</td></tr>
+<tr><td>Practice signature</td><td><p>In apps/trainer/src/app/index.tsx lay out every staff <code>staffMeasure</code> draws with <code>phraseScene(..., { signature: true })</code>, so the clef and the key signature stand before the first bar where the pack enables them (Oval-4-369's key signature, Oval-3-3579's clef) and nothing changes where it enables neither (Kite 4-369); replace the <code>LEAD</code> constant of 0 with the room the drawn line's clef and signature take, so <code>centreBar</code> centres the first bar's notes after them; and give the practice measure that room on top of its share of the column (the fit asked for the bars' width plus the lead), so a bar is drawn within a tenth of its size before. A song's app voice and part are drawn with the same lead, so their bars stay in line. Tests in apps/trainer/__tests__/index.test.tsx: the practice measure in Oval-4-369 draws the key signature before its first bar and in Kite 4-369 none; series 4's bar on a 360 by 640 window within a tenth of its size before (its width without the signature, as the existing 70% test gives it); the existing tests confirmed or updated where the lead moves what they measure.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Lesson screen</td><td><p>In apps/trainer/src/app/index.tsx grow the scale card (<code>ScaleCard</code>) into the key lesson, keeping its name in the component and its test ids where they still fit: its title and words as the card's, the scale drawn (with the clef and key signature where the pack enables them, as staffMeasure now draws), heard when it opens and lit note by note as now; under it, from the core's <code>keyLesson</code> for the series' key on the instrument (the span as range), the same tune in two keys, each a staff of its own (testID <code>lesson-tune-1</code>, <code>lesson-tune-2</code>) with a caption naming its key and its signature drawn, a tap on either stopping the scale and playing that tune from its start on the instrument's sound; and the way on into the series as from the card (its <code>Start series N</code> chip, as now). For series 8 (the chromatic scale) the tunes are in C and in the instrument's key after it, as <code>keyLesson</code> gives them. Tests in apps/trainer/__tests__/index.test.tsx: the lesson before series 1 in Oval-4-369 shows the key signature on its scale and its tunes, and in Kite 4-369 none; a tap on each tune plays its notes; <code>Start series 1</code> from it opens series 1.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[18:43:41]</span> <span class="muted">run-started</span> session=062 mode=pull</div>
+<div class="line"><span class="at">[18:43:41]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[18:45:19]</span> <span class="muted">run-resumed</span> session=062 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[18:45:19]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[18:45:19]</span> <span class="muted">plan-accepted</span> steps=[&quot;key-lesson&quot;,&quot;practice-signature&quot;,&quot;lesson-screen&quot;]</div>
+<div class="line"><span class="at">[18:45:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[18:45:19]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=key-lesson</div>
+<div class="line"><span class="at">[18:46:11]</span> <span class="muted">run-resumed</span> session=062 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:46:11]</span> <span class="muted">answer-taken</span> seq=2 step=key-lesson status=done notes=keyLesson(key, instrument, range) in key.ts: the scale as the card's and Frere Jacques' first four bars in the key and the instrument's next key (its first when the key is not its own), via songIn; exported; three tests.</div>
+<div class="line"><span class="at">[18:46:11]</span> <span class="muted">check-started</span> step=key-lesson argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[18:46:13]</span> <span class="muted">check-ended</span> step=key-lesson argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[18:46:13]</span> <span class="muted">check-started</span> step=key-lesson argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[18:46:15]</span> <span class="muted">check-ended</span> step=key-lesson argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[18:46:15]</span> <span class="muted">check-started</span> step=key-lesson argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/curriculum/key.test.ts&quot;]</div>
+<div class="line"><span class="at">[18:46:16]</span> <span class="muted">check-ended</span> step=key-lesson argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/curriculum/key.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[18:46:16]</span> <span class="muted">report-accepted</span> seq=2 step=key-lesson files=[&quot;packages/core/src/curriculum/key.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/curriculum/key.test.ts&quot;] notes=keyLesson(key, instrument, range) in key.ts: the scale as the card's and Frere Jacques' first four bars in the key and the instrument's next key (its first when the key is not its own), via songIn; exported; three tests.</div>
+<div class="line"><span class="at">[18:46:16]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=practice-signature</div>
+<div class="line"><span class="at">[18:51:13]</span> <span class="muted">run-resumed</span> session=062 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:51:13]</span> <span class="muted">answer-taken</span> seq=3 step=practice-signature status=done notes=staffMeasure lays every staff out with the signature option; the lead (the line's width over the plain layout's) centres the first bar and offsets the graph; the practice fit's share grows by units/(units-lead), capped at the column, so the bars keep their scale; tests: signature in Oval-4-369 and none in Kite, series 4's bar within a tenth, width tests take the signature's room off.</div>
+<div class="line"><span class="at">[18:51:13]</span> <span class="muted">check-started</span> step=practice-signature argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[18:51:17]</span> <span class="muted">check-ended</span> step=practice-signature argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[18:51:17]</span> <span class="muted">check-started</span> step=practice-signature argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[18:52:03]</span> <span class="muted">check-ended</span> step=practice-signature argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=45</div>
+<div class="line"><span class="at">[18:52:03]</span> <span class="muted">report-accepted</span> seq=3 step=practice-signature files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=staffMeasure lays every staff out with the signature option; the lead (the line's width over the plain layout's) centres the first bar and offsets the graph; the practice fit's share grows by units/(units-lead), capped at the column, so the bars keep their scale; tests: signature in Oval-4-369 and none in Kite, series 4's bar within a tenth, width tests take the signature's room off.</div>
+<div class="line"><span class="at">[18:52:03]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=lesson-screen</div>
+<div class="line"><span class="at">[18:54:12]</span> <span class="muted">run-resumed</span> session=062 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:54:12]</span> <span class="muted">answer-taken</span> seq=4 step=lesson-screen status=done notes=ScaleCard grows into the key lesson: under the scale (drawn with the signature), keyLesson's two Frere Jacques tunes (lesson-tune-1, -2), each captioned by its key, a tap stopping the scale and any tune and playing it from its start; Hear the scale and leaving stop a tune; tests: signatures in Oval-4-369 and none in Kite, each tune's plays, Start series 1 opens series 1.</div>
+<div class="line"><span class="at">[18:54:13]</span> <span class="muted">check-started</span> step=lesson-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[18:54:16]</span> <span class="muted">check-ended</span> step=lesson-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[18:54:16]</span> <span class="muted">check-started</span> step=lesson-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[18:55:02]</span> <span class="muted">check-ended</span> step=lesson-screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=46</div>
+<div class="line"><span class="at">[18:55:02]</span> <span class="muted">report-accepted</span> seq=4 step=lesson-screen files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=ScaleCard grows into the key lesson: under the scale (drawn with the signature), keyLesson's two Frere Jacques tunes (lesson-tune-1, -2), each captioned by its key, a tap stopping the scale and any tune and playing it from its start; Hear the scale and leaving stop a tune; tests: signatures in Oval-4-369 and none in Kite, each tune's plays, Start series 1 opens series 1.</div>
+<div class="line"><span class="at">[18:55:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[18:55:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[18:55:03]</span> <span class="muted">job-started</span> name=verification pid=47176 log=.dabbler/runs/s62/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:56:40]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s62/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:56:40]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[18:56:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[18:56:40]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[18:56:41]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=50100 log=.dabbler/runs/s62/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:56:51]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s62/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:56:51]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[18:56:51]</span> <span class="muted">job-started</span> name=run of record: app-check pid=1080 log=.dabbler/runs/s62/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:57:36]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s62/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:57:36]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[18:57:37]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=35232 log=.dabbler/runs/s62/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[18:58:11]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s62/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[18:58:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[18:58:12]</span> <span class="muted">committing</span> subject=Session 62: The key lesson (V8 S5)</div>
+<div class="line"><span class="at">[18:58:14]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[18:58:16]</span> <span class="muted">landed</span> commit=9ba342d436700d8aed082096c38efd9dcc4c14d4</div>
+<div class="line"><span class="at">[18:58:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[18:58:16]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[18:58:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[18:58:17]</span> <span class="muted">job-started</span> name=close pid=20204 log=.dabbler/runs/s62/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:58:25]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s62/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:58:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[18:58:25]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `packages/core/test/curriculum/key.test.ts`, the third test loops over `instrument.keys` (which exercises the last key in `instrument.keys` wrapping around to the first via `(keys.indexOf(key) + 1) % keys.length`), but only asserts that the resulting pitches fall within `instrument.range`. A test case starting with `piano` (whose keys are `[&quot;C&quot;, &quot;G&quot;, &quot;F&quot;]`), calling `keyLesson(&quot;F&quot;, piano)`, and asserting `assert.deepEqual(tunes.map((t) =&gt; t.key), [&quot;F&quot;, &quot;C&quot;])` would directly pin the wrap-around key selection from the third key back to the first.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the key lesson is tested before series 1 (`C` major), while series 15 is not explicitly opened in the new key-lesson tests. A test starting with `settings.update({ series: 15, group: 0 })`, rendering `&lt;PracticeScreen /&gt;`, and asserting that the two tune labels match series 15's key and the next key on the instrument would directly pin the lesson on series 15 as well.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>43s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>33s</td><td>218</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

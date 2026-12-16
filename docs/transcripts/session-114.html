@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 114 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 114 transcript</h1>
+<p class="stamp">Rendered 2026-12-14T12:43:23.328Z by dabbler-ai-router 3.44.0 at 81defe458fc7348295abeaf88810afc99a54b092.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-14T06:29:51.446-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 114: Pluck while playing, a strum down and up, the buttons simpler and the Metronome heard (V14 S2, from Demo 14's feedback)</h3>
+<p>Demo 14's test 10: in *Pluck/Strum* a wrong tap left chosen spoils the next note; the operator chose (2026-12-14, session 112) that it plucks only while a passage plays. The closing questions: a strum down sounding lowest to highest and a strum up highest to lowest. Test 9: *In the key* dims only in Your turn, and *Next note only* is one setting too many. Test 18: the Metronome is not heard in Fixed rhythm.</p>
+<ol><li>Register.</li><li>App <code>src/player/noteCombTouches.ts</code>: while a passage plays (Listen or Your turn, with or without Adaptive rhythm), *Pluck/Strum* plucks: a tap chooses nothing and a pull sounds its own note alone, the chosen notes cleared as the passage starts; stopped, notes are tapped and strummed as now. A strum's order follows the pull: a pull moving down the screen sounds lowest first, one moving up highest first, one moving sideways lowest first. Jest tests in <code>__tests__/noteCombTouches.test.ts</code> (suite <code>app-check</code>): while playing, a tap marks nothing and a pull after it sounds its note alone and tells Adaptive rhythm that note; stopped, chords as before; three chosen notes pulled down sound low to high, pulled up high to low, pulled sideways low to high.</li><li>App <code>src/settings/settingsStore.ts</code>, <code>src/app/index.tsx</code> and the gear's popup: *Buttons* has three values, *All*, *In the key* and *Next note marked*; *Next note only* goes, and a stored one reads as *Next note marked*. *In the key* dims the hexagons outside the key in Listen, in Your turn and stopped. Jest tests in <code>__tests__/settingsStore.test.ts</code> and <code>__tests__/index.test.tsx</code> (suite <code>app-check</code>): the three values listed and stored; the old id read; the dimming in each pass and stopped.</li><li>The Metronome in Fixed rhythm: the step finds why it is not heard with Touch in Fixed rhythm (in each pass, in presentation mode and out of it), mends it, and says in its notes what it was. Jest tests in <code>__tests__/exercisePlayer.test.ts</code> or <code>__tests__/index.test.tsx</code>, after what it was (suite <code>app-check</code>): with the Metronome on and Touch in Fixed rhythm, the clicks of the count-in and of every beat are scheduled in Listen and in Your turn, while playing in presentation mode; with it off, none.</li></ol>
+<h2>Work Plan</h2>
+<p>From Demo 14's feedback: with Touch in Pluck/Strum, while a passage plays (Listen or Your turn, fixed or Adaptive rhythm) a tap chooses nothing and a pull sounds its own note alone, the chosen notes cleared as the passage starts; stopped, notes are tapped and strummed as now. A strum's order follows the pull: down the screen lowest first, up highest first, sideways lowest first. The Buttons setting keeps three values, All, In the key and Next note marked: Next note only goes (a stored one reads as Next note marked, and the silencing of hexagons with it), and In the key dims the hexagons outside the key in Listen, in Your turn and stopped. The Metronome, not heard with Touch in Fixed rhythm, is found out and mended, so the count-in's clicks and every beat's are heard in both passes, in presentation mode and out of it.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/c895ff096df12d6df0a7efe95efb559ef5aa6ffe"><code>c895ff096df12d6df0a7efe95efb559ef5aa6ffe</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Pluck while playing</td><td><p>In apps/trainer/src/player/noteCombTouches.ts, give Pluck/Strum a way to pluck while a passage plays (Listen or Your turn, fixed or Adaptive rhythm): a tap chooses nothing, and a pull sounds its own note alone and tells Adaptive rhythm (assist.played) that note; stopped, notes are tapped and strummed as now. Order a strum by the pull: a pull moving down the screen sounds lowest first, one moving up highest first, one moving sideways (more across than up or down) lowest first; played still gets the notes. In apps/trainer/src/app/index.tsx, tell the touches whether a passage plays and clear the chosen notes as a passage starts (making the touches anew when playing starts or stops is enough). Update the header comment. Jest tests in apps/trainer/__tests__/noteCombTouches.test.ts: while playing, a tap marks nothing and a pull after it sounds its note alone and tells played that note; stopped, chords as before; three chosen notes pulled down sound low to high, pulled up high to low, pulled sideways low to high. In apps/trainer/__tests__/index.test.tsx: with Pluck/Strum, notes chosen while stopped are cleared when Play starts the passage.</p></td><td><span class="mono">apps/trainer/src/player/noteCombTouches.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/noteCombTouches.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Buttons three</td><td><p>In apps/trainer/src/settings/settingsStore.ts, TOUCH_BUTTONS has three values, All, In the key and Next note marked; 'only' goes from TouchButtons, and a stored 'only' reads as 'marked'. In apps/trainer/src/app/index.tsx, the gear's popup lists the three; In the key dims the hexagons outside the key's scale in Listen, in Your turn and stopped (in Your turn never the next note's own); Next note marked still rings the next note's hexagon in Your turn. Remove the silencing that only Next note only used: the silent ref in index.tsx and NoteCombAssist.silent in apps/trainer/src/player/noteCombTouches.ts with its tests in apps/trainer/__tests__/noteCombTouches.test.ts. Jest tests in apps/trainer/__tests__/settingsStore.test.ts: the three values listed and each stored and read back; a stored 'only' read as 'marked'. In apps/trainer/__tests__/index.test.tsx: the popup lists the three; with In the key the hexagons off the key are dimmed in Listen, in Your turn and stopped; the Next note only tests removed or turned to Next note marked.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/player/noteCombTouches.ts</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/noteCombTouches.test.ts</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Metronome touch</td><td><p>Find why the Metronome is not heard with Touch in Fixed rhythm (in Listen and Your turn, in presentation mode and out of it), mend it in the code where the cause lies, and say in the step's notes what it was. Jest tests, after what it was, in apps/trainer/__tests__/exercisePlayer.test.ts or apps/trainer/__tests__/index.test.tsx: with the Metronome on and Touch in Fixed rhythm, the clicks of the count-in and of every beat are scheduled in Listen and in Your turn, while playing in presentation mode; with it off, none. If the cause lies in a file not listed here, amend the step's files before changing it.</p></td><td><span class="mono">tools/make-click.mjs</span><br><span class="mono">apps/trainer/assets/sounds/click.wav</span><br><span class="mono">apps/trainer/__tests__/soundBank.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>node tools/make-click.mjs --check</code><br><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:29:51]</span> <span class="muted">run-started</span> session=114 mode=pull</div>
+<div class="line"><span class="at">[11:29:51]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[11:31:08]</span> <span class="muted">run-resumed</span> session=114 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[11:31:08]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[11:31:08]</span> <span class="muted">plan-accepted</span> steps=[&quot;pluck-while-playing&quot;,&quot;buttons-three&quot;,&quot;metronome-touch&quot;]</div>
+<div class="line"><span class="at">[11:31:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[11:31:09]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=pluck-while-playing</div>
+<div class="line"><span class="at">[11:33:37]</span> <span class="muted">run-resumed</span> session=114 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:33:37]</span> <span class="muted">answer-taken</span> seq=2 step=pluck-while-playing status=done notes=Pluck/Strum takes a playing flag: while a passage plays a tap chooses nothing and a pull sounds its own note alone; the strum is highest first when pulled up more than across, else lowest first; index.tsx makes the Pluck/Strum touches anew as playing starts or stops, clearing the chosen notes.</div>
+<div class="line"><span class="at">[11:33:38]</span> <span class="muted">check-started</span> step=pluck-while-playing argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[11:34:31]</span> <span class="muted">check-ended</span> step=pluck-while-playing argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=53</div>
+<div class="line"><span class="at">[11:34:32]</span> <span class="muted">report-accepted</span> seq=2 step=pluck-while-playing files=[&quot;apps/trainer/src/player/noteCombTouches.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/noteCombTouches.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Pluck/Strum takes a playing flag: while a passage plays a tap chooses nothing and a pull sounds its own note alone; the strum is highest first when pulled up more than across, else lowest first; index.tsx makes the Pluck/Strum touches anew as playing starts or stops, clearing the chosen notes.</div>
+<div class="line"><span class="at">[11:34:32]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=buttons-three</div>
+<div class="line"><span class="at">[11:36:58]</span> <span class="muted">run-resumed</span> session=114 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:36:58]</span> <span class="muted">answer-taken</span> seq=3 step=buttons-three status=done notes=Buttons has All, In the key and Next note marked; a stored 'only' reads as 'marked'; In the key dims off-key hexagons with Touch in every pass and stopped (never Your turn's next note); the silencing (silent ref, NoteCombAssist.silent) and its tests removed.</div>
+<div class="line"><span class="at">[11:36:59]</span> <span class="muted">check-started</span> step=buttons-three argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[11:38:02]</span> <span class="muted">check-ended</span> step=buttons-three argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=63</div>
+<div class="line"><span class="at">[11:38:04]</span> <span class="muted">report-accepted</span> seq=3 step=buttons-three files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/player/noteCombTouches.ts&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/noteCombTouches.test.ts&quot;] notes=Buttons has All, In the key and Next note marked; a stored 'only' reads as 'marked'; In the key dims off-key hexagons with Touch in every pass and stopped (never Your turn's next note); the silencing (silent ref, NoteCombAssist.silent) and its tests removed.</div>
+<div class="line"><span class="at">[11:38:04]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=metronome-touch</div>
+<div class="line"><span class="at">[12:36:45]</span> <span class="muted">run-resumed</span> session=114 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:36:45]</span> <span class="muted">answer-taken</span> seq=4 step=metronome-touch status=done notes=Cause: not Touch. The click was silent on the phone with every instrument (operator confirmed with the piano). react-native-audio-api's Android decoder resamples through r8brain without a flush at end of stream, so the 30 ms click.wav (1323 frames) yielded no frame and its decode failed ('Cannot decode audio data', Demo 14 item 14). Mend: tools/make-click.mjs pads the click with silence to 0.5 s, click.wav regenerated; the operator now hears the Metronome on the phone. Tests: the file's format and length, and Touch in Fixed rhythm scheduling every click in Listen and Your turn in presentation mode, none with it off.</div>
+<div class="line"><span class="at">[12:36:47]</span> <span class="muted">check-started</span> step=metronome-touch argv=[&quot;node&quot;,&quot;tools/make-click.mjs&quot;,&quot;--check&quot;]</div>
+<div class="line"><span class="at">[12:36:48]</span> <span class="muted">check-ended</span> step=metronome-touch argv=[&quot;node&quot;,&quot;tools/make-click.mjs&quot;,&quot;--check&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[12:36:48]</span> <span class="muted">check-started</span> step=metronome-touch argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[12:37:40]</span> <span class="muted">check-ended</span> step=metronome-touch argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=52</div>
+<div class="line"><span class="at">[12:37:40]</span> <span class="muted">report-accepted</span> seq=4 step=metronome-touch files=[&quot;tools/make-click.mjs&quot;,&quot;apps/trainer/assets/sounds/click.wav&quot;,&quot;apps/trainer/__tests__/soundBank.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Cause: not Touch. The click was silent on the phone with every instrument (operator confirmed with the piano). react-native-audio-api's Android decoder resamples through r8brain without a flush at end of stream, so the 30 ms click.wav (1323 frames) yielded no frame and its decode failed ('Cannot decode audio data', Demo 14 item 14). Mend: tools/make-click.mjs pads the click with silence to 0.5 s, click.wav regenerated; the operator now hears the Metronome on the phone. Tests: the file's format and length, and Touch in Fixed rhythm scheduling every click in Listen and Your turn in presentation mode, none with it off.</div>
+<div class="line"><span class="at">[12:37:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:37:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:37:43]</span> <span class="muted">job-started</span> name=verification pid=63068 log=.dabbler/runs/s114/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:39:40]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:39:40]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:39:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:39:41]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[12:39:42]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=59660 log=.dabbler/runs/s114/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:39:50]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:39:51]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[12:39:51]</span> <span class="muted">job-started</span> name=run of record: app-check pid=61592 log=.dabbler/runs/s114/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:40:38]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:40:41]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[12:40:41]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=59740 log=.dabbler/runs/s114/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:42:31]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:42:32]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[12:42:32]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=20184 log=.dabbler/runs/s114/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:42:42]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:42:45]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[12:42:45]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=62556 log=.dabbler/runs/s114/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:42:48]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:42:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:42:53]</span> <span class="muted">committing</span> subject=Session 114: Pluck while playing, a strum down and up, the buttons simp…</div>
+<div class="line"><span class="at">[12:42:55]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:43:00]</span> <span class="muted">landed</span> commit=c895ff096df12d6df0a7efe95efb559ef5aa6ffe</div>
+<div class="line"><span class="at">[12:43:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:43:00]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:43:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:43:01]</span> <span class="muted">job-started</span> name=close pid=58916 log=.dabbler/runs/s114/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:43:23]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:43:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:43:23]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/player/noteCombTouches.ts:33`, the JSDoc comment on `STRUM_MS` still reads `/** The time between a strum's notes, lowest first, in milliseconds. */` after strums were updated to sound either lowest-first or highest-first depending on pull direction.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/noteCombTouches.test.ts`, the strum-direction test (`three chosen notes pulled down sound low to high, pulled up high to low, pulled sideways low to high`) resets `pluckStrum()` on each iteration; adding a case starting from an already-strummed chord (`tap(1, 67)`, `tap(2, 60)`, pull `64` down to `{ x: O.x, y: O.y + PULL_POINTS }`, then pull `64` up to `{ x: O.x, y: O.y - PULL_POINTS }`) and asserting `held` stops the upward-replaced notes and sounds `[67, 64, 60]` in order would also pin re-strumming an existing chosen set in the opposite direction.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>7s</td><td>385</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>46s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>108s</td><td>646</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>7s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

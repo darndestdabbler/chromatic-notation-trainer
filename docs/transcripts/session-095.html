@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 095 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 095 transcript</h1>
+<p class="stamp">Rendered 2026-12-09T01:58:44.163Z by dabbler-ai-router 3.42.2 at 46e7a4ec96171c64a37ac6f5af056bdc337a7ccb.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-08T20:33:14.716-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 95: Room for the PitchOct (V12 S1, from the V11 build's feedback)</h3>
+<p>The V11 build's feedback, read in session 94 on Demo 11's form: &quot;get rid of the rhythm bar, tighten up the media buttons vertically (that aren't pressed that much) and then increase the vertical size and spacing of the PitchOct buttons.&quot; The rhythm graph goes while Touch is chosen; with the piano and the mandolin it stays (*The V11 build's feedback* in <code>docs/planning/solution-plan.md</code>).</p>
+<ol><li>Register.</li><li>Core <code>packages/core/src/instruments/touch.ts</code>: <code>pitchOctLayout</code> puts a space between the two rows of buttons and between the lower row and the row of strings (or the strum line), a fifth of a row's height; the buttons and strings keep their widths. <code>pitchOctAt</code> keeps its meaning: a point in a cell gives it, and a point in a space gives the nearer cell above or below, within the reach it has now. Tests in <code>packages/core/test/instruments/touch.test.ts</code> (suite <code>core-unit</code>): on a 360-wide phone box of the app's new height, every button and string at least 60 points high, at least 12 points between rows; every point of a cell still gives it; a point in a space gives the nearer cell; the mark still where B meets C.</li><li>App <code>src/app/index.tsx</code>. With Touch chosen, in portrait: the rhythm graph is not drawn, under the bars nor on a song's tape (its ticks with it), and the count-in's digit is drawn over the staff in its place; the transport's buttons are smaller, 48 to 40 and the large 64 to 52, its padding halved; and the PitchOct's height is taken from the room freed, its rows at least 60 points high. With the piano and the mandolin the graph and the transport's padding are as now. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): no rhythm graph with Touch, on a series and on a song, and one with the piano and the mandolin; the count-in's digit shown with Touch; the PitchOct's buttons at least 60 high on a 360-wide window.</li></ol>
+<h2>Work Plan</h2>
+<p>Make room for the PitchOct, from the V11 build's feedback (V12 S1). In the core, pitchOctLayout puts a space a fifth of a row's height between the two rows of buttons and between the lower row and the strings (or the strum line), the buttons' and strings' widths unchanged, and pitchOctAt keeps its meaning: a point in a cell gives it and a point in a space gives the nearer cell above or below, within the reach it has now. In the app, with Touch chosen in portrait, the rhythm graph is not drawn, under the bars nor on a song's tape (its ticks with it), the count-in's digit is drawn over the staff in its place, the transport's buttons shrink (48 to 40, the large 64 to 52, its padding halved), and the PitchOct's height takes the room freed, its rows at least 60 points high; with the piano and the mandolin the graph and the transport are as now. Tests in touch.test.ts, Tape.test.tsx and index.test.tsx cover each.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/d2bfc4d0da8cb12d42a65d9988417549d94d49aa"><code>d2bfc4d0da8cb12d42a65d9988417549d94d49aa</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Core row spacing</td><td><p>In packages/core/src/instruments/touch.ts, pitchOctLayout puts a space a fifth of a row's height between the two rows of buttons and between the lower row and the row of strings (or the strum line), the rows' height chosen so the rows and the two spaces fill the box; the buttons and strings keep their widths. pitchOctAt keeps its meaning: a point in a cell gives that cell, and a point in a space gives the nearer cell above or below, within the reach it has now. Tests in packages/core/test/instruments/touch.test.ts: on a 360-wide box of the app's new PitchOct height, every button and string at least 60 high and at least 12 between rows; every point of a cell still gives it; a point in a space gives the nearer cell; the octave mark still where B meets C. Existing tests that assume rows touching are updated.</p></td><td><span class="mono">packages/core/src/instruments/touch.ts</span><br><span class="mono">packages/core/test/instruments/touch.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/instruments/touch.test.ts</code></td><td>yes</td></tr>
+<tr><td>Tape without graph</td><td><p>In apps/trainer/src/layout/Tape.tsx, a graphHeight of 0 draws the tape without its rhythm graph: no tape-graph (so no cue ticks) and no ball, the window only the line's height. Tests in apps/trainer/__tests__/Tape.test.tsx: with graphHeight 0 there is no tape-graph and no tape-ball while a pass plays; with a graphHeight the graph is drawn as now.</p></td><td><span class="mono">apps/trainer/src/layout/Tape.tsx</span><br><span class="mono">apps/trainer/__tests__/Tape.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/Tape.test.tsx</code></td><td>yes</td></tr>
+<tr><td>App room for pitchoct</td><td><p>In apps/trainer/src/app/index.tsx, with Touch chosen in portrait: the rhythm graph is not drawn under the bars, and a song's tape is given a graphHeight of 0 so neither its graph nor its ticks are drawn; the count-in's digit is drawn over the staff in the graph's place; the transport's round buttons are 40 (the large one 52) instead of 48 and 64, and its vertical padding is halved; and the PitchOct's height (in place of the fixed PITCH_OCT_HEIGHT) takes the room freed, so its rows are at least 60 points high. With the piano and the mandolin the graph, the transport and its padding are as now; landscape is unchanged. Jest tests in apps/trainer/__tests__/index.test.tsx: no rhythm graph with Touch on a series and on a song, and one with the piano and with the mandolin; the count-in's digit shown with Touch; the PitchOct's buttons at least 60 high on a 360-wide window.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:33:14]</span> <span class="muted">run-started</span> session=095 mode=pull</div>
+<div class="line"><span class="at">[01:33:14]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:34:00]</span> <span class="muted">run-resumed</span> session=095 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:34:00]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[01:34:00]</span> <span class="muted">plan-accepted</span> steps=[&quot;core-row-spacing&quot;,&quot;tape-without-graph&quot;,&quot;app-room-for-pitchoct&quot;]</div>
+<div class="line"><span class="at">[01:34:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:34:01]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=core-row-spacing</div>
+<div class="line"><span class="at">[01:35:39]</span> <span class="muted">run-resumed</span> session=095 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:35:39]</span> <span class="muted">answer-taken</span> seq=2 step=core-row-spacing status=done notes=pitchOctLayout puts a space a fifth of a row high between the rows and over the strings, the mark in the middle of C's and B's space; pitchOctAt unchanged (nearest within reach); tests at 328x204 (rows 60, spaces 12)</div>
+<div class="line"><span class="at">[01:35:40]</span> <span class="muted">check-started</span> step=core-row-spacing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:35:42]</span> <span class="muted">check-ended</span> step=core-row-spacing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[01:35:42]</span> <span class="muted">check-started</span> step=core-row-spacing argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;]</div>
+<div class="line"><span class="at">[01:35:42]</span> <span class="muted">check-ended</span> step=core-row-spacing argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:35:42]</span> <span class="muted">report-accepted</span> seq=2 step=core-row-spacing files=[&quot;packages/core/src/instruments/touch.ts&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] notes=pitchOctLayout puts a space a fifth of a row high between the rows and over the strings, the mark in the middle of C's and B's space; pitchOctAt unchanged (nearest within reach); tests at 328x204 (rows 60, spaces 12)</div>
+<div class="line"><span class="at">[01:35:42]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=tape-without-graph</div>
+<div class="line"><span class="at">[01:36:11]</span> <span class="muted">run-resumed</span> session=095 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:36:11]</span> <span class="muted">answer-taken</span> seq=3 step=tape-without-graph status=done notes=Tape draws no graph (so no ticks) and no ball for a graphHeight of 0, the window the line's height; test across a pass</div>
+<div class="line"><span class="at">[01:36:11]</span> <span class="muted">check-started</span> step=tape-without-graph argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:36:15]</span> <span class="muted">check-ended</span> step=tape-without-graph argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:36:15]</span> <span class="muted">check-started</span> step=tape-without-graph argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/Tape.test.tsx&quot;]</div>
+<div class="line"><span class="at">[01:36:22]</span> <span class="muted">check-ended</span> step=tape-without-graph argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/Tape.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=7</div>
+<div class="line"><span class="at">[01:36:22]</span> <span class="muted">report-accepted</span> seq=3 step=tape-without-graph files=[&quot;apps/trainer/src/layout/Tape.tsx&quot;,&quot;apps/trainer/__tests__/Tape.test.tsx&quot;] notes=Tape draws no graph (so no ticks) and no ball for a graphHeight of 0, the window the line's height; test across a pass</div>
+<div class="line"><span class="at">[01:36:22]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=app-room-for-pitchoct</div>
+<div class="line"><span class="at">[01:48:19]</span> <span class="muted">run-resumed</span> session=095 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:48:19]</span> <span class="muted">answer-taken</span> seq=4 step=app-room-for-pitchoct status=done notes=Touch in portrait: no rhythm graph under the bars or on a song's tape, count-in digit over the staff, transport 40/52 with padding 6, PitchOct box 3.4 x 62 (rows drawn &gt;= 60); piano, mandolin and landscape unchanged; adaptive test's graph-playhead checks replaced by no-graph</div>
+<div class="line"><span class="at">[01:48:19]</span> <span class="muted">check-started</span> step=app-room-for-pitchoct argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:48:23]</span> <span class="muted">check-ended</span> step=app-room-for-pitchoct argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:48:23]</span> <span class="muted">check-started</span> step=app-room-for-pitchoct argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[01:51:18]</span> <span class="muted">check-ended</span> step=app-room-for-pitchoct argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=175</div>
+<div class="line"><span class="at">[01:51:18]</span> <span class="muted">report-accepted</span> seq=4 step=app-room-for-pitchoct files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Touch in portrait: no rhythm graph under the bars or on a song's tape, count-in digit over the staff, transport 40/52 with padding 6, PitchOct box 3.4 x 62 (rows drawn &gt;= 60); piano, mandolin and landscape unchanged; adaptive test's graph-playhead checks replaced by no-graph</div>
+<div class="line"><span class="at">[01:51:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:51:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:51:18]</span> <span class="muted">job-started</span> name=verification pid=46696 log=.dabbler/runs/s95/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:52:38]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s95/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:52:38]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[01:52:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[01:52:38]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[01:52:38]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=44184 log=.dabbler/runs/s95/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:52:40]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s95/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:52:40]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[01:52:40]</span> <span class="muted">job-started</span> name=run of record: app-check pid=4884 log=.dabbler/runs/s95/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:55:35]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s95/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:55:35]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[01:55:35]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=42756 log=.dabbler/runs/s95/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:58:31]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s95/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:58:31]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[01:58:31]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=24588 log=.dabbler/runs/s95/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[01:58:33]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s95/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[01:58:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[01:58:34]</span> <span class="muted">committing</span> subject=Session 95: Room for the PitchOct (V12 S1, from the V11 build's feedbac…</div>
+<div class="line"><span class="at">[01:58:35]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[01:58:37]</span> <span class="muted">landed</span> commit=d2bfc4d0da8cb12d42a65d9988417549d94d49aa</div>
+<div class="line"><span class="at">[01:58:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[01:58:37]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[01:58:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[01:58:37]</span> <span class="muted">job-started</span> name=close pid=41612 log=.dabbler/runs/s95/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:58:44]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s95/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:58:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[01:58:44]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>8 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the song-tape test (`&quot;with Touch in portrait a song's tape draws its line alone, no graph and no ticks; with the piano its graph is drawn&quot;`) iterates over `[['touch', false], ['piano', true]]` but omits `['mandolin', true]`. To pin the song-tape behaviour for the mandolin as well:</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Precondition:** `PORTRAIT` window (`360 x 640`), `settings.update({ instrument: 'mandolin', song: null })`.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Input:** Render a song via `await renderSong()`.</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Expectation:** `drawnSvg('tape-graph')` is defined and `tapeGraph().cues.length` is greater than `0` (matching the code's current behaviour when `pitchOctRoom` is `false`).</td><td>not answered</td></tr>
+<tr><td>4</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/app/index.tsx`, `songTape` computes `digitBox = pitchOctRoom ? { top: 0, height: measure.height } : { top: measure.height, height: measure.graph.height }` so the count-in digit sits over the tape's staff line when Touch is chosen in portrait, while the count-in test in `apps/trainer/__tests__/index.test.tsx` only exercises `renderPractice()` (series bars). A test case for the song-tape branch would be:</td><td>not answered</td></tr>
+<tr><td>5</td><td><strong>minor</strong></td><td>**Precondition:** `PORTRAIT` window (`360 x 640`), `settings.update({ instrument: 'touch', song: null })`, rendered via `await renderSong()`.</td><td>not answered</td></tr>
+<tr><td>6</td><td><strong>minor</strong></td><td>**Input:** Press `'Play'` and advance the fake clock through the four count-in beats (`heard(count - 1 - IN) + 40` for `count` in `[1, 2, 3, 4]`).</td><td>not answered</td></tr>
+<tr><td>7</td><td><strong>minor</strong></td><td>**Expectation:** At each count, `digit()` matches `{ count, left: 0, width: PORTRAIT.width }`, its `fontSize` equals `measure.height`, and its container view's `top` style is `0` rather than `measure.height`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>355</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>174s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>175s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

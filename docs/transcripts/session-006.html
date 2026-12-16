@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 006 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 006 transcript</h1>
+<p class="stamp">Rendered 2026-11-20T08:46:41.582Z by dabbler-ai-router 3.38.0 at 210e0befb365485b50ae68dc8172c5432d2c047b.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-20T03:26:18.313-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 6: It makes a sound (V0 S3, Demo 1b and feedback)</h3>
+<ol><li>Register.</li><li>Core <code>playback/</code>: written pitch plus the instrument's transposition → sounding MIDI number and frequency, and a timed event list for one note. Tests in <code>packages/core/test/playback/</code> (suite <code>core-unit</code>): concert, B♭ and E♭ transpositions, and the event list's timing.</li><li>App: the <code>AudioPort</code> interface and its <code>expo-audio</code> implementation playing a piano sample for the shown note, from a provisional bank of about a dozen samples (one every three semitones) cut by hand this once and committed with the soundfont's MIT notice; a jest test of the sample choice and playback rate with <code>AudioPort</code> faked (suite <code>app-check</code>). Needs the operator's answer on the sound-bank licence.</li><li>Add a dated *Demo 1b* heading to <code>docs/planning/feedback.md</code>: tap the note and hear it, on the phone and on the web. The operator writes Demo 1's feedback under it before session 7.</li></ol>
+<h2>Work Plan</h2>
+<p>Make the shown note sound. The core gains playback/note.ts: a written MIDI pitch plus an instrument's transposition (semitones from written to sounding: 0 concert, -2 B-flat, -9 E-flat alto) gives the sounding MIDI number and its frequency (A4 = 440 Hz), and a timed event list for one note (start 0, duration from beats and tempo), tested in packages/core/test/playback/note.test.ts. A provisional piano bank of twelve samples, one every three semitones from MIDI 39 (E-flat 2) to 72 (C5) so that written C3-C5 is covered at concert, B-flat and E-flat pitch, is cut by hand this once from MuseScore 4's MS Basic.sf3 (MuseScore General 0.2, FluidR3-derived, MIT; the operator confirmed the licence) and committed under apps/trainer/assets/sounds/piano/ with the soundfont's notice. The app gains the AudioPort interface, its expo-audio implementation, and a piano bank module that picks the nearest sample for a sounding pitch and the playback rate 2^(semitones/12) that shifts it there, with a jest test against a faked AudioPort; tapping the staff on the home screen plays the shown note at concert pitch. A dated Demo 1b heading in docs/planning/feedback.md says how to tap and hear it on the phone and the web, for the operator's Demo 1 feedback before session 7.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/9551660e9e29372604956737dfeaaa3df8ab89e6"><code>9551660e9e29372604956737dfeaaa3df8ab89e6</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Core playback</td><td><p>Add packages/core/src/playback/note.ts with soundingPitch(written, transposition), frequency(midi) (A4 = 440 Hz, equal temperament) and noteEvents(written, transposition, beats, bpm) returning one event {start, duration, midi, frequency} in seconds; export them and the event type from packages/core/src/index.ts. Tests in packages/core/test/playback/note.test.ts: concert, B-flat and E-flat transpositions, frequencies of A4 and middle C, and the event's start and duration at two tempi.</p></td><td><span class="mono">packages/core/src/playback/note.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/playback/note.test.ts</span></td><td><code>npm test -w packages/core</code></td><td>yes</td></tr>
+<tr><td>Piano bank</td><td><p>Cut twelve piano samples by hand from C:/Program Files/MuseScore 4/sound/MS Basic.sf3 (preset 0, bank 0), at MIDI 39, 42, ..., 72, each about two seconds with a fade-out, encoded as mp3 and named by MIDI number; the cutting is done outside the tracked tree and nothing that does it is committed. Commit them under apps/trainer/assets/sounds/piano/ with LICENSE.md: a short header saying which soundfont, version and preset they came from, then MS Basic_License.md verbatim.</p></td><td><span class="mono">apps/trainer/assets/sounds/piano/39.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/42.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/45.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/48.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/51.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/54.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/57.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/60.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/63.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/66.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/69.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/72.mp3</span><br><span class="mono">apps/trainer/assets/sounds/piano/LICENSE.md</span></td><td><code>node -e const fs=require('fs');const d='apps/trainer/assets/sounds/piano/';const bad=[];for(let m=39;m&lt;=72;m+=3){const f=d+m+'.mp3';if(!fs.existsSync(f)||fs.statSync(f).size&lt;1000)bad.push(f)}const l=fs.existsSync(d+'LICENSE.md')?fs.readFileSync(d+'LICENSE.md','utf8'):'';if(!l.includes('MIT license')||!l.includes('Frank Wen'))bad.push(d+'LICENSE.md');if(bad.length){console.error('missing or wrong: '+bad.join(', '));process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Audio port</td><td><p>Add expo-audio to the app (npx expo install expo-audio). Add apps/trainer/src/audio/AudioPort.ts (the interface: play a sample asset at a playback rate), apps/trainer/src/audio/expoAudioPort.ts (its expo-audio implementation, pitch correction off so the rate shifts the pitch), and apps/trainer/src/audio/pianoBank.ts (the twelve samples by MIDI number; pianoSample(midi) picks the nearest sample and the rate 2^((midi - sampleMidi)/12); playPiano(port, midi) plays it). Jest test apps/trainer/__tests__/pianoBank.test.ts with AudioPort faked: exact samples play at rate 1, one semitone either side picks the right neighbour and rate, and the range ends are covered.</p></td><td><span class="mono">apps/trainer/package.json</span><br><span class="mono">package-lock.json</span><br><span class="mono">apps/trainer/src/audio/AudioPort.ts</span><br><span class="mono">apps/trainer/src/audio/expoAudioPort.ts</span><br><span class="mono">apps/trainer/src/audio/pianoBank.ts</span><br><span class="mono">apps/trainer/__tests__/pianoBank.test.ts</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Tap to hear</td><td><p>On the home screen, make the staff pressable (accessibility label 'Play the note'): a tap plays the shown written pitch at concert pitch through the core's soundingPitch and playPiano on the expo-audio port. Extend apps/trainer/__tests__/index.test.tsx with the port module mocked: a tap at middle C, and after a step, plays the matching sounding pitch.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Demo 1b</td><td><p>Add a dated 'Demo 1b (2026-11-20)' heading to docs/planning/feedback.md in the same shape as Demo 1a: how to run it on the web and in Expo Go, what to listen for (tap the note and hear it at each pitch from C3 to C5, on the phone and on the web), and an empty Feedback line for the operator to fill in before session 7.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>git grep --quiet -F ## Demo 1b (2026-11-20) -- docs/planning/feedback.md</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No tools/build-bank.mjs or other sample generator: the bank is cut by hand this once, and the generator is session 11's.</li><li>No react-native-audio-api, sample-accurate scheduling or latency measurement: that is V2's (session 13 writes those sessions).</li><li>No phrases, multi-note scheduling, count-in or metronome: the event list is for one note; the exercise screen's timeline is session 9's.</li><li>No instrument JSON, instruments/ loader or piano.json: the transposition is a plain number here, and instruments are session 10's.</li><li>No instrument or transposition chooser in the app: the screen plays concert piano only.</li><li>The operator's Demo 1 feedback itself is not written: only its heading and run instructions.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[08:26:18]</span> <span class="muted">run-started</span> session=006 mode=pull</div>
+<div class="line"><span class="at">[08:26:18]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[08:34:32]</span> <span class="muted">run-resumed</span> session=006 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[08:34:32]</span> <span class="muted">answer-taken</span> steps=5</div>
+<div class="line"><span class="at">[08:34:32]</span> <span class="muted">plan-accepted</span> steps=[&quot;core-playback&quot;,&quot;piano-bank&quot;,&quot;audio-port&quot;,&quot;tap-to-hear&quot;,&quot;demo-1b&quot;] non_goals=6</div>
+<div class="line"><span class="at">[08:34:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[08:34:38]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=core-playback</div>
+<div class="line"><span class="at">[08:35:24]</span> <span class="muted">run-resumed</span> session=006 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:35:24]</span> <span class="muted">answer-taken</span> seq=2 step=core-playback status=done notes=playback/note.ts: soundingPitch, frequency (A4=440), noteEvents for one note; tests for concert, B-flat, E-flat and timing</div>
+<div class="line"><span class="at">[08:35:29]</span> <span class="muted">check-started</span> step=core-playback argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[08:35:46]</span> <span class="muted">check-ended</span> step=core-playback argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=17</div>
+<div class="line"><span class="at">[08:35:49]</span> <span class="muted">report-accepted</span> seq=2 step=core-playback files=[&quot;packages/core/src/playback/note.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/playback/note.test.ts&quot;] notes=playback/note.ts: soundingPitch, frequency (A4=440), noteEvents for one note; tests for concert, B-flat, E-flat and timing</div>
+<div class="line"><span class="at">[08:35:49]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=piano-bank</div>
+<div class="line"><span class="at">[08:37:00]</span> <span class="muted">run-resumed</span> session=006 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:37:00]</span> <span class="muted">answer-taken</span> seq=3 step=piano-bank status=done notes=12 Grand Piano samples (MIDI 39-72, every 3 semitones) cut from MS Basic.sf3, 2 s mono mp3 with fade-out, pitches verified; LICENSE.md header plus MS Basic notice verbatim</div>
+<div class="line"><span class="at">[08:37:02]</span> <span class="muted">check-started</span> step=piano-bank argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d='apps/trainer/assets/sounds/piano/';const bad=[];for(let m=39;m&lt;=72;m+=3){const f=d+m+'.mp3';if(!fs.existsSync(f)||fs.statSync(f).size&lt;1000)bad.push(f)}const l=fs.existsSync(d+'LICENSE.md')?fs.readFileSync(d+'LICENSE.md','utf8'):'';if(!l.includes('MIT license')||!l.includes('Frank Wen'))bad.push(d+'LICENSE.md');if(bad.length){console.error('missing or wrong: '+bad.join(', '));process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[08:37:05]</span> <span class="muted">check-ended</span> step=piano-bank argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d='apps/trainer/assets/sounds/piano/';const bad=[];for(let m=39;m&lt;=72;m+=3){const f=d+m+'.mp3';if(!fs.existsSync(f)||fs.statSync(f).size&lt;1000)bad.push(f)}const l=fs.existsSync(d+'LICENSE.md')?fs.readFileSync(d+'LICENSE.md','utf8'):'';if(!l.includes('MIT license')||!l.includes('Frank Wen'))bad.push(d+'LICENSE.md');if(bad.length){console.error('missing or wrong: '+bad.join(', '));process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[08:37:08]</span> <span class="muted">report-accepted</span> seq=3 step=piano-bank files=[&quot;apps/trainer/assets/sounds/piano/39.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/42.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/45.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/48.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/51.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/54.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/57.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/60.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/63.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/66.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/69.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/72.mp3&quot;,&quot;apps/trainer/assets/sounds/piano/LICENSE.md&quot;] notes=12 Grand Piano samples (MIDI 39-72, every 3 semitones) cut from MS Basic.sf3, 2 s mono mp3 with fade-out, pitches verified; LICENSE.md header plus MS Basic notice verbatim</div>
+<div class="line"><span class="at">[08:37:08]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=audio-port</div>
+<div class="line"><span class="at">[08:40:06]</span> <span class="muted">run-resumed</span> session=006 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:40:06]</span> <span class="muted">answer-taken</span> seq=4 step=audio-port status=done notes=expo-audio ~58.0.12 added (expo install's app.json plugin entry reverted: playback needs no permission); AudioPort, expo-audio port with pitch correction off, pianoBank nearest-sample choice and rate, jest test with a fake port</div>
+<div class="line"><span class="at">[08:40:08]</span> <span class="muted">check-started</span> step=audio-port argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[08:40:45]</span> <span class="muted">check-ended</span> step=audio-port argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=36</div>
+<div class="line"><span class="at">[08:40:47]</span> <span class="muted">report-accepted</span> seq=4 step=audio-port files=[&quot;apps/trainer/package.json&quot;,&quot;package-lock.json&quot;,&quot;apps/trainer/src/audio/AudioPort.ts&quot;,&quot;apps/trainer/src/audio/expoAudioPort.ts&quot;,&quot;apps/trainer/src/audio/pianoBank.ts&quot;,&quot;apps/trainer/__tests__/pianoBank.test.ts&quot;] notes=expo-audio ~58.0.12 added (expo install's app.json plugin entry reverted: playback needs no permission); AudioPort, expo-audio port with pitch correction off, pianoBank nearest-sample choice and rate, jest test with a fake port</div>
+<div class="line"><span class="at">[08:40:47]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=tap-to-hear</div>
+<div class="line"><span class="at">[08:42:00]</span> <span class="muted">run-resumed</span> session=006 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:42:00]</span> <span class="muted">answer-taken</span> seq=5 step=tap-to-hear status=done notes=Staff wrapped in a Pressable labelled 'Play the note' that plays soundingPitch(pitch, 0) via playPiano on expoAudioPort; index tests mock the port and check middle C and a stepped pitch</div>
+<div class="line"><span class="at">[08:42:03]</span> <span class="muted">check-started</span> step=tap-to-hear argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[08:42:36]</span> <span class="muted">check-ended</span> step=tap-to-hear argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=33</div>
+<div class="line"><span class="at">[08:42:38]</span> <span class="muted">report-accepted</span> seq=5 step=tap-to-hear files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Staff wrapped in a Pressable labelled 'Play the note' that plays soundingPitch(pitch, 0) via playPiano on expoAudioPort; index tests mock the port and check middle C and a stepped pitch</div>
+<div class="line"><span class="at">[08:42:38]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=demo-1b</div>
+<div class="line"><span class="at">[08:43:08]</span> <span class="muted">run-resumed</span> session=006 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:43:08]</span> <span class="muted">answer-taken</span> seq=6 step=demo-1b status=done notes=Demo 1b heading: run on web and Expo Go, tap the staff from C3 to C5 and listen for pitch, evenness, promptness and retrigger; empty Feedback line for before session 7</div>
+<div class="line"><span class="at">[08:43:11]</span> <span class="muted">check-started</span> step=demo-1b argv=[&quot;git&quot;,&quot;grep&quot;,&quot;--quiet&quot;,&quot;-F&quot;,&quot;## Demo 1b (2026-11-20)&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;]</div>
+<div class="line"><span class="at">[08:43:15]</span> <span class="muted">check-ended</span> step=demo-1b argv=[&quot;git&quot;,&quot;grep&quot;,&quot;--quiet&quot;,&quot;-F&quot;,&quot;## Demo 1b (2026-11-20)&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;] outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[08:43:17]</span> <span class="muted">report-accepted</span> seq=6 step=demo-1b files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 1b heading: run on web and Expo Go, tap the staff from C3 to C5 and listen for pitch, evenness, promptness and retrigger; empty Feedback line for before session 7</div>
+<div class="line"><span class="at">[08:43:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[08:43:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[08:43:22]</span> <span class="muted">job-started</span> name=verification pid=39976 log=.dabbler/runs/s6/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:44:49]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s6/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:44:49]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[08:44:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[08:44:52]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[08:44:53]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=59120 log=.dabbler/runs/s6/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:45:06]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s6/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:45:08]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[08:45:09]</span> <span class="muted">job-started</span> name=run of record: app-check pid=69496 log=.dabbler/runs/s6/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:45:43]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s6/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:45:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[08:45:52]</span> <span class="muted">committing</span> subject=Session 6: It makes a sound (V0 S3, Demo 1b and feedback)</div>
+<div class="line"><span class="at">[08:45:55]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[08:46:02]</span> <span class="muted">landed</span> commit=9551660e9e29372604956737dfeaaa3df8ab89e6</div>
+<div class="line"><span class="at">[08:46:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[08:46:03]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[08:46:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[08:46:05]</span> <span class="muted">job-started</span> name=close pid=12912 log=.dabbler/runs/s6/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:46:41]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s6/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:46:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[08:46:41]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Audio-mode failure is not retried** → `apps/trainer/src/audio/expoAudioPort.ts` → If the first `setAudioModeAsync` call rejects, `modeSet` remains true, so later taps never retry and playback with the silent switch on may remain unavailable. Reset the flag on failure or surface the error.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Real audio remains unverified by the visible tests** → `apps/trainer/__tests__/index.test.tsx`, `apps/trainer/__tests__/pianoBank.test.ts` → On both phone and web, start fresh, tap C4, step up, and tap C♯4; verify audible pitches near 261.63 Hz and 277.18 Hz. The visible tests assert calls to a fake port, not the bundled samples or Expo playback path.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>6s</td><td>29</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>27s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

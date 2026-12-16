@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 069 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 069 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T09:42:46.614Z by dabbler-ai-router 3.42.2 at 8f3ad417f27063d911509b544ec8be118cda166b.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T04:24:39.258-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 69: The first tap's sound on the web (V9 S3, from Demo 9's measurement)</h3>
+<p>Demo 9 measured the delay from a tap to its sound on the web at 250 ms or more for the first note, the first latency figure since Demo 4. The session finds where the first note's time goes (the audio context's start or resume, the bank's samples decoded on first use, the first note's scheduling) and removes what the cause allows.</p>
+<ol><li>Register.</li><li>App <code>src/audio/audioApiPort.ts</code> and <code>src/audio/soundBank.ts</code> (and <code>src/app/index.tsx</code> where the screen primes the audio): the cause of the first note's delay on the web found and written in the file's comments; the context started and the instrument's samples decoded before the first tap where the browser allows (on the first touch of the page, if it needs a gesture), so the first note is scheduled as any later one is. Jest tests in <code>apps/trainer/__tests__/audioApiPort.test.ts</code> and <code>soundBank.test.ts</code> (suite <code>app-check</code>), with the fake audio clock: the first note after a tap is scheduled no later than a later note is, nothing decoded on the tap's path once the bank is primed, and a page whose context is suspended until a gesture resumes it on the first touch.</li><li>Add to <code>docs/planning/feedback.md</code>, under Demo 9's summary, a short note of what session 69 found and changed, and the bound it holds the first note's scheduling to, for Demo 10's measurement to check.</li></ol>
+<h2>Work Plan</h2>
+<p>Find where the first tapped note's 250 ms or more goes on the web and remove what the cause allows. On the web the samples are fetched and decoded on the screen's opening (in an offline context, which needs no gesture), so decoding is not on the first tap's path; the cause is the browser's autoplay rule: the audio context is made suspended on opening, and the screen resumes it only on a pointer-up, the same moment as the first tap's press, so the first note waits for the browser to start the audio output. The port will listen, on a page, for the first touch anywhere (pointer-down, pointer-up or key-down, in the capture phase) and resume a suspended context then, so the output starts as the press begins or on any earlier touch, and the screen's own pointer-up handler goes. The sound bank gains the list of an instrument's samples (and the click) the screen preloads, tested to cover every sample a note of the instrument's range plays, so nothing is decoded on a tap's path once the bank is primed. Jest tests with the fake audio clock prove the first note after a tap is scheduled no later than a later one, nothing decoded on the tap's path, and a suspended page resumed on its first touch. A short note under Demo 9's summary in docs/planning/feedback.md says what was found and changed and the bound the first note is held to, for Demo 10 to measure.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/bb61b5a7bf35fc514b41348c466699e3c081f1e0"><code>bb61b5a7bf35fc514b41348c466699e3c081f1e0</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Port first touch</td><td><p>In apps/trainer/src/audio/audioApiPort.ts, write the first note's cause on the web in the file's comments (the context made suspended before a gesture and resumed only on the tap's own pointer-up; decoding done on opening in an offline context, off the tap's path), and on a page (where <code>document</code> exists) listen once the context is made for pointer-down, pointer-up and key-down in the capture phase, resuming a suspended context on each, so the first touch of the page starts the output. In apps/trainer/__tests__/audioApiPort.test.ts, with the fake audio clock: the first note after a tap is scheduled at the tap's clock time, no later than a later tap's note; nothing is decoded on a tap's path once the samples are preloaded; and, with a fake document, a page whose context is suspended is resumed on its first pointer-down, before any play.</p></td><td><span class="mono">apps/trainer/src/audio/audioApiPort.ts</span><br><span class="mono">apps/trainer/__tests__/audioApiPort.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/audioApiPort.test.ts</code></td><td>yes</td></tr>
+<tr><td>Bank preload</td><td><p>In apps/trainer/src/audio/soundBank.ts add <code>bankSamples(instrument)</code>: the instrument's bank's samples and the click, what the screen decodes before the first tap. In apps/trainer/src/app/index.tsx preload with it, and drop the SafeAreaView's pointer-up prime, which the port's first-touch listener replaces (the prime on opening stays). Test in apps/trainer/__tests__/soundBank.test.ts that every sample a note of each instrument's range or a click plays is among <code>bankSamples</code> of that instrument, so nothing is decoded on a tap's path once the bank is primed; update apps/trainer/__tests__/index.test.tsx's priming test to the screen priming once on opening and preloading the instrument's <code>bankSamples</code>.</p></td><td><span class="mono">apps/trainer/src/audio/soundBank.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/soundBank.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/soundBank.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Feedback note</td><td><p>Add to docs/planning/feedback.md, under Demo 9's summary, a short paragraph headed <strong>Session 69</strong> saying what it found (the context resumed only on the tap's own pointer-up; decoding already off the tap's path) and changed (resumed on the first touch of the page, pointer-down included; the bank's samples preloaded by the bank's own list), and the bound it holds the first note to: once the context runs, the first tap's note is scheduled at the tap's clock time like any later one, with nothing decoded on its path, so Demo 10's tap-to-sound measurement of the first note should match a later note's.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 9');const j=t.indexOf('\n## ',i+1);const s=j&lt;0?t.slice(i):t.slice(i,j);process.exit(i&gt;=0&amp;&amp;s.includes('**Session 69**')?0:1)</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[09:24:39]</span> <span class="muted">run-started</span> session=069 mode=pull</div>
+<div class="line"><span class="at">[09:24:39]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:26:41]</span> <span class="muted">run-resumed</span> session=069 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:26:41]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[09:26:41]</span> <span class="muted">plan-accepted</span> steps=[&quot;port-first-touch&quot;,&quot;bank-preload&quot;,&quot;feedback-note&quot;]</div>
+<div class="line"><span class="at">[09:26:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:26:41]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=port-first-touch</div>
+<div class="line"><span class="at">[09:27:53]</span> <span class="muted">run-resumed</span> session=069 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:27:53]</span> <span class="muted">answer-taken</span> seq=2 step=port-first-touch status=done notes=Cause written in the port's comments; on a page the port resumes a suspended context on the first pointer-down, pointer-up or key-down (capture phase); tests for the first tap's scheduling, no decode on a tap's path, and the first-touch resume.</div>
+<div class="line"><span class="at">[09:27:53]</span> <span class="muted">check-started</span> step=port-first-touch argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[09:27:57]</span> <span class="muted">check-ended</span> step=port-first-touch argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[09:27:57]</span> <span class="muted">check-started</span> step=port-first-touch argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:28:08]</span> <span class="muted">check-ended</span> step=port-first-touch argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;] outcome=<span class="good">passed</span> seconds=11</div>
+<div class="line"><span class="at">[09:28:08]</span> <span class="muted">report-accepted</span> seq=2 step=port-first-touch files=[&quot;apps/trainer/src/audio/audioApiPort.ts&quot;,&quot;apps/trainer/__tests__/audioApiPort.test.ts&quot;] notes=Cause written in the port's comments; on a page the port resumes a suspended context on the first pointer-down, pointer-up or key-down (capture phase); tests for the first tap's scheduling, no decode on a tap's path, and the first-touch resume.</div>
+<div class="line"><span class="at">[09:28:08]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=bank-preload</div>
+<div class="line"><span class="at">[09:32:00]</span> <span class="muted">run-resumed</span> session=069 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:32:00]</span> <span class="muted">answer-taken</span> seq=3 step=bank-preload status=done notes=bankSamples(instrument) added and used by the screen's preload; the SafeAreaView's pointer-up prime dropped for the port's first-touch listener; tests that every note's and click's sample is preloaded, and the screen primes once and preloads bankSamples on opening.</div>
+<div class="line"><span class="at">[09:32:01]</span> <span class="muted">check-started</span> step=bank-preload argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[09:32:05]</span> <span class="muted">check-ended</span> step=bank-preload argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[09:32:05]</span> <span class="muted">check-started</span> step=bank-preload argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[09:35:09]</span> <span class="muted">check-ended</span> step=bank-preload argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=185</div>
+<div class="line"><span class="at">[09:35:09]</span> <span class="muted">report-accepted</span> seq=3 step=bank-preload files=[&quot;apps/trainer/src/audio/soundBank.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/soundBank.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=bankSamples(instrument) added and used by the screen's preload; the SafeAreaView's pointer-up prime dropped for the port's first-touch listener; tests that every note's and click's sample is preloaded, and the screen primes once and preloads bankSamples on opening.</div>
+<div class="line"><span class="at">[09:35:09]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=feedback-note</div>
+<div class="line"><span class="at">[09:35:28]</span> <span class="muted">run-resumed</span> session=069 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:35:28]</span> <span class="muted">answer-taken</span> seq=4 step=feedback-note status=done notes=Session 69's note under Demo 9's summary: the cause found, what changed, and the bound for Demo 10's tap-to-sound measurement.</div>
+<div class="line"><span class="at">[09:35:28]</span> <span class="muted">check-started</span> step=feedback-note argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 9');const j=t.indexOf('\\n## ',i+1);const s=j&lt;0?t.slice(i):t.slice(i,j);process.exit(i&gt;=0&amp;&amp;s.includes('**Session 69**')?0:1)&quot;]</div>
+<div class="line"><span class="at">[09:35:29]</span> <span class="muted">check-ended</span> step=feedback-note argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=t.indexOf('## Demo 9');const j=t.indexOf('\\n## ',i+1);const s=j&lt;0?t.slice(i):t.slice(i,j);process.exit(i&gt;=0&amp;&amp;s.includes('**Session 69**')?0:1)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:35:29]</span> <span class="muted">report-accepted</span> seq=4 step=feedback-note files=[&quot;docs/planning/feedback.md&quot;] notes=Session 69's note under Demo 9's summary: the cause found, what changed, and the bound for Demo 10's tap-to-sound measurement.</div>
+<div class="line"><span class="at">[09:35:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:35:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:35:30]</span> <span class="muted">job-started</span> name=verification pid=49368 log=.dabbler/runs/s69/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:36:27]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s69/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:36:27]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:36:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:36:28]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[09:36:28]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=20416 log=.dabbler/runs/s69/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:36:38]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s69/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:36:38]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[09:36:38]</span> <span class="muted">job-started</span> name=run of record: app-check pid=5932 log=.dabbler/runs/s69/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:40:20]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s69/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:40:20]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[09:40:21]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=52104 log=.dabbler/runs/s69/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:42:31]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s69/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:42:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:42:32]</span> <span class="muted">committing</span> subject=Session 69: The first tap's sound on the web (V9 S3, from Demo 9's meas…</div>
+<div class="line"><span class="at">[09:42:33]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:42:36]</span> <span class="muted">landed</span> commit=bb61b5a7bf35fc514b41348c466699e3c081f1e0</div>
+<div class="line"><span class="at">[09:42:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:42:36]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:42:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:42:37]</span> <span class="muted">job-started</span> name=close pid=44780 log=.dabbler/runs/s69/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:42:46]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s69/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:42:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:42:46]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/audio/soundBank.ts`, `bankSample(instrument, midi)` guards `if (!bank) throw new RangeError(...)` (pinned by `bankSample throws a RangeError for an instrument with no bank` in `apps/trainer/__tests__/soundBank.test.ts`), whereas `bankSamples(instrument)` calls `Object.values(BANKS[instrument])` unguarded. A test starting with no precondition, calling `bankSamples('kazoo')`, and expecting `toThrow(RangeError)` would fail today because `Object.values(undefined)` throws a `TypeError` instead.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/audioApiPort.test.ts` and `apps/trainer/__tests__/soundBank.test.ts`, the preload-to-tap path is tested on each side of the port boundary separately (`audioApiPort.preload([901, 902])` followed by `audioApiPort.play(901, 1)`, and `bankSamples(instrument.id)` compared against `playNote(fakePort, ...)`). A test starting with a fresh `audioApiPort` context at `ctx.currentTime = 20`, calling `audioApiPort.preload(bankSamples('piano'))`, settling, clearing `ctx.decodeAudioData`, and calling `playNote(audioApiPort, 'piano', 60)` would exercise `soundBank` and `audioApiPort` together without replacing the port boundary, asserting `expect(ctx.decodeAudioData).not.toHaveBeenCalled()` and `expect(sources[0].start).toHaveBeenCalledWith(20)`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>220s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>128s</td><td>995</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
