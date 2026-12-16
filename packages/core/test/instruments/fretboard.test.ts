@@ -121,3 +121,31 @@ test("fretboardSvg marks a stopped note on each string, filled, between its fret
     assert.ok(mark.x > xs[fret - 1] && mark.x < xs[fret], `written ${written} sits behind fret ${fret}`);
   }
 });
+
+/** The ukulele's re-entrant tuning, in its strings' order: G4 C4 E4 A4, the first string not the lowest. */
+const GCEA = [67, 60, 64, 69];
+
+test("fretPosition on a re-entrant tuning takes the lowest fret on any string: G4 and A4 open, B4 on the A string", () => {
+  assert.deepEqual(fretPosition(GCEA, 15, 67), { string: 0, fret: 0 }); // the high G string open, not the C string's 7th fret
+  assert.deepEqual(fretPosition(GCEA, 15, 69), { string: 3, fret: 0 }); // A4 open, not the G string's 2nd fret
+  assert.deepEqual(fretPosition(GCEA, 15, 60), { string: 1, fret: 0 });
+  assert.deepEqual(fretPosition(GCEA, 15, 71), { string: 3, fret: 2 }); // B4: the A string's 2nd fret, not the G string's 4th
+  assert.throws(() => fretPosition(GCEA, 15, 59), RangeError);
+});
+
+test("fretboardSvg draws a tuning whose first string is not its lowest in string order, the first at the bottom", () => {
+  const svg = fretboardSvg(GCEA, 15, 67);
+  const { strings, frets } = lines(svg);
+  assert.equal(strings.length, 4);
+  assert.deepEqual([...strings].sort((a, b) => b - a), strings, "the first string, G4, drawn at the bottom");
+  assert.equal(frets.length, 16);
+  const names = [...svg.matchAll(/<text x="[^"]+" y="([\d.]+)"[^>]*>([^<]+)<\/text>/g)]
+    .map((m) => ({ y: Number(m[1]), name: m[2] }))
+    .sort((a, b) => b.y - a.y);
+  assert.deepEqual(
+    names.map((n) => n.name),
+    ["G", "C", "E", "A"],
+  );
+  const [mark] = marks(svg);
+  assert.deepEqual([mark.string, mark.fret, mark.filled, mark.y], [0, 0, false, strings[0]]);
+});

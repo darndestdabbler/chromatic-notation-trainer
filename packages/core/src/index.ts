@@ -84,7 +84,7 @@ export type { NoteEvent } from "./playback/note";
 export { clickEvents, leadInBeats, passEvents, phraseEvents } from "./playback/phrase";
 export type { ClickEvent, LeadIn, PassEvents, PhraseEvent } from "./playback/phrase";
 
-export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano } from "./instruments/instrument";
+export { fingeringSvg, InstrumentError, loadInstrument, mandolin, piano, ukulele } from "./instruments/instrument";
 export type { Instrument, Template } from "./instruments/instrument";
 export { isBlackKey, KEY_COLOURS, keyboardSvg, PRESSED_STROKE } from "./instruments/keyboard";
 export { fretboardSvg, fretPosition, MARK_COLOUR } from "./instruments/fretboard";

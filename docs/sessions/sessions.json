@@ -2630,23 +2630,36 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "cdca923113a3138e1129707b72805c564c2c6bf0",
-      "frameworkVersion": "3.44.0",
       "verification": {
         "rounds": 2,
         "verifierModel": "gemini-4-argon",
         "verifierProvider": "google",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.44.0",
+      "startCommit": "cdca923113a3138e1129707b72805c564c2c6bf0"
     },
     {
       "number": 121,
       "title": "The ukulele, and the recorder's picture mocked up (V14 S9)",
-      "status": "not-started",
-      "startedAt": null,
+      "status": "in-progress",
+      "startedAt": "2026-12-16T06:42:29.001000-05:00",
       "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "b6ee4585b266f8ff583504b31f116fac5aba87aa",
+      "frameworkVersion": "3.44.0",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      }
     },
     {
       "number": 122,

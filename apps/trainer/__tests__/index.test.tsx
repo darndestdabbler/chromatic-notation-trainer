@@ -25,6 +25,7 @@ import {
   type ExerciseParams,
   type Phrase,
   type PitchRange,
+  ukulele,
 } from '@cnt/core';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -1099,7 +1100,53 @@ test('choosing the mandolin draws the fretboard at the cursor\'s note and plays 
   expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
 });
 
-test.each(['piano', 'mandolin'] as const)(
+test("choosing the ukulele draws its fretboard, the high G string at the bottom, at the cursor's note and plays and preloads from the ukulele bank", async () => {
+  await renderPractice();
+  await press('Instrument: Piano');
+  await press('Ukulele');
+  expect(settings.get().instrument).toBe('ukulele');
+  expect(button('Instrument: Ukulele')).toBeTruthy();
+
+  // The ukulele's range is C4 to C6, so its exercises are drawn from C4 to C6.
+  const phrase = generateExercise(curriculum.series[0].params, SEED, { lowest: 60, highest: 84 });
+  const written = midiNumber(phrase.bars[0][0].pitch!);
+  const fingering = screen.getByTestId('fingering').props as { xml: string; accessibilityLabel: string };
+  expect(fingering.accessibilityLabel).toMatch(/^Ukulele fretboard/);
+  expect(fingering.xml).toBe(fingeringSvg(ukulele, written));
+  expect(fingering.xml).toMatch(/<circle id="fret-\d-\d+"/);
+  expect(fingering.xml).not.toMatch(/id="key-/);
+
+  expect(preload.mock.calls.at(-1)![0]).toEqual(bankSamples('ukulele'));
+  await press('Play');
+  // The first note, at the start of Listen's bar, after its count-in; the rate tells which bank sounded.
+  const { sample, rate } = bankSample('ukulele', written);
+  expect(rate).not.toBeCloseTo(bankSample('piano', written).rate, 10);
+  expect(rate).not.toBeCloseTo(bankSample('mandolin', written).rate, 10);
+  expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
+});
+
+test.each([
+  ['portrait', { width: 360, height: 640 }],
+  ['landscape', { width: 640, height: 360 }],
+] as const)("in %s the ukulele's fretboard is drawn at the cursor's note, inside the screen and, in landscape, the strip", async (orientation, window) => {
+  await onWindow(window, async () => {
+    await act(() => settings.update({ instrument: 'ukulele' }));
+    await renderPractice();
+    const phrase = generateExercise(curriculum.series[0].params, SEED, { lowest: 60, highest: 84 });
+    const written = midiNumber(phrase.bars[0][0].pitch!);
+    const fingering = screen.getByTestId('fingering').props as { xml: string; width: number; height: number };
+    expect(fingering.xml).toBe(fingeringSvg(ukulele, written));
+    expect(fingering.width).toBeGreaterThan(0);
+    expect(fingering.width).toBeLessThanOrEqual(window.width);
+    if (orientation === 'landscape') {
+      const { instrument } = landscapeRegions(window);
+      expect(fingering.width).toBeLessThanOrEqual(instrument.width);
+      expect(fingering.height).toBeLessThanOrEqual(instrument.height);
+    }
+  });
+});
+
+test.each(['piano', 'mandolin', 'ukulele'] as const)(
   "on the %s no picture the screen draws from the core carries a data- attribute, which React on the web would warn of",
   async (instrument) => {
     await act(() => settings.update({ instrument }));

@@ -6,7 +6,7 @@
 // LICENSE.md, which says how they were made and carries the soundfont's notice
 // verbatim.
 //
-//   node tools/build-bank.mjs --instrument <piano|mandolin|guitar> [--soundfont <path.sf2|.sf3>]
+//   node tools/build-bank.mjs --instrument <piano|mandolin|ukulele|guitar> [--soundfont <path.sf2|.sf3>]
 //       build the bank
 //   node tools/build-bank.mjs --check --instrument <id> [--soundfont <path>]
 //       write nothing; exit 1 if a sample is missing or empty, a sample is
@@ -52,6 +52,16 @@ const INSTRUMENTS = {
     count: "Ten mandolin",
     lowest: "A♭3",
     highest: "B5",
+  },
+  ukulele: {
+    preset: { bank: 8, program: 24, name: "Ukulele" },
+    keys: every3(61, 85), // every sounding pitch of C4 (60) to C6 (84) within a semitone of one
+    gain: 2,
+    rms: -25,
+    title: "Ukulele",
+    count: "Nine ukulele",
+    lowest: "C♯4",
+    highest: "C♯6",
   },
   guitar: {
     preset: { bank: 0, program: 24, name: "Nylon String Guitar" },

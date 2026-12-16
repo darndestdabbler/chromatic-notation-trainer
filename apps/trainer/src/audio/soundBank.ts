@@ -5,7 +5,8 @@ import type { AudioPort, Cancel, SampleAsset } from './AudioPort';
  * every three semitones, built from MS Basic by tools/build-bank.mjs (see each
  * bank's LICENSE.md). The piano's runs from E♭2 (39) to C7 (96), so every
  * pitch from 38 to 97 is within a semitone of one; the mandolin's from A♭3
- * (56) to B5 (83), covering 55 to 84; the guitar's, for Touch's plucked
+ * (56) to B5 (83), covering 55 to 84; the ukulele's from C♯4 (61) to C♯6
+ * (85), covering 60 to 86; the guitar's, for Touch's plucked
  * notes, from C♯3 (49) to B♭6 (94), covering 48 to 95. Both the piano's and
  * the guitar's cover every pitch from C3 to B6, the NoteComb's F♯3 to B5 among
  * them.
@@ -44,6 +45,17 @@ export const BANKS: Readonly<Record<string, Readonly<Record<number, SampleAsset>
     77: require('../../assets/sounds/mandolin/77.mp3'),
     80: require('../../assets/sounds/mandolin/80.mp3'),
     83: require('../../assets/sounds/mandolin/83.mp3'),
+  },
+  ukulele: {
+    61: require('../../assets/sounds/ukulele/61.mp3'),
+    64: require('../../assets/sounds/ukulele/64.mp3'),
+    67: require('../../assets/sounds/ukulele/67.mp3'),
+    70: require('../../assets/sounds/ukulele/70.mp3'),
+    73: require('../../assets/sounds/ukulele/73.mp3'),
+    76: require('../../assets/sounds/ukulele/76.mp3'),
+    79: require('../../assets/sounds/ukulele/79.mp3'),
+    82: require('../../assets/sounds/ukulele/82.mp3'),
+    85: require('../../assets/sounds/ukulele/85.mp3'),
   },
   guitar: {
     49: require('../../assets/sounds/guitar/49.mp3'),

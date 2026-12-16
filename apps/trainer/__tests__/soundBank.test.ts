@@ -1,4 +1,4 @@
-import { mandolin, piano } from '@cnt/core';
+import { mandolin, piano, ukulele } from '@cnt/core';
 
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
 import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
@@ -58,6 +58,19 @@ test('the mandolin bank has ten samples, one every three semitones from 56 to 83
   expect(keys('mandolin')).toEqual([56, 59, 62, 65, 68, 71, 74, 77, 80, 83]);
 });
 
+test('the ukulele bank has nine samples, one every three semitones from 61 to 85', () => {
+  expect(keys('ukulele')).toEqual([61, 64, 67, 70, 73, 76, 79, 82, 85]);
+});
+
+test("the ukulele's samples fall between the piano's and the mandolin's, so a pitch never takes the same rate from both", () => {
+  const others = [...keys('piano'), ...keys('mandolin')].map((k) => k % 3);
+  for (const key of keys('ukulele')) expect(others).not.toContain(key % 3);
+  for (let midi = ukulele.range.lowest; midi <= ukulele.range.highest; midi++) {
+    expect(bankSample('ukulele', midi).rate).not.toBeCloseTo(bankSample('piano', midi).rate, 10);
+    expect(bankSample('ukulele', midi).rate).not.toBeCloseTo(bankSample('mandolin', midi).rate, 10);
+  }
+});
+
 test('the guitar bank has sixteen samples, one every three semitones from 49 to 94', () => {
   expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]);
 });
@@ -79,7 +92,7 @@ test("the guitar's samples fall between the piano's and the mandolin's", () => {
 });
 
 test("every pitch of each instrument's range has a sample within a semitone in its own bank", () => {
-  for (const instrument of [piano, mandolin]) {
+  for (const instrument of [piano, mandolin, ukulele]) {
     for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) {
       expect(() => bankSample(instrument.id, midi)).not.toThrow();
     }
@@ -87,7 +100,7 @@ test("every pitch of each instrument's range has a sample within a semitone in i
 });
 
 test('playNote plays each sample of each bank at once at its own pitch at rate 1', () => {
-  for (const instrument of ['piano', 'mandolin', 'guitar']) {
+  for (const instrument of ['piano', 'mandolin', 'ukulele', 'guitar']) {
     for (const key of keys(instrument)) {
       const { port, calls } = fakePort();
       playNote(port, instrument, key);
@@ -127,7 +140,7 @@ test('bankSample covers a semitone beyond each end of a bank and no further', ()
 });
 
 test("bankSamples holds every sample a note of the instrument's range or a click plays, so nothing is decoded on a tap's path once the bank is primed", () => {
-  for (const instrument of [piano, mandolin]) {
+  for (const instrument of [piano, mandolin, ukulele]) {
     const primed = bankSamples(instrument.id);
     const { port, calls } = fakePort();
     for (let midi = instrument.range.lowest; midi <= instrument.range.highest; midi++) playNote(port, instrument.id, midi);

@@ -1,6 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fingeringSvg, InstrumentError, KEY_COLOURS, loadInstrument, mandolin, MARK_COLOUR, piano } from "../../src/index.ts";
+import {
+  fingeringSvg,
+  InstrumentError,
+  KEY_COLOURS,
+  loadInstrument,
+  mandolin,
+  MARK_COLOUR,
+  midiNumber,
+  piano,
+  songIn,
+  songs,
+  ukulele,
+} from "../../src/index.ts";
 
 const PIANO_JSON = {
   id: "piano",
@@ -178,7 +190,7 @@ test("loadInstrument names a fretboard's missing or wrong tuning and frets", () 
   }
   assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, tuning: [] }), isInstrumentError("tuning"));
   assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, tuning: [55, "D4", 69, 76] }), isInstrumentError("tuning[1]"));
-  assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, tuning: [62, 55, 69, 76] }), isInstrumentError("tuning"));
+  assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, tuning: [55, 62.5, 69, 76] }), isInstrumentError("tuning[1]"));
   assert.throws(() => loadInstrument({ ...MANDOLIN_JSON, frets: 0 }), isInstrumentError("frets"));
 });
 
@@ -200,4 +212,61 @@ test("loadInstrument refuses a fretboard range with a gap between two strings th
 
 test("loadInstrument gives a keyboard no tuning or frets", () => {
   assert.deepEqual(loadInstrument({ ...PIANO_JSON, tuning: [55], frets: 3 }), PIANO_JSON);
+});
+
+const UKULELE_JSON = {
+  id: "ukulele",
+  name: "Ukulele",
+  template: "fretboard",
+  transposition: 0,
+  start: { lowest: 60, highest: 72 },
+  range: { lowest: 60, highest: 84 },
+  keys: ["C", "F", "G"],
+  tuning: [67, 60, 64, 69],
+  frets: 15,
+};
+
+test("ukulele.json loads: at pitch, start C4-C5, range C4-C6, keys C, F, G, strings G4 C4 E4 A4 with the G string high, 15 frets", () => {
+  assert.deepEqual(ukulele, UKULELE_JSON);
+});
+
+test("loadInstrument takes a tuning in the strings' order, which need not rise: the ukulele's re-entrant G4 C4 E4 A4", () => {
+  assert.deepEqual(loadInstrument(UKULELE_JSON).tuning, [67, 60, 64, 69]);
+  assert.deepEqual(loadInstrument({ ...MANDOLIN_JSON, tuning: [62, 55, 69, 76] }).tuning, [62, 55, 69, 76]);
+});
+
+test("fingeringSvg gives every written pitch in the ukulele's range one mark, at its lowest fret", () => {
+  for (let written = ukulele.range.lowest; written <= ukulele.range.highest; written++) {
+    const frets = UKULELE_JSON.tuning.map((open) => (written >= open ? written - open : Infinity));
+    const fret = Math.min(...frets);
+    const string = frets.indexOf(fret);
+    assert.deepEqual(marked(fingeringSvg(ukulele, written)), [{ string, fret, stopped: fret > 0 }], `written ${written}`);
+  }
+  // G4 is the high G string open, not the C string's seventh fret; A4 the open A, not the G string's second.
+  assert.deepEqual(marked(fingeringSvg(ukulele, 67)), [{ string: 0, fret: 0, stopped: false }]);
+  assert.deepEqual(marked(fingeringSvg(ukulele, 69)), [{ string: 3, fret: 0, stopped: false }]);
+});
+
+test("fingeringSvg throws an InstrumentError for B3 and C#6, just outside the ukulele's range", () => {
+  for (const written of [59, 85]) {
+    assert.throws(
+      () => fingeringSvg(ukulele, written),
+      (e: unknown) => isInstrumentError("range")(e) && (e as Error).message.includes(String(written)),
+    );
+  }
+});
+
+test("every song's part lies in the ukulele's range in each of its keys", () => {
+  for (const { id } of songs) {
+    for (const key of ukulele.keys) {
+      const midis = songIn(id, key, ukulele)
+        .bars.flat()
+        .flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
+      assert.ok(midis.length > 0, `${id} in ${key}`);
+      assert.ok(
+        Math.min(...midis) >= ukulele.range.lowest && Math.max(...midis) <= ukulele.range.highest,
+        `${id} in ${key}: ${Math.min(...midis)} to ${Math.max(...midis)}`,
+      );
+    }
+  }
 });

@@ -132,7 +132,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 118 | Every pull plucks, and the piano as it was (V14 S6, the operator's report of 2026-12-15) | no | 2026-12-15 |
 | 119 | Stems by the pack (V14 S7, from Demo 14's feedback) | no | 2026-12-15 |
 | 120 | Every line equally thick in semitones (V14 S8, from session 119's second form) | no | 2026-12-16 |
-| 121 | The ukulele, and the recorder's picture mocked up (V14 S9) | — | not declared |
+| 121 | The ukulele, and the recorder's picture mocked up (V14 S9) | no | 2026-12-16 |
 | 122 | The soprano recorder, and the instrument list (V14 S10) | — | not declared |
 | 123 | Demo 15 (V14 S11) | — | not declared |
 | 124 | Write V15's sessions from Demo 15's feedback | — | not declared |
@@ -960,3 +960,13 @@ Draw the score's ink equally thick in semitones in every pack, as Kite 4-369 dra
 
 - 2026-12-16 — step 'touch-staff': its files: staffLine no longer needs the pack once its thickness is in semitones; its one caller in noteComb.ts drops the argument (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-16 — step 'touch-staff': its files: noteComb.test.ts asserts the NoteComb staff face's lines and ledgers at the old thickness in staff spaces; it moves to 0.3 and 0.6 semitones with them (claude-code (anthropic, claude-opus-5-5))
+
+### Session 121 — The ukulele, and the recorder's picture mocked up (V14 S9)
+
+**Releasable: no.**
+
+Session 121 (V14 S9) adds the ukulele beside the piano and the mandolin and mocks up the soprano recorder's picture, which session 122 builds. Mock-ups first, for the operator's approval: docs/planning/mockups/recorder.svg draws the soprano recorder's holes (the thumb hole and seven, a half-covered thumb hole and the two double holes shown) with one written note's fingering, in the landscape strip and on the portrait screen, and docs/planning/mockups/instrument-list.svg draws the instrument list of four with Touch; docs/planning/feedback/session-121-mockups.form.json, valid against the Form App's schema, asks the operator to approve or change them, and is filled in before session 122. Then the core gains packages/core/src/instruments/ukulele.json on the mandolin's fretboard template, at pitch, in the standard re-entrant tuning G4 C4 E4 A4 (the G string high, so a tuning's first string need no longer be its lowest: loadInstrument stops requiring the strings to rise), with its start, range and keys checked against a beginner's method book with the source noted, or saying no book was opened; tests that it loads, that every written pitch of its range has a fingering and none outside it, that the fretboard draws a tuning whose first string is not its lowest, and that every song's part lies in its range in each of its keys. Last, tools/build-bank.mjs builds the ukulele's bank from MS Basic's Ukulele preset (bank 8, program 24), named in its LICENSE.md, and the app offers the ukulele with its bank, after the mandolin and before Touch, its fretboard drawn in both orientations and its notes sounding from its own bank.
+
+**Amended after acceptance:**
+
+- 2026-12-16 — step 'ukulele-bank': its files: Step ukulele-core gave the ukulele 15 frets, range C4-C6 (84), so every song fits in F and G; the bank is every3(61, 85), nine samples, 85.mp3 covering 84. (claude-code (anthropic, claude-opus-5-5))

@@ -1,9 +1,10 @@
-// The fretboard template: the strings, lowest at the bottom, crossed by the
+// The fretboard template: the strings, the first at the bottom, crossed by the
 // nut and the frets, each string named at the nut, and the place to play a
 // written pitch marked: a filled mark between the frets on the stopped
 // string, or a hollow mark before the nut for an open one. A tuning is the
-// open strings' written MIDI numbers, low to high; a string is its index in
-// it. Each mark carries its string and fret as `id="fret-<string>-<fret>"`, as
+// open strings' written MIDI numbers in the strings' order, which need not
+// rise (the ukulele's first string, G4, is above its second); a string is its
+// index in it. Each mark carries its string and fret as `id="fret-<string>-<fret>"`, as
 // the keyboard's keys carry their pitch (not as `data-` attributes, which
 // React on the web renames and warns about).
 
@@ -48,7 +49,7 @@ export function fretPosition(tuning: number[], frets: number, written: number): 
  */
 export function fretboardSvg(tuning: number[], frets: number, written?: number): string {
   const position = written === undefined ? undefined : fretPosition(tuning, frets, written);
-  const y = (s: number) => MARGIN + (tuning.length - 1 - s) * STRING_GAP; // the highest string on top
+  const y = (s: number) => MARGIN + (tuning.length - 1 - s) * STRING_GAP; // the first string at the bottom, the last on top
   const right = NUT + frets * FRET_WIDTH;
   const top = y(tuning.length - 1);
   const bottom = y(0);

@@ -1,4 +1,4 @@
-import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, songIn, songs } from '@cnt/core';
+import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, songIn, songs, ukulele } from '@cnt/core';
 
 import {
   CHOICES,
@@ -47,17 +47,19 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     touchRhythm: 'fixed',
     gotIt: [],
   });
-  expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin']);
+  expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin', 'ukulele']);
 });
 
 test('the choices are the instruments, then Touch, which plays as the piano', () => {
   expect(CHOICES).toEqual([
     { id: 'piano', name: 'Piano' },
     { id: 'mandolin', name: 'Mandolin' },
+    { id: 'ukulele', name: 'Ukulele' },
     { id: TOUCH, name: 'Touch' },
   ]);
   expect(playedInstrument(TOUCH)).toBe(piano);
   expect(playedInstrument('mandolin')).toBe(mandolin);
+  expect(playedInstrument('ukulele')).toBe(ukulele);
   expect(playedInstrument('kazoo')).toBe(piano);
 });
 

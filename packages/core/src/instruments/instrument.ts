@@ -6,6 +6,7 @@ import { fretboardSvg } from "./fretboard";
 import { keyboardSvg } from "./keyboard";
 import mandolinJson from "./mandolin.json";
 import pianoJson from "./piano.json";
+import ukuleleJson from "./ukulele.json";
 
 /** The fingering templates this core draws. */
 export type Template = Instrument["template"];
@@ -15,7 +16,10 @@ export type Instrument =
   | (InstrumentFields & { template: "keyboard" })
   | (InstrumentFields & {
       template: "fretboard";
-      /** The open strings, written, low to high. */
+      /**
+       * The open strings, written, in the strings' order: a string is its index, the first drawn at the bottom.
+       * They need not rise: the ukulele's first string, G4, is above its second, C4.
+       */
       tuning: number[];
       /** The frets drawn, and the highest a note is stopped at. */
       frets: number;
@@ -88,7 +92,6 @@ export function loadInstrument(json: unknown): Instrument {
     throw new InstrumentError("tuning", root.tuning === undefined ? "is missing" : "must be an array of strings");
   }
   const tuning = root.tuning.map((open, i) => integer(open, `tuning[${i}]`));
-  if (tuning.some((open, i) => i > 0 && open <= tuning[i - 1])) throw new InstrumentError("tuning", "must rise");
   const frets = integer(root.frets, "frets");
   if (frets < 1) throw new InstrumentError("frets", "must be at least 1");
   for (let pitch = range.lowest; pitch <= range.highest; pitch++) {
@@ -120,6 +123,9 @@ export const piano: Instrument = loadInstrument(pianoJson);
 
 /** The mandolin: four courses G3 D4 A4 E5, concert pitch, G3 to B5, starting at D4 to E5. */
 export const mandolin: Instrument = loadInstrument(mandolinJson);
+
+/** The ukulele: G4 C4 E4 A4, the G string high, at pitch, fifteen frets, C4 to C6, starting at C4 to C5. */
+export const ukulele: Instrument = loadInstrument(ukuleleJson);
 
 function object(value: unknown, field: string): Json {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {

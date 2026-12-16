@@ -14,13 +14,14 @@ import {
   type PitchRange,
   type Place,
   type TouchFace,
+  ukulele,
 } from '@cnt/core';
 import { useSyncExternalStore } from 'react';
 
 import { RANGE, songKeys, SPEEDS, type Rhythm, type Speed } from '@/player/exercisePlayer';
 
 /** The instruments with their own banks. */
-export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin];
+export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin, ukulele];
 
 /** The touch instrument's choice: an instrument played on the screen. */
 export const TOUCH = 'touch';
