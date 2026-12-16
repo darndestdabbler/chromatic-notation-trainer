@@ -519,8 +519,43 @@ test("sceneToSvg keeps Oval-3-48's C ledger inside its staff, drawn as a ledger"
   const lines = drawnLines(sceneToSvg(scene, oval)).filter((l) => !scene.staffLines.includes(l.y));
   assert.equal(lines.length, 1);
   assert.equal(lines[0].y, 0);
-  close(lines[0].thickness, 0.2 * oval.staff.semitonesPerStaffSpace, "a ledger's thickness");
+  close(lines[0].thickness, 0.6, "a ledger's thickness, in semitones as in every pack");
   close(lines[0].length, 1.5 * widthOf(oval, scene.head.shape), "a ledger's length");
+});
+
+test("every pack's staff lines, ledgers, stems, beams and bar lines are equally thick in semitones, as Kite 4-369 draws them", () => {
+  // Approved in session 119's second form: staff lines 0.3, ledgers 0.6, stems 0.39, beams 1.44, bar lines 0.57.
+  for (const id of ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"]) {
+    const pack = packNotation(id);
+    // The 4-369 packs have no ledger of their own: Kite's former C ledger gives them one.
+    if (pack.ledgers.templates.length === 0) {
+      pack.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0, 1, 2], triggerMode: "override" }];
+      pack.ledgers.beyondStaff = "ledgers";
+    }
+    let ledgers = 0;
+    for (let midi = 36; midi <= 96; midi++) {
+      const scene = quarterNoteScene(pack, midi);
+      const svg = sceneToSvg(scene, pack);
+      for (const l of drawnLines(svg)) {
+        if (scene.staffLines.includes(l.y)) close(l.thickness, 0.3, `${id}, MIDI ${midi}: a staff line`);
+        else if (scene.ledgers.includes(l.y)) close(l.thickness, 0.6, `${id}, MIDI ${midi}: a ledger`);
+      }
+      ledgers += scene.ledgers.length;
+      close(Number(svg.match(/<rect [^>]*width="([-\d.]+)"/)![1]), 0.39, `${id}, MIDI ${midi}: a stem`);
+    }
+    assert.ok(ledgers > 0, `${id}: no ledger drawn`);
+
+    const svg = phraseSceneToSvg(phraseScene(pack, parsePhrase("\\time 2/4 c'8 d'8 e'8 f'8 | g'2"), Infinity), pack);
+    const bars = [...svg.matchAll(/<line x1="([-\d.]+)" y1="[-\d.]+" x2="\1" y2="[-\d.]+" stroke="#000000" stroke-width="([-\d.]+)"/g)];
+    assert.equal(bars.length, 2, `${id}: a bar line per bar`);
+    for (const bar of bars) close(Number(bar[2]), 0.57, `${id}: a bar line`);
+    const beams = [...svg.matchAll(/<polygon points="([^"]+)"/g)].map((m) => m[1].split(" ").map((p) => p.split(",").map(Number)));
+    assert.equal(beams.length, 2, `${id}: a beam per pair of eighths`);
+    for (const points of beams) {
+      assert.equal(points.length, 4, `${id}: a beam's corners`);
+      close(Math.abs(points[2][1] - points[1][1]), 1.44, `${id}: a beam`);
+    }
+  }
 });
 
 test("sceneToSvg draws the continued lines like ledgers, and in a custom style, as the pack sets", () => {

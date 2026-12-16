@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buttonDrawer, KITE_SEQUENCE, polygonDistance, staffHead, touchLetters } from "../../src/instruments/touch.ts";
+import { buttonDrawer, KITE_SEQUENCE, polygonDistance, staffHead, staffLine, touchLetters } from "../../src/instruments/touch.ts";
 import { noteCombLayout } from "../../src/instruments/noteComb.ts";
 import { loadNotation, type Notation } from "../../src/pack/notation.ts";
 import { quarterNoteScene, resolveHead } from "../../src/notation/scene.ts";
@@ -94,4 +94,15 @@ test("staffHead draws a head's gap ledgers only, not its continued lines, on a f
   const ledgers = staffHead(oval48, 72, 1, (s) => -s).match(/<line class="ledger"/g) ?? [];
   assert.equal(ledgers.length, quarterNoteScene(oval48, 72).ledgers.length);
   assert.equal(ledgers.length, 1);
+});
+
+test("staffLine and staffHead draw the staff's lines 0.3 and its ledgers 0.6 semitones thick, as the score does in every pack", () => {
+  // Oval-3-48's staff space is 4 semitones, not Kite's 3: the thickness is in semitones all the same.
+  const oval48 = notation("oval-3-48");
+  const width = (svg: string) => Number(svg.match(/stroke-width="([-\d.]+)"/)![1]);
+  for (const u of [1, 5]) {
+    assert.ok(Math.abs(width(staffLine(360, 0, u)) - 0.3 * u) < 1e-3, `a staff line at u ${u}`);
+    const ledger = staffHead(oval48, 72, u, (s) => -s * u).match(/<line class="ledger"[^>]*>/)![0];
+    assert.ok(Math.abs(width(ledger) - 0.6 * u) < 1e-3, `a ledger at u ${u}`);
+  }
 });

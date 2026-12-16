@@ -4,9 +4,10 @@
 //
 // Sizes the config does not give yet: the stem length is the operator's rule
 // by the staff space and the head's size (session 119), until a Configurator
-// release carries it in the pack; the line thicknesses svg.ts draws are
-// LilyPond's defaults in staff spaces, as the Configurator's own preview
-// draws them. Its display.stemExtension and lineDefaults change neither.
+// release carries it in the pack; the ink svg.ts draws is LilyPond's
+// defaults at Kite 4-369's staff space (INK_SPACE), equally thick in
+// semitones in every pack (session 120). Its display.stemExtension and
+// lineDefaults change neither.
 import { NotationError, type Notation, type LedgerTemplate, type Shape } from "../pack/notation";
 import { add, duration } from "../music/duration";
 import {
@@ -565,7 +566,14 @@ export interface PhraseScene {
 
 const DURATION_NAMES: Record<number, string> = { 1: "semibreve", 2: "minim", 4: "crotchet", 8: "crotchet", 16: "crotchet" };
 const REST_KINDS: Record<number, PhraseRest["kind"]> = { 1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "sixteenth" };
-/** A second beam's distance from the first, towards the heads: LilyPond's beam spacing at its default thickness. */
+/**
+ * The staff space, in semitones, at which every pack's ink is sized: Kite
+ * 4-369's. svg.ts draws every line, flag, dot, tie and rest at LilyPond's
+ * sizes for it, so the ink is equally thick in semitones in every pack, as
+ * the operator approved (session 119's second form).
+ */
+export const INK_SPACE = 3;
+/** A second beam's distance from the first, towards the heads: LilyPond's beam spacing, in INK_SPACE staff spaces. */
 const SECOND_BEAM_SPACES = 0.75;
 
 /**
@@ -581,8 +589,8 @@ function restY(staffLines: number[], kind: PhraseRest["kind"]): number {
 
 /** A dot's centre, in staff spaces beyond the right edge of its head or rest. */
 const DOT_GAP_SPACES = 0.5;
-/** The room a dot takes past that edge: its gap and its radius, 0.25 staff spaces as svg.ts draws it. */
-const DOT_ROOM_SPACES = DOT_GAP_SPACES + 0.25;
+/** A dot's radius, in INK_SPACE staff spaces, as svg.ts draws it. */
+export const DOT_RADIUS_SPACES = 0.25;
 
 /**
  * A dot at x for something at y: at y, or, when y is on one of `lines`, in
@@ -758,7 +766,7 @@ export function phraseScene(
   // The x of a note's last head from its first (a rest is one head), and a dot's room past it.
   const lastOffset = (note: Note) =>
     (note.pitch === null ? 0 : offsetsOf(midiNumber(note.pitch), DURATION_NAMES[note.base]).at(-1)!) +
-    (note.dots > 0 ? DOT_ROOM_SPACES * space : 0);
+    (note.dots > 0 ? DOT_GAP_SPACES * space + DOT_RADIUS_SPACES * INK_SPACE : 0);
 
   const wholeWidth = spacing * 8 * EIGHTH_HEADS * unit;
   const barTime = (bar.num / bar.den) * wholeWidth;
@@ -911,7 +919,7 @@ export function phraseScene(
         };
         const outward = direction === "up" ? 1 : -1;
         const shift = Math.max(0, ...tips.map((tip, i) => outward * (tip - line0(xs[i]))));
-        const beamAt = (x: number, level: number) => line0(x) + outward * (shift - level * SECOND_BEAM_SPACES * space);
+        const beamAt = (x: number, level: number) => line0(x) + outward * (shift - level * SECOND_BEAM_SPACES * INK_SPACE);
         const beam = (x1: number, x2: number, level: number): Beam => ({ x1, y1: beamAt(x1, level), x2, y2: beamAt(x2, level), direction });
         placed.forEach((h, i) => {
           const stemmed = { ...h, stem: { ...h.stem!, y2: beamAt(xs[i], 0) } };

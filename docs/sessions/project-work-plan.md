@@ -131,11 +131,11 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 117 | The settings popup in tabs (V14 S5, from Demo 14's feedback) | no | 2026-12-15 |
 | 118 | Every pull plucks, and the piano as it was (V14 S6, the operator's report of 2026-12-15) | no | 2026-12-15 |
 | 119 | Stems by the pack (V14 S7, from Demo 14's feedback) | no | 2026-12-15 |
-| 120 | The ukulele, and the recorder's picture mocked up (V14 S8) | — | not declared |
-| 121 | The soprano recorder, and the instrument list (V14 S9) | — | not declared |
-| 122 | Demo 15 (V14 S10) | — | not declared |
-| 123 | Write V15's sessions from Demo 15's feedback | — | not declared |
-| 124 | Demo 15 (V14 S12) | — | not declared |
+| 120 | Every line equally thick in semitones (V14 S8, from session 119's second form) | no | 2026-12-16 |
+| 121 | The ukulele, and the recorder's picture mocked up (V14 S9) | — | not declared |
+| 122 | The soprano recorder, and the instrument list (V14 S10) | — | not declared |
+| 123 | Demo 15 (V14 S11) | — | not declared |
+| 124 | Write V15's sessions from Demo 15's feedback | — | not declared |
 | 125 | Write V15's sessions from Demo 15's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
@@ -949,3 +949,14 @@ From Demo 14's feedback (the operator's item 1), session 119 gives each notation
 **Amended after acceptance:**
 
 - 2026-12-16 — step 'stem-lengths': its files: The operator's form (2026-12-16) asked for a second round before building: rules weighing head area as well as staff space, drawn at line thicknesses equal in semitones across packs. The redrawn sheet and a second form ride in this step, before its code. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 120 — Every line equally thick in semitones (V14 S8, from session 119's second form)
+
+**Releasable: no.**
+
+Draw the score's ink equally thick in semitones in every pack, as Kite 4-369 draws it and as round 2 of docs/planning/mockups/stems.svg shows it (approved in session 119's second form): in packages/core/src/notation/svg.ts the staff lines 0.3, ledger lines 0.6, stems 0.39, beams 1.44 and bar lines 0.57 semitones, and the flags, dots, ties, rests and continued lines at Kite's sizes (LilyPond's sizes at Kite's staff space of 3 semitones) instead of growing with each pack's staff space. The scene's geometry stays as it is, except that a second beam (SECOND_BEAM_SPACES in scene.ts) sits at Kite's beam spacing in semitones, so it stays clear of the first in every pack, 3-3579 included. Touch's own staff (packages/core/src/instruments/touch.ts) draws its staff and ledger lines at the same thicknesses. The trainer holds these values itself until a Configurator release carries them in the pack.
+
+**Amended after acceptance:**
+
+- 2026-12-16 — step 'touch-staff': its files: staffLine no longer needs the pack once its thickness is in semitones; its one caller in noteComb.ts drops the argument (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-16 — step 'touch-staff': its files: noteComb.test.ts asserts the NoteComb staff face's lines and ledgers at the old thickness in staff spaces; it moves to 0.3 and 0.6 semitones with them (claude-code (anthropic, claude-opus-5-5))

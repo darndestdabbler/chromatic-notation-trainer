@@ -7,7 +7,7 @@
 // Pitches are written MIDI numbers (60 is middle C).
 import type { Key } from "../music/phrase";
 import type { Notation } from "../pack/notation";
-import { quarterNoteScene, resolveHead, type ResolvedHead } from "../notation/scene";
+import { INK_SPACE, quarterNoteScene, resolveHead, type ResolvedHead } from "../notation/scene";
 import { KEY_COLOURS, PRESSED_STROKE } from "./keyboard";
 
 /** How far from a hexagon a touch still reaches it, as a share of a hexagon's width. */
@@ -58,9 +58,13 @@ const PRESSED_FILL = "#bbdefb";
 const DIMMED_OPACITY = 0.3;
 const HINT_COLOUR = "#ffd54f";
 const HINT_STROKE = 5;
-/** The staff's lines and ledgers in staff spaces, a ledger's length in head widths, as svg.ts draws them. */
-const STAFF_LINE_SPACES = 0.1;
-const LEDGER_SPACES = 0.2;
+/**
+ * The staff's lines and ledgers in semitones, the same in every pack, and a
+ * ledger's length in head widths, as svg.ts draws them (0.1 and 0.2 of Kite's
+ * staff space, INK_SPACE).
+ */
+const STAFF_LINE = 0.1 * INK_SPACE;
+const LEDGER = 0.2 * INK_SPACE;
 const LEDGER_LENGTH_HEADS = 1.5;
 /** A large head's height and width at most, as shares of a hexagon's width: inside the hexagon. */
 const LARGE_HEAD = 0.6;
@@ -114,8 +118,7 @@ const hLine = (cls: string, x1: number, x2: number, y: number, thickness: number
   `<line class="${cls}" x1="${n(x1)}" y1="${n(y)}" x2="${n(x2)}" y2="${n(y)}" stroke="#000000" stroke-width="${n(thickness)}"/>`;
 
 /** One of the staff's lines from 0 to `width` at height y, at the score's thickness for a semitone `u` high (svg.ts). */
-export const staffLine = (notation: Notation, width: number, y: number, u: number) =>
-  hLine("line", 0, width, y, STAFF_LINE_SPACES * notation.staff.semitonesPerStaffSpace * u);
+export const staffLine = (width: number, y: number, u: number) => hLine("line", 0, width, y, STAFF_LINE * u);
 
 /**
  * A written pitch's crotchet head and the ledgers the pack gives it, as the
@@ -123,12 +126,11 @@ export const staffLine = (notation: Notation, width: number, y: number, u: numbe
  * staff's middle and `u` is a semitone's height.
  */
 export function staffHead(notation: Notation, written: number, u: number, y: (semitone: number) => number): string {
-  const space = notation.staff.semitonesPerStaffSpace;
   const scene = quarterNoteScene(notation, written);
   const shape = notation.shapes[scene.head.shape];
   const scale = (shape.semitoneHeight / shape.naturalHeight) * u;
   const half = (shape.naturalWidth * scale * LEDGER_LENGTH_HEADS) / 2;
-  const ledgers = scene.ledgers.map((l) => hLine("ledger", -half, half, y(l), LEDGER_SPACES * space * u));
+  const ledgers = scene.ledgers.map((l) => hLine("ledger", -half, half, y(l), LEDGER * u));
   return ledgers.join("") + head(notation, scene.head, 0, y(scene.head.y), scale);
 }
 

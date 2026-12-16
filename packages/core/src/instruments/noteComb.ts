@@ -203,7 +203,7 @@ export function noteCombSvg(comb: NoteComb, notation: Notation, face: TouchFace,
     // The height of a semitone over the staff's middle (on a grid where middle C is 0).
     const y = (semitone: number) => heightOf(comb, semitone + midpoint + 60);
     lines = combLines(comb, notation)
-      .map((midi) => staffLine(notation, comb.width, heightOf(comb, midi), u))
+      .map((midi) => staffLine(comb.width, heightOf(comb, midi), u))
       .join("");
     draw = (c) => staffHead(notation, c.pitch, u, (s) => y(s) - c.y);
   } else {

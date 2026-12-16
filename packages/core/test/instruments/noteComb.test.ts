@@ -200,7 +200,7 @@ const UNDER: Record<string, number[]> = {
 test("noteCombSvg's staff face draws every line group it reaches whole, the bottom group's lowest line among them, edge to edge, at the score's thickness, inside its frame", () => {
   for (const id of PACKS) {
     const n = notation(id);
-    const { midpoint, semitonePattern, semitonesPerStaffSpace: space } = n.staff;
+    const { midpoint, semitonePattern } = n.staff;
     const svg = noteCombSvg(COMB, n, "staff", { key: C });
     const lines = linesOf(svg, "line");
     const pattern = semitonePattern.map(pitchClass);
@@ -218,7 +218,7 @@ test("noteCombSvg's staff face draws every line group it reaches whole, the bott
     const [, top, , height] = viewBox(svg);
     for (const l of lines) {
       assert.ok(l.x1 === 0 && near(l.x2, WIDTH), `${id}: from edge to edge`);
-      assert.ok(near(l.thickness, 0.1 * space * COMB.semitone), `${id}: ${l.thickness}`);
+      assert.ok(near(l.thickness, 0.3 * COMB.semitone), `${id}: ${l.thickness}`);
       assert.ok(l.y - l.thickness / 2 >= top && l.y + l.thickness / 2 <= top + height, `${id}: ${pitchAt(l.y)} outside the frame`);
     }
     for (const d of drawings(svg)) assert.ok(!d.drawing.includes('class="line"'), `${id}: ${d.pitch} draws a line`);
@@ -247,13 +247,13 @@ test("noteCombSvg grows its frame to hold a line under the hexagons, in every fa
 test("noteCombSvg's staff face draws each head at its pitch's height, a quarter of a semitone off its hexagon's centre, with the scene's ledgers", () => {
   for (const id of PACKS) {
     const n = notation(id);
-    const { midpoint, semitonesPerStaffSpace: space } = n.staff;
+    const { midpoint } = n.staff;
     for (const d of drawings(noteCombSvg(COMB, n, "staff", { key: C }))) {
       const scene = quarterNoteScene(n, d.pitch);
       const over = (y: number) => pitchAt(d.y + y) - 60 - midpoint;
       const ledgers = linesOf(d.drawing, "ledger");
       assert.deepEqual(ledgers.map((l) => rounded(over(l.y))), scene.ledgers, `${id}, ${d.pitch}`);
-      for (const l of ledgers) assert.ok(near(l.thickness, 0.2 * space * COMB.semitone), `${id}, ${d.pitch}`);
+      for (const l of ledgers) assert.ok(near(l.thickness, 0.6 * COMB.semitone), `${id}, ${d.pitch}`);
       const [x, y] = d.drawing.match(/<path d="[^"]+" fill="[^"]+"[^>]* transform="translate\(([-\d.]+) ([-\d.]+)\)/)!.slice(1).map(Number);
       assert.ok(x === 0 && near(over(y), scene.head.y), `${id}, ${d.pitch}: head at ${over(y)}`);
       // The pitch's own height a quarter of a semitone off the centre: under it in a row on C, over it in a row on F#.

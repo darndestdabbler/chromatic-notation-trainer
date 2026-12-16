@@ -710,7 +710,8 @@ test("phraseScene moves a dot on a staff line or a ledger up into the middle of 
 test("phraseScene sets a dotted note apart by its dotted length, its dot clear of the next note, at any spacing", () => {
   for (const id of BUNDLED) {
     const notation = packNotation(id);
-    const radius = 0.25 * notation.staff.semitonesPerStaffSpace;
+    // A dot's radius is 0.75 semitones in every pack (0.25 of Kite's staff space of 3), half a staff space past its head.
+    const radius = 0.75;
     const phrase = parsePhrase("c'4 c'4 c'4. c'8 | c'8. c'8. c'8 c'4. c'8 | c''4. r8 c''2 | c''2. c''4");
     for (const spacing of [1, 0.1]) {
       const scene = phraseScene(notation, phrase, Infinity, spacing);
@@ -722,7 +723,7 @@ test("phraseScene sets a dotted note apart by its dotted length, its dot clear o
         // A dotted eighth's length where that holds its dot and an eighth's gap (a quarter is two eighths' 1.75
         // head widths); where its dot needs more (Oval-3-48's wide spaces), that room exactly.
         const unit = resolveHalf(notation) * 2;
-        const need = 0.75 * notation.staff.semitonesPerStaffSpace + 1.75 * unit;
+        const need = 0.5 * notation.staff.semitonesPerStaffSpace + radius + 1.75 * unit;
         near(first(1, 1) - first(1, 0), Math.max(0.75 * quarter, need), `${id}: a dotted eighth's length`);
         if (id !== "oval-3-48") near(first(1, 1) - first(1, 0), 0.75 * quarter, `${id}: a dotted eighth's own length`);
       }
@@ -860,7 +861,6 @@ test("phraseScene gives a lone sixteenth two flags and a lone eighth one", () =>
 
 test("phraseScene beams a beat's four sixteenths under two beams, every stem meeting the first", () => {
   const notation = kite();
-  const space = notation.staff.semitonesPerStaffSpace;
   for (const text of ["c'16 d'16 e'16 f'16 g'2.", "c''16 a'16 e''16 c''16 g'2."]) {
     const [line] = phraseScene(notation, parsePhrase(text), Infinity).lines;
     const group = line.heads.slice(0, 4);
@@ -871,11 +871,21 @@ test("phraseScene beams a beat's four sixteenths under two beams, every stem mee
     assert.deepEqual([secondary.x1, secondary.x2], [stemX(group[0]), stemX(group[3])], text);
     for (const h of group) near(h.stem!.y2, beamY(primary, stemX(h)), `${text}: a stem meets the beam`);
     const inward = primary.direction === "up" ? -1 : 1;
-    near(secondary.y1, primary.y1 + inward * 0.75 * space, `${text}: the second beam towards the heads`);
-    near(secondary.y2, primary.y2 + inward * 0.75 * space, `${text}: the second beam towards the heads`);
+    near(secondary.y1, primary.y1 + inward * 2.25, `${text}: the second beam towards the heads`);
+    near(secondary.y2, primary.y2 + inward * 2.25, `${text}: the second beam towards the heads`);
     // No stem is shorter than its full length from its head.
     const outward = primary.direction === "up" ? 1 : -1;
     for (const h of group) assert.ok(outward * (h.stem!.y2 - h.y) >= KITE_STEM - 1e-9, `${text}: a stem cut short`);
+  }
+});
+
+test("phraseScene keeps a second beam clear of the first in Oval-3-3579, the narrowest staff space", () => {
+  // A beam is 1.44 semitones thick in every pack (svg.ts); the second lies 2.25 semitones (0.75 of Kite's staff space) inside it.
+  const notation = packNotation("oval-3-3579");
+  for (const text of ["c'16 d'16 e'16 f'16 g'2.", "c''16 a'16 e''16 c''16 g'2."]) {
+    const [primary, secondary] = phraseScene(notation, parsePhrase(text), Infinity).lines[0].beams;
+    assert.ok(Math.abs(secondary.y1 - primary.y1) - 1.44 > 0.5, `${text}: a gap between the beams at the left`);
+    assert.ok(Math.abs(secondary.y2 - primary.y2) - 1.44 > 0.5, `${text}: a gap between the beams at the right`);
   }
 });
 
