@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Chromatic Notation Trainer</title>
+  <meta name="description" content="The Chromatic Notation Trainer is coming soon: an app for the phone and the web that teaches a student to play from a chromatic notation on their own instrument.">
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --text: #1f1d1a;
+      --muted: #5c5750;
+      --accent: #2f5f8a;
+      --rule: #e2ddd4;
+      --badge-bg: #e7eef5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16181b;
+        --text: #ebe8e3;
+        --muted: #a7a29a;
+        --accent: #8fbbe3;
+        --rule: #33363b;
+        --badge-bg: #22303d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 2.5rem 1rem 3rem;
+    }
+    .badge {
+      display: inline-block;
+      margin: 0 0 1rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.75rem, 6vw, 2.5rem);
+      line-height: 1.15;
+    }
+    p { margin: 0 0 1rem; }
+    figure { margin: 2rem 0; }
+    img {
+      display: block;
+      width: 100%;
+      max-width: 22rem;
+      height: auto;
+      margin: 0 auto;
+      border: 1px solid var(--rule);
+      border-radius: 0.75rem;
+    }
+    figcaption {
+      max-width: 30rem;
+      margin: 0.75rem auto 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-style: italic;
+      text-align: center;
+    }
+    a { color: var(--accent); }
+    ul { padding-left: 1.25rem; }
+    li { margin: 0.4rem 0; }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="badge">Coming soon</p>
+    <h1>Chromatic Notation Trainer</h1>
+    <p>An app for the phone and the web that takes a chromatic notation's
+    configuration and teaches a student to play from that notation on their
+    own instrument: short exercises heard first and then played, with the
+    fingering shown on a picture of the instrument, and then a song.</p>
+    <p>The trainer is still being built. When it is released, it will run
+    here, at this address.</p>
+
+    <figure>
+      <img src="trainer.png" width="655" height="890"
+        alt="The trainer's practice screen on a phone-sized window: series 4, &quot;Two halves, two pitches&quot;, on the mandolin in the Oval-4-369 notation, with the bar on the staff, the rhythm graph under it and the mandolin's fretboard below">
+      <figcaption>The practice screen: series 4, Two halves, two pitches, on
+      the mandolin, in the Oval-4-369 notation, with the rhythm graph under
+      the bar and the note's place on the fretboard.</figcaption>
+    </figure>
+
+    <h2>Until then</h2>
+    <ul>
+      <li>Follow the work, or run the trainer from source, on
+      <a href="https://github.com/darndestdabbler/chromatic-notation-trainer">GitHub</a>.</li>
+      <li>Design a chromatic notation of your own in the
+      <a href="https://configurator.darndestdabbler.org/">Chromatic Notation Configurator</a>.</li>
+    </ul>
+
+    <footer>A chromatic notation gives each of the twelve pitches of the
+    octave a place of its own on the staff, so music is written with no
+    sharps or flats.</footer>
+  </main>
+</body>
+</html>

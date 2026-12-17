@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 015 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 015 transcript</h1>
+<p class="stamp">Rendered 2026-11-21T16:31:03.316Z by dabbler-ai-router 3.40.0 at da7142ae327e4019f015a637b994c2f0096e5b29.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-21T11:18:19.243-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 15: The exercise measure fits the window (V2, from Demo 2's feedback)</h3>
+<ol><li>Register.</li><li>App: size the exercise screen's measure to fit the window rather than its full width, in a small function of the window's size and the measure's aspect: no wider than the window less its padding, no taller than the height the title, the player's controls and the fingering picture leave, and no larger than the home screen's 320-pixel staff, so a wide browser window shows the whole screen without scrolling and a phone in portrait is still filled across. Jest tests of that function (suite <code>app-check</code>): a wide desktop window, a phone in portrait and a phone in landscape each give a measure inside the window and the cap, with the measure's aspect kept.</li><li>App: the exercise screen draws the measure at that size, centred, with tapping a note still finding the note under the finger. The exercise render test (suite <code>app-check</code>) is updated: at a wide window the measure is drawn at the cap, and a tap on a head plays that head's note.</li></ol>
+<h2>Work Plan</h2>
+<p>Size the exercise screen's measure to fit the window instead of scaling it to the window's full width. A small function, fitMeasure in apps/trainer/src/layout/fitMeasure.ts, takes the window's width and height, the measure's aspect (height over width, from its viewBox) and the pixels the title, the player's controls and the fingering picture take above it, and returns a width and height with that aspect that is no wider than the window less its padding, no taller than the height left below that content less its padding, and no taller than the home screen's 320-pixel staff. Jest tests in apps/trainer/__tests__/fitMeasure.test.ts show a wide desktop window, a phone in portrait and a phone in landscape each give a measure inside the window and the cap with the aspect kept (the portrait phone filled across). The exercise screen measures the height of the content above the measure with onLayout, draws the measure at fitMeasure's size, centred, and maps a tap back to the scene through the drawn scale so tapping a note still finds the note under the finger; its render test is updated so that at a wide window the measure is drawn at the 320-pixel cap and a tap on a head plays that head's note.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/62227df1d7df160dc1ae49ea8eac0ccaf60dd559"><code>62227df1d7df160dc1ae49ea8eac0ccaf60dd559</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Fit measure</td><td><p>Write apps/trainer/src/layout/fitMeasure.ts exporting STAFF_PIXELS = 320 (the home screen's staff height) and fitMeasure(window: { width: number; height: number }, aspect: number, above: number, pad: number): { width: number; height: number }: the largest width with height = width * aspect such that width &lt;= window.width - 2 * pad, height &lt;= window.height - above - 2 * pad, and height &lt;= STAFF_PIXELS (never below zero). Write apps/trainer/__tests__/fitMeasure.test.ts: a wide desktop window (e.g. 1600x900) gives a measure at the 320-pixel height cap, a phone in portrait (e.g. 390x844) gives a measure the window's width less padding across, and a phone in landscape (e.g. 844x390) gives a measure limited by the height left below the content above; each inside the window and the cap with width * aspect equal to height.</p></td><td><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/__tests__/fitMeasure.test.ts</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Exercise fit</td><td><p>In apps/trainer/src/app/exercise.tsx, read the window's width and height, measure the height of the title, controls and fingering picture with onLayout on a View wrapping them, and size each measure with fitMeasure from its viewBox aspect instead of the window's full width; keep the measure centred, and keep noteAt converting a tap's locationX to scene x through the drawn width over the viewBox width. Update apps/trainer/__tests__/exercise.test.tsx: the width assertion in the 'filling the width' test is replaced by a test that, with useWindowDimensions mocked to a wide window (e.g. 1600x900), the measure is drawn at height 320 with its viewBox aspect kept; and the tap test still plays the tapped head's note at that size.</p></td><td><span class="mono">apps/trainer/src/app/exercise.tsx</span><br><span class="mono">apps/trainer/__tests__/exercise.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No other change to the exercise screen's layout: the title, the player's controls and the fingering picture keep their size, order and styling.</li><li>The home screen, the pack and settings screens and the core's scene and SVG are not changed.</li><li>No responsive-layout library, theming or shared layout abstraction: one small function and its use on the exercise screen.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[16:18:19]</span> <span class="muted">run-started</span> session=015 mode=pull</div>
+<div class="line"><span class="at">[16:18:19]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[16:19:41]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[16:19:41]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[16:19:41]</span> <span class="muted">plan-accepted</span> steps=[&quot;fit-measure&quot;,&quot;exercise-fit&quot;] non_goals=3</div>
+<div class="line"><span class="at">[16:19:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[16:19:49]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=fit-measure</div>
+<div class="line"><span class="at">[16:20:41]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[16:20:41]</span> <span class="muted">answer-taken</span> seq=2 step=fit-measure status=done notes=fitMeasure sizes a measure inside the window, the height left below the content above, and the 320-pixel staff cap; four jest tests</div>
+<div class="line"><span class="at">[16:20:44]</span> <span class="muted">check-started</span> step=fit-measure argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[16:21:23]</span> <span class="muted">check-ended</span> step=fit-measure argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=39</div>
+<div class="line"><span class="at">[16:21:28]</span> <span class="muted">report-accepted</span> seq=2 step=fit-measure files=[&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/__tests__/fitMeasure.test.ts&quot;] notes=fitMeasure sizes a measure inside the window, the height left below the content above, and the 320-pixel staff cap; four jest tests</div>
+<div class="line"><span class="at">[16:21:28]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=exercise-fit</div>
+<div class="line"><span class="at">[16:25:54]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[16:25:54]</span> <span class="muted">answer-taken</span> seq=3 step=exercise-fit status=done notes=Exercise screen sizes each measure with fitMeasure (the screen's laid-out area, else the window, less the measured height of the title, controls and fingering), centred, with only the drawn measure taking taps; render test sets a 1600x900 window via Dimensions.set and checks the 320 cap, the aspect and a tap's note</div>
+<div class="line"><span class="at">[16:25:58]</span> <span class="muted">check-started</span> step=exercise-fit argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[16:26:36]</span> <span class="muted">check-ended</span> step=exercise-fit argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=37</div>
+<div class="line"><span class="at">[16:26:40]</span> <span class="muted">report-accepted</span> seq=3 step=exercise-fit files=[&quot;apps/trainer/src/app/exercise.tsx&quot;,&quot;apps/trainer/__tests__/exercise.test.tsx&quot;] notes=Exercise screen sizes each measure with fitMeasure (the screen's laid-out area, else the window, less the measured height of the title, controls and fingering), centred, with only the drawn measure taking taps; render test sets a 1600x900 window via Dimensions.set and checks the 320 cap, the aspect and a tap's note</div>
+<div class="line"><span class="at">[16:26:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[16:26:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[16:26:44]</span> <span class="muted">job-started</span> name=verification pid=30604 log=.dabbler/runs/s15/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:28:07]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:28:07]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[16:28:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[16:28:11]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[16:28:13]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=51852 log=.dabbler/runs/s15/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[16:28:37]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[16:28:39]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[16:28:40]</span> <span class="muted">job-started</span> name=run of record: app-check pid=5912 log=.dabbler/runs/s15/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[16:29:10]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[16:29:14]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[16:29:16]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=61160 log=.dabbler/runs/s15/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[16:29:35]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[16:29:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[16:29:47]</span> <span class="muted">committing</span> subject=Session 15: The exercise measure fits the window (V2, from Demo 2's fee…</div>
+<div class="line"><span class="at">[16:29:53]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[16:30:05]</span> <span class="muted">landed</span> commit=62227df1d7df160dc1ae49ea8eac0ccaf60dd559</div>
+<div class="line"><span class="at">[16:30:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[16:30:07]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[16:30:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[16:30:12]</span> <span class="muted">job-started</span> name=close pid=36432 log=.dabbler/runs/s15/driver/jobs/close.log</div>
+<div class="line"><span class="at">[16:31:03]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/close.log</div>
+<div class="line"><span class="at">[16:31:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[16:31:03]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** Add a render case that drives both layout handlers: with a 1600×600 screen viewport and 300 pixels of content above the measure, assert a measure height of 268 pixels. The current implementation should produce that result, but the visible wide-window test leaves both layout states at their initial values.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In a browser or device integration case, render at 1600×900 and assert that the drawn measure’s horizontal centre matches the viewport’s centre, then tap a visible head and assert its note plays. The visible test supplies `locationX` directly, so it does not verify actual placement or event coordinates.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>16s</td><td>103</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>20s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>11s</td><td>9</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
