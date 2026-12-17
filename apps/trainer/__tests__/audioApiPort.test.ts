@@ -359,7 +359,9 @@ test('on a page, a context the browser keeps suspended is resumed on the first t
   }
 });
 
-// The recorder's notes held (session 122): a play given a sustain loops its sample and ends at its length.
+// The recorder's notes held (session 122): a play given a sustain plays its attack, then loops, and ends at its length.
+// Session 126: the attack and the loop are two sources, since the native source given loop points jumps to the
+// loop's start from its first frame (Demo 15's slow, garbled recorder).
 const SUSTAIN = { length: 16, loopStart: 1, loopEnd: 2 };
 
 /** The gain node the context made last, for a sustained play. */
@@ -371,32 +373,68 @@ const lastGain = () => {
   };
 };
 
-test("a play given a sustain loops its sample from the loop's start to its end, through a gain to the output, and is released at its length's end", async () => {
+type LoopingSource = ReturnType<typeof fakeSource> & { loop?: boolean; loopStart?: number; loopEnd?: number };
+
+test("a play given a sustain plays its sample's attack once to the loop's start, then loops from there to the loop's end, both through a gain released at its length's end", async () => {
   const { destination } = context();
   audioApiPort.play(1601, 1.25, 0.5, SUSTAIN);
   await settle();
-  expect(sources).toHaveLength(1);
-  const [source] = sources as (ReturnType<typeof fakeSource> & { loop?: boolean; loopStart?: number; loopEnd?: number })[];
-  expect([source.loop, source.loopStart, source.loopEnd]).toEqual([true, 1, 2]);
-  expect(source.playbackRate.value).toBe(1.25);
+  expect(sources).toHaveLength(2);
+  const [attack, loop] = sources as LoopingSource[];
   const gain = lastGain();
-  expect(source.connect).toHaveBeenCalledWith(gain);
   expect(gain.connect).toHaveBeenCalledWith(destination);
   const start = 10 + LEAD + 0.5;
-  expect(source.start.mock.calls[0][0]).toBeCloseTo(start, 10);
+  const end = start + 16;
+  // The attack: the sample from its start, not looping, stopped where it reaches the loop's start at its rate.
+  const join = start + 1 / 1.25;
+  expect(attack.buffer).toEqual({ decodedFrom: 1601 });
+  expect(attack.loop).toBeUndefined();
+  expect(attack.playbackRate.value).toBe(1.25);
+  expect(attack.connect).toHaveBeenCalledWith(gain);
+  expect(attack.start.mock.calls[0]).toEqual([start]);
+  expect(attack.stop.mock.calls[0][0]).toBeCloseTo(join, 10);
+  // The loop: the same buffer, started there with the loop's start as its offset, so no source starts before its loop.
+  expect(loop.buffer).toEqual({ decodedFrom: 1601 });
+  expect([loop.loop, loop.loopStart, loop.loopEnd]).toEqual([true, 1, 2]);
+  expect(loop.playbackRate.value).toBe(1.25);
+  expect(loop.connect).toHaveBeenCalledWith(gain);
+  expect(loop.start.mock.calls[0][0]).toBeCloseTo(join, 10);
+  expect(loop.start.mock.calls[0][1]).toBe(1);
   // Held at full level to its length's end, then faded over the release, and stopped when it is silent.
   expect(gain.gain.setValueAtTime.mock.calls[0][0]).toBe(1);
-  expect(gain.gain.setValueAtTime.mock.calls[0][1]).toBeCloseTo(start + 16, 10);
+  expect(gain.gain.setValueAtTime.mock.calls[0][1]).toBeCloseTo(end, 10);
   expect(gain.gain.linearRampToValueAtTime.mock.calls[0][0]).toBe(0);
-  expect(gain.gain.linearRampToValueAtTime.mock.calls[0][1]).toBeCloseTo(start + 16 + RELEASE, 10);
-  expect(source.stop.mock.calls[0][0]).toBeCloseTo(start + 16 + RELEASE, 10);
+  expect(gain.gain.linearRampToValueAtTime.mock.calls[0][1]).toBeCloseTo(end + RELEASE, 10);
+  expect(loop.stop.mock.calls[0][0]).toBeCloseTo(end + RELEASE, 10);
+});
+
+test('a whole note at 0.25x, sixteen seconds, sounds its attack and then its loop to its end, the loop joining the attack at the rate', async () => {
+  // At a rate under 1 the attack takes longer on the clock: the loop starts where the attack has played to the loop's start.
+  audioApiPort.play(1651, 2 ** (-1 / 12), 0, SUSTAIN);
+  await settle();
+  const [attack, loop] = sources as LoopingSource[];
+  const start = 10 + LEAD;
+  const join = start + 1 / 2 ** (-1 / 12);
+  expect(attack.stop.mock.calls[0][0]).toBeCloseTo(join, 10);
+  expect(loop.start.mock.calls[0][0]).toBeCloseTo(join, 10);
+  expect(loop.stop.mock.calls[0][0]).toBeCloseTo(start + 16 + RELEASE, 10);
+});
+
+test("a sustained note ended before its attack reaches the loop's start is its attack alone, released at its end", async () => {
+  audioApiPort.play(1661, 1, 0, { length: 0.5, loopStart: 1, loopEnd: 2 });
+  await settle();
+  expect(sources).toHaveLength(1);
+  const [attack] = sources as LoopingSource[];
+  expect(attack.loop).toBeUndefined();
+  expect(attack.stop.mock.calls[0][0]).toBeCloseTo(10 + LEAD + 0.5 + RELEASE, 10);
 });
 
 test('a play with no sustain neither loops nor stops at a length: it plays its sample once, as before', async () => {
   const { destination } = context();
   audioApiPort.play(1701, 1, 0.5);
   await settle();
-  const [source] = sources as (ReturnType<typeof fakeSource> & { loop?: boolean })[];
+  expect(sources).toHaveLength(1);
+  const [source] = sources as LoopingSource[];
   expect(source.loop).toBeUndefined();
   expect(source.connect).toHaveBeenCalledWith(destination);
   expect(source.stop).not.toHaveBeenCalled();
@@ -411,20 +449,35 @@ test('a sustained note cancelled while it sounds is released from then, not left
   const gain = lastGain();
   expect(gain.gain.cancelScheduledValues).toHaveBeenCalledWith(12);
   expect(gain.gain.linearRampToValueAtTime.mock.calls.at(-1)).toEqual([0, 12 + RELEASE]);
-  expect(sources[0].stop.mock.calls.at(-1)).toEqual([12 + RELEASE]);
+  // The loop is released from now; the attack, already done, still stops where the loop took over.
+  expect(sources[0].stop.mock.calls.at(-1)![0]).toBeCloseTo(10 + LEAD + 0.5 + 1, 10);
+  expect(sources[1].stop.mock.calls.at(-1)).toEqual([12 + RELEASE]);
   const later = audioApiPort.play(1801, 1, 30, SUSTAIN);
   await settle();
   later();
-  expect(sources[1].stop.mock.calls.at(-1)).toEqual([]);
+  expect(sources[2].stop.mock.calls.at(-1)).toEqual([]);
+  expect(sources[3].stop.mock.calls.at(-1)).toEqual([]);
+});
+
+test('a sustained note cancelled in its attack is released from then, and its loop, not yet started, never sounds', async () => {
+  const ctx = context();
+  const cancel = audioApiPort.play(1851, 1, 0, SUSTAIN);
+  await settle();
+  ctx.currentTime = 10.5;
+  cancel();
+  expect(sources[0].stop.mock.calls.at(-1)).toEqual([10.5 + RELEASE]);
+  expect(sources[1].stop.mock.calls.at(-1)).toEqual([10.5 + RELEASE]);
+  // Before the loop's own start, 10 + LEAD + 1: so it never sounds.
+  expect(10.5 + RELEASE).toBeLessThan(sources[1].start.mock.calls[0][0]);
 });
 
 test('a sustained note cancelled after its end is left to its release', async () => {
   const ctx = context();
   const cancel = audioApiPort.play(1901, 1, 0, { length: 1, loopStart: 1, loopEnd: 2 });
   await settle();
-  const stops = sources[0].stop.mock.calls.length;
+  const stops = sources.map((s) => s.stop.mock.calls.length);
   ctx.currentTime = 20;
   cancel();
   expect(lastGain().gain.cancelScheduledValues).not.toHaveBeenCalled();
-  expect(sources[0].stop.mock.calls).toHaveLength(stops);
+  expect(sources.map((s) => s.stop.mock.calls.length)).toEqual(stops);
 });

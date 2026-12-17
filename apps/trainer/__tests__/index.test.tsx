@@ -3831,17 +3831,24 @@ const heldNote = (instrument: string, midi: number) => {
   const { sample, rate } = bankSample(instrument, midi);
   return [sample, rate];
 };
+/**
+ * Each note Strike struck as the port was given it: its sample and rate. Strike plays the Piano's note (session 126),
+ * through play with no delay, as a tap does; a pass's sounds are played with one.
+ */
+const struck = () => play.mock.calls.filter(([, , delay]) => delay === undefined).map(([sample, rate]) => [sample, rate]);
+/** How many of a pass's sounds were played: those with a delay. */
+const passPlays = () => play.mock.calls.filter(([, , delay]) => delay !== undefined).length;
 
-test('under Touch a hexagon strikes its piano note at once, and lifting it stops it', async () => {
+test('under Touch a hexagon strikes the Piano\'s note at once, and lifting it lets the note ring', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderPractice();
     await fingerDown(1, 64);
-    expect(held()).toEqual([heldNote('piano', 64)]);
-    // Held through the port at once: no play, and none with a delay.
-    expect(play).not.toHaveBeenCalled();
+    expect(struck()).toEqual([heldNote('piano', 64)]);
+    // Played at once as a key of the Piano is, with no delay, and nothing held.
+    expect(hold).not.toHaveBeenCalled();
     await fingerUp(1, 64);
-    expect(stops[0]).toHaveBeenCalledTimes(1);
+    expect(cancels[0]).not.toHaveBeenCalled();
   });
 });
 
@@ -3854,11 +3861,11 @@ test('under Touch two touches on one half of the NoteComb both sound and are bot
     expect(Math.max(combPlace(55).x, combPlace(62).x)).toBeLessThan(half);
     await fingerDown(1, 55);
     await fingerDown(2, 62);
-    expect(held()).toEqual([heldNote('piano', 55), heldNote('piano', 62)]);
+    expect(struck()).toEqual([heldNote('piano', 55), heldNote('piano', 62)]);
     expect(combPressed()).toEqual([55, 62]);
     await fingerUp(2, 62);
-    expect(stops[0]).not.toHaveBeenCalled();
-    expect(stops[1]).toHaveBeenCalledTimes(1);
+    expect(cancels[0]).not.toHaveBeenCalled();
+    expect(cancels[1]).not.toHaveBeenCalled();
     expect(combPressed()).toEqual([55]);
     await fingerUp(1, 55);
     expect(combPressed()).toEqual([]);
@@ -3871,9 +3878,9 @@ test("under Touch a tap at each hexagon's centre strikes its own pitch, B4 and C
     await renderPractice();
     expect(COMB_PITCHES).toEqual(expect.arrayContaining([71, 72, 60]));
     for (const pitch of COMB_PITCHES) {
-      hold.mockClear();
+      play.mockClear();
       await fingerDown(pitch, pitch);
-      expect({ pitch, held: held() }).toEqual({ pitch, held: [heldNote('piano', pitch)] });
+      expect({ pitch, struck: struck() }).toEqual({ pitch, struck: [heldNote('piano', pitch)] });
       await fingerUp(pitch, pitch);
     }
   });
@@ -3886,19 +3893,19 @@ test('under Touch a tap in the seam between G#3 and A3 strikes the nearer, and o
     const [gSharp, a] = [combPlace(56), combPlace(57)];
     const along = (t: number) => ({ x: gSharp.x + t * (a.x - gSharp.x), y: gSharp.y + t * (a.y - gSharp.y) });
     await fingerDown(1, along(0.52));
-    expect(held()).toEqual([heldNote('piano', 57)]);
+    expect(struck()).toEqual([heldNote('piano', 57)]);
     await fingerUp(1, along(0.52));
-    hold.mockClear();
+    play.mockClear();
     await fingerDown(2, along(0.48));
-    expect(held()).toEqual([heldNote('piano', 56)]);
+    expect(struck()).toEqual([heldNote('piano', 56)]);
     await fingerUp(2, along(0.48));
-    hold.mockClear();
+    play.mockClear();
     // The face's top left and bottom right corners, which the tilted rows leave empty, beyond every hexagon's reach.
     const comb = noteCombLayout(PORTRAIT.width);
     for (const corner of [{ x: 0, y: 0 }, { x: comb.width, y: comb.height }]) {
       expect(noteCombAt(comb, corner)).toBeUndefined();
       await fingerDown(3, corner);
-      expect(held()).toEqual([]);
+      expect(struck()).toEqual([]);
       await fingerUp(3, corner);
     }
     expect(combPressed()).toEqual([]);
@@ -4057,12 +4064,12 @@ test('in Strike a moving touch strikes its piano note on landing and pulls nothi
     await renderPractice();
     expect(screen.queryByText(PULL_HOW)).toBeNull();
     await fingerDown(1, 64);
-    expect(held()).toEqual([heldNote('piano', 64)]);
+    expect(struck()).toEqual([heldNote('piano', 64)]);
     await fingerMove(1, rightOf(64, 40));
-    expect(held()).toEqual([heldNote('piano', 64)]);
+    expect(struck()).toEqual([heldNote('piano', 64)]);
     expect(pullDrawn()).toBe(false);
     await fingerUp(1, rightOf(64, 40));
-    expect(stops[0]).toHaveBeenCalledTimes(1);
+    expect(cancels[0]).not.toHaveBeenCalled();
   });
 });
 
@@ -4073,14 +4080,14 @@ test('under Touch playing the NoteComb in Your turn grades nothing: the pass, th
     await press('Play');
     await advance(scaleHeard(0, 0) + 20);
     await toYourTurn(0);
-    const before = { highlighted: measure().highlighted, plays: play.mock.calls.length };
+    const before = { highlighted: measure().highlighted, plays: passPlays() };
     await fingerDown(1, 60);
     await fingerUp(1, 60);
-    expect(held()).toEqual([heldNote('piano', 60)]);
+    expect(struck()).toEqual([heldNote('piano', 60)]);
     expect(passOn()).toBe('Your turn');
     expect(screen.queryByText(MANUAL_TOUCH)).toBeNull();
     expect(measure().highlighted).toEqual(before.highlighted);
-    expect(play.mock.calls.length).toBe(before.plays);
+    expect(passPlays()).toBe(before.plays);
     expect(touchHinted()).toEqual([]);
   });
 });
@@ -4237,7 +4244,7 @@ test('a dimmed hexagon still sounds In the key', async () => {
     if (next !== 60) return;
     // C#4 is dimmed, C4 next: it still strikes.
     await fingerDown(1, 61);
-    expect(held()).toEqual([heldNote('piano', 61)]);
+    expect(struck()).toEqual([heldNote('piano', 61)]);
     await fingerUp(1, 61);
   });
 });
@@ -4271,7 +4278,7 @@ test('Next note marked leaves Listen as it was: the note heard ringed, nothing d
     expect(touchHinted()).toEqual([61]);
     expect(touchDimmed()).toEqual([]);
     await fingerDown(1, 64);
-    expect(held()).toEqual([heldNote('piano', 64)]);
+    expect(struck()).toEqual([heldNote('piano', 64)]);
   });
 });
 
@@ -4342,7 +4349,7 @@ test('in an adaptive Your turn a tune played note by note at any pace reaches it
     const paces = [0, 50, 3000, 12_000, 400, 0, 7000];
     for (const [i, midi] of scale.entries()) {
       await tapHexagon(i + 1, midi);
-      expect(held().at(-1)).toEqual(heldNote('piano', midi));
+      expect(struck().at(-1)).toEqual(heldNote('piano', midi));
       if (i === 7) break;
       expect(litHead()).toBe(i + 1);
       await advance(paces[i]);
@@ -4357,11 +4364,11 @@ test('in an adaptive Your turn a wrong note sounds and moves nothing, nor the ri
   await onWindow(PORTRAIT, async () => {
     await adaptiveTurn();
     await tapHexagon(1, 61);
-    expect(held()).toEqual([heldNote('piano', 61)]);
+    expect(struck()).toEqual([heldNote('piano', 61)]);
     expect(litHead()).toBe(0);
     // C5, an octave over the C4 waited for.
     await tapHexagon(3, 72);
-    expect(held().at(-1)).toEqual(heldNote('piano', 72));
+    expect(struck().at(-1)).toEqual(heldNote('piano', 72));
     expect(litHead()).toBe(0);
     expect(passOn()).toBe('Your turn');
   });

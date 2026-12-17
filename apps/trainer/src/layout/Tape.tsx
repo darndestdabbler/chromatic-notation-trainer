@@ -1,5 +1,5 @@
 import { tape as tapeOf, type Notation, type Phrase } from '@cnt/core';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
@@ -48,12 +48,18 @@ export function Tape({ notation, phrase, spacing = 1, scale, width, playhead, cu
     [beat, drawn],
   );
   // Handed to the native driver once, so each beat set after is sent to the native transform; the drawn SVG is
-  // memoised and never drawn again. The beat is set as the playhead renders, so the strip's own view has it too.
+  // memoised and never drawn again.
   useEffect(() => {
     Animated.timing(beat, { toValue: playhead ?? 0, duration: 0, useNativeDriver: true }).start();
     // Once a value: each later beat is set below.
   }, [beat]);
-  beat.setValue(playhead ?? 0);
+  // Each beat is set once the tape has rendered, before the frame is drawn, so the strip moves with the band. Set
+  // while the tape rendered, it updated the strip's Animated.View during that render wherever the beat is driven
+  // from JS, as on the web, which has no native driver: React's "Cannot update a component (`ForwardRef`) while
+  // rendering a different component (`Tape`)" (Demo 15's test 9, session 126).
+  useLayoutEffect(() => {
+    beat.setValue(playhead ?? 0);
+  }, [beat, playhead]);
 
   const playheadX = PLAYHEAD_SHARE * width;
   const pad = notation.staff.semitonesPerStaffSpace;

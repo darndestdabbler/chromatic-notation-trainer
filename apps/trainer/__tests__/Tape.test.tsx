@@ -2,7 +2,7 @@ import { loadNotation, parsePhrase, tape, type Phrase } from '@cnt/core';
 import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
 import { act, render, screen } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Animated, NativeModules, StyleSheet } from 'react-native';
 
 import { PLAYHEAD_SHARE, Tape } from '../src/layout/Tape';
 
@@ -65,15 +65,43 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
+/**
+ * The beat left on the JS driver, as on the web, which has no native driver: the hand-off does nothing, and each beat
+ * set updates the strip's Animated.View through React, so its drawn offset is the beat's. Returns the undoing.
+ */
+function onJsDriver() {
+  const timing = jest.spyOn(Animated, 'timing').mockReturnValue({ start: () => {} } as unknown as Animated.CompositeAnimation);
+  return () => timing.mockRestore();
+}
+
 test("with the fake audio clock, the tape's offset at each beat is the playhead's x less the core's x for it", async () => {
   const core = tape(notation, phrase);
   const left = Number(core.svg.match(/viewBox="([^"]+)"/)![1].split(' ')[0]);
+  const undo = onJsDriver();
+  try {
+    const start = Date.now() / 1000;
+    await render(<Pass start={start} />);
+    for (let frame = 1; frame * FRAME_MS <= core.beats * SECONDS_PER_BEAT * 1000; frame++) {
+      await act(() => jest.advanceTimersByTime(FRAME_MS));
+      const beat = (Date.now() / 1000 - start) / SECONDS_PER_BEAT;
+      expect(translateX()).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - (core.x(beat) - left) * SCALE, 6);
+    }
+  } finally {
+    undo();
+  }
+});
+
+test('on the native driver each frame sends its beat to the native transform, once the tape has rendered', async () => {
+  const core = tape(notation, phrase);
+  const sent = NativeModules.NativeAnimatedModule.setAnimatedNodeValue as jest.Mock;
   const start = Date.now() / 1000;
   await render(<Pass start={start} />);
   for (let frame = 1; frame * FRAME_MS <= core.beats * SECONDS_PER_BEAT * 1000; frame++) {
+    sent.mockClear();
     await act(() => jest.advanceTimersByTime(FRAME_MS));
     const beat = (Date.now() / 1000 - start) / SECONDS_PER_BEAT;
-    expect(translateX()).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - (core.x(beat) - left) * SCALE, 6);
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(sent.mock.calls[0][1]).toBeCloseTo(beat, 6);
   }
 });
 
@@ -113,4 +141,29 @@ test('the band starts a staff space before the playhead, as wide as the lit head
   const band = StyleSheet.flatten(screen.getByTestId('tape-band').props.style);
   expect(band.left).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - pad * SCALE, 6);
   expect(band.width).toBeCloseTo((heads.at(-1)!.x - heads[0].x + 2 * pad) * SCALE, 6);
+});
+
+// Demo 15's test 9 (session 126): on the web React warned "Cannot update a component (`ForwardRef`) while rendering a
+// different component (`Tape`)": the beat was set on the Animated value while the tape rendered.
+test("a song's tape moved along and past the playhead logs no 'Cannot update a component' error, its strip where the playhead puts it", async () => {
+  const core = tape(notation, phrase);
+  const left = Number(core.svg.match(/viewBox="([^"]+)"/)![1].split(' ')[0]);
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+  // As on the web, where a beat set while the tape rendered updated the strip's Animated.View during that render.
+  const undo = onJsDriver();
+  try {
+    const start = Date.now() / 1000;
+    await render(<Pass start={start} />);
+    // Half way through, then a beat past the tape's end, where the strip stays at its last beat.
+    await act(() => jest.advanceTimersByTime((core.beats / 2) * SECONDS_PER_BEAT * 1000));
+    const beat = (Date.now() / 1000 - start) / SECONDS_PER_BEAT;
+    expect(translateX()).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - (core.x(beat) - left) * SCALE, 6);
+    await act(() => jest.advanceTimersByTime((core.beats / 2 + 1) * SECONDS_PER_BEAT * 1000));
+    expect(translateX()).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - (core.x(core.beats) - left) * SCALE, 6);
+    const updates = error.mock.calls.filter((args) => args.some((a) => String(a).includes('Cannot update a component')));
+    expect(updates).toEqual([]);
+  } finally {
+    error.mockRestore();
+    undo();
+  }
 });

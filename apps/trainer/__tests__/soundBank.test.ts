@@ -1,4 +1,4 @@
-import { mandolin, piano, recorder, ukulele } from '@cnt/core';
+import { mandolin, parsePhrase, phraseEvents, piano, recorder, ukulele } from '@cnt/core';
 
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
 import type { Sustain } from '../src/audio/AudioPort';
@@ -109,6 +109,32 @@ test("a recorder note given its length is held that long, its sample looping fro
   expect(LOOPS.recorder).toEqual({ loopStart: 1, loopEnd: 2 });
   expect(playNote(port, 'recorder', 85, 1.5, 16)).toBe(cancel);
   expect(plays).toEqual([[BANKS.recorder[85], 1, 1.5, { length: 16, loopStart: 1, loopEnd: 2 }]]);
+});
+
+test("a recorder whole note at 0.25x sounds its written length, sixteen seconds, at its own pitch an octave up", () => {
+  const { port, plays } = sustainPort();
+  // Written C5 (72) sounds C6 (84): the sample a semitone above it, 85, played a semitone down.
+  const [note] = phraseEvents(parsePhrase("c''1"), recorder.transposition, 60 * 0.25);
+  expect([note.midi, note.duration]).toEqual([84, 16]);
+  playNote(port, 'recorder', note.midi, note.start, note.duration);
+  expect(plays).toHaveLength(1);
+  const [[sample, rate, delay, sustain]] = plays;
+  expect(sample).toBe(BANKS.recorder[85]);
+  expect(rate).toBeCloseTo(1 / SEMITONE, 12);
+  expect(delay).toBe(0);
+  expect(sustain).toEqual({ length: 16, ...LOOPS.recorder });
+});
+
+test("the recorder's loop is tools/build-bank.mjs's LOOP, inside its sample's sound before the sample's fade-out", () => {
+  const tool = new TextDecoder().decode(readFileSync(`${__dirname}/../../../tools/build-bank.mjs`));
+  const loop = tool.match(/const LOOP = \{ start: ([\d.]+), end: ([\d.]+),/)!;
+  expect(LOOPS.recorder).toEqual({ loopStart: Number(loop[1]), loopEnd: Number(loop[2]) });
+  const bank = tool.match(/\n  recorder: \{[\s\S]*?seconds: ([\d.]+),[\s\S]*?fade: ([\d.]+),/)!;
+  const [seconds, fade] = [Number(bank[1]), Number(bank[2])];
+  expect(seconds).toBe(2.5);
+  expect(0).toBeLessThan(LOOPS.recorder.loopStart);
+  expect(LOOPS.recorder.loopStart).toBeLessThan(LOOPS.recorder.loopEnd);
+  expect(LOOPS.recorder.loopEnd).toBeLessThanOrEqual(seconds - fade);
 });
 
 test('a plucked or struck note given its length rings as its sample does, unsustained, and a recorder note given none (a tap) too', () => {

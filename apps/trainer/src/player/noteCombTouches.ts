@@ -1,9 +1,13 @@
 // The NoteComb's touches, in two modes, the operator's (session 106).
 //
 // Strike (session 105): a touch that lands on a hexagon strikes its pitch at
-// once from the piano's bank, its sample alone (session 115's tone went in
-// session 118) held while the touch is, and lifting it ends the note. Any
-// number of touches are held at once, each bound to the hexagon it landed on; none is
+// once as the Piano plays it, through playNote: the piano's sample alone
+// (session 115's tone went in session 118), sounded once and left to ring and
+// fade as the sample does. It used to be held through the port and cut dead
+// when the touch lifted (Demo 15's "Strike doesn't sound like a piano"); since
+// session 126 a lift only ends the hexagon's pressed mark, so the note is the
+// Piano's whether the touch is held or released. Any
+// number of touches are pressed at once, each bound to the hexagon it landed on; none is
 // ignored for the side it is on (no lockout, the operator's choice on Sol's
 // and Argon's advice), and there is no octave to set: every hexagon is its
 // own pitch. A touch that moves strikes nothing more.
@@ -29,7 +33,7 @@
 // went in session 114).
 import { NOTE_COMB_PULL } from '@cnt/core';
 import type { AudioPort, Stop } from '@/audio/AudioPort';
-import { bankSample } from '@/audio/soundBank';
+import { bankSample, playNote } from '@/audio/soundBank';
 
 /** How far a touch is pulled before its note sounds, in points: the core's 12 (Sol's and Argon's 10 to 14). */
 export const PULL_POINTS = NOTE_COMB_PULL;
@@ -59,7 +63,7 @@ export interface NoteCombTouches {
   down(id: number, pitch: number, point?: TouchPoint): void;
   /** A touch moves to a point: in Pluck/Strum, once PULL_POINTS from where it landed, it pulls. */
   move(id: number, point: TouchPoint): void;
-  /** A touch lifts: in Strike its note ends; in Pluck/Strum, if it has not pulled, it is a tap. */
+  /** A touch lifts: in Strike its hexagon is no longer pressed, its note ringing on; in Pluck/Strum, if it has not pulled, it is a tap. */
   up(id: number): void;
   /** The pitches touched, as noteCombMarks' pressed option takes them. */
   pressed(): number[];
@@ -80,22 +84,21 @@ export function noteCombTouches(
 }
 
 function struck(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
-  const held = new Map<number, { pitch: number; stop: Stop }>();
+  /** Each touch's hexagon, by the touch's identifier. */
+  const pressed = new Map<number, number>();
   const up = (id: number) => {
-    held.get(id)?.stop();
-    held.delete(id);
+    pressed.delete(id);
   };
   return {
     down(id, pitch) {
-      // A touch the platform did not lift first ends its note before its new one.
-      up(id);
-      const { sample, rate } = bankSample('piano', pitch);
-      held.set(id, { pitch, stop: port.hold(sample, rate) });
+      // A touch the platform did not lift first is pressed on its new hexagon alone.
+      pressed.set(id, pitch);
+      playNote(port, 'piano', pitch);
       assist.played?.([pitch]);
     },
     move() {},
     up,
-    pressed: () => [...held.values()].map((h) => h.pitch),
+    pressed: () => [...pressed.values()],
     chosen: () => [],
     pull: () => undefined,
   };

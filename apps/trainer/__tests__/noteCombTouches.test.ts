@@ -1,13 +1,23 @@
 import { noteCombAt, noteCombLayout } from '@cnt/core';
-import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
-import { bankSample } from '../src/audio/soundBank';
+import type { AudioPort, SampleAsset, Sustain } from '../src/audio/AudioPort';
+import { bankSample, playNote } from '../src/audio/soundBank';
 import { noteCombTouches, PULL_POINTS, STRUM_MS } from '../src/player/noteCombTouches';
 
-/** A port that records each held note, whether it was stopped, and that nothing is played with a delay. */
+/** A port's play as it was called: its sample, rate, delay and sustain, and whether its cancel was called. */
+type Played = { sample: SampleAsset; rate: number; delay?: number; sustain?: Sustain; cancelled: boolean };
+
+/** A port that records each play and each held note, and whether each was cancelled or stopped. */
 function fakePort() {
   const held: { sample: SampleAsset; rate: number; stopped: boolean }[] = [];
+  const plays: Played[] = [];
   const port: AudioPort = {
-    play: jest.fn(() => () => {}),
+    play: jest.fn((sample: SampleAsset, rate: number, delay?: number, sustain?: Sustain) => {
+      const note: Played = { sample, rate, delay, sustain, cancelled: false };
+      plays.push(note);
+      return () => {
+        note.cancelled = true;
+      };
+    }),
     hold: (sample, rate) => {
       const note = { sample, rate, stopped: false };
       held.push(note);
@@ -20,53 +30,57 @@ function fakePort() {
     now: () => 0,
     latency: () => 0,
   };
-  return { port, held };
+  return { port, held, plays };
 }
 
-/** A note as the port would hold it: the piano's sample of the pitch, stopped or not. */
-const note = (midi: number, stopped = false) => ({ ...bankSample('piano', midi), stopped });
+/** The Piano's note of a pitch as the port is given it: what playNote(port, 'piano', midi), a key of the Piano, plays. */
+const note = (midi: number) => {
+  const { port, plays } = fakePort();
+  playNote(port, 'piano', midi);
+  return plays[0];
+};
 
 const COMB = noteCombLayout(360);
 const cell = (pitch: number) => COMB.cells.find((c) => c.pitch === pitch)!;
 /** The pitch a touch at a point gives, as the screen finds it. */
 const at = (point: { x: number; y: number }) => noteCombAt(COMB, point);
 
-test('a tap at each hexagon\'s centre strikes its own pitch at once, from the piano\'s bank, through hold and with no delayed play', () => {
+test('a tap at each hexagon\'s centre strikes its own pitch at once, as the Piano plays it, and lifting it stops nothing', () => {
   expect(COMB.cells).toHaveLength(30);
   for (const c of COMB.cells) {
-    const { port, held } = fakePort();
+    const { port, held, plays } = fakePort();
     const played: number[][] = [];
     const touches = noteCombTouches(port, { played: (m) => played.push(m) });
     touches.down(1, at(c)!);
-    expect(held).toEqual([note(c.pitch)]);
+    expect(plays).toEqual([note(c.pitch)]);
     expect(played).toEqual([[c.pitch]]);
     touches.up(1);
-    expect(held).toEqual([note(c.pitch, true)]);
-    expect(port.play).not.toHaveBeenCalled();
+    expect(plays).toEqual([note(c.pitch)]);
+    expect(held).toEqual([]);
   }
 });
 
 test('B4 and C5 are two notes a semitone apart, and the same note an octave apart two', () => {
-  const { port, held } = fakePort();
+  const { port, plays } = fakePort();
   const touches = noteCombTouches(port);
   for (const [i, pitch] of [71, 72, 60].entries()) {
     touches.down(i + 1, at(cell(pitch))!);
     touches.up(i + 1);
   }
-  expect(held).toEqual([note(71, true), note(72, true), note(60, true)]);
+  expect(plays).toEqual([note(71), note(72), note(60)]);
 });
 
-test('two touches on the left half both sound and are both held; lifting one ends its own note alone', () => {
-  const { port, held } = fakePort();
+test('two touches on the left half both sound and are both pressed; lifting one unpresses its own hexagon alone, both notes ringing on', () => {
+  const { port, plays } = fakePort();
   const touches = noteCombTouches(port);
   const [g3, d4] = [cell(55), cell(62)];
   expect(Math.max(g3.x, d4.x)).toBeLessThan(COMB.width / 2);
   touches.down(1, at(g3)!);
   touches.down(2, at(d4)!);
-  expect(held).toEqual([note(55), note(62)]);
+  expect(plays).toEqual([note(55), note(62)]);
   expect(touches.pressed()).toEqual([55, 62]);
   touches.up(1);
-  expect(held).toEqual([note(55, true), note(62)]);
+  expect(plays).toEqual([note(55), note(62)]);
   expect(touches.pressed()).toEqual([62]);
   touches.up(2);
   expect(touches.pressed()).toEqual([]);
@@ -75,11 +89,11 @@ test('two touches on the left half both sound and are both held; lifting one end
 test('a touch in the seam strikes the nearer hexagon, and one beyond reach finds none', () => {
   const [a, b] = [cell(56), cell(57)];
   const along = (t: number) => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
-  const { port, held } = fakePort();
+  const { port, plays } = fakePort();
   const touches = noteCombTouches(port);
   touches.down(1, at(along(0.48))!);
   touches.down(2, at(along(0.52))!);
-  expect(held).toEqual([note(56), note(57)]);
+  expect(plays).toEqual([note(56), note(57)]);
   expect(at({ x: -0.8 * COMB.hexWidth, y: COMB.cells[0].y })).toBeUndefined();
   expect(at({ x: COMB.width / 2, y: COMB.height + 0.3 * COMB.hexWidth })).toBeUndefined();
 });
@@ -299,30 +313,36 @@ test('three chosen notes pulled down sound low to high, pulled up high to low, p
 });
 
 test('in Strike a moving touch still strikes on landing and pulls nothing', () => {
-  const { port, held } = fakePort();
+  const { port, plays } = fakePort();
   const played: number[][] = [];
   const touches = noteCombTouches(port, { played: (m) => played.push(m) }, 'strike');
   touches.down(1, 64, { x: 0, y: 0 });
-  expect(held).toEqual([note(64)]);
+  expect(plays).toEqual([note(64)]);
   touches.move(1, { x: 40, y: 0 });
-  expect(held).toEqual([note(64)]);
+  expect(plays).toEqual([note(64)]);
   expect(played).toEqual([[64]]);
   expect(touches.chosen()).toEqual([]);
   expect(touches.pull()).toBeUndefined();
   touches.up(1);
-  expect(held).toEqual([note(64, true)]);
+  expect(plays).toEqual([note(64)]);
 });
 
-// The piano as it was (session 118): Strike's held note is its sample alone, nothing played beside it.
-test('a held Strike note holds its piano sample and nothing else, and lifting the touch ends it', () => {
-  const { port, held } = fakePort();
+// The piano as it was (session 118), the Piano's own note (session 126): Demo 15 heard Strike's note cut dead on the lift.
+test("a struck hexagon plays the Piano's own note, its sample at its rate at once and unsustained, held nothing, and a lift early or late stops nothing", () => {
+  const { port, held, plays } = fakePort();
   const touches = noteCombTouches(port);
   touches.down(1, at(cell(64))!);
   touches.down(2, at(cell(67))!);
-  expect(held).toEqual([note(64), note(67)]);
-  expect(port.play).not.toHaveBeenCalled();
+  // The same call a key of the Piano makes: the piano's sample of the pitch and its rate, no delay and no sustain.
+  const { sample, rate } = bankSample('piano', 64);
+  expect(plays[0]).toEqual({ sample, rate, delay: undefined, sustain: undefined, cancelled: false });
+  expect(plays).toEqual([note(64), note(67)]);
+  expect(held).toEqual([]);
+  // Lifted at once, or held while another is struck and lifted after: the notes ring on as the Piano's do.
   touches.up(1);
-  expect(held).toEqual([note(64, true), note(67)]);
+  touches.down(3, at(cell(71))!);
   touches.up(2);
-  expect(held).toEqual([note(64, true), note(67, true)]);
+  touches.up(3);
+  expect(plays.map((p) => p.cancelled)).toEqual([false, false, false]);
+  expect(touches.pressed()).toEqual([]);
 });

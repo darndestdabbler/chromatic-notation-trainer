@@ -152,52 +152,82 @@ export const audioApiPort: AudioPort = {
 /** Seconds a sustained note takes to fade out at its end, or when cancelled, so it ends without a click. */
 export const RELEASE = 0.05;
 
+/*
+ * The recorder slow and garbled (Demo 15's test 20, session 126). A sustained
+ * note was one source looping over its loop points from its start. The web's
+ * Web Audio plays such a source from 0 and loops only on reaching the loop's
+ * end, but react-native-audio-api's native source (1.0.1,
+ * AudioBufferSourceNode::getVirtualStartFrame) makes the loop the source's
+ * whole range from its first frame: started at 0, before the loop, it jumps at
+ * once to the loop's start. On the phone every recorder note lost its first
+ * second, its tongued attack, and began mid-tone with a click, the notes
+ * running into each other as one blurred drone. So a sustained note is two
+ * sources of one buffer through its gain: the attack, the sample from 0 to the
+ * loop's start played once, and the loop, started at that point with the loop's
+ * start as its offset, where the native source and the web agree.
+ */
+
 /**
  * Starts a source of the sample: at once with no delay (a tap's or a held note), else `delay` into the task's pass.
- * Given a sustain (the recorder's notes, session 122), the source loops over its loop points through a gain that
- * releases it at the length's end. What it returns stops a sound not yet started and, if `held`, one already
- * sounding too: a sustained note released from then.
+ * Given a sustain (the recorder's notes, session 122), the sample plays its attack and then loops over its loop
+ * points, through a gain that releases it at the length's end. What it returns stops a sound not yet started and,
+ * if `held`, one already sounding too: a sustained note released from then.
  */
 function startSource(sample: SampleAsset, rate: number, delay: number | undefined, held: boolean, sustain?: Sustain): Cancel {
   const ctx = audio();
   const called = ctx.currentTime;
   // A tap starts at the clock's current time, with no look-ahead; only a pass's sounds take the lead.
   const at = delay === undefined ? called : now(ctx) + LEAD + delay;
-  let source: ReturnType<AudioContext['createBufferSource']> | undefined;
+  /** The note's sources, each with the time it stops by: one, or a sustained note's attack (to the loop) and loop. */
+  const sources: { node: ReturnType<AudioContext['createBufferSource']>; until: number }[] = [];
   let gain: ReturnType<AudioContext['createGain']> | undefined;
   /** A sustained note's end on the clock, once it is scheduled. */
   let end = Infinity;
   let cancelled = false;
   void bufferFor(sample).then((buffer) => {
     if (cancelled || !buffer) return;
-    source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.playbackRate.value = rate;
+    const source = (until = Infinity) => {
+      const made = ctx.createBufferSource();
+      made.buffer = buffer;
+      made.playbackRate.value = rate;
+      sources.push({ node: made, until });
+      return made;
+    };
     // A sample decoded after its time starts at once.
     const start = Math.max(at, ctx.currentTime);
     if (sustain) {
-      // Held for its length from its time, the loop repeating until then, then released.
-      source.loop = true;
-      source.loopStart = sustain.loopStart;
-      source.loopEnd = sustain.loopEnd;
+      // Held for its length from its time, then released: the attack once, then the loop repeating until then.
       gain = ctx.createGain();
-      source.connect(gain);
       gain.connect(ctx.destination);
       end = Math.max(at + sustain.length, start);
       gain.gain.setValueAtTime(1, end);
       gain.gain.linearRampToValueAtTime(0, end + RELEASE);
-      source.start(start);
-      source.stop(end + RELEASE);
+      // Where the attack reaches the loop's start on the clock: the rate plays the sample faster or slower.
+      const join = start + sustain.loopStart / rate;
+      const attack = source(join);
+      attack.connect(gain);
+      attack.start(start);
+      attack.stop(Math.min(join, end + RELEASE));
+      if (join < end + RELEASE) {
+        const loop = source();
+        loop.loop = true;
+        loop.loopStart = sustain.loopStart;
+        loop.loopEnd = sustain.loopEnd;
+        loop.connect(gain);
+        loop.start(join, sustain.loopStart);
+        loop.stop(end + RELEASE);
+      }
     } else {
-      source.connect(ctx.destination);
-      source.start(start);
+      const once = source();
+      once.connect(ctx.destination);
+      once.start(start);
     }
     // Only a tap's note counts toward the tap to sound; a pass's sounds are scheduled ahead on purpose.
     if (delay === undefined) recordTap(ctx, called, start);
   });
   return () => {
     cancelled = true;
-    if (!source || !(held || ctx.currentTime < at)) return;
+    if (sources.length === 0 || !(held || ctx.currentTime < at)) return;
     const t = ctx.currentTime;
     // A sustained note already released at its end is left to fade.
     if (t >= end) return;
@@ -206,9 +236,10 @@ function startSource(sample: SampleAsset, rate: number, delay: number | undefine
       gain.gain.cancelScheduledValues(t);
       gain.gain.setValueAtTime(1, t);
       gain.gain.linearRampToValueAtTime(0, t + RELEASE);
-      source.stop(t + RELEASE);
+      // The attack still stops where the loop takes over.
+      sources.forEach(({ node, until }) => node.stop(Math.min(until, t + RELEASE)));
     } else {
-      source.stop();
+      sources.forEach(({ node }) => node.stop());
     }
   };
 }

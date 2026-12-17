@@ -137,7 +137,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 123 | Demo 15 (V14 S11) | no | 2026-12-17 |
 | 124 | Write V15's sessions from Demo 15's feedback | no | 2026-12-17 |
 | 125 | The Play Area, the About tab and à la carte's first label (V15 S1, from Demo 15's feedback) | no | 2026-12-17 |
-| 126 | The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback) | — | not declared |
+| 126 | The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback) | no | 2026-12-17 |
 | 127 | The teacher's program file (V15 S3, from Demo 3's feedback) | — | not declared |
 | 128 | A program opened from a file or a link (V15 S4) | — | not declared |
 | 129 | Demo 16 (V15 S5) | — | not declared |
@@ -1003,3 +1003,13 @@ Session 125 (V15 S1, from Demo 15's feedback) mocks up, for the operator's appro
 **Amended after acceptance:**
 
 - 2026-12-17 — step 'play-area': its files: The operator filled in and saved session 125's form (submitted 2026-12-17T21:45Z) before this step, as step mockups asked; the saved answers ride in this step, which builds from them. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 126 — The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback)
+
+**Releasable: no.**
+
+Mend three faults Demo 15 found. First, the recorder, which played slowly and garbled (test 20): its samples are sound (each 2.5 s, at its own pitch, an octave above the written note), so the fault is in how a sustained note is played. One cause is already known: react-native-audio-api 1.0.1's native buffer source treats a looping source's loop region as its whole playable range from its first frame, so it jumps straight to loopStart and skips the note's first second. The step finds whatever else makes the recorder slow and garbled, fixes the app's side of it, and its notes say which it was, so that a whole note at 0.25x sounds steadily to its end. Second, Strike on the NoteComb, which still does not sound like the Piano (test 8): Strike holds the piano's sample with port.hold and cuts it dead with a hard stop when the finger lifts, whereas the Piano instrument plays the same sample once and lets it ring and fade as its sample does. Strike will play the Piano's own note, the same sample, start and fade, held or released. Third, the web's React warning while a song's tape plays (test 9): Tape sets its Animated value during render. That set moves into an effect, so no component is updated while the tape renders. Each fix gets Jest tests in the app-check suite.
+
+**Amended after acceptance:**
+
+- 2026-12-17 — step 'strike-piano': its files: The practice screen's NoteComb tests in __tests__/index.test.tsx read Strike's notes from port.hold and its stops; with Strike playing the Piano's note through port.play they must read the play instead. (claude-code (anthropic, claude-opus-5-5))
