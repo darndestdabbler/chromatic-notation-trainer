@@ -3,6 +3,9 @@ import {
   fittedSemitonePixels,
   landscapeSemitonePixels,
   ONE_STAFF_SEMITONES,
+  PLAY_AREA_LEAST,
+  PLAY_AREA_MOST,
+  playArea,
   scoreRoom,
   semitonePixels,
   STAFF_PIXELS,
@@ -126,4 +129,35 @@ test("the score's room runs from the line above it to the instrument, its centre
   expect(playing.centre - 48).toBeCloseTo(640 - 232 - playing.centre);
   // The rest filling the screen leaves no room, centred on the line above rather than a negative height.
   expect(scoreRoom(300, 96, 300)).toEqual({ top: 96, height: 0, centre: 96 });
+});
+
+test("the Play Area's margin is at most 100 and at least 20, as session 125's form chose", () => {
+  expect(PLAY_AREA_MOST).toBe(100);
+  expect(PLAY_AREA_LEAST).toBe(20);
+});
+
+test('on a tall screen the Play Area keeps its most margin, the block centred in its room', () => {
+  // Presentation mode on a 640-high phone with the piano: room 592, a score of 180 and a keyboard of 70.
+  const area = playArea(592, 180, 70);
+  expect(area.margin).toBe(PLAY_AREA_MOST);
+  expect(area.block).toBe(350);
+  expect(area.top).toBe(121);
+  expect(area.top).toBe(592 - area.top - area.block);
+});
+
+test('on a short screen the margin shrinks until the block fits, the block filling its room', () => {
+  // Touch's NoteComb (296 with its instruction's line) under a score of 180 in rooms of 512 and 540.
+  expect(playArea(512, 180, 296)).toEqual({ margin: 36, block: 512, top: 0 });
+  expect(playArea(540, 180, 296)).toEqual({ margin: 64, block: 540, top: 0 });
+  // A room just short of the most margin.
+  expect(playArea(575, 180, 296).margin).toBe(99);
+});
+
+test('the margin is never under the least: a block taller than its room starts at its top, the rest to scroll', () => {
+  const area = playArea(432, 180, 296);
+  expect(area.margin).toBe(PLAY_AREA_LEAST);
+  expect(area.block).toBe(496);
+  expect(area.top).toBe(0);
+  // No room at all.
+  expect(playArea(0, 180, 296)).toEqual({ margin: PLAY_AREA_LEAST, block: 496, top: 0 });
 });

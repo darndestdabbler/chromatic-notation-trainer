@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { tapToSound } from '../audio/audioApiPort';
 
-/** The Chromatic Notation Configurator, where a notation is designed. */
-export const CONFIGURATOR_URL = 'https://configurator.darndestdabbler.org/';
+/** The trainer's own site, where its instructions are (session 125). */
+export const INSTRUCTIONS_URL = 'https://notationtrainer.darndestdabbler.org/';
 
-/** What the trainer does, and where a notation of your own is made; it scrolls, so a short window reads it all. */
+/** What the trainer does, and where its instructions are; it scrolls, so a short window reads it all. */
 export default function AboutScreen() {
   return (
     <ScrollView testID="about-screen" contentContainerStyle={styles.screen}>
@@ -15,43 +15,50 @@ export default function AboutScreen() {
   );
 }
 
+/** The About page's two lists (session 125, docs/planning/mockups/about-tab.svg as the operator approved it). */
+export const ABOUT_LISTS: readonly { heading: string; bullets: readonly string[] }[] = [
+  {
+    heading: 'For learning a chromatic notation',
+    bullets: ['Plays selected bars and songs', 'Progressively harder exercises', 'In Adaptive rhythm, waits for the right note'],
+  },
+  {
+    heading: 'For playing along',
+    bullets: ['An on-board instrument that looks like the notes', 'Fingering shown for some instruments', 'Strike, Pluck and Strum'],
+  },
+];
+
 /**
- * The About page's words (session 116): the screen's, and the practice screen's About popup's, which the app's
- * icon opens. The last taps' tap to sound is read as they are shown; none before a tap.
+ * The About page's words: the screen's, and the settings popup's About tab's, which the app's icon opens. Since
+ * session 125 two short lists and the link to the instructions. The last taps' tap to sound is read as they are
+ * shown; none before a tap.
  */
 export function AboutText() {
   const [figure] = useState(tapToSound);
   return (
     <>
-      <Text style={styles.text}>
-        The Chromatic Notation Trainer teaches you to read music written in a chromatic notation, where each of the
-        twelve semitones has its own place on the staff.
-      </Text>
-      <Text style={styles.text}>
-        It plays a bar, or two bars of quarter notes, over and over at full speed: first you listen while the notes
-        are played and each is lit in time, then it is your turn, for the same time, with the notes silent and each
-        still lit in time, so you hear your own playing. Every pass starts with a count-in, so you know when to come
-        in: a full bar, or, if you choose it in Settings, the bar&apos;s last two beats, counted by the large digit over
-        the staff, and clicked too with the Metronome on. The Metronome beside the instrument governs every
-        click: off by default, and struck through while it is off, it clicks nothing; turned on, it clicks the
-        count-in and every beat of the bars. Tap Next for the next
-        bars whenever you are ready, or set the loop button to stop after a number of listen-and-your-turn pairs.
-        Tap a note to hear it: that goes into Manual Touch, where you tap any note, in any order, to hear it and
-        see it lit; Play goes back to playing the bars.
-      </Text>
-      <Text style={styles.text}>
-        Follow the training program series by series, or practise à la carte: choose the notation, the sequence, the
-        rhythm and the note count yourself. Switch between them in Settings.
-      </Text>
-      <Text style={styles.text}>
-        The trainer draws any notation pack: choose one on the pack screen, or load another from its URL. To make a
-        notation of your own, design it in the Chromatic Notation Configurator:
-      </Text>
-      <Text accessibilityRole="link" style={styles.link} onPress={() => void Linking.openURL(CONFIGURATOR_URL)}>
-        {CONFIGURATOR_URL}
-      </Text>
+      {ABOUT_LISTS.map(({ heading, bullets }) => (
+        <View key={heading} style={styles.list}>
+          <Text style={styles.heading}>{heading}</Text>
+          {bullets.map((bullet) => (
+            <View key={bullet} style={styles.bullet}>
+              <Text style={styles.text}>{'\u2022'}</Text>
+              <Text style={[styles.text, styles.bulletText]}>{bullet}</Text>
+            </View>
+          ))}
+        </View>
+      ))}
+      <View>
+        <Text style={styles.text}>Instructions:</Text>
+        <Text
+          accessibilityRole="link"
+          accessibilityLabel={INSTRUCTIONS_URL}
+          style={styles.link}
+          onPress={() => void Linking.openURL(INSTRUCTIONS_URL)}>
+          notationtrainer.darndestdabbler.org
+        </Text>
+      </View>
       {figure && (
-        <Text style={styles.text}>
+        <Text style={styles.figure}>
           {`Tap to sound: ${Math.round(figure.seconds * 1000)} ms, ` +
             (figure.taps === 1 ? 'from the one tap so far' : `the average of the last ${figure.taps} taps`) +
             ": from a tap to its note's start on the audio clock, with the output latency the device reports."}
@@ -63,6 +70,11 @@ export function AboutText() {
 
 const styles = StyleSheet.create({
   screen: { gap: 12, padding: 16 },
+  list: { gap: 4 },
+  heading: { fontSize: 16, lineHeight: 22, fontWeight: '700' },
+  bullet: { flexDirection: 'row', gap: 8, paddingLeft: 4 },
+  bulletText: { flexShrink: 1 },
   text: { fontSize: 16, lineHeight: 22 },
   link: { fontSize: 16, color: '#1e63b5', textDecorationLine: 'underline' },
+  figure: { fontSize: 13, lineHeight: 18, color: '#5f6368' },
 });

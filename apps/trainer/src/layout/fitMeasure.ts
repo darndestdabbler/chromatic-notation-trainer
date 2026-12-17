@@ -106,13 +106,34 @@ export function fittedSemitonePixels(
 /**
  * Since session 116 (Demo 14's item 15), the score's room on the portrait screen `height` pixels high: from the line
  * above it, `above` pixels from the screen's top (the top line and the chips line stopped, presentation mode's top
- * line playing), down to what is under it, `below` pixels at the screen's foot (the instrument and, stopped, the
- * transport and the instruction's line where it shows). The score is centred in it, so its centre is midway between
- * the line above and the instrument; none where the rest leaves no room.
+ * line playing), down to what is under it, `below` pixels at the screen's foot. Since session 125 it is the Play
+ * Area's room (playArea), the instrument in it: `below` is the transport stopped and nothing presenting. None where
+ * the rest leaves no room.
  */
 export function scoreRoom(height: number, above: number, below: number): { top: number; height: number; centre: number } {
   const room = Math.max(0, height - above - below);
   return { top: above, height: room, centre: above + room / 2 };
+}
+
+/**
+ * The Play Area's most margin between the score and the instrument (session 125, the operator's choice of 100 over
+ * 200 on docs/planning/feedback/session-125-mockups.form.json).
+ */
+export const PLAY_AREA_MOST = 100;
+
+/** The Play Area's least margin: where even this does not fit, the screen scrolls (session 125's form). */
+export const PLAY_AREA_LEAST = 20;
+
+/**
+ * Since session 125 (Demo 15's test 19), the Play Area in a room `room` pixels high: the score, `score` pixels high,
+ * a margin, and the instrument, `instrument` pixels high (with the instruction's line where it shows), measured as one
+ * block. The margin is PLAY_AREA_MOST where the block fits the room, shrunk where it does not, never under
+ * PLAY_AREA_LEAST; `top` is the block's offset in the room, which centres it, none where it is taller than the room.
+ */
+export function playArea(room: number, score: number, instrument: number): { margin: number; block: number; top: number } {
+  const margin = Math.max(PLAY_AREA_LEAST, Math.min(PLAY_AREA_MOST, room - score - instrument));
+  const block = score + margin + instrument;
+  return { margin, block, top: Math.max(0, (room - block) / 2) };
 }
 
 /** The pixels to a staff space of a notation of `semitonesPerStaffSpace`: semitonePixels' semitone times its space. */

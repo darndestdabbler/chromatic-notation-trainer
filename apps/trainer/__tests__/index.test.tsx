@@ -60,7 +60,8 @@ import { appIconSvg } from '../src/icons/appIcon';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
 import {
   landscapeSemitonePixels,
-  scoreRoom,
+  PLAY_AREA_LEAST,
+  PLAY_AREA_MOST,
   semitonePixels,
   STAFF_SHARE,
 } from '../src/layout/fitMeasure';
@@ -1337,7 +1338,7 @@ test("the gear opens the settings popup on General, its large tabs General, Seri
   // About: the icon large and the About page's words.
   await showTab('About');
   expect(drawnSvg('about-icon')!.xml).toBe(appIconSvg());
-  expect(within(screen.getByTestId('popup')).getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
+  expect(within(screen.getByTestId('popup')).getByText('For learning a chromatic notation')).toBeTruthy();
   expect(router.push).not.toHaveBeenCalled();
 });
 
@@ -1488,7 +1489,7 @@ test("the app's icon opens the settings popup on its About tab (the operator's c
   await press('About');
   expect(tabs().shown).toBe('About');
   const popup = screen.getByTestId('popup');
-  expect(within(popup).getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
+  expect(within(popup).getByText('For learning a chromatic notation')).toBeTruthy();
   const icon = drawnSvg('about-icon')!;
   expect(icon.xml).toBe(appIconSvg());
   expect(icon.width).toBeGreaterThanOrEqual(96);
@@ -1526,7 +1527,7 @@ test('choosing a la carte in Settings shows the rows, folded, and New on the pra
   await render(<SettingsScreen />);
   await press('À la carte');
   await renderPractice();
-  expect(button(/^Exercise: Oval-4-369, /)).toBeTruthy();
+  expect(button('Exercise: Chromatic sequence · 4 beamed eighths')).toBeTruthy();
   expect(button('New')).toBeTruthy();
   expect(screen.queryByText(/^Series 1/)).toBeNull();
 });
@@ -1705,13 +1706,15 @@ async function renderAlaCarte(params = FOUR_EIGHTHS) {
   await renderPractice();
 }
 
-test("a la carte the top line's dropdown shows the notation, its words read with it, and a tap opens the rows on the settings popup's Series tab; ✕ closes it", async () => {
+test("a la carte the top line's dropdown reads its exercise, the chromatic sequence by default, not the pack's name, and a tap opens the rows on the settings popup's Series tab; ✕ closes it", async () => {
   await renderAlaCarte();
   expect(screen.queryByText(/^Series 1/)).toBeNull();
-  expect(screen.getByTestId('series').props.children).toBe('Oval-4-369');
-  expect(button('Exercise: Oval-4-369, chromatic sequence · 4 beamed eighths')).toBeTruthy();
+  // Before anything plays (session 125): the exercise in the Series tab's words, the sequence then the rhythm.
+  expect(screen.getByTestId('series').props.children).toBe('Chromatic sequence · 4 beamed eighths');
+  expect(within(screen.getByTestId('top-line')).queryByText(/Oval-4-369/)).toBeNull();
+  expect(button('Exercise: Chromatic sequence · 4 beamed eighths')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
-  await press('Exercise: Oval-4-369, chromatic sequence · 4 beamed eighths');
+  await press('Exercise: Chromatic sequence · 4 beamed eighths');
   for (const name of ['Kite 4-369', 'Oval-4-369', 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
     expect(button(name)).toBeTruthy();
   }
@@ -1822,7 +1825,7 @@ test('a la carte Next stays on the last bar', async () => {
 
 test('the mode and the parameters kept before a render are what the screen starts from', async () => {
   await renderAlaCarte(THREE_QUARTERS);
-  expect(button('Exercise: Oval-4-369, one pitch · 3 quarter notes')).toBeTruthy();
+  expect(button('Exercise: One pitch · 3 quarter notes')).toBeTruthy();
   // Quarters a la carte are a bar a group.
   expect(place()).toBe('Bar 1 of 4');
   expect(button('New')).toBeTruthy();
@@ -2216,7 +2219,7 @@ test("a la carte the sequence row offers each beginner key's scale and random no
   expect(place()).toBe('Bar 1 of 12');
   await press('F major random');
   await press('Close');
-  expect(button('Exercise: Oval-4-369, F major random · 4 beamed eighths')).toBeTruthy();
+  expect(button('Exercise: F major random · 4 beamed eighths')).toBeTruthy();
 });
 
 test("the mandolin's sequence row offers G, D and A", async () => {
@@ -3076,7 +3079,7 @@ test("a la carte the rhythm row offers the later series' rhythm types: each draw
     expect(button('More notes').props.accessibilityState).toMatchObject({ disabled: true });
     expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
     // The top line's dropdown, under the popup, names the rhythm type.
-    expect(button(`Exercise: Oval-4-369, ${paramsInWords(params)}`)).toBeTruthy();
+    expect(button(`Exercise: ${paramsInWords(params).replace(/^./, (c) => c.toUpperCase())}`)).toBeTruthy();
   }
   expect(paramsInWords(settings.get().alaCarte)).toMatch(/syncopation$/);
   await press('Quarter');
@@ -3462,39 +3465,119 @@ test('Pause stays in presentation mode and Play plays on from it; only the exit 
   expect(play).not.toHaveBeenCalled();
 });
 
-/** The score's room on the portrait screen and the drawn score's box in it, both by their styles. */
-function scoreInRoom() {
-  const room = sized(screen.getByTestId('score').props.style) as { minHeight: number; justifyContent: string };
-  return { room: room.minHeight, centred: room.justifyContent };
-}
+// ---- The Play Area (session 125, docs/planning/mockups/play-area.svg as session 125's form approved it) -----------
 
-test.each(['piano', 'touch'] as const)(
-  'with the %s on a 360 by 640 phone the score is centred midway between the line above it and the instrument, stopped and playing',
+/**
+ * The Play Area as the screen lays it out, by its styles: its room, the block's offset in it, the margin, and the
+ * block's parts, the score (its staff and its padding) and the instrument (its picture, the instruction's line over
+ * it where it shows).
+ */
+function playAreaOnScreen() {
+  const style = sized(screen.getByTestId('play-area').props.style) as { minHeight?: number; height?: number; paddingTop: number };
+  const instrument =
+    (drawnSvg('touch') ?? drawnSvg('fingering'))!.height + (screen.queryByTestId('instruction') ? 22 : 0);
+  const score = staffHeightOnScreen();
+  const margin = sized(screen.getByTestId('play-area-margin').props.style).height!;
+  return { room: style.minHeight ?? style.height!, top: style.paddingTop, margin, score, instrument, block: score + margin + instrument };
+}
+/** The transport's height in portrait: its padding, the large round, the gap and the caption's line. */
+const transportHeight = () =>
+  2 * transportPadding() + transportRound('Play').height + withGap(button('Play')).gap! + sized(screen.getByText('Speed').props.style).lineHeight!;
+
+test.each(['piano', 'mandolin', 'ukulele', 'recorder', 'touch'] as const)(
+  'in presentation mode with the %s on a 360 by 640 phone the score, a margin of 100 and the instrument are one block centred under the line',
   async (instrument) => {
     await onWindow(PORTRAIT, async () => {
       await act(() => settings.update({ instrument }));
       await renderPractice();
-      const strip = (drawnSvg('touch') ?? drawnSvg('fingering'))!.height;
-      const transport =
-        2 * transportPadding() + transportRound('Play').height + withGap(button('Play')).gap! + sized(screen.getByText('Speed').props.style).lineHeight!;
-      // Stopped: the room runs from the chips line's foot (96) to the strip, over the transport; the score centred in it.
-      let { room, centred } = scoreInRoom();
-      expect(centred).toBe('center');
-      expect(room).toBeCloseTo(PORTRAIT.height - 96 - strip - transport, 6);
-      expect(scoreRoom(PORTRAIT.height, 96, strip + transport).height).toBeCloseTo(room, 6);
-      // The score's staff fits the room, so the room, not the staff, sets where it sits.
-      expect(staffHeightOnScreen()).toBeLessThanOrEqual(room + 1e-6);
-      // Playing: from presentation mode's line (48) to the strip.
       await press('Play');
-      ({ room, centred } = scoreInRoom());
-      expect(centred).toBe('center');
-      expect(room).toBeCloseTo(PORTRAIT.height - 48 - strip, 6);
-      expect(staffHeightOnScreen()).toBeLessThanOrEqual(room + 1e-6);
-      // In the staff ScrollView, as tall as its staff, so the room centres it rather than its top.
-      expect(StyleSheet.flatten(screen.getByTestId('measure-box').parent!.parent!.props.style)).toMatchObject({ flexGrow: 0 });
+      expect(screen.getByTestId('playing-line')).toBeTruthy();
+      const area = playAreaOnScreen();
+      // The room runs from presentation mode's line (48) to the screen's foot.
+      expect(area.room).toBeCloseTo(PORTRAIT.height - 48, 6);
+      // The block fits, so the margin is the most, and the block is centred: as much room above it as below.
+      expect(area.margin).toBe(PLAY_AREA_MOST);
+      expect(area.block).toBeLessThanOrEqual(area.room);
+      expect(area.top).toBeCloseTo(area.room - area.top - area.block, 6);
+      // The instrument is in the block, under the margin, under the score.
+      const play = screen.getByTestId('play-area');
+      expect(within(play).getByTestId('score')).toBeTruthy();
+      expect(within(play).getByTestId(instrument === 'touch' ? 'touch' : 'fingering')).toBeTruthy();
+      // The portrait screen still fits 360 by 640.
+      expect(48 + area.top + area.block).toBeLessThanOrEqual(PORTRAIT.height + 1e-6);
     });
   },
 );
+
+test("in presentation mode a song's tape, the margin and the piano are one block centred under the line", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ series: 3, song: 'frere-jacques', group: 0 }));
+    await renderPractice();
+    await press('Play');
+    expect(screen.getByTestId('tape')).toBeTruthy();
+    const area = playAreaOnScreen();
+    expect(area.room).toBeCloseTo(PORTRAIT.height - 48, 6);
+    expect(area.margin).toBeCloseTo(Math.max(PLAY_AREA_LEAST, Math.min(PLAY_AREA_MOST, area.room - area.score - area.instrument)), 6);
+    expect(area.top).toBeCloseTo(Math.max(0, (area.room - area.block) / 2), 6);
+  });
+});
+
+test('in presentation mode with Touch the margin shrinks on a shorter phone, never under 20, and a block taller than the room scrolls from its top', async () => {
+  for (const height of [560, 480]) {
+    await onWindow({ width: 360, height }, async () => {
+      await act(() => settings.update({ instrument: 'touch' }));
+      await renderPractice();
+      await press('Play');
+      const area = playAreaOnScreen();
+      expect(area.room).toBeCloseTo(height - 48, 6);
+      const left = area.room - area.score - area.instrument;
+      expect(left).toBeLessThan(PLAY_AREA_MOST);
+      expect(area.margin).toBeCloseTo(Math.max(PLAY_AREA_LEAST, left), 6);
+      expect(area.margin).toBeGreaterThanOrEqual(PLAY_AREA_LEAST);
+      // Fitting, it is centred; taller than its room, it starts at the line and the screen scrolls the rest.
+      expect(area.top).toBeCloseTo(Math.max(0, (area.room - area.block) / 2), 6);
+      if (left < PLAY_AREA_LEAST) expect(area.top).toBe(0);
+    });
+  }
+});
+
+test.each(['piano', 'touch'] as const)(
+  'stopped with the %s on a 360 by 640 phone the Play Area is under the chips line, centred over the transport',
+  async (instrument) => {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument }));
+      await renderPractice();
+      expect(screen.getByTestId('chips')).toBeTruthy();
+      const area = playAreaOnScreen();
+      // The room runs from the chips line's foot (96) to the transport, which is under the Play Area, not in it.
+      expect(area.room).toBeCloseTo(PORTRAIT.height - 96 - transportHeight(), 6);
+      expect(within(screen.getByTestId('play-area')).queryByText('Speed')).toBeNull();
+      expect(area.margin).toBeCloseTo(Math.max(PLAY_AREA_LEAST, Math.min(PLAY_AREA_MOST, area.room - area.score - area.instrument)), 6);
+      // The staff is fitted, so the block fits its room, centred in it, and the screen fits 360 by 640.
+      expect(area.block).toBeLessThanOrEqual(area.room + 1e-6);
+      expect(area.top).toBeCloseTo(area.room - area.top - area.block, 6);
+      expect(96 + area.top + area.block + transportHeight()).toBeLessThanOrEqual(PORTRAIT.height + 1e-6);
+    });
+  },
+);
+
+test('in landscape with the piano the staff, the margin and the keyboard are one block centred under the top bar', async () => {
+  await onWindow(LANDSCAPE, async () => {
+    await renderPractice();
+    const style = sized(screen.getByTestId('play-area').props.style) as { height: number; paddingTop: number };
+    const regions = landscapeRegions(LANDSCAPE);
+    expect(style.height).toBeCloseTo(LANDSCAPE.height - regions.topBar.height, 6);
+    const score = sized(screen.getByTestId('score').props.style).height!;
+    const keyboard = drawnSvg('fingering')!.height;
+    const margin = sized(screen.getByTestId('play-area-margin').props.style).height!;
+    // The staff is as tall as it is drawn, no taller than the keyboard and the least margin leave (it scrolls there,
+    // as it scrolled in its region before); the room left over is the margin, under the most.
+    expect(score).toBeCloseTo(Math.min(drawnSvg('measure')!.height, style.height - keyboard - PLAY_AREA_LEAST), 6);
+    expect(score).toBeGreaterThan(0);
+    expect(margin).toBeCloseTo(Math.max(PLAY_AREA_LEAST, Math.min(PLAY_AREA_MOST, style.height - score - keyboard)), 6);
+    expect(style.paddingTop).toBeCloseTo(Math.max(0, (style.height - score - margin - keyboard) / 2), 6);
+  });
+});
 
 test('with Touch chosen on a 640 by 360 phone the strip says to turn the phone to portrait, and draws no NoteComb', async () => {
   await onWindow(LANDSCAPE, async () => {
@@ -3709,11 +3792,12 @@ test("under Touch a tap in Your turn goes into Manual Touch and rings the tapped
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch' }));
     await renderQuarters();
-    const drawn = measure();
     await press('Play');
     await advance(scaleHeard(0, 0) + 20);
     await toYourTurn(0);
     expect(touchHinted()).toEqual([]);
+    // The staff as presentation mode draws it, at semitonePixels' scale, which the stopped screen's may be under.
+    const drawn = measure();
     await fireEvent(button(/^Series 7 · bars 1–2 of 2:/), 'pressIn', tapAt((drawn.heads[5] - drawn.left) * drawn.scale));
     expect(screen.getByText(MANUAL_TOUCH)).toBeTruthy();
     expect(touchHinted()).toEqual([SCALE()[5]]);

@@ -136,7 +136,12 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 122 | The soprano recorder, and the instrument list (V14 S10) | no | 2026-12-16 |
 | 123 | Demo 15 (V14 S11) | no | 2026-12-17 |
 | 124 | Write V15's sessions from Demo 15's feedback | no | 2026-12-17 |
-| 125 | Write V15's sessions from Demo 15's feedback | — | not declared |
+| 125 | The Play Area, the About tab and à la carte's first label (V15 S1, from Demo 15's feedback) | no | 2026-12-17 |
+| 126 | The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback) | — | not declared |
+| 127 | The teacher's program file (V15 S3, from Demo 3's feedback) | — | not declared |
+| 128 | A program opened from a file or a link (V15 S4) | — | not declared |
+| 129 | Demo 16 (V15 S5) | — | not declared |
+| 130 | Write V16's sessions from Demo 16's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -988,3 +993,13 @@ Write Demo 15 (V14 S11). docs/planning/feedback.md gains a dated '## Demo 15 (20
 **Releasable: no.**
 
 Write V15's sessions from Demo 15's feedback. The form, docs/planning/feedback/demo-15.form.json, came back submitted (2026-12-17T11:00Z), tested on the phone and the web. Works as described: tests 1-7, 11, 12, 14-18 and 22; test 10 marked broken because the toggle starts the music again, which the operator accepts as it is. Off: 8, the piano in Strike still not sounding like a piano; 9, on the web, instead of the decode error, React's 'Cannot update a component (ForwardRef) while rendering a different component (Tape)' while Frere Jacques plays; 13, the About text too long, to become a few bullet points of what the trainer does (for learning a chromatic notation; for playing along: the on-board instrument, fingering, strike, pluck and strum) with a link to a website for instructions or a tutorial; 19's notes, about presentation mode, the instrument left at the screen's bottom, to sit just under the music for every instrument; 20, the recorder playing far too slowly and garbled. Not tested: 21, the recorder's whole note. Nothing was measured. Closing questions: the stems and the lines' thickness right; the instrument list right; the change that matters most left blank; anything else: Adaptive rhythm praised, the NoteComb's colours, hollowness and Kite's shapes carrying much of the reading (no change asked), and the dropdown showing the notation rather than the exercise before anything plays, to start on the chromatic scale. The operator answered in this session (2026-12-17): the Play Area, the score or bars, a margin and the instrument measured as one block whose margin is at most a maximum (100 or 200 px, for the mock-ups to decide), the block centred vertically in presentation mode, the margin shrinking until it fits, and the layout mocked up and approved before it is built. This session writes the summary under Demo 15's heading in docs/planning/feedback.md, records in docs/planning/solution-plan.md what the form changes and that nothing was measured (bringing the Phases table in step), and appends V15's sessions 125-130 to docs/sessions/session-plan.md: the Play Area, the About bullets and the dropdown's first label from mock-ups approved first (125); the recorder's sound, the piano in Strike and the web's Tape warning (126); the teacher's program file in the core, with the mock-ups of opening one (127); a program opened from a file or a link and its progress kept, as approved (128); Demo 16 (129); and V16's plan session (130), moving V15 out of Later slices. This session writes the plan and nothing else.
+
+### Session 125 — The Play Area, the About tab and à la carte's first label (V15 S1, from Demo 15's feedback)
+
+**Releasable: no.**
+
+Session 125 (V15 S1, from Demo 15's feedback) mocks up, for the operator's approval before any code, and then builds three layout changes. The Play Area: presentation mode's score or bars, a margin and the instrument measured as one block, centred vertically, the margin at most a maximum (100 or 200 px, mocked side by side) and shrinking toward a least of about 20 px where the block does not fit, drawn on a 360 by 640 phone in portrait with the piano, the recorder and Touch and in landscape with the piano, and on the stopped screen with and without the Play Area under its chips line for the operator to choose. The About tab as bullet points from the operator's draft with a link to https://notationtrainer.darndestdabbler.org/ for instructions, Tap to sound kept. And a la carte's dropdown reading its exercise, the chromatic scale by default, in place of the pack's name. The mock-ups go in docs/planning/mockups/ with a form, docs/planning/feedback/session-125-mockups.form.json, valid against the Form App's schema, which the operator fills in and saves before the build. Then the Play Area's measure in apps/trainer/src/layout/fitMeasure.ts and its use in apps/trainer/src/app/index.tsx, and the About tab's bullets and link and a la carte's first label, each as approved, with Jest tests (suite app-check).
+
+**Amended after acceptance:**
+
+- 2026-12-17 — step 'play-area': its files: The operator filled in and saved session 125's form (submitted 2026-12-17T21:45Z) before this step, as step mockups asked; the saved answers ride in this step, which builds from them. (claude-code (anthropic, claude-opus-5-5))

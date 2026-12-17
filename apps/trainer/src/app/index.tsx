@@ -62,6 +62,8 @@ import { METRONOME_OFF, metronomeSvg } from '@/icons/metronome';
 import {
   landscapeSemitonePixels,
   fittedSemitonePixels,
+  PLAY_AREA_LEAST,
+  playArea,
   scoreRoom,
   semitonePixels,
   STAFF_SHARE,
@@ -364,25 +366,37 @@ export default function PracticeScreen() {
   // The instruction's line in portrait, since session 110 shown only while it says how to play: in Manual Touch, and in
   // Pluck/Strum on the NoteComb until the first pull since the screen opened. The pass is the top line's toggle.
   const saysHow = state.status === 'touch' || (combRoom && stored.touchMode === 'guitar' && !pulledOnce);
-  // The score's room in portrait (session 116): from the line above it (the top line and the chips line, or
-  // presentation mode's one line) to the instrument and what is under it, the score centred in it.
+  // The instrument's part of the Play Area (session 125): its picture, and in portrait the instruction's line over it
+  // where it shows; in landscape, where that line is the top bar's, the picture or Touch's word to turn the phone.
   const stripPixels = touchXml ? column * aspect(touchXml) : fingeringWidth * aspect(fingering);
-  const room = scoreRoom(
-    height,
-    presenting ? PLAYING_LINE_PIXELS : TOP_LINES_PIXELS,
-    (saysHow ? INSTRUCTION_PIXELS : 0) +
-      stripPixels +
-      (presenting ? 0 : combRoom ? TRANSPORT_SMALL_PIXELS : TRANSPORT_PIXELS),
-  );
+  const instrumentPixels = regions
+    ? touch
+      ? INSTRUCTION_PIXELS
+      : stripPixels
+    : (saysHow ? INSTRUCTION_PIXELS : 0) + stripPixels;
+  // The Play Area's room (session 125): in portrait from the line above it (the top line and the chips line, or
+  // presentation mode's one line) to the transport, or presenting to the screen's foot; in landscape, under the top bar.
+  const room = regions
+    ? { height: regions.staff.height + regions.instrument.height }
+    : scoreRoom(
+        height,
+        presenting ? PLAYING_LINE_PIXELS : TOP_LINES_PIXELS,
+        presenting ? 0 : combRoom ? TRANSPORT_SMALL_PIXELS : TRANSPORT_PIXELS,
+      );
   // Every staff is drawn at one scale, its pixels to a semitone, whatever its notation and wherever in the program: a
   // staff of one configuration is one height on a window, and a semitone one height in every configuration. Stopped in
   // portrait (session 110), smaller only where the place's staff and its lines beyond the staff would not fit the
-  // score's room, its padding inside it; in presentation mode there is room.
+  // room the instrument and the least margin leave, its padding inside it; in presentation mode there is room.
   const unit = regions
     ? landscapeSemitonePixels(regions.staff, PAD)
     : presenting
       ? semitonePixels({ width: column, height }, PAD)
-      : fittedSemitonePixels({ width: column, height }, PAD, room.height - 2 * PAD, phraseSemitones(notation, phrase));
+      : fittedSemitonePixels(
+          { width: column, height },
+          PAD,
+          room.height - instrumentPixels - PLAY_AREA_LEAST - 2 * PAD,
+          phraseSemitones(notation, phrase),
+        );
   const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
   // The staff's spacing. A group's bars meet the share of the column they have by their spacing, set closer where they
   // would be wider, never by a smaller staff: a one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their
@@ -404,6 +418,15 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [notation, phrase, unit, spacing],
   );
+  // The Play Area (session 125, docs/planning/mockups/play-area.svg as the operator approved it): the score or bars, a
+  // margin and the instrument as one block, centred in its room, the margin at most PLAY_AREA_MOST and shrunk where the
+  // block would not fit, never under PLAY_AREA_LEAST. The score is its staff, in portrait with the measure's padding
+  // above and below (a song's tape has none); in landscape no taller than the instrument and the least margin leave,
+  // its staff scrolling there as before.
+  const scorePixels = regions
+    ? Math.max(0, Math.min(measure.height, room.height - instrumentPixels - PLAY_AREA_LEAST))
+    : measure.height + (song ? 0 : 2 * PAD);
+  const area = playArea(room.height, scorePixels, instrumentPixels);
 
   // The aids (session 91; session 114): In the key dims every hexagon off the key's scale, which still sound, in
   // Listen, in Your turn and stopped, never Your turn's next note's; Next note marked rings the next note's own hexagon
@@ -726,13 +749,16 @@ export default function PracticeScreen() {
       <SvgXml testID="gear" xml={GEAR_SVG} width={GEAR_PIXELS} height={GEAR_PIXELS} />
     </Pressable>
   );
-  // The series' title, and its words read with it on the dropdown. À la carte's opens the Series tab's rows.
-  const title = song ? song.title : alaCarte ? pack.manifest.name : `Series ${series.id} · ${series.name}`;
+  // The series' title, and its words read with it on the dropdown. À la carte's is its exercise in the Series tab's
+  // words, the sequence then the rhythm (session 125, the operator's choice over the pack's name): by default
+  // "Chromatic sequence · 4 beamed eighths". It opens the Series tab's rows.
   const titleWords = song
     ? `The song after series ${series.id}: play its melody, in ${songKey} major`
     : paramsInWords(alaCarte ? stored.alaCarte : series.params);
-  // The short title, on the top line's dropdown and on the one line while playing.
-  const shortTitle = song ? song.title : alaCarte ? pack.manifest.name : `S${series.id} · ${series.name}`;
+  const exercise = titleWords.charAt(0).toUpperCase() + titleWords.slice(1);
+  const title = song ? song.title : alaCarte ? exercise : `Series ${series.id} · ${series.name}`;
+  // The short title, on the top line's dropdown.
+  const shortTitle = song ? song.title : alaCarte ? exercise : `S${series.id} · ${series.name}`;
   // The app's icon, which opens the settings popup on its About tab (session 117, the operator's choice).
   const appIcon = (
     <Pressable
@@ -751,14 +777,14 @@ export default function PracticeScreen() {
     </Pressable>
   );
   // The series' dropdown in the description's place (session 116): its short title. The bars are off the screen (the
-  // operator's choice), read with it as its value. It opens the program's series and songs; à la carte, the pack's
-  // name, which opens the exercise's rows on the settings popup's Series tab.
+  // operator's choice), read with it as its value. It opens the program's series and songs; à la carte, its exercise,
+  // which opens the exercise's rows on the settings popup's Series tab.
   const seriesDropdown = (
     <Pressable
       testID="series-dropdown"
       accessibilityRole="button"
       accessibilityValue={{ text: bar }}
-      accessibilityLabel={alaCarte ? `Exercise: ${title}, ${titleWords}` : `Place: ${bar}`}
+      accessibilityLabel={alaCarte ? `Exercise: ${title}` : `Place: ${bar}`}
       accessibilityHint={alaCarte ? "Opens the exercise's rows" : "Opens the program's series and songs"}
       accessibilityState={{ expanded: alaCarte ? menuOpen && tab === 'Series' : choosingPlace }}
       onPress={alaCarte ? () => openSettings('Series') : () => openList(() => setChoosingPlace(true))}
@@ -1180,7 +1206,7 @@ export default function PracticeScreen() {
   );
 
   if (regions) {
-    const { topBar, staff, instrument: strip, transport: side } = regions;
+    const { topBar, transport: side } = regions;
     // The one sheet and what is open in it: the instruments or the program's places. The settings are the popup's.
     const [sheetTitle, sheetBody] = choosingInstrument
       ? ['Instrument', instrumentList]
@@ -1211,13 +1237,17 @@ export default function PracticeScreen() {
                   {newChip}
                   {metronome}
                 </ChipsScroll>
-                {/* The staff, or a song's tape. */}
-                <ScrollView
-                  style={{ height: staff.height, flexGrow: 0 }}
-                  contentContainerStyle={styles.stavesWide}>
-                  {staves}
-                </ScrollView>
-                <View style={[styles.strip, styles.stripWide, { height: strip.height }]}>{stripPicture}</View>
+                {/* The Play Area (session 125): the staff, or a song's tape, the margin and the strip, centred. */}
+                <View testID="play-area" style={{ height: room.height, paddingTop: area.top }}>
+                  <ScrollView
+                    testID="score"
+                    style={{ height: scorePixels, flexGrow: 0 }}
+                    contentContainerStyle={styles.stavesWide}>
+                    {staves}
+                  </ScrollView>
+                  <View testID="play-area-margin" style={{ height: area.margin }} />
+                  <View style={[styles.strip, styles.stripWide, { height: instrumentPixels }]}>{stripPicture}</View>
+                </View>
               </View>
               <View style={{ width: side.width }}>{transport}</View>
             </>
@@ -1266,21 +1296,28 @@ export default function PracticeScreen() {
     </Pressable>
   );
 
+  // The Play Area in portrait (session 125): the score, the margin and the instrument (the instruction's line over it
+  // where it shows), the block centred in its room; taller than the room, at the least margin, the screen scrolls.
+  const playAreaView = (
+    <View testID="play-area" style={{ minHeight: room.height, paddingTop: area.top }}>
+      <View testID="score">{staves}</View>
+      <View testID="play-area-margin" style={{ height: area.margin }} />
+      <View>
+        {saysHow && <View style={styles.instructionRow}>{instruction}</View>}
+        {stripPicture}
+      </View>
+    </View>
+  );
+
   return (
     // With no native header, the screen keeps itself clear of the status bar, a notch and the home indicator.
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.screen} onLayout={(e) => setView(e.nativeEvent.layout)}>
         {presenting ? (
-          // Presentation mode (sessions 110 and 116): its one line, then the score centred in its room over the strip.
+          // Presentation mode (sessions 110 and 116): its one line, then the Play Area (session 125).
           <View style={[styles.column, { width: column }]}>
             {playingLine}
-            <View testID="score" style={[styles.score, { minHeight: room.height }]}>
-              {staves}
-            </View>
-            <View>
-              {saysHow && <View style={styles.instructionRow}>{instruction}</View>}
-              {stripPicture}
-            </View>
+            {playAreaView}
           </View>
         ) : (
           <View style={[styles.column, { width: column }]}>
@@ -1304,15 +1341,9 @@ export default function PracticeScreen() {
               scaleCard
             ) : (
               <>
-                {/* The score centred between the chips line and the instrument (session 116). */}
-                <View testID="score" style={[styles.score, { minHeight: room.height }]}>
-                  {staves}
-                </View>
-                <View>
-                  {saysHow && <View style={styles.instructionRow}>{instruction}</View>}
-                  {stripPicture}
-                  {transport}
-                </View>
+                {/* The Play Area between the chips line and the transport (session 125, the operator's choice). */}
+                {playAreaView}
+                {transport}
               </>
             )}
           </View>
@@ -2153,8 +2184,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#f4f6f8',
   },
   playingSpace: { flex: 1 },
-  // The score in its room between the line above it and the instrument, centred in it (session 116).
-  score: { justifyContent: 'center' },
   stavesFit: { flexGrow: 0 },
   // The settings popup (session 117): its header, its large tabs, the tab shown underlined in blue, and its column.
   popup: { maxHeight: '90%', borderRadius: 14, backgroundColor: '#ffffff', overflow: 'hidden' },

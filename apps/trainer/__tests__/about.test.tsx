@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Dimensions, Linking, StyleSheet } from 'react-native';
 
-import AboutScreen, { AboutText, CONFIGURATOR_URL } from '../src/app/about';
+import AboutScreen, { ABOUT_LISTS, AboutText, INSTRUCTIONS_URL } from '../src/app/about';
 import { tapToSound } from '../src/audio/audioApiPort';
 
 jest.mock('../src/audio/audioApiPort', () => ({ tapToSound: jest.fn() }));
@@ -31,49 +31,43 @@ test('after one tap the screen says the figure is of that one tap', async () => 
   expect(screen.getByText(/^Tap to sound: 32 ms, from the one tap so far: /)).toBeTruthy();
 });
 
-test('the Configurator is linked at its own site', () => {
-  expect(CONFIGURATOR_URL).toBe('https://configurator.darndestdabbler.org/');
+test('the instructions are linked at the trainer\'s own site', () => {
+  expect(INSTRUCTIONS_URL).toBe('https://notationtrainer.darndestdabbler.org/');
 });
 
-test('about says what the trainer does and links to the Configurator', async () => {
+test('about is two short lists of what the trainer does, then the link to its instructions, which opens it', async () => {
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await render(<AboutScreen />);
-  expect(screen.getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
-  expect(screen.getByText(/over and over at full speed: first you listen/)).toBeTruthy();
-  expect(screen.getByText(/then it is your turn, for the same time, with the notes silent/)).toBeTruthy();
-  expect(screen.getByText(/Every pass starts with a count-in, so you know when to come\s+in/)).toBeTruthy();
-  expect(screen.queryByText(/always heard/)).toBeNull();
-  expect(screen.getByText(/if you choose it in Settings, the bar's last two beats/)).toBeTruthy();
-  expect(
-    screen.getByText(/counted by the large digit over\s+the staff, and clicked too with the Metronome on/),
-  ).toBeTruthy();
-  expect(screen.getByText(/The Metronome beside the instrument governs every\s+click/)).toBeTruthy();
-  expect(screen.getByText(/off by default, and struck through while it is off, it clicks nothing/)).toBeTruthy();
-  expect(screen.getByText(/turned on, it clicks the\s+count-in and every beat of the bars/)).toBeTruthy();
-  expect(screen.queryByText(/Click button/)).toBeNull();
-  expect(screen.getByText(/listen-and-your-turn pairs/)).toBeTruthy();
-  expect(screen.queryByText(/half speed/i)).toBeNull();
-  expect(screen.queryByText(/fingering/)).toBeNull();
-  expect(screen.getByText(/Tap Next for the next bars/)).toBeTruthy();
-  expect(screen.getByText(/Tap a note to hear it: that goes into Manual Touch, where you tap any note, in any order/)).toBeTruthy();
-  expect(screen.getByText(/Play goes back to playing the bars/)).toBeTruthy();
-  expect(screen.queryByText(/round/)).toBeNull();
-  expect(screen.getByText(/To make a\s+notation of your own, design it in the Chromatic Notation Configurator/)).toBeTruthy();
-  expect(screen.queryByText(/exploration platform/)).toBeNull();
-  const link = screen.getByRole('link', { name: CONFIGURATOR_URL });
+  expect(screen.getByText('For learning a chromatic notation')).toBeTruthy();
+  for (const bullet of ['Plays selected bars and songs', 'Progressively harder exercises', 'In Adaptive rhythm, waits for the right note'])
+    expect(screen.getByText(bullet)).toBeTruthy();
+  expect(screen.getByText('For playing along')).toBeTruthy();
+  for (const bullet of ['An on-board instrument that looks like the notes', 'Fingering shown for some instruments', 'Strike, Pluck and Strum'])
+    expect(screen.getByText(bullet)).toBeTruthy();
+  // Each bullet marked; the long paragraphs and the Configurator's link gone (session 125's form).
+  expect(screen.getAllByText('\u2022')).toHaveLength(6);
+  expect(ABOUT_LISTS.flatMap((l) => l.bullets)).toHaveLength(6);
+  expect(screen.queryByText(/over and over at full speed/)).toBeNull();
+  expect(screen.queryByText(/Configurator/)).toBeNull();
+  expect(screen.queryByText(/configurator\.darndestdabbler/)).toBeNull();
+  expect(screen.getByText('Instructions:')).toBeTruthy();
+  const link = screen.getByRole('link', { name: INSTRUCTIONS_URL });
+  expect(link.props.children).toBe('notationtrainer.darndestdabbler.org');
   await fireEvent.press(link);
-  expect(open).toHaveBeenCalledWith(CONFIGURATOR_URL);
+  expect(open).toHaveBeenCalledWith(INSTRUCTIONS_URL);
   open.mockRestore();
 });
 
-test("AboutText is the words alone, for the settings popup's About tab: no scroll of its own, the link and the tap to sound in it", async () => {
+test("AboutText is the words alone, for the settings popup's About tab: no scroll of its own, the lists, the link and the tap to sound in it", async () => {
   figure.mockReturnValue({ seconds: 0.0234, taps: 7 });
   await render(<AboutText />);
   expect(screen.queryByTestId('about-screen')).toBeNull();
-  expect(screen.getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
-  expect(screen.getByText(/Switch between them in Settings/)).toBeTruthy();
-  expect(screen.getByRole('link', { name: CONFIGURATOR_URL })).toBeTruthy();
-  expect(screen.getByText(/^Tap to sound: 23 ms, the average of the last 7 taps/)).toBeTruthy();
+  expect(screen.getByText('For learning a chromatic notation')).toBeTruthy();
+  expect(screen.getByText('Strike, Pluck and Strum')).toBeTruthy();
+  expect(screen.getByRole('link', { name: INSTRUCTIONS_URL })).toBeTruthy();
+  // Tap to sound after the link, the last thing on the page.
+  const texts = screen.getAllByText(/./).map((t) => t.props.children);
+  expect(texts.at(-1)).toMatch(/^Tap to sound: 23 ms, the average of the last 7 taps/);
 });
 
 /** A host element of the rendered tree: its props and its children. */
@@ -96,14 +90,14 @@ async function onLandscape(body: () => Promise<void>) {
   }
 }
 
-test("on a 640 by 360 window about scrolls, its words and the Configurator's link on it, no width wider than the window", async () => {
+test("on a 640 by 360 window about scrolls, its lists and the instructions' link on it, no width wider than the window", async () => {
   await onLandscape(async () => {
     await render(<AboutScreen />);
     const scroll = screen.getByTestId('about-screen');
     expect(scroll.props.horizontal).toBeFalsy();
-    expect(within(scroll).getByText(/teaches you to read music written in a chromatic notation/)).toBeTruthy();
-    expect(within(scroll).getByText(/Switch between them in Settings/)).toBeTruthy();
-    expect(within(scroll).getByRole('link', { name: CONFIGURATOR_URL })).toBeTruthy();
+    expect(within(scroll).getByText('For learning a chromatic notation')).toBeTruthy();
+    expect(within(scroll).getByText('For playing along')).toBeTruthy();
+    expect(within(scroll).getByRole('link', { name: INSTRUCTIONS_URL })).toBeTruthy();
     for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
   });
 });

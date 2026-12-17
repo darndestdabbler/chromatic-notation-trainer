@@ -2718,18 +2718,76 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "4a5d39cd2a4cdc70d296a4a00f023e5b7fa6e616",
-      "frameworkVersion": "3.44.0",
       "verification": {
         "rounds": 1,
+        "verifierModel": "gemini-4-argon",
+        "verifierProvider": "google",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.44.0",
+      "startCommit": "4a5d39cd2a4cdc70d296a4a00f023e5b7fa6e616"
+    },
+    {
+      "number": 125,
+      "title": "The Play Area, the About tab and \u00e0 la carte's first label (V15 S1, from Demo 15's feedback)",
+      "status": "in-progress",
+      "startedAt": "2026-12-17T13:07:19.170000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "0fb83ec8fca0597a5b53e14da86b550ea28ce723",
+      "frameworkVersion": "3.44.0",
+      "verification": {
+        "rounds": 2,
         "verifierModel": "gemini-4-argon",
         "verifierProvider": "google",
         "transport": "api"
       }
     },
     {
-      "number": 125,
-      "title": "Write V15's sessions from Demo 15's feedback",
+      "number": 126,
+      "title": "The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 127,
+      "title": "The teacher's program file (V15 S3, from Demo 3's feedback)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 128,
+      "title": "A program opened from a file or a link (V15 S4)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 129,
+      "title": "Demo 16 (V15 S5)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 130,
+      "title": "Write V16's sessions from Demo 16's feedback",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,
