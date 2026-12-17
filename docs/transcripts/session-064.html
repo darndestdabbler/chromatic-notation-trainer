@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 064 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 064 transcript</h1>
+<p class="stamp">Rendered 2026-12-05T21:03:31.495Z by dabbler-ai-router 3.42.2 at 68542143fbce4b3854bcb508dead7fe3e50144bf.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-05T15:54:00.663-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 64: The curriculum map, with progress and reset (V8 S6)</h3>
+<p>The progress screen (<code>apps/trainer/src/app/progress.tsx</code>) says only where the learner is. It becomes the curriculum map, grown from session 52's dropdown, with the brief's &quot;got it&quot; progress kept on the device.</p>
+<ol><li>Register.</li><li>App <code>src/settings/settingsStore.ts</code>: the places the learner has marked &quot;got it&quot;, by series id and song id, kept on the device with the rest; <code>resetProgress()</code> clearing the marks and putting the learner back at series 1's first group, keeping the instrument, the notation and every other setting. Jest tests in <code>apps/trainer/__tests__/settingsStore.test.ts</code> (suite <code>app-check</code>): marks kept and read back; an unknown place's mark dropped on reading; reset clears the marks and the place and keeps the rest.</li><li>App <code>src/app/progress.tsx</code> and <code>src/app/index.tsx</code>: the map lists <code>programPlaces()</code> in order, the current place marked and each with its &quot;got it&quot; mark, a press on a place jumping there as the dropdown does, and a <strong>Reset</strong> button asking before it clears; on the practice screen a <strong>Got it</strong> button on the strip marks the current place (shown marked when it is), and the dropdown shows the marks. Jest tests in <code>apps/trainer/__tests__/progress.test.tsx</code> and <code>index.test.tsx</code> (suite <code>app-check</code>): the map's places and marks; a press on series 12 opens it; Reset asks, then clears; Got it marks series 4 and the dropdown and the map show it.</li></ol>
+<h2>Work Plan</h2>
+<p>Grow the progress screen into the curriculum map, with the brief's &quot;got it&quot; progress kept on the device (V8 S6). The settings store (apps/trainer/src/settings/settingsStore.ts) keeps, with the rest of the settings, the places the learner has marked &quot;got it&quot;, each by its series id and song id; a kept mark whose place the program no longer has is dropped on reading; <code>resetProgress()</code> clears the marks and puts the learner back at series 1's first group, keeping the instrument, the notation and every other setting; and the place's name the dropdown shows (<code>placeLabel</code>) moves into the store so the practice screen and the map name places alike. The progress screen (apps/trainer/src/app/progress.tsx) lists <code>programPlaces()</code> in order, the current place marked and each with its &quot;got it&quot; mark, a press on a place opening it on the practice screen as the dropdown does (its first group), and a Reset button that asks in place (Reset progress? with Reset and Cancel) before it clears. On the practice screen (apps/trainer/src/app/index.tsx) a Got it button on the strip marks the current place in the program, shown marked when it is, and the place dropdown shows each place's mark. Jest tests in the suite app-check cover the marks kept, read back and dropped, the reset, the map's places and marks, a press on series 12 opening it, Reset asking and then clearing, and Got it marking series 4 with the dropdown and the map showing it.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/c6016dfab8d619d6c8b23f327e97378bb56a2f68"><code>c6016dfab8d619d6c8b23f327e97378bb56a2f68</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Store marks</td><td><p>In apps/trainer/src/settings/settingsStore.ts add to Settings the places the learner has marked &quot;got it&quot; (<code>gotIt</code>, a list of { series, song } with song null for a series), defaulting to none, kept and read back with the rest; on reading, a mark whose place is not among <code>programPlaces()</code> (or a malformed one, or a duplicate) is dropped. Add <code>isGotIt(marks, place)</code> saying whether a place is marked, and on the store <code>resetProgress()</code>, which clears the marks and puts the learner at series 1's first group with no song (mode, à la carte parameters, instrument, notation's colours, speed, click, lead-in, song key and part kept). Move <code>placeLabel</code> (&quot;Series 12 · Two halves, two pitches&quot;, or &quot;Song · Frère Jacques&quot;) from apps/trainer/src/app/index.tsx into the store module, exported, and have index.tsx import it. Tests in apps/trainer/__tests__/settingsStore.test.ts: marks kept and read back; an unknown place's mark dropped on reading; <code>isGotIt</code>; <code>placeLabel</code> for a series and a song; reset clears the marks and the place and keeps the rest.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts</code></td><td>yes</td></tr>
+<tr><td>Practice got it</td><td><p>In apps/trainer/src/app/index.tsx put a Got it button on the strip in the program (not in à la carte, not while the scale card is open): a press marks the current place (series, and song if on one) in the stored settings, and the button shows marked (a check and selected state) when the place is; a press on a marked place leaves it marked. The place dropdown shows each marked place with a check beside its label. Tests in apps/trainer/__tests__/index.test.tsx: on series 4, Got it marks it, the button shows marked, and the dropdown shows series 4 marked and series 5 not.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Progress map</td><td><p>Make apps/trainer/src/app/progress.tsx the curriculum map: keep its heading and the current place in words, then list <code>programPlaces()</code> in order, each by <code>placeLabel</code>, the current place marked as current and each marked place with its &quot;got it&quot; check; a press on a place moves the learner there at its first group with its song (the song's key and part kept), as the dropdown does, and returns to the practice screen. Below the list a Reset button that asks in place (&quot;Reset progress?&quot; with Reset and Cancel) and, on Reset, calls <code>resetProgress()</code>; Cancel leaves everything. Tests in apps/trainer/__tests__/progress.test.tsx: the existing tests kept or updated; the map lists the program's places with series 4 marked when the store marks it and the current place marked; a press on series 12 makes series 12 the place at its first group; Reset asks, Cancel keeps the marks, and Reset then clears the marks and the place while the instrument stays.</p></td><td><span class="mono">apps/trainer/src/app/progress.tsx</span><br><span class="mono">apps/trainer/__tests__/progress.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/progress.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[20:54:00]</span> <span class="muted">run-started</span> session=064 mode=pull</div>
+<div class="line"><span class="at">[20:54:00]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[20:54:51]</span> <span class="muted">run-resumed</span> session=064 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[20:54:51]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[20:54:51]</span> <span class="muted">plan-accepted</span> steps=[&quot;store-marks&quot;,&quot;practice-got-it&quot;,&quot;progress-map&quot;]</div>
+<div class="line"><span class="at">[20:54:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[20:54:52]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=store-marks</div>
+<div class="line"><span class="at">[20:56:00]</span> <span class="muted">run-resumed</span> session=064 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:56:00]</span> <span class="muted">answer-taken</span> seq=2 step=store-marks status=done notes=Settings keep gotIt marks (dropped unless a program place, once, in program order); isGotIt, resetProgress and placeLabel (moved from index.tsx) in the store; tests added.</div>
+<div class="line"><span class="at">[20:56:00]</span> <span class="muted">check-started</span> step=store-marks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[20:56:04]</span> <span class="muted">check-ended</span> step=store-marks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[20:56:04]</span> <span class="muted">check-started</span> step=store-marks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;]</div>
+<div class="line"><span class="at">[20:56:14]</span> <span class="muted">check-ended</span> step=store-marks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;] outcome=<span class="good">passed</span> seconds=10</div>
+<div class="line"><span class="at">[20:56:15]</span> <span class="muted">report-accepted</span> seq=2 step=store-marks files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;] notes=Settings keep gotIt marks (dropped unless a program place, once, in program order); isGotIt, resetProgress and placeLabel (moved from index.tsx) in the store; tests added.</div>
+<div class="line"><span class="at">[20:56:15]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=practice-got-it</div>
+<div class="line"><span class="at">[20:58:03]</span> <span class="muted">run-resumed</span> session=064 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:58:03]</span> <span class="muted">answer-taken</span> seq=3 step=practice-got-it status=done notes=Got it chip on the program strip (hidden in a la carte and on the scale card) marks the current series or song and shows selected with a check; dropdown items show a check and checked state for marked places; strip wraps on a narrow window; tests added.</div>
+<div class="line"><span class="at">[20:58:03]</span> <span class="muted">check-started</span> step=practice-got-it argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[20:58:07]</span> <span class="muted">check-ended</span> step=practice-got-it argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[20:58:07]</span> <span class="muted">check-started</span> step=practice-got-it argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[20:58:58]</span> <span class="muted">check-ended</span> step=practice-got-it argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=51</div>
+<div class="line"><span class="at">[20:58:59]</span> <span class="muted">report-accepted</span> seq=3 step=practice-got-it files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Got it chip on the program strip (hidden in a la carte and on the scale card) marks the current series or song and shows selected with a check; dropdown items show a check and checked state for marked places; strip wraps on a narrow window; tests added.</div>
+<div class="line"><span class="at">[20:58:59]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=progress-map</div>
+<div class="line"><span class="at">[21:00:00]</span> <span class="muted">run-resumed</span> session=064 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:00:00]</span> <span class="muted">answer-taken</span> seq=4 step=progress-map status=done notes=Progress screen is the curriculum map: programPlaces by placeLabel, current place selected, got-it checks; a press opens the place at its first group (song key and part kept) and goes back; Reset progress asks in place (Reset/Cancel) before resetProgress(); tests added.</div>
+<div class="line"><span class="at">[21:00:00]</span> <span class="muted">check-started</span> step=progress-map argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:00:04]</span> <span class="muted">check-ended</span> step=progress-map argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[21:00:04]</span> <span class="muted">check-started</span> step=progress-map argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/progress.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:00:17]</span> <span class="muted">check-ended</span> step=progress-map argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/progress.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=13</div>
+<div class="line"><span class="at">[21:00:18]</span> <span class="muted">report-accepted</span> seq=4 step=progress-map files=[&quot;apps/trainer/src/app/progress.tsx&quot;,&quot;apps/trainer/__tests__/progress.test.tsx&quot;] notes=Progress screen is the curriculum map: programPlaces by placeLabel, current place selected, got-it checks; a press opens the place at its first group (song key and part kept) and goes back; Reset progress asks in place (Reset/Cancel) before resetProgress(); tests added.</div>
+<div class="line"><span class="at">[21:00:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:00:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:00:19]</span> <span class="muted">job-started</span> name=verification pid=17388 log=.dabbler/runs/s64/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:01:39]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s64/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:01:39]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:01:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:01:40]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[21:01:41]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=48660 log=.dabbler/runs/s64/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:01:50]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s64/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:01:51]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[21:01:51]</span> <span class="muted">job-started</span> name=run of record: app-check pid=38740 log=.dabbler/runs/s64/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:02:40]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s64/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:02:41]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[21:02:42]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=50204 log=.dabbler/runs/s64/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:03:16]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s64/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:03:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:03:17]</span> <span class="muted">committing</span> subject=Session 64: The curriculum map, with progress and reset (V8 S6)</div>
+<div class="line"><span class="at">[21:03:19]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:03:21]</span> <span class="muted">landed</span> commit=c6016dfab8d619d6c8b23f327e97378bb56a2f68</div>
+<div class="line"><span class="at">[21:03:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:03:21]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:03:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:03:22]</span> <span class="muted">job-started</span> name=close pid=21360 log=.dabbler/runs/s64/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:03:31]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s64/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:03:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:03:31]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/progress.test.tsx`, `router.canGoBack` is mocked to return `true` unconditionally, so the fallback navigation branch in `goTo` (`else router.replace('/')` in `apps/trainer/src/app/progress.tsx:29`) is not exercised. A test starting with `jest.mocked(router.canGoBack).mockReturnValueOnce(false)`, pressing `seriesPlace(12)` on `&lt;ProgressScreen /&gt;`, and asserting `expect(router.replace).toHaveBeenCalledWith('/')` (and `expect(router.back).not.toHaveBeenCalled()`) would pin the deep-link fallback path.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/app/progress.tsx:21-38`, the map highlights the active song row when `song !== null`, but the summary text above the map always formats `seriesGroups(series.id, 0, RANGE)` and `groupInWords(groups, group, series.id)` rather than the active song's title and bar range as `index.tsx:410-412` does.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>48s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>33s</td><td>218</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
