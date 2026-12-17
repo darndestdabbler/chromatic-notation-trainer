@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 021 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 021 transcript</h1>
+<p class="stamp">Rendered 2026-11-22T15:31:50.148Z by dabbler-ai-router 3.40.0 at a800f41c18237b1e26a8d5e1937bcfcddb6e0a8f.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-22T10:05:30.896-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 21: Real audio and Demo 3 (V2 S3)</h3>
+<ol><li>Register.</li><li>App: the <code>react-native-audio-api</code> implementation of <code>AudioPort</code> (Web Audio on iOS, Android and the web), its samples decoded when the exercise screen opens, and the player's pass scheduled on the audio clock — every note and click of the timeline started at its own time, the cursor still following by timers — replacing the <code>expo-audio</code> implementation, which goes with its tests. Jest tests (suite <code>app-check</code>) with the library mocked: each entry of a pass is started at its time, scaled by the speed, on the audio clock, at the rate that sets its pitch.</li><li>The development build: <code>expo-dev-client</code>, <code>eas.json</code> with a <code>development</code> profile, and the README saying how the operator builds and installs it (<code>eas build --profile development</code>, the operator's Expo account) and that the web still runs with <code>npx expo start --web</code>; Expo Go no longer runs the app. The <code>app-check</code> suite (<code>tsc --noEmit</code> and jest) passes with the new packages.</li><li>Add a dated *Demo 3* heading to <code>docs/planning/feedback.md</code>: the one screen against the mockup, in the training program and à la carte; the mandolin and the piano, series 1–3 with the key card, on the phone in the development build and on the web; the metronome, switched on in Settings, tight. Ask the operator to measure and write down the delay from a tap to its sound, and the drift of the metronome over a minute at 1x against a reference metronome, on both. The operator writes Demo 3's feedback under it before session 22.</li></ol>
+<h2>Work Plan</h2>
+<p>Replace the app's expo-audio implementation of AudioPort with one through react-native-audio-api (Web Audio on iOS, Android and the web), and schedule the player's sounds on the audio clock. AudioPort.play takes a delay in seconds (0 unless given) and starts the sample that long from now on the audio clock, at the rate that sets its pitch, returning a function that cancels it if it has not yet started; preload decodes each sample into a buffer, and the exercise screen preloads its instrument's bank and the click when it opens, as it does now. The new port keeps one AudioContext, sounds with the phone's silent switch on (as the expo-audio port did), and loads each bundled sample through its asset. soundBank's playNote and playClick pass the delay through. The exercise screen schedules every note and click of a pass on the audio clock when the pass starts, each at its entry's time (which the timeline already scales by the speed), while timers still dispatch the ticks that move the cursor; a new pass, a pause or leaving the screen cancels the sounds not yet started. The key card's scale is scheduled the same way. expo-audio, its port and its tests go. Jest tests (suite app-check) mock the library in the port's own tests and mock the port in the screen's. Then the development build: expo-dev-client, apps/trainer/eas.json with a development profile, and the README saying how the operator builds and installs it with their own Expo account (eas build --profile development), that the web still runs with npx expo start --web, and that Expo Go no longer runs the app. Last, a dated Demo 3 heading in docs/planning/feedback.md saying what the demo shows and asking the operator to measure tap-to-sound latency and the metronome's drift over a minute at 1x against a reference metronome, on the phone and on the web, with room for the operator's feedback before session 22.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/0f06520ad911c89eac4a76b65e257e150ef02ff4"><code>0f06520ad911c89eac4a76b65e257e150ef02ff4</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Audio api port</td><td><p>Install react-native-audio-api (and expo-asset if the sample loading needs it explicitly) in apps/trainer with <code>npx expo install</code>, and uninstall expo-audio. In apps/trainer/src/audio/AudioPort.ts, play(sample, rate, delay = 0) starts the sample delay seconds from now on the audio clock and returns a function that cancels it if it has not yet started; preload(samples) decodes each sample now so its first play sounds without delay. Add apps/trainer/src/audio/audioApiPort.ts: one AudioContext, made on first use; the audio session set to sound in silent mode (iOS playback category) once; each sample's buffer decoded once from its asset and kept; play makes a buffer source with playbackRate set to the rate, connects it to the destination and starts it at the context's currentTime plus the delay (a play before its sample is decoded starts once it is, at that time or at once if it has passed). Delete apps/trainer/src/audio/expoAudioPort.ts and apps/trainer/__tests__/expoAudioPort.test.ts. In apps/trainer/src/audio/soundBank.ts, playNote and playClick take the delay (0 unless given) and return the port's cancel. In apps/trainer/src/app/index.tsx the screen uses the new port: it preloads the bank and the click when it opens and for a new instrument; when a pass starts it plays every note and click of the timeline through the port at its entry's time as the delay, and timers only dispatch the ticks; the pass's cleanup clears the timers and cancels the sounds; the key card's scale is played the same way, each note at its start; a tap on a note still plays it at once. Jest tests (suite app-check): apps/trainer/__tests__/audioApiPort.test.ts with react-native-audio-api (and the asset loading) mocked: preload decodes each sample once and sets the silent-mode session once; play starts a buffer source of the sample's buffer at currentTime plus the delay with playbackRate the rate; cancel stops a source not yet started and leaves one already started; apps/trainer/__tests__/soundBank.test.ts updated for the delay; apps/trainer/__tests__/index.test.tsx mocking the new port: pressing play at 1x and at 0.5x plays every note and click of the pass at once, each with the delay of its time in the timeline at that speed (twice as long at 0.5x) and at the rate that sets its pitch (bankSample), the cursor still moving by timers; pause cancels the sounds of the pass; the existing tests that counted sounds by advancing timers are rewritten on the delays.</p></td><td><span class="mono">apps/trainer/package.json</span><br><span class="mono">package-lock.json</span><br><span class="mono">apps/trainer/app.json</span><br><span class="mono">apps/trainer/src/audio/AudioPort.ts</span><br><span class="mono">apps/trainer/src/audio/audioApiPort.ts</span><br><span class="mono">apps/trainer/src/audio/expoAudioPort.ts</span><br><span class="mono">apps/trainer/src/audio/soundBank.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/audioApiPort.test.ts</span><br><span class="mono">apps/trainer/__tests__/expoAudioPort.test.ts</span><br><span class="mono">apps/trainer/__tests__/soundBank.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Dev build</td><td><p>Install expo-dev-client in apps/trainer with <code>npx expo install expo-dev-client</code>. Add apps/trainer/eas.json with a development profile (developmentClient true, distribution internal) and nothing else beyond the cli block EAS expects. In README.md, replace the Expo Go instructions: the app needs a development build since it plays through react-native-audio-api; the operator builds it once from apps/trainer with their own Expo account (<code>npx eas-cli login</code>, <code>npx eas-cli init</code> the first time, then <code>npx eas-cli build --profile development --platform ios</code> or <code>android</code>), installs it on the phone from the link EAS gives, and then runs <code>npx expo start</code> and opens the app in the development build; the web still runs with <code>npx expo start --web</code>; Expo Go no longer runs the app. Bring the README's status line up to date. The app-check suite (tsc --noEmit and jest) passes with the new packages.</p></td><td><span class="mono">apps/trainer/package.json</span><br><span class="mono">package-lock.json</span><br><span class="mono">apps/trainer/eas.json</span><br><span class="mono">README.md</span></td><td><code>node -e const e=require('./apps/trainer/eas.json');if(!e.build||!e.build.development||e.build.development.developmentClient!==true)process.exit(1)</code><br><code>git grep -q eas-cli build --profile development -- README.md</code><br><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Demo 3</td><td><p>Add a dated '## Demo 3 (2026-11-22)' heading to the end of docs/planning/feedback.md saying what Demo 3 shows: the one screen against the mockup (docs/planning/mockups/one-screen.svg), in the training program and à la carte; the mandolin and the piano, series 1–3 with the key card, on the phone in the development build and on the web; the metronome, switched on in Settings, tight. Ask the operator to measure and write down, on the phone and on the web, the delay from a tap on a note to its sound, and the drift of the metronome over a minute at 1x against a reference metronome; and to write Demo 3's feedback under the heading before session 22. Leave the places for the measurements and the feedback empty for the operator.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>git grep -q -E ^## Demo 3 \(2026-11-22\) -- docs/planning/feedback.md</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No measurement of latency or drift by this session: the operator measures both on the phone and the web and writes them under Demo 3.</li><li>No running of eas build and no Expo account setup: the operator builds and installs the development build with their own account.</li><li>No change to the player's state machine or timeline (exercisePlayer.ts): the cursor still follows by timers, only the sounds move to the audio clock.</li><li>No new sound banks, instruments, series or screens, and no change to the one screen's layout.</li><li>No production or store build profiles, TestFlight or Play submission: the development profile only.</li><li>No writing of Demo 3's feedback and no plan for V3: the operator writes the feedback, and session 22 writes V3's sessions from it.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:05:30]</span> <span class="muted">run-started</span> session=021 mode=pull</div>
+<div class="line"><span class="at">[15:05:31]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:08:57]</span> <span class="muted">run-resumed</span> session=021 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:08:57]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[15:08:57]</span> <span class="muted">plan-accepted</span> steps=[&quot;audio-api-port&quot;,&quot;dev-build&quot;,&quot;demo-3&quot;] non_goals=6</div>
+<div class="line"><span class="at">[15:09:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:09:09]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=audio-api-port</div>
+<div class="line"><span class="at">[15:16:39]</span> <span class="muted">run-resumed</span> session=021 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:16:39]</span> <span class="muted">answer-taken</span> seq=2 step=audio-api-port status=done notes=react-native-audio-api port: play(sample, rate, delay) starts on the audio clock and returns a cancel; the screen schedules each pass's sounds at once, timers move the cursor; expo-audio removed; expo-asset added for the web's sample URLs</div>
+<div class="line"><span class="at">[15:16:45]</span> <span class="muted">check-started</span> step=audio-api-port argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[15:17:36]</span> <span class="muted">check-ended</span> step=audio-api-port argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=51</div>
+<div class="line"><span class="at">[15:17:42]</span> <span class="muted">report-accepted</span> seq=2 step=audio-api-port files=[&quot;apps/trainer/package.json&quot;,&quot;package-lock.json&quot;,&quot;apps/trainer/app.json&quot;,&quot;apps/trainer/src/audio/AudioPort.ts&quot;,&quot;apps/trainer/src/audio/audioApiPort.ts&quot;,&quot;apps/trainer/src/audio/expoAudioPort.ts&quot;,&quot;apps/trainer/src/audio/soundBank.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/audioApiPort.test.ts&quot;,&quot;apps/trainer/__tests__/expoAudioPort.test.ts&quot;,&quot;apps/trainer/__tests__/soundBank.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=react-native-audio-api port: play(sample, rate, delay) starts on the audio clock and returns a cancel; the screen schedules each pass's sounds at once, timers move the cursor; expo-audio removed; expo-asset added for the web's sample URLs</div>
+<div class="line"><span class="at">[15:17:42]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=dev-build</div>
+<div class="line"><span class="at">[15:19:23]</span> <span class="muted">run-resumed</span> session=021 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:19:23]</span> <span class="muted">answer-taken</span> seq=3 step=dev-build status=done notes=expo-dev-client installed; eas.json with the development profile; README says how to build and install the development build with the operator's Expo account, that the web runs with npx expo start --web and that Expo Go no longer runs the app; status line updated</div>
+<div class="line"><span class="at">[15:19:26]</span> <span class="muted">check-started</span> step=dev-build argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const e=require('./apps/trainer/eas.json');if(!e.build||!e.build.development||e.build.development.developmentClient!==true)process.exit(1)&quot;]</div>
+<div class="line"><span class="at">[15:19:29]</span> <span class="muted">check-ended</span> step=dev-build argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const e=require('./apps/trainer/eas.json');if(!e.build||!e.build.development||e.build.development.developmentClient!==true)process.exit(1)&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[15:19:29]</span> <span class="muted">check-started</span> step=dev-build argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;eas-cli build --profile development&quot;,&quot;--&quot;,&quot;README.md&quot;]</div>
+<div class="line"><span class="at">[15:19:35]</span> <span class="muted">check-ended</span> step=dev-build argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;eas-cli build --profile development&quot;,&quot;--&quot;,&quot;README.md&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[15:19:35]</span> <span class="muted">check-started</span> step=dev-build argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[15:20:21]</span> <span class="muted">check-ended</span> step=dev-build argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=47</div>
+<div class="line"><span class="at">[15:20:25]</span> <span class="muted">report-accepted</span> seq=3 step=dev-build files=[&quot;apps/trainer/package.json&quot;,&quot;package-lock.json&quot;,&quot;apps/trainer/eas.json&quot;,&quot;README.md&quot;] notes=expo-dev-client installed; eas.json with the development profile; README says how to build and install the development build with the operator's Expo account, that the web runs with npx expo start --web and that Expo Go no longer runs the app; status line updated</div>
+<div class="line"><span class="at">[15:20:25]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=demo-3</div>
+<div class="line"><span class="at">[15:21:06]</span> <span class="muted">run-resumed</span> session=021 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:21:06]</span> <span class="muted">answer-taken</span> seq=4 step=demo-3 status=done notes=Demo 3 heading: how to run it, what to look at and listen for, a table for the operator's tap-to-sound and metronome-drift measurements on phone and web, and an empty place for the feedback before session 22</div>
+<div class="line"><span class="at">[15:21:10]</span> <span class="muted">check-started</span> step=demo-3 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;-E&quot;,&quot;^## Demo 3 \\(2026-11-22\\)&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;]</div>
+<div class="line"><span class="at">[15:21:15]</span> <span class="muted">check-ended</span> step=demo-3 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;-E&quot;,&quot;^## Demo 3 \\(2026-11-22\\)&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;] outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[15:21:18]</span> <span class="muted">report-accepted</span> seq=4 step=demo-3 files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 3 heading: how to run it, what to look at and listen for, a table for the operator's tap-to-sound and metronome-drift measurements on phone and web, and an empty place for the feedback before session 22</div>
+<div class="line"><span class="at">[15:21:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:21:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:21:24]</span> <span class="muted">job-started</span> name=verification pid=64452 log=.dabbler/runs/s21/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:23:08]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s21/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:23:08]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[15:23:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[15:23:08]</span> <span class="muted">instruction-issued</span> seq=5 kind=rejection reasons=2</div>
+<div class="line"><span class="at">[15:23:40]</span> <span class="muted">run-resumed</span> session=021 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[15:23:40]</span> <span class="muted">answer-taken</span> seq=5 round=1 dispositions=2</div>
+<div class="line"><span class="at">[15:23:40]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[0,1] reject=[] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[15:23:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[15:23:40]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[15:25:55]</span> <span class="muted">run-resumed</span> session=021 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[15:25:55]</span> <span class="muted">answer-taken</span> seq=6 step=fix-round-1 status=done notes=[0] the screen pauses on blur (useFocusEffect), cancelling the pass's sounds, tested by blurring the mounted screen; [1] the port reads the clock once a task, so a pass's plays share one origin, tested with the clock moved between two plays</div>
+<div class="line"><span class="at">[15:25:57]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=audio-api-port</div>
+<div class="line"><span class="at">[15:26:42]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=audio-api-port outcome=<span class="good">passed</span> seconds=45</div>
+<div class="line"><span class="at">[15:26:42]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const e=require('./apps/trainer/eas.json');if(!e.build||!e.build.development||e.build.development.developmentClient!==true)process.exit(1)&quot;] owner=dev-build</div>
+<div class="line"><span class="at">[15:26:46]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const e=require('./apps/trainer/eas.json');if(!e.build||!e.build.development||e.build.development.developmentClient!==true)process.exit(1)&quot;] owner=dev-build outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[15:26:46]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;eas-cli build --profile development&quot;,&quot;--&quot;,&quot;README.md&quot;] owner=dev-build</div>
+<div class="line"><span class="at">[15:26:48]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;eas-cli build --profile development&quot;,&quot;--&quot;,&quot;README.md&quot;] owner=dev-build outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[15:26:48]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=dev-build</div>
+<div class="line"><span class="at">[15:27:33]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=dev-build outcome=<span class="good">passed</span> seconds=44</div>
+<div class="line"><span class="at">[15:27:33]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;-E&quot;,&quot;^## Demo 3 \\(2026-11-22\\)&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;] owner=demo-3</div>
+<div class="line"><span class="at">[15:27:37]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;-E&quot;,&quot;^## Demo 3 \\(2026-11-22\\)&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;] owner=demo-3 outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[15:27:39]</span> <span class="muted">report-accepted</span> seq=6 step=fix-round-1 files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/audio/audioApiPort.ts&quot;,&quot;apps/trainer/src/audio/AudioPort.ts&quot;,&quot;apps/trainer/__tests__/audioApiPort.test.ts&quot;] notes=[0] the screen pauses on blur (useFocusEffect), cancelling the pass's sounds, tested by blurring the mounted screen; [1] the port reads the clock once a task, so a pass's plays share one origin, tested with the clock moved between two plays</div>
+<div class="line"><span class="at">[15:27:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:27:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:27:41]</span> <span class="muted">job-started</span> name=verification pid=52788 log=.dabbler/runs/s21/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:28:57]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s21/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:28:57]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[15:28:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[15:28:59]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[15:29:01]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=30420 log=.dabbler/runs/s21/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[15:29:25]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s21/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[15:29:27]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[15:29:28]</span> <span class="muted">job-started</span> name=run of record: app-check pid=45228 log=.dabbler/runs/s21/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:30:00]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s21/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:30:05]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[15:30:06]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=17704 log=.dabbler/runs/s21/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[15:30:21]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s21/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[15:30:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[15:30:32]</span> <span class="muted">committing</span> subject=Session 21: Real audio and Demo 3 (V2 S3)</div>
+<div class="line"><span class="at">[15:30:40]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[15:30:49]</span> <span class="muted">landed</span> commit=0f06520ad911c89eac4a76b65e257e150ef02ff4</div>
+<div class="line"><span class="at">[15:30:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[15:30:51]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[15:30:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[15:30:55]</span> <span class="muted">job-started</span> name=close pid=49972 log=.dabbler/runs/s21/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:31:50]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s21/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:31:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[15:31:50]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Navigating away does not cancel the scheduled pass.</td><td>fixed — [0] the screen pauses on blur (useFocusEffect), cancelling the pass's sounds, tested by blurring the mounted screen; [1] the port reads the clock once a task, so a pass's plays share one origin, tested with the clock moved between two plays — (apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx, apps/trainer/src/audio/audioApiPort.ts, apps/trainer/src/audio/AudioPort.ts, apps/trainer/__tests__/audioApiPort.test.ts)</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** Pass entries do not share a single audio-clock origin: each `play()` reads `currentTime` separately. With preloaded buffers and a mock clock that advances between two calls for a note and click both due at four seconds, assert that both sources start at the same absolute time; today their start times differ by the clock advance. The existing port mock keeps `currentTime` fixed and cannot distinguish these behaviors.</td><td>fixed — [0] the screen pauses on blur (useFocusEffect), cancelling the pass's sounds, tested by blurring the mounted screen; [1] the port reads the clock once a task, so a pass's plays share one origin, tested with the clock moved between two plays — (apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx, apps/trainer/src/audio/audioApiPort.ts, apps/trainer/src/audio/AudioPort.ts, apps/trainer/__tests__/audioApiPort.test.ts)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Blur test:** With a key-card scale scheduled, blur the screen and return. Assert that its pending sounds and timers are cancelled and playback is paused. The visible test exercises only a pass. Its post-blur `play` assertion also does not prove timers were cleared, because cursor timers do not call `play`.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Clock origin:** Round 1 demanded a shared origin for entries in a pass. The remediation shares it across *all* plays in one task: if the clock advances from 10 to 10.5 between two independent calls with a one-second delay, the second is scheduled for 11 rather than 11.5. An explicit batch origin would distinguish those calls.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>17s</td><td>156</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>21s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>9</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
