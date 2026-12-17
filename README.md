@@ -87,8 +87,7 @@ date.
 
 | Slice | What it brings |
 |---|---|
-| V13 | The NoteComb, *Touch*'s instrument: thirty real-pitch hexagons in five rows, F♯3–B5, on the pack's staff, played in *Strike* or *Pluck/Strum*; Kite 4-369 without its ledger; the lines beyond the staff, joined in the score; and the presentation mode while playing; ending with Demo 14. |
-| V14 | The fixes and the screen's redesign from Demo 14, then two more instruments, the ukulele and the soprano recorder: four in all, with the piano and the mandolin. The trainer does not set out to cover every instrument. |
+| V14 | Demo 14's fixes: the NoteComb's staff drawn whole and the songs placed on the staff, their melody alone; *Pluck/Strum* plucking while playing, with a strum down and up; the new top line, chips line and settings tabs, and presentation mode's own exit; stems and line thickness by the pack; the rhythm graph removed. Then two more instruments, the ukulele and the soprano recorder: four in all, with the piano and the mandolin, for the trainer does not set out to cover every instrument; ending with Demo 15. |
 | V15 | Program files a teacher writes and a student opens from a file or a link. |
 | V16 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
 

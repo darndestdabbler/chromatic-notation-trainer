@@ -1952,3 +1952,112 @@ while a passage plays, a tap then choosing nothing, and chords are chosen
 when stopped; and every layout change is mocked up and approved before it
 is built, as session 110's presentation mode was.
 
+## Demo 15 (2026-12-17)
+
+V14, Demo 14's fixes and two more instruments: sessions 113–122 together.
+The NoteComb draws every line group it reaches whole, the bottom group's
+lowest line (Oval-3-3579's lowest two) no longer cut; a song is its
+melody alone, with no *Part* chip, moved by the whole octaves that put the
+most of its notes on the staff of the chosen pack (113). *Pluck/Strum*
+plucks while a passage plays, a tap then choosing nothing, and chooses
+chords only when stopped; a chord pulled down the screen strums lowest
+first, pulled up highest first, sideways lowest first; Touch's buttons
+have three settings, **All**, **In the key** and **Next note marked**,
+*In the key* dimming the notes outside the key in Listen, in Your turn and
+stopped; and the Metronome is heard in Fixed rhythm (114). The web's
+*Cannot decode audio data* error is mended, a sample that will not decode
+leaving its notes silent; and the rhythm graph is gone from every screen,
+the count-in's digit kept (115). The top line is the app's icon, the
+series' dropdown in the description's place and a **Listen/Your turn**
+toggle (an ear and a hand) that changes the pass without pausing; the
+chips line is the gear, the instrument chip, a song's *Key*, **Got it** as
+a check mark from light grey to blue-green, and the Metronome, fading
+under an ellipsis on the right while it scrolls; presentation mode's one
+line holds its exit, Passes, Back, Play/Pause and Next, with the toggle,
+pause staying in it and only the exit leaving it; and the score is centred
+between the chips line and the instrument (116). The gear opens the
+settings popup in large tabs, **General**, **Series**, **Progress** and
+**About**, each its groups of option buttons between rules, a choice
+shown chosen with the popup still open, closed by its ✕ or a tap outside;
+the app's icon opens it on **About**; and the launcher icon, splash and
+favicon are the operator's drawing (117). Every pull plucks, the NoteComb
+keeping its touch from the screen's scroll, and the piano in *Strike* is
+its sample alone again, session 115's held tone removed (118). Each
+pack's stems are as long as rule 3 makes them, 3-48 7.03, 3-3579 5.99,
+Oval-4-369 7.95 and Kite 6.99 semitones past the head (119), and every
+pack's lines are equally thick in semitones, as Kite's are: stems 0.39,
+staff lines 0.3, ledger lines 0.6, beams 1.44 and bar lines 0.57 (120).
+The **Ukulele**, on the mandolin's fretboard in its re-entrant tuning G4
+C4 E4 A4, with its own sound bank (121); and the soprano recorder,
+**Recorder** in the list, in Baroque fingering, written C4–D6 and sounding
+an octave up, its holes drawn along the strip in both orientations, the
+first instrument whose note is held for its written length, a looped
+sample to the end of a whole note; and the instrument list, **Touch**,
+**Mandolin**, **Piano**, **Recorder**, **Ukulele** (122).
+
+**Run it.** From the repository's root:
+
+- on the operator's Samsung: `npm run phone`, the phone attached by USB,
+  then open the app in Demo 11's development build and choose
+  `http://localhost:8081`. The build still serves this demo's JavaScript,
+  sounds and pictures; `apps/trainer/app.json` changed in session 117 for
+  the launcher icon and the splash only, which show in a new development
+  build and not in Demo 11's, so the phone's launcher still shows Expo's
+  icon;
+- in a browser: `npm run web`. The NoteComb is played with two thumbs at
+  once, so on the web it needs a touch screen; with a mouse alone its
+  tests are *Did not test*.
+
+**Look at and listen for.** On the phone in portrait, unless a test says
+otherwise. Every test of the form begins with how to set the app up: the
+**gear**, first on the chips line, opens the **Settings** popup on its
+tabs. **General** holds **Instrument** (**Touch**, **Mandolin**,
+**Piano**, **Recorder**, **Ukulele**), and with Touch chosen **Touch's
+face**, **Touch plays** (**Strike**, **Pluck/Strum**), **Touch's
+buttons** (**All**, **In the key**, **Next note marked**) and **Touch's
+rhythm** (**Fixed rhythm**, **Adaptive rhythm**); then **Speed**,
+**Lead-in**, **Palette** and **Notation pack**, whose button opens the pack
+screen (*Use Kite 4-369*, *Use Oval-4-369*, *Use Oval-3-3579*, *Use
+Oval-3-48*). **Series** holds **Practise** and **Place**, the series and
+the songs (*Song · Frère Jacques*, *Song · Mary Had a Little Lamb*, *Song ·
+Yankee Doodle*, *Song · Ode to Joy*); the series' dropdown on the top line
+opens the same list. The instrument chip (*Piano ▾*, read aloud as
+*Instrument: Piano*) opens the instrument list too.
+
+- **The NoteComb and the songs**: the line groups whole in each pack; each
+  song in each key on the staff, its melody alone.
+- **Pluck/Strum and the buttons**: plucking while playing and strumming
+  when stopped; a strum down and up; the buttons' three settings, *In the
+  key* in every pass; every pull plucking, down, up and sideways, while
+  playing and stopped.
+- **Sound**: the Metronome in Fixed rhythm; the piano in *Strike* its
+  sample alone; no decode error on the web.
+- **The screen**: the top line and the toggle not pausing; the chips line
+  and its scroll's mark; *Got it*'s check; the About popup; presentation
+  mode's media icons, pause and exit; the score centred; the settings
+  popup's tabs and groups, staying open.
+- **The notation**: the stems and the lines' thickness in each pack; no
+  rhythm graph anywhere.
+- **The instruments**: one exercise on the ukulele and one on the
+  recorder, each picture against the real instrument where one is at hand,
+  in landscape and in portrait; a whole note held on the recorder; the
+  instrument list.
+
+**Measure**: **tap to sound** in *Strike* and **touch to sound** in
+*Pluck/Strum*, each read from the **About** tab (the gear, **About**,
+*Tap to sound: … ms*, the average of the last ten notes) after ten notes
+played in that mode, in Pluck/Strum the figure starting when the pull is
+taken; and **drift** (with the **Metronome** on, over one minute at 1x,
+how far the clicks drift from a reference metronome started with them) on
+the phone and on the web. None of them has been measured since Demo 10.
+
+**Feedback, through the Form App.** Demo 15's tests, measurements and
+closing questions (the stems and the lines' thickness; the instrument
+list; the change that matters most; anything else) are in
+[`feedback/demo-15.form.json`](feedback/demo-15.form.json), the only form
+of this demo. Open <https://formapp.darndestdabbler.org/>, press **Choose a
+Form File**, pick the file, fill it in (saving and reopening as needed),
+press **Mark Feedback as Complete**, and save the completed copy over the
+form in the repository, or say where it was saved, before session 124,
+which reads it and writes its summary under this heading.
+
