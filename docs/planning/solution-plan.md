@@ -401,8 +401,8 @@ Each later slice ends the same way, with a plan session writing the next.
 | V11 The guiano for two thumbs (the PitchOct) | 8 (86–93), then plan session 94 | the two rows of six for two thumbs (the hollow loop built in session 86 and dropped), four octave strings, mirrored so each thumb has its own; piano mode by default, the strings setting the octave, guitar mode and guitar chords; a lockout of the touches a thumb cannot be making; the hint on the note, the pass's words a toggle; assistance as two settings, the buttons' and the octave's; adaptive rhythm, which waits for the right note | 12: the two rows on the phone, the modes, the assistance and adaptive rhythm |
 | V12 The PitchOct's fixes and its real staff | 6 (95–100), then plan session 101 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94); the pack's own line settings drawn, and the Real Staff PitchOct, its hexagons on one staff of the pack (the operator's consultation of 2026-12-08) | 13: the fixes and the real staff, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
 | V13 The NoteComb | 10 (102–111), then plan session 112 | one command to start the app on the phone (102); thirty real-pitch hexagons in five rows, F♯3–B5, on the pack's staff, struck or pulled, the PitchOct removed; Touch's own range and the songs fitted to it; Kite 4-369 without its ledger; the lines beyond the staff, joined in the score; presentation mode while playing (the operator's consultations of 2026-12-10 to 2026-12-13) | 14: the NoteComb, its modes, the songs and the lines beyond the staff |
-| V14 Demo 14's fixes and the instruments | 12 (113–124), then plan session 125 | the NoteComb's line groups whole, a song its melody alone placed for the most notes on the staff, Pluck while playing, a strum down and up, the buttons simpler, the Metronome heard, a held note sustained, the web's decode error, the rhythm graph removed (from Demo 14's feedback); from mock-ups approved first, the top line, the chips line and presentation mode, the settings popup in tabs and stems by the pack; then strings, brass, woodwinds, bells and their banks, each with JSON, coverage test and a method-book check, each picture laid out for the landscape strip and the portrait screen | 15: the fixes and the screen, then one exercise on three borrowed instruments |
-| V15 Teacher program files | about 2 | a program file (named series of the generator's parameter sets, and the pass settings) a student opens from a file or a link, validated by the core, progress kept per program on the device | 16: a teacher's program opened on the phone and the web |
+| V14 Demo 14's fixes and the instruments | 11 (113–123), then plan session 124 | the NoteComb's line groups whole, a song its melody alone placed for the most notes on the staff, Pluck while playing, a strum down and up, the buttons simpler, the Metronome heard, the web's decode error, the rhythm graph removed (from Demo 14's feedback); every pull plucking and the piano its sample alone (the operator's report of 2026-12-15); from mock-ups approved first, the top line, the chips line and presentation mode, the settings popup in tabs, stems by the pack and every line equally thick in semitones; then the ukulele and the soprano recorder with their banks, each with JSON, coverage test and a method-book check, each picture laid out for the landscape strip and the portrait screen, and the instrument list of four with Touch (the operator's consultation of 2026-12-14) | 15: the fixes and the screen, then one exercise on the ukulele and on the recorder |
+| V15 Demo 15's fixes and teacher program files | 5 (125–129), then plan session 130 | from mock-ups approved first, the Play Area (the score or bars, a margin and the instrument as one block, centred), the About tab as bullet points and à la carte's first label; the recorder's sound, the piano in Strike and the web's Tape warning (from Demo 15's feedback); a program file (named series of the generator's parameter sets, and the pass settings) validated by the core, a student opening it from a file or a link, as mocked up and approved, progress kept per program on the device | 16: the Play Area and the fixes, then a teacher's program opened on the phone and the web |
 | V16 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
 **Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
@@ -412,8 +412,9 @@ notations (1.2.0, proposed there) and may follow V7 if that lands early.
 V10 follows V9. V11, the guiano for two thumbs, follows V10. V12, the
 PitchOct's fixes, follows V11. V13, the NoteComb, follows V12. V14,
 Demo 14's fixes and the instruments, follows V13, and V10's landscape
-strip is what its pictures are laid out for. V15 follows V8, whose
-curriculum and progress it builds on. V16 is last. Until V9, nothing is needed from the sibling
+strip is what its pictures are laid out for. V15, Demo 15's fixes and
+the teacher program files, follows V14; the program files build on V8's
+curriculum and progress. V16 is last. Until V9, nothing is needed from the sibling
 repositories beyond the Configurator's fixtures (copied by a script that
 records the pinned ref) and the engine checkout for `core-oracle`. Pins:
 the Configurator ref that carries session 85, engine `v1.2.0`, or their
@@ -2074,6 +2075,67 @@ because a beam follows the notes' slope; those rules would make that
 variation deliberate. LilyPond applies many of them in the engine. The
 trainer's aim for now is notation that never looks bad or unclear to a
 musician, not a complete engraving system.
+
+### Demo 15's feedback (2026-12-17, session 124)
+
+Demo 15's form (`docs/planning/feedback/demo-15.form.json`) came back
+submitted, tested on the phone and the web; its summary is under Demo
+15's heading in `feedback.md`. V14 holds: the NoteComb's line groups
+whole, the songs on the staff as their melody alone, Pluck/Strum and the
+strum down and up, the buttons' three settings, every pull plucking, the
+Metronome in Fixed rhythm, the screen's redesign (the chips line, *Got
+it*, presentation mode, the score centred), the settings popup in tabs,
+the stems and the lines' thickness, the ukulele and the instrument list.
+What the form asks is in the sound, in one warning on the web, and in
+where the instrument sits in presentation mode.
+
+**Decided by the operator in this session (2026-12-17).**
+
+- **The Play Area.** The app measures the vertical space the score or
+  bars need and the space the instrument needs, with a margin between
+  them; the three together are the Play Area, one block. The margin is at
+  most a maximum, 100 or 200 px, which the mock-ups decide, and at least
+  about 20 px (the operator's note on test 19). In presentation mode,
+  where the screen holds the whole Play Area it is centred vertically;
+  where it does not, the margin shrinks until it fits. Whether the
+  stopped screen takes the same Play Area under its chips line is the
+  mock-ups' question. Like every layout change, it is mocked up and
+  approved before it is built.
+
+**Kept, as the form answered:** the Listen/Your turn toggle starting the
+music again (test 10, "I think that it's OK"); the stems and the lines'
+thickness; the instrument list.
+
+**Noted, with no change asked:** the operator relies on the NoteComb's
+colours, hollowness and Kite's shapes more than on the staff position,
+"good and bad in a way".
+
+**What changes, each with the session that does it.**
+
+- From mock-ups approved first: the Play Area; the About tab as a few
+  bullet points from the operator's draft, with a link to the trainer's
+  site, `notationtrainer.darndestdabbler.org`, whose guide pages V16
+  writes, and *Tap to sound* kept; and à la carte's dropdown showing its
+  exercise, the chromatic scale by default, in place of the pack's name
+  (125).
+- The recorder's sound, played far too slowly and garbled; the piano in
+  *Strike* made the Piano's own note; and the web's warning, *Cannot
+  update a component while rendering a different component (`Tape`)*, an
+  Animated value set while the tape renders (126).
+- The teacher program file in the core, validated, with how a teacher
+  writes one, and the mock-ups of opening one (127); a program opened from
+  a file or a link, fetched and cached as a pack is, its series in the
+  dropdown and the Series tab, and progress kept per program, as approved
+  (128).
+- Demo 16 (129) and V16's plan session (130).
+
+V15 is sessions 125–130, Demo 15's fixes before the program files; the
+release stays V16.
+
+**Latency and drift:** nothing measured, again. Tap to sound in Strike,
+touch to sound in Pluck/Strum, and drift on the phone and on the web were
+left blank, as they have been since Demo 10; Demo 16's form asks for them
+once more.
 
 ## Open points for the operator
 

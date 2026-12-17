@@ -4012,6 +4012,187 @@ fretboard the mandolin has.
    out of *Later slices*. A form left blank is recorded as blank and
    changes nothing. This session writes the plan and nothing else.
 
+### Session 125: The Play Area, the About tab and à la carte's first label (V15 S1, from Demo 15's feedback)
+
+Demo 15's test 19, whose notes are about presentation mode: the
+instrument sits at the screen's bottom, and the operator would have it
+just under the music, for every instrument. The operator's answer in
+session 124 (2026-12-17) is the **Play Area**: the score or bars, a
+margin and the instrument measured as one block, the margin at most a
+maximum (100 or 200 px) and shrinking until the block fits, the block
+centred vertically. Test 13: About as a few bullet points and a link.
+And the closing note: before anything plays, à la carte's dropdown shows
+the pack's name, where the operator would have it start on the chromatic
+scale. Each is a layout change, so each is mocked up and approved before
+it is built.
+
+1. Register.
+2. Mock-ups first, for the operator's approval before any code, in
+   `docs/planning/mockups/` with a form,
+   `docs/planning/feedback/session-125-mockups.form.json`, valid against
+   the Form App's `schemas/form-schema.json`, as session 116's was: on a
+   360 by 640 phone in portrait with the piano, the recorder and Touch,
+   and in landscape with the piano. Presentation mode's Play Area: the
+   score or bars, the margin and the instrument as one block, centred
+   vertically, with a maximum margin of 100 px and of 200 px side by
+   side, the least margin about 20 px, and how the margin shrinks on a
+   screen too short for the whole block. The stopped screen with and
+   without the same Play Area under its chips line, for the operator to
+   choose. The About tab as bullet points from the operator's draft (for
+   learning a chromatic notation: it plays selected bars and songs, gives
+   progressively harder exercises, and in Adaptive rhythm waits for the
+   right note; for playing along: an on-board instrument that looks like
+   the notes, fingering shown for some instruments, and Strike, Pluck and
+   Strum), with a link to `https://notationtrainer.darndestdabbler.org/`
+   for instructions, *Tap to sound* kept. And à la carte's dropdown
+   showing its exercise, the chromatic scale by default, in place of the
+   pack's name. The operator fills the form in and saves it before step
+   3; the step's notes say so. Tests: a mechanical check that the
+   mock-ups and the form are there and the form parses.
+3. The Play Area built as approved, its measure in
+   `src/layout/fitMeasure.ts` beside the score's (or in a file of its own
+   named for it, with its test file): the space the score or bars need
+   and the instrument's, the margin at its maximum where the block fits
+   and shrunk where it does not, never under the least, the block centred.
+   Jest tests in `__tests__/fitMeasure.test.ts` and
+   `__tests__/index.test.tsx` (suite `app-check`): the margin at its
+   maximum on a tall screen and shrunk on a short one; the block centred
+   in presentation mode with each instrument, the piano, the mandolin,
+   the ukulele, the recorder and Touch; the portrait screen still fitting
+   360 by 640; on the stopped screen as the form chose.
+4. The About tab's bullets and link, and à la carte's first label, as
+   approved. Jest tests in `__tests__/about.test.tsx` and
+   `__tests__/index.test.tsx` (suite `app-check`): the bullets and the
+   link shown, *Tap to sound* after taps; à la carte's dropdown reading
+   its exercise, the chromatic scale by default, and no pack's name.
+
+### Session 126: The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback)
+
+Demo 15's test 20: "Something is really wrong with the recorder. It
+played way too slowly and sounded garbled." Its whole note (test 21) was
+not tested. Test 8: "Strike doesn't sound like a piano. It is still off",
+after session 118 removed the held tone. Test 9: on the web, while Frère
+Jacques plays, React's *Cannot update a component (`ForwardRef`) while
+rendering a different component (`Tape`)*: `src/layout/Tape.tsx` sets
+its Animated value while it renders.
+
+1. Register.
+2. The recorder's sound found and fixed: whatever makes it slow and
+   garbled (the looped sample's rate, its loop points against the
+   sample's own length, or its octave), the step's notes saying which,
+   with a whole note at 0.25x still sounding steadily to its end. Tests:
+   Jest tests in `__tests__/soundBank.test.ts` and
+   `__tests__/audioApiPort.test.ts` (suite `app-check`): the recorder's
+   note at its written length and its own pitch an octave up, its loop
+   inside its sample; and `node tools/build-bank.mjs --check --instrument
+   recorder` if its bank is rebuilt.
+3. The piano in *Strike* made the Piano's own note: the same sample, the
+   same start and the same fade as the Piano instrument plays it, the
+   difference found and named in the step's notes. Jest tests in
+   `__tests__/noteCombTouches.test.ts` or `__tests__/exercisePlayer.test.ts`
+   (suite `app-check`): a hexagon struck plays the piano's note exactly as
+   a key of the Piano does, held or released.
+4. The web's warning: the Animated value moved out of `Tape`'s render
+   into an effect, so no component is updated while the tape renders.
+   Jest test in `__tests__/Tape.test.tsx` (suite `app-check`): a song's
+   tape rendered and moved past the playhead logs no *Cannot update a
+   component* error, its strip still where the playhead puts it.
+
+### Session 127: The teacher's program file (V15 S3, from Demo 3's feedback)
+
+The teacher program files, as Sol and Argon advised and the operator
+chose after Demo 3: a program file holds a title, named series whose
+steps are the generator's parameter sets, and the pass settings of the
+practice recipe, validated by the core. No account, no student names in
+the file, no editor in the app. How a student opens one is a layout
+change, so it is mocked up here and built in session 128.
+
+1. Register.
+2. Core `packages/core/src/curriculum/program.ts`: the program file read
+   and validated, each fault named (a missing title, a series with no
+   steps, a parameter set the generator refuses, a pass it does not
+   know), its series given in the shape `curriculum.ts` gives the
+   built-in ones; and `docs/program-files.md`, how a teacher writes one,
+   with an example program file beside it. Tests in
+   `packages/core/test/curriculum/program.test.ts` (suite `core-unit`):
+   the built-in program read as a program file gives the same series; the
+   example read; each fault refused with its name; and the oracle over
+   the example's series (suite `core-oracle`).
+3. Mock-ups first, for the operator's approval before any code, in
+   `docs/planning/mockups/` with a form,
+   `docs/planning/feedback/session-127-mockups.form.json`, valid against
+   the Form App's `schemas/form-schema.json`: where a program is opened
+   (from a file, from a link) on the settings popup's Series tab; how its
+   series show in the series' dropdown and on the Series tab beside the
+   built-in program; and its progress on the Progress tab. The operator
+   fills the form in and saves it before session 128. Tests: a mechanical
+   check that the mock-ups and the form are there and the form parses.
+
+### Session 128: A program opened from a file or a link (V15 S4)
+
+1. Register.
+2. As approved in session 127's form, a program opened from a file and
+   from a link, fetched and cached as `src/pack/packStore.ts` caches a
+   pack, in `src/program/programStore.ts`, its fault shown in words where
+   the core refuses it; the series' dropdown and the Series tab offering
+   its series. Jest tests in `__tests__/programStore.test.ts` and
+   `__tests__/index.test.tsx` (suite `app-check`): a program opened from
+   a file and from a link, cached and opened again offline; a bad program
+   refused with its fault; its series in the dropdown.
+3. Progress kept per program on the device, the built-in program's
+   progress kept as it is in the settings stored by the last build, and
+   the Progress tab showing the chosen program's. Jest tests in
+   `__tests__/settingsStore.test.ts` and `__tests__/progress.test.tsx`
+   (suite `app-check`): *Got it* in a teacher's program leaving the
+   built-in program's progress alone; settings stored by the last build
+   loading with their progress; a reset clearing only the chosen
+   program's.
+
+### Session 129: Demo 16 (V15 S5)
+
+1. Register.
+2. Add a dated *Demo 16* heading to `docs/planning/feedback.md` (how to
+   run it: `npm run phone` for the Samsung, `npm run web` for the
+   browser; what it shows: sessions 125–128), and write
+   `docs/planning/feedback/demo-16.form.json` for the Form App, valid
+   against its `schemas/form-schema.json`, as *Demo feedback through the
+   Form App* in `docs/planning/solution-plan.md` says: a dozen to two
+   dozen targeted tests, the only form of this demo. Every test's **Do**
+   first says how to set the app up — the gear, the instrument chip, and
+   each tab and option by its exact name on the screen — then what to do.
+   The tests: the Play Area in presentation mode with each instrument, on
+   a tall screen and a short one, and on the stopped screen if approved;
+   the About tab; à la carte's first label; the recorder's sound in an
+   exercise, and a whole note held at 0.25x; the piano in *Strike* beside
+   the Piano; no Tape warning on the web; a teacher's program opened from
+   a file and from a link, on the phone and the web, its series played
+   and its progress kept apart from the built-in program's; a bad program
+   refused. The measurements (tap to sound in *Strike* and touch to sound
+   in *Pluck/Strum*, read from the About tab after ten notes each; drift
+   with the Metronome on the phone and the web) and the closing
+   questions: the Play Area's margin; the program file; the change that
+   matters most; anything else. `README.md`'s table of slices is brought
+   up to date: V15 Demo 15's fixes and the program files, V16 the
+   release. The operator fills the form in and saves the completed copy
+   before session 130.
+
+### Session 130: Write V16's sessions from Demo 16's feedback
+
+1. Register.
+2. Read the completed form, `docs/planning/feedback/demo-16.form.json`
+   (its `status` `"submitted"`; each answer at
+   `sections[].fields[].value`). Write a summary of its answers and
+   measurements under Demo 16's heading in `docs/planning/feedback.md`,
+   record in `docs/planning/solution-plan.md` what they change and the
+   latency and drift measured, and append V16's numbered sessions to this
+   file in full (each at most three work steps, every test run named by
+   its suite), numbered from 131: first whatever the form asks of V15's
+   fixes and the program files, each layout change mocked up and approved
+   before it is built; then the release's work; ending with the release
+   session, headed `Release 1.0.0 (release: 1.0.0)` with no steps. Move
+   V16 out of *Later slices*. A form left blank is recorded as blank and
+   changes nothing. This session writes the plan and nothing else.
+
 ---
 
 ## Later slices (not yet numbered)
@@ -4120,15 +4301,10 @@ the tone removed — after it, moving the sessions after it on by one, to
 (2026-12-16) approved every line equally thick in semitones, and session
 120 builds it, moving the sessions after it on by one, to 121–124: V14
 is sessions 113–124.
-
-**V15 — Teacher program files (about 2 sessions).** From Demo 3's
-feedback, as Sol and Argon advised and the operator chose: a program file
-— a title, named series whose steps are the generator's parameter sets,
-and the pass settings of V4's phase recipe — validated by the core, which
-a student opens from a file or a link (fetched and cached as a pack is),
-with progress kept per program on the device. No account, no student names
-in the file, no editor in the app. *Demo 16:* a teacher's program opened on
-the phone and the web.
+Demo 15's feedback, read by session 124 with the operator's answer of
+2026-12-17 (the Play Area, mocked up first), opened V15 with its fixes
+before the teacher program files, and V15 moved out of this list: it is
+sessions 125–130 above, the release V16 keeping its number.
 
 **V16 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,

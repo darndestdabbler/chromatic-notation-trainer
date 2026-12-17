@@ -2061,3 +2061,86 @@ press **Mark Feedback as Complete**, and save the completed copy over the
 form in the repository, or say where it was saved, before session 124,
 which reads it and writes its summary under this heading.
 
+**Read in session 124.** The form came back submitted (2026-12-17),
+tested on the phone and on the web. What works, by the form's tests: 1,
+the NoteComb's line groups whole in each pack; 2, each song in each key
+on the staff, its melody alone; 3, Pluck/Strum plucking while playing
+and strumming when stopped; 4, a strum down and up; 5, the buttons'
+three settings, *In the key* in every pass; 6, every pull plucking; 7,
+the Metronome in Fixed rhythm; 11, the chips line and its scroll's mark;
+12, *Got it*'s check; 14, presentation mode's media icons, pause and
+exit; 15, the score centred; 16, the settings popup's tabs and groups,
+staying open; 17, the stems and the lines' thickness in each pack; 18, no
+rhythm graph anywhere; 22, the instrument list.
+
+Test 10, the top line and the toggle not pausing, was marked broken, but
+for something the operator accepts: "The toggle starts the music again.
+I don't have a problem with that. I think that it's OK."
+
+What is off:
+
+1. **The piano in Strike** (test 8, broken). "Strike doesn't sound like
+   a piano. It is still off." Session 118 removed session 115's held
+   tone; what Strike plays is still not the Piano's own note.
+2. **A React warning on the web** (test 9). The decode error is gone, but
+   in its place, while Frère Jacques plays: "Cannot update a component
+   (`ForwardRef`) while rendering a different component (`Tape`)". The
+   call stack shows an Animated value set while `Tape` renders, its
+   listener updating another component.
+3. **The About text** (test 13). "I think that there are too many words
+   here. I would put some bullet points regarding what it does and then
+   refer them to a website for more detailed instructions or a
+   tutorial." The operator's draft, "like this (but better)":
+
+   > For learning a custom chromatic music notation:
+   > * Plays selected bars and selected musical scores
+   > * Provides progressively harder training exercises
+   > * Can wait for correctly played note (Adaptive Rhythm)
+   >
+   > For playing along …
+   > * Provides an on-board instrument that looks like the notes
+   > * Animates fingering for some selected instruments
+   > * Provides options for striking (like a piano) — just press a note;
+   >   plucking (single string) — just pull or push a note; strumming
+   >   (multiple strings) — press 1–2 notes, then pull/push the last note
+
+4. **The instrument at the screen's bottom in presentation mode** (test
+   19, marked a problem; its notes are about presentation mode, not the
+   ukulele's fretboard). "In presentation mode, the recorder is at the
+   bottom of the screen. It would be better if the app could determine
+   the vertical area of the screen needed to render the music and then
+   place the instrument just below that (with a margin of maybe 20
+   pixels. Note that this applies to all instruments."
+5. **The recorder's sound** (test 20, broken). "Something is really wrong
+   with the recorder. It played way too slowly and sounded garbled."
+
+Not tested: 21, a whole note held on the recorder.
+
+**Measured.** Nothing: tap to sound in *Strike*, touch to sound in
+*Pluck/Strum*, and drift on the phone and on the web were all left blank.
+Tap to sound on the phone is still unmeasured since Demo 10.
+
+**Closing questions.** The stems and the lines' thickness: right. The
+instrument list: right. The change that matters most: left blank.
+Anything else:
+
+- **Adaptive rhythm**: "The Adaptive mode is really great!! Nice job!"
+- **The NoteComb's colours**: "The colors/hollowness (and the shapes with
+  Kite) really help a lot. I think that I am relying on those colors more
+  than the position on the staff. That may be good and bad in a way." No
+  change is asked.
+- **The dropdown's first label**: "Currently, before anything is played,
+  the dropdown at the top shows the choice of Notation, not the series.
+  That may be confusing to users. Could it just start with the
+  Chromatic scale?" À la carte's dropdown shows the pack's name, though its
+  exercise is the chromatic sequence by default.
+
+**Answered in session 124** (the operator, 2026-12-17): the **Play
+Area**. The app measures the vertical space the score or bars need, the
+space the instrument needs, and a maximum margin between them (perhaps
+100 or 200 px); together they are the Play Area, one block. In
+presentation mode, where the phone can hold the whole Play Area it is
+centred vertically on the screen; where it cannot, the margin shrinks
+until it fits. Like every layout change, it is mocked up and approved
+before it is built.
+
