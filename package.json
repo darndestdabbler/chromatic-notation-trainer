@@ -1,0 +1,14 @@
+{
+  "name": "chromatic-notation-trainer",
+  "private": true,
+  "scripts": {
+    "phone": "node tools/phone.mjs",
+    "start": "npm run start -w apps/trainer",
+    "web": "npm run web -w apps/trainer"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/packs",
+    "apps/trainer"
+  ]
+}
