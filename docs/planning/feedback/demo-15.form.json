@@ -4,7 +4,7 @@
   "formVersion": "1.0",
   "createdBy": "Claude (session 123)",
   "createdDate": "2026-12-17T00:00:00Z",
-  "status": "blank",
+  "status": "submitted",
   "configuration": {
     "activeTabs": {}
   },
@@ -115,6 +115,10 @@
               "value": "web-touch",
               "label": "Web on a touch screen"
             }
+          ],
+          "value": [
+            "phone",
+            "web"
           ]
         }
       ]
@@ -147,7 +151,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "line-groups-notes",
@@ -158,7 +163,8 @@
           "visibleWhen": {
             "fieldId": "line-groups",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "songs-staff",
@@ -183,7 +189,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "songs-staff-notes",
@@ -194,7 +201,8 @@
           "visibleWhen": {
             "fieldId": "songs-staff",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -226,7 +234,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "pluck-playing-notes",
@@ -237,7 +246,8 @@
           "visibleWhen": {
             "fieldId": "pluck-playing",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "strum-direction",
@@ -262,7 +272,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "strum-direction-notes",
@@ -273,7 +284,8 @@
           "visibleWhen": {
             "fieldId": "strum-direction",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "buttons",
@@ -298,7 +310,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "buttons-notes",
@@ -309,7 +322,8 @@
           "visibleWhen": {
             "fieldId": "buttons",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "every-pull",
@@ -334,7 +348,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "every-pull-notes",
@@ -345,7 +360,8 @@
           "visibleWhen": {
             "fieldId": "every-pull",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -377,7 +393,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "metronome-fixed-notes",
@@ -388,7 +405,8 @@
           "visibleWhen": {
             "fieldId": "metronome-fixed",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "piano-strike",
@@ -413,7 +431,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "broken"
         },
         {
           "fieldId": "piano-strike-notes",
@@ -424,7 +443,8 @@
           "visibleWhen": {
             "fieldId": "piano-strike",
             "operator": "notEmpty"
-          }
+          },
+          "value": "Strike doesn't sound like a piano.  It is still off."
         },
         {
           "fieldId": "web-decode",
@@ -449,7 +469,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "web-decode-notes",
@@ -460,7 +481,8 @@
           "visibleWhen": {
             "fieldId": "web-decode",
             "operator": "notEmpty"
-          }
+          },
+          "value": "I got this error instead when playing Frere Jacques:\n\nCannot update a component (`ForwardRef`) while rendering a different component (`Tape`). To locate the bad setState() call inside `Tape`, follow the stack trace as described in https://react.dev/link/setstate-in-render\n\nComponent Stack\n  at fetchAsync.then$argument_0 (node_modules/expo/build/async-require/fetchThenEvalJs.js:20:20)\n  at WrappedScreenComponent (node_modules/expo-router/build/useScreens.js:283:51)\n  at BaseRoute (node_modules/expo-router/build/useScreens.js:339:68)\n  at SceneView (node_modules/expo-router/build/react-navigation/core/SceneView.js:143:106)\n  at render (node_modules/expo-router/build/react-navigation/core/useDescriptors.js:143:58)\n  at cachedRoutes.reduce$argument_0 (node_modules/expo-router/build/react-navigation/core/useDescriptors.js:191:25)\n  at Array.reduce (<anonymous>)\n  at useDescriptors (node_modules/expo-router/build/react-navigation/core/useDescriptors.js:178:38)\n  at useNavigationBuilder (node_modules/expo-router/build/react-navigation/core/useNavigationBuilder.js:379:73)\n  at StandardRouterNavigator (node_modules/expo-router/build/standard-navigation/index.js:80:113)\n  at <anonymous> (node_modules/expo-router/build/layouts/withLayoutContext.js:130:58)\n  at Object.assign$argument_0 (node_modules/expo-router/build/layouts/StackClient.js:106:54)\n  at fetchAsync.then$argument_0 (node_modules/expo/build/async-require/fetchThenEvalJs.js:20:20)\n  at WrappedScreenComponent (node_modules/expo-router/build/useScreens.js:283:51)\n  at BaseRoute (node_modules/expo-router/build/useScreens.js:339:68)\n  at SceneView (node_modules/expo-router/build/react-navigation/core/SceneView.js:143:106)\n  at render (node_modules/expo-router/build/react-navigation/core/useDescriptors.js:143:58)\n  at cachedRoutes.reduce$argument_0 (node_modules/expo-router/build/react-navigation/core/useDescriptors.js:191:25)\n  at Array.reduce (<anonymous>)\n  at useDescriptors (node_modules/expo-router/build/react-navigation/core/useDescriptors.js:178:38)\n  at useNavigationBuilder (node_modules/expo-router/build/react-navigation/core/useNavigationBuilder.js:379:73)\n  at Content (node_modules/expo-router/build/ExpoRoot.js:193:87)\n  at ContextNavigator (node_modules/expo-router/build/ExpoRoot.js:166:66)\n  at ExpoRoot (node_modules/expo-router/build/ExpoRoot.js:115:58)\n  at App (node_modules/expo-router/build/qualified-entry.js:39:54)\n  at WithDevTools (node_modules/expo/build/launch/withDevTools.web.js:8:35)\n\nCall Stack\n  at addLog (node_modules/@expo/log-box/build/Data/LogBoxData.js:135:32)\n  at consoleErrorMiddleware (node_modules/@expo/log-box/build/LogBox.js:76:16)\n  at console.error (node_modules/@expo/log-box/build/LogBox.js:21:33)\n  at scheduleUpdateOnFiber (node_modules/react-dom/cjs/react-dom-client.development.js:17904:25)\n  at dispatchReducerAction (node_modules/react-dom/cjs/react-dom-client.development.js:9503:13)\n  at onUpdateRef.current (node_modules/react-native-web/dist/vendor/react-native/Animated/useAnimatedProps.js:55:7)\n  at AnimatedProps$argument_1 (node_modules/react-native-web/dist/vendor/react-native/Animated/useAnimatedProps.js:29:110)\n  at update (node_modules/react-native-web/dist/vendor/react-native/Animated/nodes/AnimatedProps.js:80:10)\n  at animatedStyles.forEach$argument_0 (node_modules/react-native-web/dist/vendor/react-native/Animated/nodes/AnimatedValue.js:55:57)\n  at Set.forEach (<anonymous>)\n  at _flush (node_modules/react-native-web/dist/vendor/react-native/Animated/nodes/AnimatedValue.js:55:18)\n  at _updateValue (node_modules/react-native-web/dist/vendor/react-native/Animated/nodes/AnimatedValue.js:255:7)\n  at setValue (node_modules/react-native-web/dist/vendor/react-native/Animated/nodes/AnimatedValue.js:114:10)\n  at fetchAsync.then$argument_0 (node_modules/expo/build/async-require/fetchThenEvalJs.js:20:20)\n  at callComponent.react_stack_bottom_frame (node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)\n  at renderWithHooks (node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)\n  at updateFunctionComponent (node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)\n  at beginWork (node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)\n  at runWithFiberInDEV (node_modules/react-dom/cjs/react-dom-client.development.js:1045:30)\n  at performUnitOfWork (node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)\n  at workLoopSync (node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)\n  at renderRootSync (node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)\n  at performWorkOnRoot (node_modules/react-dom/cjs/react-dom-client.development.js:18015:11)\n  at performSyncWorkOnRoot (node_modules/react-dom/cjs/react-dom-client.development.js:20680:7)\n  at flushSyncWorkAcrossRoots_impl (node_modules/react-dom/cjs/react-dom-client.development.js:20522:21)\n  at processRootScheduleInMicrotask (node_modules/react-dom/cjs/react-dom-client.development.js:20561:9)\n  at scheduleMicrotask$argument_0 (node_modules/react-dom/cjs/react-dom-client.development.js:20699:13)"
         }
       ]
     },
@@ -492,7 +514,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "broken"
         },
         {
           "fieldId": "top-line-notes",
@@ -503,7 +526,8 @@
           "visibleWhen": {
             "fieldId": "top-line",
             "operator": "notEmpty"
-          }
+          },
+          "value": "The toggle starts the music again.  I don't have a problem with that.  I think that it's OK."
         },
         {
           "fieldId": "chips-line",
@@ -528,7 +552,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "chips-line-notes",
@@ -539,7 +564,8 @@
           "visibleWhen": {
             "fieldId": "chips-line",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "got-it",
@@ -564,7 +590,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "got-it-notes",
@@ -575,7 +602,8 @@
           "visibleWhen": {
             "fieldId": "got-it",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "about-popup",
@@ -600,7 +628,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "about-popup-notes",
@@ -611,7 +640,8 @@
           "visibleWhen": {
             "fieldId": "about-popup",
             "operator": "notEmpty"
-          }
+          },
+          "value": "I think that there are too many words here.  I would put some bullet points regarding what it does and then refer them to a website for more detailed instructions or a tutorial.\n\nBullet points like this (but better) ...\n\nFor learning a custom chromatic music notation:\n  * Plays selected bars and selected musical scores\n  * Provides progressively harder training exercises\n  * Can wait for correctly played note (Adaptive Rhythm)\n\nFor playing along ...\n  * Provides an on-board instrument that looks like the notes\n  * Animates fingering for some selected instruments\n  * Provides options for \n    o  striking (like a piano) -- just press a note\n    o  plucking (single string) -- just pull or push a null\n    o  strumming (multiple strings) -- press 1-2 notes, then pull/push the last note"
         },
         {
           "fieldId": "presentation",
@@ -636,7 +666,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "presentation-notes",
@@ -647,7 +678,8 @@
           "visibleWhen": {
             "fieldId": "presentation",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "score-centred",
@@ -672,7 +704,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "score-centred-notes",
@@ -683,7 +716,8 @@
           "visibleWhen": {
             "fieldId": "score-centred",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "settings-tabs",
@@ -708,7 +742,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "settings-tabs-notes",
@@ -719,7 +754,8 @@
           "visibleWhen": {
             "fieldId": "settings-tabs",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -751,7 +787,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "stems-lines-notes",
@@ -762,7 +799,8 @@
           "visibleWhen": {
             "fieldId": "stems-lines",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "no-rhythm-graph",
@@ -787,7 +825,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "no-rhythm-graph-notes",
@@ -798,7 +837,8 @@
           "visibleWhen": {
             "fieldId": "no-rhythm-graph",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -830,7 +870,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "problem"
         },
         {
           "fieldId": "ukulele-notes",
@@ -841,7 +882,8 @@
           "visibleWhen": {
             "fieldId": "ukulele",
             "operator": "notEmpty"
-          }
+          },
+          "value": "In presentation mode, the recorder is at the bottom of the screen.  It would be better if the app could determine the vertical area of the screen needed to render the music and then place the instrument just below that (with a margin of maybe 20 pixels.  Note that this applies to all instruments."
         },
         {
           "fieldId": "recorder",
@@ -866,7 +908,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "broken"
         },
         {
           "fieldId": "recorder-notes",
@@ -877,7 +920,8 @@
           "visibleWhen": {
             "fieldId": "recorder",
             "operator": "notEmpty"
-          }
+          },
+          "value": "Something is really wrong with the recorder.  It played way too slowly and sounded garbled."
         },
         {
           "fieldId": "recorder-whole-note",
@@ -902,7 +946,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "not-tested"
         },
         {
           "fieldId": "recorder-whole-note-notes",
@@ -913,7 +958,8 @@
           "visibleWhen": {
             "fieldId": "recorder-whole-note",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "instrument-list",
@@ -938,7 +984,8 @@
               "value": "not-tested",
               "label": "Did not test"
             }
-          ]
+          ],
+          "value": "works"
         },
         {
           "fieldId": "instrument-list-notes",
@@ -949,7 +996,8 @@
           "visibleWhen": {
             "fieldId": "instrument-list",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         }
       ]
     },
@@ -968,25 +1016,29 @@
           "fieldId": "tap-to-sound-strike",
           "fieldLabel": "Tap to sound in Strike, on the phone",
           "fieldType": "text",
-          "helpText": "The About tab's figure after ten notes in Strike, e.g. \"24 ms\"; and whether it feels immediate."
+          "helpText": "The About tab's figure after ten notes in Strike, e.g. \"24 ms\"; and whether it feels immediate.",
+          "value": ""
         },
         {
           "fieldId": "touch-to-sound-pluck",
           "fieldLabel": "Touch to sound in Pluck/Strum, on the phone",
           "fieldType": "text",
-          "helpText": "The About tab's figure after ten pulls, e.g. \"26 ms\"; and whether the sound feels late after the touch."
+          "helpText": "The About tab's figure after ten pulls, e.g. \"26 ms\"; and whether the sound feels late after the touch.",
+          "value": ""
         },
         {
           "fieldId": "drift-phone",
           "fieldLabel": "Drift with the Metronome after one minute, on the phone",
           "fieldType": "text",
-          "helpText": "How far the clicks were from the reference after a minute, e.g. \"none\", \"about half a beat late\"."
+          "helpText": "How far the clicks were from the reference after a minute, e.g. \"none\", \"about half a beat late\".",
+          "value": ""
         },
         {
           "fieldId": "drift-web",
           "fieldLabel": "Drift with the Metronome after one minute, on the web",
           "fieldType": "text",
-          "helpText": "As above, in the browser."
+          "helpText": "As above, in the browser.",
+          "value": ""
         }
       ]
     },
@@ -1013,7 +1065,8 @@
               "value": "unsure",
               "label": "Not sure yet"
             }
-          ]
+          ],
+          "value": "right"
         },
         {
           "fieldId": "stems-lines-right-notes",
@@ -1023,7 +1076,8 @@
           "visibleWhen": {
             "fieldId": "stems-lines-right",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "instrument-list-right",
@@ -1043,7 +1097,8 @@
               "value": "unsure",
               "label": "Not sure yet"
             }
-          ]
+          ],
+          "value": "right"
         },
         {
           "fieldId": "instrument-list-right-notes",
@@ -1053,23 +1108,29 @@
           "visibleWhen": {
             "fieldId": "instrument-list-right",
             "operator": "notEmpty"
-          }
+          },
+          "value": ""
         },
         {
           "fieldId": "most-important",
           "fieldLabel": "The one change that matters most next",
           "fieldType": "textarea",
           "rows": 3,
-          "helpText": "V15 brings the program files a teacher writes and a student opens; say what should come first, or what must be fixed in V14's work before it."
+          "helpText": "V15 brings the program files a teacher writes and a student opens; say what should come first, or what must be fixed in V14's work before it.",
+          "value": ""
         },
         {
           "fieldId": "anything-else",
           "fieldLabel": "Anything else",
           "fieldType": "textarea",
           "rows": 4,
-          "helpText": "Something not covered above, or an idea for later."
+          "helpText": "Something not covered above, or an idea for later.",
+          "value": "The Adaptive mode is really great!!  Nice job!\n\nOne thing that I noticed with the NoteComb.  The colors/hollowness (and the shapes with Kite) really help a lot.  I think that I am relying on those colors more than the position on the staff.  That may be good and bad in a way.\n\nCurrently, before anything is played, the dropdown at the top shows the choice of Notation, not the series.  That may be confusing to users.  Could it just start with the Chromatic scale?"
         }
       ]
     }
-  ]
+  ],
+  "submittedBy": "",
+  "submittedDate": "2026-12-17T11:00:37.384Z",
+  "branding": null
 }
