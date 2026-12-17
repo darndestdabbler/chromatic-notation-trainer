@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 080 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 080 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T21:47:22.405Z by dabbler-ai-router 3.42.2 at 0415879d8a4bc98733c2542a8aeb677954cef443.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T16:31:15.772-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 80: The phone's tap to sound (from Demo 10's measurements)</h3>
+<p>The consultation gated the touch instrument on the phone's tap to sound, the delay from a tap to its note's sound (Sol asked for under 30 ms, Argon for under 35 ms). Demo 10 measured nothing, and the phone's figure has never been measured, so this session has the app measure it and brings it down. Sessions 81 and 82 wait for the operator to accept the figure; this session's report names it.</p>
+<ol><li>Register.</li><li>App <code>src/audio/audioApiPort.ts</code> (and <code>src/app/about.tsx</code>, where the figure is shown): the tap to sound the app can see — the time from a touch's down to its note's start on the audio clock, with the audio output's reported latency (the context's base and output latency where the platform gives them) — measured over the last taps and shown on the About screen, on the phone and the web. Jest tests in <code>apps/trainer/__tests__/audioApiPort.test.ts</code> and <code>about.test.tsx</code> (suite <code>app-check</code>), with the fake audio clock: a tap's figure is its scheduling delay plus the reported latency; the screen shows the last taps' figure, and none before a tap.</li><li>App <code>src/audio/audioApiPort.ts</code> and <code>src/app/index.tsx</code>: the path brought under 30 ms where it allows — the note sounded on the touch's down, not its release, scheduled at the audio clock's current time with no look-ahead, the context created for interactive latency (the lowest output latency the phone offers) — each cause found written in the file's comments, and the figure the phone shows written under Demo 10 in <code>docs/planning/feedback.md</code> by the operator's reading, or left for Demo 11 to measure where it cannot be read before the session closes. Jest tests in <code>apps/trainer/__tests__/audioApiPort.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>): a touch's note is scheduled at its down with no delay on the fake clock; the context asks for interactive latency.</li></ol>
+<h2>Work Plan</h2>
+<p>Measure the phone's tap to sound and bring it down. The app's audio port (apps/trainer/src/audio/audioApiPort.ts) records, for each tap's note (a play with no delay), its figure: the time from the play's call to the note's start on the audio clock, plus the output latency the context reports (its base latency and output latency where the platform gives them), and keeps the last ten; tapToSound() gives their average, none before a tap. The About screen shows it, on the phone and the web, and nothing before a tap. Then the path is shortened: a note tap sounds on the touch's down (onPressIn), not its release, on the exercise's measure and the scale card's bars; a tap's note is scheduled at the audio clock's current time with no look-ahead; and the context is created with latencyHint 'interactive', the lowest output latency the platform offers; each cause found is written in the files' comments. The figure the phone shows is written under Demo 10 in docs/planning/feedback.md by the operator's reading, or left there for Demo 11 to measure if it cannot be read before the session closes. Jest tests in apps/trainer/__tests__/audioApiPort.test.ts, about.test.tsx and index.test.tsx (suite app-check). No release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/6abde7ba337e115f72dd0e480a71e084ea588d57"><code>6abde7ba337e115f72dd0e480a71e084ea588d57</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Tap figure</td><td><p>In apps/trainer/src/audio/audioApiPort.ts record each tap's figure: when a play with no delay (a tap) starts its source, the figure is the start time on the audio clock less the clock's time at the play's call (its scheduling delay, the decode's wait included) plus the context's baseLatency and outputLatency (each taken as 0 where the platform gives none); keep the last ten figures, and export tapToSound(): the average of those kept in seconds, or undefined before any tap. A pass's sounds (a play with a delay) record nothing. Say in the file's comment what the figure sees (from the play's call, not from the finger's arrival, and the output's reported latency, not a measured one). In apps/trainer/src/app/about.tsx show it as its own paragraph, read when the screen opens: 'Tap to sound: &lt;n&gt; ms, the average of the last &lt;k&gt; taps: from a tap to its note's start on the audio clock, with the output latency the device reports', with no such paragraph before a tap. In apps/trainer/__tests__/audioApiPort.test.ts, with the fake clock (a tapToSound test): none before a tap; a tap whose source starts at the clock's time with baseLatency 0.01 and outputLatency 0.02 gives 0.03; a tap whose decode settles after the clock moved on counts that wait; a pass's play adds nothing; only the last ten taps count. In apps/trainer/__tests__/about.test.tsx, with tapToSound mocked: the screen shows the figure in whole milliseconds and the count of taps, and nothing of it when tapToSound gives undefined.</p></td><td><span class="mono">apps/trainer/src/audio/audioApiPort.ts</span><br><span class="mono">apps/trainer/src/app/about.tsx</span><br><span class="mono">apps/trainer/__tests__/audioApiPort.test.ts</span><br><span class="mono">apps/trainer/__tests__/about.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/audioApiPort.test.ts __tests__/about.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Tap on down</td><td><p>Bring the path down. In apps/trainer/src/audio/audioApiPort.ts create the context with { latencyHint: 'interactive' }, the lowest output latency the platform offers, and confirm a tap's note is started at the clock's current time with no look-ahead (LEAD only for a pass's sounds); write each cause in the file's comments (the context's default latency, the look-ahead a tap does not take). In apps/trainer/src/app/index.tsx sound a note tap on the touch's down: the exercise measure's Pressable and the scale card's bar Pressables take the tap on onPressIn instead of onPress, the rest of what a tap does unchanged; write that cause where the tap is taken (the press's release, a finger's whole stay on the glass, was on the path). In apps/trainer/__tests__/audioApiPort.test.ts: the context is made with latencyHint 'interactive'; a tap's source is started at the fake clock's current time. In apps/trainer/__tests__/index.test.tsx: a press-in on the measure plays its note with no delay before any release, and a press-in on a scale card's bar does the same; existing tests that press a note are moved to press-in where they tap a note.</p></td><td><span class="mono">apps/trainer/src/audio/audioApiPort.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/audioApiPort.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/audioApiPort.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Demo10 figure</td><td><p>Under the Demo 10 heading in docs/planning/feedback.md, after its Measured paragraph, add a paragraph headed 'Session 80' saying what the app now measures and shows on the About screen, the causes removed, and the phone's tap to sound by the operator's reading if they give it before the session closes, else that it is left for Demo 11 to read from the About screen.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const s=t.slice(t.indexOf('## Demo 10'));if(!/\*\*Session 80\.\*\*[\s\S]*tap to sound/i.test(s))throw new Error('no Session 80 paragraph with the tap to sound under Demo 10')</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:31:15]</span> <span class="muted">run-started</span> session=080 mode=pull</div>
+<div class="line"><span class="at">[21:31:15]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:32:37]</span> <span class="muted">run-resumed</span> session=080 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:32:37]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[21:32:37]</span> <span class="muted">plan-accepted</span> steps=[&quot;tap-figure&quot;,&quot;tap-on-down&quot;,&quot;demo10-figure&quot;]</div>
+<div class="line"><span class="at">[21:32:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:32:37]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=tap-figure</div>
+<div class="line"><span class="at">[21:33:39]</span> <span class="muted">run-resumed</span> session=080 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:33:39]</span> <span class="muted">answer-taken</span> seq=2 step=tap-figure status=done notes=tapToSound() records each tap's start-less-call plus base and output latency over the last ten taps; it returns {seconds, taps} (not a bare number) so About can name the count; About shows it read on open, nothing before a tap</div>
+<div class="line"><span class="at">[21:33:40]</span> <span class="muted">check-started</span> step=tap-figure argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:33:43]</span> <span class="muted">check-ended</span> step=tap-figure argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:33:43]</span> <span class="muted">check-started</span> step=tap-figure argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/about.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:33:49]</span> <span class="muted">check-ended</span> step=tap-figure argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/about.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[21:33:49]</span> <span class="muted">report-accepted</span> seq=2 step=tap-figure files=[&quot;apps/trainer/src/audio/audioApiPort.ts&quot;,&quot;apps/trainer/src/app/about.tsx&quot;,&quot;apps/trainer/__tests__/audioApiPort.test.ts&quot;,&quot;apps/trainer/__tests__/about.test.tsx&quot;] notes=tapToSound() records each tap's start-less-call plus base and output latency over the last ten taps; it returns {seconds, taps} (not a bare number) so About can name the count; About shows it read on open, nothing before a tap</div>
+<div class="line"><span class="at">[21:33:49]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=tap-on-down</div>
+<div class="line"><span class="at">[21:37:21]</span> <span class="muted">run-resumed</span> session=080 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:37:21]</span> <span class="muted">answer-taken</span> seq=3 step=tap-on-down status=done notes=Context made with latencyHint interactive; a tap takes no look-ahead (confirmed, tested); the measure and scale-card bars take note taps on onPressIn; causes written in audioApiPort.ts and at the taps; index tests' note taps moved to pressIn, two new down-before-release tests</div>
+<div class="line"><span class="at">[21:37:21]</span> <span class="muted">check-started</span> step=tap-on-down argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:37:24]</span> <span class="muted">check-ended</span> step=tap-on-down argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:37:24]</span> <span class="muted">check-started</span> step=tap-on-down argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:40:08]</span> <span class="muted">check-ended</span> step=tap-on-down argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=164</div>
+<div class="line"><span class="at">[21:40:09]</span> <span class="muted">report-accepted</span> seq=3 step=tap-on-down files=[&quot;apps/trainer/src/audio/audioApiPort.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/audioApiPort.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Context made with latencyHint interactive; a tap takes no look-ahead (confirmed, tested); the measure and scale-card bars take note taps on onPressIn; causes written in audioApiPort.ts and at the taps; index tests' note taps moved to pressIn, two new down-before-release tests</div>
+<div class="line"><span class="at">[21:40:09]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=demo10-figure</div>
+<div class="line"><span class="at">[21:40:23]</span> <span class="muted">run-resumed</span> session=080 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:40:23]</span> <span class="muted">answer-taken</span> seq=4 step=demo10-figure status=done notes=Session 80 paragraph under Demo 10: what About shows, the causes removed; the phone's figure not read before close, left for Demo 11 to read from About</div>
+<div class="line"><span class="at">[21:40:24]</span> <span class="muted">check-started</span> step=demo10-figure argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const s=t.slice(t.indexOf('## Demo 10'));if(!/\\*\\*Session 80\\.\\*\\*[\\s\\S]*tap to sound/i.test(s))throw new Error('no Session 80 paragraph with the tap to sound under Demo 10')&quot;]</div>
+<div class="line"><span class="at">[21:40:24]</span> <span class="muted">check-ended</span> step=demo10-figure argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/feedback.md','utf8');const s=t.slice(t.indexOf('## Demo 10'));if(!/\\*\\*Session 80\\.\\*\\*[\\s\\S]*tap to sound/i.test(s))throw new Error('no Session 80 paragraph with the tap to sound under Demo 10')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:40:24]</span> <span class="muted">report-accepted</span> seq=4 step=demo10-figure files=[&quot;docs/planning/feedback.md&quot;] notes=Session 80 paragraph under Demo 10: what About shows, the causes removed; the phone's figure not read before close, left for Demo 11 to read from About</div>
+<div class="line"><span class="at">[21:40:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:40:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:40:25]</span> <span class="muted">job-started</span> name=verification pid=47464 log=.dabbler/runs/s80/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:41:25]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s80/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:41:25]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:41:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:41:25]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[21:41:25]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=57556 log=.dabbler/runs/s80/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:41:27]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s80/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:41:27]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[21:41:27]</span> <span class="muted">job-started</span> name=run of record: app-check pid=58128 log=.dabbler/runs/s80/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:44:08]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s80/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:44:08]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[21:44:08]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=53380 log=.dabbler/runs/s80/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:47:08]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s80/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:47:09]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[21:47:09]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=45960 log=.dabbler/runs/s80/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[21:47:11]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s80/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[21:47:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:47:12]</span> <span class="muted">committing</span> subject=Session 80: The phone's tap to sound (from Demo 10's measurements)</div>
+<div class="line"><span class="at">[21:47:13]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:47:15]</span> <span class="muted">landed</span> commit=6abde7ba337e115f72dd0e480a71e084ea588d57</div>
+<div class="line"><span class="at">[21:47:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:47:15]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:47:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:47:15]</span> <span class="muted">job-started</span> name=close pid=53476 log=.dabbler/runs/s80/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:47:22]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s80/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:47:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:47:22]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>5 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/app/about.tsx`, `const [figure] = useState(tapToSound);` captures the return value of `tapToSound()` only on initial component mount, whereas `const figure = tapToSound();` is simpler and avoids stale state if `AboutScreen` stays mounted across navigation or re-renders.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/audioApiPort.test.ts`, the `tapToSound` test covers `baseLatency: 0.01` with `outputLatency: 0.02`, but does not exercise `tapToSound()` when both latency properties are `undefined` or when a tap's playback is cancelled before decoding settles:</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Precondition:** An isolated `audioApiPort` instance with `ctx.baseLatency = undefined`, `ctx.outputLatency = undefined`, and `ctx.currentTime = 10`.</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Input:** Call `const cancel = port.audioApiPort.play(1103, 1); cancel(); await settle();`, then `port.audioApiPort.play(1104, 1); await settle();`.</td><td>not answered</td></tr>
+<tr><td>4</td><td><strong>minor</strong></td><td>**Expectation:** After the cancelled play settles, `port.tapToSound()` remains `undefined` because no source started; after the second play settles, `port.tapToSound()` returns `{ seconds: 0, taps: 1 }`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>332</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>160s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>180s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 028 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 028 transcript</h1>
+<p class="stamp">Rendered 2026-11-30T11:31:11.621Z by dabbler-ai-router 3.40.0 at cebcc4a9634de5bbc72f70fbd62c971484835cc3.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-30T06:07:24.487-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 28: The practice loop on the screen (V3 S4, from Demo 3's feedback)</h3>
+<ol><li>Register.</li><li>App <code>player/exercisePlayer.ts</code>: the player loops the bar group pass after pass by the core's recipe (session 27); the loop button sets the pass count, ∞ by default (loop until <strong>Next</strong>) and stepping through set counts, and with a count set the player stops on the same group when it is done; <strong>Next</strong> and <strong>back</strong> move by group at any moment, starting again at the first pass; the speed button scales the recipe's speeds; à la carte loops its groups the same way, <strong>New</strong> making a new exercise. Jest tests in <code>apps/trainer/__tests__/exercisePlayer.test.ts</code> (suite <code>app-check</code>): the passes in order with their phases and speeds, the piano's merged passes, a set count stopping on the group, ∞ looping, and Next and back mid-pass.</li><li>App <code>app/index.tsx</code>: the group drawn as one bar or two, with beat markers above and below it lit in time; the instruction in italics under the measure, with &quot;½ speed&quot; while a pass is at half speed; heads lit as the core says, notes silent in the try passes; the strip as &quot;Series n · bar k of m&quot; with no round, and the banner naming the series and what its bars are in words. Jest render tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): two bars for quarters, the markers, each phase's instruction, the half-speed mark, and the strip's words.</li><li>App settings, Progress and About: Settings gains &quot;Half speed first&quot; (on by default) and loses the metronome switch, since every pass clicks the beat; Progress shows the series and bar the learner is on; About's words follow the loop. Jest tests in <code>apps/trainer/__tests__/settings.test.tsx</code>, <code>settingsStore.test.ts</code> and <code>progress.test.tsx</code> (suite <code>app-check</code>).</li></ol>
+<h2>Work Plan</h2>
+<p>Put session 27's practice loop on the screen (Demo 3's points 7-10). The exercise player (apps/trainer/src/player/exercisePlayer.ts) stops thinking in rounds, bars and a bar-or-sequence loop, and plays the current bar group (the core's seriesGroups for the program's series, barGroups for an à la carte exercise) pass after pass in the order practicePass gives for the instrument: each pass sounds a click on every beat, the notes only in Listen (to notes), and lights the beat markers and (except in Listen (to beats)) the heads in time, at the pass's speed times the speed button's scale; with Half speed first off the half-speed passes are left out. The loop button sets the pass count, ∞ by default (loop until Next) then 1, 2, 5 and 10 passes, and with a count set the player stops on the same group when it is done. Next and back move by group at any moment, starting again at the group's first pass: in the program on through the series and, from a series' last group, into the next series (from series 1 into series 2 through the key card as now); à la carte within the exercise's groups, New drawing a new exercise. The practice screen (app/index.tsx) draws the group as one bar, or two bars side by side for quarters, with a row of beat markers above and below it lit in time; the pass's instruction in italics under the measure, with &quot;½ speed&quot; while the pass is at half speed; the strip as groupInWords gives it (&quot;Series n · bar k of m&quot;, &quot;Bar k of m&quot; à la carte) with no round and no Next round chip; and the program's banner naming the series and what its bars are in words. Settings gains a &quot;Half speed first&quot; switch, on by default, and loses the metronome switch; the settings store keeps the learner's group in its series in place of the round, and Half speed first in place of the metronome; Progress shows the series and the bar(s) the learner is on; About's words describe the loop. Jest tests in the app-check suite for each.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/7669b7f4de5a55b6c0438a04a0e0fdfc39c13351"><code>7669b7f4de5a55b6c0438a04a0e0fdfc39c13351</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Player loop</td><td><p>Rework apps/trainer/src/player/exercisePlayer.ts around bar groups and practice passes: the state holds the mode, the series or à la carte parameters, the seed, the group (an index into the program series' seriesGroups or the à la carte exercise's barGroups), the pass number k, the pass count (null for ∞, else 1, 2, 5 or 10, cycled by the loop button), the passes played, the speed scale and Half speed first. The pass is the core's practicePass for the instrument (the piano's fingering passes merged into playing passes), its half-speed passes skipped when Half speed first is off; its timeline comes from the core's passEvents at BASE_BPM times the pass's speed times the scale, its entries carrying the clicks, the notes (sounding only in Listen (to notes)), the lit beat marker, the lit head and the pass's end. At a pass's end the player goes on to the next pass, or with a count set stops on the same group once that many have played; next and back move by group at any moment (next into the following series from a series' last group in the program, staying on the last group à la carte; back staying on the first), starting again at the first pass; New draws a new seed. Drop the metronome, the bar/sequence loop and the round actions. Adapt apps/trainer/src/app/index.tsx just enough to drive the new player (sound each pass on the audio clock and follow it as in session 26, the loop button showing the count, Next and back moving by group, Next through the key card from series 1 to 2), the settings store left as it is until the settings step. Jest tests in apps/trainer/__tests__/exercisePlayer.test.ts: the passes in order with their phases and speeds, the piano's merged passes, Half speed first off, a set count stopping on the group, ∞ looping, Next and back mid-pass, à la carte groups and New; apps/trainer/__tests__/index.test.tsx updated for the transport.</p></td><td><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Loop screen</td><td><p>In apps/trainer/src/app/index.tsx draw the group as one bar, or two bars side by side for quarters, with a row of beat markers above and below the staff, each lit while its beat is current; the heads lit as the pass's entries say (none in Listen (to beats)); the pass's instruction in italics under the measure, with &quot;½ speed&quot; while the pass is at half speed; the strip as the core's groupInWords (&quot;Series n · bar k of m&quot;, &quot;Bar k of m&quot; à la carte) with no round, the Next round chip removed; and the program's banner naming the series and the group's bars in words (paramsInWords of the group's round, with its key for a scale). Jest render tests in apps/trainer/__tests__/index.test.tsx: two bars for quarters, the markers lit in time, each phase's instruction, the half-speed mark, the piano's and the mandolin's try passes, and the strip's and banner's words.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Settings progress about</td><td><p>In apps/trainer/src/settings/settingsStore.ts keep the learner's group in its series (an index, a kept one out of range or a kept round with no group read as the series' first group) in place of the round, and halfSpeedFirst (true by default) in place of the metronome; Settings (apps/trainer/src/app/settings.tsx) gains a &quot;Half speed first&quot; switch and loses the metronome switch; the practice screen starts on the kept series and group, stores each move by group, and follows Half speed first; Progress (apps/trainer/src/app/progress.tsx) shows the series and bar(s) the learner is on in the core's groupInWords and the bars' words; About (apps/trainer/src/app/about.tsx) describes the loop (listen, then try, half speed then full, Next for the next bars). Jest tests in apps/trainer/__tests__/settings.test.tsx, settingsStore.test.ts, progress.test.tsx and about.test.tsx, and index.test.tsx for the kept group and Half speed first.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/src/app/settings.tsx</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/src/app/progress.tsx</span><br><span class="mono">apps/trainer/__tests__/progress.test.tsx</span><br><span class="mono">apps/trainer/src/app/about.tsx</span><br><span class="mono">apps/trainer/__tests__/about.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to the core (packages/core): the recipe, the groups, passEvents and fingeringIsPlaying are session 27's and are only read here.</li><li>The key card is left as it is: its larger scale, its moving highlight and the strip's Next while it is open are session 29's work, as is Demo 4.</li><li>No teacher configuration: no program file, importer or editor for the recipe or the series (a later slice, V8).</li><li>No new rhythms, rests, songs or notations: the curriculum's series 1-3 and the bundled packs as they are.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:07:24]</span> <span class="muted">run-started</span> session=028 mode=pull</div>
+<div class="line"><span class="at">[11:07:24]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[11:09:41]</span> <span class="muted">run-resumed</span> session=028 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[11:09:41]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[11:09:41]</span> <span class="muted">plan-accepted</span> steps=[&quot;player-loop&quot;,&quot;loop-screen&quot;,&quot;settings-progress-about&quot;] non_goals=4</div>
+<div class="line"><span class="at">[11:09:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[11:09:41]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=player-loop</div>
+<div class="line"><span class="at">[11:18:51]</span> <span class="muted">run-resumed</span> session=028 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:18:51]</span> <span class="muted">answer-taken</span> seq=2 step=player-loop status=done notes=Player reworked around bar groups and practicePass passes (pass counts, half speed first, Next/back by group, New); screen drives it with the strip as groupInWords and the loop button as the pass count; store untouched until the settings step.</div>
+<div class="line"><span class="at">[11:18:51]</span> <span class="muted">check-started</span> step=player-loop argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[11:19:02]</span> <span class="muted">check-ended</span> step=player-loop argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=10</div>
+<div class="line"><span class="at">[11:19:02]</span> <span class="muted">report-accepted</span> seq=2 step=player-loop files=[&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Player reworked around bar groups and practicePass passes (pass counts, half speed first, Next/back by group, New); screen drives it with the strip as groupInWords and the loop button as the pass count; store untouched until the settings step.</div>
+<div class="line"><span class="at">[11:19:02]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=loop-screen</div>
+<div class="line"><span class="at">[11:22:20]</span> <span class="muted">run-resumed</span> session=028 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:22:20]</span> <span class="muted">answer-taken</span> seq=3 step=loop-screen status=done notes=The group drawn on one line (two bars for quarters) with beat markers above and below lit on their beats, heads lit by the pass, the italic instruction with a half-speed mark, the banner naming the series and its bars; render tests for each.</div>
+<div class="line"><span class="at">[11:22:20]</span> <span class="muted">check-started</span> step=loop-screen argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[11:22:32]</span> <span class="muted">check-ended</span> step=loop-screen argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=11</div>
+<div class="line"><span class="at">[11:22:32]</span> <span class="muted">report-accepted</span> seq=3 step=loop-screen files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=The group drawn on one line (two bars for quarters) with beat markers above and below lit on their beats, heads lit by the pass, the italic instruction with a half-speed mark, the banner naming the series and its bars; render tests for each.</div>
+<div class="line"><span class="at">[11:22:32]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=settings-progress-about</div>
+<div class="line"><span class="at">[11:25:21]</span> <span class="muted">run-resumed</span> session=028 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:25:21]</span> <span class="muted">answer-taken</span> seq=4 step=settings-progress-about status=done notes=Store keeps the series' group (out of range or a kept round read as the first) and halfSpeedFirst in place of round and metronome; Settings swaps the metronome switch for Half speed first; the screen starts on and stores the kept place and follows half speed first; Progress shows groupInWords and the bars' words; About describes the loop.</div>
+<div class="line"><span class="at">[11:25:21]</span> <span class="muted">check-started</span> step=settings-progress-about argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[11:25:32]</span> <span class="muted">check-ended</span> step=settings-progress-about argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=11</div>
+<div class="line"><span class="at">[11:25:32]</span> <span class="muted">report-accepted</span> seq=4 step=settings-progress-about files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/src/app/settings.tsx&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/src/app/progress.tsx&quot;,&quot;apps/trainer/__tests__/progress.test.tsx&quot;,&quot;apps/trainer/src/app/about.tsx&quot;,&quot;apps/trainer/__tests__/about.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Store keeps the series' group (out of range or a kept round read as the first) and halfSpeedFirst in place of round and metronome; Settings swaps the metronome switch for Half speed first; the screen starts on and stores the kept place and follows half speed first; Progress shows groupInWords and the bars' words; About describes the loop.</div>
+<div class="line"><span class="at">[11:25:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[11:25:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[11:25:32]</span> <span class="muted">job-started</span> name=verification pid=20632 log=.dabbler/runs/s28/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:27:33]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s28/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:27:33]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[11:27:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[11:27:34]</span> <span class="muted">instruction-issued</span> seq=5 kind=rejection reasons=4</div>
+<div class="line"><span class="at">[11:27:53]</span> <span class="muted">run-resumed</span> session=028 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[11:27:53]</span> <span class="muted">answer-taken</span> seq=5 round=1 dispositions=4</div>
+<div class="line"><span class="at">[11:27:53]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[0,1,2,3] reject=[] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:2,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:3,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[11:27:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[11:27:53]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[11:29:04]</span> <span class="muted">run-resumed</span> session=028 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[11:29:04]</span> <span class="muted">answer-taken</span> seq=6 step=fix-round-1 status=done notes=Back crosses from a series' first group into the series before's last; a round kept before groups reads as its first group; a pass count that makes the current pass the last silences the pass started ahead; About says whole notes play at full speed only and the piano's try passes are playing passes.</div>
+<div class="line"><span class="at">[11:29:05]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=player-loop</div>
+<div class="line"><span class="at">[11:29:16]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=player-loop outcome=<span class="good">passed</span> seconds=11</div>
+<div class="line"><span class="at">[11:29:16]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=loop-screen</div>
+<div class="line"><span class="at">[11:29:27]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=loop-screen outcome=<span class="good">passed</span> seconds=11</div>
+<div class="line"><span class="at">[11:29:27]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=settings-progress-about</div>
+<div class="line"><span class="at">[11:29:38]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=settings-progress-about outcome=<span class="good">passed</span> seconds=11</div>
+<div class="line"><span class="at">[11:29:38]</span> <span class="muted">report-accepted</span> seq=6 step=fix-round-1 files=[&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;,&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/about.tsx&quot;,&quot;apps/trainer/__tests__/about.test.tsx&quot;] notes=Back crosses from a series' first group into the series before's last; a round kept before groups reads as its first group; a pass count that makes the current pass the last silences the pass started ahead; About says whole notes play at full speed only and the piano's try passes are playing passes.</div>
+<div class="line"><span class="at">[11:29:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[11:29:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[11:29:38]</span> <span class="muted">job-started</span> name=verification pid=48520 log=.dabbler/runs/s28/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:30:49]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s28/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:30:49]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[11:30:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[11:30:49]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[11:30:49]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=19416 log=.dabbler/runs/s28/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[11:30:51]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s28/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[11:30:51]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[11:30:51]</span> <span class="muted">job-started</span> name=run of record: app-check pid=40580 log=.dabbler/runs/s28/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[11:30:57]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s28/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[11:30:58]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[11:30:58]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=32876 log=.dabbler/runs/s28/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[11:31:03]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s28/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[11:31:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[11:31:03]</span> <span class="muted">committing</span> subject=Session 28: The practice loop on the screen (V3 S4, from Demo 3's feedb…</div>
+<div class="line"><span class="at">[11:31:04]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[11:31:06]</span> <span class="muted">landed</span> commit=7669b7f4de5a55b6c0438a04a0e0fdfc39c13351</div>
+<div class="line"><span class="at">[11:31:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[11:31:06]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[11:31:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[11:31:06]</span> <span class="muted">job-started</span> name=close pid=22796 log=.dabbler/runs/s28/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:31:11]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s28/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:31:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[11:31:11]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>4 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Back cannot cross a series boundary**</td><td>fixed — Back crosses from a series' first group into the series before's last; a round kept before groups reads as its first group; a pass count that makes the current pass the last silences the pass started ahead; About says whole notes play at full speed only and the piano's try passes are playing passes. — (apps/trainer/src/player/exercisePlayer.ts, apps/trainer/__tests__/exercisePlayer.test.ts, apps/trainer/src/settings/settingsStore.ts, apps/trainer/__tests__/settingsStore.test.ts, apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx, apps/trainer/src/app/about.tsx, apps/trainer/__tests__/about.test.tsx)</td></tr>
+<tr><td>1</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Upgrading discards existing round progress**</td><td>fixed — Back crosses from a series' first group into the series before's last; a round kept before groups reads as its first group; a pass count that makes the current pass the last silences the pass started ahead; About says whole notes play at full speed only and the piano's try passes are playing passes. — (apps/trainer/src/player/exercisePlayer.ts, apps/trainer/__tests__/exercisePlayer.test.ts, apps/trainer/src/settings/settingsStore.ts, apps/trainer/__tests__/settingsStore.test.ts, apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx, apps/trainer/src/app/about.tsx, apps/trainer/__tests__/about.test.tsx)</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** With playback running on the first pass and the pass count changed from ∞ to 1, assert that the already-scheduled second pass is canceled before it sounds. `setPasses` does not restart the scheduling effect, so the next pass remains scheduled until the first pass’s end is observed; its first click and note can already have sounded.</td><td>fixed — Back crosses from a series' first group into the series before's last; a round kept before groups reads as its first group; a pass count that makes the current pass the last silences the pass started ahead; About says whole notes play at full speed only and the piano's try passes are playing passes. — (apps/trainer/src/player/exercisePlayer.ts, apps/trainer/__tests__/exercisePlayer.test.ts, apps/trainer/src/settings/settingsStore.ts, apps/trainer/__tests__/settingsStore.test.ts, apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx, apps/trainer/src/app/about.tsx, apps/trainer/__tests__/about.test.tsx)</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Nit:** About says every bar starts at half speed and that learners try fingering before playing. Whole-note groups have no half-speed passes, and piano merges fingering into playing passes.</td><td>fixed — Back crosses from a series' first group into the series before's last; a round kept before groups reads as its first group; a pass count that makes the current pass the last silences the pass started ahead; About says whole notes play at full speed only and the piano's try passes are playing passes. — (apps/trainer/src/player/exercisePlayer.ts, apps/trainer/__tests__/exercisePlayer.test.ts, apps/trainer/src/settings/settingsStore.ts, apps/trainer/__tests__/settingsStore.test.ts, apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx, apps/trainer/src/app/about.tsx, apps/trainer/__tests__/about.test.tsx)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>Round 1 demanded cancellation of the scheduled second pass when the count changes from ∞ to 1. The fix cancels it, but does not restore lookahead if the count is increased again.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>The new boundary test exercises the reducer, not the visible Back control.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>189</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 070 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 070 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T13:51:26.383Z by dabbler-ai-router 3.42.2 at dfbe739574da3cc39bd9533ffd22630386dd3684.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T08:39:59.186-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 70: The packs builder (V9 S4)</h3>
+<p>Waits for the Configurator release that carries the reference notations (1.2.0; the Configurator is at 1.1.0 today). If it has not landed when this session comes up, the operator chooses whether to wait or to take V10 first.</p>
+<ol><li>Register.</li><li><code>packages/packs</code>: a new workspace, added to the root <code>package.json</code>'s <code>workspaces</code>, with <code>build.mjs</code> building each reference pack (manifest, config and LilyPond export) from the Configurator release, recording the release it was built from; suite <code>packs-build</code> in <code>dabbler.yaml</code> (<code>npm run build -w packages/packs</code> then its tests). Tests in <code>packages/packs/test/build.test.mjs</code> (suite <code>packs-build</code>): each built pack loads in the core's <code>loadNotation</code>; Kite 4-369 and Oval-4-369 built as the bundled fixtures are; a release missing a notation refused, named.</li><li>The built packs handed to the platform site as its README says, and the app's pack screen given their URLs as its suggestions. Jest tests in <code>apps/trainer/__tests__/pack.test.tsx</code> (suite <code>app-check</code>): each suggested URL loads its pack through <code>packStore</code>.</li></ol>
+<h2>Work Plan</h2>
+<p>Build the four reference notation packs (Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48) from the Configurator's v1.2.0 release, which has now landed and carries all four. A new workspace, packages/packs, joins the root package.json's workspaces with build.mjs: it reads each notation's config and LilyPond export from the pinned release tag in the Configurator checkout with <code>git show</code> (as tools/copy-fixtures.mjs does, so the checkout's working tree does not matter) and writes each pack to packages/packs/built/&lt;id&gt;/ as manifest.json, &lt;id&gt;-config.json and &lt;id&gt;-from-configurator.ly. Each manifest records the release it was built from in its <code>built</code> member and has no date, so a build is reproducible and <code>--check</code> can prove the tracked packs are current. A release that lacks one of the four notations is refused, and the error names the notation and the release. The new suite packs-build in dabbler.yaml builds and then runs packages/packs/test/build.test.mjs, which checks that each built pack loads in the core's loadNotation, that Kite 4-369 and Oval-4-369 are built as the bundled fixtures are, and that v1.1.0 is refused, naming the notation it lacks. The platform repository is a separate repository, so this session does not write into it. Its brief (H1) says to commit the packs the trainer's builder produces under site/packs/&lt;id&gt;/ and to pin the trainer commit that built them. packages/packs/README.md tells how to do that handover. The pack screen already suggests the platform site's four URLs, and a Jest test proves that each suggested site URL loads its built pack through packStore.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/ff8ac644f20bf6450c5dc149ecad83c4e7bb610d"><code>ff8ac644f20bf6450c5dc149ecad83c4e7bb610d</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Packs builder</td><td><p>Create the workspace packages/packs (package.json: name @cnt/packs, private, type module; dependency @cnt/core &quot;*&quot;; devDependency tsx 4.23.15; scripts <code>build</code> = <code>node build.mjs</code>, <code>test</code> = node --import tsx --test with a per-test time limit over test/*.test.mjs, and <code>check</code> = build then test), add it to the root package.json's workspaces and run npm install so package-lock.json links it. Write packages/packs/build.mjs. It holds the four reference notations (id, name and description as the bundled manifests give them) and the pinned release (<code>v1.2.0</code>). It reads cnb/fixtures/&lt;id&gt;-config.json and cnb/fixtures/&lt;id&gt;-export-baseline.ly at that tag from the Configurator checkout (<code>--configurator &lt;path&gt;</code>, default ../chromatic-notation-configurator; <code>--ref &lt;tag&gt;</code>) with <code>git show</code>. It writes packages/packs/built/&lt;id&gt;/manifest.json, &lt;id&gt;-config.json and &lt;id&gt;-from-configurator.ly. Each manifest has the bundled manifests' members, with homepage set to the platform site's packs/&lt;id&gt;/ URL, and <code>built</code> is {&quot;configurator&quot;: &quot;1.2.0&quot;}, the release and no date. <code>--check</code> writes nothing and exits 1, naming each file that is not current (line endings compared normalised). A release missing a notation is refused before anything is written, with an error naming the notation and the ref. Export the function that builds the files, so the test can call it with another ref. Run the build to write the tracked packs. Add suite <code>packs-build</code> to dabbler.yaml (command <code>npm run check -w packages/packs</code>, covers packages/packs/, test_roots packages/packs/test, test_glob &quot;*.test.mjs&quot;, with a comment saying it needs the Configurator checkout as core-oracle needs the engine). Tests in packages/packs/test/build.test.mjs: each built pack's config loads in the core's loadNotation and its manifest in loadManifest, naming the files beside it; Kite 4-369 and Oval-4-369 are built as the bundled fixtures in packages/core/fixtures/packs are (same config and .ly, same manifest apart from <code>built</code>); and building at v1.1.0 is refused, naming the notation it lacks and the ref.</p></td><td></td><td><code>node packages/packs/build.mjs --check</code><br><code>npm test -w packages/packs</code><br><code>node -e process.exit(/name: packs-build[\s\S]*npm run check -w packages\/packs/.test(require('fs').readFileSync('dabbler.yaml','utf8')) ? 0 : 1)</code></td><td>yes</td></tr>
+<tr><td>Site handover</td><td><p>Write packages/packs/README.md, short. Say what the builder makes and from which Configurator release, how to run it (<code>npm run build -w packages/packs</code>, <code>--configurator</code>, <code>--ref</code>, <code>--check</code>), and that each manifest's <code>built</code> records the release. Say how the packs are handed to the platform site, as the platform's brief (H1) says: copy packages/packs/built/&lt;id&gt;/ to the platform repository's site/packs/&lt;id&gt;/ and pin the trainer commit that built them in its versions.json. The platform does not build them, and the site URLs are the manifests' homepages. In apps/trainer/__tests__/pack.test.tsx (suite app-check), add a Jest test: for each suggested URL on the platform site (PACK_URLS' four), with fetch mocked to serve packages/packs/built/&lt;id&gt;/ under the site's packs/ URL, loading it through packStore makes the pack named by that suggestion current. Leave packStore's suggestions as they are unless the test shows they differ from the built packs' homepages.</p></td><td><span class="mono">packages/packs/README.md</span><br><span class="mono">apps/trainer/__tests__/pack.test.tsx</span></td><td><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/pack.test.tsx</code><br><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>node -e process.exit(require('fs').readFileSync('packages/packs/README.md','utf8').includes('site/packs/') ? 0 : 1)</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[13:39:59]</span> <span class="muted">run-started</span> session=070 mode=pull</div>
+<div class="line"><span class="at">[13:39:59]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[13:42:15]</span> <span class="muted">run-resumed</span> session=070 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[13:42:15]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[13:42:15]</span> <span class="muted">plan-accepted</span> steps=[&quot;packs-builder&quot;,&quot;site-handover&quot;]</div>
+<div class="line"><span class="at">[13:42:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[13:42:15]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=packs-builder</div>
+<div class="line"><span class="at">[13:43:15]</span> <span class="muted">run-resumed</span> session=070 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:43:15]</span> <span class="muted">answer-taken</span> seq=2 step=packs-builder status=done notes=packages/packs workspace with build.mjs building the four reference packs from Configurator v1.2.0 into packages/packs/built/&lt;id&gt;/, --check, refusal naming the missing notation and ref; suite packs-build; 7 tests pass</div>
+<div class="line"><span class="at">[13:43:16]</span> <span class="muted">config-malformed</span> step=packs-builder reason=testing.suites is malformed: testing.suites 'packs-build' is not expensive and covers 'packages/packs/', which no expensive suite covers: its run would never be the run of record, and nothing would notice the run was missing. Declare it expensive, or cover 'packages/packs/' from a suite that is.</div>
+<div class="line"><span class="at">[13:43:16]</span> <span class="muted">report-rejected</span> seq=2 step=packs-builder rejection=1 reasons=[&quot;[config-malformed] the repository's configuration does not load: testing.suites is malformed: testing.suites 'packs-build' is not expensive and covers 'packages/packs/', which no expensive suite covers: its run would never be the run of record, and nothing would notice the run was missing. Declare it expensive, or cover 'packages/packs/' from a suite that is.. Repair dabbler.yaml, or the file the message names&quot;]</div>
+<div class="line"><span class="at">[13:43:16]</span> <span class="muted">instruction-issued</span> seq=3 kind=rejection step=packs-builder reasons=1</div>
+<div class="line"><span class="at">[13:43:24]</span> <span class="muted">run-resumed</span> session=070 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:43:24]</span> <span class="muted">answer-taken</span> seq=3 step=packs-builder status=done notes=packs-build suite declared expensive, as the config requires; builder, built packs and 7 tests unchanged</div>
+<div class="line"><span class="at">[13:43:24]</span> <span class="muted">check-started</span> step=packs-builder argv=[&quot;node&quot;,&quot;packages/packs/build.mjs&quot;,&quot;--check&quot;]</div>
+<div class="line"><span class="at">[13:43:25]</span> <span class="muted">check-ended</span> step=packs-builder argv=[&quot;node&quot;,&quot;packages/packs/build.mjs&quot;,&quot;--check&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[13:43:25]</span> <span class="muted">check-started</span> step=packs-builder argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/packs&quot;]</div>
+<div class="line"><span class="at">[13:43:26]</span> <span class="muted">check-ended</span> step=packs-builder argv=[&quot;npm&quot;,&quot;test&quot;,&quot;-w&quot;,&quot;packages/packs&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[13:43:26]</span> <span class="muted">check-started</span> step=packs-builder argv=[&quot;node&quot;,&quot;-e&quot;,&quot;process.exit(/name: packs-build[\\s\\S]*npm run check -w packages\\/packs/.test(require('fs').readFileSync('dabbler.yaml','utf8')) ? 0 : 1)&quot;]</div>
+<div class="line"><span class="at">[13:43:26]</span> <span class="muted">check-ended</span> step=packs-builder argv=[&quot;node&quot;,&quot;-e&quot;,&quot;process.exit(/name: packs-build[\\s\\S]*npm run check -w packages\\/packs/.test(require('fs').readFileSync('dabbler.yaml','utf8')) ? 0 : 1)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[13:43:26]</span> <span class="muted">report-accepted</span> seq=3 step=packs-builder files=[] notes=packs-build suite declared expensive, as the config requires; builder, built packs and 7 tests unchanged</div>
+<div class="line"><span class="at">[13:43:26]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=site-handover</div>
+<div class="line"><span class="at">[13:44:11]</span> <span class="muted">run-resumed</span> session=070 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:44:11]</span> <span class="muted">answer-taken</span> seq=4 step=site-handover status=done notes=README says how the built packs go to the platform's site/packs/&lt;id&gt;/ (its brief H1); Jest test loads each suggested site URL's built pack through packStore and checks it is the manifest's homepage; packStore unchanged</div>
+<div class="line"><span class="at">[13:44:11]</span> <span class="muted">check-started</span> step=site-handover argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/pack.test.tsx&quot;]</div>
+<div class="line"><span class="at">[13:44:17]</span> <span class="muted">check-ended</span> step=site-handover argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/pack.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[13:44:17]</span> <span class="muted">check-started</span> step=site-handover argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[13:44:20]</span> <span class="muted">check-ended</span> step=site-handover argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[13:44:20]</span> <span class="muted">check-started</span> step=site-handover argv=[&quot;node&quot;,&quot;-e&quot;,&quot;process.exit(require('fs').readFileSync('packages/packs/README.md','utf8').includes('site/packs/') ? 0 : 1)&quot;]</div>
+<div class="line"><span class="at">[13:44:20]</span> <span class="muted">check-ended</span> step=site-handover argv=[&quot;node&quot;,&quot;-e&quot;,&quot;process.exit(require('fs').readFileSync('packages/packs/README.md','utf8').includes('site/packs/') ? 0 : 1)&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[13:44:20]</span> <span class="muted">report-accepted</span> seq=4 step=site-handover files=[&quot;packages/packs/README.md&quot;,&quot;apps/trainer/__tests__/pack.test.tsx&quot;] notes=README says how the built packs go to the platform's site/packs/&lt;id&gt;/ (its brief H1); Jest test loads each suggested site URL's built pack through packStore and checks it is the manifest's homepage; packStore unchanged</div>
+<div class="line"><span class="at">[13:44:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[13:44:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[13:44:20]</span> <span class="muted">job-started</span> name=verification pid=22188 log=.dabbler/runs/s70/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[13:45:16]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s70/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[13:45:16]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[13:45:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[13:45:17]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[13:45:17]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=59136 log=.dabbler/runs/s70/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[13:45:19]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s70/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[13:45:19]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[13:45:19]</span> <span class="muted">job-started</span> name=run of record: app-check pid=58572 log=.dabbler/runs/s70/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[13:49:06]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s70/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[13:49:06]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[13:49:06]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=56308 log=.dabbler/runs/s70/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[13:51:12]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s70/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[13:51:12]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[13:51:12]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=58964 log=.dabbler/runs/s70/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[13:51:15]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s70/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[13:51:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[13:51:16]</span> <span class="muted">committing</span> subject=Session 70: The packs builder (V9 S4)</div>
+<div class="line"><span class="at">[13:51:16]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[13:51:19]</span> <span class="muted">landed</span> commit=ff8ac644f20bf6450c5dc149ecad83c4e7bb610d</div>
+<div class="line"><span class="at">[13:51:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[13:51:19]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[13:51:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[13:51:19]</span> <span class="muted">job-started</span> name=close pid=53396 log=.dabbler/runs/s70/driver/jobs/close.log</div>
+<div class="line"><span class="at">[13:51:26]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s70/driver/jobs/close.log</div>
+<div class="line"><span class="at">[13:51:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[13:51:26]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** `packages/packs/test/build.test.mjs` does not exercise the `--check` flag implemented in `packages/packs/build.mjs` (`main`). A test case starting with the current `packages/packs/built/` directory, running `node build.mjs --check` (expecting exit code `0`), and then comparing against a ref or modified content where a file differs (expecting exit code `1` and stderr containing `not current: packages/packs/built/...`) would pin the `--check` contract documented in `packages/packs/README.md`.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** `packages/packs/test/build.test.mjs` only tests the missing-notation error when the `.json` config is absent (`v1.1.0` lacks `cnb/fixtures/oval-4-369-config.json`, which is `sources[0]`). The second branch of `const missing = sources[config === undefined ? 0 : 1]` in `packages/packs/build.mjs` (where `&lt;id&gt;-config.json` exists in the ref but `&lt;id&gt;-export-baseline.ly` is absent) is untested.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/pack.test.tsx`, the new test `'each suggested site URL is a built pack’s homepage and loads that pack through the store'` mutates the shared module-level `packs` store via `await packs.load(url)` without restoring `BUNDLED_PACK` afterward, so any test added after it in the file would start with `oval-3-48` loaded instead of the bundled default `Oval-4-369`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>226s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>125s</td><td>995</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
