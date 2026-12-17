@@ -2708,9 +2708,9 @@
     {
       "number": 124,
       "title": "Write V15's sessions from Demo 15's feedback",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-17T06:37:18.830000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-17T07:02:56.907000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
