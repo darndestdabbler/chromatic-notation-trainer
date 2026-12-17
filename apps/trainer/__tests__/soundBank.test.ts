@@ -1,7 +1,8 @@
-import { mandolin, piano, ukulele } from '@cnt/core';
+import { mandolin, piano, recorder, ukulele } from '@cnt/core';
 
 import type { AudioPort, SampleAsset } from '../src/audio/AudioPort';
-import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, playClick, playNote } from '../src/audio/soundBank';
+import type { Sustain } from '../src/audio/AudioPort';
+import { ACCENT_RATE, BANKS, bankSample, bankSamples, CLICK_SAMPLE, LOOPS, playClick, playNote } from '../src/audio/soundBank';
 
 const SEMITONE = 2 ** (1 / 12);
 
@@ -71,6 +72,55 @@ test("the ukulele's samples fall between the piano's and the mandolin's, so a pi
   }
 });
 
+test('the recorder bank has nine samples, one every three semitones from 73 to 97', () => {
+  expect(keys('recorder')).toEqual([73, 76, 79, 82, 85, 88, 91, 94, 97]);
+});
+
+test("every sounding pitch of the recorder, its written C4 to D6 an octave up (72 to 98), has a sample within a semitone in its bank, and none beyond", () => {
+  expect(recorder.transposition).toBe(12);
+  for (let midi = recorder.range.lowest + 12; midi <= recorder.range.highest + 12; midi++) {
+    expect(() => bankSample('recorder', midi)).not.toThrow();
+  }
+  expect([recorder.range.lowest + 12, recorder.range.highest + 12]).toEqual([72, 98]);
+  expect(() => bankSample('recorder', 71)).toThrow(RangeError);
+  expect(() => bankSample('recorder', 99)).toThrow(RangeError);
+});
+
+/** A port that records each play with its sustain, if any. */
+function sustainPort() {
+  const plays: [SampleAsset, number, number | undefined, Sustain | undefined][] = [];
+  const cancel = () => {};
+  const port: AudioPort = {
+    play: (sample, rate, delay, sustain) => {
+      plays.push([sample, rate, delay, sustain]);
+      return cancel;
+    },
+    hold: () => cancel,
+    preload: () => {},
+    prime: () => {},
+    now: () => 0,
+    latency: () => 0,
+  };
+  return { port, plays, cancel };
+}
+
+test("a recorder note given its length is held that long, its sample looping from 1 to 2 seconds; its cancel is the port's", () => {
+  const { port, plays, cancel } = sustainPort();
+  expect(LOOPS.recorder).toEqual({ loopStart: 1, loopEnd: 2 });
+  expect(playNote(port, 'recorder', 85, 1.5, 16)).toBe(cancel);
+  expect(plays).toEqual([[BANKS.recorder[85], 1, 1.5, { length: 16, loopStart: 1, loopEnd: 2 }]]);
+});
+
+test('a plucked or struck note given its length rings as its sample does, unsustained, and a recorder note given none (a tap) too', () => {
+  const { port, plays } = sustainPort();
+  playNote(port, 'mandolin', 62, 0.5, 4);
+  playNote(port, 'piano', 60, 0.5, 4);
+  playNote(port, 'ukulele', 64, 0.5, 4);
+  playNote(port, 'recorder', 73);
+  expect(plays.map((p) => p[3])).toEqual([undefined, undefined, undefined, undefined]);
+  expect(Object.keys(LOOPS)).toEqual(['recorder']);
+});
+
 test('the guitar bank has sixteen samples, one every three semitones from 49 to 94', () => {
   expect(keys('guitar')).toEqual([49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94]);
 });
@@ -100,7 +150,7 @@ test("every pitch of each instrument's range has a sample within a semitone in i
 });
 
 test('playNote plays each sample of each bank at once at its own pitch at rate 1', () => {
-  for (const instrument of ['piano', 'mandolin', 'ukulele', 'guitar']) {
+  for (const instrument of ['piano', 'mandolin', 'ukulele', 'recorder', 'guitar']) {
     for (const key of keys(instrument)) {
       const { port, calls } = fakePort();
       playNote(port, instrument, key);

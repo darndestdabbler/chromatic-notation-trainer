@@ -1,7 +1,7 @@
 import { AudioContext, AudioManager } from 'react-native-audio-api';
 
 import { LEAD } from '../src/audio/AudioPort';
-import { audioApiPort } from '../src/audio/audioApiPort';
+import { audioApiPort, RELEASE } from '../src/audio/audioApiPort';
 
 /** A buffer source that records how it was set up, started and stopped. */
 function fakeSource() {
@@ -20,6 +20,11 @@ jest.mock('react-native-audio-api', () => {
     // A decoded buffer names the sample it was decoded from.
     decodeAudioData: jest.fn((input: unknown) => Promise.resolve({ decodedFrom: input })),
     createBufferSource: jest.fn(),
+    // A gain node whose gain records its scheduled values.
+    createGain: jest.fn(() => ({
+      connect: jest.fn(),
+      gain: { setValueAtTime: jest.fn(), linearRampToValueAtTime: jest.fn(), cancelScheduledValues: jest.fn() },
+    })),
     // A made buffer names its channels, frames and rate.
     createBuffer: jest.fn((channels: number, frames: number, rate: number) => ({ channels, frames, rate })),
   };
@@ -47,6 +52,7 @@ const context = () =>
         resume: jest.Mock;
         decodeAudioData: jest.Mock;
         createBufferSource: jest.Mock;
+        createGain: jest.Mock;
       };
     }
   ).fakeContext;
@@ -351,4 +357,74 @@ test('on a page, a context the browser keeps suspended is resumed on the first t
   } finally {
     delete global.document;
   }
+});
+
+// The recorder's notes held (session 122): a play given a sustain loops its sample and ends at its length.
+const SUSTAIN = { length: 16, loopStart: 1, loopEnd: 2 };
+
+/** The gain node the context made last, for a sustained play. */
+const lastGain = () => {
+  const { results } = context().createGain.mock;
+  return results[results.length - 1].value as {
+    connect: jest.Mock;
+    gain: { setValueAtTime: jest.Mock; linearRampToValueAtTime: jest.Mock; cancelScheduledValues: jest.Mock };
+  };
+};
+
+test("a play given a sustain loops its sample from the loop's start to its end, through a gain to the output, and is released at its length's end", async () => {
+  const { destination } = context();
+  audioApiPort.play(1601, 1.25, 0.5, SUSTAIN);
+  await settle();
+  expect(sources).toHaveLength(1);
+  const [source] = sources as (ReturnType<typeof fakeSource> & { loop?: boolean; loopStart?: number; loopEnd?: number })[];
+  expect([source.loop, source.loopStart, source.loopEnd]).toEqual([true, 1, 2]);
+  expect(source.playbackRate.value).toBe(1.25);
+  const gain = lastGain();
+  expect(source.connect).toHaveBeenCalledWith(gain);
+  expect(gain.connect).toHaveBeenCalledWith(destination);
+  const start = 10 + LEAD + 0.5;
+  expect(source.start.mock.calls[0][0]).toBeCloseTo(start, 10);
+  // Held at full level to its length's end, then faded over the release, and stopped when it is silent.
+  expect(gain.gain.setValueAtTime.mock.calls[0][0]).toBe(1);
+  expect(gain.gain.setValueAtTime.mock.calls[0][1]).toBeCloseTo(start + 16, 10);
+  expect(gain.gain.linearRampToValueAtTime.mock.calls[0][0]).toBe(0);
+  expect(gain.gain.linearRampToValueAtTime.mock.calls[0][1]).toBeCloseTo(start + 16 + RELEASE, 10);
+  expect(source.stop.mock.calls[0][0]).toBeCloseTo(start + 16 + RELEASE, 10);
+});
+
+test('a play with no sustain neither loops nor stops at a length: it plays its sample once, as before', async () => {
+  const { destination } = context();
+  audioApiPort.play(1701, 1, 0.5);
+  await settle();
+  const [source] = sources as (ReturnType<typeof fakeSource> & { loop?: boolean })[];
+  expect(source.loop).toBeUndefined();
+  expect(source.connect).toHaveBeenCalledWith(destination);
+  expect(source.stop).not.toHaveBeenCalled();
+});
+
+test('a sustained note cancelled while it sounds is released from then, not left to loop; one cancelled before it starts never sounds', async () => {
+  const ctx = context();
+  const sounding = audioApiPort.play(1801, 1, 0.5, SUSTAIN);
+  await settle();
+  ctx.currentTime = 12;
+  sounding();
+  const gain = lastGain();
+  expect(gain.gain.cancelScheduledValues).toHaveBeenCalledWith(12);
+  expect(gain.gain.linearRampToValueAtTime.mock.calls.at(-1)).toEqual([0, 12 + RELEASE]);
+  expect(sources[0].stop.mock.calls.at(-1)).toEqual([12 + RELEASE]);
+  const later = audioApiPort.play(1801, 1, 30, SUSTAIN);
+  await settle();
+  later();
+  expect(sources[1].stop.mock.calls.at(-1)).toEqual([]);
+});
+
+test('a sustained note cancelled after its end is left to its release', async () => {
+  const ctx = context();
+  const cancel = audioApiPort.play(1901, 1, 0, { length: 1, loopStart: 1, loopEnd: 2 });
+  await settle();
+  const stops = sources[0].stop.mock.calls.length;
+  ctx.currentTime = 20;
+  cancel();
+  expect(lastGain().gain.cancelScheduledValues).not.toHaveBeenCalled();
+  expect(sources[0].stop.mock.calls).toHaveLength(stops);
 });

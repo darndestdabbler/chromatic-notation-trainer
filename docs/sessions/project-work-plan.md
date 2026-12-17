@@ -133,7 +133,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 119 | Stems by the pack (V14 S7, from Demo 14's feedback) | no | 2026-12-15 |
 | 120 | Every line equally thick in semitones (V14 S8, from session 119's second form) | no | 2026-12-16 |
 | 121 | The ukulele, and the recorder's picture mocked up (V14 S9) | no | 2026-12-16 |
-| 122 | The soprano recorder, and the instrument list (V14 S10) | — | not declared |
+| 122 | The soprano recorder, and the instrument list (V14 S10) | no | 2026-12-16 |
 | 123 | Demo 15 (V14 S11) | — | not declared |
 | 124 | Write V15's sessions from Demo 15's feedback | — | not declared |
 | 125 | Write V15's sessions from Demo 15's feedback | — | not declared |
@@ -970,3 +970,9 @@ Session 121 (V14 S9) adds the ukulele beside the piano and the mandolin and mock
 **Amended after acceptance:**
 
 - 2026-12-16 — step 'ukulele-bank': its files: Step ukulele-core gave the ukulele 15 frets, range C4-C6 (84), so every song fits in F and G; the bank is every3(61, 85), nine samples, 85.mp3 covering 84. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 122 — The soprano recorder, and the instrument list (V14 S10)
+
+**Releasable: no.**
+
+Session 122 (V14 S10) adds the soprano recorder and puts the instrument list in the order session 121's form approved. The operator approved the recorder's picture as drawn, lying along the strip in both orientations (the portrait sheet's note: the transport's buttons are today's, with no Got it). They named it Recorder in the list and asked for the order Touch, then Mandolin, Piano, Recorder, Ukulele. The core gains the holes template (packages/core/src/instruments/holes.ts). It draws the mock-up's recorder: the beak and window, the thumb hole behind (dashed), holes 1 to 5, and the double holes 6 and 7, each hole open, covered in the fretboard's blue, or half covered (a pinched thumb's lower half; a double hole's lower small hole). It also gains packages/core/src/instruments/sopranoRecorder.json, named Recorder: Baroque (English) fingering, written C4 to D6, sounding an octave above (transposition 12), with a fingering for every written pitch of its range. Its start, range, keys and fingerings are checked against a beginner's recorder method or the fingering chart it prints, and the source is noted. Tests cover loading, a fingering for every written pitch of the range and none outside it, and every song's part lying in its range in each of its keys. tools/build-bank.mjs builds the recorder's bank from MS Basic's Recorder preset (or the nearest it has), named in its LICENSE.md. The app offers the recorder as the first instrument whose sound does not die away: a pass's note is held for its written length and ended there, by a looped sample (the port's play given the note's length loops the sample's steady part and releases it at the length's end), or by session 115's held tone under the sample if the loop's seam is heard. Either way a whole note at the slowest pace (16 seconds at a quarter speed) sounds to its end. Last, the instrument list reads Touch, Mandolin, Piano, Recorder, Ukulele, each once, and an instrument already stored is kept. The portrait screen fits 360 by 640 with each instrument's picture, the largest included.

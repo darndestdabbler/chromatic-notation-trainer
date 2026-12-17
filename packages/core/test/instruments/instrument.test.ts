@@ -9,6 +9,7 @@ import {
   MARK_COLOUR,
   midiNumber,
   piano,
+  recorder,
   songIn,
   songs,
   ukulele,
@@ -87,7 +88,7 @@ test("loadInstrument reads no fingeringIsPlaying: a file without it loads, and o
   assert.equal("fingeringIsPlaying" in mandolin, false);
 });
 
-test("loadInstrument refuses a template other than the keyboard and the fretboard", () => {
+test("loadInstrument refuses a template other than the keyboard, the fretboard and the holes", () => {
   assert.throws(() => loadInstrument({ ...PIANO_JSON, template: "valves" }), isInstrumentError("template"));
 });
 
@@ -265,6 +266,132 @@ test("every song's part lies in the ukulele's range in each of its keys", () => 
       assert.ok(midis.length > 0, `${id} in ${key}`);
       assert.ok(
         Math.min(...midis) >= ukulele.range.lowest && Math.max(...midis) <= ukulele.range.highest,
+        `${id} in ${key}: ${Math.min(...midis)} to ${Math.max(...midis)}`,
+      );
+    }
+  }
+});
+
+/** Baroque (English) fingerings for the recorders in C, the first choice of Dolmetsch Online's text chart, thumb then holes 1 to 7. */
+const RECORDER_FINGERINGS: Record<number, string> = {
+  60: "xxxxxxxx",
+  61: "xxxxxxxh",
+  62: "xxxxxxxo",
+  63: "xxxxxxho",
+  64: "xxxxxxoo",
+  65: "xxxxxoxx",
+  66: "xxxxoxxo",
+  67: "xxxxoooo",
+  68: "xxxoxxho",
+  69: "xxxooooo",
+  70: "xxoxxooo",
+  71: "xxoooooo",
+  72: "xoxooooo",
+  73: "oxxooooo",
+  74: "ooxooooo",
+  75: "ooxxxxxo",
+  76: "hxxxxxoo",
+  77: "hxxxxoxo",
+  78: "hxxxoxoo",
+  79: "hxxxoooo",
+  80: "hxxoxooo",
+  81: "hxxooooo",
+  82: "hxxooxxo",
+  83: "hxxoxxoo",
+  84: "hxooxxoo",
+  85: "hxoxxoxo",
+  86: "hxoxxoxo",
+};
+
+const RECORDER_JSON = {
+  id: "recorder",
+  name: "Recorder",
+  template: "holes",
+  transposition: 12,
+  start: { lowest: 67, highest: 74 },
+  range: { lowest: 60, highest: 86 },
+  keys: ["C", "G", "F"],
+  fingerings: RECORDER_FINGERINGS,
+};
+
+/** The holes an SVG of the recorder draws covered, blue, and the thumb's half if drawn. */
+function holesCovered(svg: string): string[] {
+  const holes = [...svg.matchAll(/<circle id="hole-([^"]+)"[^>]*fill="([^"]+)"/g)]
+    .filter((m) => m[2] === MARK_COLOUR)
+    .map((m) => m[1]);
+  return svg.includes('id="hole-thumb-half"') ? ["thumb-half", ...holes] : holes;
+}
+
+test("sopranoRecorder.json loads: Recorder, Baroque fingering, sounding an octave up, start G4-D5, range C4-D6, keys C, G, F", () => {
+  assert.deepEqual(recorder, RECORDER_JSON);
+});
+
+test("every written pitch of the recorder's range has a fingering, and none outside it", () => {
+  if (recorder.template !== "holes") throw new Error("the recorder is on the holes template");
+  const pitches = Object.keys(recorder.fingerings).map(Number).sort((a, b) => a - b);
+  assert.deepEqual(pitches, Array.from({ length: 27 }, (_, i) => 60 + i));
+});
+
+test("fingeringSvg draws every written pitch of the recorder's range with its fingering's holes covered", () => {
+  for (let written = recorder.range.lowest; written <= recorder.range.highest; written++) {
+    const f = RECORDER_FINGERINGS[written];
+    const want = [
+      ...(f[0] === "h" ? ["thumb-half"] : f[0] === "x" ? ["thumb"] : []),
+      ...[1, 2, 3, 4, 5].filter((h) => f[h] === "x").map(String),
+      ...[6, 7].flatMap((h) => (f[h] === "x" ? [`${h}b`, `${h}a`] : f[h] === "h" ? [`${h}a`] : [])),
+    ];
+    assert.deepEqual(holesCovered(fingeringSvg(recorder, written)).sort(), want.sort(), `written ${written}`);
+  }
+});
+
+test("the recorder's Baroque fingerings: C4 all covered, G4 the thumb and 1 to 3, E5 the thumb pinched with 1 to 5, F4 the fork", () => {
+  assert.deepEqual(holesCovered(fingeringSvg(recorder, 60)).sort(), ["1", "2", "3", "4", "5", "6a", "6b", "7a", "7b", "thumb"]);
+  assert.deepEqual(holesCovered(fingeringSvg(recorder, 67)), ["thumb", "1", "2", "3"]);
+  assert.deepEqual(holesCovered(fingeringSvg(recorder, 76)), ["thumb-half", "1", "2", "3", "4", "5"]);
+  // The Baroque F: hole 5 open, 6 and 7 covered (German fingering covers 5 and opens 6 and 7).
+  assert.deepEqual(holesCovered(fingeringSvg(recorder, 65)), ["thumb", "1", "2", "3", "4", "6b", "6a", "7b", "7a"]);
+});
+
+test("fingeringSvg with no pitch draws the recorder with every hole open", () => {
+  assert.deepEqual(holesCovered(fingeringSvg(recorder)), []);
+});
+
+test("fingeringSvg throws an InstrumentError for B3 and D#6, just outside the recorder's range", () => {
+  for (const written of [59, 87]) {
+    assert.throws(
+      () => fingeringSvg(recorder, written),
+      (e: unknown) => isInstrumentError("range")(e) && (e as Error).message.includes(String(written)),
+    );
+  }
+});
+
+test("loadInstrument refuses a holes file missing fingerings, missing a pitch's, or naming one outside the range or malformed", () => {
+  const { fingerings: _, ...without } = RECORDER_JSON;
+  assert.throws(() => loadInstrument(without), isInstrumentError("fingerings"));
+  const { 70: _missing, ...gap } = RECORDER_FINGERINGS;
+  assert.throws(
+    () => loadInstrument({ ...RECORDER_JSON, fingerings: gap }),
+    (e: unknown) => isInstrumentError("fingerings")(e) && (e as Error).message.includes("70"),
+  );
+  assert.throws(
+    () => loadInstrument({ ...RECORDER_JSON, fingerings: { ...RECORDER_FINGERINGS, 87: "hxoxxoxo" } }),
+    isInstrumentError("fingerings.87"),
+  );
+  assert.throws(
+    () => loadInstrument({ ...RECORDER_JSON, fingerings: { ...RECORDER_FINGERINGS, 64: "xxxxxhoo" } }),
+    isInstrumentError("fingerings.64"),
+  );
+});
+
+test("every song's part lies in the recorder's range in each of its keys", () => {
+  for (const { id } of songs) {
+    for (const key of recorder.keys) {
+      const midis = songIn(id, key, recorder)
+        .bars.flat()
+        .flatMap((n) => (n.pitch ? [midiNumber(n.pitch)] : []));
+      assert.ok(midis.length > 0, `${id} in ${key}`);
+      assert.ok(
+        Math.min(...midis) >= recorder.range.lowest && Math.max(...midis) <= recorder.range.highest,
         `${id} in ${key}: ${Math.min(...midis)} to ${Math.max(...midis)}`,
       );
     }

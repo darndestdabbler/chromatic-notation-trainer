@@ -110,8 +110,11 @@ export interface PlayerState {
   pass: number;
 }
 
-/** What an entry sounds: a note or a metronome click. */
-export type Sound = { kind: 'note'; midi: number } | { kind: 'click'; accent: boolean };
+/**
+ * What an entry sounds: a note, with its written length in seconds at the pace played (which holds a sustained
+ * instrument's note, the recorder's, session 122), or a metronome click.
+ */
+export type Sound = { kind: 'note'; midi: number; length: number } | { kind: 'click'; accent: boolean };
 
 /** One thing due in a pass: what to sound, the head lit from then, a rest that unlights it, or the pass's end. */
 export interface Entry {
@@ -576,7 +579,7 @@ export function timeline(state: PlayerState, instrument: Instrument, range: Pitc
   });
   return [
     ...events.clicks.map((c) => entry(c.start, { sound: { kind: 'click', accent: c.accent } })),
-    ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi } })),
+    ...events.notes.map((n) => entry(n.start, { sound: { kind: 'note', midi: n.midi, length: n.duration } })),
     ...events.heads.map((h) => entry(h.start, { head: { bar: from + h.bar, note: h.note } })),
     ...restStarts(group.phrase, pace[1], pace[2]).map((at) => entry(at, { rest: true })),
   ]

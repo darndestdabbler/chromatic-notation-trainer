@@ -2,17 +2,17 @@
 // sample every three semitones over the instrument's sounding range, rendered
 // from its soundfont preset by fluidsynth, levelled to one loudness (each
 // sample's first second brought to the bank's RMS) and encoded by ffmpeg as
-// two-second mono mp3s with a fade-out, each named by its MIDI number, and
-// LICENSE.md, which says how they were made and carries the soundfont's notice
-// verbatim.
+// two-second mono mp3s with a fade-out (a looped bank's longer, made to loop,
+// see LOOP), each named by its MIDI number, and LICENSE.md, which says how they
+// were made and carries the soundfont's notice verbatim.
 //
-//   node tools/build-bank.mjs --instrument <piano|mandolin|ukulele|guitar> [--soundfont <path.sf2|.sf3>]
+//   node tools/build-bank.mjs --instrument <piano|mandolin|ukulele|recorder|guitar> [--soundfont <path.sf2|.sf3>]
 //       build the bank
 //   node tools/build-bank.mjs --check --instrument <id> [--soundfont <path>]
 //       write nothing; exit 1 if a sample is missing or empty, a sample is
 //       there that the bank does not have, a sample's first second's RMS is
-//       more than 1.5 dB from the bank's median, or LICENSE.md is not what a
-//       build would write
+//       more than 1.5 dB from the bank's median, a looped sample's sound
+//       differs a loop apart, or LICENSE.md is not what a build would write
 //
 // fluidsynth is found on PATH or at FLUIDSYNTH, ffmpeg on PATH or at FFMPEG.
 // The soundfont's notice is read from `<soundfont name>_License.md` beside
@@ -63,6 +63,21 @@ const INSTRUMENTS = {
     lowest: "C♯4",
     highest: "C♯6",
   },
+  // The soprano recorder, written C4 to D6, sounds an octave up. Its notes do not die away: each sample loops (see LOOP).
+  recorder: {
+    preset: { bank: 0, program: 74, name: "Recorder" },
+    keys: every3(73, 97), // every sounding pitch of C5 (72) to D7 (98) within a semitone of one
+    gain: 2,
+    rms: -21,
+    title: "Recorder",
+    count: "Nine recorder",
+    lowest: "C♯5",
+    highest: "C♯7",
+    seconds: 2.5,
+    hold: 2.6,
+    fade: 0.4,
+    loop: true,
+  },
   guitar: {
     preset: { bank: 0, program: 24, name: "Nylon String Guitar" },
     keys: every3(49, 94), // every pitch of C3 (48) to B6 (95), the NoteComb's F#3 to B5 among them, within a semitone of one
@@ -75,10 +90,20 @@ const INSTRUMENTS = {
   },
 };
 const VELOCITY = 100;
-/** Each sample's length, the time the key is held, and the fade-out at its end. */
-const SECONDS = 2;
-const HOLD = 1.8;
-const FADE = 0.5;
+/** Each sample's length, the time the key is held, and the fade-out at its end, unless its bank gives its own. */
+const DEFAULTS = { seconds: 2, hold: 1.8, fade: 0.5 };
+/**
+ * A looped bank's loop, in seconds of each sample: the app plays a held note's
+ * sample from its start and then repeats LOOP.start to LOOP.end until the
+ * note's end (apps/trainer/src/audio/soundBank.ts gives the same times). From
+ * LOOP.end - margin - fade the sample fades into its own sound one loop
+ * earlier and keeps it to LOOP.end + margin, so the sound a loop apart is the
+ * same within `margin` of either end: the seam is not heard even where an mp3
+ * decoder leaves its few milliseconds of delay at the file's start.
+ */
+const LOOP = { start: 1, end: 2, fade: 0.1, margin: 0.1 };
+/** The most a looped sample's sound may differ a loop apart, at the loop's start, in dB against its own level. */
+const SEAM = -20;
 /** How far a sample's loudness may be from the bank's median, in dB, and the most a levelled sample may peak at, in dBFS. */
 const SPREAD = 1.5;
 const CEILING = -0.5;
@@ -92,7 +117,18 @@ if (!args.includes("--instrument") || !Object.hasOwn(INSTRUMENTS, id)) {
   console.error(`give the instrument: --instrument ${Object.keys(INSTRUMENTS).join(" or ")}`);
   process.exit(1);
 }
-const { preset: PRESET, keys: KEYS, gain: GAIN, rms: RMS, ...words } = INSTRUMENTS[id];
+const {
+  preset: PRESET,
+  keys: KEYS,
+  gain: GAIN,
+  rms: RMS,
+  seconds: SECONDS = DEFAULTS.seconds,
+  hold: HOLD = DEFAULTS.hold,
+  fade: FADE = DEFAULTS.fade,
+  loop: LOOPED = false,
+  ...words
+} = INSTRUMENTS[id];
+const RATE = 44100;
 const OUT = join(SOUNDS, id);
 const ffmpeg = process.env.FFMPEG ?? "ffmpeg";
 
@@ -119,12 +155,82 @@ shipped with MuseScore 4 (MuseScore General 0.2), preset ${PRESET.program}, bank
 ${PRESET.bank} (*${PRESET.name}*), at velocity ${VELOCITY}: each key rendered by fluidsynth
 without reverb or chorus, held ${HOLD} seconds, levelled so its first second's
 RMS is ${RMS} dBFS, and encoded by ffmpeg as a ${SECONDS}-second mono mp3 with a
-${FADE}-second fade-out. Each file is named by
+${FADE}-second fade-out.${LOOPED ? loopWords() : ""} Each file is named by
 its MIDI number. They ship under the soundfont's MIT licence, whose notice
 and acknowledgements follow verbatim.
 
 ---
 ${notice()}`;
+}
+
+/** What a looped bank's LICENSE.md says of its loop. */
+function loopWords() {
+  return ` Each sample is made to loop from ${LOOP.start} to ${LOOP.end} seconds,
+so a held note repeats that second until it ends: from ${+(LOOP.end - LOOP.margin - LOOP.fade).toFixed(3)} seconds the
+sample fades over ${LOOP.fade} seconds into its own sound one loop earlier, kept at the
+loudness the two have apart, and keeps that sound to ${+(LOOP.end + LOOP.margin).toFixed(3)} seconds.`;
+}
+
+/** A sound file mixed to mono at RATE, as 32-bit float samples. */
+function pcm(path, seconds) {
+  const bytes = execFileSync(
+    ffmpeg,
+    ["-hide_banner", "-loglevel", "error", "-i", path, ...(seconds ? ["-t", String(seconds)] : []), "-ac", "1", "-ar", String(RATE), "-f", "f32le", "-"],
+    { stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 26 },
+  );
+  return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length >> 2);
+}
+
+/**
+ * A sound made to loop (see LOOP): from the fade's start it fades into, then
+ * keeps, its own sound one loop earlier. The two are the same pitch a loop
+ * apart but not in step, so mixed they partly cancel: through the fade, each
+ * 10 ms is brought back to the loudness the two have apart, weighed as they
+ * are mixed, so the fade neither dips nor swells.
+ */
+function looped(sound) {
+  const at = (seconds) => Math.round(seconds * RATE);
+  const length = at(LOOP.end - LOOP.start);
+  const from = at(LOOP.end - LOOP.margin - LOOP.fade);
+  const to = at(LOOP.end - LOOP.margin);
+  const weight = (i) => Math.min(1, Math.max(0, (i - from) / (to - from)));
+  const out = Float32Array.from(sound);
+  for (let i = from; i < out.length; i++) out[i] = (1 - weight(i)) * sound[i] + weight(i) * sound[i - length];
+  // Each block's gain, then the gain at each sample of the fade, eased between the blocks' centres.
+  const block = at(0.01);
+  const rms = (get, start) => {
+    let sum = 0;
+    for (let i = start; i < start + block; i++) sum += get(i) ** 2;
+    return Math.sqrt(sum / block);
+  };
+  const gains = [];
+  for (let start = from; start < to; start += block) {
+    const w = weight(start + block / 2);
+    const apart = (1 - w) * rms((i) => sound[i], start) + w * rms((i) => sound[i - length], start);
+    gains.push(Math.min(4, apart / Math.max(rms((i) => out[i], start), 1e-9)));
+  }
+  const fixed = out.slice(from, to);
+  for (let i = from; i < to; i++) {
+    const k = (i - from) / block - 0.5;
+    const low = Math.max(0, Math.min(gains.length - 1, Math.floor(k)));
+    const high = Math.min(gains.length - 1, low + 1);
+    const t = Math.max(0, Math.min(1, k - low));
+    out[i] = fixed[i - from] * ((1 - t) * gains[low] + t * gains[high]);
+  }
+  return out;
+}
+
+/** How much a looped sample's sound differs a loop apart, around the loop's start, in dB against its own level. */
+function seam(path) {
+  const sound = pcm(path);
+  const length = Math.round((LOOP.end - LOOP.start) * RATE);
+  let level = 0;
+  let difference = 0;
+  for (let i = Math.round((LOOP.start - LOOP.margin / 2) * RATE); i < Math.round((LOOP.start + LOOP.margin / 2) * RATE); i++) {
+    level += sound[i] ** 2;
+    difference += (sound[i] - sound[i + length]) ** 2;
+  }
+  return 10 * Math.log10(difference / level);
 }
 
 /** A one-track MIDI file: the preset chosen, then `midi` held for HOLD seconds. */
@@ -188,12 +294,15 @@ function build() {
         process.exit(1);
       }
       const out = join(OUT, `${key}.mp3`);
+      // A looped bank's sound is made to loop first, and handed to ffmpeg as raw mono samples.
+      const input = LOOPED ? ["-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", "-"] : ["-i", wav];
+      const sound = LOOPED ? Buffer.from(looped(pcm(wav, SECONDS)).buffer) : undefined;
       execFileSync(
         ffmpeg,
-        ["-hide_banner", "-loglevel", "error", "-y", "-i", wav, "-t", String(SECONDS), "-ac", "1",
+        ["-hide_banner", "-loglevel", "error", "-y", ...input, "-t", String(SECONDS), "-ac", "1",
           "-af", `volume=${gain.toFixed(2)}dB,afade=t=out:st=${SECONDS - FADE}:d=${FADE}`,
           "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1", out],
-        { stdio: ["ignore", "ignore", "inherit"] },
+        { input: sound, stdio: [sound ? "pipe" : "ignore", "ignore", "inherit"], maxBuffer: 1 << 26 },
       );
       console.log(`wrote ${out}, ${gain >= 0 ? "+" : ""}${gain.toFixed(1)} dB`);
     }
@@ -217,6 +326,12 @@ function checkBank() {
     for (const [key, rms] of levels) {
       if (Math.abs(rms - median) > SPREAD) {
         problems.push(`not level: ${join(OUT, `${key}.mp3`)}, ${rms.toFixed(1)} dBFS against the bank's median ${median.toFixed(1)}`);
+      }
+    }
+    for (const key of LOOPED ? KEYS : []) {
+      const difference = seam(join(OUT, `${key}.mp3`));
+      if (!(difference <= SEAM)) {
+        problems.push(`not seamless: ${join(OUT, `${key}.mp3`)} differs a loop apart by ${difference.toFixed(1)} dB, above ${SEAM}`);
       }
     }
   }

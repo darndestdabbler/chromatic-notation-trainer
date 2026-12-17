@@ -566,7 +566,7 @@ export default function PracticeScreen() {
   const soundPass = (entries: Entry[], shift: number): Cancel[] =>
     entries.flatMap(({ sound, at }) =>
       sound?.kind === 'note'
-        ? [playNote(audioApiPort, instrument.id, sound.midi, at + shift)]
+        ? [playNote(audioApiPort, instrument.id, sound.midi, at + shift, sound.length)]
         : sound?.kind === 'click'
           ? [playClick(audioApiPort, sound.accent, at + shift)]
           : [],
@@ -960,7 +960,9 @@ export default function PracticeScreen() {
         accessibilityLabel={
           instrument.template === 'fretboard'
             ? `${instrument.name} fretboard: in Listen the string and fret of the note heard are marked`
-            : `${instrument.name} keyboard: in Listen the key of the note heard is filled and outlined`
+            : instrument.template === 'holes'
+              ? `${instrument.name} holes: in Listen the holes covered for the note heard are marked`
+              : `${instrument.name} keyboard: in Listen the key of the note heard is filled and outlined`
         }
         xml={fingering}
         width={fingeringWidth}
@@ -1614,7 +1616,7 @@ function ScaleCard({
   // clock, less the output latency, reaches it, as a pass's heads are; back on the tonic when the last note ends.
   useEffect(() => {
     const start = audioApiPort.now() + AUDIO_LEAD;
-    const sounds = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
+    const sounds = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start, e.duration));
     const last = events[events.length - 1];
     light(TONIC);
     const follow = () => {
@@ -1658,7 +1660,7 @@ function ScaleCard({
   const playTune = (events: typeof tunes[number]['events']) => {
     stopScale.current?.();
     stopTune();
-    tuneSounds.current = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start));
+    tuneSounds.current = events.map((e) => playNote(audioApiPort, instrument.id, e.midi, e.start, e.duration));
   };
   /** A tap on a note stops the scale and any tune playing, and lights the note and plays it. */
   const tap = (cursor: Cursor) => {

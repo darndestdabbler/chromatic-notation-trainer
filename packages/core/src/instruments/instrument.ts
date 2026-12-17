@@ -3,17 +3,24 @@
 // transposition is the semitones from written to sounding pitch.
 import type { PitchRange } from "../curriculum/generator";
 import { fretboardSvg } from "./fretboard";
+import { holesSvg, isFingering, type Fingering } from "./holes";
 import { keyboardSvg } from "./keyboard";
 import mandolinJson from "./mandolin.json";
 import pianoJson from "./piano.json";
+import recorderJson from "./sopranoRecorder.json";
 import ukuleleJson from "./ukulele.json";
 
 /** The fingering templates this core draws. */
 export type Template = Instrument["template"];
 
-/** An instrument's JSON file, validated: a keyboard, or a fretboard with its strings and frets. */
+/** An instrument's JSON file, validated: a keyboard, a fretboard with its strings and frets, or holes with a fingering for each note. */
 export type Instrument =
   | (InstrumentFields & { template: "keyboard" })
+  | (InstrumentFields & {
+      template: "holes";
+      /** Each written pitch of the range, as a MIDI number, and its fingering; no pitch outside the range. */
+      fingerings: Record<number, Fingering>;
+    })
   | (InstrumentFields & {
       template: "fretboard";
       /**
@@ -49,7 +56,7 @@ export class InstrumentError extends Error {
   }
 }
 
-const TEMPLATES: Template[] = ["keyboard", "fretboard"];
+const TEMPLATES: Template[] = ["keyboard", "fretboard", "holes"];
 const TONIC = /^[A-G](#|b)?$/;
 
 type Json = Record<string, unknown>;
@@ -87,6 +94,7 @@ export function loadInstrument(json: unknown): Instrument {
     keys,
   };
   if (template === "keyboard") return { ...fields, template };
+  if (template === "holes") return { ...fields, template, fingerings: fingerings(root.fingerings, range) };
 
   if (!Array.isArray(root.tuning) || root.tuning.length === 0) {
     throw new InstrumentError("tuning", root.tuning === undefined ? "is missing" : "must be an array of strings");
@@ -104,14 +112,18 @@ export function loadInstrument(json: unknown): Instrument {
 
 /**
  * The fingering picture for a written pitch, as an SVG string: the keyboard
- * over `span` (the instrument's range unless given), or the whole fretboard,
- * which takes no span; with no pitch given, nothing marked on it. An
+ * over `span` (the instrument's range unless given), or the whole fretboard or
+ * the recorder's holes, which take no span; with no pitch given, nothing marked
+ * on it (every hole open). An
  * InstrumentError for a pitch outside the range.
  */
 export function fingeringSvg(instrument: Instrument, written?: number, span: PitchRange = instrument.range): string {
   const { lowest, highest } = instrument.range;
   if (written !== undefined && (!Number.isInteger(written) || written < lowest || written > highest)) {
     throw new InstrumentError("range", `${written} is outside ${instrument.name}'s range, ${lowest} to ${highest}`);
+  }
+  if (instrument.template === "holes") {
+    return holesSvg(written === undefined ? undefined : instrument.fingerings[written]);
   }
   return instrument.template === "fretboard"
     ? fretboardSvg(instrument.tuning, instrument.frets, written)
@@ -126,6 +138,29 @@ export const mandolin: Instrument = loadInstrument(mandolinJson);
 
 /** The ukulele: G4 C4 E4 A4, the G string high, at pitch, fifteen frets, C4 to C6, starting at C4 to C5. */
 export const ukulele: Instrument = loadInstrument(ukuleleJson);
+
+/** The soprano recorder, named Recorder: Baroque fingering, written C4 to D6, sounding an octave up, starting at G4 to D5. */
+export const recorder: Instrument = loadInstrument(recorderJson);
+
+/** A holes file's fingerings: one for every written pitch of the range, each a fingering, none outside the range. */
+function fingerings(value: unknown, range: PitchRange): Record<number, Fingering> {
+  const given = object(value, "fingerings");
+  const read: Record<number, Fingering> = {};
+  for (const [pitch, fingering] of Object.entries(given)) {
+    const midi = Number(pitch);
+    if (!Number.isInteger(midi) || midi < range.lowest || midi > range.highest) {
+      throw new InstrumentError(`fingerings.${pitch}`, `is outside the range, ${range.lowest} to ${range.highest}`);
+    }
+    if (!isFingering(fingering)) {
+      throw new InstrumentError(`fingerings.${pitch}`, `is not a fingering: ${JSON.stringify(fingering)}`);
+    }
+    read[midi] = fingering;
+  }
+  for (let pitch = range.lowest; pitch <= range.highest; pitch++) {
+    if (!(pitch in read)) throw new InstrumentError("fingerings", `has none for ${pitch}`);
+  }
+  return read;
+}
 
 function object(value: unknown, field: string): Json {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {

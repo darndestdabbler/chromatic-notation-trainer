@@ -6,6 +6,7 @@ import {
   NOTE_COMB_LOWEST,
   piano,
   programPlaces,
+  recorder,
   seriesGroups,
   songs,
   type ExerciseParams,
@@ -20,16 +21,19 @@ import { useSyncExternalStore } from 'react';
 
 import { RANGE, songKeys, SPEEDS, type Rhythm, type Speed } from '@/player/exercisePlayer';
 
-/** The instruments with their own banks. */
-export const INSTRUMENTS: readonly Instrument[] = [piano, mandolin, ukulele];
+/** The instruments with their own banks, in alphabetical order. */
+export const INSTRUMENTS: readonly Instrument[] = [mandolin, piano, recorder, ukulele];
 
 /** The touch instrument's choice: an instrument played on the screen. */
 export const TOUCH = 'touch';
 
-/** The instrument list's choices: each instrument, then Touch. */
+/**
+ * The instrument list's choices, as session 121's form approved them (the operator, 2026-12-16): Touch first, then
+ * the instruments in alphabetical order, Mandolin, Piano, Recorder, Ukulele. The default is still the piano.
+ */
 export const CHOICES: readonly { id: string; name: string }[] = [
-  ...INSTRUMENTS.map(({ id, name }) => ({ id, name })),
   { id: TOUCH, name: 'Touch' },
+  ...INSTRUMENTS.map(({ id, name }) => ({ id, name })),
 ];
 
 /** The instrument a choice plays: the one with that id, else the piano, whose bank and keys Touch takes. */

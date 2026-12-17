@@ -16,6 +16,7 @@ import {
   piano,
   PRESSED_STROKE,
   programPlaces,
+  recorder,
   scalePhrase,
   seriesGroups,
   songIn as songInCore,
@@ -1075,6 +1076,21 @@ test('the instrument button opens the instrument choice', async () => {
   expect(screen.queryByRole('button', { name: 'Piano' })).toBeNull();
 });
 
+// The list as session 121's form approved it (session 122): Touch first, then the instruments in alphabetical order.
+test("the instrument chip's list shows Touch, Mandolin, Piano, Recorder and Ukulele, in that order, each once", async () => {
+  await renderPractice();
+  const names = ['Touch', 'Mandolin', 'Piano', 'Recorder', 'Ukulele'];
+  await press('Instrument: Piano');
+  const listed = screen
+    .getAllByRole('button')
+    .map((b) => b.props.accessibilityLabel as string)
+    .filter((label) => names.includes(label));
+  expect(listed).toEqual(names);
+  for (const name of names) {
+    expect(button(name).props.accessibilityState).toMatchObject({ selected: name === 'Piano' });
+  }
+});
+
 test('choosing the mandolin draws the fretboard at the cursor\'s note and plays and preloads from the mandolin bank', async () => {
   await renderPractice();
   await press('Instrument: Piano');
@@ -1146,7 +1162,79 @@ test.each([
   });
 });
 
-test.each(['piano', 'mandolin', 'ukulele'] as const)(
+// The soprano recorder (session 122): its holes, its bank an octave above its written notes, and its notes held.
+/** A picture's height for its width, from its viewBox. */
+const aspectOf = (xml: string) => {
+  const [, , width, height] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  return height / width;
+};
+
+test("choosing the recorder draws its holes at the cursor's note and plays and preloads from the recorder bank, an octave above the written note", async () => {
+  await renderPractice();
+  await press('Instrument: Piano');
+  await press('Recorder');
+  expect(settings.get().instrument).toBe('recorder');
+  expect(button('Instrument: Recorder')).toBeTruthy();
+
+  // The recorder plays C4 to D6, so its exercises are drawn from the trainer's C4 to C6.
+  const phrase = generateExercise(curriculum.series[0].params, SEED, { lowest: 60, highest: 84 });
+  const written = midiNumber(phrase.bars[0][0].pitch!);
+  const fingering = screen.getByTestId('fingering').props as { xml: string; accessibilityLabel: string };
+  expect(fingering.accessibilityLabel).toMatch(/^Recorder holes/);
+  expect(fingering.xml).toBe(fingeringSvg(recorder, written));
+  expect(fingering.xml).toMatch(/<circle id="hole-thumb"/);
+  expect(fingering.xml).not.toMatch(/id="key-|id="fret-/);
+
+  expect(preload.mock.calls.at(-1)![0]).toEqual(bankSamples('recorder'));
+  await press('Play');
+  // The first note, at the start of Listen's bar, after its count-in: written, sounding an octave up.
+  const { sample, rate } = bankSample('recorder', written + 12);
+  expect(rounded(play.mock.calls)).toContainEqual([sample, rate, IN]);
+  expect(play.mock.calls.find((call) => call[0] === sample && call[1] === rate)![3]).toEqual({
+    length: 4,
+    loopStart: 1,
+    loopEnd: 2,
+  });
+});
+
+test('on the recorder a whole note at the slowest speed is played with its full length, sixteen seconds, held to its end', async () => {
+  await act(() => settings.update({ instrument: 'recorder', speed: 0.25 }));
+  await renderPractice();
+  await press('Play');
+  const phrase = generateExercise(curriculum.series[0].params, SEED, { lowest: 60, highest: 84 });
+  expect(phrase.bars[0]).toHaveLength(1);
+  const { sample, rate } = bankSample('recorder', midiNumber(phrase.bars[0][0].pitch!) + 12);
+  const note = play.mock.calls.find((call) => call[0] === sample && call[1] === rate)!;
+  // The count-in's four beats take sixteen seconds at a quarter speed; the whole note is held as long.
+  expect(note[2]).toBeCloseTo(16, 6);
+  expect(note[3]).toEqual({ length: 16, loopStart: 1, loopEnd: 2 });
+});
+
+test.each([
+  ['portrait', { width: 360, height: 640 }],
+  ['landscape', { width: 640, height: 360 }],
+] as const)("in %s the recorder's holes are drawn at the cursor's note, inside the screen and, in landscape, the strip", async (orientation, window) => {
+  await onWindow(window, async () => {
+    await act(() => settings.update({ instrument: 'recorder' }));
+    await renderPractice();
+    const phrase = generateExercise(curriculum.series[0].params, SEED, { lowest: 60, highest: 84 });
+    const written = midiNumber(phrase.bars[0][0].pitch!);
+    const fingering = screen.getByTestId('fingering').props as { xml: string; width: number; height: number };
+    expect(fingering.xml).toBe(fingeringSvg(recorder, written));
+    expect(fingering.width).toBeGreaterThan(0);
+    expect(fingering.width).toBeLessThanOrEqual(window.width);
+    if (orientation === 'landscape') {
+      const { instrument } = landscapeRegions(window);
+      expect(fingering.width).toBeLessThanOrEqual(instrument.width);
+      expect(fingering.height).toBeLessThanOrEqual(instrument.height);
+    } else {
+      // No taller than the mandolin's fretboard at the same width, so the score keeps its room.
+      expect(fingering.height).toBeLessThanOrEqual(fingering.width * aspectOf(fingeringSvg(mandolin, 62)));
+    }
+  });
+});
+
+test.each(['piano', 'mandolin', 'ukulele', 'recorder'] as const)(
   "on the %s no picture the screen draws from the core carries a data- attribute, which React on the web would warn of",
   async (instrument) => {
     await act(() => settings.update({ instrument }));
@@ -3195,10 +3283,15 @@ test('in portrait the chips are on one line under the top line, scrolling sidewa
 
 // Since session 110, stopped and playing (docs/planning/mockups/presentation-mode.svg). Series 1's C4 takes the line
 // group below Oval-4-369's staff; with Touch in Pluck/Strum the instruction's line says how to pull until the first pull.
+// Since session 122 with each instrument of the list: the piano's keyboard, the mandolin's and the ukulele's
+// fretboards and the recorder's holes, the largest picture among them included.
 test.each([
   ['touch', 'piano'],
   ['touch', 'guitar'],
   ['piano', 'piano'],
+  ['mandolin', 'piano'],
+  ['recorder', 'piano'],
+  ['ukulele', 'piano'],
 ] as const)(
   'on a 360 by 640 phone with %s (%s mode) the screen fits stopped and playing, and playing every staff is at semitonePixels',
   async (instrument, touchMode) => {

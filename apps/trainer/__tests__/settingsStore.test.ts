@@ -1,4 +1,4 @@
-import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, songIn, songs, ukulele } from '@cnt/core';
+import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, recorder, songIn, songs, ukulele } from '@cnt/core';
 
 import {
   CHOICES,
@@ -47,20 +47,37 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     touchRhythm: 'fixed',
     gotIt: [],
   });
-  expect(INSTRUMENTS.map((i) => i.id)).toEqual(['piano', 'mandolin', 'ukulele']);
+  expect(INSTRUMENTS.map((i) => i.id)).toEqual(['mandolin', 'piano', 'recorder', 'ukulele']);
 });
 
-test('the choices are the instruments, then Touch, which plays as the piano', () => {
+// The list as session 121's form approved it: Touch first, then the instruments in alphabetical order.
+test('the choices are Touch, which plays as the piano, then Mandolin, Piano, Recorder and Ukulele, each once', () => {
   expect(CHOICES).toEqual([
-    { id: 'piano', name: 'Piano' },
-    { id: 'mandolin', name: 'Mandolin' },
-    { id: 'ukulele', name: 'Ukulele' },
     { id: TOUCH, name: 'Touch' },
+    { id: 'mandolin', name: 'Mandolin' },
+    { id: 'piano', name: 'Piano' },
+    { id: 'recorder', name: 'Recorder' },
+    { id: 'ukulele', name: 'Ukulele' },
   ]);
+  expect(new Set(CHOICES.map((c) => c.id)).size).toBe(CHOICES.length);
   expect(playedInstrument(TOUCH)).toBe(piano);
   expect(playedInstrument('mandolin')).toBe(mandolin);
   expect(playedInstrument('ukulele')).toBe(ukulele);
+  expect(playedInstrument('recorder')).toBe(recorder);
   expect(playedInstrument('kazoo')).toBe(piano);
+});
+
+test('each of the five choices stored is read back as itself, and an unknown one, or none, is the piano', async () => {
+  for (const { id } of CHOICES) {
+    expect(readSettings(JSON.stringify({ instrument: id })).instrument).toBe(id);
+    const { storage, items } = fakeStorage();
+    await settingsStore(storage).update({ instrument: id });
+    const restarted = settingsStore(fakeStorage(items).storage);
+    await restarted.restore();
+    expect(restarted.get().instrument).toBe(id);
+  }
+  expect(readSettings(JSON.stringify({ instrument: 'kazoo' })).instrument).toBe('piano');
+  expect(readSettings(null).instrument).toBe('piano');
 });
 
 test("Touch and each face are kept and read back; an unknown face is heads on a staff", async () => {
