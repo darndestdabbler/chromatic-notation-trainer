@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 109 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 109 transcript</h1>
+<p class="stamp">Rendered 2026-12-13T14:29:55.814Z by dabbler-ai-router 3.44.0 at c5e429c0ca89ad06dabb85d0d20ee6f99ce3963f.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-13T08:38:41.210-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 109: The lines beyond the staff, joined in the score (V13 S7, from the operator's consultation)</h3>
+<p>Session 108 gives each note its continued lines. In a score the Configurator's design (§3 and §6.3) joins them as the engine 1.11.0 engraves them: one line at each height across each run of neighbouring notes that take it, so a passage above the staff reads as a piece of the next staff, not as a row of short lines. This session draws them so in the trainer's own engraving, makes room for them, and holds them to the engine where the engine's harvest can say where it drew them.</p>
+<ol><li>Register.</li><li><code>phraseScene</code> gives each line of music its <strong>continued-line runs</strong>: with the pack's <code>lineStyle</code> <code>&quot;staff&quot;</code>, or a custom style with <code>join</code> on, one run at each height across each run of neighbouring heads that take that line, from half a notehead width before the first head to half after the last. A run is broken by a rest (the trainer's phrases have one voice, so every rest), a note that does not take the line, a clef or key change, a double or final bar, and the end of a line of music; an ordinary bar line, an accidental or a tie does not break it, and there is no distance cap. A run of one head is the isolated length (2 notehead widths for *like the staff lines*, the custom <code>length</code> otherwise). With <code>join</code> off or *like ledgers*, each head keeps its own line, of the isolated length, shortened where it would touch its neighbour's. <code>svg.ts</code> draws each run in the style's ink, square-ended for *like the staff lines* and custom. Tests pin the Configurator's step 4 strip (a rising and a falling run of beamed eighths through the next line group, on Kite 4-369: the lines joined across the eighths), a rest breaking a run, a bar line not breaking one, a note between two groups ending the group it leaves, the end of a line of music ending every run, and the custom style's <code>join</code> off. Tests: the suite <code>core-unit</code> passing.</li><li>The room for the lines: a line of music's vertical extent includes its continued lines, so the score, the animated score and the NoteComb's score above it lay out a passage beyond the staff without cutting its lines, and the single-note views do so too. The oracle: if the engine's <code>tools/harvest_svg.py</code> reports the continued lines it engraves (their heights and their left and right ends), <code>packages/core/oracle/</code> checks each run's height and ends against the scene's, within the oracle's tolerance, for the four packs on both LilyPond versions; if it does not, the step's notes say so and what the harvest would need, for a later session. Tests: the suites <code>app-check</code> and <code>core-oracle</code> passing.</li></ol>
+<h2>Work Plan</h2>
+<p>Join the lines beyond the staff in the trainer's score as the Configurator's design (section 3 and 6.3) and engine 1.11.0 engrave them (V13 S7). phraseScene gives each line of music its continued-line runs: with the pack's lineStyle &quot;staff&quot;, or a custom style with join on, one run at each height across each run of neighbouring heads that take that line, from (length - 1)/2 notehead widths before the first head to as far after the last (half a width for like the staff lines, as the engine draws it), a run of one head being the isolated length; a run is broken by a rest, a head not taking the line and the end of a line of music (the trainer's phrases have no clef or key change, double or final bar inside a line), never by an ordinary bar line, an accidental or a tie, at any distance. With join off or like ledgers each head keeps its own line of the isolated length, shortened where it would touch its neighbour's. svg.ts draws the runs in the style's ink, square-ended for like the staff lines and custom, and a line of music's extent takes them in, so the score, the animated score, the NoteComb's score and the single-note views lay a passage beyond the staff out without cutting its lines, pinned by an app test. The oracle reads the continued lines engine 1.11.0's harvest reports (type continued-line, with their height and bounding box) and checks each run's height and ends against the scene's, for the four packs on LilyPond 2.24.2 and 2.26.0.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/2dc3c82014bf918227e229c87d686d60360260c4"><code>2dc3c82014bf918227e229c87d686d60360260c4</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Continued runs</td><td><p>In packages/core/src/notation/scene.ts give each PhraseLine <code>continuedRuns: { y: number; x1: number; x2: number }[]</code>, in the line's coordinates (y in semitones from the midpoint, as a head's continuedLines; x1 and x2 the line's ends), computed from the line's heads (in x order, a repeat-mode cluster's heads included) and its rests. With the pack's ledgers.lineStyle &quot;staff&quot;, or a custom style with <code>join</code> true: at each height, one run across each run of neighbouring heads that all take that continued line, from the first head's left edge less (length - 1)/2 of its width to the last head's right edge plus (length - 1)/2 of its width, where length is the isolated length (2 notehead widths for &quot;staff&quot;, the custom <code>length</code> otherwise), so a run of one head is exactly the isolated length centred on it and like the staff lines reaches half a head beyond. A run is broken by a rest between two heads, by a head that does not take the line, and by the end of the line of music; an ordinary bar line, an accidental or a tie does not break it, and there is no distance cap. (A trainer phrase has one voice and no clef or key change, double or final bar inside a line, so those breaks do not arise; say so in the comment.) With lineStyle &quot;ledgers&quot; (isolated length 1.5) or a custom style with <code>join</code> false, each head has its own run of the isolated length centred on it, and where two neighbouring heads' runs at a height would touch or overlap, each is shortened to meet halfway between the heads less a small gap (as LilyPond shortens neighbouring ledgers; state the gap as a named constant). A key signature's heads take no runs (they take their continued lines as ledgers). PhraseHead.continuedLines stays (the dot still avoids them). Tests in packages/core/test/notation/scene.test.ts: the Configurator's step 4 strip on Kite 4-369 (cnb/ui/passage.js in the Configurator: a rising run of beamed eighths from the staff's top line through the next line group, and a falling run below the bottom line), its lines joined across the eighths, one run per height per direction with the expected ends; a rest breaking a run; a bar line not breaking one; a note between two line groups ending the group it leaves; the end of a line of music ending every run (a phrase laid out in two lines); and a custom style with join off giving each head its own run, shortened where neighbours would touch, and &quot;ledgers&quot; likewise.</p></td><td><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span><br><span class="mono">packages/core/src/index.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test packages/core/test/notation/scene.test.ts</code></td><td>yes</td></tr>
+<tr><td>Svg draws runs</td><td><p>In packages/core/src/notation/svg.ts, phraseSceneToSvg draws each line's continuedRuns, before any head, in the pack's continued-line ink (continuedInk: the staff line's thickness and colour for &quot;staff&quot;, the ledger's 0.2 and rounded ends for &quot;ledgers&quot;, the custom thickness and colour), square-ended for &quot;staff&quot; and custom, instead of each head's own continued lines; a line of music's vertical extent takes in every run's height. sceneToSvg (a single note) is unchanged. Update the header comment (no longer 'unjoined until session 109'). Tests in packages/core/test/notation/svg.test.ts: the Kite 4-369 strip draws one line per run at each height spanning the run's ends, square-ended in the staff lines' ink, and the picture holds them; &quot;ledgers&quot; draws each head's own short rounded line; a custom style with join off draws its own lines in its thickness and colour; the existing test of a phrase drawing its heads' continued lines is updated to the runs.</p></td><td><span class="mono">packages/core/src/notation/svg.ts</span><br><span class="mono">packages/core/test/notation/svg.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node node_modules/typescript/bin/tsc -p apps/trainer</code><br><code>node --import tsx --test packages/core/test/notation/svg.test.ts</code></td><td>yes</td></tr>
+<tr><td>Score room</td><td><p>Make sure the app lays a passage beyond the staff out without cutting its continued lines: the score and the animated score (staffMeasure in apps/trainer/src/app/index.tsx, sized from phraseSceneToSvg's viewBox), the NoteComb's score above it (touchSemitonePixels, from phraseSemitones) and the single-note views (sceneToSvg) all take their height from the drawing, whose extent now holds the runs. Pin it in apps/trainer/__tests__/index.test.tsx: with Kite 4-369 and a phrase rising through the next line group above the staff and one falling below it, the staff drawn in the practice screen (portrait with Touch, and with the piano) is at least as tall as the drawing's extent with its outermost continued lines, the outermost run lying inside the drawn picture. If any view takes its room otherwise and cuts the lines, fix it there and add that file to this step by amendment.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span></td><td><code>node node_modules/typescript/bin/tsc -p apps/trainer</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Oracle runs</td><td><p>Engine 1.11.0's tools/harvest_svg.py reports each continued line it engraves as an element of type &quot;continued-line&quot; (id ll-cl-&lt;system&gt;-&lt;height&gt;-&lt;index&gt;, data.height its staff position, visual.bbox its left, width and thickness). In tools/oracle.mjs <code>engraving</code> also returns <code>continuedLines</code>: each { height, left, right }, height its centre on the staff as <code>vertical</code> is given (0 the bottom line, 1 the top), and left and right in staff spaces, beside each head's centre across in the same units, so a run's ends can be measured from its first and last heads. In packages/core/oracle/oracle.test.ts add a passage beyond the staff (rising beamed eighths through the next line group above the staff, falling ones below, with a rest and a bar line inside the runs) compared for all four packs (Kite 4-369, Oval-3-3579, Oval-4-369 and, for this passage only, Oval-3-48), and for every phrase compare the scene's continuedRuns with the engine's continued lines on LilyPond 2.24.2 and 2.26.0: the same number of runs at each height, each run's height within TOLERANCE, and each end's distance from its run's first or last head centre, in head widths, within a stated tolerance (the engine and the scene space notes differently, so ends are compared from their heads, not absolutely). If a comparison fails, find whether the scene or the oracle's reading is wrong and fix the cause where it lies (scene.ts or tools/oracle.mjs, by amendment), never by widening a tolerance without a stated reason. Update both files' head comments.</p></td><td><span class="mono">tools/oracle.mjs</span><br><span class="mono">packages/core/oracle/oracle.test.ts</span><br><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span></td><td><code>node --check tools/oracle.mjs</code><br><code>node -e const fs=require('fs');const o=fs.readFileSync('tools/oracle.mjs','utf8');const t=fs.readFileSync('packages/core/oracle/oracle.test.ts','utf8');if(!o.includes('continued-line'))throw new Error('tools/oracle.mjs does not read continued-line');for(const w of ['continuedRuns','oval-3-48'])if(!t.includes(w))throw new Error('the oracle test does not name '+w)</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[13:38:41]</span> <span class="muted">run-started</span> session=109 mode=pull</div>
+<div class="line"><span class="at">[13:38:41]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[13:41:29]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[13:41:29]</span> <span class="muted">answer-taken</span> seq=1 steps=4</div>
+<div class="line"><span class="at">[13:41:30]</span> <span class="muted">plan-accepted</span> steps=[&quot;continued-runs&quot;,&quot;svg-draws-runs&quot;,&quot;score-room&quot;,&quot;oracle-runs&quot;]</div>
+<div class="line"><span class="at">[13:41:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[13:41:31]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=continued-runs</div>
+<div class="line"><span class="at">[13:44:37]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:44:37]</span> <span class="muted">answer-taken</span> seq=2 step=continued-runs status=done notes=Each PhraseLine carries continuedRuns, laid out as engine 1.11.0's cnb:continued-line-runs does (columns per note, (length-1)/2 head overhang, unjoined lines cut back to 0.1/(7/4) staff spaces, min 0.25 head); continuedRuns is exported so the app can recompute after centreBar moves heads (step score-room); continuedStyle gives the isolated length and join for svg.ts.</div>
+<div class="line"><span class="at">[13:44:39]</span> <span class="muted">check-started</span> step=continued-runs argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[13:44:40]</span> <span class="muted">check-ended</span> step=continued-runs argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[13:44:40]</span> <span class="muted">check-started</span> step=continued-runs argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;]</div>
+<div class="line"><span class="at">[13:44:42]</span> <span class="muted">check-ended</span> step=continued-runs argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[13:44:43]</span> <span class="muted">report-accepted</span> seq=2 step=continued-runs files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/src/index.ts&quot;] notes=Each PhraseLine carries continuedRuns, laid out as engine 1.11.0's cnb:continued-line-runs does (columns per note, (length-1)/2 head overhang, unjoined lines cut back to 0.1/(7/4) staff spaces, min 0.25 head); continuedRuns is exported so the app can recompute after centreBar moves heads (step score-room); continuedStyle gives the isolated length and join for svg.ts.</div>
+<div class="line"><span class="at">[13:44:43]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=svg-draws-runs</div>
+<div class="line"><span class="at">[13:45:44]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:45:44]</span> <span class="muted">answer-taken</span> seq=3 step=svg-draws-runs status=done notes=phraseSceneToSvg draws each line's continuedRuns in continuedInk (length now from scene.ts's continuedStyle) before the heads, and the line's extent takes their heights; sceneToSvg unchanged; tests for the Kite strip joined, like ledgers and custom unjoined, and the phrase test moved to runs.</div>
+<div class="line"><span class="at">[13:45:46]</span> <span class="muted">check-started</span> step=svg-draws-runs argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[13:45:47]</span> <span class="muted">check-ended</span> step=svg-draws-runs argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[13:45:47]</span> <span class="muted">check-started</span> step=svg-draws-runs argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[13:45:54]</span> <span class="muted">check-ended</span> step=svg-draws-runs argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[13:45:54]</span> <span class="muted">check-started</span> step=svg-draws-runs argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;]</div>
+<div class="line"><span class="at">[13:45:55]</span> <span class="muted">check-ended</span> step=svg-draws-runs argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[13:45:56]</span> <span class="muted">report-accepted</span> seq=3 step=svg-draws-runs files=[&quot;packages/core/src/notation/svg.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] notes=phraseSceneToSvg draws each line's continuedRuns in continuedInk (length now from scene.ts's continuedStyle) before the heads, and the line's extent takes their heights; sceneToSvg unchanged; tests for the Kite strip joined, like ledgers and custom unjoined, and the phrase test moved to runs.</div>
+<div class="line"><span class="at">[13:45:56]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=score-room</div>
+<div class="line"><span class="at">[13:49:12]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:49:12]</span> <span class="muted">answer-taken</span> seq=4 step=score-room status=done notes=Every view already sizes from its drawing, which now holds the runs; staffMeasure takes a centred line's runs anew with continuedRuns, since centreBar moves each bar by its own amount (the new test fails without it). No program place reaches above Kite 4-369's staff (top line A5, Touch to B5), so the app test uses series 1's C4 below it, with the piano and Touch on a portrait phone; the core svg test covers the strip above and below.</div>
+<div class="line"><span class="at">[13:49:15]</span> <span class="muted">check-started</span> step=score-room argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[13:49:20]</span> <span class="muted">check-ended</span> step=score-room argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[13:49:20]</span> <span class="muted">check-started</span> step=score-room argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[13:50:15]</span> <span class="muted">check-ended</span> step=score-room argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=55</div>
+<div class="line"><span class="at">[13:50:15]</span> <span class="muted">report-accepted</span> seq=4 step=score-room files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;] notes=Every view already sizes from its drawing, which now holds the runs; staffMeasure takes a centred line's runs anew with continuedRuns, since centreBar moves each bar by its own amount (the new test fails without it). No program place reaches above Kite 4-369's staff (top line A5, Touch to B5), so the app test uses series 1's C4 below it, with the piano and Touch on a portrait phone; the core svg test covers the strip above and below.</div>
+<div class="line"><span class="at">[13:50:15]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=oracle-runs</div>
+<div class="line"><span class="at">[14:00:07]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:00:07]</span> <span class="muted">instruction-outstanding</span> seq=5 step=oracle-runs</div>
+<div class="line"><span class="at">[14:21:11]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:21:11]</span> <span class="muted">answer-taken</span> seq=5 step=oracle-runs status=done notes=Oracle reads engine 1.11.0 continued lines; beyond-staff passage on 4 packs; fixed oracle (copies' shared scale, one-system engraving) and scene (repeat-mode note's width is its cluster's, per design and engine); oracle 1867/1867 pass</div>
+<div class="line"><span class="at">[14:21:12]</span> <span class="muted">check-started</span> step=oracle-runs argv=[&quot;node&quot;,&quot;--check&quot;,&quot;tools/oracle.mjs&quot;]</div>
+<div class="line"><span class="at">[14:21:13]</span> <span class="muted">check-ended</span> step=oracle-runs argv=[&quot;node&quot;,&quot;--check&quot;,&quot;tools/oracle.mjs&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[14:21:13]</span> <span class="muted">check-started</span> step=oracle-runs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const o=fs.readFileSync('tools/oracle.mjs','utf8');const t=fs.readFileSync('packages/core/oracle/oracle.test.ts','utf8');if(!o.includes('continued-line'))throw new Error('tools/oracle.mjs does not read continued-line');for(const w of ['continuedRuns','oval-3-48'])if(!t.includes(w))throw new Error('the oracle test does not name '+w)&quot;]</div>
+<div class="line"><span class="at">[14:21:14]</span> <span class="muted">check-ended</span> step=oracle-runs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const o=fs.readFileSync('tools/oracle.mjs','utf8');const t=fs.readFileSync('packages/core/oracle/oracle.test.ts','utf8');if(!o.includes('continued-line'))throw new Error('tools/oracle.mjs does not read continued-line');for(const w of ['continuedRuns','oval-3-48'])if(!t.includes(w))throw new Error('the oracle test does not name '+w)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[14:21:15]</span> <span class="muted">report-accepted</span> seq=5 step=oracle-runs files=[&quot;tools/oracle.mjs&quot;,&quot;packages/core/oracle/oracle.test.ts&quot;,&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;] notes=Oracle reads engine 1.11.0 continued lines; beyond-staff passage on 4 packs; fixed oracle (copies' shared scale, one-system engraving) and scene (repeat-mode note's width is its cluster's, per design and engine); oracle 1867/1867 pass</div>
+<div class="line"><span class="at">[14:21:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[14:21:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[14:21:15]</span> <span class="muted">job-started</span> name=verification pid=35796 log=.dabbler/runs/s109/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:23:48]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:23:48]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[14:23:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[14:23:49]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[14:23:49]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=6240 log=.dabbler/runs/s109/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[14:23:54]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[14:23:54]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[14:23:55]</span> <span class="muted">job-started</span> name=run of record: app-check pid=35844 log=.dabbler/runs/s109/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[14:24:56]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[14:24:56]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[14:24:56]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=48076 log=.dabbler/runs/s109/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[14:29:18]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[14:29:19]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[14:29:19]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=43576 log=.dabbler/runs/s109/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[14:29:26]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[14:29:27]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[14:29:27]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=21572 log=.dabbler/runs/s109/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[14:29:30]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[14:29:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[14:29:34]</span> <span class="muted">committing</span> subject=Session 109: The lines beyond the staff, joined in the score (V13 S7, f…</div>
+<div class="line"><span class="at">[14:29:35]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[14:29:39]</span> <span class="muted">landed</span> commit=2dc3c82014bf918227e229c87d686d60360260c4</div>
+<div class="line"><span class="at">[14:29:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[14:29:40]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[14:29:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[14:29:40]</span> <span class="muted">job-started</span> name=close pid=40436 log=.dabbler/runs/s109/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:29:55]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:29:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[14:29:55]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `packages/core/test/notation/scene.test.ts`, the unjoined cut-back test (`&quot;phraseScene gives each head its own line unjoined: custom join off cut back between close neighbours, like ledgers&quot;`) exercises the symmetric midpoint trim `middle ± gap / 2` but does not exercise the `UNJOINED_MIN_HEADS` (`0.25`) minimum-overhang clamp in `continuedRuns`. A test starting from `kiteStyled({ thickness: 0.1, color: &quot;#000000&quot;, length: 2, join: false })` and passing a `PhraseLine` to `continuedRuns` whose two neighbouring `c'4` heads sit with `next.left - prev.right &lt; gap + 0.5 * width` (e.g. two heads of width `4` placed at `x = 10` and `x = 14.5`, so `prev.right = 12`, `next.left = 12.5`, `middle = 12.25`) should assert that `runs[0].x2` clamps to `prev.right + 0.25 * 4 = 13` and `runs[1].x1` clamps to `next.left - 0.25 * 4 = 11.5` rather than retreating to `middle ± gap / 2`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>391</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>59s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>260s</td><td>1867</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>6s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

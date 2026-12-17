@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 052 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 052 transcript</h1>
+<p class="stamp">Rendered 2026-12-03T21:50:31.258Z by dabbler-ai-router 3.42.0 at 3784a455f44a7434ac94c53b7f84a15c1d4afd7b.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-03T16:40:08.779-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 52: A jump to any series (V7 S3, from Demo 7's feedback)</h3>
+<p>Demo 7's item 3: reaching a series means pressing Next through every one before it. The strip's place (&quot;Series 14 · bars 3–4 of 4&quot;) becomes a dropdown of the program's places.</p>
+<ol><li>Register.</li><li>Core <code>curriculum/curriculum.ts</code> (exported from <code>src/index.ts</code>): <code>programPlaces()</code>, the training program's places in their order — each series by id and name, and each song after the series it follows (*Frère Jacques* after series 3) — the order <code>nextGroup</code> walks. Tests in <code>packages/core/test/curriculum/curriculum.test.ts</code> (suite <code>core-unit</code>): fifteen places, the song fourth, and walking <code>nextGroup</code> from series 1's first group meets them in this order.</li><li>App <code>src/app/index.tsx</code>: in the training program the strip's place a dropdown: a press opens the list of <code>programPlaces()</code>, the current one marked; choosing one goes to its first group — through the scale card where one comes before it (series 1 and 8), as Next does — keeping the song's key and part, and pausing the pass as Next does; a press outside it closes it. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): from series 1, choosing series 12 shows its first group; from series 14, choosing *Frère Jacques* shows the song's bars 1–2 in the kept key and part; choosing series 8 opens its scale card; à la carte shows no dropdown.</li></ol>
+<h2>Work Plan</h2>
+<p>Answer Demo 7's item 3: a jump to any place of the training program. The core gains programPlaces() in packages/core/src/curriculum/curriculum.ts, exported from src/index.ts: the program's places in the order nextGroup walks them, each series by id and name and each song after the series it follows (Frère Jacques after series 3), fifteen in all. In the trainer's practice screen (apps/trainer/src/app/index.tsx) the strip's place becomes, in the training program only, a dropdown: a press opens the list of programPlaces() with the current one marked; choosing one goes to its first group, through the scale card where one comes before it (series 1 and 8) as Next does, keeping the song's key and part and pausing the pass as Next does; a press outside the list closes it. Core tests in packages/core/test/curriculum/curriculum.test.ts and Jest tests in apps/trainer/__tests__/index.test.tsx prove each.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/28a541a9e21284f66eda877791b925fbda297168"><code>28a541a9e21284f66eda877791b925fbda297168</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Program places</td><td><p>In packages/core/src/curriculum/curriculum.ts add programPlaces(): the training program's places in order, each series as { series, name } and each song, after the series it follows, as { series, song, name } with the song's title — the order nextGroup walks. Export it (and its place type) from packages/core/src/index.ts. Tests in packages/core/test/curriculum/curriculum.test.ts: fifteen places, the fourth Frère Jacques after series 3; and walking nextGroup from series 1's first group, over each run's group count, meets the places in exactly this order.</p></td><td><span class="mono">packages/core/src/curriculum/curriculum.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/curriculum/curriculum.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>npm exec -w packages/core -- node --import tsx --test --test-timeout=300000 test/curriculum/curriculum.test.ts</code></td><td>yes</td></tr>
+<tr><td>Place dropdown</td><td><p>In apps/trainer/src/app/index.tsx, in the training program only, make the strip's place text a pressable dropdown (accessibilityRole button, expanded state): a press opens a list of programPlaces() with the current place marked selected; choosing one closes the list, pauses the pass, and goes to that place's first group — opening the scale card where cardBefore gives one (series 1 and 8), as Next does, otherwise storing the series, song and group 0 for the screen to follow — keeping the stored song key and part; a press outside the open list closes it. À la carte keeps its plain place text. Jest tests in apps/trainer/__tests__/index.test.tsx: from series 1, choosing series 12 shows its first group; from series 14, choosing Frère Jacques shows the song's bars 1–2 in the kept key and part; choosing series 8 opens its scale card; à la carte shows no dropdown.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:40:08]</span> <span class="muted">run-started</span> session=052 mode=pull</div>
+<div class="line"><span class="at">[21:40:08]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:40:49]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:40:49]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[21:40:49]</span> <span class="muted">plan-accepted</span> steps=[&quot;program-places&quot;,&quot;place-dropdown&quot;]</div>
+<div class="line"><span class="at">[21:40:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:40:49]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=program-places</div>
+<div class="line"><span class="at">[21:41:20]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:41:20]</span> <span class="muted">answer-taken</span> seq=2 step=program-places status=done notes=programPlaces() and its Place type added and exported; tests: fifteen places with Frere Jacques fourth, and nextGroup's walk meets them in order</div>
+<div class="line"><span class="at">[21:41:20]</span> <span class="muted">check-started</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:41:23]</span> <span class="muted">check-ended</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:41:23]</span> <span class="muted">check-started</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/curriculum/curriculum.test.ts&quot;]</div>
+<div class="line"><span class="at">[21:41:26]</span> <span class="muted">check-ended</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/curriculum/curriculum.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:41:26]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:41:26]</span> <span class="muted">answer-taken</span> seq=2 step=program-places status=done notes=programPlaces() and its Place type added and exported; tests: fifteen places with Frere Jacques fourth, and nextGroup's walk meets them in order</div>
+<div class="line"><span class="at">[21:41:26]</span> <span class="muted">check-started</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:41:29]</span> <span class="muted">check-ended</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:41:29]</span> <span class="muted">check-started</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/curriculum/curriculum.test.ts&quot;]</div>
+<div class="line"><span class="at">[21:41:32]</span> <span class="muted">check-ended</span> step=program-places argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/curriculum/curriculum.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:41:32]</span> <span class="muted">report-accepted</span> seq=2 step=program-places files=[&quot;packages/core/src/curriculum/curriculum.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/curriculum/curriculum.test.ts&quot;] notes=programPlaces() and its Place type added and exported; tests: fifteen places with Frere Jacques fourth, and nextGroup's walk meets them in order</div>
+<div class="line"><span class="at">[21:41:32]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=place-dropdown</div>
+<div class="line"><span class="at">[21:44:00]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:44:00]</span> <span class="muted">answer-taken</span> seq=3 step=place-dropdown status=done notes=Program's strip place is a dropdown (Modal list of programPlaces, current marked, backdrop closes); a choice pauses and goes to its first group, through the scale card for series 1 and 8; a la carte keeps plain text</div>
+<div class="line"><span class="at">[21:44:00]</span> <span class="muted">check-started</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:44:04]</span> <span class="muted">check-ended</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[21:44:04]</span> <span class="muted">check-started</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:44:12]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:44:12]</span> <span class="muted">answer-taken</span> seq=3 step=place-dropdown status=done notes=Program's strip place is a dropdown (Modal list of programPlaces, current marked, backdrop closes); a choice pauses and goes to its first group, through the scale card for series 1 and 8; a la carte keeps plain text</div>
+<div class="line"><span class="at">[21:44:12]</span> <span class="muted">check-started</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:44:16]</span> <span class="muted">check-ended</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[21:44:16]</span> <span class="muted">check-started</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:44:38]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:44:38]</span> <span class="muted">answer-taken</span> seq=3 step=place-dropdown status=done notes=Program's strip place is a dropdown (Modal list of programPlaces, current marked, backdrop closes); a choice pauses and goes to its first group, through the scale card for series 1 and 8; a la carte keeps plain text</div>
+<div class="line"><span class="at">[21:44:39]</span> <span class="muted">check-started</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:44:43]</span> <span class="muted">check-ended</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[21:44:43]</span> <span class="muted">check-started</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:44:44]</span> <span class="muted">check-ended</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=40</div>
+<div class="line"><span class="at">[21:44:55]</span> <span class="muted">check-ended</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=39</div>
+<div class="line"><span class="at">[21:45:18]</span> <span class="muted">check-ended</span> step=place-dropdown argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=35</div>
+<div class="line"><span class="at">[21:45:19]</span> <span class="muted">report-accepted</span> seq=3 step=place-dropdown files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Program's strip place is a dropdown (Modal list of programPlaces, current marked, backdrop closes); a choice pauses and goes to its first group, through the scale card for series 1 and 8; a la carte keeps plain text</div>
+<div class="line"><span class="at">[21:45:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:45:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:45:19]</span> <span class="muted">job-started</span> name=verification pid=39736 log=.dabbler/runs/s52/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:46:33]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s52/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:46:33]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[21:46:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[21:46:33]</span> <span class="muted">instruction-issued</span> seq=4 kind=rejection reasons=2</div>
+<div class="line"><span class="at">[21:46:45]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[21:46:45]</span> <span class="muted">answer-taken</span> seq=4 round=1 dispositions=2</div>
+<div class="line"><span class="at">[21:46:45]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[0,1] reject=[] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[21:46:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[21:46:45]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[21:47:50]</span> <span class="muted">run-resumed</span> session=052 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[21:47:50]</span> <span class="muted">answer-taken</span> seq=5 step=fix-round-1 status=done notes=startSeries stores song: null, so a card started from the song leaves it; test: on Frere Jacques the song is marked, not series 3, and series 1 through its card leaves the song (fails without the fix)</div>
+<div class="line"><span class="at">[21:47:50]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=program-places</div>
+<div class="line"><span class="at">[21:47:53]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=program-places outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:47:53]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/curriculum/curriculum.test.ts&quot;] owner=program-places</div>
+<div class="line"><span class="at">[21:47:56]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/curriculum/curriculum.test.ts&quot;] owner=program-places outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:47:56]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=place-dropdown</div>
+<div class="line"><span class="at">[21:48:00]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] owner=place-dropdown outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[21:48:00]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] owner=place-dropdown</div>
+<div class="line"><span class="at">[21:48:38]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] owner=place-dropdown outcome=<span class="good">passed</span> seconds=38</div>
+<div class="line"><span class="at">[21:48:38]</span> <span class="muted">report-accepted</span> seq=5 step=fix-round-1 files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=startSeries stores song: null, so a card started from the song leaves it; test: on Frere Jacques the song is marked, not series 3, and series 1 through its card leaves the song (fails without the fix)</div>
+<div class="line"><span class="at">[21:48:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:48:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:48:38]</span> <span class="muted">job-started</span> name=verification pid=27144 log=.dabbler/runs/s52/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:49:05]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s52/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:49:05]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:49:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:49:05]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[21:49:05]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=68776 log=.dabbler/runs/s52/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:49:13]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s52/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:49:13]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[21:49:13]</span> <span class="muted">job-started</span> name=run of record: app-check pid=10740 log=.dabbler/runs/s52/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:49:50]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s52/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:49:50]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[21:49:50]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=61204 log=.dabbler/runs/s52/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:50:20]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s52/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:50:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:50:21]</span> <span class="muted">committing</span> subject=Session 52: A jump to any series (V7 S3, from Demo 7's feedback)</div>
+<div class="line"><span class="at">[21:50:22]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:50:24]</span> <span class="muted">landed</span> commit=28a541a9e21284f66eda877791b925fbda297168</div>
+<div class="line"><span class="at">[21:50:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:50:24]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:50:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:50:24]</span> <span class="muted">job-started</span> name=close pid=51236 log=.dabbler/runs/s52/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:50:31]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s52/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:50:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:50:31]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Starting a selected scale-card series does not clear the previous song.</td><td>fixed — startSeries stores song: null, so a card started from the song leaves it; test: on Frere Jacques the song is marked, not series 3, and series 1 through its card leaves the song (fails without the fix) — (apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx)</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** Add a case starting on Frère Jacques, opening the dropdown, and asserting that the song item is selected while series 3 is not. The current implementation distinguishes them, but the visible selected-state assertions cover only a series.</td><td>fixed — startSeries stores song: null, so a card started from the song leaves it; test: on Frere Jacques the song is marked, not series 3, and series 1 through its card leaves the song (fails without the fix) — (apps/trainer/src/app/index.tsx, apps/trainer/__tests__/index.test.tsx)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Test case:** Start on Frère Jacques with key G and part Root and fifth; choose and start each of series 1 and 8. Assert the song is cleared, the first group is displayed, and the key and part remain unchanged. The shared handler appears to satisfy this, but the visible tests do not assert the complete case for either card.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>238</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>36s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>29s</td><td>200</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
