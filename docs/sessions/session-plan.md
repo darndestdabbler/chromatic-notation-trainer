@@ -4098,47 +4098,187 @@ its Animated value while it renders.
    tape rendered and moved past the playhead logs no *Cannot update a
    component* error, its strip still where the playhead puts it.
 
-### Session 127: The teacher's program file (V15 S3, from Demo 3's feedback)
+### Session 127: Pluck and Strum apart (V15 S3, from the operator's consultation)
 
-The teacher program files, as Sol and Argon advised and the operator
-chose after Demo 3: a program file holds a title, named series whose
-steps are the generator's parameter sets, and the pass settings of the
-practice recipe, validated by the core. No account, no student names in
-the file, no editor in the app. How a student opens one is a layout
-change, so it is mocked up here and built in session 128.
+The operator, 2026-12-18, having practised on the NoteComb: in
+*Pluck/Strum* a tap while stopped chooses a note for a chord, which trips
+a student who means only to play single notes as on a guitar. *Pluck* and
+*Strum* are modes of their own again, three with *Strike*. No series,
+song or program holds a chord yet (chords are a slice after 1.0, *Later
+slices* below), so *Strum* is for playing freely, and its line says so.
+No mock-up: the mode's list gains a third value, as it had until session
+106, and nothing else on the screen moves.
+
+1. Register.
+2. App `src/player/noteCombTouches.ts`: three modes, strike, pluck and
+   strum. *Pluck*: a touch that lands sounds nothing, a pull of
+   `PULL_POINTS` sounds its own note alone from the guitar's bank, and a
+   tap chooses nothing and is drawn as nothing, stopped or playing — what
+   Pluck/Strum does today while a passage plays. *Strum*: as Pluck/Strum
+   is today, a tap while stopped choosing up to three notes, a pull
+   strumming them down or up, and only plucking while a passage plays.
+   Adaptive rhythm is told each pull's notes as now. Jest tests in
+   `__tests__/noteCombTouches.test.ts` (suite `app-check`): in Pluck a
+   tap while stopped marks nothing and a pull after it sounds its own
+   note alone, once, from the guitar's bank; in Strum every test of
+   Pluck/Strum's still passes under its new name; in Strike a moving
+   touch still strikes on landing and pulls nothing.
+3. App `src/settings/settingsStore.ts`, `src/app/index.tsx` and the
+   settings popup: the mode's row has three values, *Strike (like a
+   piano, one note at a time)*, *Pluck (like a guitar: pull a note to
+   pluck it)* and *Strum (like a guitar: tap notes first, then pull one
+   to strum the chord; for playing freely, the exercises have no chords
+   yet)*. The stored ids are those of before session 106: `guitar` is
+   Pluck, so a stored Pluck/Strum reads as Pluck, and `guitar-chords` is
+   Strum, no longer read as another. Until the first pull of the visit
+   the instruction line says in Pluck how a note is pulled, and in Strum
+   that too and how notes are tapped first. Jest tests in
+   `__tests__/settingsStore.test.ts`, `__tests__/settings.test.tsx` and
+   `__tests__/index.test.tsx` (suite `app-check`): the three modes listed
+   with their lines, each stored and read back; settings stored by the
+   last build with `guitar` loading as Pluck; a tap on a hexagon in Pluck
+   drawing nothing chosen; tapped notes drawn chosen in Strum and a pull
+   strumming them; each mode's instruction shown and gone after the first
+   pull.
+
+### Session 128: The ABC subset in the core (V15 S4, from the operator's consultation)
+
+The operator's consultation of 2026-12-18 (*The program file in ABC* in
+`docs/planning/solution-plan.md`): a teacher's series are written music,
+not the generator's parameter sets, and they are written in ABC. Free
+online editors show and play ABC as it is typed, one file holds many
+tunes, and it can write the chords a later slice brings. This session is
+the reader of one tune; session 129 is the program around it.
+
+1. Register.
+2. Core `packages/core/src/music/abc.ts`: one ABC tune read into the
+   `Phrase` the LilyPond subset gives (`music/lilypond.ts`), by the ABC
+   standard 2.1, the file's header comment citing each rule it takes
+   from it. The header: `X:`, `T:`, `M:` (a fraction, `C` or `C|`), `L:`
+   (the standard's default where it is left out), `K:` (a major or minor
+   key by its tonic, its sharps and flats applied to the notes); `C:`,
+   `N:`, `Q:` and the other information fields read and ignored. The
+   body: the notes `C`–`B` and `c`–`b` with `,` and `'` (`C` is middle
+   C), `^`, `_` and `=` carried to the bar's end as the standard says,
+   a length as a multiplier (`2`, `/2`, `3/2`) that makes one note of the
+   core's (whole to sixteenth, one or two dots), rests `z`, ties `-`,
+   the bar lines `|`, `||` and `|]`, comments `%` and a line continued
+   with `\`. Spaces between notes change nothing: the notation beams as
+   it beams the built-in music. Every bar fills the metre. An `AbcError`
+   names the line, the column and the text at fault for anything else,
+   each in words a teacher can act on: a chord `[CEG]` ("chords are not
+   supported yet"), a repeat or an ending, a tuplet, a grace note, a
+   decoration, a chord symbol, a broken rhythm `>`, lyrics `w:`, a
+   second voice `V:`, a field inside the music, a double sharp or flat,
+   a length that is no single note ("write it as tied notes"), a bar too
+   short or too long (a pickup bar included), a key or metre it does not
+   know. Tests in `packages/core/test/music/abc.test.ts` (suite
+   `core-unit`): the four built-in songs written in ABC give the phrases
+   their LilyPond text gives; notes across each octave's boundary
+   (`B, C`, `B c`, `b c'`) and an octave's leap at their own pitches;
+   each length from a whole note to a sixteenth, dotted and double
+   dotted, under `L:1/4`, `L:1/8` and no `L:`; a key's sharps and flats
+   applied and a natural undoing one for its bar alone; rests and ties,
+   a tie across a bar line; and each fault refused by its name with its
+   line and column.
+3. `abc.ts` exported from `packages/core/src/index.ts`, and the oracle
+   over the ABC reading: `packages/core/oracle/` gains the four songs
+   read from ABC, drawn as the engine draws them (suite `core-oracle`).
+   Tests: the oracle's new cases; `packages/core/test/index.test.ts`
+   (suite `core-unit`) the export.
+
+### Session 129: The teacher's program file (V15 S5, from Demo 3's feedback)
+
+The teacher program files, as Sol and Argon advised after Demo 3 and as
+the operator's consultation of 2026-12-18 wrote them: a program is one
+ABC file, each tune a series, in the file's order. A series is *Bars*,
+practised a bar at a time as a built-in series is, or *Score*, a piece
+practised two bars at a time as a song is. What ABC has no field for is
+a `%%` directive, which other ABC programs ignore, so the file still
+opens in any ABC editor. No account, no student names in the file, no
+editor in the app, no generated series in the file. The operator asked
+for plenty of examples a teacher can copy and change, above all where
+notes cross an octave's boundary and where the lengths change. How a
+student opens a program is a layout change, so it is mocked up here and
+built in session 130.
 
 1. Register.
 2. Core `packages/core/src/curriculum/program.ts`: the program file read
-   and validated, each fault named (a missing title, a series with no
-   steps, a parameter set the generator refuses, a pass it does not
-   know), its series given in the shape `curriculum.ts` gives the
-   built-in ones; and `docs/program-files.md`, how a teacher writes one,
-   with an example program file beside it. Tests in
+   and validated. `%%program-title`, before the first tune, is its
+   title; `%%program-passes` (`listen`, `your-turn`, in the order
+   wanted) its passes, the built-in recipe's where it is left out, and
+   the same directive inside a tune that series' own. Each tune is a
+   series: `X:` its number, which is what its progress is kept by, `T:`
+   its name, `%%series bars` or `%%series score` its kind, a score where
+   it is left out, and its music read by `music/abc.ts`. Each fault is
+   named with its line: no title, no tune, a tune with no `X:` or no
+   `T:`, a number used twice, a tune with no notes, a `%%program-` or
+   `%%series` directive it does not know, a pass it does not know, and
+   the ABC reader's own. A series' groups come in the shape
+   `curriculum.ts` gives the built-in ones (`BarGroup[]`): a bar a group
+   for Bars, two bars a group for Score, the series in its written key
+   and moved by whole octaves into the instrument's range as `songIn`
+   chooses the octave, and a series no octave fits refused for that
+   instrument by name. Tests in
    `packages/core/test/curriculum/program.test.ts` (suite `core-unit`):
-   the built-in program read as a program file gives the same series; the
-   example read; each fault refused with its name; and the oracle over
-   the example's series (suite `core-oracle`).
-3. Mock-ups first, for the operator's approval before any code, in
+   a program of two series read, its title, names, kinds and passes; a
+   series' own passes; the groups of a Bars and of a Score series; a
+   series fitted to the NoteComb and to the recorder, and one that fits
+   neither refused; each fault refused with its name and line.
+3. The examples and the guide. In `site/programs/`, published with the
+   site so that each has a link: `starter.abc`, a template with a
+   comment on every line that says what to change; `octaves.abc`, Bars
+   series that cross each octave's boundary going up and coming down
+   (`A, B, C D`, `A B c d`, `a b c' d'`), leap an octave, and run two
+   octaves through; `durations.abc`, Bars series whose lengths change
+   within a bar (quarters to eighths to sixteenths, a dotted quarter and
+   its eighth, a double dot, a half against quarters), the same bar
+   written under `L:1/4` and under `L:1/8`, with rests, and with ties
+   inside a bar and across a bar line; `keys.abc`, sharps, flats and
+   naturals, an accidental carried through its bar, and series in G, F,
+   B♭ and A minor; `songs.abc`, the four built-in songs as Score series;
+   and `first-term.abc`, a program as a teacher might write one, Bars
+   and Score mixed, with its passes set. `docs/program-files.md`, how a
+   teacher writes one: copy an example and change it; a table of every
+   symbol the trainer reads, each with a bar that uses it; what it
+   refuses and what to write instead; how to see and hear a tune in an
+   online ABC editor before opening it in the trainer; and, under a
+   heading of its own, that a program holds no chords yet, so *Strum* is
+   for playing freely — with a comment in the file that this paragraph
+   and the reader's refusal change when chords come (*Later slices*).
+   Tests in `packages/core/test/curriculum/program.test.ts` (suite
+   `core-unit`): every file in `site/programs/` read without a fault,
+   each of its series fitting the piano; every bar the guide's table
+   shows read by `music/abc.ts`; and the oracle over the examples'
+   series (suite `core-oracle`).
+4. Mock-ups first, for the operator's approval before any code, in
    `docs/planning/mockups/` with a form,
-   `docs/planning/feedback/session-127-mockups.form.json`, valid against
+   `docs/planning/feedback/session-129-mockups.form.json`, valid against
    the Form App's `schemas/form-schema.json`: where a program is opened
    (from a file, from a link) on the settings popup's Series tab; how its
    series show in the series' dropdown and on the Series tab beside the
-   built-in program; and its progress on the Progress tab. The operator
-   fills the form in and saves it before session 128. Tests: a mechanical
-   check that the mock-ups and the form are there and the form parses.
+   built-in program, a series that does not fit the instrument included;
+   where a fault's words and line are shown; and its progress on the
+   Progress tab. The operator fills the form in and saves it before
+   session 130. Tests: a mechanical check that the mock-ups and the form
+   are there and the form parses.
 
-### Session 128: A program opened from a file or a link (V15 S4)
+### Session 130: A program opened from a file or a link (V15 S6)
 
 1. Register.
-2. As approved in session 127's form, a program opened from a file and
-   from a link, fetched and cached as `src/pack/packStore.ts` caches a
-   pack, in `src/program/programStore.ts`, its fault shown in words where
-   the core refuses it; the series' dropdown and the Series tab offering
-   its series. Jest tests in `__tests__/programStore.test.ts` and
-   `__tests__/index.test.tsx` (suite `app-check`): a program opened from
-   a file and from a link, cached and opened again offline; a bad program
-   refused with its fault; its series in the dropdown.
+2. As approved in session 129's form, a program, an `.abc` file, opened
+   from a file and from a link, fetched and cached as
+   `src/pack/packStore.ts` caches a pack, in
+   `src/program/programStore.ts`, its fault shown in words with its line
+   where the core refuses it; the series' dropdown and the Series tab
+   offering its series, a Bars series played a bar at a time and a Score
+   series two bars at a time, each in the chosen notation. Jest tests in
+   `__tests__/programStore.test.ts` and `__tests__/index.test.tsx` (suite
+   `app-check`): a program opened from a file and from a link, cached and
+   opened again offline; a bad program refused with its fault and line;
+   its series in the dropdown; a Bars and a Score series drawn and
+   stepped through; a series that does not fit the instrument shown as
+   approved.
 3. Progress kept per program on the device, the built-in program's
    progress kept as it is in the settings stored by the last build, and
    the Progress tab showing the chosen program's. Jest tests in
@@ -4148,12 +4288,12 @@ change, so it is mocked up here and built in session 128.
    loading with their progress; a reset clearing only the chosen
    program's.
 
-### Session 129: Demo 16 (V15 S5)
+### Session 131: Demo 16 (V15 S7)
 
 1. Register.
 2. Add a dated *Demo 16* heading to `docs/planning/feedback.md` (how to
    run it: `npm run phone` for the Samsung, `npm run web` for the
-   browser; what it shows: sessions 125–128), and write
+   browser; what it shows: sessions 125–130), and write
    `docs/planning/feedback/demo-16.form.json` for the Form App, valid
    against its `schemas/form-schema.json`, as *Demo feedback through the
    Form App* in `docs/planning/solution-plan.md` says: a dozen to two
@@ -4164,19 +4304,26 @@ change, so it is mocked up here and built in session 128.
    a tall screen and a short one, and on the stopped screen if approved;
    the About tab; à la carte's first label; the recorder's sound in an
    exercise, and a whole note held at 0.25x; the piano in *Strike* beside
-   the Piano; no Tape warning on the web; a teacher's program opened from
-   a file and from a link, on the phone and the web, its series played
-   and its progress kept apart from the built-in program's; a bad program
-   refused. The measurements (tap to sound in *Strike* and touch to sound
-   in *Pluck/Strum*, read from the About tab after ten notes each; drift
+   the Piano; no Tape warning on the web; *Pluck*, where a tap while
+   stopped chooses nothing and a pull plucks, and *Strum*, where taps
+   choose a chord and a pull strums it, each mode's line read; a
+   teacher's program opened from a file and from a link (the examples at
+   `https://notationtrainer.darndestdabbler.org/programs/`), on the phone
+   and the web, a Bars series and a Score series played, the octaves' and
+   the durations' examples read against their ABC, and its progress kept
+   apart from the built-in program's; an example changed in a text editor
+   by the guide and opened; a bad program refused with words that say
+   what to fix. The measurements (tap to sound in *Strike* and touch to
+   sound in *Pluck*, read from the About tab after ten notes each; drift
    with the Metronome on the phone and the web) and the closing
-   questions: the Play Area's margin; the program file; the change that
-   matters most; anything else. `README.md`'s table of slices is brought
-   up to date: V15 Demo 15's fixes and the program files, V16 the
-   release. The operator fills the form in and saves the completed copy
-   before session 130.
+   questions: the Play Area's margin; the program file and its guide;
+   Pluck and Strum apart; the change that matters most; anything else.
+   `README.md`'s table of slices is brought up to date: V15 Demo 15's
+   fixes, Pluck and Strum apart and the program files, V16 the release.
+   The operator fills the form in and saves the completed copy before
+   session 132.
 
-### Session 130: Write V16's sessions from Demo 16's feedback
+### Session 132: Write V16's sessions from Demo 16's feedback
 
 1. Register.
 2. Read the completed form, `docs/planning/feedback/demo-16.form.json`
@@ -4186,9 +4333,12 @@ change, so it is mocked up here and built in session 128.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V16's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 131: first whatever the form asks of V15's
+   its suite), numbered from 133: first whatever the form asks of V15's
    fixes and the program files, each layout change mocked up and approved
-   before it is built; then the release's work; ending with the release
+   before it is built; then the release's work, its guide pages carrying
+   `docs/program-files.md` and saying that the exercises, the songs and
+   the programs hold no chords yet, so *Strum* is for playing freely;
+   ending with the release
    session, headed `Release 1.0.0 (release: 1.0.0)` with no steps. Move
    V16 out of *Later slices*. A form left blank is recorded as blank and
    changes nothing. This session writes the plan and nothing else.
@@ -4304,13 +4454,22 @@ is sessions 113–124.
 Demo 15's feedback, read by session 124 with the operator's answer of
 2026-12-17 (the Play Area, mocked up first), opened V15 with its fixes
 before the teacher program files, and V15 moved out of this list: it is
-sessions 125–130 above, the release V16 keeping its number.
+sessions 125–130 above, the release V16 keeping its number. The
+operator's consultation of 2026-12-18, after session 126, wrote the
+program file as ABC, a series being written music and no longer the
+generator's parameter sets, and took Pluck and Strum apart: Pluck and
+Strum apart is session 127, the ABC subset in the core 128, the program
+file with its examples and guide 129, a program opened 130, and Demo 16
+and V16's plan session moved to 131 and 132: V15 is sessions 125–132.
 
 **V16 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
 store text, TestFlight and Play internal builds (the session prepares, the
 operator submits); README, a guide page per screen, CHANGELOG and
-`version.json` set to 1.0.0. The web link: the operator's word
+`version.json` set to 1.0.0. The guide says, where it describes Touch's
+modes and where it describes program files, that nothing written holds a
+chord yet, so *Strum* is for playing freely (the operator, 2026-12-18).
+The web link: the operator's word
 (2026-12-03) is that the trainer will be live on GitHub, as the
 Configurator is on GitHub Pages; its address is
 `notationtrainer.darndestdabbler.org` (the operator, 2026-12-05), which
@@ -4318,3 +4477,15 @@ shows session 63's Coming Soon page until the web export deploys there.
 Then the release session, headed `Release 1.0.0 (release: 1.0.0)` with no
 steps. **Proposed version: 1.0.0, major** — the first public release; no
 release comes before it.
+
+**After 1.0 — Chords (not yet sized).** The operator, 2026-12-18:
+alternative notations are judged partly by how chords look, the same
+interval and different intervals at various pitches, with some
+consistency wanted, so chords will be useful. A note of several pitches
+in the core's `Phrase`; the heads stacked on one stem in every notation,
+under the oracle; the pitches sounded together; a chord's fingering on
+each instrument that can play one, and what an instrument that cannot
+does; Adaptive rhythm's strict or loose rule for *Strum* (the operator,
+2026-12-08); and ABC's `[CEG]` read by `music/abc.ts` in place of its
+refusal, with `docs/program-files.md`, the guide pages and *Strum*'s
+line in the settings changed to say that programs hold chords.

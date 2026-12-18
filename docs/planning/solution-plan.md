@@ -37,7 +37,8 @@ until *Four instruments*, 2026-12-14, below):
 - progress kept **on the device**; no account, no server;
 - **teacher program files** (added from Demo 3's feedback): a teacher's
   own series and pass settings, as a file a student opens from a file or
-  a link.
+  a link; since 2026-12-18 an ABC file, each tune a series of written
+  music (*The program file in ABC* below).
 
 Out of scope for 1.0: listening to the student (microphone or MIDI) and
 grading; accounts, sync or any server; chords and multi-voice exercises;
@@ -402,7 +403,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V12 The PitchOct's fixes and its real staff | 6 (95–100), then plan session 101 | room for the PitchOct (no rhythm graph while Touch is chosen, the transport smaller and closer, the rows taller with space between them); the banks levelled to one loudness, with a check; the automatic octave everywhere, relative to the last note played where no note is aimed at (all from the V11 build's feedback, read in session 94); the pack's own line settings drawn, and the Real Staff PitchOct, its hexagons on one staff of the pack (the operator's consultation of 2026-12-08) | 13: the fixes and the real staff, then Strike, Pluck, Strum, the lockout, the assistance and adaptive rhythm, each test saying how to set the app up |
 | V13 The NoteComb | 10 (102–111), then plan session 112 | one command to start the app on the phone (102); thirty real-pitch hexagons in five rows, F♯3–B5, on the pack's staff, struck or pulled, the PitchOct removed; Touch's own range and the songs fitted to it; Kite 4-369 without its ledger; the lines beyond the staff, joined in the score; presentation mode while playing (the operator's consultations of 2026-12-10 to 2026-12-13) | 14: the NoteComb, its modes, the songs and the lines beyond the staff |
 | V14 Demo 14's fixes and the instruments | 11 (113–123), then plan session 124 | the NoteComb's line groups whole, a song its melody alone placed for the most notes on the staff, Pluck while playing, a strum down and up, the buttons simpler, the Metronome heard, the web's decode error, the rhythm graph removed (from Demo 14's feedback); every pull plucking and the piano its sample alone (the operator's report of 2026-12-15); from mock-ups approved first, the top line, the chips line and presentation mode, the settings popup in tabs, stems by the pack and every line equally thick in semitones; then the ukulele and the soprano recorder with their banks, each with JSON, coverage test and a method-book check, each picture laid out for the landscape strip and the portrait screen, and the instrument list of four with Touch (the operator's consultation of 2026-12-14) | 15: the fixes and the screen, then one exercise on the ukulele and on the recorder |
-| V15 Demo 15's fixes and teacher program files | 5 (125–129), then plan session 130 | from mock-ups approved first, the Play Area (the score or bars, a margin and the instrument as one block, centred), the About tab as bullet points and à la carte's first label; the recorder's sound, the piano in Strike and the web's Tape warning (from Demo 15's feedback); a program file (named series of the generator's parameter sets, and the pass settings) validated by the core, a student opening it from a file or a link, as mocked up and approved, progress kept per program on the device | 16: the Play Area and the fixes, then a teacher's program opened on the phone and the web |
+| V15 Demo 15's fixes and teacher program files | 7 (125–131), then plan session 132 | from mock-ups approved first, the Play Area (the score or bars, a margin and the instrument as one block, centred), the About tab as bullet points and à la carte's first label; the recorder's sound, the piano in Strike and the web's Tape warning (from Demo 15's feedback); Pluck and Strum as modes of their own; an ABC subset read by the core, and a program file in ABC (each tune a series of written music, Bars or Score, with the pass settings) validated by the core, with examples and a guide, a student opening it from a file or a link, as mocked up and approved, progress kept per program on the device (the operator's consultation of 2026-12-18) | 16: the Play Area and the fixes, Pluck and Strum, then a teacher's program opened on the phone and the web |
 | V16 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
 
 **Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
@@ -2136,6 +2137,65 @@ release stays V16.
 touch to sound in Pluck/Strum, and drift on the phone and on the web were
 left blank, as they have been since Demo 10; Demo 16's form asks for them
 once more.
+
+### The program file in ABC, Pluck and Strum apart, and chords later (2026-12-18, the operator's consultation)
+
+After session 126, before the program files were built, the operator
+brought a workbook (`csv-notation.xlsx`: a tab of series with a type and
+a label, a tab of music with a row a note, a tab of lookups) and the
+alternative of teachers writing ABC.
+
+**Decided by the operator.**
+
+- **A series in a program file is written music**, not the generator's
+  parameter sets (which Sol and Argon advised after Demo 3, above). The
+  built-in program keeps its generated series; a program file offers
+  none in 1.0.
+- **The file is ABC.** One file is a program, each tune a series in the
+  file's order: `X:` its number, `T:` its name. A series is *Bars*
+  (single bars, practised a bar at a time) or *Score* (one piece,
+  practised as a song is), the operator's two types. The program's
+  title, a series' type and the passes are `%%` directives, which other
+  ABC programs ignore, so a teacher sees and hears the file in a free
+  online ABC editor and the trainer needs no editor of its own. The core
+  reads a subset — one voice, notes, rests, ties, accidentals, lengths,
+  bar lines, the key and the metre — into the `Phrase` it already has,
+  and refuses the rest in words. The workbook is set aside: an `.xlsx`
+  needs a spreadsheet library to open, it had no rests, ties, key or
+  metre, and a row a note is slow to type; a converter from a
+  spreadsheet is not planned.
+- **Plenty of examples**, for a teacher to copy and change, above all
+  where notes cross an octave's boundary and where the lengths change;
+  published on the site so each has a link, and read by the core's
+  tests so they cannot drift from what the trainer accepts.
+- **Pluck and Strum are modes of their own again**, three with Strike
+  (the two were made one in session 106). The operator, having practised
+  on the NoteComb: a tap that chooses a note for a chord trips a student
+  playing single notes. Pluck never chooses; Strum is as Pluck/Strum is.
+- **Strum stays, and the documentation says what it is for**: nothing
+  written, the built-in program or a teacher's, holds a chord yet, so
+  Strum is for playing freely. The guide, the site's guide pages and the
+  mode's own line say so, each to change when chords come.
+- **Chords will come, after 1.0.** Alternative notations are judged
+  partly by how chords look — the same interval and different ones at
+  various pitches, with some consistency wanted. They stay out of scope
+  for 1.0 as above; ABC writes them (`[CEG]`), so the file's form does
+  not change when the core reads them. The slice is listed, unsized,
+  under *Later slices* in the session plan.
+
+**Set in writing the sessions, for the operator to strike or keep.** A
+tune with no `%%series` line is a Score. A series is played in its
+written key, moved by whole octaves into the instrument's range, and is
+not moved into the instrument's other keys as the built-in songs are; a
+series that fits no octave of an instrument is not offered on it. A
+pickup bar and ABC's broken rhythm (`>`) are refused in 1.0. No mock-up
+for the third mode, a value added to a list.
+
+**The sessions.** Pluck and Strum apart (127); the ABC subset in the
+core (128); the program file, its examples and guide, and the mock-ups
+of opening one (129); a program opened from a file or a link (130);
+Demo 16 (131) and V16's plan session (132). V15 is sessions 125–132;
+the release stays V16.
 
 ## Open points for the operator
 
