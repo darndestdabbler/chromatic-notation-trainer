@@ -1,4 +1,4 @@
-// The NoteComb's touches, in two modes, the operator's (session 106).
+// The NoteComb's touches, in three modes, the operator's (session 106, parted again in session 127).
 //
 // Strike (session 105): a touch that lands on a hexagon strikes its pitch at
 // once as the Piano plays it, through playNote: the piano's sample alone
@@ -12,7 +12,13 @@
 // and Argon's advice), and there is no octave to set: every hexagon is its
 // own pitch. A touch that moves strikes nothing more.
 //
-// Pluck/Strum: a touch that lands sounds nothing. Pulled PULL_POINTS from where
+// Pluck (session 127): a touch that lands sounds nothing; pulled PULL_POINTS from
+// where it landed it sounds its own note alone, once, from the guitar's bank,
+// ringing until its sample ends or the next pull sounds. A tap chooses nothing
+// and none is drawn chosen, stopped or playing: what Strum does while a passage
+// plays, so a student playing single notes is never tripped by a chord.
+//
+// Strum (Pluck/Strum from session 106 to 126): a touch that lands sounds nothing. Pulled PULL_POINTS from where
 // it landed, in any direction, as a finger pulls a string, it sounds once: the
 // chosen notes and its own, from the guitar's bank, STRUM_MS apart, ringing
 // until their samples end or the next pull sounds. The strum follows the pull
@@ -42,8 +48,8 @@ export const STRUM_MS = 30;
 /** The most notes a tap chooses. */
 export const MOST_CHOSEN = 3;
 
-/** How the NoteComb plays: struck like a piano, or plucked and strummed like a guitar by pulling a note. */
-export type NoteCombMode = 'strike' | 'pluck-strum';
+/** How the NoteComb plays: struck like a piano, plucked like a guitar by pulling a note, or strummed by pulling one of the notes tapped. */
+export type NoteCombMode = 'strike' | 'pluck' | 'strum';
 
 /** A point on the screen, in points. */
 export interface TouchPoint {
@@ -61,9 +67,9 @@ export interface NoteCombAssist {
 export interface NoteCombTouches {
   /** A touch lands on a hexagon, by its pitch, as noteCombAt gives it, at a point: Strike sounds its note. */
   down(id: number, pitch: number, point?: TouchPoint): void;
-  /** A touch moves to a point: in Pluck/Strum, once PULL_POINTS from where it landed, it pulls. */
+  /** A touch moves to a point: in Pluck and Strum, once PULL_POINTS from where it landed, it pulls. */
   move(id: number, point: TouchPoint): void;
-  /** A touch lifts: in Strike its hexagon is no longer pressed, its note ringing on; in Pluck/Strum, if it has not pulled, it is a tap. */
+  /** A touch lifts: in Strike its hexagon is no longer pressed, its note ringing on; in Pluck and Strum, if it has not pulled, it is a tap. */
   up(id: number): void;
   /** The pitches touched, as noteCombMarks' pressed option takes them. */
   pressed(): number[];
@@ -73,14 +79,15 @@ export interface NoteCombTouches {
   pull(): { from: TouchPoint; to: TouchPoint } | undefined;
 }
 
-/** The touches through the port; in Pluck/Strum, `playing` says whether a passage plays, when it only plucks. */
+/** The touches through the port; in Strum, `playing` says whether a passage plays, when it only plucks, as Pluck always does. */
 export function noteCombTouches(
   port: AudioPort,
   assist: NoteCombAssist = {},
   mode: NoteCombMode = 'strike',
   playing: () => boolean = () => false,
 ): NoteCombTouches {
-  return mode === 'strike' ? struck(port, assist) : pulled(port, assist, playing);
+  if (mode === 'strike') return struck(port, assist);
+  return pulled(port, assist, mode === 'pluck' ? () => true : playing);
 }
 
 function struck(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
@@ -104,6 +111,7 @@ function struck(port: AudioPort, assist: NoteCombAssist): NoteCombTouches {
   };
 }
 
+/** Pluck and Strum: while `playing` says so (always, in Pluck), a pull sounds its own note alone and a tap chooses nothing. */
 function pulled(port: AudioPort, assist: NoteCombAssist, playing: () => boolean): NoteCombTouches {
   const touching = new Map<number, { pitch: number; from: TouchPoint; to: TouchPoint; pulled: boolean }>();
   let chosen: number[] = [];

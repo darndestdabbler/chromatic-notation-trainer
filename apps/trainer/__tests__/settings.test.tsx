@@ -109,7 +109,9 @@ test("with Touch chosen its face, how it plays, its buttons and its rhythm are o
   await fireEvent.press(button('Touch'));
   for (const [name, key, value] of [
     ['Letters', 'touchFace', 'letters'],
-    ['Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)', 'touchMode', 'guitar'],
+    ['Strum (like a guitar: tap notes first, then pull one to strum the chord; for playing freely, the exercises have no chords yet)', 'touchMode', 'guitar-chords'],
+    ['Pluck (like a guitar: pull a note to pluck it)', 'touchMode', 'guitar'],
+    ['Strike (like a piano, one note at a time)', 'touchMode', 'piano'],
     ['Buttons: In the key', 'touchButtons', 'key'],
     ['Adaptive rhythm', 'touchRhythm', 'adaptive'],
   ] as const) {

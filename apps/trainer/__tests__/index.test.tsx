@@ -52,6 +52,7 @@ import PracticeScreen, {
   MANUAL_TOUCH,
   PULL_HOW,
   SHEET_SHARE,
+  STRUM_HOW,
   songSpacing,
   TWO_BAR_SPACING,
 } from '../src/app/index';
@@ -453,7 +454,7 @@ async function instructions(count: number) {
 
 test("the pass is the toggle's half that is on, on the top line stopped and on the one line playing: Listen, then Your turn, in turn, on the piano", async () => {
   await renderPractice();
-  // No instruction's line: it says only how to play, in Manual Touch and in Pluck/Strum until the first pull.
+  // No instruction's line: it says only how to play, in Manual Touch and in Pluck and Strum until the first pull.
   expect(screen.queryByTestId('instruction')).toBeNull();
   expect(within(screen.getByTestId('top-line')).getByTestId('pass-toggle')).toBeTruthy();
   // The transport has no pass round since session 116.
@@ -3285,12 +3286,13 @@ test('in portrait the chips are on one line under the top line, scrolling sidewa
 });
 
 // Since session 110, stopped and playing (docs/planning/mockups/presentation-mode.svg). Series 1's C4 takes the line
-// group below Oval-4-369's staff; with Touch in Pluck/Strum the instruction's line says how to pull until the first pull.
+// group below Oval-4-369's staff; with Touch in Pluck or Strum the instruction's line says how to pull until the first pull.
 // Since session 122 with each instrument of the list: the piano's keyboard, the mandolin's and the ukulele's
 // fretboards and the recorder's holes, the largest picture among them included.
 test.each([
   ['touch', 'piano'],
   ['touch', 'guitar'],
+  ['touch', 'guitar-chords'],
   ['piano', 'piano'],
   ['mandolin', 'piano'],
   ['recorder', 'piano'],
@@ -3304,7 +3306,7 @@ test.each([
         await open();
         // Stopped: the description, the chips, the staff or the tape, the instruction's line where it shows, the strip
         // and the transport; the staff smaller only where it would not otherwise fit.
-        expect(screen.queryByTestId('instruction') !== null).toBe(instrument === 'touch' && touchMode === 'guitar');
+        expect(screen.queryByTestId('instruction') !== null).toBe(instrument === 'touch' && touchMode !== 'piano');
         expect(portraitHeight()).toBeLessThanOrEqual(PORTRAIT.height);
         const stopped = screen.queryByTestId('tape') ? undefined : measure().scale;
         expect(stopped ?? 0).toBeLessThanOrEqual(semitonePixels(PORTRAIT, 16) + 1e-9);
@@ -3916,9 +3918,11 @@ test('under Touch a tap in the seam between G#3 and A3 strikes the nearer, and o
 const MODE_ROW = /^(Strike|Pluck|Strum|Pluck\/Strum) \(/;
 const OCTAVE_ROW = /^Octave: /;
 const STRIKE_ROW = 'Strike (like a piano, one note at a time)';
-const PLUCK_STRUM_ROW = 'Pluck/Strum (like a guitar: pull a note to pluck it, tap notes first to strum a chord)';
+const PLUCK_ROW = 'Pluck (like a guitar: pull a note to pluck it)';
+const STRUM_ROW =
+  'Strum (like a guitar: tap notes first, then pull one to strum the chord; for playing freely, the exercises have no chords yet)';
 
-test("with Touch chosen the settings popup offers the two modes, Strike and Pluck/Strum, each with what it is like, and keeps the one chosen; no octave row, and the instrument list offers neither", async () => {
+test("with Touch chosen the settings popup offers the three modes, Strike, Pluck and Strum, each with what it is like, and keeps the one chosen; no octave row, and the instrument list offers neither", async () => {
   await renderPractice();
   await press('Instrument: Piano');
   await press('Touch');
@@ -3926,10 +3930,12 @@ test("with Touch chosen the settings popup offers the two modes, Strike and Pluc
   expect(button('Letters')).toBeTruthy();
   expect(button('Buttons: All')).toBeTruthy();
   expect(button('Adaptive rhythm')).toBeTruthy();
-  expect(screen.getAllByRole('button', { name: MODE_ROW }).map((b) => b.props.accessibilityLabel)).toEqual([STRIKE_ROW, PLUCK_STRUM_ROW]);
+  expect(screen.getAllByRole('button', { name: MODE_ROW }).map((b) => b.props.accessibilityLabel)).toEqual([STRIKE_ROW, PLUCK_ROW, STRUM_ROW]);
   expect(screen.queryByRole('button', { name: OCTAVE_ROW })).toBeNull();
-  await press(PLUCK_STRUM_ROW);
+  await press(PLUCK_ROW);
   expect(settings.get().touchMode).toBe('guitar');
+  await press(STRUM_ROW);
+  expect(settings.get().touchMode).toBe('guitar-chords');
   await press(STRIKE_ROW);
   expect(settings.get().touchMode).toBe('piano');
   expect(button(STRIKE_ROW).props.accessibilityState).toMatchObject({ selected: true });
@@ -3958,7 +3964,7 @@ async function pullNote(id: number, pitch: number) {
   await fingerUp(id, rightOf(pitch, 13));
 }
 
-test("in Pluck/Strum a drag on a hexagon draws the pull's line until it sounds its guitar note once, with a tick", async () => {
+test("in Pluck a drag on a hexagon draws the pull's line until it sounds its guitar note once, with a tick", async () => {
   const vibrate = jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
@@ -3981,9 +3987,27 @@ test("in Pluck/Strum a drag on a hexagon draws the pull's line until it sounds i
   vibrate.mockRestore();
 });
 
-test('in Pluck/Strum tapped notes are drawn chosen and sound nothing; a pull strums them with its own, lowest first', async () => {
+test('in Pluck a tap on a hexagon sounds nothing and draws nothing chosen, and a pull after it sounds its own note alone', async () => {
   await onWindow(PORTRAIT, async () => {
     await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await renderPractice();
+    for (const [id, pitch] of [[1, 67], [2, 60]]) {
+      await fingerDown(id, pitch);
+      await fingerUp(id, pitch);
+    }
+    expect(held()).toEqual([]);
+    expect(combChosen()).toEqual([]);
+    await fingerDown(3, 64);
+    await fingerMove(3, rightOf(64, 13));
+    await advance(100);
+    expect(held()).toEqual([heldNote('guitar', 64)]);
+    expect(combChosen()).toEqual([]);
+  });
+});
+
+test('in Strum tapped notes are drawn chosen and sound nothing; a pull strums them with its own, lowest first', async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar-chords' }));
     await renderPractice();
     for (const [id, pitch] of [[1, 67], [2, 60]]) {
       await fingerDown(id, pitch);
@@ -3999,9 +4023,9 @@ test('in Pluck/Strum tapped notes are drawn chosen and sound nothing; a pull str
   });
 });
 
-test('in Pluck/Strum notes chosen while stopped are cleared when Play starts the passage, and a tap while it plays chooses nothing', async () => {
+test('in Strum notes chosen while stopped are cleared when Play starts the passage, and a tap while it plays chooses nothing', async () => {
   await onWindow(PORTRAIT, async () => {
-    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar-chords' }));
     await renderPractice();
     for (const [id, pitch] of [[1, 67], [2, 60]]) {
       await fingerDown(id, pitch);
@@ -4029,9 +4053,9 @@ test('the NoteComb claims the touch it starts and keeps it until the finger lift
   });
 });
 
-test('in Pluck/Strum a pull begun while stopped and finished after Play still plucks its note, alone', async () => {
+test('in Strum a pull begun while stopped and finished after Play still plucks its note, alone', async () => {
   await onWindow(PORTRAIT, async () => {
-    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar-chords' }));
     await renderPractice();
     await fingerDown(1, 67);
     await fingerUp(1, 67);
@@ -4045,16 +4069,20 @@ test('in Pluck/Strum a pull begun while stopped and finished after Play still pl
   });
 });
 
-test("in Pluck/Strum the instruction says how to pull and strum until the first pull, then the pass's words", async () => {
+test.each([
+  ['Pluck', 'guitar', PULL_HOW],
+  ['Strum', 'guitar-chords', STRUM_HOW],
+] as const)("in %s the instruction says how to play until the first pull, then the pass's words", async (_, touchMode, how) => {
+  expect(PULL_HOW).not.toBe(STRUM_HOW);
   await onWindow(PORTRAIT, async () => {
-    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await act(() => settings.update({ instrument: 'touch', touchMode }));
     await renderPractice();
-    expect(screen.getByTestId('instruction').props.children).toBe(PULL_HOW);
+    expect(screen.getByTestId('instruction').props.children).toBe(how);
     await fingerDown(1, 64);
     await fingerUp(1, 64);
-    expect(screen.getByTestId('instruction').props.children).toBe(PULL_HOW);
+    expect(screen.getByTestId('instruction').props.children).toBe(how);
     await pullNote(2, 64);
-    expect(screen.queryByText(PULL_HOW)).toBeNull();
+    expect(screen.queryByText(how)).toBeNull();
   });
 });
 
@@ -4063,6 +4091,7 @@ test('in Strike a moving touch strikes its piano note on landing and pulls nothi
     await act(() => settings.update({ instrument: 'touch', touchMode: 'piano' }));
     await renderPractice();
     expect(screen.queryByText(PULL_HOW)).toBeNull();
+    expect(screen.queryByText(STRUM_HOW)).toBeNull();
     await fingerDown(1, 64);
     expect(struck()).toEqual([heldNote('piano', 64)]);
     await fingerMove(1, rightOf(64, 40));

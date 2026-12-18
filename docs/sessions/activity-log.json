@@ -1166,6 +1166,13 @@
       "what": "step 'strike-piano': its files",
       "reason": "The practice screen's NoteComb tests in __tests__/index.test.tsx read Strike's notes from port.hold and its stops; with Strike playing the Piano's note through port.play they must read the play instead.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 127,
+      "dateTime": "2026-12-18T06:58:29.174000-05:00",
+      "task": "Part Pluck and Strum again, as the operator asked on 2026-12-18 after practising on the NoteComb: in Pluck/Strum a tap while stopped chooses a note for a chord, which trips a student who means to play single notes as on a guitar. The NoteComb's touches (src/player/noteCombTouches.ts) gain three modes, strike, pluck and strum: Pluck sounds a pulled note alone from the guitar's bank and a tap chooses and draws nothing, stopped or playing, as Pluck/Strum does today while a passage plays; Strum is today's Pluck/Strum under its new name. The settings store, the settings popup and the play screen (index.tsx) list three modes with their lines, Strike, Pluck and Strum, the last saying it is for playing freely since the exercises have no chords yet; the stored ids are those of before session 106, guitar for Pluck (so a stored Pluck/Strum loads as Pluck) and guitar-chords for Strum. Until the first pull of the visit the instruction line says, in Pluck, how a note is pulled, and in Strum that and how notes are tapped first. Nothing else on the screen moves. Jest tests in the app-check suite cover each.",
+      "releasable": false
     }
   ]
 }

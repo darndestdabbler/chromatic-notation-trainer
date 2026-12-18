@@ -47,16 +47,22 @@ export const playedRange = (id: string): PitchRange | undefined => (id === TOUCH
 
 const TOUCH_FACES: readonly TouchFace[] = ['staff', 'letters', 'heads'];
 
-/** How Touch plays: struck like a piano, or plucked and strummed like a guitar by pulling a note (session 106). */
-export type TouchMode = 'piano' | 'guitar';
+/** How Touch plays: struck like a piano, plucked like a guitar by pulling a note, or strummed (session 127). */
+export type TouchMode = 'piano' | 'guitar' | 'guitar-chords';
 
 /**
  * How the NoteComb plays, each named as the operator named it (2026-12-10) and listed in the instrument list with what
- * it is like; each keeps its stored id, and the Strum of before (guitar-chords) reads as Pluck/Strum.
+ * it is like; three again since session 127, each by its stored id of before session 106, so the Pluck/Strum of
+ * sessions 106 to 126 (guitar) reads as Pluck.
  */
 export const TOUCH_MODES: readonly { id: TouchMode; name: string; like: string }[] = [
   { id: 'piano', name: 'Strike', like: 'like a piano, one note at a time' },
-  { id: 'guitar', name: 'Pluck/Strum', like: 'like a guitar: pull a note to pluck it, tap notes first to strum a chord' },
+  { id: 'guitar', name: 'Pluck', like: 'like a guitar: pull a note to pluck it' },
+  {
+    id: 'guitar-chords',
+    name: 'Strum',
+    like: 'like a guitar: tap notes first, then pull one to strum the chord; for playing freely, the exercises have no chords yet',
+  },
 ];
 
 /**
@@ -144,7 +150,7 @@ export interface Settings {
   instrument: string;
   /** The touch instrument's face: heads on a staff, letters or large heads. */
   touchFace: TouchFace;
-  /** How the NoteComb plays: Strike, one note at a time, or Pluck/Strum, a note pulled or a chord tapped and strummed. */
+  /** How the NoteComb plays: Strike, one note at a time; Pluck, a note pulled; or Strum, a chord tapped and strummed. */
   touchMode: TouchMode;
   /** What the NoteComb's hexagons give in Your turn: all of them, unless the learner chooses an aid. */
   touchButtons: TouchButtons;
@@ -231,8 +237,8 @@ export function readSettings(text: string | null): Settings {
     leadIn: LEAD_INS.includes(leadIn as LeadIn) ? (leadIn as LeadIn) : DEFAULT_SETTINGS.leadIn,
     instrument: chosen,
     touchFace: TOUCH_FACES.includes(touchFace as TouchFace) ? (touchFace as TouchFace) : DEFAULT_SETTINGS.touchFace,
-    // The Strum of before is Pluck/Strum.
-    touchMode: TOUCH_MODES.find((m) => m.id === (touchMode === 'guitar-chords' ? 'guitar' : touchMode))?.id ?? DEFAULT_SETTINGS.touchMode,
+    // The Pluck/Strum of sessions 106 to 126 (guitar) is Pluck.
+    touchMode: TOUCH_MODES.find((m) => m.id === touchMode)?.id ?? DEFAULT_SETTINGS.touchMode,
     // Next note only of before is Next note marked.
     touchButtons: TOUCH_BUTTONS.find((b) => b.id === (touchButtons === 'only' ? 'marked' : touchButtons))?.id ?? DEFAULT_SETTINGS.touchButtons,
     touchRhythm: TOUCH_RHYTHMS.find((r) => r.id === touchRhythm)?.id ?? DEFAULT_SETTINGS.touchRhythm,

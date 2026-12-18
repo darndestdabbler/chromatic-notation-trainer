@@ -96,7 +96,7 @@ import {
   type PassCount,
   type Speed,
 } from '@/player/exercisePlayer';
-import { noteCombTouches, type TouchPoint } from '@/player/noteCombTouches';
+import { noteCombTouches, type NoteCombMode, type TouchPoint } from '@/player/noteCombTouches';
 import {
   CHOICES,
   isGotIt,
@@ -276,7 +276,7 @@ export default function PracticeScreen() {
   const [clockPlayhead, setPlayhead] = useState<number | null>(null);
   /** The count-in digit at the playhead: the count heard and the beats since its click; none outside the count-in. */
   const [digit, setDigit] = useState<{ count: number; since: number } | null>(null);
-  /** Whether a pull has sounded since the screen opened: until then Pluck/Strum's instruction says how to play it. */
+  /** Whether a pull has sounded since the screen opened: until then Pluck's and Strum's instruction says how to play it. */
   const [pulledOnce, setPulledOnce] = useState(false);
   /** Whether the popup's Series tab has the program's places open under its place dropdown (session 110). */
   const [placesShown, setPlacesShown] = useState(false);
@@ -364,8 +364,11 @@ export default function PracticeScreen() {
     if (wide || card !== undefined) setPresentation(false);
   }, [wide, card]);
   // The instruction's line in portrait, since session 110 shown only while it says how to play: in Manual Touch, and in
-  // Pluck/Strum on the NoteComb until the first pull since the screen opened. The pass is the top line's toggle.
-  const saysHow = state.status === 'touch' || (combRoom && stored.touchMode === 'guitar' && !pulledOnce);
+  // Pluck and Strum on the NoteComb until the first pull since the screen opened. The pass is the top line's toggle.
+  // The NoteComb struck, plucked or strummed (session 127), by the mode's stored id.
+  const combMode: NoteCombMode = stored.touchMode === 'guitar' ? 'pluck' : stored.touchMode === 'guitar-chords' ? 'strum' : 'strike';
+  const pulls = combMode !== 'strike';
+  const saysHow = state.status === 'touch' || (combRoom && pulls && !pulledOnce);
   // The instrument's part of the Play Area (session 125): its picture, and in portrait the instruction's line over it
   // where it shows; in landscape, where that line is the top bar's, the picture or Touch's word to turn the phone.
   const stripPixels = touchXml ? column * aspect(touchXml) : fingeringWidth * aspect(fingering);
@@ -442,10 +445,9 @@ export default function PracticeScreen() {
     const kept = scalePitchClasses(phrase.key);
     return comb.cells.map((c) => c.pitch).filter((p) => p !== nextPitch && !kept.includes(p % 12));
   }, [comb, buttonsAid, nextPitch, phrase.key]);
-  // The NoteComb struck, or plucked and strummed by pulling a note (src/player/noteCombTouches.ts): what is touched is
+  // The NoteComb struck, or plucked or strummed by pulling a note (src/player/noteCombTouches.ts): what is touched is
   // drawn pressed, the notes tapped for a strum chosen, and nothing of it is graded.
-  const pluckStrum = stored.touchMode === 'guitar';
-  // While a passage plays Pluck/Strum only plucks (session 114). The touches are made once for a mode, so a pull under
+  // While a passage plays Strum only plucks (session 114). The touches are made once for a mode, so a pull under
   // way when a passage starts or stops is kept, and whether one plays is read as each pull sounds (session 118).
   const passagePlays = useRef(false);
   passagePlays.current = state.status === 'playing';
@@ -458,16 +460,16 @@ export default function PracticeScreen() {
           played: (midis) => {
             dispatch({ type: 'played', midis });
             // A pull sounds with a short tick, where the phone can.
-            if (pluckStrum) {
+            if (pulls) {
               Vibration.vibrate(PULL_TICK_MS);
               setPulledOnce(true);
             }
           },
         },
-        pluckStrum ? 'pluck-strum' : 'strike',
+        combMode,
         () => passagePlays.current,
       ),
-    [pluckStrum],
+    [combMode, pulls],
   );
   const touchedNow = () => ({ pressed: touches.pressed(), chosen: touches.chosen(), pull: touches.pull() });
   const [touched, setTouched] = useState(touchedNow);
@@ -923,8 +925,9 @@ export default function PracticeScreen() {
   // The Listen/Your turn toggle changes the pass at a tap (session 116): music playing plays on, the other pass from
   // its count-in; stopped, it stays stopped, and Play plays the pass chosen.
   const other = practice(reduce(state, { type: 'togglePass' })).words;
-  // In Pluck/Strum on the NoteComb, until the first pull since the screen opened, the line says how to play it.
-  const said = combRoom && pluckStrum && !pulledOnce && state.status !== 'touch' ? PULL_HOW : words;
+  // In Pluck and Strum on the NoteComb, until the first pull since the screen opened, the line says how to play it.
+  const howTo = combMode === 'strum' ? STRUM_HOW : PULL_HOW;
+  const said = combRoom && pulls && !pulledOnce && state.status !== 'touch' ? howTo : words;
   const togglePass = () => {
     dispatch({ type: 'togglePass' });
     if (running) dispatch({ type: 'play' });
@@ -2004,8 +2007,10 @@ function TransportButton({
 /** The instruction line in Manual Touch, a tap on a note's mode: no pass is played, and Play goes back to Play mode. */
 export const MANUAL_TOUCH = 'Manual Touch: tap any note to hear it, or Play';
 
-/** The instruction line in Pluck/Strum until the first pull: how a note is pulled, and a chord strummed. */
-export const PULL_HOW = 'Touch a note and pull it a little; for a chord, tap one or two notes first';
+/** The instruction line in Pluck until the first pull: how a note is pulled. */
+export const PULL_HOW = 'Touch a note and pull it a little';
+/** The instruction line in Strum until the first pull: how a note is pulled, and the notes of a chord tapped first. */
+export const STRUM_HOW = 'Tap one or two notes, then touch another and pull it a little';
 
 /** A pull's haptic tick, in milliseconds. */
 const PULL_TICK_MS = 10;

@@ -138,10 +138,12 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 124 | Write V15's sessions from Demo 15's feedback | no | 2026-12-17 |
 | 125 | The Play Area, the About tab and à la carte's first label (V15 S1, from Demo 15's feedback) | no | 2026-12-17 |
 | 126 | The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback) | no | 2026-12-17 |
-| 127 | The teacher's program file (V15 S3, from Demo 3's feedback) | — | not declared |
-| 128 | A program opened from a file or a link (V15 S4) | — | not declared |
-| 129 | Demo 16 (V15 S5) | — | not declared |
-| 130 | Write V16's sessions from Demo 16's feedback | — | not declared |
+| 127 | Pluck and Strum apart (V15 S3, from the operator's consultation) | no | 2026-12-18 |
+| 128 | The ABC subset in the core (V15 S4, from the operator's consultation) | — | not declared |
+| 129 | The teacher's program file (V15 S5, from Demo 3's feedback) | — | not declared |
+| 130 | A program opened from a file or a link (V15 S6) | — | not declared |
+| 131 | Demo 16 (V15 S7) | — | not declared |
+| 132 | Write V16's sessions from Demo 16's feedback | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1013,3 +1015,9 @@ Mend three faults Demo 15 found. First, the recorder, which played slowly and ga
 **Amended after acceptance:**
 
 - 2026-12-17 — step 'strike-piano': its files: The practice screen's NoteComb tests in __tests__/index.test.tsx read Strike's notes from port.hold and its stops; with Strike playing the Piano's note through port.play they must read the play instead. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 127 — Pluck and Strum apart (V15 S3, from the operator's consultation)
+
+**Releasable: no.**
+
+Part Pluck and Strum again, as the operator asked on 2026-12-18 after practising on the NoteComb: in Pluck/Strum a tap while stopped chooses a note for a chord, which trips a student who means to play single notes as on a guitar. The NoteComb's touches (src/player/noteCombTouches.ts) gain three modes, strike, pluck and strum: Pluck sounds a pulled note alone from the guitar's bank and a tap chooses and draws nothing, stopped or playing, as Pluck/Strum does today while a passage plays; Strum is today's Pluck/Strum under its new name. The settings store, the settings popup and the play screen (index.tsx) list three modes with their lines, Strike, Pluck and Strum, the last saying it is for playing freely since the exercises have no chords yet; the stored ids are those of before session 106, guitar for Pluck (so a stored Pluck/Strum loads as Pluck) and guitar-chords for Strum. Until the first pull of the visit the instruction line says, in Pluck, how a note is pulled, and in Strum that and how notes are tapped first. Nothing else on the screen moves. Jest tests in the app-check suite cover each.
