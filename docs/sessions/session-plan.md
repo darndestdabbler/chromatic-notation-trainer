@@ -4350,10 +4350,13 @@ designed a fifth notation, Oval-4-48 (4-semitone tilted ovals in three
 colours on the 4-8 staff, white-filled hollows, each stem drawn behind
 its notehead), and saw Joy to the World in it. It reaches the trainer as
 the other four did, from a Configurator release: this session waits for
-Configurator **1.4.0** (its sessions 99–102, which wait in turn for
+Configurator **1.4.0** (its sessions 99–103, which wait in turn for
 engine 1.12.0), whose `cnb/fixtures/oval-4-48-config.json` carries
 `engine.stemsBehindHeads`. The trainer already draws every hollow head
-over a white fill, so the false hollows need nothing here.
+over a white fill, so the false hollows need nothing here. That release
+also makes the time signature's size and placement configurable (the
+operator, the same day); the trainer draws no time signature, so the
+config's `timeSignature` section is read past and not drawn.
 
 1. Register.
 2. The core reads and draws the stems' order. `loadNotation`
