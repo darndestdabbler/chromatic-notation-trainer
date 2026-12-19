@@ -6,7 +6,9 @@
 // Frère Jacques' melody and both its parts in each of piano's keys, and Mary
 // Had a Little Lamb's, Yankee Doodle's and Ode to Joy's melody and their root,
 // root-and-fifth and roots parts in each of piano's keys, and the four songs
-// as they are written, read from their ABC (fixtures/abc, music/abc.ts), each
+// as they are written, read from their ABC (fixtures/abc, music/abc.ts), and
+// each series of the example programs for teachers (site/programs, read by
+// curriculum/program.ts) on the piano, as its groups give it, each
 // engraved on LilyPond 2.24.2 (the lilypond on PATH) and on 2.26.0
 // (CNB_LILYPOND_2_26), each head's pitch, staff position, colour and
 // hollowness compared with the scene's. Only noteheads are harvested, so
@@ -42,7 +44,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   generateExercise,
@@ -51,9 +53,11 @@ import {
   midiNumber,
   parseAbc,
   parsePhrase,
+  parseProgram,
   phraseScene,
   piano,
   printPhrase,
+  programGroups,
   songIn,
   songs,
   type Notation,
@@ -165,6 +169,20 @@ const PHRASES: { name: string; phrase: Phrase }[] = [
     phrase: parseAbc(readFileSync(join(import.meta.dirname, "..", "fixtures", "abc", `${id}.abc`), "utf8")),
   })),
 ];
+
+// Each series of the example programs (site/programs, curriculum/program.ts) on the piano, its groups joined
+// again, but for one drawn above already: the songs' series are their melodies as written.
+const PROGRAMS = join(import.meta.dirname, "..", "..", "..", "site", "programs");
+const drawn = new Set(PHRASES.map(({ phrase }) => printPhrase(phrase)));
+for (const file of readdirSync(PROGRAMS).filter((name) => name.endsWith(".abc")).sort()) {
+  for (const series of parseProgram(readFileSync(join(PROGRAMS, file), "utf8")).series) {
+    const groups = programGroups(series, piano);
+    const phrase = { ...groups[0].phrase, bars: groups.flatMap((group) => group.phrase.bars) };
+    if (drawn.has(printPhrase(phrase))) continue;
+    drawn.add(printPhrase(phrase));
+    PHRASES.push({ name: `${file}'s series ${series.number}, ${series.name}`, phrase });
+  }
+}
 
 /**
  * The key lesson's phrases in C on piano, its scale in C and its tune in C

@@ -8,6 +8,7 @@ import {
   mandolin,
   midiNumber,
   NOTE_COMB_LOWEST,
+  octaveIn,
   parsePhrase,
   piano,
   printPhrase,
@@ -228,6 +229,32 @@ test("songIn with no range gives what it gave with the instrument's", () => {
       }
     }
   }
+});
+
+test("octaveIn gives the fewest octaves into the range with no staff, from `nearest` when given", () => {
+  // C4 to G4.
+  const melody = [60, 64, 67];
+  assert.equal(octaveIn(melody, { lowest: 0, highest: 127 }), 0);
+  assert.equal(octaveIn(melody, { lowest: 0, highest: 127 }, undefined, -1), -1);
+  assert.equal(octaveIn(melody, { lowest: 72, highest: 84 }), 1);
+  assert.equal(octaveIn(melody, { lowest: 36, highest: 55 }), -1);
+});
+
+test("octaveIn gives the octave in range putting the most notes on the staff, a tie to the fewest moved, then upward", () => {
+  const melody = [60, 64, 67];
+  const range = { lowest: 36, highest: 96 };
+  assert.equal(octaveIn(melody, range, { lowest: 72, highest: 80 }), 1);
+  assert.equal(octaveIn(melody, range, { lowest: 40, highest: 44 }), -2);
+  // C4 and C5 put one note on middle C at no octave and at one down: the one nearest `nearest` wins.
+  assert.equal(octaveIn([60, 72], range, { lowest: 60, highest: 60 }), 0);
+  assert.equal(octaveIn([60, 72], range, { lowest: 60, highest: 60 }, -1), -1);
+  // C4 and C6 put one on at no octave and at two down, each one from -1: upward wins.
+  assert.equal(octaveIn([60, 84], { lowest: 0, highest: 127 }, { lowest: 60, highest: 60 }, -1), 0);
+});
+
+test("octaveIn is null where no octave puts every note in the range, and for no notes", () => {
+  assert.equal(octaveIn([60, 75], { lowest: 60, highest: 70 }), null);
+  assert.equal(octaveIn([], { lowest: 0, highest: 127 }), null);
 });
 
 test("songIn spells F major's fourth as b-flat", () => {

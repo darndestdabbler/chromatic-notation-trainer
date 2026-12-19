@@ -42,7 +42,9 @@ export { chromaticPitches, keyLesson, majorKey, scaleOctave, scalePhrase, scaleP
 export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
 export type { BarGroup, Curriculum, Place, Series } from "./curriculum/curriculum";
-export { song, songIn, songs } from "./curriculum/songs";
+export { octaveIn, song, songIn, songs } from "./curriculum/songs";
+export { parseProgram, programGroups, ProgramError } from "./curriculum/program";
+export type { Program, ProgramSeries, SeriesKind } from "./curriculum/program";
 export type { ParsedSong, Song } from "./curriculum/songs";
 
 export {

@@ -120,21 +120,10 @@ export function songIn(id: string, key: string, instrument: Instrument, staff?: 
   const nearest = semitones > 6 ? -1 : 0;
 
   const midis = written.melody.bars.flat().flatMap((n) => (n.pitch ? [midiNumber(n.pitch) + semitones] : []));
-  const { lowest, highest } = range ?? instrument.range;
-  // The octaves at which the melody lies in the range.
-  const fewest = Math.ceil((lowest - Math.min(...midis)) / 12);
-  const most = Math.floor((highest - Math.max(...midis)) / 12);
-  if (fewest > most) {
-    const within = range ? `${lowest} to ${highest}` : `${instrument.name}'s range`;
+  const octave = octaveIn(midis, range ?? instrument.range, staff, nearest);
+  if (octave === null) {
+    const within = range ? `${range.lowest} to ${range.highest}` : `${instrument.name}'s range`;
     throw new RangeError(`"${id}" in ${key} fits no octave of ${within}`);
-  }
-  const onStaff = (octave: number) =>
-    staff ? midis.filter((m) => m + 12 * octave >= staff.lowest && m + 12 * octave <= staff.highest).length : 0;
-  let octave = fewest;
-  for (let o = fewest + 1; o <= most; o++) {
-    const [more, was] = [onStaff(o), onStaff(octave)];
-    const [far, wasFar] = [Math.abs(o - nearest), Math.abs(octave - nearest)];
-    if (more > was || (more === was && (far < wasFar || (far === wasFar && o > octave)))) octave = o;
   }
 
   const movePitch = (pitch: Pitch): Pitch => {
@@ -147,6 +136,28 @@ export function songIn(id: string, key: string, instrument: Instrument, staff?: 
     key: to,
     bars: written.melody.bars.map((bar) => bar.map((note) => (note.pitch ? { ...note, pitch: movePitch(note.pitch) } : note))),
   };
+}
+
+/**
+ * The whole octaves to move a melody's pitches (MIDI numbers) by: of those
+ * putting every one in `range`, the one putting the most between `staff`'s
+ * outer lines, both included; a tie goes to the octave nearest `nearest`
+ * (none moved unless given), then upward, and with no staff the nearest wins.
+ * Null where no octave puts the melody in the range.
+ */
+export function octaveIn(midis: number[], range: PitchRange, staff?: PitchRange, nearest = 0): number | null {
+  const fewest = Math.ceil((range.lowest - Math.min(...midis)) / 12);
+  const most = Math.floor((range.highest - Math.max(...midis)) / 12);
+  if (!midis.length || fewest > most) return null;
+  const onStaff = (octave: number) =>
+    staff ? midis.filter((m) => m + 12 * octave >= staff.lowest && m + 12 * octave <= staff.highest).length : 0;
+  let octave = fewest;
+  for (let o = fewest + 1; o <= most; o++) {
+    const [more, was] = [onStaff(o), onStaff(octave)];
+    const [far, wasFar] = [Math.abs(o - nearest), Math.abs(octave - nearest)];
+    if (more > was || (more === was && (far < wasFar || (far === wasFar && o > octave)))) octave = o;
+  }
+  return octave;
 }
 
 function mod(n: number, m: number): number {
