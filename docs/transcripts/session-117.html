@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 117 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 117 transcript</h1>
+<p class="stamp">Rendered 2026-12-15T21:52:50.019Z by dabbler-ai-router 3.44.0 at 23ae75db18eb8c09c82a8e0c6be7424f2092c845.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-15T12:04:42.807-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 117: The settings popup in tabs (V14 S5, from Demo 14's feedback)</h3>
+<p>The operator's items 2–4: the popup is awkward to navigate; it closes after each choice, hiding the change and stopping a second; its choices are not grouped. Mocked up first.</p>
+<ol><li>Register.</li><li>Mock-ups first, for the operator's approval before any code, in <code>docs/planning/mockups/</code> with a form, <code>docs/planning/feedback/session-117-mockups.form.json</code>, valid against the Form App's schema: the popup with large tabs, *Series | General | Progress | About*, each holding what today's popup and its *Settings*, *Progress* and *About* screens hold; a choice leaving the popup open and showing what is chosen; each group of options a row of option buttons, the groups between horizontal rules; on a 360 by 640 phone in portrait and in landscape. The operator fills the form in and saves it before step 3. Tests: a mechanical check that the mock-ups and the form are there and the form parses.</li><li>The popup built as approved: the tabs, the option groups and their rules, the popup staying open after a choice and closed by its own button or a tap outside. Jest tests in <code>__tests__/index.test.tsx</code>, <code>__tests__/settings.test.tsx</code>, <code>__tests__/progress.test.tsx</code> and <code>__tests__/about.test.tsx</code> (suite <code>app-check</code>): each tab shows its groups; a choice is stored and shown chosen with the popup still open; two choices made in one visit; every setting reachable as before.</li><li>The launcher icon, as the operator asked on 2026-12-15: the app's launcher, adaptive and monochrome icons, its splash and its favicon rendered from the operator's icon (<code>d:/chromatic-notation-trainer-icon-concept-4.svg</code>, the drawing <code>src/icons/appIcon.ts</code> holds), black on white, in place of Expo's defaults in <code>assets/images/</code>, and <code>app.json</code>'s adaptive icon and splash backgrounds white. Done before step 3, while the operator fills the form in. Tests: a mechanical check that each image is a PNG of its size and <code>app.json</code> names them on white.</li></ol>
+<h2>Work Plan</h2>
+<p>From Demo 14's feedback (the operator's items 2-4), session 117 rebuilds the gear's settings popup, mock-ups first, and gives the app the operator's icon as its launcher icon. The mock-ups, on a 360 by 640 phone in portrait and in landscape, show the popup with large tabs, Series | General | Progress | About, each holding what today's popup and its Settings, Progress and About screens hold; each group of options a row of option buttons, the groups between horizontal rules; and a choice leaving the popup open and showing what is chosen. They go to the operator with a Form App form, filled in and saved before the popup is built. Meanwhile the launcher icon, the adaptive icon, its monochrome layer, the splash and the favicon are rendered from the operator's concept-4 icon (the one the app already draws), as the operator asked on 2026-12-15, and app.json points at them. Last, the popup is built as approved: the tabs, the option groups and their rules, the popup staying open after a choice and closed by its own button or a tap outside, with every setting reachable as before.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/f2f632a5046eac5b5a169dc3a9d7cc6db8938b4a"><code>f2f632a5046eac5b5a169dc3a9d7cc6db8938b4a</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Mockups</td><td><p>Draw the mock-ups in docs/planning/mockups/settings-tabs.svg, on a 360 by 640 phone in portrait and a 640 by 360 phone in landscape, one frame each with an id: tab-series, tab-general, tab-progress and tab-about (portrait: the popup with large tabs Series | General | Progress | About, the tab shown marked, each tab holding what today's gear popup and its Settings, Progress and About screens hold, each group of options a row of option buttons with the chosen one shown, the groups between horizontal rules, and the popup's own close button), after-choice (portrait: the popup still open after a choice, the new choice shown chosen and a note that a tap outside or the close button closes it), and landscape-series and landscape-general (the same popup in landscape). Write docs/planning/feedback/session-117-mockups.form.json as session 116's form was, valid against the Form App's schemas/form-schema.json (../html-json-form-app), asking the operator to approve or amend each frame, the tab names and order, which settings go in which tab, and the grouping. Draw nothing in the app. The step's notes say that the operator fills the form in and saves it before step popup-tabs is built.</p></td><td><span class="mono">docs/planning/mockups/settings-tabs.svg</span><br><span class="mono">docs/planning/feedback/session-117-mockups.form.json</span></td><td><code>node -e const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/settings-tabs.svg','utf8');const want=['tab-series','tab-general','tab-progress','tab-about','after-choice','landscape-series','landscape-general'];const miss=want.filter(id=&gt;!s.includes('id=&quot;'+id+'&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-117-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Launcher icon</td><td><p>Render the app's launcher images from the operator's concept-4 icon (d:/chromatic-notation-trainer-icon-concept-4.svg, the drawing apps/trainer/src/icons/appIcon.ts already holds), black on white, with Inkscape, replacing Expo's defaults in apps/trainer/assets/images at their present sizes: icon.png (1024 by 1024), android-icon-foreground.png (512 by 512, the icon inside the adaptive icon's central safe zone, transparent around it), android-icon-background.png (512 by 512, plain white), android-icon-monochrome.png (432 by 432, the icon's shape alone, inside the safe zone), splash-icon.png (288 by 288) and favicon.png (48 by 48). In apps/trainer/app.json set the adaptive icon's backgroundColor and the splash screen's backgroundColor to #FFFFFF. Open each PNG and look at it before reporting. Add the launcher icon as item 4 of session 117 in docs/sessions/session-plan.md, saying the operator asked for it on 2026-12-15.</p></td><td><span class="mono">apps/trainer/assets/images/icon.png</span><br><span class="mono">apps/trainer/assets/images/android-icon-foreground.png</span><br><span class="mono">apps/trainer/assets/images/android-icon-background.png</span><br><span class="mono">apps/trainer/assets/images/android-icon-monochrome.png</span><br><span class="mono">apps/trainer/assets/images/splash-icon.png</span><br><span class="mono">apps/trainer/assets/images/favicon.png</span><br><span class="mono">apps/trainer/app.json</span><br><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const fs=require('fs');const d='apps/trainer/assets/images/';const want={'icon.png':1024,'android-icon-foreground.png':512,'android-icon-background.png':512,'android-icon-monochrome.png':432,'splash-icon.png':288,'favicon.png':48};const bad=[];for(const [n,px] of Object.entries(want)){const b=fs.readFileSync(d+n);if(b.readUInt32BE(0)!==0x89504e47||b.readUInt32BE(16)!==px||b.readUInt32BE(20)!==px)bad.push(n)}const a=JSON.parse(fs.readFileSync('apps/trainer/app.json','utf8')).expo;const sp=a.plugins.find(p=&gt;Array.isArray(p)&amp;&amp;p[0]==='expo-splash-screen');if(a.icon!=='./assets/images/icon.png'||a.android.adaptiveIcon.backgroundColor!=='#FFFFFF'||a.android.adaptiveIcon.monochromeImage!=='./assets/images/android-icon-monochrome.png'||!sp||sp[1].backgroundColor!=='#FFFFFF')bad.push('app.json');if(bad.length){console.error('wrong: '+bad.join(', '));process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Popup tabs</td><td><p>Build the gear's settings popup as the operator approved it in docs/planning/feedback/session-117-mockups.form.json (read it first; it must be saved filled in), in apps/trainer/src/app/index.tsx: large tabs, Series | General | Progress | About, each holding what today's popup and its Settings, Progress and About screens hold (apps/trainer/src/app/settings.tsx, progress.tsx and about.tsx export their contents for the tabs, their screens kept for their routes); each group of options a row of option buttons with the chosen one shown, the groups between horizontal rules; a choice stored and shown chosen with the popup still open; the popup closed by its own button or a tap outside, in portrait and in landscape. Jest tests (suite app-check) in apps/trainer/__tests__/index.test.tsx: each tab shows its groups; a choice stored and shown chosen with the popup still open; two choices made in one visit; the popup closed by its button and by a tap outside. In apps/trainer/__tests__/settings.test.tsx, progress.test.tsx and about.test.tsx: every setting and every line reachable as before, from the tab and from the screen.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/app/settings.tsx</span><br><span class="mono">apps/trainer/src/app/progress.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/__tests__/progress.test.tsx</span><br><span class="mono">apps/trainer/__tests__/about.test.tsx</span><br><span class="mono">docs/planning/feedback/session-117-mockups.form.json</span><br><span class="mono">docs/sessions/session-plan.md</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[17:04:42]</span> <span class="muted">run-started</span> session=117 mode=pull</div>
+<div class="line"><span class="at">[17:04:44]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[17:07:10]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[17:07:10]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[17:07:11]</span> <span class="muted">plan-accepted</span> steps=[&quot;mockups&quot;,&quot;launcher-icon&quot;,&quot;popup-tabs&quot;]</div>
+<div class="line"><span class="at">[17:07:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[17:07:18]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=mockups</div>
+<div class="line"><span class="at">[17:11:27]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:11:27]</span> <span class="muted">answer-taken</span> seq=2 step=mockups status=done notes=Eight frames (tab-series, tab-series-alacarte, tab-general, tab-progress, tab-about, after-choice, landscape-series, landscape-general) and a 15-question form, valid against the Form App schema; the operator fills the form in and saves it before step popup-tabs is built.</div>
+<div class="line"><span class="at">[17:11:30]</span> <span class="muted">check-started</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/settings-tabs.svg','utf8');const want=['tab-series','tab-general','tab-progress','tab-about','after-choice','landscape-series','landscape-general'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-117-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[17:11:34]</span> <span class="muted">check-ended</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/settings-tabs.svg','utf8');const want=['tab-series','tab-general','tab-progress','tab-about','after-choice','landscape-series','landscape-general'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-117-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[17:11:36]</span> <span class="muted">report-accepted</span> seq=2 step=mockups files=[&quot;docs/planning/mockups/settings-tabs.svg&quot;,&quot;docs/planning/feedback/session-117-mockups.form.json&quot;] notes=Eight frames (tab-series, tab-series-alacarte, tab-general, tab-progress, tab-about, after-choice, landscape-series, landscape-general) and a 15-question form, valid against the Form App schema; the operator fills the form in and saves it before step popup-tabs is built.</div>
+<div class="line"><span class="at">[17:11:36]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=launcher-icon</div>
+<div class="line"><span class="at">[17:12:51]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:12:51]</span> <span class="muted">answer-taken</span> seq=3 step=launcher-icon status=done notes=Six launcher images rendered with Inkscape from appIcon.ts's concept-4 paths, black on white, each looked at; the adaptive layers' drawing at 52% so it stays inside the 66/108 safe circle; app.json's adaptive icon and splash backgrounds #FFFFFF; session-plan item 4 added.</div>
+<div class="line"><span class="at">[17:12:57]</span> <span class="muted">check-started</span> step=launcher-icon argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d='apps/trainer/assets/images/';const want={'icon.png':1024,'android-icon-foreground.png':512,'android-icon-background.png':512,'android-icon-monochrome.png':432,'splash-icon.png':288,'favicon.png':48};const bad=[];for(const [n,px] of Object.entries(want)){const b=fs.readFileSync(d+n);if(b.readUInt32BE(0)!==0x89504e47||b.readUInt32BE(16)!==px||b.readUInt32BE(20)!==px)bad.push(n)}const a=JSON.parse(fs.readFileSync('apps/trainer/app.json','utf8')).expo;const sp=a.plugins.find(p=&gt;Array.isArray(p)&amp;&amp;p[0]==='expo-splash-screen');if(a.icon!=='./assets/images/icon.png'||a.android.adaptiveIcon.backgroundColor!=='#FFFFFF'||a.android.adaptiveIcon.monochromeImage!=='./assets/images/android-icon-monochrome.png'||!sp||sp[1].backgroundColor!=='#FFFFFF')bad.push('app.json');if(bad.length){console.error('wrong: '+bad.join(', '));process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[17:13:00]</span> <span class="muted">check-ended</span> step=launcher-icon argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d='apps/trainer/assets/images/';const want={'icon.png':1024,'android-icon-foreground.png':512,'android-icon-background.png':512,'android-icon-monochrome.png':432,'splash-icon.png':288,'favicon.png':48};const bad=[];for(const [n,px] of Object.entries(want)){const b=fs.readFileSync(d+n);if(b.readUInt32BE(0)!==0x89504e47||b.readUInt32BE(16)!==px||b.readUInt32BE(20)!==px)bad.push(n)}const a=JSON.parse(fs.readFileSync('apps/trainer/app.json','utf8')).expo;const sp=a.plugins.find(p=&gt;Array.isArray(p)&amp;&amp;p[0]==='expo-splash-screen');if(a.icon!=='./assets/images/icon.png'||a.android.adaptiveIcon.backgroundColor!=='#FFFFFF'||a.android.adaptiveIcon.monochromeImage!=='./assets/images/android-icon-monochrome.png'||!sp||sp[1].backgroundColor!=='#FFFFFF')bad.push('app.json');if(bad.length){console.error('wrong: '+bad.join(', '));process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[17:13:03]</span> <span class="muted">report-accepted</span> seq=3 step=launcher-icon files=[&quot;apps/trainer/assets/images/icon.png&quot;,&quot;apps/trainer/assets/images/android-icon-foreground.png&quot;,&quot;apps/trainer/assets/images/android-icon-background.png&quot;,&quot;apps/trainer/assets/images/android-icon-monochrome.png&quot;,&quot;apps/trainer/assets/images/splash-icon.png&quot;,&quot;apps/trainer/assets/images/favicon.png&quot;,&quot;apps/trainer/app.json&quot;,&quot;docs/sessions/session-plan.md&quot;] notes=Six launcher images rendered with Inkscape from appIcon.ts's concept-4 paths, black on white, each looked at; the adaptive layers' drawing at 52% so it stays inside the 66/108 safe circle; app.json's adaptive icon and splash backgrounds #FFFFFF; session-plan item 4 added.</div>
+<div class="line"><span class="at">[17:13:03]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=popup-tabs</div>
+<div class="line"><span class="at">[21:36:12]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:36:12]</span> <span class="muted">answer-taken</span> seq=4 step=popup-tabs status=done notes=Tabbed settings popup as approved, tabs General|Series|Progress|About (operator's order, General first), one popup in portrait and landscape replacing the old popup, the Menu sheet and the About popup; choices stay open; speed and palette as buttons; session 118 (NoteComb pulls, piano tone removed) inserted into session-plan.md at the operator's word; about.tsx unchanged (AboutText already exported).</div>
+<div class="line"><span class="at">[21:36:18]</span> <span class="muted">step-file-unchanged</span> step=popup-tabs file=apps/trainer/src/app/about.tsx</div>
+<div class="line"><span class="at">[21:36:18]</span> <span class="muted">check-started</span> step=popup-tabs argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[21:37:55]</span> <span class="muted">check-ended</span> step=popup-tabs argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=97</div>
+<div class="line"><span class="at">[21:37:59]</span> <span class="muted">report-accepted</span> seq=4 step=popup-tabs files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/app/settings.tsx&quot;,&quot;apps/trainer/src/app/progress.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/__tests__/progress.test.tsx&quot;,&quot;apps/trainer/__tests__/about.test.tsx&quot;,&quot;docs/planning/feedback/session-117-mockups.form.json&quot;,&quot;docs/sessions/session-plan.md&quot;] notes=Tabbed settings popup as approved, tabs General|Series|Progress|About (operator's order, General first), one popup in portrait and landscape replacing the old popup, the Menu sheet and the About popup; choices stay open; speed and palette as buttons; session 118 (NoteComb pulls, piano tone removed) inserted into session-plan.md at the operator's word; about.tsx unchanged (AboutText already exported).</div>
+<div class="line"><span class="at">[21:37:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:37:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:38:02]</span> <span class="muted">job-started</span> name=verification pid=55704 log=.dabbler/runs/s117/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:43:18]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s117/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:43:18]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[21:43:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[21:43:18]</span> <span class="muted">instruction-issued</span> seq=5 kind=rejection reasons=1</div>
+<div class="line"><span class="at">[21:43:47]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[21:43:47]</span> <span class="muted">answer-taken</span> seq=5 round=1 dispositions=1</div>
+<div class="line"><span class="at">[21:43:48]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[21:43:48]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;There is no finding: the verifier's reply was empty (round-1-verifier-output.md is 0 bytes), so '(unparseable verifier response)' names no file, line or defect to fix. The job log shows google served 'gemini-4-carbon' for the 'gemini-4-argon' asked for and that the verifier could not look at the tree. Nothing in the change is disputed or conceded; the round needs a verifier response that can be read.&quot;}]</div>
+<div class="line"><span class="at">[21:43:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:43:49]</span> <span class="muted">job-started</span> name=verification pid=35792 log=.dabbler/runs/s117/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:45:42]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:45:42]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:45:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:45:47]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[21:45:47]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=36136 log=.dabbler/runs/s117/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:46:17]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:46:19]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[21:46:19]</span> <span class="muted">job-started</span> name=run of record: app-check pid=22648 log=.dabbler/runs/s117/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:47:33]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:47:35]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[21:47:36]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=46988 log=.dabbler/runs/s117/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:50:48]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:50:51]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[21:50:51]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=66636 log=.dabbler/runs/s117/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[21:51:17]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[21:51:19]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[21:51:19]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=56456 log=.dabbler/runs/s117/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[21:51:32]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[21:51:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:51:43]</span> <span class="muted">committing</span> subject=Session 117: The settings popup in tabs (V14 S5, from Demo 14's feedbac…</div>
+<div class="line"><span class="at">[21:51:47]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:51:55]</span> <span class="muted">landed</span> commit=f2f632a5046eac5b5a169dc3a9d7cc6db8938b4a</div>
+<div class="line"><span class="at">[21:51:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:51:57]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:51:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:51:59]</span> <span class="muted">job-started</span> name=close pid=61604 log=.dabbler/runs/s117/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:52:50]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:52:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:52:50]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details open><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>(unparseable verifier response)</td><td>disputed — There is no finding: the verifier's reply was empty (round-1-verifier-output.md is 0 bytes), so '(unparseable verifier response)' names no file, line or defect to fix. The job log shows google served 'gemini-4-carbon' for the 'gemini-4-argon' asked for and that the verifier could not look at the tree. Nothing in the change is disputed or conceded; the round needs a verifier response that can be read.</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>25s</td><td>362</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>69s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>189s</td><td>646</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>20s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>6s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
