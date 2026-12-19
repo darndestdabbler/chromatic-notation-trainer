@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 078 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 078 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T20:10:59.889Z by dabbler-ai-router 3.42.2 at 16f8678a6a8bf31663efeecad593dd46600b0d2e.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T14:33:41.531-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 78: A song played through (V10 S4)</h3>
+<p>A song loses its value cut into two-bar groups: it is played whole, in sequence. On a phone two drawn parts cost too much height, so the app's part is heard and not drawn.</p>
+<ol><li>Register.</li><li>App <code>src/player/exercisePlayer.ts</code>: a song is one run from its first bar to its last after its count-in, Listen then Your turn, the pass count counting whole songs; <strong>Next</strong> goes on from the song, <strong>Back</strong> two bars back, held to its start. A series is practised in groups as before. Jest tests in <code>apps/trainer/__tests__/exercisePlayer.test.ts</code> (suite <code>app-check</code>).</li><li>App <code>src/app/index.tsx</code>: a song is drawn on the tape in both orientations, the student's part alone, the app's part sounding as now; the two staves and their <strong>App</strong> and <strong>You</strong> labels are removed. Core <code>packages/core/src/notation/rhythmGraph.ts</code>: the app's part's onsets as small ticks along the graph, so an entry after a long note or a rest is seen coming. Tests in <code>packages/core/test/notation/rhythmGraph.test.ts</code> (suite <code>core-unit</code>) and <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): each song in each part, on piano and mandolin, plays to its end with one staff drawn and both parts sounding, a tick at each of the app's onsets; session 67's guard holds the song's staff to its size.</li></ol>
+<h2>Work Plan</h2>
+<p>Play a song through (V10 S4). In the core, rhythmGraphSvg in packages/core/src/notation/rhythmGraph.ts takes the app's part's onsets, in beats, and draws a small tick at each along the graph, so an entry after a long note or a rest is seen coming; tested in packages/core/test/notation/rhythmGraph.test.ts (suite core-unit). In the app, the exercise player (apps/trainer/src/player/exercisePlayer.ts) plays a song of the program as one run, its whole part with the melody's whole bars, from its first bar to its last after its count-in, Listen then Your turn, the pass count counting whole songs; Next goes on from the song to the next series, Back starts the song again two bars before the bar heard, held to its first bar, and a pass's end starts the next from the song's start; a series and a la carte are practised in groups as before. The settings store keeps a song's group as its one group. Tested in apps/trainer/__tests__/exercisePlayer.test.ts and settingsStore.test.ts (suite app-check). The practice screen (apps/trainer/src/app/index.tsx) draws a song on session 77's tape (src/layout/Tape.tsx) in portrait and in landscape, the student's part alone with the app's onsets ticked on the tape's graph, the app's part sounding as now; the melody's staff and the App and You labels go. Jest tests in index.test.tsx and Tape.test.tsx (suite app-check): each song in each part, on the piano and the mandolin, plays to its end with one staff drawn and both parts sounding and a tick at each of the app's onsets, and session 67's guard holds the song's tape line to its notation's staff height. No release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/cd899d15da4815e31485338f3319e009dec5967e"><code>cd899d15da4815e31485338f3319e009dec5967e</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Graph cues</td><td><p>In packages/core/src/notation/rhythmGraph.ts give rhythmGraphSvg an optional last parameter cues?: number[], the beats of the app's part's onsets: at each, placed as the beats are (through places where given), a small tick (class &quot;cue&quot;) at the top of the waveform's area, short and in a colour of its own, drawn over the grid and under the bars, the same whatever the playhead; with no cues the drawing is exactly as now. Update the file's header and the function's comment. In packages/core/test/notation/rhythmGraph.test.ts: one cue tick at each cue's beat, at the beat's x (even and with places), none without cues, the rest of the drawing unchanged by them, and the ticks the same at every playhead.</p></td><td><span class="mono">packages/core/src/notation/rhythmGraph.ts</span><br><span class="mono">packages/core/test/notation/rhythmGraph.test.ts</span></td><td><code>node --import tsx --test packages/core/test/notation/rhythmGraph.test.ts</code></td><td>yes</td></tr>
+<tr><td>Song run</td><td><p>In apps/trainer/src/player/exercisePlayer.ts a song of the program is one group: groups() gives, for a song, a single group of its whole part (songIn in the song's key and part for the instrument) with the melody's whole bars, so the run is from its first bar to its last after its count-in, Listen then Your turn as now, the pass count counting whole songs; a series and a la carte keep their groups. The state gains the song's bar a pass starts from (0 unless moved): the pass sounds, lights and times the song from that bar after the count-in, its heads naming the whole song's bars, and the playhead counts beats from the song's start (through the count-in it stands at that bar less the count-in). In a song Back starts the pass again two bars before the bar heard (the 'back' action carries the playhead's bar from the screen; stopped, two bars before the bar it starts from), held to the song's first bar, never leaving the song; toStart starts it from its first bar; a pass's end, and every move or change that starts again, starts from the song's first bar. Next goes on from the song as nextGroup gives it (its one group, so to the next series). Update the file's comments. In apps/trainer/src/settings/settingsStore.ts a kept song's group is its one group (0). Update apps/trainer/__tests__/exercisePlayer.test.ts: a song is one group of all its bars with the melody's; a pass's timeline runs to the song's last bar, the app's part sounding in Listen and Your turn and the student's in Listen only; the loop with a count stops after that many whole songs; Back two bars back mid-song and held at the start, toStart, and the next pass from the start; Next from a song to the next series' first group; series and a la carte groups unchanged. Update apps/trainer/__tests__/settingsStore.test.ts for the kept song group.</p></td><td><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/exercisePlayer.test.ts __tests__/settingsStore.test.ts</code></td><td>yes</td></tr>
+<tr><td>Song tape</td><td><p>In apps/trainer/src/layout/Tape.tsx take an optional cues prop, the app's part's onsets in beats, passed to rhythmGraphSvg so the tape's graph ticks them. In apps/trainer/src/app/index.tsx, for a song, in portrait and in landscape, draw the student's whole part on the Tape in place of the staves: at the screen's one scale (unit), the column's (or the landscape staff region's) width, the graph's height and beat numbers as now, the playhead and the lit head from the player, the cues the melody's onsets (rhythmGraph of the melody's notes' starts); the app's part sounds as now and is not drawn: the melody's staff and its App and You labels are removed with what only they used (the song's two spacings). Back passes the bar the playhead is in. A series and a la carte are drawn as now. Update apps/trainer/__tests__/Tape.test.tsx for the cues. In apps/trainer/__tests__/index.test.tsx: each song in each of its parts, on the piano and the mandolin, plays to its end with one staff drawn (the tape's line, no melody staff, no App or You label) and both parts sounding, the tape's graph carrying a cue tick at each of the app's onsets; update session 67's guard so a song's tape line is held to its notation's staff height like every other place; replace or remove the tests of the two staves and their labels.</p></td><td><span class="mono">apps/trainer/src/layout/Tape.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/Tape.test.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/Tape.test.tsx __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[19:33:41]</span> <span class="muted">run-started</span> session=078 mode=pull</div>
+<div class="line"><span class="at">[19:33:41]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[19:35:12]</span> <span class="muted">run-resumed</span> session=078 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[19:35:12]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[19:35:12]</span> <span class="muted">plan-accepted</span> steps=[&quot;graph-cues&quot;,&quot;song-run&quot;,&quot;song-tape&quot;]</div>
+<div class="line"><span class="at">[19:35:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[19:35:13]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=graph-cues</div>
+<div class="line"><span class="at">[19:36:06]</span> <span class="muted">run-resumed</span> session=078 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:36:06]</span> <span class="muted">answer-taken</span> seq=2 step=graph-cues status=done notes=rhythmGraphSvg takes optional cues (beats of the app's onsets) and draws a short GRAPH_CUE tick at the waveform's top at each, over the grid, under the bars, same at every playhead; four tests added</div>
+<div class="line"><span class="at">[19:36:07]</span> <span class="muted">check-started</span> step=graph-cues argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/rhythmGraph.test.ts&quot;]</div>
+<div class="line"><span class="at">[19:36:07]</span> <span class="muted">check-ended</span> step=graph-cues argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/rhythmGraph.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[19:36:07]</span> <span class="muted">report-accepted</span> seq=2 step=graph-cues files=[&quot;packages/core/src/notation/rhythmGraph.ts&quot;,&quot;packages/core/test/notation/rhythmGraph.test.ts&quot;] notes=rhythmGraphSvg takes optional cues (beats of the app's onsets) and draws a short GRAPH_CUE tick at the waveform's top at each, over the grid, under the bars, same at every playhead; four tests added</div>
+<div class="line"><span class="at">[19:36:07]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=song-run</div>
+<div class="line"><span class="at">[19:40:32]</span> <span class="muted">run-resumed</span> session=078 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:40:32]</span> <span class="muted">answer-taken</span> seq=3 step=song-run status=done notes=A song is one group (songIn's whole part and melody); state.from is the bar a song's pass starts from; Back {bar} goes two bars before, held to bar 0, toStart to 0; a pass end, move or restart resets from; settings keep a song's group as 0</div>
+<div class="line"><span class="at">[19:40:33]</span> <span class="muted">check-started</span> step=song-run argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[19:40:36]</span> <span class="muted">check-ended</span> step=song-run argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[19:40:36]</span> <span class="muted">check-started</span> step=song-run argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;,&quot;__tests__/settingsStore.test.ts&quot;]</div>
+<div class="line"><span class="at">[19:40:40]</span> <span class="muted">check-ended</span> step=song-run argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;,&quot;__tests__/settingsStore.test.ts&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[19:40:40]</span> <span class="muted">report-accepted</span> seq=3 step=song-run files=[&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;] notes=A song is one group (songIn's whole part and melody); state.from is the bar a song's pass starts from; Back {bar} goes two bars before, held to bar 0, toStart to 0; a pass end, move or restart resets from; settings keep a song's group as 0</div>
+<div class="line"><span class="at">[19:40:40]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=song-tape</div>
+<div class="line"><span class="at">[20:00:05]</span> <span class="muted">run-resumed</span> session=078 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:00:05]</span> <span class="muted">answer-taken</span> seq=4 step=song-tape status=done notes=A song is drawn on the Tape (part alone, melody onsets as cue ticks, count-in digit over its graph) in both orientations; melody staff, App/You labels and songSpacings removed; Back passes the bar heard; screen tests rewritten for the tape, the guard holds a song's tape line; whole app suite 320/320</div>
+<div class="line"><span class="at">[20:00:05]</span> <span class="muted">check-started</span> step=song-tape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[20:00:08]</span> <span class="muted">check-ended</span> step=song-tape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[20:00:08]</span> <span class="muted">check-started</span> step=song-tape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/Tape.test.tsx&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[20:02:51]</span> <span class="muted">check-ended</span> step=song-tape argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/Tape.test.tsx&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=163</div>
+<div class="line"><span class="at">[20:02:51]</span> <span class="muted">report-accepted</span> seq=4 step=song-tape files=[&quot;apps/trainer/src/layout/Tape.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/Tape.test.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=A song is drawn on the Tape (part alone, melody onsets as cue ticks, count-in digit over its graph) in both orientations; melody staff, App/You labels and songSpacings removed; Back passes the bar heard; screen tests rewritten for the tape, the guard holds a song's tape line; whole app suite 320/320</div>
+<div class="line"><span class="at">[20:02:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[20:02:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[20:02:51]</span> <span class="muted">job-started</span> name=verification pid=2036 log=.dabbler/runs/s78/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:04:59]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s78/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:04:59]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[20:04:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[20:04:59]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[20:04:59]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=39100 log=.dabbler/runs/s78/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:05:02]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s78/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:05:02]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[20:05:02]</span> <span class="muted">job-started</span> name=run of record: app-check pid=52068 log=.dabbler/runs/s78/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:07:48]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s78/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:07:48]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[20:07:48]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=46884 log=.dabbler/runs/s78/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:10:47]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s78/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:10:47]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[20:10:47]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=29196 log=.dabbler/runs/s78/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[20:10:50]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s78/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[20:10:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[20:10:51]</span> <span class="muted">committing</span> subject=Session 78: A song played through (V10 S4)</div>
+<div class="line"><span class="at">[20:10:51]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[20:10:53]</span> <span class="muted">landed</span> commit=cd899d15da4815e31485338f3319e009dec5967e</div>
+<div class="line"><span class="at">[20:10:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[20:10:54]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[20:10:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[20:10:54]</span> <span class="muted">job-started</span> name=close pid=50508 log=.dabbler/runs/s78/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:10:59]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s78/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:10:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[20:10:59]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/player/exercisePlayer.ts:245`, `if (state.song) return moveTo(state, state.series, count({ ...state, song: null }) - 1, null);` inside `case 'back'` is now unreachable dead code because `if (inSong(state))` on line 241 already returns whenever `state.mode === 'program' &amp;&amp; state.song !== null`, and `if (state.mode === 'a-la-carte') return state;` on line 243 returns for the only other mode.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/layout/Tape.tsx:102`, `sounding` is computed from `drawn.graph.notes.some((n) =&gt; playhead &gt;= n.start &amp;&amp; playhead &lt; n.end)` rather than checking whether the pass has passed its count-in (or whether `cursor !== null`). When a song pass starts from a later bar (`state.from &gt; 0` after pressing Back), `playhead` during the count-in moves across the preceding bar (`[from - 1, from) * beats`); if that preceding bar contains notes in `drawn.graph.notes`, `sounding` evaluates to `true` during the silent count-in and suppresses `tape-ball`. A test in `apps/trainer/__tests__/ index.test.tsx` or `Tape.test.tsx` starting from a state with `from &gt; 0` during the count-in (`playhead` in `[4, 8)`, `cursor = null`) and asserting `screen.queryByTestId('tape-ball') !== null` would pin the count-in ball behavior after Back.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>317</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>165s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>178s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
