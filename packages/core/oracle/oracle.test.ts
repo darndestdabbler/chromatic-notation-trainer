@@ -5,7 +5,8 @@
 // across the beat and the bar line, and sixteenths beamed and flagged), and
 // Frère Jacques' melody and both its parts in each of piano's keys, and Mary
 // Had a Little Lamb's, Yankee Doodle's and Ode to Joy's melody and their root,
-// root-and-fifth and roots parts in each of piano's keys, each
+// root-and-fifth and roots parts in each of piano's keys, and the four songs
+// as they are written, read from their ABC (fixtures/abc, music/abc.ts), each
 // engraved on LilyPond 2.24.2 (the lilypond on PATH) and on 2.26.0
 // (CNB_LILYPOND_2_26), each head's pitch, staff position, colour and
 // hollowness compared with the scene's. Only noteheads are harvested, so
@@ -48,6 +49,7 @@ import {
   keyLesson,
   loadNotation,
   midiNumber,
+  parseAbc,
   parsePhrase,
   phraseScene,
   piano,
@@ -157,6 +159,11 @@ const PHRASES: { name: string; phrase: Phrase }[] = [
   ...songs.flatMap(({ id, title }) =>
     piano.keys.map((key) => ({ name: `${title}'s melody in ${key}`, phrase: songIn(id, key, piano) })),
   ),
+  // Each song as it is written, read from its ABC.
+  ...songs.map(({ id, title }) => ({
+    name: `${title}'s melody read from ABC`,
+    phrase: parseAbc(readFileSync(join(import.meta.dirname, "..", "fixtures", "abc", `${id}.abc`), "utf8")),
+  })),
 ];
 
 /**

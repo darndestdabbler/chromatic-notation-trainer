@@ -24,6 +24,7 @@ export type { Duration } from "./music/duration";
 export { barLength, barTime, midiNumber, noteDuration, STEP_SEMITONES } from "./music/phrase";
 export type { Key, Note, Phrase, Pitch, Step, TimeSignature } from "./music/phrase";
 export { LilyPondError, parsePhrase, printPhrase } from "./music/lilypond";
+export { AbcError, parseAbc } from "./music/abc";
 
 export { generateExercise, paramsInWords } from "./curriculum/generator";
 export type { ExerciseParams, PitchRange, Rhythm, SequenceType } from "./curriculum/generator";

@@ -139,7 +139,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 125 | The Play Area, the About tab and à la carte's first label (V15 S1, from Demo 15's feedback) | no | 2026-12-17 |
 | 126 | The recorder's sound, the piano in Strike and the web's Tape warning (V15 S2, from Demo 15's feedback) | no | 2026-12-17 |
 | 127 | Pluck and Strum apart (V15 S3, from the operator's consultation) | no | 2026-12-18 |
-| 128 | The ABC subset in the core (V15 S4, from the operator's consultation) | — | not declared |
+| 128 | The ABC subset in the core (V15 S4, from the operator's consultation) | no | 2026-12-18 |
 | 129 | The teacher's program file (V15 S5, from Demo 3's feedback) | — | not declared |
 | 130 | A program opened from a file or a link (V15 S6) | — | not declared |
 | 131 | Demo 16 (V15 S7) | — | not declared |
@@ -1021,3 +1021,9 @@ Mend three faults Demo 15 found. First, the recorder, which played slowly and ga
 **Releasable: no.**
 
 Part Pluck and Strum again, as the operator asked on 2026-12-18 after practising on the NoteComb: in Pluck/Strum a tap while stopped chooses a note for a chord, which trips a student who means to play single notes as on a guitar. The NoteComb's touches (src/player/noteCombTouches.ts) gain three modes, strike, pluck and strum: Pluck sounds a pulled note alone from the guitar's bank and a tap chooses and draws nothing, stopped or playing, as Pluck/Strum does today while a passage plays; Strum is today's Pluck/Strum under its new name. The settings store, the settings popup and the play screen (index.tsx) list three modes with their lines, Strike, Pluck and Strum, the last saying it is for playing freely since the exercises have no chords yet; the stored ids are those of before session 106, guitar for Pluck (so a stored Pluck/Strum loads as Pluck) and guitar-chords for Strum. Until the first pull of the visit the instruction line says, in Pluck, how a note is pulled, and in Strum that and how notes are tapped first. Nothing else on the screen moves. Jest tests in the app-check suite cover each.
+
+### Session 128 — The ABC subset in the core (V15 S4, from the operator's consultation)
+
+**Releasable: no.**
+
+Session 128 reads one ABC tune into the core's Phrase (V15 S4, from the operator's consultation of 2026-12-18). A new core module, packages/core/src/music/abc.ts, reads the subset of ABC 2.1 the session plan lists -- the header fields X:, T:, M: (a fraction, C or C|), L: (the standard's default when left out), K: (a major or minor key by its tonic, its sharps and flats applied to the notes), the other information fields read and ignored; the notes with their octave marks, accidentals carried to the bar's end, lengths as multipliers making one core note (whole to sixteenth, one or two dots), rests, ties, bar lines, comments and continued lines -- into the same Phrase the LilyPond subset gives, its header comment citing each rule it takes from the standard. Anything else is refused with an AbcError naming the line, the column and the text at fault in words a teacher can act on (chords, repeats and endings, tuplets, grace notes, decorations, chord symbols, broken rhythm, lyrics, a second voice, a field inside the music, double accidentals, a length that is no single note, a bar too short or too long, an unknown key or metre). The four built-in songs are written in ABC as fixtures (packages/core/fixtures/abc/), and the unit tests show they read to the phrases their LilyPond text gives, with tests for octaves, lengths under each L:, key accidentals and naturals, rests and ties, and each fault. The module is exported from the core's index, and the oracle gains the four songs read from ABC, drawn as the engine draws them.
