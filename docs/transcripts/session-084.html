@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 084 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 084 transcript</h1>
+<p class="stamp">Rendered 2026-12-07T09:00:14.454Z by dabbler-ai-router 3.42.2 at bc5186eefcee0c9fda59ae98afc787a3adf12936.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-07T00:04:12.559-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 84: The guiano plays (V10 S9)</h3>
+<ol><li>Register.</li><li>A plucked bank: <code>tools/build-bank.mjs</code> builds a guitar bank, <code>apps/trainer/assets/sounds/guitar/</code>, from MS Basic's nylon guitar, one sample every three semitones over C3 to B5, as it builds the piano's (the mandolin's starts at A♭3, too high for the lowest string), and <code>src/audio/soundBank.ts</code> carries it. Its <code>--check</code> run and a Jest test in <code>apps/trainer/__tests__/soundBank.test.ts</code> (suite <code>app-check</code>): every pitch from C3 to B5 is within a semitone of a sample.</li><li>App, new <code>src/player/touches.ts</code>, and <code>src/app/index.tsx</code>, the operator's rules. A note sounds at once through the <code>AudioPort</code> on the touch that completes a button and a string, in either order. If that touch is a button, the note is struck, with the piano's bank; if it is a string, the note is plucked, with the guitar's. Lifting the button ends the note. Lifting the string does not: the note rings on, as a plucked string does, until the button lifts or the sample ends. With a string held, each button pressed sounds a struck note in its octave; with a button held, each string touched sounds a plucked one. Every held button sounds with every held string, and each touch is drawn pressed. Nothing is graded: what is pressed is all the screen shows of what the learner played. Jest tests in <code>apps/trainer/__tests__/touches.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>), with the fake audio clock: each rule above; a touch scheduled with no delay; nothing graded.</li></ol>
+<h2>Work Plan</h2>
+<p>The guiano plays (V10 S9). A plucked bank first: tools/build-bank.mjs gains a guitar instrument, MS Basic's nylon guitar (bank 0, program 24), one sample every three semitones from C#3 (49) to Bb5 (82), so every pitch of the three default strings, C3 (48) to B5 (83), is within a semitone of one (and its samples fall between the piano's and the mandolin's); the bank is built into apps/trainer/assets/sounds/guitar/ with its LICENSE.md, and src/audio/soundBank.ts carries it. Then the operator's rules for playing the guiano. The AudioPort gains a held note, started at once as a tap's is and stopped when told, sounding or not, which audioApiPort implements. A new src/player/touches.ts keeps the guiano's held buttons and strings by touch: the touch that completes a button and a string, in either order, sounds the note at once, struck from the piano's bank if that touch is a button, plucked from the guitar's if it is a string; every held button sounds with every held string; lifting a button stops its notes, lifting a string stops none, so a plucked note rings on until its button lifts or its sample ends. In src/app/index.tsx the guiano takes its touches (each finger by its identifier, its place through guianoAt), sounds them through the port, and draws each held button and string pressed; nothing is graded, and nothing else on the screen changes. Jest tests in apps/trainer/__tests__/soundBank.test.ts, audioApiPort.test.ts, touches.test.ts and index.test.tsx (suite app-check), with the fake audio clock. No release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/60a8ab3efdc5ef2393db0cbf5f01dd3526bac5af"><code>60a8ab3efdc5ef2393db0cbf5f01dd3526bac5af</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Guitar bank</td><td><p>Add a guitar instrument to tools/build-bank.mjs: MS Basic's nylon guitar (bank 0, program 24, as the soundfont names it), keys every3(49, 82) so every pitch from C3 (48) to B5 (83) is within a semitone of a sample, a gain that peaks a few dB under full scale, and its LICENSE.md words; the header comment's usage names it. Build the bank (fluidsynth from FLUIDSYNTH or PATH, ffmpeg on PATH) into apps/trainer/assets/sounds/guitar/: twelve mp3s and LICENSE.md. In apps/trainer/src/audio/soundBank.ts add BANKS.guitar with the twelve samples and say its range in the doc comment. In apps/trainer/__tests__/soundBank.test.ts: the guitar bank has twelve samples from 49 to 82; every pitch from C3 (48) to B5 (83) has a guitar sample within a semitone, and 47 and 84 have none; playNote plays each guitar sample at rate 1; the guitar's samples fall between the piano's and the mandolin's.</p></td><td></td><td><code>node tools/build-bank.mjs --check --instrument guitar</code><br><code>node tools/build-bank.mjs --check --instrument piano</code><br><code>node tools/build-bank.mjs --check --instrument mandolin</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/soundBank.test.ts</code></td><td>yes</td></tr>
+<tr><td>Held note</td><td><p>Give the AudioPort a held note: in apps/trainer/src/audio/AudioPort.ts a method hold(sample, rate) that starts the sample at once, as a tap's play does, and returns a Stop that ends it whether it has started or is sounding (a play's Cancel still leaves a sounding note to ring). Implement it in apps/trainer/src/audio/audioApiPort.ts, sharing play's path (a held note counts toward the tap to sound as a tap does); a stop before the sample is decoded starts nothing. The typed fake port in apps/trainer/__tests__/soundBank.test.ts gains hold. Tests in apps/trainer/__tests__/audioApiPort.test.ts: hold starts the sample at the clock's current time at its rate; its Stop stops a sounding source; a Stop before decoding starts no source.</p></td><td></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/audioApiPort.test.ts __tests__/soundBank.test.ts</code></td><td>yes</td></tr>
+<tr><td>Touches</td><td><p>New apps/trainer/src/player/touches.ts: the guiano's touches, with no React in it. A small object made over an AudioPort keeps each held touch by its identifier and what it holds (a button's pitch class or a string's lowest C, as guianoAt gives them). down(id, target): a button sounds a struck note (the piano's bank) with each held string, at pitch class + the string's C; a string sounds a plucked note (the guitar's bank) with each held button; each sound through the port's hold, at once. up(id): a button's lift stops every note it sounds in; a string's lift stops none. pressed() gives the held pitch classes and strings, as guianoSvg's pressed option takes them. Tests in apps/trainer/__tests__/touches.test.ts with a fake port: button then string sounds a plucked guitar note, string then button a struck piano note, each at the right pitch and at once (no delay); lifting the button stops the note; lifting the string does not, and the button's later lift does; with a string held each button pressed sounds in its octave; with a button held each string sounds; every held button sounds with every held string; a lone button or string sounds nothing; pressed() lists what is held.</p></td><td></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/touches.test.ts</code></td><td>yes</td></tr>
+<tr><td>Screen</td><td><p>In apps/trainer/src/app/index.tsx the guiano takes its touches: its view's touch start, end and cancel events give each changed touch's identifier and place (locationX, locationY), which guianoAt turns into a button or a string against the same layout the guiano is drawn with; the screen hands them to touches.ts over audioApiPort and redraws the guiano with what is held pressed. A note sounds on the touch's down, as a tap's does. Nothing is graded and the pass is not touched: what is pressed is all the screen shows of what the learner played. The guitar bank is preloaded with Touch chosen, so the first pluck decodes nothing. The audio mock in apps/trainer/__tests__/index.test.tsx gains hold. Tests there, with the fake audio clock: a button then a string plucks a guitar note at once, a string then a button strikes a piano note at once (hold, no delay); lifting the button stops it and lifting the string does not; each held button and string is drawn pressed; playing the guiano in Your turn changes nothing of the pass or the progress (nothing graded).</p></td><td></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[05:04:12]</span> <span class="muted">run-started</span> session=084 mode=pull</div>
+<div class="line"><span class="at">[05:04:12]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[05:08:52]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[05:08:52]</span> <span class="muted">answer-taken</span> steps=4</div>
+<div class="line"><span class="at">[05:08:52]</span> <span class="muted">plan-accepted</span> steps=[&quot;guitar-bank&quot;,&quot;held-note&quot;,&quot;touches&quot;,&quot;screen&quot;]</div>
+<div class="line"><span class="at">[05:08:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[05:08:53]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=guitar-bank</div>
+<div class="line"><span class="at">[08:42:25]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:42:25]</span> <span class="muted">answer-taken</span> seq=2 step=guitar-bank status=done notes=Guitar bank (MS Basic Nylon String Guitar, bank 0 prog 24) 49..82 every 3, built with fluidsynth 2.6.1, peaks -4 to -7 dB; build-bank now creates a new bank's folder; BANKS.guitar and its tests.</div>
+<div class="line"><span class="at">[08:42:25]</span> <span class="muted">check-started</span> step=guitar-bank argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;guitar&quot;]</div>
+<div class="line"><span class="at">[08:42:25]</span> <span class="muted">check-ended</span> step=guitar-bank argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;guitar&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:42:25]</span> <span class="muted">check-started</span> step=guitar-bank argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;piano&quot;]</div>
+<div class="line"><span class="at">[08:42:26]</span> <span class="muted">check-ended</span> step=guitar-bank argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;piano&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:42:26]</span> <span class="muted">check-started</span> step=guitar-bank argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;mandolin&quot;]</div>
+<div class="line"><span class="at">[08:42:27]</span> <span class="muted">check-ended</span> step=guitar-bank argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;mandolin&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[08:42:27]</span> <span class="muted">check-started</span> step=guitar-bank argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;]</div>
+<div class="line"><span class="at">[08:42:32]</span> <span class="muted">check-ended</span> step=guitar-bank argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;] outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[08:42:32]</span> <span class="muted">report-accepted</span> seq=2 step=guitar-bank files=[] notes=Guitar bank (MS Basic Nylon String Guitar, bank 0 prog 24) 49..82 every 3, built with fluidsynth 2.6.1, peaks -4 to -7 dB; build-bank now creates a new bank's folder; BANKS.guitar and its tests.</div>
+<div class="line"><span class="at">[08:42:32]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=held-note</div>
+<div class="line"><span class="at">[08:43:18]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:43:18]</span> <span class="muted">answer-taken</span> seq=3 step=held-note status=done notes=AudioPort.hold(sample, rate): Stop, started at once as a tap; audioApiPort shares play's path (startSource), its Stop stops a sounding source; tests for start, stop and stop before decode.</div>
+<div class="line"><span class="at">[08:43:18]</span> <span class="muted">check-started</span> step=held-note argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:43:21]</span> <span class="muted">check-ended</span> step=held-note argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[08:43:21]</span> <span class="muted">check-started</span> step=held-note argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/soundBank.test.ts&quot;]</div>
+<div class="line"><span class="at">[08:43:27]</span> <span class="muted">check-ended</span> step=held-note argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/soundBank.test.ts&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[08:43:27]</span> <span class="muted">report-accepted</span> seq=3 step=held-note files=[] notes=AudioPort.hold(sample, rate): Stop, started at once as a tap; audioApiPort shares play's path (startSource), its Stop stops a sounding source; tests for start, stop and stop before decode.</div>
+<div class="line"><span class="at">[08:43:27]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=touches</div>
+<div class="line"><span class="at">[08:44:06]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:44:06]</span> <span class="muted">answer-taken</span> seq=4 step=touches status=done notes=guianoTouches(port): down/up by touch id, struck (piano) on a completing button, plucked (guitar) on a completing string, through hold; a button's lift stops its notes, a string's none; pressed(). Nine tests.</div>
+<div class="line"><span class="at">[08:44:06]</span> <span class="muted">check-started</span> step=touches argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:44:09]</span> <span class="muted">check-ended</span> step=touches argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[08:44:09]</span> <span class="muted">check-started</span> step=touches argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;]</div>
+<div class="line"><span class="at">[08:44:12]</span> <span class="muted">check-ended</span> step=touches argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[08:44:13]</span> <span class="muted">report-accepted</span> seq=4 step=touches files=[] notes=guianoTouches(port): down/up by touch id, struck (piano) on a completing button, plucked (guitar) on a completing string, through hold; a button's lift stops its notes, a string's none; pressed(). Nine tests.</div>
+<div class="line"><span class="at">[08:44:13]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=screen</div>
+<div class="line"><span class="at">[08:48:55]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:48:55]</span> <span class="muted">answer-taken</span> seq=5 step=screen status=done notes=Guiano takes touches (box-only view, changedTouches by identifier, place via the svg frame and guianoAt) into guianoTouches over audioApiPort; held cells drawn pressed; guitar bank preloaded with Touch; nothing graded. Four screen tests; the piano-preload test now checks the piano bank is among the preloads.</div>
+<div class="line"><span class="at">[08:48:56]</span> <span class="muted">check-started</span> step=screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:48:59]</span> <span class="muted">check-ended</span> step=screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[08:48:59]</span> <span class="muted">check-started</span> step=screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[08:51:59]</span> <span class="muted">check-ended</span> step=screen argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=179</div>
+<div class="line"><span class="at">[08:51:59]</span> <span class="muted">report-accepted</span> seq=5 step=screen files=[] notes=Guiano takes touches (box-only view, changedTouches by identifier, place via the svg frame and guianoAt) into guianoTouches over audioApiPort; held cells drawn pressed; guitar bank preloaded with Touch; nothing graded. Four screen tests; the piano-preload test now checks the piano bank is among the preloads.</div>
+<div class="line"><span class="at">[08:51:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[08:51:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[08:51:59]</span> <span class="muted">job-started</span> name=verification pid=58744 log=.dabbler/runs/s84/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:53:25]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:53:25]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[08:53:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[08:53:25]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[08:53:25]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=4052 log=.dabbler/runs/s84/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:53:28]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:53:28]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[08:53:28]</span> <span class="muted">job-started</span> name=run of record: app-check pid=11828 log=.dabbler/runs/s84/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:56:38]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:56:38]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[08:56:38]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=57764 log=.dabbler/runs/s84/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[08:59:59]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[08:59:59]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[08:59:59]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=42676 log=.dabbler/runs/s84/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[09:00:02]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[09:00:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:00:03]</span> <span class="muted">committing</span> subject=Session 84: The guiano plays (V10 S9)</div>
+<div class="line"><span class="at">[09:00:04]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:00:06]</span> <span class="muted">landed</span> commit=60a8ab3efdc5ef2393db0cbf5f01dd3526bac5af</div>
+<div class="line"><span class="at">[09:00:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:00:06]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:00:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:00:07]</span> <span class="muted">job-started</span> name=close pid=38548 log=.dabbler/runs/s84/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:00:14]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:00:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:00:14]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/player/touches.ts`, `down(id, target)` overwrites `notes.set(id, [])` without first stopping any existing notes for `id` if a platform ever reuses a touch identifier after a missed lift event. A test starting with `touches.down(1, C4)` and `touches.down(2, E)`, then driving a second `touches.down(2, G)` without an intervening `touches.up(2)`, would expect the first `E4` note's `Stop` callback to have been called rather than orphaned when `notes.set(2, [])` replaces the array.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, `fingerUp` only exercises `touchEnd`; no test drives `onTouchCancel` or a multi-finger `changedTouches` array in a single event. A test starting after `fingerDown(1, '4')` and `fingerDown(2, 'string-60')`, firing `touchCancel` on `screen.getByTestId('guiano')` with `guianoTouch(1, '4')`, should assert that `stops[0]` is called once and `'4'` is removed from `guianoPressed()`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>334</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>189s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>200s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
