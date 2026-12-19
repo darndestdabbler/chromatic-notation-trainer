@@ -2818,9 +2818,9 @@
     {
       "number": 129,
       "title": "The teacher's program file (V15 S5, from Demo 3's feedback)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-19T03:44:54.343000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-19T04:34:25.255000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
