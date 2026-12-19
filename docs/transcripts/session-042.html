@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 042 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 042 transcript</h1>
+<p class="stamp">Rendered 2026-12-01T11:20:30.390Z by dabbler-ai-router 3.41.0 at 31653f4b1c285a13e875f07a1437bb70ed09138d.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-01T06:11:19.160-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 42: Write V6's sessions from Demo 6's feedback</h3>
+<ol><li>Register.</li><li>Read Demo 6 in <code>docs/planning/feedback.md</code> (with Demo 5's table, if the operator has filled it in, and the feedback on session 36's short demo), record in <code>docs/planning/solution-plan.md</code> what it changes and the latency and drift measured, and append V6's numbered sessions to this file in full (each at most three work steps, every test run named by its suite), ending with V6's demo and a plan session that writes V7's. Move V6 out of *Later slices*. This session writes the plan and nothing else.</li></ol>
+<h2>Work Plan</h2>
+<p>Write V6's sessions from Demo 6's feedback. Demo 6 in docs/planning/feedback.md holds only the Manual Touch request (built by session 41), and the measurement tables of Demo 5 and Demo 6 and the feedback on session 36's short demo are empty, so the operator gave Demo 6's feedback in chat (2026-12-01) and this session first records it under Demo 6: Manual Touch does not work as asked, because the whole staff acts as a single button: a tap does enter Manual Touch, but only the first note can be chosen and played, whichever note is tapped (the tap's x seems not to reach noteAt as the distance from the measure's left, so the nearest head is always the first). It then records in docs/planning/solution-plan.md what the feedback changes (V6 opens with a session making a tap choose the note under it, on the measure and on the scale card, then builds the first song as already outlined) and that nothing was measured, brings the Phases paragraph and the slice table up to date, and appends V6's numbered sessions to docs/sessions/session-plan.md in full from session 43 (the tap fix first, then the first song's sessions: the songs of the first series and the song gate, the song screen with parts, cursor and key chooser over three keys showing or scrolling more measures, practised in the Listen and Your turn loop with the count-in and rhythm graph, core-oracle extended to every rhythm and both parts, and Demo 7), each at most three work steps with every test run named by its suite, ending with V6's demo and a plan session that writes V7's; V6 moves out of Later slices.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/ee52fdad2c2363a249ab707d7b8e7a3e64f7e4e1"><code>ee52fdad2c2363a249ab707d7b8e7a3e64f7e4e1</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Record feedback</td><td><p>Under '## Demo 6 (2026-12-01)' in docs/planning/feedback.md, after item 1, record the operator's Demo 6 feedback given in chat on 2026-12-01 during session 42 as item 2: Manual Touch is not working as asked; the whole staff seems to be treated as a single button: a tap enters Manual Touch, but only the first note can be selected and played, whichever note is tapped. Note what a reading of the code suggests (the measure's Pressable hands measure.noteAt the press event's nativeEvent.locationX, which is evidently not the distance from the measure's left, so noteAt's nearest head is always the first; the scale card's taps use the same pattern), and that session 43, V6's first, fixes it. Replace the line saying the operator writes the feedback before session 42 with one saying it was given in chat and recorded by session 42, that nothing else in Demo 6's list was remarked on, and that the table is left for the operator to fill in later.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const f=require('fs').readFileSync('docs/planning/feedback.md','utf8');const d=f.slice(f.indexOf('## Demo 6')).toLowerCase();for(const s of ['first note','single button','noteat','session 43']){if(!d.includes(s))throw new Error('Demo 6 lacks '+s)}if(d.includes('before session 42,\nwhich plans'))throw new Error('placeholder left')</code></td><td>yes</td></tr>
+<tr><td>Solution plan</td><td><p>In docs/planning/solution-plan.md add '### Demo 6 feedback (2026-12-01, session 42)' after Demo 5's: what the feedback changes (V6 opens with session 43, a tap choosing the note under it on the measure and on the scale card, so Manual Touch works as asked; then the first song as already outlined, ending in Demo 7 and V7's plan session), and that nothing was measured (neither Demo 5's nor Demo 6's table is filled; the operator fills them later). The later slices keep their numbers. Update the Phases paragraph and the slice table (V5 done with its sessions 36-42, V6's session count and sessions) to match.</p></td><td><span class="mono">docs/planning/solution-plan.md</span></td><td><code>node -e const f=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');for(const s of ['### Demo 6 feedback','| V6 The first song','| V7 The whole curriculum','| V11 Release','session 43']){if(!f.includes(s))throw new Error('solution plan lacks '+s)}</code></td><td>yes</td></tr>
+<tr><td>Session plan</td><td><p>Append to docs/sessions/session-plan.md, after session 42 and before Later slices, V6's sessions in full from session 43, each at most three work steps after Register, every test run named by its suite (core-unit, app-check, core-oracle): 43 a tap chooses the note under it (app src/app/index.tsx: the measure's and the scale card's taps reach noteAt as the distance from the drawn measure's left on the web and the phone alike, with jest tests in apps/trainer/__tests__/index.test.tsx under suite app-check that a tap on the second, third and last note enters Manual Touch on that note, sounds it and lights its heads); then the first song as the Later slices outline it, read from the repository: the songs of the first series in the curriculum and the song gate test (core), the song screen with parts, cursor and the key chooser over three beginner keys showing more measures than an exercise or scrolling them as they play, practised in the Listen and Your turn loop with the count-in and the rhythm graph, core-oracle extended to every rhythm and both parts, and a dated Demo 7 heading in feedback.md (Frere Jacques with the student on the root, three keys, piano and mandolin, the Demo 6 list's Manual Touch again, and the measurement table); then a plan session headed 'Write V7's sessions from Demo 7's feedback'. Move V6 out of Later slices and update its note on how the slices moved.</p></td><td><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const f=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const i=f.indexOf('## Later slices');if(i&lt;0)throw new Error('no Later slices');const before=f.slice(0,i),later=f.slice(i);for(const s of ['### Session 43:','Write V7\u2019s sessions from Demo 7','Demo 7']){if(!before.includes(s)&amp;&amp;!before.includes(s.replace('\u2019',&quot;'&quot;)))throw new Error('session plan lacks '+s)}if(later.includes('**V6 \u2014'))throw new Error('V6 still in Later slices');if(!later.includes('**V7 \u2014'))throw new Error('V7 missing from Later slices')</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No source, test, asset or configuration change: this session writes the plan and nothing else (the fix to Manual Touch's tap is V6's first session, session 43).</li><li>Does not fill in Demo 5's or Demo 6's latency and drift table; the operator fills them in later.</li><li>Does not number V7 onward as sessions: V6's plan session, the last of the sessions this one appends, writes V7's from Demo 7's feedback.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:11:19]</span> <span class="muted">run-started</span> session=042 mode=pull</div>
+<div class="line"><span class="at">[11:11:19]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[11:16:05]</span> <span class="muted">run-resumed</span> session=042 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[11:16:05]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[11:16:05]</span> <span class="muted">plan-accepted</span> steps=[&quot;record-feedback&quot;,&quot;solution-plan&quot;,&quot;session-plan&quot;] non_goals=3</div>
+<div class="line"><span class="at">[11:16:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[11:16:06]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=record-feedback</div>
+<div class="line"><span class="at">[11:16:30]</span> <span class="muted">run-resumed</span> session=042 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:16:30]</span> <span class="muted">answer-taken</span> seq=2 step=record-feedback status=done notes=Demo 6 item 2: the operator's report that Manual Touch only ever chooses the first note, with the likely cause and session 43 to fix it; the placeholder line replaced.</div>
+<div class="line"><span class="at">[11:16:30]</span> <span class="muted">check-started</span> step=record-feedback argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/planning/feedback.md','utf8');const d=f.slice(f.indexOf('## Demo 6')).toLowerCase();for(const s of ['first note','single button','noteat','session 43']){if(!d.includes(s))throw new Error('Demo 6 lacks '+s)}if(d.includes('before session 42,\\nwhich plans'))throw new Error('placeholder left')&quot;]</div>
+<div class="line"><span class="at">[11:16:30]</span> <span class="muted">check-ended</span> step=record-feedback argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/planning/feedback.md','utf8');const d=f.slice(f.indexOf('## Demo 6')).toLowerCase();for(const s of ['first note','single button','noteat','session 43']){if(!d.includes(s))throw new Error('Demo 6 lacks '+s)}if(d.includes('before session 42,\\nwhich plans'))throw new Error('placeholder left')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[11:16:31]</span> <span class="muted">report-accepted</span> seq=2 step=record-feedback files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 6 item 2: the operator's report that Manual Touch only ever chooses the first note, with the likely cause and session 43 to fix it; the placeholder line replaced.</div>
+<div class="line"><span class="at">[11:16:31]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=solution-plan</div>
+<div class="line"><span class="at">[11:17:10]</span> <span class="muted">run-resumed</span> session=042 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:17:10]</span> <span class="muted">answer-taken</span> seq=3 step=solution-plan status=done notes=Demo 6 feedback section (the tap fix opens V6, nothing measured), Phases paragraph and V6 row: sessions 43-47 then plan session 48.</div>
+<div class="line"><span class="at">[11:17:10]</span> <span class="muted">check-started</span> step=solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');for(const s of ['### Demo 6 feedback','| V6 The first song','| V7 The whole curriculum','| V11 Release','session 43']){if(!f.includes(s))throw new Error('solution plan lacks '+s)}&quot;]</div>
+<div class="line"><span class="at">[11:17:10]</span> <span class="muted">check-ended</span> step=solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');for(const s of ['### Demo 6 feedback','| V6 The first song','| V7 The whole curriculum','| V11 Release','session 43']){if(!f.includes(s))throw new Error('solution plan lacks '+s)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[11:17:11]</span> <span class="muted">report-accepted</span> seq=3 step=solution-plan files=[&quot;docs/planning/solution-plan.md&quot;] notes=Demo 6 feedback section (the tap fix opens V6, nothing measured), Phases paragraph and V6 row: sessions 43-47 then plan session 48.</div>
+<div class="line"><span class="at">[11:17:11]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=session-plan</div>
+<div class="line"><span class="at">[11:18:44]</span> <span class="muted">run-resumed</span> session=042 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:18:44]</span> <span class="muted">answer-taken</span> seq=4 step=session-plan status=done notes=V6 appended as sessions 43-48 (tap fix, the song and its gate, keys/parts/passes in the core, the song screen, oracle with Demo 7, V7's plan session); V6 out of Later slices.</div>
+<div class="line"><span class="at">[11:18:45]</span> <span class="muted">check-started</span> step=session-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const i=f.indexOf('## Later slices');if(i&lt;0)throw new Error('no Later slices');const before=f.slice(0,i),later=f.slice(i);for(const s of ['### Session 43:','Write V7\\u2019s sessions from Demo 7','Demo 7']){if(!before.includes(s)&amp;&amp;!before.includes(s.replace('\\u2019',\&quot;'\&quot;)))throw new Error('session plan lacks '+s)}if(later.includes('**V6 \\u2014'))throw new Error('V6 still in Later slices');if(!later.includes('**V7 \\u2014'))throw new Error('V7 missing from Later slices')&quot;]</div>
+<div class="line"><span class="at">[11:18:45]</span> <span class="muted">check-ended</span> step=session-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const i=f.indexOf('## Later slices');if(i&lt;0)throw new Error('no Later slices');const before=f.slice(0,i),later=f.slice(i);for(const s of ['### Session 43:','Write V7\\u2019s sessions from Demo 7','Demo 7']){if(!before.includes(s)&amp;&amp;!before.includes(s.replace('\\u2019',\&quot;'\&quot;)))throw new Error('session plan lacks '+s)}if(later.includes('**V6 \\u2014'))throw new Error('V6 still in Later slices');if(!later.includes('**V7 \\u2014'))throw new Error('V7 missing from Later slices')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[11:18:45]</span> <span class="muted">report-accepted</span> seq=4 step=session-plan files=[&quot;docs/sessions/session-plan.md&quot;] notes=V6 appended as sessions 43-48 (tap fix, the song and its gate, keys/parts/passes in the core, the song screen, oracle with Demo 7, V7's plan session); V6 out of Later slices.</div>
+<div class="line"><span class="at">[11:18:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[11:18:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[11:18:45]</span> <span class="muted">job-started</span> name=verification pid=12760 log=.dabbler/runs/s42/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:19:54]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s42/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:19:54]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[11:19:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[11:19:55]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[11:19:55]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=46428 log=.dabbler/runs/s42/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[11:19:57]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s42/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[11:19:57]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[11:19:57]</span> <span class="muted">job-started</span> name=run of record: app-check pid=44768 log=.dabbler/runs/s42/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[11:20:15]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s42/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[11:20:15]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[11:20:15]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=45848 log=.dabbler/runs/s42/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[11:20:20]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s42/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[11:20:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[11:20:21]</span> <span class="muted">committing</span> subject=Session 42: Write V6's sessions from Demo 6's feedback</div>
+<div class="line"><span class="at">[11:20:21]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[11:20:24]</span> <span class="muted">landed</span> commit=ee52fdad2c2363a249ab707d7b8e7a3e64f7e4e1</div>
+<div class="line"><span class="at">[11:20:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[11:20:24]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[11:20:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[11:20:24]</span> <span class="muted">job-started</span> name=close pid=38676 log=.dabbler/runs/s42/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:20:30]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s42/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:20:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[11:20:30]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>The previous V6 outline called for “songs of the first series,” but the new plan places its only song after series 3 and defers later songs to V7. A learner completing series 1 would therefore not encounter its song.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>`songIn(id, key, part)` has no instrument input, although the plan requires instrument-specific beginner keys and ranges. It cannot determine from those arguments whether D is being requested for piano or mandolin, or which range applies to shared key G.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>218</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>17s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
