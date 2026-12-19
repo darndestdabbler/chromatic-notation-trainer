@@ -4377,13 +4377,17 @@ config's `timeSignature` section is read past and not drawn.
    packs are rebuilt from 1.4.0 and any change in them is named in the
    report. `tools/copy-fixtures.mjs` and
    `packages/core/fixtures/SOURCES.json` take the fifth pack into
-   `packages/core/fixtures/packs/oval-4-48/`, and
+   `packages/core/fixtures/packs/oval-4-48/` and the release's
+   `lines-beyond-the-staff.json`, which gains Oval-4-48 (it takes the
+   staff extensions as the other four do), into
+   `packages/core/fixtures/`, and
    `apps/trainer/src/pack/packStore.ts` bundles it and suggests its URL
    with the other four. `packages/packs/README.md` and `README.md` name
    five packs. Tests: `packages/packs/test/build.test.mjs` (suite
    `packs-build`), the five packs built and a release without Oval-4-48
    refused by name; `test/pack/pack.test.ts` and the tests that walk the
-   packs (suite `core-unit`), the fifth loaded and drawn;
+   packs (suite `core-unit`), the fifth loaded and drawn, its lines
+   beyond the staff held to the fixture as the other four's are;
    `packages/core/oracle/oracle.test.ts` (suite `core-oracle`), Oval-4-48
    held to its LilyPond engraving as Oval-3-48 is, on engine 1.12.0;
    `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
