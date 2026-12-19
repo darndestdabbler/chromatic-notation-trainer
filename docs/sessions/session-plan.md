@@ -4333,7 +4333,7 @@ built in session 130.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V16's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 133: first whatever the form asks of V15's
+   its suite), numbered from 134: first whatever the form asks of V15's
    fixes and the program files, each layout change mocked up and approved
    before it is built; then the release's work, its guide pages carrying
    `docs/program-files.md` and saying that the exercises, the songs and
@@ -4342,6 +4342,49 @@ built in session 130.
    session, headed `Release 1.0.0 (release: 1.0.0)` with no steps. Move
    V16 out of *Later slices*. A form left blank is recorded as blank and
    changes nothing. This session writes the plan and nothing else.
+
+### Session 133: Oval-4-48, the fifth pack, and stems behind the noteheads (from the operator's consultation)
+
+Written in the operator's consultation of 2026-12-19. The operator
+designed a fifth notation, Oval-4-48 (4-semitone tilted ovals in three
+colours on the 4-8 staff, white-filled hollows, each stem drawn behind
+its notehead), and saw Joy to the World in it. It reaches the trainer as
+the other four did, from a Configurator release: this session waits for
+Configurator **1.4.0** (its sessions 99–102, which wait in turn for
+engine 1.12.0), whose `cnb/fixtures/oval-4-48-config.json` carries
+`engine.stemsBehindHeads`. The trainer already draws every hollow head
+over a white fill, so the false hollows need nothing here.
+
+1. Register.
+2. The core reads and draws the stems' order. `loadNotation`
+   (`src/pack/notation.ts`) reads `engine.stemsBehindHeads` into the
+   `Notation`: absent it is false, and a value that is not a boolean is
+   refused naming the field. `sceneToSvg` and `phraseSceneToSvg`
+   (`src/notation/svg.ts`) draw a note's stem before its head when it is
+   set, and after it as today otherwise; flags and beams keep their
+   order. Tests in `test/pack/notation.test.ts` and
+   `test/notation/svg.test.ts` (suite `core-unit`): the field read, absent
+   and refused; the stem's rect before the head's path with the field set
+   and after it without, in a single note and in a phrase; the four
+   existing packs' drawings unchanged.
+3. The fifth pack. `packages/packs/build.mjs` builds from `v1.4.0` and its
+   `NOTATIONS` gains `oval-4-48` (name Oval-4-48, its description), so
+   `built/oval-4-48/` holds the manifest, the config and the LilyPond
+   export and the site serves it at `packs/oval-4-48/`; the four other
+   packs are rebuilt from 1.4.0 and any change in them is named in the
+   report. `tools/copy-fixtures.mjs` and
+   `packages/core/fixtures/SOURCES.json` take the fifth pack into
+   `packages/core/fixtures/packs/oval-4-48/`, and
+   `apps/trainer/src/pack/packStore.ts` bundles it and suggests its URL
+   with the other four. `packages/packs/README.md` and `README.md` name
+   five packs. Tests: `packages/packs/test/build.test.mjs` (suite
+   `packs-build`), the five packs built and a release without Oval-4-48
+   refused by name; `test/pack/pack.test.ts` and the tests that walk the
+   packs (suite `core-unit`), the fifth loaded and drawn;
+   `packages/core/oracle/oracle.test.ts` (suite `core-oracle`), Oval-4-48
+   held to its LilyPond engraving as Oval-3-48 is, on engine 1.12.0;
+   `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
+   `app-check`), the fifth pack offered and chosen.
 
 ---
 
@@ -4461,6 +4504,10 @@ generator's parameter sets, and took Pluck and Strum apart: Pluck and
 Strum apart is session 127, the ABC subset in the core 128, the program
 file with its examples and guide 129, a program opened 130, and Demo 16
 and V16's plan session moved to 131 and 132: V15 is sessions 125–132.
+The operator's consultation of 2026-12-19 added session 133, Oval-4-48
+as the fifth pack with its stems behind the noteheads, after the plan
+session, since it waits for Configurator 1.4.0 and engine 1.12.0; V16's
+sessions are numbered from 134.
 
 **V16 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
