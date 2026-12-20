@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 107 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 107 transcript</h1>
+<p class="stamp">Rendered 2026-12-11T12:15:49.189Z by dabbler-ai-router 3.43.3 at d2f9681e2cf36bffe9ed0216e173efb1edbb0e79.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-11T06:06:59.731-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 107: The Kite pack without its ledger (V13 S5, from the operator's consultation)</h3>
+<p>The operator (2026-12-10): 4-369 needs no ledger lines, kites or ovals. The bundled Kite 4-369 draws one, at C, for C, C♯ and D, because the Configurator's own fixture carries it (<code>cnb/fixtures/kite-4-369-config.json</code> at the pinned commit), and the trainer draws what the pack says: the operator's rule, which this session keeps. The correction is the Configurator's, made in that repository before this session; here the pack is taken again. If, when this session starts, no Configurator commit has Kite 4-369 without the ledger, step 2 is reported blocked, saying so, and the operator decides whether to wait or to move the session after Demo 14.</p>
+<ol><li>Register.</li><li><code>tools/copy-fixtures.mjs</code>: its pinned ref becomes the Configurator commit the operator names, in which Kite 4-369's configuration has no ledger template and its export no ledger for any pitch; the fixtures are copied again and <code>packages/core/fixtures/SOURCES.json</code> records the commit. <code>packages/packs/build.mjs</code> keeps its release tag unless a release carries the correction, and the step's notes say which is so. The tests that pin Kite 4-369's ledgers (session 97's, in <code>packages/core/test/instruments/</code> and wherever else a search finds them) now pin that it draws none, in the score and on the NoteComb, its staff lines as before; the oracle's expectations follow the new export. Tests: <code>node tools/copy-fixtures.mjs --check</code> clean, and the suites <code>core-unit</code>, <code>app-check</code> and <code>core-oracle</code> passing.</li></ol>
+<h2>Work Plan</h2>
+<p>Take the Kite 4-369 pack again from the Configurator commit that drops its ledger (the template at C for C, C♯ and D), so the trainer, which draws what the pack says, draws no ledger, kite or oval for Kite 4-369. tools/copy-fixtures.mjs pins that commit, the fixtures are copied again and SOURCES.json records it; packages/packs/build.mjs keeps its v1.2.0 tag unless a release carries the correction. The tests that pin Kite 4-369's ledgers (session 97's NoteComb test, the scene, SVG and pack-notation tests) now pin that it draws none, its staff lines unchanged, and the oracle follows the new export. If no Configurator commit has the correction when the step runs, the step is reported blocked, saying so, for the operator to decide.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/cba303ca3fb5b634215a95e35f6773dd01e9c812"><code>cba303ca3fb5b634215a95e35f6773dd01e9c812</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Kite without ledger</td><td><p>If a Configurator commit exists in which cnb/fixtures/kite-4-369-config.json has no ledger template and cnb/fixtures/kite-4-369-export-baseline.ly no ledger for any pitch, pin it as REF in tools/copy-fixtures.mjs (updating its header comment), run <code>node tools/copy-fixtures.mjs</code> to copy the fixtures and record the commit in packages/core/fixtures/SOURCES.json, and leave packages/packs/build.mjs on v1.2.0 unless a release carries the correction (the notes say which). Update the tests that pin Kite 4-369's ledgers so they pin that it draws none, in the score and on the NoteComb, with its staff lines as before, and the oracle's expectations to follow the new export. If no such commit exists, change nothing and report the step blocked, saying so.</p></td><td><span class="mono">tools/copy-fixtures.mjs</span><br><span class="mono">packages/core/fixtures/SOURCES.json</span><br><span class="mono">packages/core/fixtures/kite-4-369-config.json</span><br><span class="mono">packages/core/fixtures/packs/kite-4-369/kite-4-369-config.json</span><br><span class="mono">packages/core/fixtures/packs/kite-4-369/kite-4-369-from-configurator.ly</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span><br><span class="mono">packages/core/test/notation/svg.test.ts</span><br><span class="mono">packages/core/test/pack/notation.test.ts</span><br><span class="mono">packages/core/test/instruments/noteComb.test.ts</span></td><td><code>node tools/copy-fixtures.mjs --check</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:06:59]</span> <span class="muted">run-started</span> session=107 mode=pull</div>
+<div class="line"><span class="at">[11:06:59]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[11:07:36]</span> <span class="muted">run-resumed</span> session=107 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[11:07:36]</span> <span class="muted">answer-taken</span> seq=1 steps=1</div>
+<div class="line"><span class="at">[11:07:36]</span> <span class="muted">plan-accepted</span> steps=[&quot;kite-without-ledger&quot;]</div>
+<div class="line"><span class="at">[11:07:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[11:07:37]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=kite-without-ledger</div>
+<div class="line"><span class="at">[11:07:49]</span> <span class="muted">run-resumed</span> session=107 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:07:49]</span> <span class="muted">answer-taken</span> seq=2 step=kite-without-ledger status=blocked notes=No Configurator commit has Kite 4-369 without its ledger: origin/main and local main are 0779af6 (v1.2.0 plus close/transcripts), and cnb/fixtures/kite-4-369-config.json there still has the template at C (triggerPCs 0,1,2). Nothing changed; per the session plan the operator decides whether to wait for the Configurator correction or move this session after Demo 14.</div>
+<div class="line"><span class="at">[11:07:49]</span> <span class="muted">mechanic-called</span> stop=blocked model=claude-fable-5-1</div>
+<div class="line"><span class="at">[11:07:51]</span> <span class="muted">mechanic-not-started</span> stop=blocked model=claude-fable-5-1</div>
+<div class="line"><span class="at">[11:59:24]</span> <span class="muted">run-resumed</span> session=107 phase=<span class="milestone">work</span> mode=pull after=blocked step=asked afresh</div>
+<div class="line"><span class="at">[11:59:24]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=kite-without-ledger</div>
+<div class="line"><span class="at">[12:05:45]</span> <span class="muted">run-resumed</span> session=107 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:05:45]</span> <span class="muted">answer-taken</span> seq=3 step=kite-without-ledger status=done notes=Pinned Configurator session 89's commit 148d81c (Kite 4-369 templates [], export ledger table empty for every pitch); fixtures recopied, only Kite's changed. packs/build.mjs stays on v1.2.0: no release carries the fix yet (1.2.1 proposed). Kite tests now pin no ledger in the score, the SVG and on the NoteComb, staff lines as before; ledger-drawing tests use Kite with its former C template. oracle.test.ts needed no change: it reads the pack's export and passes (1523).</div>
+<div class="line"><span class="at">[12:05:46]</span> <span class="muted">step-file-unchanged</span> step=kite-without-ledger file=packages/core/oracle/oracle.test.ts</div>
+<div class="line"><span class="at">[12:05:46]</span> <span class="muted">check-started</span> step=kite-without-ledger argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;]</div>
+<div class="line"><span class="at">[12:05:46]</span> <span class="muted">check-ended</span> step=kite-without-ledger argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[12:05:47]</span> <span class="muted">report-accepted</span> seq=3 step=kite-without-ledger files=[&quot;tools/copy-fixtures.mjs&quot;,&quot;packages/core/fixtures/SOURCES.json&quot;,&quot;packages/core/fixtures/kite-4-369-config.json&quot;,&quot;packages/core/fixtures/packs/kite-4-369/kite-4-369-config.json&quot;,&quot;packages/core/fixtures/packs/kite-4-369/kite-4-369-from-configurator.ly&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;] notes=Pinned Configurator session 89's commit 148d81c (Kite 4-369 templates [], export ledger table empty for every pitch); fixtures recopied, only Kite's changed. packs/build.mjs stays on v1.2.0: no release carries the fix yet (1.2.1 proposed). Kite tests now pin no ledger in the score, the SVG and on the NoteComb, staff lines as before; ledger-drawing tests use Kite with its former C template. oracle.test.ts needed no change: it reads the pack's export and passes (1523).</div>
+<div class="line"><span class="at">[12:05:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:05:47]</span> <span class="good">progress-resumed</span> past=blocked from=work phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:05:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:05:47]</span> <span class="muted">job-started</span> name=verification pid=38816 log=.dabbler/runs/s107/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:06:27]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:06:27]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:06:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:06:27]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[12:06:27]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=34256 log=.dabbler/runs/s107/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:06:29]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:06:30]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[12:06:30]</span> <span class="muted">job-started</span> name=run of record: app-check pid=53652 log=.dabbler/runs/s107/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:07:18]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:07:18]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[12:07:18]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=44400 log=.dabbler/runs/s107/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:10:24]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:10:24]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[12:10:24]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=54288 log=.dabbler/runs/s107/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:10:27]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="bad">1</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:10:27]</span> <span class="muted">tests-failed</span> command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[12:10:27]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=fix-run-of-record</div>
+<div class="line"><span class="at">[12:10:56]</span> <span class="muted">run-resumed</span> session=107 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[12:10:56]</span> <span class="muted">answer-taken</span> seq=4 step=fix-run-of-record status=done notes=packs-build compared the v1.2.0-built Kite pack byte for byte with the bundled one, which now comes from Configurator 148d81c without the C ledger. The test keeps the manifest comparison and compares the config but for the ledger templates (v1.2.0's C template asserted, the bundled []); the export is not compared until a release carries session 89. Oval-4-369 unchanged.</div>
+<div class="line"><span class="at">[12:10:56]</span> <span class="muted">check-started</span> step=fix-run-of-record argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] owner=kite-without-ledger</div>
+<div class="line"><span class="at">[12:10:57]</span> <span class="muted">check-ended</span> step=fix-run-of-record argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] owner=kite-without-ledger outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[12:10:57]</span> <span class="muted">report-accepted</span> seq=4 step=fix-run-of-record files=[&quot;packages/packs/test/build.test.mjs&quot;] notes=packs-build compared the v1.2.0-built Kite pack byte for byte with the bundled one, which now comes from Configurator 148d81c without the C ledger. The test keeps the manifest comparison and compares the config but for the ledger templates (v1.2.0's C template asserted, the bundled []); the export is not compared until a release carries session 89. Oval-4-369 unchanged.</div>
+<div class="line"><span class="at">[12:10:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:10:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:10:58]</span> <span class="muted">job-started</span> name=verification pid=31196 log=.dabbler/runs/s107/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:11:35]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:11:35]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:11:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:11:35]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[12:11:35]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=39792 log=.dabbler/runs/s107/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:11:38]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:11:38]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[12:11:38]</span> <span class="muted">job-started</span> name=run of record: app-check pid=38180 log=.dabbler/runs/s107/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:12:25]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:12:26]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[12:12:26]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=33116 log=.dabbler/runs/s107/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:15:36]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:15:36]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[12:15:36]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=36448 log=.dabbler/runs/s107/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:15:38]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:15:39]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[12:15:39]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=40292 log=.dabbler/runs/s107/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:15:40]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:15:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:15:41]</span> <span class="muted">committing</span> subject=Session 107: The Kite pack without its ledger (V13 S5, from the operato…</div>
+<div class="line"><span class="at">[12:15:41]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:15:43]</span> <span class="muted">landed</span> commit=cba303ca3fb5b634215a95e35f6773dd01e9c812</div>
+<div class="line"><span class="at">[12:15:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:15:43]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:15:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:15:43]</span> <span class="muted">job-started</span> name=close pid=42148 log=.dabbler/runs/s107/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:15:49]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s107/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:15:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:15:49]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `packages/packs/test/build.test.mjs`, returning early before the `[built.config, built.lilypondInclude]` loop for `kite-4-369` leaves the built `kite-4-369-from-configurator.ly` unchecked beyond file existence. A test case starting from the built `BUILT/kite-4-369/kite-4-369-from-configurator.ly` and bundled `bundled/kite-4-369/kite-4-369-from-configurator.ly`, stripping or normalizing the ledger-table block from the `v1.2.0` export, and asserting string equality with `read(bundled, &quot;kite-4-369&quot;, &quot;kite-4-369-from-configurator.ly&quot;)` would catch any non-ledger drift in the LilyPond include (which today's test would ignore).</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td></td><td></td><td></td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>48s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>185s</td><td></td><td></td><td></td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="bad">failed</span></td><td>2s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>360</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>47s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>190s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>12</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
