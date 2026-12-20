@@ -86,9 +86,12 @@ export const TOUCH_RHYTHMS: readonly { id: Rhythm; name: string }[] = [
   { id: 'adaptive', name: 'Adaptive rhythm' },
 ];
 
-/** Follow the training program's series, or set the exercise's parameters directly. */
-export type Mode = 'program' | 'a-la-carte';
-const MODES: readonly Mode[] = ['program', 'a-la-carte'];
+/**
+ * Follow the training program's series, set the exercise's parameters directly, or follow the teacher's program open
+ * (session 130).
+ */
+export type Mode = 'program' | 'a-la-carte' | 'teacher';
+const MODES: readonly Mode[] = ['program', 'a-la-carte', 'teacher'];
 const LEAD_INS: readonly LeadIn[] = ['full', 'two'];
 
 /** A place's name in the dropdown and the map: "Series 12 · Two halves, two pitches", or a song's "Song · Frère Jacques". */
@@ -125,6 +128,40 @@ function keptGroup(series: number, song: string | null, group: unknown): number 
   return Number.isInteger(group) && (group as number) >= 0 && (group as number) < count ? (group as number) : 0;
 }
 
+/**
+ * A teacher's program's progress (session 130), kept by the program's title: the series the learner is on, by its X:
+ * number (none until one is chosen: the program's first), the group of it, and the X: numbers marked "got it".
+ */
+export interface ProgramProgress {
+  series: number | null;
+  group: number;
+  gotIt: number[];
+}
+
+/** A teacher's program not yet practised: from its first series' first group, nothing got. */
+export const NEW_PROGRESS: ProgramProgress = { series: null, group: 0, gotIt: [] };
+
+const isCount = (value: unknown, least: number) => Number.isInteger(value) && (value as number) >= least;
+
+/** The kept teacher's programs' progress: each entry that is an object, each of its values good or the default. */
+function readPrograms(value: unknown): Record<string, ProgramProgress> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  const kept: Record<string, ProgramProgress> = {};
+  for (const [title, progress] of Object.entries(value)) {
+    if (typeof progress !== 'object' || progress === null || Array.isArray(progress)) continue;
+    const { series, group, gotIt } = progress as Record<string, unknown>;
+    kept[title] = {
+      series: isCount(series, 0) ? (series as number) : null,
+      group: isCount(group, 0) ? (group as number) : 0,
+      gotIt: Array.isArray(gotIt) ? [...new Set(gotIt.filter((n) => isCount(n, 0)) as number[])] : [],
+    };
+  }
+  return kept;
+}
+
+/** The progress kept for the teacher's program of that title, or a new program's. */
+export const programProgress = (s: Settings, title: string): ProgramProgress => s.programs[title] ?? NEW_PROGRESS;
+
 export interface Settings {
   /** Whether the practice screen follows the training program or the learner's own parameters. */
   mode: Mode;
@@ -158,6 +195,8 @@ export interface Settings {
   touchRhythm: Rhythm;
   /** The places the learner has marked "got it", in the program's order. */
   gotIt: Mark[];
+  /** Each teacher's program's progress, by its title, apart from the training program's above (session 130). */
+  programs: Record<string, ProgramProgress>;
 }
 
 /**
@@ -182,6 +221,7 @@ export const DEFAULT_SETTINGS: Settings = {
   touchButtons: 'all',
   touchRhythm: 'fixed',
   gotIt: [],
+  programs: {},
 };
 
 /** The part of AsyncStorage the stores use, so a test can hand them a fake. */
@@ -216,6 +256,7 @@ export function readSettings(text: string | null): Settings {
     touchButtons,
     touchRhythm,
     gotIt,
+    programs,
   } = stored;
   // A series the curriculum does not have is the first; a song is kept only after its own series.
   const kept = hasSeries(series) ? (series as number) : DEFAULT_SETTINGS.series;
@@ -243,6 +284,7 @@ export function readSettings(text: string | null): Settings {
     touchButtons: TOUCH_BUTTONS.find((b) => b.id === (touchButtons === 'only' ? 'marked' : touchButtons))?.id ?? DEFAULT_SETTINGS.touchButtons,
     touchRhythm: TOUCH_RHYTHMS.find((r) => r.id === touchRhythm)?.id ?? DEFAULT_SETTINGS.touchRhythm,
     gotIt: readMarks(gotIt),
+    programs: readPrograms(programs),
   };
 }
 
@@ -293,8 +335,18 @@ export function settingsStore(storage: KeyValueStorage) {
       } catch {}
     },
     update,
-    /** Clears the "got it" marks and puts the learner back at series 1's first group; every other setting stays. */
-    resetProgress: () => update({ gotIt: [], series: DEFAULT_SETTINGS.series, song: null, group: 0 }),
+    /** Changes the progress kept for the teacher's program of that title, and keeps it. */
+    updateProgram: (title: string, change: Partial<ProgramProgress>) =>
+      update({ programs: { ...current.programs, [title]: { ...programProgress(current, title), ...change } } }),
+    /**
+     * Clears the chosen program's progress, every other setting staying: given a teacher's program's title, that
+     * program's alone; else the training program's marks, putting the learner back at series 1's first group.
+     */
+    resetProgress: (title?: string) => {
+      if (title === undefined) return update({ gotIt: [], series: DEFAULT_SETTINGS.series, song: null, group: 0 });
+      const { [title]: _cleared, ...programs } = current.programs;
+      return update({ programs });
+    },
   };
 }
 

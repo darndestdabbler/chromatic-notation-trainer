@@ -3,8 +3,19 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { RANGE } from '@/player/exercisePlayer';
-import { isGotIt, placeLabel, settings, useSettings } from '@/settings/settingsStore';
+import { groups as playerGroups, initialState, programFit, RANGE } from '@/player/exercisePlayer';
+import { useProgram } from '@/program/programStore';
+import {
+  CHOICES,
+  isGotIt,
+  placeLabel,
+  playedInstrument,
+  playedRange,
+  programProgress,
+  settings,
+  TOUCH,
+  useSettings,
+} from '@/settings/settingsStore';
 
 import { Groups } from './settings';
 
@@ -18,27 +29,99 @@ const PLACES = programPlaces();
  * once confirmed, clears the checks and starts the program again.
  */
 export default function ProgressScreen() {
+  const back = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
   /** On to the place at its first group, the song's key kept, and back to the practice screen. */
   const goTo = (place: Place) => {
     void settings.update({ series: place.series, song: place.song ?? null, group: 0 });
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
+    back();
   };
 
   return (
     <ScrollView testID="progress-screen" contentContainerStyle={styles.screen}>
-      <ProgressGroups onGo={goTo} />
+      <ProgressGroups onGo={goTo} onGone={back} />
     </ScrollView>
   );
 }
 
+/** A title's possessive: "Octaves'", "First term's". */
+const possessive = (title: string) => (/s$/i.test(title) ? `${title}'` : `${title}'s`);
+
 /**
  * The Progress tab's groups (session 117), and the screen's: where the learner is, the program's places, `onGo`
- * called with the one pressed, and Reset.
+ * called with the one pressed, and Reset. With a teacher's program chosen under Practise, its own progress instead
+ * (session 130, frame 6 of docs/planning/mockups/program-files.svg), a series pressed opened there and `onGone` called.
  */
-export function ProgressGroups({ onGo }: { onGo: (place: Place) => void }) {
-  const { series: seriesId, song, group, gotIt } = useSettings();
+export function ProgressGroups({ onGo, onGone }: { onGo: (place: Place) => void; onGone?: () => void }) {
+  const stored = useSettings();
+  const { open } = useProgram();
+  const { series: seriesId, song, group, gotIt } = stored;
   const [confirming, setConfirming] = useState(false);
+  // The teacher's program, where it is the one practised: chosen, open, and with a series the instrument plays.
+  const instrument = playedInstrument(stored.instrument);
+  const partRange = playedRange(stored.instrument);
+  const fit = open ? programFit(open.program, instrument, partRange) : [];
+  if (open && stored.mode === 'teacher' && fit.some((f) => f.reason === null)) {
+    const { title } = open.program;
+    const kept = programProgress(stored, title);
+    // Its place: the series kept where it fits, else the first that does, as the practice screen chooses it.
+    const current = fit.some((f) => f.number === kept.series && f.reason === null) ? kept.series! : fit.find((f) => !f.reason)!.number;
+    const taught = open.program.series.find((s) => s.number === current)!;
+    const runs = playerGroups(initialState(0, { mode: 'teacher', program: open.program, series: current, instrument, partRange }), RANGE);
+    const at = current === kept.series && kept.group < runs.length ? kept.group : 0;
+    const name = CHOICES.find((c) => c.id === stored.instrument)?.name ?? instrument.name;
+    const tooWide = `Too wide for ${stored.instrument === TOUCH ? 'Touch' : `the ${name.toLowerCase()}`}`;
+    return (
+      <Groups>
+        <View style={styles.where}>
+          <Text style={styles.heading}>{title}</Text>
+          <Text style={styles.place}>{groupInWords(runs, at, taught.number)}</Text>
+          <Text style={styles.detail}>
+            {taught.name} · {taught.kind === 'bars' ? 'a bar at a time' : 'two bars at a time'}
+          </Text>
+        </View>
+
+        <View style={styles.map}>
+          {open.program.series.map((s, i) => {
+            const label = `${s.number} · ${s.name}`;
+            const wide = fit[i].reason !== null;
+            const isCurrent = s.number === current;
+            return (
+              <Pressable
+                key={s.number}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                accessibilityHint={wide ? tooWide : undefined}
+                accessibilityState={{ selected: isCurrent, checked: kept.gotIt.includes(s.number), disabled: wide }}
+                disabled={wide}
+                onPress={() => {
+                  void settings.updateProgram(title, { series: s.number, group: 0 });
+                  onGone?.();
+                }}
+                style={[styles.item, isCurrent && styles.itemCurrent]}>
+                <View style={styles.itemWords}>
+                  <Text style={[styles.itemText, isCurrent && styles.itemTextCurrent, wide && styles.itemTextGrey]}>{label}</Text>
+                  {wide && <Text style={styles.itemNote}>{tooWide}</Text>}
+                </View>
+                {kept.gotIt.includes(s.number) && <Text style={styles.check}>✓</Text>}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <ResetGroup
+          label={`Reset ${possessive(title)} progress`}
+          question={`Reset ${possessive(title)} progress?`}
+          detail={`Clears every “got it” in ${title} and starts it again from its first series. Your settings and the training program's progress stay.`}
+          onReset={() => void settings.resetProgress(title)}
+          confirming={confirming}
+          setConfirming={setConfirming}
+        />
+      </Groups>
+    );
+  }
   const series = curriculum.series.find((s) => s.id === seriesId)!;
   // The bars' places do not depend on the seed or the range.
   const groups = seriesGroups(series.id, 0, RANGE);
@@ -73,28 +156,54 @@ export function ProgressGroups({ onGo }: { onGo: (place: Place) => void }) {
         })}
       </View>
 
-      {confirming ? (
-        <View style={styles.confirm}>
-          <Text style={styles.confirmText}>Reset progress?</Text>
-          <Text style={styles.detail}>Clears every “got it” and starts again from series 1. Your settings stay.</Text>
-          <View style={styles.buttons}>
-            <Button
-              label="Reset"
-              danger
-              onPress={() => {
-                setConfirming(false);
-                void settings.resetProgress();
-              }}
-            />
-            <Button label="Cancel" onPress={() => setConfirming(false)} />
-          </View>
-        </View>
-      ) : (
-        <View style={styles.buttons}>
-          <Button label="Reset progress" onPress={() => setConfirming(true)} />
-        </View>
-      )}
+      <ResetGroup
+        label="Reset progress"
+        question="Reset progress?"
+        detail="Clears every “got it” and starts again from series 1. Your settings stay."
+        onReset={() => void settings.resetProgress()}
+        confirming={confirming}
+        setConfirming={setConfirming}
+      />
     </Groups>
+  );
+}
+
+/** Reset, which asks first: Reset clears the progress, Cancel keeps it. */
+function ResetGroup({
+  label,
+  question,
+  detail,
+  onReset,
+  confirming,
+  setConfirming,
+}: {
+  label: string;
+  question: string;
+  detail: string;
+  onReset: () => void;
+  confirming: boolean;
+  setConfirming: (confirming: boolean) => void;
+}) {
+  return confirming ? (
+    <View style={styles.confirm}>
+      <Text style={styles.confirmText}>{question}</Text>
+      <Text style={styles.detail}>{detail}</Text>
+      <View style={styles.buttons}>
+        <Button
+          label="Reset"
+          danger
+          onPress={() => {
+            setConfirming(false);
+            onReset();
+          }}
+        />
+        <Button label="Cancel" onPress={() => setConfirming(false)} />
+      </View>
+    </View>
+  ) : (
+    <View style={styles.buttons}>
+      <Button label={label} onPress={() => setConfirming(true)} />
+    </View>
   );
 }
 
@@ -129,6 +238,9 @@ const styles = StyleSheet.create({
   itemCurrent: { backgroundColor: '#e3f0fc' },
   itemText: { fontSize: 16 },
   itemTextCurrent: { fontWeight: '700' },
+  itemWords: { flexShrink: 1, gap: 2 },
+  itemTextGrey: { color: '#9aa0a6' },
+  itemNote: { fontSize: 13, color: '#5f6368' },
   check: { fontSize: 16, fontWeight: '700', color: '#2e7d32' },
   confirm: { gap: 8, marginTop: 8, padding: 12, borderRadius: 8, backgroundColor: '#f2f2f2' },
   confirmText: { fontSize: 16, fontWeight: '600' },

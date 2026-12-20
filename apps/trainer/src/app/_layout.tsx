@@ -3,13 +3,15 @@ import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 
 import { packs } from '@/pack/packStore';
+import { programs } from '@/program/programStore';
 import { settings } from '@/settings/settingsStore';
 
 export default function RootLayout() {
-  // Read back what this device kept: the settings and the last good pack.
+  // Read back what this device kept: the settings, the last good pack and the teacher's program.
   useEffect(() => {
     void settings.restore();
     void packs.restore();
+    void programs.restore();
   }, []);
 
   return (

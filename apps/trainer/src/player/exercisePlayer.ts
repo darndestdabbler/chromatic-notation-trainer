@@ -11,6 +11,7 @@ import {
   passEvents,
   piano,
   practicePass,
+  programGroups,
   seriesGroups,
   songIn,
   songs,
@@ -20,8 +21,11 @@ import {
   type Instrument,
   type LeadIn,
   type Pass,
+  type Phase,
   type Phrase,
   type PitchRange,
+  type Program,
+  type ProgramSeries,
 } from '@cnt/core';
 
 import type { Mode } from '@/settings/settingsStore';
@@ -47,6 +51,12 @@ import type { Mode } from '@/settings/settingsStore';
 // lit, and each note played that is exactly that note's pitch, alone, moves it
 // to the next, rests and a tied note's continuation passed over; after the last
 // the pass ends as a fixed one does. Listen is always fixed.
+//
+// A teacher's program (session 130) is played as the training program is, by
+// its own series: a Bars series a bar a group, a Score series two bars a group,
+// each moved by whole octaves into the range played, with the series' own
+// passes; Next and Back pass over a series that fits no octave of the
+// instrument.
 
 /** Stopped, playing (Play mode), paused, or in Manual Touch (`touch`): no pass played, the touched note lit. */
 export type Status = 'stopped' | 'playing' | 'paused' | 'touch';
@@ -72,8 +82,10 @@ export type Rhythm = 'fixed' | 'adaptive';
 
 export interface PlayerState {
   status: Status;
-  /** The training program's series, or the learner's own parameters (à la carte). */
+  /** The training program's series, the learner's own parameters (à la carte), or the teacher's program's series. */
   mode: Mode;
+  /** The teacher's program open, or none: its series are played in the teacher's mode, `series` its X: number. */
+  program: Program | null;
   /** The parameters the exercise is generated from in à la carte. */
   params: ExerciseParams;
   series: number;
@@ -148,9 +160,11 @@ export type Action =
   /** The sounding pitches of one strike or pluck of the instrument played: in an adaptive Your turn, the note waited for or not. */
   | { type: 'played'; midis: number[] }
   | { type: 'newSeed'; seed: number }
-  /** To a group of a series of the program, or with `song` of the song after it. */
+  /** To a group of a series of the program, or with `song` of the song after it; in the teacher's program by X: number. */
   | { type: 'goTo'; series: number; group: number; song?: string | null }
   | { type: 'setMode'; mode: Mode }
+  /** Another teacher's program, or none, on the given series (by X: number) and group. */
+  | { type: 'setProgram'; program: Program | null; series: number; group: number }
   | { type: 'setParams'; params: ExerciseParams }
   | { type: 'setSongKey'; key: string }
   | { type: 'setInstrument'; instrument: Instrument; partRange?: PitchRange }
@@ -186,7 +200,8 @@ const EPSILON = 1e-9;
  * count-in unless given, in the given rhythm (fixed unless given); a song in
  * the given key (the instrument's first unless given) on the given instrument
  * (the piano unless given), the student playing in the given range (the
- * instrument's unless given), placed on the given staff (none unless given).
+ * instrument's unless given), placed on the given staff (none unless given);
+ * the given teacher's program open (none unless given).
  */
 export function initialState(
   seed: number,
@@ -204,6 +219,7 @@ export function initialState(
     partRange,
     songKey = instrument.keys[0],
     staff,
+    program = null,
   }: {
     speed?: Speed;
     click?: boolean;
@@ -218,11 +234,13 @@ export function initialState(
     partRange?: PitchRange;
     songKey?: string;
     staff?: PitchRange;
+    program?: Program | null;
   } = {},
 ): PlayerState {
   return {
     status: 'stopped',
     mode,
+    program,
     params: params ?? curriculum.series[0].params,
     series,
     song,
@@ -306,15 +324,19 @@ function act(state: PlayerState, action: Action): PlayerState {
       return playing(state) ? state : { ...state, status: 'playing', ...UNLIT, pass: state.pass + 1 };
     case 'pause':
       return playing(state) ? { ...state, status: 'paused', pass: state.pass + 1 } : state;
-    case 'togglePass':
-      // The other pass of the pair, Listen and Your turn: Play plays it, and the loop carries on from it.
+    case 'togglePass': {
+      // The round's next pass, after its last its first (of the pair, Listen and Your turn, the other): Play plays
+      // it, and the loop carries on from it.
+      const round = phases(state).length;
+      const at = state.played % round;
       return {
         ...state,
         status: 'stopped',
-        played: state.played % 2 === 0 ? state.played + 1 : state.played - 1,
+        played: at < round - 1 ? state.played + 1 : state.played - at,
         ...UNLIT,
         pass: state.pass + 1,
       };
+    }
     case 'replayNote':
       // A new pass, so nothing more of the one playing is heard or lit; Play plays it again from its count-in.
       return { ...state, status: 'touch', head: action.cursor, pass: state.pass + 1 };
@@ -323,6 +345,11 @@ function act(state: PlayerState, action: Action): PlayerState {
       if (inSong(state)) return startFrom(state, Math.max(0, (action.bar ?? state.from) - 2));
       if (state.group > 0) return moveTo(state, state.series, state.group - 1, state.song);
       if (state.mode === 'a-la-carte') return state;
+      if (state.mode === 'teacher') {
+        // Back into the last group of the series before that fits.
+        const before = fitsAround(state, -1);
+        return before ? moveTo(state, before.number, count({ ...state, series: before.number }) - 1, null) : state;
+      }
       // Back from a song's first group into its series' last.
       if (state.song) return moveTo(state, state.series, count({ ...state, song: null }) - 1, null);
       // Back from a series' first group into the song after the series before, else that series' last.
@@ -337,6 +364,12 @@ function act(state: PlayerState, action: Action): PlayerState {
     case 'next': {
       if (state.mode === 'a-la-carte') {
         return state.group + 1 < count(state) ? moveTo(state, state.series, state.group + 1, state.song) : state;
+      }
+      if (state.mode === 'teacher') {
+        // On through the series, then into the next series that fits.
+        if (state.group + 1 < count(state)) return moveTo(state, state.series, state.group + 1, null);
+        const after = fitsAround(state, 1);
+        return after ? moveTo(state, after.number, 0, null) : state;
       }
       // On through the series, into the song after it if one is, then into the next series' first group.
       const next = nextGroup(state.series, state.group, count(state), state.song ?? undefined);
@@ -375,6 +408,8 @@ function act(state: PlayerState, action: Action): PlayerState {
       return restart({ ...state, series: action.series, song: action.song ?? null, group: action.group });
     case 'setMode':
       return restart({ ...state, mode: action.mode, group: 0 });
+    case 'setProgram':
+      return restart({ ...state, program: action.program, series: action.series, song: null, group: action.group });
     case 'setParams':
       return restart({ ...state, params: action.params, group: 0 });
     // A new key, instrument or staff can mean other notes: the lit note, of the old ones, is cleared, playing or not.
@@ -394,7 +429,7 @@ function act(state: PlayerState, action: Action): PlayerState {
  */
 function ended(state: PlayerState): PlayerState {
   const played = state.played + 1;
-  const done = state.passes !== null && played >= 2 * state.passes;
+  const done = state.passes !== null && played >= phases(state).length * state.passes;
   return done
     ? { ...state, status: 'stopped', played: 0, from: 0, ...UNLIT, pass: state.pass + 1 }
     : { ...state, played, from: 0, ...UNLIT, pass: state.pass + 1 };
@@ -464,6 +499,15 @@ function count(state: PlayerState): number {
  */
 export function groups(state: PlayerState, range: PitchRange): Group[] {
   if (state.mode === 'a-la-carte') return barGroups(generateExercise(state.params, state.seed, range));
+  const series = teacherSeries(state);
+  if (series) {
+    try {
+      return programGroups(series, state.instrument, state.staff, state.partRange);
+    } catch {
+      // A series no octave fits, which Next and Back pass over: in its written octave.
+      return barGroups(series.phrase, series.kind === 'bars' ? 1 : 2);
+    }
+  }
   if (!state.song) return seriesGroups(state.series, state.seed, range);
   return [{ phrase: movedSong(state.song, songKeyOf(state), state.instrument, state.staff, state.partRange), bar: 1 }];
 }
@@ -475,9 +519,50 @@ function heard(state: PlayerState, range: PitchRange): Group {
   return { phrase: { ...group.phrase, bars: group.phrase.bars.slice(state.from) }, bar: group.bar + state.from };
 }
 
-/** The pass being played of the group: Listen or Your turn, in turn. */
+/** Each phase's instruction, as the core's practice recipe words it. */
+const PHASE_WORDS = new Map([0, 1].map((k) => [practicePass(k).phase, practicePass(k).words]));
+
+/** The teacher's program's series played, in the teacher's mode, or none. */
+function teacherSeries(state: PlayerState): ProgramSeries | undefined {
+  return state.mode === 'teacher' ? state.program?.series.find((s) => s.number === state.series) : undefined;
+}
+
+/** The passes of a round of the group, in order: a teacher's series' own, else the core's recipe's. */
+function phases(state: PlayerState): Phase[] {
+  return teacherSeries(state)?.passes ?? [0, 1].map((k) => practicePass(k).phase);
+}
+
+/** The pass being played of the group: Listen or Your turn, in turn, or in a teacher's series its own passes'. */
 export function practice(state: PlayerState): Pass {
-  return practicePass(state.played);
+  const series = teacherSeries(state);
+  if (!series) return practicePass(state.played);
+  const phase = series.passes[state.played % series.passes.length];
+  return { phase, words: PHASE_WORDS.get(phase) ?? phase };
+}
+
+/**
+ * Whether each series of a teacher's program fits the instrument, played in the given range (the instrument's unless
+ * given): its X: number, and the reason it does not fit, in the core's words, or null.
+ */
+export function programFit(program: Program, instrument: Instrument, partRange?: PitchRange): { number: number; reason: string | null }[] {
+  return program.series.map((series) => {
+    try {
+      programGroups(series, instrument, undefined, partRange);
+      return { number: series.number, reason: null };
+    } catch (error) {
+      return { number: series.number, reason: error instanceof Error ? error.message : String(error) };
+    }
+  });
+}
+
+/** The nearest series of the teacher's program after (1) or before (-1) the one played that fits the instrument. */
+function fitsAround(state: PlayerState, way: 1 | -1): ProgramSeries | undefined {
+  if (!state.program) return undefined;
+  const all = state.program.series;
+  const fit = programFit(state.program, state.instrument, state.partRange);
+  const at = all.findIndex((s) => s.number === state.series);
+  for (let i = at + way; i >= 0 && i < all.length; i += way) if (fit[i].reason === null) return all[i];
+  return undefined;
 }
 
 /** The sounding pitch of the note at a cursor in the state's group. */

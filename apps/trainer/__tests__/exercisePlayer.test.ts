@@ -5,7 +5,9 @@ import {
   mandolin,
   midiNumber,
   NOTE_COMB_LOWEST,
+  parseProgram,
   piano,
+  programGroups,
   recorder,
   seriesGroups,
   songIn,
@@ -25,6 +27,7 @@ import {
   PASS_COUNTS,
   playhead,
   practice,
+  programFit,
   RANGE,
   reached,
   reduce,
@@ -1191,4 +1194,112 @@ test('a whole note in Listen on the recorder at the slowest speed is held its si
   expect(notes.map((e) => e.sound)).toEqual([{ kind: 'note', midi: written + 12, length: 16 }]);
   const { sample, rate } = bankSample('recorder', written + 12);
   expect(plays).toEqual([[sample, rate, notes[0].at, { length: 16, loopStart: 1, loopEnd: 2 }]]);
+});
+// A teacher's program (session 130): its series by X: number, a Bars series a bar a group, a Score series two.
+
+const PROGRAM = parseProgram(
+  [
+    '%%program-title Octaves',
+    '',
+    'X:1',
+    'T:Over middle C',
+    '%%series bars',
+    'M:4/4',
+    'L:1/4',
+    'K:C',
+    'A, B, C D | E F G A |]',
+    '',
+    'X:2',
+    'T:Two octaves up and down',
+    '%%series bars',
+    'M:4/4',
+    'L:1/8',
+    'K:C',
+    "C D E F G A B c | d e f g a b c'2 | c' b a g f e d c | B A G F E D C2 |]",
+    '',
+    'X:5',
+    'T:A tune',
+    '%%program-passes your-turn',
+    'M:4/4',
+    'L:1/4',
+    'K:C',
+    'C D E F | G A B c | c B A G | F E D C |]',
+  ].join('\n'),
+);
+
+/** The program open in the teacher's mode, on a series and group, on the instrument (the piano unless given). */
+const teacher = (series: number, group = 0, instrument: Instrument = piano) =>
+  initialState(5, { mode: 'teacher', program: PROGRAM, series, group, instrument });
+
+test('the player starts with no teacher\'s program, and with the one given', () => {
+  expect(initialState(5).program).toBeNull();
+  expect(teacher(1)).toMatchObject({ mode: 'teacher', program: PROGRAM, series: 1, group: 0 });
+});
+
+test("a Bars series' groups are a bar each, and a Score series' two bars each, as the core moves them for the instrument", () => {
+  const bars = groups(teacher(1), RANGE);
+  expect(bars).toEqual(programGroups(PROGRAM.series[0], piano));
+  expect(bars.map((g) => [g.bar, g.phrase.bars.length])).toEqual([
+    [1, 1],
+    [2, 1],
+  ]);
+  const score = groups(teacher(5, 0, mandolin), RANGE);
+  expect(score).toEqual(programGroups(PROGRAM.series[2], mandolin));
+  expect(score.map((g) => [g.bar, g.phrase.bars.length])).toEqual([
+    [1, 2],
+    [3, 2],
+  ]);
+});
+
+test('a series no octave of the instrument fits is drawn in its written octave rather than refused', () => {
+  expect(groups(teacher(2, 0, mandolin), RANGE)).toHaveLength(4);
+});
+
+test("a teacher's series plays its own passes: the program's, or Your turn alone, which a count of one stops after", () => {
+  expect(passesOf(run(teacher(1), { type: 'play' }), 3)).toEqual(['listen', 'your-turn', 'listen']);
+  const yours = teacher(5);
+  expect(practice(yours)).toEqual({ phase: 'your-turn', words: 'Your turn' });
+  expect(passesOf(run(yours, { type: 'play' }), 3)).toEqual(['your-turn', 'your-turn', 'your-turn']);
+  // With one pass of the round, togglePass stays on it.
+  expect(practice(run(yours, { type: 'togglePass' })).phase).toBe('your-turn');
+  const once = tickPass(run(yours, { type: 'setPasses', passes: 1 }, { type: 'play' }));
+  expect(once).toMatchObject({ status: 'stopped', played: 0 });
+});
+
+test('Next and Back move through the series in order, passing over one too wide for the mandolin', () => {
+  const at = (state: PlayerState) => [state.series, state.group];
+  let state = teacher(1, 0, mandolin);
+  state = run(state, { type: 'next' });
+  expect(at(state)).toEqual([1, 1]);
+  state = run(state, { type: 'next' });
+  expect(at(state)).toEqual([5, 0]);
+  state = run(state, { type: 'next' }, { type: 'next' });
+  expect(at(state)).toEqual([5, 1]);
+  state = run(state, { type: 'back' }, { type: 'back' });
+  expect(at(state)).toEqual([1, 1]);
+  expect(at(run(teacher(1, 0, mandolin), { type: 'back' }))).toEqual([1, 0]);
+  // On the piano the wide series is an ordinary one.
+  expect(at(run(teacher(1, 1), { type: 'next' }))).toEqual([2, 0]);
+  expect(at(run(teacher(5), { type: 'back' }))).toEqual([2, 3]);
+});
+
+test('goTo opens a series by its number, and setProgram another program on its series and group, stopped', () => {
+  expect(run(teacher(1), { type: 'goTo', series: 5, group: 1 })).toMatchObject({ series: 5, group: 1, song: null });
+  const playing = run(initialState(5), { type: 'play' });
+  const opened = run(playing, { type: 'setProgram', program: PROGRAM, series: 5, group: 1 });
+  expect(opened).toMatchObject({ status: 'stopped', program: PROGRAM, series: 5, group: 1, played: 0 });
+  expect(run(opened, { type: 'setProgram', program: null, series: 1, group: 0 }).program).toBeNull();
+});
+
+test("programFit says which series fit the instrument, with the core's reason for each that does not", () => {
+  expect(programFit(PROGRAM, piano)).toEqual([
+    { number: 1, reason: null },
+    { number: 2, reason: null },
+    { number: 5, reason: null },
+  ]);
+  const onMandolin = programFit(PROGRAM, mandolin);
+  expect(onMandolin.map((f) => f.number)).toEqual([1, 2, 5]);
+  expect(onMandolin[0].reason).toBeNull();
+  expect(onMandolin[1].reason).toMatch(/^series 2, "Two octaves up and down", fits no octave of /);
+  expect(onMandolin[2].reason).toBeNull();
 });

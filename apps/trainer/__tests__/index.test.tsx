@@ -70,9 +70,11 @@ import { landscapeRegions } from '../src/layout/landscape';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
 import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
+import { programs } from '../src/program/programStore';
 import {
   DEFAULT_SETTINGS,
   placeLabel,
+  programProgress,
   settings,
   TOUCH_RANGE,
   type TouchButtons,
@@ -93,8 +95,11 @@ jest.mock('../src/audio/audioApiPort', () => ({
 }));
 /** Leaves the practice screen for another, as opening one over it does: the cleanup of its focus effect. */
 let mockBlur: (() => void) | undefined;
+/** The practice screen's parameters: a tapped program's link, which a test sets (session 130). */
+let mockParams: { program?: string } = {};
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn() },
+  router: { push: jest.fn(), setParams: jest.fn() },
+  useLocalSearchParams: () => mockParams,
   // The screen is focused while mounted; a test blurs it through mockBlur.
   useFocusEffect: (effect: () => (() => void) | undefined) =>
     require('react').useEffect(() => {
@@ -102,6 +107,8 @@ jest.mock('expo-router', () => ({
       return mockBlur;
     }, [effect]),
 }));
+// The platform's picker, which a test sets to give a file (session 130).
+jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 // A host element standing in for SvgXml, so a test can read the SVG it draws.
 jest.mock('react-native-svg', () => ({
   SvgXml: (props: { testID: string; xml: string; width: number; height: number }) =>
@@ -1738,8 +1745,8 @@ test("a la carte the gear's Series tab has Practise, then the exercise's rows, e
   await showTab('Series');
   expect(button('À la carte').props.accessibilityState).toMatchObject({ selected: true });
   expect(button('Beamed eighths')).toBeTruthy();
-  // Practise, Notation, Sequence, Rhythm and Note count.
-  expect(within(screen.getByTestId('popup')).getAllByTestId('rule')).toHaveLength(4);
+  // Practise, Notation, Sequence, Rhythm, Note count and Teacher's program.
+  expect(within(screen.getByTestId('popup')).getAllByTestId('rule')).toHaveLength(5);
   await press('Close');
   expect(screen.queryByTestId('popup')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
@@ -4531,4 +4538,296 @@ test("with the piano a song is moved into the piano's range and onto the pack's 
       play.mockClear();
     }
   }
+});
+
+// A teacher's program (session 130): opened on the Series tab from a file or a link, its fault shown, removed.
+
+const OCTAVES = [
+  '%%program-title Octaves',
+  '',
+  'X:1',
+  'T:Over middle C',
+  '%%series bars',
+  'M:4/4',
+  'L:1/4',
+  'K:C',
+  'A, B, C D | E F G A |]',
+  '',
+  'X:2',
+  'T:Two octaves up and down',
+  '%%series bars',
+  'M:4/4',
+  'L:1/8',
+  'K:C',
+  "C D E F G A B c | d e f g a b c'2 | c' b a g f e d c | B A G F E D C2 |]",
+  '',
+  'X:5',
+  'T:A tune',
+  'M:4/4',
+  'L:1/4',
+  'K:C',
+  'C D E F | G A B c | c B A G | F E D C |]',
+].join('\n');
+/** Line 10 is the tune X:4, which has no T:. */
+const WEEK_3 = ['%%program-title Week 3', '', 'X:1', 'T:One', 'M:4/4', 'L:1/4', 'K:C', 'C D E F |]', '', 'X:4', 'M:4/4', 'L:1/4', 'K:C', 'C D E F |]'].join('\n');
+const OCTAVES_LINK = 'https://notationtrainer.darndestdabbler.org/programs/octaves.abc';
+
+const pickDocument = require('expo-document-picker').getDocumentAsync as jest.Mock;
+/** The picker gives a file of this name and text, as the browser's does. */
+const picks = (name: string, text: string) =>
+  pickDocument.mockResolvedValue({ canceled: false, assets: [{ name, uri: `blob:${name}`, file: { text: async () => text } }] });
+let fetchText: jest.Mock;
+
+/** Lets the opening of a program, its picker, fetch and storage, finish. */
+const settle = () => act(async () => {});
+
+/** The practice screen with its settings popup on the Series tab. */
+async function renderSeriesTab() {
+  await renderPractice();
+  await press('Settings');
+  await showTab('Series');
+}
+
+describe("a teacher's program on the Series tab", () => {
+  beforeEach(() => {
+    pickDocument.mockReset();
+    fetchText = jest.fn(async (url: string) =>
+      url === OCTAVES_LINK ? { ok: true, status: 200, text: async () => OCTAVES } : { ok: false, status: 404, text: async () => '' },
+    );
+    globalThis.fetch = fetchText as unknown as typeof fetch;
+  });
+  afterEach(async () => {
+    await act(() => programs.remove());
+  });
+
+  test("with no program the group says what one is, offers a file and a link, and links to the guide's site", async () => {
+    await renderSeriesTab();
+    expect(screen.getByText("Teacher's program")).toBeTruthy();
+    expect(screen.getByText('A program your teacher wrote: an ABC file.')).toBeTruthy();
+    expect(button('Open a file')).toBeTruthy();
+    expect(screen.queryByLabelText("The program's link")).toBeNull();
+    await press('Open a link');
+    expect(screen.getByLabelText("The program's link")).toBeTruthy();
+    expect(screen.getByText(/^Paste the link your teacher sent\./)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'notationtrainer.darndestdabbler.org' })).toBeTruthy();
+    // Practise offers no third choice yet.
+    expect(screen.queryByRole('button', { name: 'Octaves' })).toBeNull();
+  });
+
+  test('a program opened from a file is shown, its title offered under Practise and chosen, its first series practised', async () => {
+    picks('octaves.abc', OCTAVES);
+    await renderSeriesTab();
+    await press('Open a file');
+    await settle();
+    expect(screen.getByText('Octaves · 3 series')).toBeTruthy();
+    expect(screen.getByText(/^octaves\.abc, opened \d+ \w+$/)).toBeTruthy();
+    expect(button('Octaves').props.accessibilityState).toMatchObject({ selected: true });
+    expect(settings.get().mode).toBe('teacher');
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 1 · Over middle C');
+    expect(place()).toBe('Series 1 · bar 1 of 2');
+    // Its ways to open another are folded under Open another.
+    expect(screen.queryByRole('button', { name: 'Open a file' })).toBeNull();
+    await press('Open another');
+    expect(button('Open a file')).toBeTruthy();
+    // The training program chosen again, then the teacher's program at its kept place.
+    await press('Training program');
+    expect(screen.getByTestId('series').props.children).toBe('S1 · Whole notes');
+    await press('Octaves');
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 1 · Over middle C');
+  });
+
+  test('a program opened from a link is fetched, its Open reading Opening… meanwhile, and practised', async () => {
+    await renderSeriesTab();
+    await press('Open a link');
+    await fireEvent.changeText(screen.getByLabelText("The program's link"), OCTAVES_LINK);
+    let finish!: () => void;
+    fetchText.mockImplementationOnce(
+      () => new Promise((done) => (finish = () => done({ ok: true, status: 200, text: async () => OCTAVES }))),
+    );
+    await press('Open');
+    expect(fetchText).toHaveBeenCalledWith(OCTAVES_LINK);
+    expect(button('Opening…')).toBeTruthy();
+    await act(async () => finish());
+    await settle();
+    expect(screen.getByText('Octaves · 3 series')).toBeTruthy();
+    expect(screen.getByText(/^octaves\.abc, opened /)).toBeTruthy();
+    expect(settings.get().mode).toBe('teacher');
+  });
+
+  test('a bad program is refused with its line and words, the program open staying until it is dismissed', async () => {
+    picks('octaves.abc', OCTAVES);
+    await renderSeriesTab();
+    await press('Open a file');
+    await settle();
+    picks('week-3.abc', WEEK_3);
+    await press('Open another');
+    await press('Open a file');
+    await settle();
+    const fault = within(screen.getByTestId('program-fault'));
+    expect(fault.getByText('week-3.abc was not opened')).toBeTruthy();
+    expect(fault.getByText("Line 10: the tune X:4 has no T:, its name: write T: and the series' name before K:")).toBeTruthy();
+    expect(fault.getByText('9 │ ')).toBeTruthy();
+    expect(fault.getByText('10 │ X:4')).toBeTruthy();
+    expect(fault.getByText('11 │ M:4/4')).toBeTruthy();
+    expect(fault.getByText('Octaves is still open, its progress kept.')).toBeTruthy();
+    expect(fault.getByRole('link', { name: 'What the trainer reads, and what to write ›' })).toBeTruthy();
+    expect(screen.getByText('Octaves · 3 series')).toBeTruthy();
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 1 · Over middle C');
+    await press('Dismiss');
+    expect(screen.queryByTestId('program-fault')).toBeNull();
+    expect(screen.getByText('Octaves · 3 series')).toBeTruthy();
+  });
+
+  test('a link that cannot be fetched is refused in words', async () => {
+    await renderSeriesTab();
+    await press('Open a link');
+    await fireEvent.changeText(screen.getByLabelText("The program's link"), 'https://example.org/missing.abc');
+    await press('Open');
+    await settle();
+    const fault = within(screen.getByTestId('program-fault'));
+    expect(fault.getByText('missing.abc was not opened')).toBeTruthy();
+    expect(fault.getByText('Could not be fetched (status 404): check the link and the connection')).toBeTruthy();
+    expect(settings.get().mode).toBe('program');
+  });
+
+  /** Opens Octaves from a file on the Series tab, chosen at once, and closes the popup. */
+  async function openOctaves() {
+    picks('octaves.abc', OCTAVES);
+    await renderSeriesTab();
+    await press('Open a file');
+    await settle();
+    await press('Close');
+  }
+  const series = (label: string) => button(label).props as { accessibilityState: { selected: boolean; checked?: boolean; disabled: boolean }; accessibilityHint?: string };
+
+  test("the dropdown lists the program's series alone under its title, the current one chosen, and a line to the Series tab", async () => {
+    await openOctaves();
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 1 · Over middle C');
+    expect(button(/^Place: /).props.accessibilityHint).toBe("Opens the teacher's program's series");
+    await press(/^Place: /);
+    expect(screen.getByText("a teacher's program")).toBeTruthy();
+    expect(series('1 · Over middle C').accessibilityState).toMatchObject({ selected: true, disabled: false });
+    expect(series('2 · Two octaves up and down').accessibilityState).toMatchObject({ selected: false, disabled: false });
+    expect(series('5 · A tune').accessibilityState.selected).toBe(false);
+    expect(screen.queryByRole('button', { name: placeLabel(PLACES[0]) })).toBeNull();
+    await press('5 · A tune');
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 5 · A tune');
+    expect(programProgress(settings.get(), 'Octaves')).toMatchObject({ series: 5, group: 0 });
+    // The last line opens the Series tab, where Place lists the same series.
+    await press(/^Place: /);
+    await press('Training program, Octaves or À la carte: change on the Series tab');
+    expect(tabs().shown).toBe('Series');
+    await press('Series: 5 · A tune');
+    expect(series('5 · A tune').accessibilityState.selected).toBe(true);
+    expect(series('1 · Over middle C').accessibilityState.selected).toBe(false);
+    await press('1 · Over middle C');
+    expect(place()).toBe('Series 1 · bar 1 of 2');
+  });
+
+  test('a Bars series is drawn and stepped through a bar at a time, a Score series two bars at a time, its place kept', async () => {
+    await openOctaves();
+    expect(place()).toBe('Series 1 · bar 1 of 2');
+    expect(measure().heads).toHaveLength(4);
+    await press('Next');
+    expect(place()).toBe('Series 1 · bar 2 of 2');
+    await press('Next');
+    expect(place()).toBe('Series 2 · bar 1 of 4');
+    expect(measure().heads).toHaveLength(8);
+    await pressNext(4);
+    expect(place()).toBe('Series 5 · bars 1–2 of 4');
+    expect(measure().heads).toHaveLength(8);
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 5 · A tune');
+    await press('Next');
+    expect(place()).toBe('Series 5 · bars 3–4 of 4');
+    expect(programProgress(settings.get(), 'Octaves')).toMatchObject({ series: 5, group: 1 });
+    await press('Back');
+    expect(place()).toBe('Series 5 · bars 1–2 of 4');
+    // The training program's place is left where it was.
+    expect(settings.get()).toMatchObject({ series: 1, song: null, group: 0 });
+  });
+
+  test('a series too wide for the mandolin is grey, says why, cannot be chosen and is passed over; on the piano it is an ordinary series', async () => {
+    await act(() => settings.update({ instrument: 'mandolin' }));
+    await openOctaves();
+    await press(/^Place: /);
+    expect(series('2 · Two octaves up and down')).toMatchObject({
+      accessibilityState: { disabled: true },
+      accessibilityHint: 'Too wide for the mandolin',
+    });
+    expect(screen.getByText('Too wide for the mandolin')).toBeTruthy();
+    await press('2 · Two octaves up and down');
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 1 · Over middle C');
+    await press('1 · Over middle C');
+    await pressNext(2);
+    expect(place()).toBe('Series 5 · bars 1–2 of 4');
+    await press('Back');
+    expect(place()).toBe('Series 1 · bar 2 of 2');
+    // On the Series tab it says what to do.
+    await press('Settings');
+    await showTab('Series');
+    await press('Series: 1 · Over middle C');
+    expect(screen.getByText('Too wide for the mandolin: choose another instrument')).toBeTruthy();
+    await press('Close');
+    await act(() => settings.update({ instrument: 'piano' }));
+    await press(/^Place: /);
+    expect(series('2 · Two octaves up and down')).toMatchObject({ accessibilityState: { disabled: false } });
+    expect(series('2 · Two octaves up and down').accessibilityHint).toBeUndefined();
+    await press('2 · Two octaves up and down');
+    expect(place()).toBe('Series 2 · bar 1 of 4');
+  });
+
+  test("Got it marks the series in the teacher's program's progress, not the training program's", async () => {
+    await act(() => settings.update({ gotIt: [{ series: 1, song: null }] }));
+    await openOctaves();
+    expect(button('Got it').props.accessibilityState).toMatchObject({ selected: false });
+    await press('Got it');
+    expect(button('Got it').props.accessibilityState).toMatchObject({ selected: true });
+    expect(programProgress(settings.get(), 'Octaves').gotIt).toEqual([1]);
+    expect(settings.get().gotIt).toEqual([{ series: 1, song: null }]);
+    await press(/^Place: /);
+    expect(series('1 · Over middle C').accessibilityState.checked).toBe(true);
+    expect(series('5 · A tune').accessibilityState.checked).toBe(false);
+  });
+
+  test('opened with a tapped link as its parameter, the screen opens the program, practises it and shows the Series tab', async () => {
+    mockParams = { program: OCTAVES_LINK };
+    try {
+      await render(<PracticeScreen />);
+      await settle();
+    } finally {
+      mockParams = {};
+    }
+    expect(fetchText).toHaveBeenCalledWith(OCTAVES_LINK);
+    expect(router.setParams).toHaveBeenCalledWith({ program: undefined });
+    expect(tabs().shown).toBe('Series');
+    expect(screen.getByText('Octaves · 3 series')).toBeTruthy();
+    expect(button('Octaves').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByTestId('series').props.children).toBe('Octaves 1 · Over middle C');
+  });
+
+  test('a tapped link that cannot be fetched shows its fault on the Series tab', async () => {
+    mockParams = { program: 'https://example.org/missing.abc' };
+    try {
+      await render(<PracticeScreen />);
+      await settle();
+    } finally {
+      mockParams = {};
+    }
+    expect(tabs().shown).toBe('Series');
+    expect(within(screen.getByTestId('program-fault')).getByText('missing.abc was not opened')).toBeTruthy();
+    expect(settings.get().mode).toBe('program');
+  });
+
+  test('Remove takes the program away, back to the training program', async () => {
+    picks('octaves.abc', OCTAVES);
+    await renderSeriesTab();
+    await press('Open a file');
+    await settle();
+    await press('Remove');
+    await settle();
+    expect(screen.getByText('A program your teacher wrote: an ABC file.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Octaves' })).toBeNull();
+    expect(settings.get().mode).toBe('program');
+    expect(screen.getByTestId('series').props.children).toBe('S1 · Whole notes');
+  });
 });

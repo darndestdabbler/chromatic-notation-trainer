@@ -1195,6 +1195,21 @@
       "what": "step 'program-examples': its files",
       "reason": "the starter's comment on every line needs the reader to accept a comment after X: and a directive, as parseAbc already accepts one after any field; the reader refused X:1 % ...",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 130,
+      "dateTime": "2026-12-20T12:17:01.704000-05:00",
+      "task": "Session 130 builds what session 129's mock-ups drew (docs/planning/mockups/program-files.svg), approved by the operator as drawn on 2026-12-20: a student opens a teacher's program, one .abc file read by the core's parseProgram, from a file (the platform's picker, through expo-document-picker, .abc files alone) or from a link (fetched once and kept on the device, so it opens again offline), in a new store, apps/trainer/src/program/programStore.ts, modelled on packStore.ts. One program is open at a time: Open another replaces it, Remove takes it away, and a program with a fault is not opened, the one open staying, while the fault is shown in the trainer's words with its line between its neighbours and a link to the guide. Its title becomes a third choice under Practise, between Training program and A la carte; chosen, the Series tab's Place and the top line's dropdown list its series by X: number and name, with a check on those got and the current one blue, a Bars series played a bar at a time and a Score series two bars at a time in the chosen notation, with the series' own passes, and a series that fits no octave of the instrument shown grey with its reason, not chosen and passed over by Next and Back. A link to a .abc file tapped on the phone opens the trainer on the Series tab and opens it (an Android intent filter in app.json and expo-router's +native-intent). Progress in a teacher's program is kept per program by its title, beside the built-in program's, which settings stored by the last build keep as they are; the Progress tab shows the chosen program's progress, and its reset clears only that program's. Every change has Jest tests in the app-check suite, in the test file named after the file it changes.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 130,
+      "dateTime": "2026-12-20T13:05:43.512000-05:00",
+      "what": "step 'tapped-link': its checks",
+      "reason": "jest reads its path arguments as regular expressions: the + in __tests__/+native-intent.test.ts matches nothing, so the check never ran that file; [+] matches it literally",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

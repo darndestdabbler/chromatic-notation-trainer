@@ -34,14 +34,17 @@ import {
   type Place,
   type Rhythm,
 } from '@cnt/core';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
+  Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   useWindowDimensions,
   Vibration,
   View,
@@ -82,6 +85,7 @@ import {
   PASS_COUNTS,
   playhead as playheadAt,
   practice,
+  programFit,
   RANGE,
   reached,
   reduce,
@@ -97,20 +101,24 @@ import {
   type Speed,
 } from '@/player/exercisePlayer';
 import { noteCombTouches, type NoteCombMode, type TouchPoint } from '@/player/noteCombTouches';
+import { programs, useProgram } from '@/program/programStore';
 import {
   CHOICES,
   isGotIt,
+  NEW_PROGRESS,
   placeLabel,
   playedInstrument,
   playedRange,
+  programProgress,
   settings,
   TOUCH,
   useSettings,
+  type Mode,
 } from '@/settings/settingsStore';
 
 import { AboutText } from './about';
 import { ProgressGroups } from './progress';
-import { GeneralGroups, Groups, OptionGroup, PractiseGroup } from './settings';
+import { Choice, GeneralGroups, Groups, OptionGroup, PractiseGroup } from './settings';
 
 /** The settings popup's tabs (session 117, the operator's order), General shown first. */
 const TABS = ['General', 'Series', 'Progress', 'About'] as const;
@@ -238,18 +246,34 @@ export default function PracticeScreen() {
   );
   // The pack's staff, its outer lines' pitches: a song is placed with the most notes on it.
   const staff = useMemo(() => staffSpan(pack.notation), [pack]);
+  // The teacher's program (session 130): practised when it is chosen under Practise, open, and has a series the
+  // instrument plays; else the training program. Its place is the one kept for it where that series fits, else its
+  // first series that does.
+  const { open } = useProgram();
+  const fit = useMemo(() => (open ? programFit(open.program, instrument, partRange) : []), [open, instrument, partRange]);
+  const teaching = stored.mode === 'teacher' && fit.some((f) => f.reason === null);
+  const playMode: Mode = teaching ? 'teacher' : stored.mode === 'teacher' ? 'program' : stored.mode;
+  const kept = open ? programProgress(stored, open.program.title) : NEW_PROGRESS;
+  const teacherPlace = useMemo(() => {
+    if (!open || !teaching) return { series: 0, group: 0 };
+    const fits = fit.some((f) => f.number === kept.series && f.reason === null);
+    const series = fits ? kept.series! : fit.find((f) => f.reason === null)!.number;
+    const at = initialState(0, { mode: 'teacher', program: open.program, series, instrument, partRange, staff });
+    return { series, group: fits && kept.group < playerGroups(at, RANGE).length ? kept.group : 0 };
+  }, [open, teaching, fit, kept.series, kept.group, instrument, partRange, staff]);
   const [state, dispatch] = useReducer(reduce, undefined, () =>
     initialState(newSeed(), {
       speed: stored.speed,
       click: stored.click,
       leadIn: stored.leadIn,
       rhythm,
-      mode: stored.mode,
+      mode: playMode,
       params: stored.alaCarte,
-      series: stored.series,
-      song: stored.song,
-      // The kept group is the program's place; à la carte starts on its exercise's first.
-      group: stored.mode === 'program' ? stored.group : 0,
+      program: teaching ? open!.program : null,
+      series: teaching ? teacherPlace.series : stored.series,
+      song: teaching ? null : stored.song,
+      // The kept group is the program's place, or the teacher's program's; à la carte starts on its exercise's first.
+      group: playMode === 'program' ? stored.group : teaching ? teacherPlace.group : 0,
       instrument,
       partRange,
       songKey: stored.songKey,
@@ -268,7 +292,7 @@ export default function PracticeScreen() {
    * series a card comes before (1 and 8), and on the way into one by Next.
    */
   const [card, setCard] = useState(() =>
-    stored.mode === 'program' && !stored.song && stored.group === 0 && cardBefore(stored.series, RANGE)
+    playMode === 'program' && !stored.song && stored.group === 0 && cardBefore(stored.series, RANGE)
       ? stored.series
       : undefined,
   );
@@ -531,6 +555,17 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.instrument]);
 
+  // A link to a program tapped on the phone (+native-intent.tsx, session 130): opened, and shown on the Series tab,
+  // the program or its fault; the link is then cleared, so the same link tapped again opens it again.
+  const { program: tappedLink } = useLocalSearchParams<{ program?: string }>();
+  useEffect(() => {
+    if (!tappedLink) return;
+    openSettings('Series');
+    void openAndPractise(() => programs.openLink(tappedLink));
+    router.setParams({ program: undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tappedLink]);
+
   // Another pack's staff places a song anew.
   useEffect(() => {
     if (staff !== state.staff) dispatch({ type: 'setStaff', staff });
@@ -551,11 +586,12 @@ export default function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored.speed, stored.click, stored.leadIn, stored.songKey, rhythm]);
 
-  // Follow the stored mode, à la carte parameters and program's place: each is stored first, then followed here.
+  // Follow the stored mode, à la carte parameters and program's place, or the teacher's program's: each is stored
+  // first, then followed here.
   useEffect(() => {
     let changed = false;
-    if (stored.mode !== state.mode) {
-      dispatch({ type: 'setMode', mode: stored.mode });
+    if (playMode !== state.mode) {
+      dispatch({ type: 'setMode', mode: playMode });
       changed = true;
     }
     if (stored.alaCarte !== state.params) {
@@ -564,11 +600,15 @@ export default function PracticeScreen() {
     }
     // Either change starts on the first group: in the program, go back to the kept one.
     const moved = stored.series !== state.series || stored.song !== state.song || stored.group !== state.group;
-    if (stored.mode === 'program' && (changed || moved)) {
+    if (playMode === 'program' && (changed || moved)) {
       dispatch({ type: 'goTo', series: stored.series, group: stored.group, song: stored.song });
     }
+    const elsewhere = state.program !== open?.program || teacherPlace.series !== state.series || teacherPlace.group !== state.group;
+    if (playMode === 'teacher' && (changed || elsewhere)) {
+      dispatch({ type: 'setProgram', program: open!.program, series: teacherPlace.series, group: teacherPlace.group });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stored.mode, stored.alaCarte, stored.series, stored.song, stored.group]);
+  }, [playMode, stored.alaCarte, stored.series, stored.song, stored.group, open, teacherPlace]);
 
   // A scale card leads into a series of the program: leaving the program for à la carte closes it.
   useEffect(() => {
@@ -582,6 +622,14 @@ export default function PracticeScreen() {
       (state.series !== stored.series || state.song !== stored.song || state.group !== stored.group)
     ) {
       void settings.update({ series: state.series, song: state.song, group: state.group });
+    }
+    if (
+      state.mode === 'teacher' &&
+      open &&
+      state.program === open.program &&
+      (state.series !== kept.series || state.group !== kept.group)
+    ) {
+      void settings.updateProgram(open.program.title, { series: state.series, group: state.group });
     }
     // Only the player's own moves are stored; the store's changes are followed above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -658,12 +706,17 @@ export default function PracticeScreen() {
   }, [state.passes]);
 
   const running = state.status === 'playing';
-  const series = curriculum.series.find((s) => s.id === state.series)!;
+  // The training program's series: its first while another program is played.
+  const series = curriculum.series.find((s) => s.id === state.series) ?? curriculum.series[0];
   const alaCarte = state.mode === 'a-la-carte';
-  /** Whether the learner has marked the place they are on "got it". */
-  const gotIt = isGotIt(stored.gotIt, state);
+  /** The teacher's program's series played, in its mode. */
+  const taught = state.mode === 'teacher' ? state.program?.series.find((s) => s.number === state.series) : undefined;
+  /** Whether the learner has marked the place they are on "got it": in the teacher's program, its series in its own progress. */
+  const gotIt = taught ? kept.gotIt.includes(taught.number) : isGotIt(stored.gotIt, state);
   /** The group's place in words: a song's after its title, "Frère Jacques · bars 1–2 of 8". */
-  const bar = song
+  const bar = taught
+    ? groupInWords(groups, state.group, taught.number)
+    : song
     ? `${song.title} · ${groupInWords(groups, state.group).replace(/^B/, 'b')}`
     : groupInWords(groups, state.group, alaCarte ? undefined : series.id);
   const songKey = songKeyOf(state);
@@ -675,9 +728,11 @@ export default function PracticeScreen() {
     setCard(undefined);
     if (card !== undefined) void settings.update({ series: card, song: null, group: 0 });
   };
-  const into = alaCarte ? undefined : nextGroup(state.series, state.group, groups.length, state.song ?? undefined);
-  /** The program's last group: Next has nowhere to go. */
-  const atEnd = !alaCarte && !into;
+  const into = state.mode === 'program' ? nextGroup(state.series, state.group, groups.length, state.song ?? undefined) : undefined;
+  /** Whether a series of the teacher's program after the one played fits the instrument, for Next to go on to. */
+  const laterFits = fit.slice(fit.findIndex((f) => f.number === state.series) + 1).some((f) => f.reason === null);
+  /** The program's last group, or the teacher's program's last that fits: Next has nowhere to go. */
+  const atEnd = taught ? state.group + 1 >= groups.length && !laterFits : !alaCarte && !into;
   /** Next: on to the next group, except into a series a scale card comes before, which goes through the card. */
   const next = () => {
     if (into && into.series !== state.series && cardBefore(into.series, range)) {
@@ -754,13 +809,19 @@ export default function PracticeScreen() {
   // The series' title, and its words read with it on the dropdown. À la carte's is its exercise in the Series tab's
   // words, the sequence then the rhythm (session 125, the operator's choice over the pack's name): by default
   // "Chromatic sequence · 4 beamed eighths". It opens the Series tab's rows.
-  const titleWords = song
+  const titleWords = taught
+    ? taught.kind === 'bars'
+      ? 'a bar at a time'
+      : 'two bars at a time'
+    : song
     ? `The song after series ${series.id}: play its melody, in ${songKey} major`
     : paramsInWords(alaCarte ? stored.alaCarte : series.params);
   const exercise = titleWords.charAt(0).toUpperCase() + titleWords.slice(1);
-  const title = song ? song.title : alaCarte ? exercise : `Series ${series.id} · ${series.name}`;
+  // A teacher's program's series by the program's title, its number and its name (session 130).
+  const taughtTitle = taught && `${state.program!.title} ${taught.number} · ${taught.name}`;
+  const title = taughtTitle || (song ? song.title : alaCarte ? exercise : `Series ${series.id} · ${series.name}`);
   // The short title, on the top line's dropdown.
-  const shortTitle = song ? song.title : alaCarte ? exercise : `S${series.id} · ${series.name}`;
+  const shortTitle = taughtTitle || (song ? song.title : alaCarte ? exercise : `S${series.id} · ${series.name}`);
   // The app's icon, which opens the settings popup on its About tab (session 117, the operator's choice).
   const appIcon = (
     <Pressable
@@ -787,7 +848,9 @@ export default function PracticeScreen() {
       accessibilityRole="button"
       accessibilityValue={{ text: bar }}
       accessibilityLabel={alaCarte ? `Exercise: ${title}` : `Place: ${bar}`}
-      accessibilityHint={alaCarte ? "Opens the exercise's rows" : "Opens the program's series and songs"}
+      accessibilityHint={
+        alaCarte ? "Opens the exercise's rows" : taught ? "Opens the teacher's program's series" : "Opens the program's series and songs"
+      }
       accessibilityState={{ expanded: alaCarte ? menuOpen && tab === 'Series' : choosingPlace }}
       onPress={alaCarte ? () => openSettings('Series') : () => openList(() => setChoosingPlace(true))}
       style={[styles.seriesDropdown, wide && styles.seriesCompact]}>
@@ -828,7 +891,9 @@ export default function PracticeScreen() {
       accessibilityHint={gotIt ? undefined : 'Marks this place got'}
       accessibilityState={{ selected: gotIt }}
       onPress={() => {
-        if (!gotIt) void settings.update({ gotIt: [...stored.gotIt, { series: state.series, song: state.song ?? null }] });
+        if (gotIt) return;
+        if (taught && open) void settings.updateProgram(open.program.title, { gotIt: [...kept.gotIt, taught.number] });
+        else void settings.update({ gotIt: [...stored.gotIt, { series: state.series, song: state.song ?? null }] });
       }}
       style={[styles.chipIcon, wide && styles.compactButton]}>
       <SvgXml testID="got-it" xml={gotItSvg(gotIt)} width={GOT_IT_PIXELS} height={GOT_IT_PIXELS} />
@@ -1077,8 +1142,59 @@ export default function PracticeScreen() {
       />
     </View>
   );
-  // The program's places, the current one marked.
-  const placeList = PLACES.map((place) => (
+  /** A series of the teacher's program chosen: paused, on to its first group, which the player follows. */
+  const goToSeries = (number: number) => {
+    dispatch({ type: 'pause' });
+    if (open) void settings.updateProgram(open.program.title, { series: number, group: 0 });
+  };
+  /** What a series too wide for the instrument says, short in the dropdown and saying what to do on the Series tab. */
+  const tooWide = `Too wide for ${touch ? 'Touch' : `the ${choice.name.toLowerCase()}`}`;
+  /**
+   * The teacher's program's series (session 130, frames 3 and 4 of docs/planning/mockups/program-files.svg), by number
+   * and name, the current one marked and a check on each got; one too wide for the instrument grey, with why, and not
+   * chosen. In the dropdown they come under the program's title, and a last line opens the Series tab.
+   */
+  const seriesList = (inDropdown: boolean) =>
+    taught &&
+    open && [
+      inDropdown && (
+        <View key="heading" style={[styles.listItem, styles.programHeading]}>
+          <Text style={[styles.listText, styles.listTextSelected]}>{open.program.title}</Text>
+          <Text style={styles.programNote}>a teacher's program</Text>
+        </View>
+      ),
+      ...open.program.series.map((s, i) => (
+        <ListItem
+          key={s.number}
+          label={`${s.number} · ${s.name}`}
+          selected={s.number === taught.number}
+          marked={kept.gotIt.includes(s.number)}
+          note={fit[i]?.reason ? (inDropdown ? tooWide : `${tooWide}: choose another instrument`) : undefined}
+          blue
+          onPress={() => {
+            setChoosingPlace(false);
+            setPlacesShown(false);
+            goToSeries(s.number);
+          }}
+        />
+      )),
+      inDropdown && (
+        <Pressable
+          key="change"
+          accessibilityRole="button"
+          accessibilityLabel={`Training program, ${open.program.title} or À la carte: change on the Series tab`}
+          onPress={() => {
+            setChoosingPlace(false);
+            openSettings('Series');
+          }}
+          style={[styles.listItem, styles.programChange]}>
+          <Text style={styles.programNote}>Training program, {open.program.title} or À la carte:</Text>
+          <Text style={[styles.programNote, styles.webLink]}>change on the Series tab ›</Text>
+        </Pressable>
+      ),
+    ];
+  // The program's places, the current one marked; or the teacher's program's series.
+  const placeList = seriesList(true) || PLACES.map((place) => (
     <ListItem
       key={placeLabel(place)}
       label={placeLabel(place)}
@@ -1113,20 +1229,21 @@ export default function PracticeScreen() {
   // and shown chosen, the popup staying open; its ✕, a press outside it or the back button closes it. In portrait the
   // title and ✕ head the tabs; in landscape the tabs and ✕ share one line.
   const current = PLACES.find((p) => p.series === state.series && (p.song ?? null) === (state.song ?? null));
+  const currentLabel = taught ? `${taught.number} · ${taught.name}` : current ? placeLabel(current) : bar;
   const placeGroup = (
     <OptionGroup label="Place" under={`${bar} · ${titleWords}`}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Series and songs: ${current ? placeLabel(current) : bar}`}
+        accessibilityLabel={`${taught ? 'Series' : 'Series and songs'}: ${currentLabel}`}
         accessibilityState={{ expanded: placesShown }}
         onPress={() => setPlacesShown(!placesShown)}
         style={styles.dropdown}>
         <Text numberOfLines={1} style={[styles.listText, styles.dropdownText]}>
-          {current ? placeLabel(current) : bar}
+          {currentLabel}
         </Text>
         <Text style={styles.listText}>▾</Text>
       </Pressable>
-      {placesShown && <View style={styles.popupList}>{placeList}</View>}
+      {placesShown && <View style={styles.popupList}>{seriesList(false) || placeList}</View>}
     </OptionGroup>
   );
   const tabBody =
@@ -1136,6 +1253,7 @@ export default function PracticeScreen() {
       <Groups>
         <PractiseGroup />
         {alaCarte ? rowGroups(pack, stored.alaCarte, instrument.keys, closeSheet) : placeGroup}
+        <TeacherProgramGroup />
       </Groups>
     ) : tab === 'Progress' ? (
       <ProgressGroups onGo={goToPlace} />
@@ -2060,27 +2178,166 @@ function CountInDigit({
   );
 }
 
-/** A choice in a list, `selected` in bold; `marked` (a place the learner has got) with a check after it. */
+/** Where the site shows how to write a program, with the examples to copy. */
+export const PROGRAMS_SITE = 'https://notationtrainer.darndestdabbler.org/';
+/** The guide to program files: what the trainer reads, and what to write instead of what it refuses. */
+export const PROGRAMS_GUIDE = 'https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/docs/program-files.md';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** A day in words: "19 December". */
+const dayOf = (ms: number) => `${new Date(ms).getDate()} ${MONTHS[new Date(ms).getMonth()]}`;
+
+/** Opens a teacher's program one way, and once one opens, practises it: whether one opened. */
+async function openAndPractise(how: () => Promise<void>): Promise<boolean> {
+  const before = programs.get().open;
+  await how();
+  if (programs.get().open === before) return false;
+  await settings.update({ mode: 'teacher' });
+  return true;
+}
+
+/** Words that open a page in the browser. */
+function WebLink({ label, url }: { label: string; url: string }) {
+  return (
+    <Text accessibilityRole="link" onPress={() => void Linking.openURL(url)} style={[styles.programText, styles.webLink]}>
+      {label}
+    </Text>
+  );
+}
+
+/**
+ * The Series tab's Teacher's program group (session 130, frames 1, 2, 3 and 5 of
+ * docs/planning/mockups/program-files.svg): with no program, what one is and the ways to open it, from a file or a
+ * link, and where to learn to write one; with one, its title, its series, its file and the day it was opened, Open
+ * another and Remove. A program opened is practised; one that cannot be opened shows its fault, its line between its
+ * neighbours, the program open staying.
+ */
+function TeacherProgramGroup() {
+  const { open, fault, opening } = useProgram();
+  const { mode } = useSettings();
+  /** Whether Open another has shown the ways to open a program. */
+  const [another, setAnother] = useState(false);
+  const [linkShown, setLinkShown] = useState(false);
+  const [link, setLink] = useState('');
+  /** Opens a program one way, and once one opens, folds the ways to open another. */
+  const openWith = async (how: () => Promise<void>) => {
+    if (!(await openAndPractise(how))) return;
+    setAnother(false);
+    setLinkShown(false);
+    setLink('');
+  };
+  const remove = async () => {
+    setAnother(false);
+    await programs.remove();
+    if (mode === 'teacher') await settings.update({ mode: 'program' });
+  };
+  return (
+    <OptionGroup label="Teacher's program">
+      {open ? (
+        <View style={styles.programLines}>
+          <Text style={[styles.programText, styles.programTitle]}>
+            {open.program.title} · {open.program.series.length} series
+          </Text>
+          <Text style={styles.programText}>
+            {open.name}, opened {dayOf(open.opened)}
+          </Text>
+        </View>
+      ) : (
+        <Text style={[styles.programText, styles.programLines]}>A program your teacher wrote: an ABC file.</Text>
+      )}
+      {open && <Choice label="Open another" selected={another} onPress={() => setAnother(!another)} />}
+      {open && <Choice label="Remove" onPress={() => void remove()} />}
+      {(!open || another) && <Choice label="Open a file" onPress={() => void openWith(programs.openFile)} />}
+      {(!open || another) && <Choice label="Open a link" selected={linkShown} onPress={() => setLinkShown(!linkShown)} />}
+      {(!open || another) && linkShown && (
+        <View style={styles.programLines}>
+          <View style={styles.linkRow}>
+            <TextInput
+              accessibilityLabel="The program's link"
+              value={link}
+              onChangeText={setLink}
+              placeholder="https://…/programs/octaves.abc"
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              style={styles.linkField}
+            />
+            <Choice
+              label={opening ? 'Opening…' : 'Open'}
+              onPress={() => {
+                if (link.trim() && !opening) void openWith(() => programs.openLink(link));
+              }}
+            />
+          </View>
+          <Text style={styles.programNote}>
+            Paste the link your teacher sent.{Platform.OS === 'web' ? '' : ' A link to a .abc file tapped on this phone opens it here too.'}
+          </Text>
+        </View>
+      )}
+      {!open && (
+        <Text style={[styles.programText, styles.programLines]}>
+          How to write one, and examples to copy: <WebLink label="notationtrainer.darndestdabbler.org" url={PROGRAMS_SITE} />
+        </Text>
+      )}
+      {fault && (
+        <View testID="program-fault" style={styles.fault}>
+          <Text style={[styles.programText, styles.programTitle]}>{fault.name} was not opened</Text>
+          <Text style={styles.programText}>
+            {fault.line === null
+              ? fault.words.charAt(0).toUpperCase() + fault.words.slice(1)
+              : `Line ${fault.line}: ${fault.words}`}
+          </Text>
+          {fault.lines.length > 0 && (
+            <View style={styles.faultLines}>
+              {fault.lines.map((l) => (
+                <Text key={l.number} style={[styles.faultLine, l.number === fault.line && styles.faultLineAt]}>
+                  {`${l.number} │ ${l.text}`}
+                </Text>
+              ))}
+            </View>
+          )}
+          {open && <Text style={styles.programText}>{open.program.title} is still open, its progress kept.</Text>}
+          <WebLink label="What the trainer reads, and what to write ›" url={PROGRAMS_GUIDE} />
+          <Choice label="Dismiss ✕" name="Dismiss" onPress={programs.dismiss} />
+        </View>
+      )}
+    </OptionGroup>
+  );
+}
+
+/**
+ * A choice in a list, `selected` in bold; `marked` (a place the learner has got) with a check after it. With a `note`,
+ * why it cannot be chosen, it is grey, the note under it, and not chosen (session 130).
+ */
 function ListItem({
   label,
   selected = false,
   marked,
+  note,
+  blue = false,
   onPress,
 }: {
   label: string;
   selected?: boolean;
   marked?: boolean;
+  note?: string;
+  /** Whether the selected one is drawn blue, as a teacher's program's current series is. */
+  blue?: boolean;
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected, checked: marked }}
+      accessibilityHint={note}
+      accessibilityState={{ selected, checked: marked, disabled: !!note }}
+      disabled={!!note}
       onPress={onPress}
-      style={[styles.listItem, styles.listRow]}>
-      <Text style={[styles.listText, selected && styles.listTextSelected]}>{label}</Text>
-      {marked && <Text style={styles.listCheck}>✓</Text>}
+      style={[styles.listItem, blue && selected && styles.listItemSelected]}>
+      <View style={styles.listRow}>
+        <Text style={[styles.listText, selected && styles.listTextSelected, !!note && styles.listTextGrey]}>{label}</Text>
+        {marked && <Text style={styles.listCheck}>✓</Text>}
+      </View>
+      {note && <Text style={styles.programNote}>{note}</Text>}
     </Pressable>
   );
 }
@@ -2124,6 +2381,23 @@ const styles = StyleSheet.create({
   list: { marginHorizontal: PAD, marginBottom: 8, borderRadius: 8, borderWidth: 1, borderColor: '#cccccc' },
   listItem: { paddingHorizontal: 16, paddingVertical: 12 },
   listText: { fontSize: 16 },
+  listItemSelected: { backgroundColor: '#e3f0fc' },
+  listTextGrey: { color: '#9aa0a6' },
+  programHeading: { borderBottomWidth: 1, borderBottomColor: '#d6dade' },
+  programChange: { borderTopWidth: 1, borderTopColor: '#d6dade' },
+  // The Series tab's Teacher's program group (session 130): its lines across the group, the link's field and Open on
+  // one line, and a fault's box, its lines in a fixed width.
+  programLines: { width: '100%', gap: 4 },
+  programText: { fontSize: 15, color: '#3c4043' },
+  programTitle: { fontWeight: '700', color: '#1d1f22' },
+  programNote: { fontSize: 13, color: '#5f6368' },
+  webLink: { color: '#1e63b5', textDecorationLine: 'underline' },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  linkField: { flex: 1, fontSize: 15, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 6, borderWidth: 1, borderColor: '#9aa0a6' },
+  fault: { width: '100%', gap: 6, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: '#e0a3a3', backgroundColor: '#fdf0f0' },
+  faultLines: { padding: 8, borderRadius: 4, backgroundColor: '#ffffff' },
+  faultLine: { fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }), fontSize: 13 },
+  faultLineAt: { fontWeight: '700', color: '#b3261e' },
   listTextSelected: { fontWeight: '700' },
   listRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   listCheck: { fontSize: 16, fontWeight: '700', color: '#2e7d32' },

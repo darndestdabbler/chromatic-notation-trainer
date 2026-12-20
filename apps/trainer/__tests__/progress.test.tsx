@@ -4,9 +4,11 @@ import { router } from 'expo-router';
 import { Dimensions, StyleSheet } from 'react-native';
 
 import ProgressScreen, { ProgressGroups } from '../src/app/progress';
-import { DEFAULT_SETTINGS, placeLabel, settings } from '../src/settings/settingsStore';
+import { programs } from '../src/program/programStore';
+import { DEFAULT_SETTINGS, NEW_PROGRESS, placeLabel, programProgress, settings } from '../src/settings/settingsStore';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) } }));
+jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
 afterEach(async () => {
   jest.clearAllMocks();
@@ -133,5 +135,112 @@ test('on a 640 by 360 window progress scrolls, every place of the map and Reset 
     for (const place of programPlaces()) expect(within(scroll).getByRole('button', { name: placeLabel(place) })).toBeTruthy();
     expect(within(scroll).getByRole('button', { name: 'Reset progress' })).toBeTruthy();
     for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
+  });
+});
+
+// A teacher's program's progress (session 130), the program chosen under Practise: its own, kept apart.
+
+const OCTAVES = [
+  '%%program-title Octaves',
+  '',
+  'X:1',
+  'T:Over middle C',
+  '%%series bars',
+  'M:4/4',
+  'L:1/4',
+  'K:C',
+  'A, B, C D | E F G A |]',
+  '',
+  'X:2',
+  'T:Two octaves up and down',
+  '%%series bars',
+  'M:4/4',
+  'L:1/8',
+  'K:C',
+  "C D E F G A B c | d e f g a b c'2 | c' b a g f e d c | B A G F E D C2 |]",
+  '',
+  'X:5',
+  'T:A tune',
+  'M:4/4',
+  'L:1/4',
+  'K:C',
+  'C D E F | G A B c | c B A G | F E D C |]',
+].join('\n');
+
+describe("a teacher's program's progress", () => {
+  beforeEach(async () => {
+    (require('expo-document-picker').getDocumentAsync as jest.Mock).mockResolvedValue({
+      canceled: false,
+      assets: [{ name: 'octaves.abc', uri: 'blob:octaves', file: { text: async () => OCTAVES } }],
+    });
+    await act(() => programs.openFile());
+    // The training program's progress: series 5's second group, series 4 got.
+    await act(() =>
+      settings.update({
+        mode: 'teacher',
+        instrument: 'mandolin',
+        series: 5,
+        group: 1,
+        gotIt: [{ series: 4, song: null }],
+        programs: { Octaves: { series: 5, group: 1, gotIt: [1] } },
+      }),
+    );
+  });
+  afterEach(async () => {
+    await act(() => programs.remove());
+  });
+
+  test("shows the chosen program's place, its series checked where got, one too wide for the instrument grey", async () => {
+    await render(<ProgressScreen />);
+    expect(screen.getByText('Octaves')).toBeTruthy();
+    expect(screen.queryByText('Training program')).toBeNull();
+    expect(screen.getByText('Series 5 · bars 3–4 of 4')).toBeTruthy();
+    expect(screen.getByText('A tune · two bars at a time')).toBeTruthy();
+    const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+    expect(names).toEqual(['1 · Over middle C', '2 · Two octaves up and down', '5 · A tune', "Reset Octaves' progress"]);
+    expect(button('1 · Over middle C').props.accessibilityState).toMatchObject({ selected: false, checked: true, disabled: false });
+    expect(button('5 · A tune').props.accessibilityState).toMatchObject({ selected: true, checked: false });
+    expect(button('2 · Two octaves up and down').props).toMatchObject({
+      accessibilityState: { disabled: true },
+      accessibilityHint: 'Too wide for the mandolin',
+    });
+    expect(screen.getByText('Too wide for the mandolin')).toBeTruthy();
+    // On the piano the wide series is an ordinary one.
+    await act(() => settings.update({ instrument: 'piano' }));
+    expect(button('2 · Two octaves up and down').props.accessibilityState.disabled).toBe(false);
+  });
+
+  test('a press on a series that fits opens it at its first group and goes back to practice', async () => {
+    await render(<ProgressScreen />);
+    await press('1 · Over middle C');
+    expect(programProgress(settings.get(), 'Octaves')).toEqual({ series: 1, group: 0, gotIt: [1] });
+    expect(router.back).toHaveBeenCalled();
+    expect(screen.getByText('Series 1 · bar 1 of 2')).toBeTruthy();
+    expect(screen.getByText('Over middle C · a bar at a time')).toBeTruthy();
+  });
+
+  test("its reset asks first and clears that program's progress alone, the training program's kept", async () => {
+    await render(<ProgressScreen />);
+    await press("Reset Octaves' progress");
+    expect(screen.getByText("Reset Octaves' progress?")).toBeTruthy();
+    await press('Cancel');
+    expect(programProgress(settings.get(), 'Octaves').gotIt).toEqual([1]);
+    await press("Reset Octaves' progress");
+    await press('Reset');
+    expect(programProgress(settings.get(), 'Octaves')).toEqual(NEW_PROGRESS);
+    expect(settings.get()).toMatchObject({ mode: 'teacher', series: 5, group: 1, gotIt: [{ series: 4, song: null }] });
+    expect(screen.getByText('Series 1 · bar 1 of 2')).toBeTruthy();
+    expect(screen.queryByText('✓')).toBeNull();
+  });
+
+  test("with the training program chosen, its progress is shown and reset as before, the teacher's program's kept", async () => {
+    await act(() => settings.update({ mode: 'program' }));
+    await render(<ProgressScreen />);
+    expect(screen.getByText('Training program')).toBeTruthy();
+    expect(screen.getByText('Series 5 · bar 2 of 4')).toBeTruthy();
+    await press('Reset progress');
+    await press('Reset');
+    expect(settings.get()).toMatchObject({ series: 1, song: null, group: 0, gotIt: [] });
+    expect(programProgress(settings.get(), 'Octaves')).toEqual({ series: 5, group: 1, gotIt: [1] });
   });
 });

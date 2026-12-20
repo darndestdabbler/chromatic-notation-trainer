@@ -4,6 +4,7 @@ import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SPEEDS } from '@/player/exercisePlayer';
+import { useProgram } from '@/program/programStore';
 import {
   CHOICES,
   settings,
@@ -69,12 +70,17 @@ export function OptionGroup({ label, under, children }: { label: string; under?:
   );
 }
 
-/** Practise: the training program or à la carte, the Series tab's first group. */
+/**
+ * Practise: the training program or à la carte, the Series tab's first group; with a teacher's program open, its title
+ * between them (session 130).
+ */
 export function PractiseGroup() {
   const { mode } = useSettings();
+  const { open } = useProgram();
+  const modes: [Mode, string][] = open ? [MODES[0], ['teacher', open.program.title], MODES[1]] : MODES;
   return (
     <OptionGroup label="Practise">
-      {MODES.map(([value, label]) => (
+      {modes.map(([value, label]) => (
         <Choice key={value} label={label} selected={mode === value} onPress={() => void settings.update({ mode: value })} />
       ))}
     </OptionGroup>

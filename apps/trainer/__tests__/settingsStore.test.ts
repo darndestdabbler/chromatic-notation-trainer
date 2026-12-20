@@ -5,7 +5,9 @@ import {
   DEFAULT_SETTINGS,
   INSTRUMENTS,
   isGotIt,
+  NEW_PROGRESS,
   placeLabel,
+  programProgress,
   playedInstrument,
   playedRange,
   readSettings,
@@ -46,6 +48,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     touchButtons: 'all',
     touchRhythm: 'fixed',
     gotIt: [],
+    programs: {},
   });
   expect(INSTRUMENTS.map((i) => i.id)).toEqual(['mandolin', 'piano', 'recorder', 'ukulele']);
 });
@@ -458,4 +461,100 @@ test('a storage that fails keeps the settings in use', async () => {
   await store.restore();
   await store.update({ speed: 1.5 });
   expect(store.get().speed).toBe(1.5);
+});
+
+// A teacher's program's progress (session 130), kept by its title apart from the training program's.
+
+/** Settings as the last build stored them: the training program's progress, no teacher's program. */
+const LAST_BUILD = JSON.stringify({
+  mode: 'program',
+  series: 3,
+  song: null,
+  group: 1,
+  instrument: 'mandolin',
+  gotIt: [
+    { series: 1, song: null },
+    { series: 2, song: null },
+  ],
+});
+
+test("settings stored by the last build load with their progress, and no teacher's program's", async () => {
+  const read = readSettings(LAST_BUILD);
+  expect(read).toMatchObject({ mode: 'program', series: 3, song: null, group: 1, instrument: 'mandolin', programs: {} });
+  expect(read.gotIt).toEqual([
+    { series: 1, song: null },
+    { series: 2, song: null },
+  ]);
+  const store = settingsStore(fakeStorage({ settings: LAST_BUILD }).storage);
+  await store.restore();
+  expect(store.get()).toEqual(read);
+});
+
+test("the teacher's mode is kept and read back", () => {
+  expect(readSettings(JSON.stringify({ mode: 'teacher' })).mode).toBe('teacher');
+});
+
+test("a teacher's program's progress is kept and read back by its title, a second program's apart", async () => {
+  const { storage } = fakeStorage();
+  const store = settingsStore(storage);
+  expect(programProgress(store.get(), 'Octaves')).toEqual(NEW_PROGRESS);
+  await store.update({ mode: 'teacher' });
+  await store.updateProgram('Octaves', { series: 3, group: 1 });
+  await store.updateProgram('Octaves', { gotIt: [1, 2] });
+  await store.updateProgram('Week 3', { series: 4 });
+  const restarted = settingsStore(storage);
+  await restarted.restore();
+  expect(restarted.get().mode).toBe('teacher');
+  expect(programProgress(restarted.get(), 'Octaves')).toEqual({ series: 3, group: 1, gotIt: [1, 2] });
+  expect(programProgress(restarted.get(), 'Week 3')).toEqual({ series: 4, group: 0, gotIt: [] });
+});
+
+test("got it in a teacher's program leaves the training program's progress alone", async () => {
+  const store = settingsStore(fakeStorage({ settings: LAST_BUILD }).storage);
+  await store.restore();
+  const before = store.get();
+  await store.updateProgram('Octaves', { series: 1, gotIt: [1] });
+  const { programs, ...rest } = store.get();
+  const { programs: _none, ...was } = before;
+  expect(rest).toEqual(was);
+  expect(programs).toEqual({ Octaves: { series: 1, group: 0, gotIt: [1] } });
+});
+
+test("a reset clears only the chosen program's progress", async () => {
+  const store = settingsStore(fakeStorage({ settings: LAST_BUILD }).storage);
+  await store.restore();
+  await store.updateProgram('Octaves', { series: 3, gotIt: [1, 2] });
+  await store.updateProgram('Week 3', { series: 2, gotIt: [1] });
+
+  // A teacher's program chosen: its own progress alone.
+  await store.resetProgress('Octaves');
+  expect(programProgress(store.get(), 'Octaves')).toEqual(NEW_PROGRESS);
+  expect(programProgress(store.get(), 'Week 3')).toEqual({ series: 2, group: 0, gotIt: [1] });
+  expect(store.get()).toMatchObject({ series: 3, group: 1 });
+  expect(store.get().gotIt).toHaveLength(2);
+
+  // The training program chosen: its own, the teacher's programs' kept.
+  await store.resetProgress();
+  expect(store.get()).toMatchObject({ series: 1, song: null, group: 0, gotIt: [] });
+  expect(programProgress(store.get(), 'Week 3')).toEqual({ series: 2, group: 0, gotIt: [1] });
+});
+
+test("readSettings drops unreadable teacher's programs' progress and takes the default for each bad value", () => {
+  expect(readSettings(JSON.stringify({ programs: 'Octaves' })).programs).toEqual({});
+  expect(readSettings(JSON.stringify({ programs: [{ series: 1 }] })).programs).toEqual({});
+  expect(
+    readSettings(
+      JSON.stringify({
+        programs: {
+          Octaves: { series: 3, group: 2, gotIt: [1, 2, 2, 'three', -1, 1.5] },
+          Bad: 'got it',
+          Empty: null,
+          Odd: { series: 'two', group: -1, gotIt: 'all' },
+        },
+      }),
+    ).programs,
+  ).toEqual({
+    Octaves: { series: 3, group: 2, gotIt: [1, 2] },
+    Odd: { series: null, group: 0, gotIt: [] },
+  });
 });

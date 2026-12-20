@@ -141,9 +141,10 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 127 | Pluck and Strum apart (V15 S3, from the operator's consultation) | no | 2026-12-18 |
 | 128 | The ABC subset in the core (V15 S4, from the operator's consultation) | no | 2026-12-18 |
 | 129 | The teacher's program file (V15 S5, from Demo 3's feedback) | no | 2026-12-19 |
-| 130 | A program opened from a file or a link (V15 S6) | — | not declared |
+| 130 | A program opened from a file or a link (V15 S6) | no | 2026-12-20 |
 | 131 | Demo 16 (V15 S7) | — | not declared |
 | 132 | Write V16's sessions from Demo 16's feedback | — | not declared |
+| 133 | Oval-4-48, the fifth pack, and stems behind the noteheads (from the operator's consultation) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1037,3 +1038,13 @@ Session 129 gives the trainer a teacher's program file (V15 S5, from Demo 3's fe
 **Amended after acceptance:**
 
 - 2026-12-19 — step 'program-examples': its files: the starter's comment on every line needs the reader to accept a comment after X: and a directive, as parseAbc already accepts one after any field; the reader refused X:1 % ... (claude-code (anthropic, claude-opus-5-5))
+
+### Session 130 — A program opened from a file or a link (V15 S6)
+
+**Releasable: no.**
+
+Session 130 builds what session 129's mock-ups drew (docs/planning/mockups/program-files.svg), approved by the operator as drawn on 2026-12-20: a student opens a teacher's program, one .abc file read by the core's parseProgram, from a file (the platform's picker, through expo-document-picker, .abc files alone) or from a link (fetched once and kept on the device, so it opens again offline), in a new store, apps/trainer/src/program/programStore.ts, modelled on packStore.ts. One program is open at a time: Open another replaces it, Remove takes it away, and a program with a fault is not opened, the one open staying, while the fault is shown in the trainer's words with its line between its neighbours and a link to the guide. Its title becomes a third choice under Practise, between Training program and A la carte; chosen, the Series tab's Place and the top line's dropdown list its series by X: number and name, with a check on those got and the current one blue, a Bars series played a bar at a time and a Score series two bars at a time in the chosen notation, with the series' own passes, and a series that fits no octave of the instrument shown grey with its reason, not chosen and passed over by Next and Back. A link to a .abc file tapped on the phone opens the trainer on the Series tab and opens it (an Android intent filter in app.json and expo-router's +native-intent). Progress in a teacher's program is kept per program by its title, beside the built-in program's, which settings stored by the last build keep as they are; the Progress tab shows the chosen program's progress, and its reset clears only that program's. Every change has Jest tests in the app-check suite, in the test file named after the file it changes.
+
+**Amended after acceptance:**
+
+- 2026-12-20 — step 'tapped-link': its checks: jest reads its path arguments as regular expressions: the + in __tests__/+native-intent.test.ts matches nothing, so the check never ran that file; [+] matches it literally (claude-code (anthropic, claude-opus-5-5))

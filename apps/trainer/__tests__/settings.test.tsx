@@ -3,10 +3,12 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { router } from 'expo-router';
 import { Dimensions, StyleSheet } from 'react-native';
 
-import SettingsScreen from '../src/app/settings';
+import SettingsScreen, { PractiseGroup } from '../src/app/settings';
+import { programs } from '../src/program/programStore';
 import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
 const button = (name: string) => screen.getByRole('button', { name });
 const kept = async () => JSON.parse((await AsyncStorage.getItem('settings'))!);
@@ -157,4 +159,23 @@ test('on a 640 by 360 window the settings scroll, every setting on them and no w
     }
     for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
   });
+});
+
+test("Practise offers the training program and à la carte; with a teacher's program open, its title between them, chosen and kept", async () => {
+  const practise = () => screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+  await render(<PractiseGroup />);
+  expect(practise()).toEqual(['Training program', 'À la carte']);
+  const pick = require('expo-document-picker').getDocumentAsync as jest.Mock;
+  pick.mockResolvedValue({
+    canceled: false,
+    assets: [{ name: 'octaves.abc', uri: 'blob:octaves', file: { text: async () => '%%program-title Octaves\n\nX:1\nT:One\nM:4/4\nL:1/4\nK:C\nC D E F |]' } }],
+  });
+  await act(() => programs.openFile());
+  expect(practise()).toEqual(['Training program', 'Octaves', 'À la carte']);
+  await fireEvent.press(button('Octaves'));
+  expect(button('Octaves').props.accessibilityState).toMatchObject({ selected: true });
+  expect(settings.get().mode).toBe('teacher');
+  expect((await kept()).mode).toBe('teacher');
+  await act(() => programs.remove());
+  expect(practise()).toEqual(['Training program', 'À la carte']);
 });
