@@ -2840,9 +2840,9 @@
     {
       "number": 130,
       "title": "A program opened from a file or a link (V15 S6)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-19T14:33:50.848000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-20T13:42:54.626000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
