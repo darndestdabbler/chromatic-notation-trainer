@@ -2144,3 +2144,112 @@ centred vertically on the screen; where it cannot, the margin shrinks
 until it fits. Like every layout change, it is mocked up and approved
 before it is built.
 
+## Demo 16 (2026-12-20)
+
+V15, Demo 15's fixes, Pluck and Strum apart, and a teacher's program:
+sessions 125–130 together. The **Play Area**: the score or bars, a margin
+and the instrument measured as one block, the margin 100 px where the
+block fits and shrunk where it does not, never under 20 px, the block
+centred vertically; in presentation mode, and on the stopped screen under
+its chips line, as session 125's form chose (*with*). The **About** tab is
+two short lists, *For learning a chromatic notation* and *For playing
+along*, and a link to the instructions at
+`notationtrainer.darndestdabbler.org`, *Tap to sound* kept under them. À la
+carte's dropdown reads its exercise, *Chromatic sequence · 4 beamed
+eighths* by default, no longer the pack's name (125). The recorder's
+sound mended, a whole note at 0.25x sounding steadily to its end; the
+piano in *Strike* the Piano's own note, its sample, start and fade; and
+the web's *Cannot update a component … while rendering … (`Tape`)*
+warning gone (126). **Pluck** and **Strum** are modes of their own again,
+three with **Strike**: in Pluck a tap chooses nothing, stopped or
+playing, and a pull plucks its own note; in Strum taps while stopped
+choose up to three notes and a pull strums them; until the first pull,
+the instruction line says how (127). The core reads a subset of ABC, the
+standard's notes, lengths, rests, ties, bar lines, keys and metres, and
+refuses everything else by name with its line and column (128). A
+teacher's **program** is one ABC file, each tune a series, *Bars*
+practised a bar at a time or *Score* two bars at a time, with its passes;
+its examples, `starter.abc`, `octaves.abc`, `durations.abc`, `keys.abc`,
+`songs.abc` and `first-term.abc`, are at
+<https://notationtrainer.darndestdabbler.org/programs/> (each by its own
+name, e.g. `…/programs/octaves.abc`; the site's home page lists them),
+and the guide to writing one is
+[`docs/program-files.md`](../program-files.md) (129). A student opens a
+program from a file or a link on the Series tab's **Teacher's program**
+group; its title becomes a third choice under **Practise**, its series
+fill the top line's dropdown, a series no octave of the instrument fits
+is grey with its reason, a fault is shown in words with its line, and its
+progress is kept apart from the built-in program's (130).
+
+**Run it.** From the repository's root:
+
+- on the operator's Samsung: **a new development build is needed first.**
+  Session 130 added two native packages, `expo-document-picker` (the file
+  picker) and `expo-file-system`, and an Android intent filter in
+  `apps/trainer/app.json` (a link to a `.abc` file opening the trainer),
+  so the last build cannot open a file and does not answer a tapped link.
+  From `apps/trainer`, with the phone attached by USB: `npx expo prebuild
+  --platform android --clean`, which writes the native project again
+  with the intent filter; put `sdk.dir` and `cmake.dir` (CMake 4.1.2) back
+  into `android/local.properties`, which the prebuild deletes, and undo
+  its rewrite of `package.json`'s `android` and `ios` scripts with `git
+  checkout apps/trainer/package.json`; then `npx expo run:android
+  --device`. After that, as before: `npm run phone` from the root, and
+  open the app at `http://localhost:8081`. The new build also shows the
+  launcher icon of session 117;
+- in a browser: `npm run web`. The NoteComb is played with two thumbs at
+  once, so on the web it needs a touch screen; with a mouse alone its
+  tests are *Did not test*. The examples are served with CORS open, so
+  the web opens them by their link.
+
+**Look at and listen for.** On the phone in portrait, unless a test says
+otherwise. Every test of the form begins with how to set the app up: the
+**gear**, first on the chips line, opens the **Settings** popup on its
+tabs. **General** holds **Instrument** (**Touch**, **Mandolin**,
+**Piano**, **Recorder**, **Ukulele**), and with Touch chosen **Touch's
+face**, **Touch plays** (**Strike**, **Pluck**, **Strum**, the chosen
+one's line under them), **Touch's buttons** and **Touch's rhythm**
+(**Fixed rhythm**, **Adaptive rhythm**); then **Speed** (0.25x to 2x),
+**Lead-in**, **Palette** and **Notation pack**. **Series** holds
+**Practise** (**Training program**, a program's title once one is open,
+**À la carte**), **Place**, and **Teacher's program**: *Open a file* and
+*Open a link* (its field and **Open**) with no program, or the program's
+title, its file and the day it was opened, with *Open another* and
+*Remove*. **Progress** shows the chosen program's progress, and
+**About** the two lists. The instrument chip (*Piano ▾*) opens the
+instrument list too.
+
+- **The screen**: the Play Area in presentation mode with each
+  instrument, on a tall screen and a short one, and on the stopped
+  screen; the About tab; à la carte's first label.
+- **Sound**: the recorder in an exercise, and a whole note held at 0.25x;
+  the piano in *Strike* beside the Piano; no Tape warning on the web.
+- **Pluck and Strum**: in Pluck a tap while stopped chooses nothing and a
+  pull plucks; in Strum taps choose a chord and a pull strums it; each
+  mode's instruction line.
+- **A teacher's program**: opened from a file and from a link, on the
+  phone and on the web; a Bars series and a Score series played; the
+  octaves' and the durations' examples read against their ABC; its
+  progress kept apart from the built-in program's; an example changed in
+  a text editor by the guide and opened; a bad program refused with words
+  that say what to fix.
+
+**Measure**: **tap to sound** in *Strike* and **touch to sound** in
+*Pluck*, each read from the **About** tab (the gear, **About**, *Tap to
+sound: … ms*, the average of the last ten notes) after ten notes played
+in that mode, in Pluck the figure starting when the pull is taken; and
+**drift** (with the **Metronome** on, over one minute at 1x, how far the
+clicks drift from a reference metronome started with them) on the phone
+and on the web. None of them has been measured since Demo 10.
+
+**Feedback, through the Form App.** Demo 16's tests, measurements and
+closing questions (the Play Area's margin; the program file and its
+guide; Pluck and Strum apart; the change that matters most; anything
+else) are in [`feedback/demo-16.form.json`](feedback/demo-16.form.json),
+the only form of this demo. Open <https://formapp.darndestdabbler.org/>,
+press **Choose a Form File**, pick the file, fill it in (saving and
+reopening as needed), press **Mark Feedback as Complete**, and save the
+completed copy over the form in the repository, or say where it was
+saved, before session 132, which reads it and writes its summary under
+this heading.
+

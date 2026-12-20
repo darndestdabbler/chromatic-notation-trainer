@@ -87,8 +87,7 @@ date.
 
 | Slice | What it brings |
 |---|---|
-| V14 | Demo 14's fixes: the NoteComb's staff drawn whole and the songs placed on the staff, their melody alone; *Pluck/Strum* plucking while playing, with a strum down and up; the new top line, chips line and settings tabs, and presentation mode's own exit; stems and line thickness by the pack; the rhythm graph removed. Then two more instruments, the ukulele and the soprano recorder: four in all, with the piano and the mandolin, for the trainer does not set out to cover every instrument; ending with Demo 15. |
-| V15 | Program files a teacher writes and a student opens from a file or a link. |
+| V15 | Demo 15's fixes: the Play Area (the score, a margin and the instrument as one block, centred), the About tab as two short lists and à la carte's first label, the recorder's sound, the piano in *Strike* as the Piano's note, and the web's Tape warning gone. *Pluck* and *Strum* apart again, three modes with *Strike*. Then program files a teacher writes in ABC, each tune a series of written music, with examples and a guide, which a student opens from a file or a link, its progress kept apart; ending with Demo 16. |
 | V16 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
 
 The detail is in [`docs/sessions/session-plan.md`](docs/sessions/session-plan.md)
