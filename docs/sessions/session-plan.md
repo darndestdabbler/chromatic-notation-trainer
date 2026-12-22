@@ -4418,34 +4418,38 @@ settled this:
 - The minim anchors stay in the toolkit and the Configurator as optional;
   the trainer reads the crotchet anchors only, as today.
 - Nine sample packs (the operator, 2026-12-22, having seen a heart and a
-  parallelogram head engraved the same way): Kite 4-369, Heart-4-369,
-  Para-3-3579, Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579,
-  Oval-3-48 and Oval-4-48. Each of the nine offers both places for its
-  stem. The heart, the parallelogram and the six ovals are four colours
+  parallelogram head engraved the same way), listed in this order, the
+  ovals first: Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579,
+  Oval-3-48, Oval-4-48, Kite 4-369, Heart-4-369 and Para-3-3579. The
+  heart and the parallelogram are there so that Kite is not alone in
+  being no oval. Each of the nine offers both places for its stem. The heart, the parallelogram and the six ovals are four colours
   by pitch class from C, repeating every 4 semitones (`#000000`,
   `#50b4e9`, `#cc79a7`, `#725def`), by three fills, repeating every 3
   (solid and the head's two hollows: split and backslash for the oval and
   the parallelogram, the left half and the right half for the heart).
   Oval-4-369, Oval-3-3579 and Para-3-3579 take the head narrowed until it
-  is as wide as it is tall.
+  is as wide as it is tall. Two hearts a major third apart leave a gap
+  of about half a semitone, which the operator keeps.
 
-The order of the work is the toolkit, then the Configurator, then a
-Configurator release, then this session. It waits for that release (the
-one after 1.4.0, its sessions not yet written), whose fixtures carry the
-nine notations and both anchor sets. Step 2 below names the config's
-new fields as the consultation proposed them; when the Configurator's
-sessions are written, this session is amended to the names they give and
-to the release's version. It follows session 133, and takes back that
+The order of the work is the toolkit, then the engine's 1.13.0 (its
+sessions 53 to 55), then the Configurator's 1.5.0 (its sessions 104 to
+110), then this session. It waits for Configurator **1.5.0**, whose
+fixtures carry the nine notations and both anchor sets: each shape's
+`anchors` is the set in use, `anchorsPlace` (`"middle"` or `"side"`)
+says where it is, and `otherAnchors` holds the same points at the other
+place; `engine.falseHollowColor`, the engraved page's colour, is read
+past. It follows session 133, and takes back that
 session's setting: `engine.stemsBehindHeads` is read past, whatever it
 says.
 
 1. Register.
 2. The core reads both anchor sets, and draws every stem behind its head
    and clipped to it. `loadNotation` (`src/pack/notation.ts`) reads, for
-   each shape, the default set's place and the other set where the config
-   has one, into the `Notation`: a shape with `anchors` alone loads as
-   today, a place that is neither `middle` nor `side` is refused naming
-   the field, and so is an other set missing either of its two points.
+   each shape, `anchorsPlace` and `otherAnchors` where the config has
+   them, into the `Notation`: a shape with `anchors` alone loads as
+   today, an `anchorsPlace` that is neither `middle` nor `side` is
+   refused naming the field, and so are an `otherAnchors` without an
+   `anchorsPlace` and one missing `crotchetUp` or `crotchetDown`.
    The `Notation` says whether the stem's place can be chosen, which is
    when every shape a notehead rule can reach has both sets, and which
    place is the pack's own. The scene (`src/notation/scene.ts`) takes the
@@ -4463,9 +4467,11 @@ says.
    rect before the head's path and clipped, in a single note and in a
    phrase, with the setting true, false and absent; the hollow's fill in
    the surface's colour and in white.
-3. Nine packs. `packages/packs/build.mjs` builds from the release and
+3. Nine packs. `packages/packs/build.mjs` builds from `v1.5.0` and
    its `NOTATIONS` gains `heart-4-369`, `para-3-3579`, `oval-3-369` and
-   `oval-2-3579` (the ids as the release names them), each with its
+   `oval-2-3579` and takes the order above, the ovals first and Kite,
+   Heart and Para last, which is the order the pack screen lists them
+   in; the pack a new learner starts with stays Kite 4-369. Each has its
    name and description, the five others' descriptions rewritten for the
    new heads, so `built/` holds nine packs and the site serves each at
    `packs/<id>/`; whatever changed in the five rebuilt is named in the
