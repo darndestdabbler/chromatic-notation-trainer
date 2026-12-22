@@ -4393,7 +4393,7 @@ config's `timeSignature` section is read past and not drawn.
    `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
    `app-check`), the fifth pack offered and chosen.
 
-### Session 134: The stem's place chosen, stems clipped to the head, and seven packs (from the operator's consultation)
+### Session 134: The stem's place chosen, stems clipped to the head, and nine packs (from the operator's consultation)
 
 Written in the operator's consultation of 2026-12-21, with Sol's and
 Argon's advice. The operator rebuilt the oval noteheads on one outline
@@ -4417,17 +4417,22 @@ settled this:
   drawn on, not with white.
 - The minim anchors stay in the toolkit and the Configurator as optional;
   the trainer reads the crotchet anchors only, as today.
-- Seven sample packs: Kite 4-369, Oval-4-369, Oval-3-369, Oval-2-3579,
-  Oval-3-3579, Oval-3-48 and Oval-4-48. The six ovals are four colours by
-  pitch class from C, repeating every 4 semitones (`#000000`, `#50b4e9`,
-  `#cc79a7`, `#725def`), by three hollows, repeating every 3 (solid,
-  split, backslash); Oval-4-369 and Oval-3-3579 take the head narrowed
-  until it is as wide as it is tall. Kite has a middle stem only.
+- Nine sample packs (the operator, 2026-12-22, having seen a heart and a
+  parallelogram head engraved the same way): Kite 4-369, Heart-4-369,
+  Para-3-3579, Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579,
+  Oval-3-48 and Oval-4-48. Each of the nine offers both places for its
+  stem. The heart, the parallelogram and the six ovals are four colours
+  by pitch class from C, repeating every 4 semitones (`#000000`,
+  `#50b4e9`, `#cc79a7`, `#725def`), by three fills, repeating every 3
+  (solid and the head's two hollows: split and backslash for the oval and
+  the parallelogram, the left half and the right half for the heart).
+  Oval-4-369, Oval-3-3579 and Para-3-3579 take the head narrowed until it
+  is as wide as it is tall.
 
 The order of the work is the toolkit, then the Configurator, then a
 Configurator release, then this session. It waits for that release (the
 one after 1.4.0, its sessions not yet written), whose fixtures carry the
-seven notations and both anchor sets. Step 2 below names the config's
+nine notations and both anchor sets. Step 2 below names the config's
 new fields as the consultation proposed them; when the Configurator's
 sessions are written, this session is amended to the names they give and
 to the release's version. It follows session 133, and takes back that
@@ -4458,27 +4463,28 @@ says.
    rect before the head's path and clipped, in a single note and in a
    phrase, with the setting true, false and absent; the hollow's fill in
    the surface's colour and in white.
-3. Seven packs. `packages/packs/build.mjs` builds from the release and
-   its `NOTATIONS` gains `oval-3-369` and `oval-2-3579`, each with its
+3. Nine packs. `packages/packs/build.mjs` builds from the release and
+   its `NOTATIONS` gains `heart-4-369`, `para-3-3579`, `oval-3-369` and
+   `oval-2-3579` (the ids as the release names them), each with its
    name and description, the five others' descriptions rewritten for the
-   new heads, so `built/` holds seven packs and the site serves each at
+   new heads, so `built/` holds nine packs and the site serves each at
    `packs/<id>/`; whatever changed in the five rebuilt is named in the
    report. `tools/copy-fixtures.mjs` and
-   `packages/core/fixtures/SOURCES.json` take the seven into
+   `packages/core/fixtures/SOURCES.json` take the nine into
    `packages/core/fixtures/packs/` with the release's
    `lines-beyond-the-staff.json`, and
-   `apps/trainer/src/pack/packStore.ts` bundles the seven and suggests
-   their URLs. `packages/packs/README.md` and `README.md` name seven
+   `apps/trainer/src/pack/packStore.ts` bundles the nine and suggests
+   their URLs. `packages/packs/README.md` and `README.md` name nine
    packs. Tests: `packages/packs/test/build.test.mjs` (suite
-   `packs-build`), the seven built and a release without one of them
+   `packs-build`), the nine built and a release without one of them
    refused by name; `test/pack/pack.test.ts` and the tests that walk the
-   packs (suite `core-unit`), the seven loaded and drawn, the six ovals
-   offering the choice and Kite not, each one's lines beyond the staff
+   packs (suite `core-unit`), the nine loaded and drawn, each offering
+   the choice, each one's lines beyond the staff
    held to the fixture; `packages/core/oracle/oracle.test.ts` (suite
-   `core-oracle`), the two new packs held to their LilyPond engravings at
+   `core-oracle`), the four new packs held to their LilyPond engravings at
    the pack's own place, and one oval at its other place;
    `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
-   `app-check`), the seven offered and chosen.
+   `app-check`), the nine offered and chosen.
 4. The switch on the screen. The settings popup gains *Stem*, *Middle* or
    *Side*, shown only while the chosen pack offers the choice. The choice
    is kept for each pack by `apps/trainer/src/settings/settingsStore.ts`,
@@ -4490,7 +4496,8 @@ says.
    popup is mocked up and approved before it is built. Tests in
    `__tests__/settingsStore.test.ts`, `__tests__/settings.test.tsx` and
    `__tests__/index.test.tsx` (suite `app-check`): the switch shown for
-   an oval pack and absent for Kite; the choice kept for each pack apart
+   a bundled pack and absent for a pack with one set; the choice kept for
+   each pack apart
    and across a restart; a kept choice the pack no longer offers falling
    back; the score redrawn at the chosen place.
 
@@ -4617,7 +4624,7 @@ as the fifth pack with its stems behind the noteheads, after the plan
 session, since it waits for Configurator 1.4.0 and engine 1.12.0. The
 operator's consultation of 2026-12-21 added session 134 after it — the
 stem's place chosen within a pack, every stem behind its head and clipped
-to it, and seven packs — which waits for the Configurator release after
+to it, and nine packs (seven, then nine on 2026-12-22) — which waits for the Configurator release after
 1.4.0; V16's sessions are numbered from 135.
 
 **V16 — Release (about 3 sessions, then the release).** Web export and
