@@ -4333,7 +4333,7 @@ built in session 130.
    record in `docs/planning/solution-plan.md` what they change and the
    latency and drift measured, and append V16's numbered sessions to this
    file in full (each at most three work steps, every test run named by
-   its suite), numbered from 134: first whatever the form asks of V15's
+   its suite), numbered from 135: first whatever the form asks of V15's
    fixes and the program files, each layout change mocked up and approved
    before it is built; then the release's work, its guide pages carrying
    `docs/program-files.md` and saying that the exercises, the songs and
@@ -4392,6 +4392,107 @@ config's `timeSignature` section is read past and not drawn.
    held to its LilyPond engraving as Oval-3-48 is, on engine 1.12.0;
    `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
    `app-check`), the fifth pack offered and chosen.
+
+### Session 134: The stem's place chosen, stems clipped to the head, and seven packs (from the operator's consultation)
+
+Written in the operator's consultation of 2026-12-21, with Sol's and
+Argon's advice. The operator rebuilt the oval noteheads on one outline
+(3.19 semitones tall, so two heads a minor third apart just touch; the
+heads in `D:\notehead-configs`), saw them engraved in six notations, and
+settled this:
+
+- A stem's place, in the middle of the head or at its side, is a choice
+  within a pack and not a pack of its own. The Inkscape toolkit names the
+  stems it places (`stem-up-side`, `stem-down-side`, `stem-up-middle`,
+  `stem-down-middle`) and warns, renaming nothing, when a name and a
+  stem's position disagree. The Configurator carries both sets into the
+  config: each shape's `anchors` stays the default set, so a config or a
+  pack written before this loads unchanged, and the other set is written
+  beside it, each labelled with its place. Its LilyPond export carries
+  both when the notation has both.
+- A stem is always drawn behind its notehead, with no setting, and is
+  clipped to the outside of the head's outline, so no stem shows inside a
+  hollow, filled or cut out.
+- A false hollow is filled with the colour of the surface the score is
+  drawn on, not with white.
+- The minim anchors stay in the toolkit and the Configurator as optional;
+  the trainer reads the crotchet anchors only, as today.
+- Seven sample packs: Kite 4-369, Oval-4-369, Oval-3-369, Oval-2-3579,
+  Oval-3-3579, Oval-3-48 and Oval-4-48. The six ovals are four colours by
+  pitch class from C, repeating every 4 semitones (`#000000`, `#50b4e9`,
+  `#cc79a7`, `#725def`), by three hollows, repeating every 3 (solid,
+  split, backslash); Oval-4-369 and Oval-3-3579 take the head narrowed
+  until it is as wide as it is tall. Kite has a middle stem only.
+
+The order of the work is the toolkit, then the Configurator, then a
+Configurator release, then this session. It waits for that release (the
+one after 1.4.0, its sessions not yet written), whose fixtures carry the
+seven notations and both anchor sets. Step 2 below names the config's
+new fields as the consultation proposed them; when the Configurator's
+sessions are written, this session is amended to the names they give and
+to the release's version. It follows session 133, and takes back that
+session's setting: `engine.stemsBehindHeads` is read past, whatever it
+says.
+
+1. Register.
+2. The core reads both anchor sets, and draws every stem behind its head
+   and clipped to it. `loadNotation` (`src/pack/notation.ts`) reads, for
+   each shape, the default set's place and the other set where the config
+   has one, into the `Notation`: a shape with `anchors` alone loads as
+   today, a place that is neither `middle` nor `side` is refused naming
+   the field, and so is an other set missing either of its two points.
+   The `Notation` says whether the stem's place can be chosen, which is
+   when every shape a notehead rule can reach has both sets, and which
+   place is the pack's own. The scene (`src/notation/scene.ts`) takes the
+   place asked for and falls back to the pack's own when the notation
+   cannot offer it. `sceneToSvg` and `phraseSceneToSvg`
+   (`src/notation/svg.ts`) draw each stem before its head and clip it to
+   the outside of the head's outline, in every pack and without reading
+   `engine.stemsBehindHeads`; flags and beams keep their order and still
+   join the stem's far end. They take the surface's colour and fill a
+   hollow head's outline with it, white when none is given. Tests in
+   `test/pack/notation.test.ts`, `test/notation/scene.test.ts` and
+   `test/notation/svg.test.ts` (suite `core-unit`): both sets read, one
+   set alone, each refusal; the choice offered only when every reachable
+   shape has both; the stem at each place, and the fallback; the stem's
+   rect before the head's path and clipped, in a single note and in a
+   phrase, with the setting true, false and absent; the hollow's fill in
+   the surface's colour and in white.
+3. Seven packs. `packages/packs/build.mjs` builds from the release and
+   its `NOTATIONS` gains `oval-3-369` and `oval-2-3579`, each with its
+   name and description, the five others' descriptions rewritten for the
+   new heads, so `built/` holds seven packs and the site serves each at
+   `packs/<id>/`; whatever changed in the five rebuilt is named in the
+   report. `tools/copy-fixtures.mjs` and
+   `packages/core/fixtures/SOURCES.json` take the seven into
+   `packages/core/fixtures/packs/` with the release's
+   `lines-beyond-the-staff.json`, and
+   `apps/trainer/src/pack/packStore.ts` bundles the seven and suggests
+   their URLs. `packages/packs/README.md` and `README.md` name seven
+   packs. Tests: `packages/packs/test/build.test.mjs` (suite
+   `packs-build`), the seven built and a release without one of them
+   refused by name; `test/pack/pack.test.ts` and the tests that walk the
+   packs (suite `core-unit`), the seven loaded and drawn, the six ovals
+   offering the choice and Kite not, each one's lines beyond the staff
+   held to the fixture; `packages/core/oracle/oracle.test.ts` (suite
+   `core-oracle`), the two new packs held to their LilyPond engravings at
+   the pack's own place, and one oval at its other place;
+   `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
+   `app-check`), the seven offered and chosen.
+4. The switch on the screen. The settings popup gains *Stem*, *Middle* or
+   *Side*, shown only while the chosen pack offers the choice. The choice
+   is kept for each pack by `apps/trainer/src/settings/settingsStore.ts`,
+   starts at the pack's own place, and returns to it when a kept choice
+   is one the pack no longer offers; a learner's progress is the pack's,
+   whichever place is chosen. Every score the app draws (the exercise,
+   the song, the Tape and the instruments' staves) takes the chosen place
+   and the colour of the surface it sits on. The switch's place in the
+   popup is mocked up and approved before it is built. Tests in
+   `__tests__/settingsStore.test.ts`, `__tests__/settings.test.tsx` and
+   `__tests__/index.test.tsx` (suite `app-check`): the switch shown for
+   an oval pack and absent for Kite; the choice kept for each pack apart
+   and across a restart; a kept choice the pack no longer offers falling
+   back; the score redrawn at the chosen place.
 
 ---
 
@@ -4513,8 +4614,11 @@ file with its examples and guide 129, a program opened 130, and Demo 16
 and V16's plan session moved to 131 and 132: V15 is sessions 125–132.
 The operator's consultation of 2026-12-19 added session 133, Oval-4-48
 as the fifth pack with its stems behind the noteheads, after the plan
-session, since it waits for Configurator 1.4.0 and engine 1.12.0; V16's
-sessions are numbered from 134.
+session, since it waits for Configurator 1.4.0 and engine 1.12.0. The
+operator's consultation of 2026-12-21 added session 134 after it — the
+stem's place chosen within a pack, every stem behind its head and clipped
+to it, and seven packs — which waits for the Configurator release after
+1.4.0; V16's sessions are numbered from 135.
 
 **V16 — Release (about 3 sessions, then the release).** Web export and
 suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
