@@ -4343,104 +4343,58 @@ built in session 130.
    V16 out of *Later slices*. A form left blank is recorded as blank and
    changes nothing. This session writes the plan and nothing else.
 
-### Session 133: Oval-4-48, the fifth pack, and stems behind the noteheads (from the operator's consultation)
+### Session 133: Nine packs, and every stem behind its notehead (from the operator's consultation)
 
-Written in the operator's consultation of 2026-12-19. The operator
-designed a fifth notation, Oval-4-48 (4-semitone tilted ovals in three
-colours on the 4-8 staff, white-filled hollows, each stem drawn behind
-its notehead), and saw Joy to the World in it. It reaches the trainer as
-the other four did, from a Configurator release: this session waits for
-Configurator **1.4.0** (its sessions 99–103, which wait in turn for
-engine 1.12.0), whose `cnb/fixtures/oval-4-48-config.json` carries
-`engine.stemsBehindHeads`. The trainer already draws every hollow head
-over a white fill, so the false hollows need nothing here. That release
-also makes the time signature's size and placement configurable (the
-operator, the same day); the trainer draws no time signature, so the
-config's `timeSignature` section is read past and not drawn.
+Rewritten in the operator's consultation of 2026-12-24. This session was
+to add Oval-4-48 alone, from Configurator 1.4.0, and session 134 the nine
+packs from 1.5.0. With 1.5.0 released, the nine are built here, once, and
+1.4.0's `engine.stemsBehindHeads` never becomes a setting of the trainer;
+session 134 keeps the *Stem* switch on the screen.
 
-1. Register.
-2. The core reads and draws the stems' order. `loadNotation`
-   (`src/pack/notation.ts`) reads `engine.stemsBehindHeads` into the
-   `Notation`: absent it is false, and a value that is not a boolean is
-   refused naming the field. `sceneToSvg` and `phraseSceneToSvg`
-   (`src/notation/svg.ts`) draw a note's stem before its head when it is
-   set, and after it as today otherwise; flags and beams keep their
-   order. Tests in `test/pack/notation.test.ts` and
-   `test/notation/svg.test.ts` (suite `core-unit`): the field read, absent
-   and refused; the stem's rect before the head's path with the field set
-   and after it without, in a single note and in a phrase; the four
-   existing packs' drawings unchanged.
-3. The fifth pack. `packages/packs/build.mjs` builds from `v1.4.0` and its
-   `NOTATIONS` gains `oval-4-48` (name Oval-4-48, its description), so
-   `built/oval-4-48/` holds the manifest, the config and the LilyPond
-   export and the site serves it at `packs/oval-4-48/`; the four other
-   packs are rebuilt from 1.4.0 and any change in them is named in the
-   report. `tools/copy-fixtures.mjs` and
-   `packages/core/fixtures/SOURCES.json` take the fifth pack into
-   `packages/core/fixtures/packs/oval-4-48/` and the release's
-   `lines-beyond-the-staff.json`, which gains Oval-4-48 (it takes the
-   staff extensions as the other four do), into
-   `packages/core/fixtures/`, and
-   `apps/trainer/src/pack/packStore.ts` bundles it and suggests its URL
-   with the other four. `packages/packs/README.md` and `README.md` name
-   five packs. Tests: `packages/packs/test/build.test.mjs` (suite
-   `packs-build`), the five packs built and a release without Oval-4-48
-   refused by name; `test/pack/pack.test.ts` and the tests that walk the
-   packs (suite `core-unit`), the fifth loaded and drawn, its lines
-   beyond the staff held to the fixture as the other four's are;
-   `packages/core/oracle/oracle.test.ts` (suite `core-oracle`), Oval-4-48
-   held to its LilyPond engraving as Oval-3-48 is, on engine 1.12.0;
-   `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
-   `app-check`), the fifth pack offered and chosen.
-
-### Session 134: The stem's place chosen, stems clipped to the head, and nine packs (from the operator's consultation)
-
-Written in the operator's consultation of 2026-12-21, with Sol's and
-Argon's advice. The operator rebuilt the oval noteheads on one outline
+The design is the operator's, of 2026-12-21 and 2026-12-22, with Sol's
+and Argon's advice. The operator rebuilt the oval noteheads on one outline
 (3.19 semitones tall, so two heads a minor third apart just touch; the
 heads in `D:\notehead-configs`), saw them engraved in six notations, and
 settled this:
 
 - A stem's place, in the middle of the head or at its side, is a choice
-  within a pack and not a pack of its own. The Inkscape toolkit names the
-  stems it places (`stem-up-side`, `stem-down-side`, `stem-up-middle`,
-  `stem-down-middle`) and warns, renaming nothing, when a name and a
-  stem's position disagree. The Configurator carries both sets into the
-  config: each shape's `anchors` stays the default set, so a config or a
-  pack written before this loads unchanged, and the other set is written
-  beside it, each labelled with its place. Its LilyPond export carries
-  both when the notation has both.
+  within a pack and not a pack of its own. The Configurator carries both
+  sets into the config: each shape's `anchors` is the set in use, so a
+  config or a pack written before this loads unchanged, and the other set
+  is written beside it, each labelled with its place. Its LilyPond export
+  carries both when the notation has both.
 - A stem is always drawn behind its notehead, with no setting, and is
   clipped to the outside of the head's outline, so no stem shows inside a
   hollow, filled or cut out.
 - A false hollow is filled with the colour of the surface the score is
   drawn on, not with white.
-- The minim anchors stay in the toolkit and the Configurator as optional;
-  the trainer reads the crotchet anchors only, as today.
-- Nine sample packs (the operator, 2026-12-22, having seen a heart and a
-  parallelogram head engraved the same way), listed in this order, the
-  ovals first: Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579,
-  Oval-3-48, Oval-4-48, Kite 4-369, Heart-4-369 and Para-3-3579. The
-  heart and the parallelogram are there so that Kite is not alone in
-  being no oval. Each of the nine offers both places for its stem. The heart, the parallelogram and the six ovals are four colours
-  by pitch class from C, repeating every 4 semitones (`#000000`,
-  `#50b4e9`, `#cc79a7`, `#725def`), by three fills, repeating every 3
-  (solid and the head's two hollows: split and backslash for the oval and
-  the parallelogram, the left half and the right half for the heart).
-  Oval-4-369, Oval-3-3579 and Para-3-3579 take the head narrowed until it
-  is as wide as it is tall. Two hearts a major third apart leave a gap
-  of about half a semitone, which the operator keeps.
+- The minim anchors are optional in the Configurator; the trainer reads
+  the crotchet anchors only, as today.
+- Nine sample packs, in this order (the operator, 2026-12-24: Kite first,
+  then the ovals, then the heart and the parallelogram; it replaces the
+  ovals-first order of 2026-12-22): Kite 4-369, Oval-4-369, Oval-3-369,
+  Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Heart-4-369 and
+  Para-3-3579. A new learner starts on Kite 4-369, where the app has
+  started on Oval-4-369. The heart and the parallelogram are there so
+  that Kite is not alone in being no oval. Each of the nine offers both
+  places for its stem. The heart, the parallelogram and the six ovals are
+  four colours by pitch class from C, repeating every 4 semitones
+  (`#000000`, `#50b4e9`, `#cc79a7`, `#725def`), by three fills, repeating
+  every 3 (solid and the head's two hollows: split and backslash for the
+  oval and the parallelogram, the left half and the right half for the
+  heart). Oval-4-369, Oval-3-3579 and Para-3-3579 take the head narrowed
+  until it is as wide as it is tall. Two hearts a major third apart leave
+  a gap of about half a semitone, which the operator keeps.
 
-The order of the work is the toolkit, then the engine's 1.13.0 (its
-sessions 53 to 55), then the Configurator's 1.5.0 (its sessions 104 to
-110), then this session. It waits for Configurator **1.5.0**, whose
-fixtures carry the nine notations and both anchor sets: each shape's
-`anchors` is the set in use, `anchorsPlace` (`"middle"` or `"side"`)
-says where it is, and `otherAnchors` holds the same points at the other
-place; `engine.falseHollowColor`, the engraved page's colour, is read
-past. It follows session 133, and takes back that
-session's setting: `engine.stemsBehindHeads` is read past, whatever it
-says.
+It builds from Configurator **1.5.0**, tagged `v1.5.0`, and its oracle
+needs engine **1.13.0** or later. The release's fixtures carry the nine
+notations and both anchor sets: each shape's `anchors` is the set in use,
+`anchorsPlace` (`"middle"` or `"side"`) says where it is, and
+`otherAnchors` holds the same points at the other place.
+`engine.falseHollowColor`, the engraved page's colour, is read past, and
+so is an `engine.stemsBehindHeads` in a config saved by 1.4.0, whatever
+it says. The trainer draws no time signature, so a config's
+`timeSignature` section is read past too.
 
 1. Register.
 2. The core reads both anchor sets, and draws every stem behind its head
@@ -4455,8 +4409,9 @@ says.
    place is the pack's own. The scene (`src/notation/scene.ts`) takes the
    place asked for and falls back to the pack's own when the notation
    cannot offer it. `sceneToSvg` and `phraseSceneToSvg`
-   (`src/notation/svg.ts`) draw each stem before its head and clip it to
-   the outside of the head's outline, in every pack and without reading
+   (`src/notation/svg.ts`) draw each stem before its head, and before
+   every head of its cluster in a repeat-mode note, and clip it to the
+   outside of the heads' outlines, in every pack and without reading
    `engine.stemsBehindHeads`; flags and beams keep their order and still
    join the stem's far end. They take the surface's colour and fill a
    hollow head's outline with it, white when none is given. Tests in
@@ -4464,34 +4419,49 @@ says.
    `test/notation/svg.test.ts` (suite `core-unit`): both sets read, one
    set alone, each refusal; the choice offered only when every reachable
    shape has both; the stem at each place, and the fallback; the stem's
-   rect before the head's path and clipped, in a single note and in a
-   phrase, with the setting true, false and absent; the hollow's fill in
-   the surface's colour and in white.
-3. Nine packs. `packages/packs/build.mjs` builds from `v1.5.0` and
-   its `NOTATIONS` gains `heart-4-369`, `para-3-3579`, `oval-3-369` and
-   `oval-2-3579` and takes the order above, the ovals first and Kite,
-   Heart and Para last, which is the order the pack screen lists them
-   in; the pack a new learner starts with stays Kite 4-369. Each has its
-   name and description, the five others' descriptions rewritten for the
-   new heads, so `built/` holds nine packs and the site serves each at
-   `packs/<id>/`; whatever changed in the five rebuilt is named in the
-   report. `tools/copy-fixtures.mjs` and
+   rect before the head's path and clipped, in a single note, in a
+   phrase and in a cluster, with the 1.4.0 setting true, false and
+   absent; the hollow's fill in the surface's colour and in white.
+3. Nine packs. `packages/packs/build.mjs` builds from `v1.5.0` and its
+   `NOTATIONS` gains `oval-3-369`, `oval-2-3579`, `oval-4-48`,
+   `heart-4-369` and `para-3-3579` and takes the order above, which is
+   the order the pack screen and the settings list them in. Each has its
+   name and description, the four existing packs' descriptions rewritten
+   where their heads or colours changed, so `built/` holds nine packs and
+   the site serves each at `packs/<id>/`; whatever changed in the four
+   rebuilt is named in the report. `tools/copy-fixtures.mjs` and
    `packages/core/fixtures/SOURCES.json` take the nine into
    `packages/core/fixtures/packs/` with the release's
-   `lines-beyond-the-staff.json`, and
-   `apps/trainer/src/pack/packStore.ts` bundles the nine and suggests
-   their URLs. `packages/packs/README.md` and `README.md` name nine
-   packs. Tests: `packages/packs/test/build.test.mjs` (suite
-   `packs-build`), the nine built and a release without one of them
-   refused by name; `test/pack/pack.test.ts` and the tests that walk the
-   packs (suite `core-unit`), the nine loaded and drawn, each offering
-   the choice, each one's lines beyond the staff
-   held to the fixture; `packages/core/oracle/oracle.test.ts` (suite
-   `core-oracle`), the four new packs held to their LilyPond engravings at
-   the pack's own place, and one oval at its other place;
+   `lines-beyond-the-staff.json`. `packages/packs/README.md` and
+   `README.md` name nine packs. Tests:
+   `packages/packs/test/build.test.mjs` (suite `packs-build`), the nine
+   built and a release without one of them refused by name;
+   `test/pack/pack.test.ts` and the tests that walk the packs (suite
+   `core-unit`), the nine loaded and drawn, each offering the choice,
+   each one's lines beyond the staff held to the fixture;
+   `packages/core/oracle/oracle.test.ts` (suite `core-oracle`), the five
+   new packs held to their LilyPond engravings at the pack's own place,
+   and one oval at its other place.
+4. The app offers the nine. `apps/trainer/src/pack/packStore.ts` bundles
+   the nine in the order above and suggests their URLs, and
+   `BUNDLED_PACK`, the pack a new learner starts on, becomes Kite 4-369;
+   a learner's kept choice is restored over it, as today. Tests in
    `__tests__/packStore.test.ts` and `__tests__/pack.test.tsx` (suite
-   `app-check`), the nine offered and chosen.
-4. The switch on the screen. The settings popup gains *Stem*, *Middle* or
+   `app-check`): the nine offered in order and chosen, Kite 4-369 the
+   start with nothing kept, a kept choice restored; the tests in
+   `__tests__/index.test.tsx` that took Oval-4-369 as the start choose it
+   or take Kite.
+
+### Session 134: The Stem switch on the screen (from the operator's consultation)
+
+The operator's consultation of 2026-12-21 made a stem's place, in the
+middle of the head or at its side, a choice within a pack. Session 133
+gives the core both places and the app the nine packs that offer them;
+this session puts the choice on the screen. Its other work moved to
+session 133 on 2026-12-24.
+
+1. Register.
+2. The switch on the screen. The settings popup gains *Stem*, *Middle* or
    *Side*, shown only while the chosen pack offers the choice. The choice
    is kept for each pack by `apps/trainer/src/settings/settingsStore.ts`,
    starts at the pack's own place, and returns to it when a kept choice
@@ -4780,6 +4750,11 @@ operator's consultation of 2026-12-21 added session 134 after it — the
 stem's place chosen within a pack, every stem behind its head and clipped
 to it, and nine packs (seven, then nine on 2026-12-22) — which waits for the Configurator release after
 1.4.0; V16's sessions are numbered from 135.
+The operator's consultation of 2026-12-24, with Configurator 1.5.0
+released, moved the nine packs and the stems behind their heads into
+session 133, in place of Oval-4-48 alone, put Kite 4-369 first and made
+it the pack a new learner starts on, and left session 134 the *Stem*
+switch.
 Demo 16's form was blank when session 132 read it, so it changed nothing,
 and V16, the release, moved out of this list: it is sessions 135–139
 above, the last of them Release 1.0.0. **Proposed version: 1.0.0,
