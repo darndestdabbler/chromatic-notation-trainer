@@ -2253,3 +2253,10 @@ completed copy over the form in the repository, or say where it was
 saved, before session 132, which reads it and writes its summary under
 this heading.
 
+**The form came back blank (session 132, 2026-12-23).** The form in the
+repository is as session 131 wrote it, its `status` still `"blank"`: no
+test answered, no measurement taken and no closing question answered. So
+it changes nothing in the plan. It approves nothing either: V15's fixes,
+Pluck and Strum apart, and a teacher's program are untried by the operator
+as far as this record goes, and tap to sound, touch to sound and drift are
+still not measured since Demo 10.

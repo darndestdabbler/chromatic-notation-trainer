@@ -404,7 +404,7 @@ Each later slice ends the same way, with a plan session writing the next.
 | V13 The NoteComb | 10 (102–111), then plan session 112 | one command to start the app on the phone (102); thirty real-pitch hexagons in five rows, F♯3–B5, on the pack's staff, struck or pulled, the PitchOct removed; Touch's own range and the songs fitted to it; Kite 4-369 without its ledger; the lines beyond the staff, joined in the score; presentation mode while playing (the operator's consultations of 2026-12-10 to 2026-12-13) | 14: the NoteComb, its modes, the songs and the lines beyond the staff |
 | V14 Demo 14's fixes and the instruments | 11 (113–123), then plan session 124 | the NoteComb's line groups whole, a song its melody alone placed for the most notes on the staff, Pluck while playing, a strum down and up, the buttons simpler, the Metronome heard, the web's decode error, the rhythm graph removed (from Demo 14's feedback); every pull plucking and the piano its sample alone (the operator's report of 2026-12-15); from mock-ups approved first, the top line, the chips line and presentation mode, the settings popup in tabs, stems by the pack and every line equally thick in semitones; then the ukulele and the soprano recorder with their banks, each with JSON, coverage test and a method-book check, each picture laid out for the landscape strip and the portrait screen, and the instrument list of four with Touch (the operator's consultation of 2026-12-14) | 15: the fixes and the screen, then one exercise on the ukulele and on the recorder |
 | V15 Demo 15's fixes and teacher program files | 7 (125–131), then plan session 132 | from mock-ups approved first, the Play Area (the score or bars, a margin and the instrument as one block, centred), the About tab as bullet points and à la carte's first label; the recorder's sound, the piano in Strike and the web's Tape warning (from Demo 15's feedback); Pluck and Strum as modes of their own; an ABC subset read by the core, and a program file in ABC (each tune a series of written music, Bars or Score, with the pass settings) validated by the core, with examples and a guide, a student opening it from a file or a link, as mocked up and approved, progress kept per program on the device (the operator's consultation of 2026-12-18) | 16: the Play Area and the fixes, Pluck and Strum, then a teacher's program opened on the phone and the web |
-| V16 Release | 3 | web export and `app-web-uat`; `eas.json`, icons, store text, TestFlight and Play internal builds (the operator submits); docs, CHANGELOG, `version.json`, packaging rehearsal; release 1.0.0 | — |
+| V16 Release | 5 (135–139, 139 the release) | the web export and its suite `app-web-uat`; the guide, a page per screen with the program files' guide, on the trainer's site; the phone's release build, `eas.json`'s store profiles and the store text (the operator builds and submits); README, CHANGELOG, `version.json`, the web build at the site's address, packaging rehearsal; release 1.0.0 | — |
 
 **Ordering.** V0 → V1 → V2 → session 24 → V3 → V4 → V5 → V6 → V7 → V8,
 each gated by its demo; session 24 starts only after Configurator session
@@ -2197,6 +2197,48 @@ of opening one (129); a program opened from a file or a link (130);
 Demo 16 (131) and V16's plan session (132). V15 is sessions 125–132;
 the release stays V16.
 
+### Demo 16's feedback (2026-12-23, session 132)
+
+Demo 16's form (`docs/planning/feedback/demo-16.form.json`) was still
+blank when session 132 read it: no test, measurement or closing question
+answered. By the session plan's rule it is recorded as blank and changes
+nothing, so V16 is the release's work alone. It approves nothing either:
+V15 goes towards the release untried by the operator, as far as the
+record goes. If the form is filled in later, what it asks is an inserted
+session before the release session.
+
+**Latency and drift:** nothing measured, again, as since Demo 10. Tap to
+sound in *Strike*, touch to sound in *Pluck*, and drift on the phone and
+on the web are still open, and the release does not claim figures for
+them.
+
+**V16's sessions**, after 133 and 134, whose packs and *Stem* switch the
+guide describes:
+
+- the web export and its suite `app-web-uat` (135);
+- the guide, a page per screen with the program files' guide and a
+  privacy page, on the trainer's site (136);
+- the phone's release build and the stores' profiles and text (137);
+- the README, the CHANGELOG, the version, and the web build put at the
+  site's address (138);
+- Release 1.0.0 (139). **Proposed version: 1.0.0, major**, the first
+  public release.
+
+**Set in writing the sessions, for the operator to strike or keep.**
+
+- The app takes the site's own address, as the Coming Soon page promises,
+  and the guide sits beside it at `guide/`, where the About tab's link
+  goes. `packs/` and `programs/` keep their addresses.
+- The guide is written in Markdown and made into pages when the site is
+  published, so `docs/program-files.md` stays the one copy of itself.
+- The web build goes live in session 138, one session before the release,
+  because a release session has no steps; the operator looks at it there
+  before starting 139.
+- The suite's results are its run of record, in place of the brief's
+  `docs/uat-status.md`.
+- The store builds do not hold up 1.0.0. Session 137 prepares them; the
+  operator builds and submits when the accounts exist (*Open points*).
+
 ## Open points for the operator
 
 From the operator's plan, §9 (D12 answered):
@@ -2210,3 +2252,9 @@ From the operator's plan, §9 (D12 answered):
   `notationtrainer.darndestdabbler.org` (the operator, 2026-12-05).
 - Sound-bank licence: answered 2026-12-05 — the built samples ship under
   the soundfont's MIT notice.
+- Store accounts: open, asked by session 132. TestFlight needs a paid
+  Apple Developer account, Play internal testing a Google Play developer
+  account, and EAS Build, which builds for the iPhone without a Mac, an
+  Expo account. The table of artifacts says the operator holds all three;
+  the choice of 2026-11-22 was to have none yet. Session 137 needs none
+  of them to prepare the builds.

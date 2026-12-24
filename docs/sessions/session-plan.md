@@ -4507,6 +4507,154 @@ says.
    and across a restart; a kept choice the pack no longer offers falling
    back; the score redrawn at the chosen place.
 
+### Session 135: The web export and its suite (V16 S1)
+
+Demo 16's form came back blank (session 132), so V16 is the release's
+work alone. It follows sessions 133 and 134, whose nine packs and *Stem*
+switch it tests and the guide describes; if Demo 16's form is filled in
+later, what it asks is an inserted session before the release. This
+session publishes nothing: the web build goes to the site in session 138.
+
+1. Register.
+2. The web export. `npm run export -w apps/trainer` runs `npx expo export
+   --platform web` into `apps/trainer/dist/`, ignored by git. The
+   exported pages carry a title and a description. Whatever the export
+   shows that `npm run web` does not (a sound or a pack that does not
+   load, a page that does not open by its own address) is fixed here and
+   named in the report.
+3. The suite `app-web-uat`: Playwright, a development dependency of
+   `apps/trainer`, on Chromium, over the exported files, served locally as
+   GitHub Pages serves them (`/about` is `about.html`), with no request
+   leaving the machine: a pack or a program asked of the trainer's site is
+   answered from `packages/packs/built/` and `site/programs/`. Its files
+   are `apps/trainer/web-uat/*.spec.ts`, which `app-check`'s jest is told
+   to pass over. `npm run uat -w apps/trainer` exports first and then runs
+   them, so no test starts a build, with a time limit per test and for the
+   whole run; `dabbler.yaml` declares it as a suite covering
+   `apps/trainer/` and `packages/core/src/`, and `README.md` says how to
+   run it, the browser's one-time install included. The flows, in a
+   phone-sized window: the app opens with no error on the console; a pack
+   chosen, and one loaded by its URL; each instrument chosen; an exercise
+   played through Listen and Your turn, then *Got it*; a song opened and
+   its key changed; a teacher's program opened from its link and from a
+   file, and one with a chord in it refused in words; the settings and the
+   progress still there after a reload. The step is proved by `app-web-uat`
+   and `app-check`.
+
+### Session 136: The guide on the trainer's site (V16 S2)
+
+The Coming Soon page stays the site's home until session 138; the guide
+goes live beside it, at
+`https://notationtrainer.darndestdabbler.org/guide/`.
+
+1. Register.
+2. The guide's words, in Markdown under `docs/guide/`, for a student and
+   a teacher who have never seen the trainer, each screen's page with a
+   picture of it taken from the web export (`docs/guide/images/`):
+   `index.md`, what the trainer is, what a chromatic notation is, the
+   first five minutes, and the pages; `practice.md`, the practice screen,
+   Listen and Your turn, the lead-in and the Metronome, songs, *Got it*;
+   `settings.md`, the settings popup tab by tab, by the names on the
+   screen, *Stem* included; `instruments.md`, the four instruments and
+   Touch, its face, its buttons, its rhythm, and *Strike*, *Pluck* and
+   *Strum*; `packs.md`, the nine notation packs, loading one by its URL,
+   and making a notation of one's own in the Chromatic Notation
+   Configurator, described and linked
+   (<https://configurator.darndestdabbler.org/>), since the About tab no
+   longer names it; `privacy.md`, what is kept, on the device only, no
+   account and nothing collected, what is fetched when a pack or a program
+   is opened by its link, and the sound banks' licence notices. Where
+   `instruments.md` describes *Strum*, and where `index.md` leads a
+   teacher to the program files, the guide says that the exercises, the
+   songs and the programs hold no chords yet, so *Strum* is for playing
+   freely; `docs/program-files.md` is brought to say the same if it does
+   not.
+3. The guide's pages. `tools/build-guide.mjs` turns `docs/guide/*.md` and
+   `docs/program-files.md` into HTML pages with one Markdown library
+   (`marked`, a development dependency at the root) and one template, in
+   the site's present style, light and dark, each page with the guide's
+   list of pages; a link to an `.md` file becomes a link to its page.
+   `.github/workflows/pages.yml` runs it into `_site/guide/` and also
+   runs on a change to its sources; the pages themselves are not
+   committed. Tests in `tools/build-guide.test.mjs` (suite `tools-unit`,
+   whose command and cover gain the file): every source has its page,
+   `program-files.html` among them; every link between pages and every
+   picture leads to a file that is there; a missing one is refused by name.
+4. The links to it. The About tab's *Instructions* link opens the guide,
+   and the Series tab's link under **Teacher's program** opens
+   `guide/program-files.html`; the words on the screen are unchanged, so
+   nothing is mocked up. `site/index.html` links the guide, its teachers'
+   part linking the program files' page in place of the file on GitHub.
+   Tests in `__tests__/about.test.tsx` and `__tests__/index.test.tsx`
+   (suite `app-check`): each link's address.
+
+### Session 137: The phone's release build and the stores' text (V16 S3)
+
+The session prepares; the operator builds for the stores and submits. It
+needs no store account, and 1.0.0 does not wait for the stores.
+
+1. Register.
+2. The app's configuration for a release. `apps/trainer/app.json` gains
+   the iPhone's bundle identifier, `org.darndestdabbler.notationtrainer`
+   as on Android, and its declaration that it uses no encryption of its
+   own; the icons and the splash image are checked against what each store
+   asks. `apps/trainer/eas.json` gains a `preview` profile (an Android
+   package to install directly) and a `production` one (the stores'
+   builds, the build number raised by EAS). Its check reads the
+   configuration with `npx expo config`; `app-check` holds.
+3. The release build on the operator's Samsung, built on this machine
+   with no account (`npx expo run:android --variant release`, after the
+   prebuild as Demo 16's *Run it* says): the app starts with no
+   development server and with the network off, an exercise sounds, a
+   program opens from a file, and, with the network on, from a tapped
+   link. What fails is fixed here. The report says what was tried on the
+   phone and by whom; with no phone attached, it says that it was not
+   tried, and the operator tries it before session 139.
+4. `docs/store-release.md`: the store text (the name, the short and the
+   full description, the keywords, the category, and the guide's
+   `privacy.html` as the privacy address), the answers to each store's
+   privacy form, the pictures each asks for and where they are, and the
+   operator's steps in order: the Expo, Apple and Google accounts, `eas
+   build --profile production` for each platform, and `eas submit` to
+   TestFlight and to Play internal testing. The text claims four
+   instruments and Touch and no more, and no latency figure, none having
+   been measured since Demo 10. Its check is that each address and file it
+   names is there.
+
+### Session 138: The documents, the version and the web build live (V16 S4)
+
+The web build becomes public when this session lands, one session before
+the release, because the release session has no steps. The operator opens
+`https://notationtrainer.darndestdabbler.org/` on the phone and on the
+computer, and is content with it, before starting session 139.
+
+1. Register.
+2. The documents and the version. `README.md` drops *A work in progress*
+   and says what 1.0.0 does, with the nine packs, the four instruments and
+   Touch, the site, the guide, a new picture of the practice screen, and
+   chords as the work ahead. `CHANGELOG.md` is written, its first entry
+   1.0.0 with what the trainer does and what it does not do yet: no
+   chords, Touch in portrait only, the store builds in testing or not yet
+   submitted, whichever is so. `version.json`, `apps/trainer/app.json` and
+   the `package.json` files that carry a version say 1.0.0, with
+   `package-lock.json`. The check compares the versions; `app-check` holds.
+3. The web build at the site's address. `.github/workflows/pages.yml`
+   installs with `npm ci`, exports the web build and puts it at the site's
+   root, with `packs/`, `programs/` and `guide/` beside it at the
+   addresses they have, and runs also on a change to `apps/trainer/` or
+   `packages/core/`; the Coming Soon page and its picture are removed, the
+   list of example programs being in the program files' page. The
+   workflow's opening comment is brought up to date. The check assembles
+   the site as the workflow does and finds the app, a pack's manifest, an
+   example program and the guide in it; `app-web-uat` proves the app.
+4. Rehearse the packaging: `dabbler packaging --rehearse`, which packs and
+   pushes nothing, and read the archive's list of files: the source, the
+   guide and the licences in, the process records out, as `.gitattributes`
+   says. The archive leaves out `docs/planning` and `docs/sessions`, so a
+   link to either in a document it carries goes to GitHub.
+
+### Session 139: Release 1.0.0 (release: 1.0.0)
+
 ---
 
 ## Later slices (not yet numbered)
@@ -4632,22 +4780,10 @@ operator's consultation of 2026-12-21 added session 134 after it — the
 stem's place chosen within a pack, every stem behind its head and clipped
 to it, and nine packs (seven, then nine on 2026-12-22) — which waits for the Configurator release after
 1.4.0; V16's sessions are numbered from 135.
-
-**V16 — Release (about 3 sessions, then the release).** Web export and
-suite `app-web-uat` (Playwright over the web export); `eas.json`, icons,
-store text, TestFlight and Play internal builds (the session prepares, the
-operator submits); README, a guide page per screen, CHANGELOG and
-`version.json` set to 1.0.0. The guide says, where it describes Touch's
-modes and where it describes program files, that nothing written holds a
-chord yet, so *Strum* is for playing freely (the operator, 2026-12-18).
-The web link: the operator's word
-(2026-12-03) is that the trainer will be live on GitHub, as the
-Configurator is on GitHub Pages; its address is
-`notationtrainer.darndestdabbler.org` (the operator, 2026-12-05), which
-shows session 63's Coming Soon page until the web export deploys there.
-Then the release session, headed `Release 1.0.0 (release: 1.0.0)` with no
-steps. **Proposed version: 1.0.0, major** — the first public release; no
-release comes before it.
+Demo 16's form was blank when session 132 read it, so it changed nothing,
+and V16, the release, moved out of this list: it is sessions 135–139
+above, the last of them Release 1.0.0. **Proposed version: 1.0.0,
+major**, the first public release; no release comes before it.
 
 **After 1.0 — Chords (not yet sized).** The operator, 2026-12-18:
 alternative notations are judged partly by how chords look, the same
