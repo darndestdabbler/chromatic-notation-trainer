@@ -1224,6 +1224,14 @@
       "dateTime": "2026-12-23T20:57:18.637000-05:00",
       "task": "Write V16's sessions. Demo 16's form (docs/planning/feedback/demo-16.form.json) is blank: its status is \"blank\" and no field holds a value, so it is recorded as blank and changes nothing. This session records that under Demo 16's heading in feedback.md and in solution-plan.md, with latency and drift again not measured, and appends the release's numbered sessions to session-plan.md from 135, each of at most three work steps with every test run named by its suite, ending with the session headed Release 1.0.0 (release: 1.0.0) with no steps, and moves V16 out of Later slices. It writes the plan and nothing else: no code, no site page, no test.",
       "releasable": false
+    },
+    {
+      "kind": "rollback",
+      "sessionNumber": 133,
+      "through": 133,
+      "dateTime": "2026-12-24T03:52:06.316000-05:00",
+      "reason": "Rollback to Start of This Session from the Work Explorer",
+      "by": "operator"
     }
   ]
 }

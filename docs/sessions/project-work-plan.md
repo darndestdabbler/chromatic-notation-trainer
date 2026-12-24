@@ -1061,3 +1061,9 @@ Write Demo 16 (V15 S7). docs/planning/feedback.md gains a dated '## Demo 16 (202
 **Releasable: no.**
 
 Write V16's sessions. Demo 16's form (docs/planning/feedback/demo-16.form.json) is blank: its status is "blank" and no field holds a value, so it is recorded as blank and changes nothing. This session records that under Demo 16's heading in feedback.md and in solution-plan.md, with latency and drift again not measured, and appends the release's numbered sessions to session-plan.md from 135, each of at most three work steps with every test run named by its suite, ending with the session headed Release 1.0.0 (release: 1.0.0) with no steps, and moves V16 out of Later slices. It writes the plan and nothing else: no code, no site page, no test.
+
+### Session 133 — Oval-4-48, the fifth pack, and stems behind the noteheads (from the operator's consultation)
+
+**Rolled back:**
+
+- 2026-12-24 — session 133 — Rollback to Start of This Session from the Work Explorer (operator)
