@@ -1,0 +1,15 @@
+{
+  "packVersion": 1,
+  "id": "oval-2-3579",
+  "name": "Oval-2-3579",
+  "description": "Tilted ovals 2.13 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, staff lines at 3, 5, 7 and 9 semitones.",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "https://notationtrainer.darndestdabbler.org/packs/oval-2-3579/",
+  "config": "oval-2-3579-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "oval-2-3579-from-configurator.ly",
+  "built": {
+    "configurator": "1.5.0"
+  }
+}
