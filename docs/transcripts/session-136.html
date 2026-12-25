@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 136 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 136 transcript</h1>
+<p class="stamp">Rendered 2026-12-25T14:42:59.051Z by dabbler-ai-router 3.48.0 at 724b3bca388cc77c315360393ac70410a8902170.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-25T08:47:53.049-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 136: The guide on the trainer's site (V16 S2)</h3>
+<p>The Coming Soon page stays the site's home until session 138; the guide goes live beside it, at <code>https://notationtrainer.darndestdabbler.org/guide/</code>.</p>
+<ol><li>Register.</li><li>The guide's words, in Markdown under <code>docs/guide/</code>, for a student and a teacher who have never seen the trainer, each screen's page with a picture of it taken from the web export (<code>docs/guide/images/</code>): <code>index.md</code>, what the trainer is, what a chromatic notation is, the first five minutes, and the pages; <code>practice.md</code>, the practice screen, Listen and Your turn, the lead-in and the Metronome, songs, *Got it*; <code>settings.md</code>, the settings popup tab by tab, by the names on the screen, *Stem* included; <code>instruments.md</code>, the four instruments and Touch, its face, its buttons, its rhythm, and *Strike*, *Pluck* and *Strum*; <code>packs.md</code>, the nine notation packs, loading one by its URL, and making a notation of one's own in the Chromatic Notation Configurator, described and linked (&lt;https://configurator.darndestdabbler.org/&gt;), since the About tab no longer names it; <code>privacy.md</code>, what is kept, on the device only, no account and nothing collected, what is fetched when a pack or a program is opened by its link, and the sound banks' licence notices. Where <code>instruments.md</code> describes *Strum*, and where <code>index.md</code> leads a teacher to the program files, the guide says that the exercises, the songs and the programs hold no chords yet, so *Strum* is for playing freely; <code>docs/program-files.md</code> is brought to say the same if it does not.</li><li>The guide's pages. <code>tools/build-guide.mjs</code> turns <code>docs/guide/*.md</code> and <code>docs/program-files.md</code> into HTML pages with one Markdown library (<code>marked</code>, a development dependency at the root) and one template, in the site's present style, light and dark, each page with the guide's list of pages; a link to an <code>.md</code> file becomes a link to its page. <code>.github/workflows/pages.yml</code> runs it into <code>_site/guide/</code> and also runs on a change to its sources; the pages themselves are not committed. Tests in <code>tools/build-guide.test.mjs</code> (suite <code>tools-unit</code>, whose command and cover gain the file): every source has its page, <code>program-files.html</code> among them; every link between pages and every picture leads to a file that is there; a missing one is refused by name.</li><li>The links to it. The About tab's *Instructions* link opens the guide, and the Series tab's link under <strong>Teacher's program</strong> opens <code>guide/program-files.html</code>; the words on the screen are unchanged, so nothing is mocked up. <code>site/index.html</code> links the guide, its teachers' part linking the program files' page in place of the file on GitHub. Tests in <code>__tests__/about.test.tsx</code> and <code>__tests__/index.test.tsx</code> (suite <code>app-check</code>): each link's address.</li></ol>
+<h2>Work Plan</h2>
+<p>Write the trainer's guide for a student and a teacher who have never seen it, as Markdown in docs/guide/ (index, practice, settings, instruments, packs, privacy) with pictures taken from the web export; build it and docs/program-files.md into HTML pages with tools/build-guide.mjs (marked, one template in the site's present style, light and dark), tested in tools/build-guide.test.mjs under the suite tools-unit; have .github/workflows/pages.yml publish the pages at https://notationtrainer.darndestdabbler.org/guide/ beside the Coming Soon page; and lead the About tab's Instructions link, the Series tab's Teacher's program link and site/index.html to it.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/c73c6280daaaa15c204512cbbb5eda91b0bbfdb0"><code>c73c6280daaaa15c204512cbbb5eda91b0bbfdb0</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Guide pictures</td><td><p>Take a picture of each screen the guide describes from the web export, in a phone-sized window, into docs/guide/images/, and look at each one. No script is kept.</p></td><td><span class="mono">docs/guide/images/count-in.png</span><br><span class="mono">docs/guide/images/mandolin.png</span><br><span class="mono">docs/guide/images/pack-heart-4-369.png</span><br><span class="mono">docs/guide/images/pack-kite-4-369.png</span><br><span class="mono">docs/guide/images/pack-oval-2-3579.png</span><br><span class="mono">docs/guide/images/pack-oval-3-3579.png</span><br><span class="mono">docs/guide/images/pack-oval-3-369.png</span><br><span class="mono">docs/guide/images/pack-oval-3-48.png</span><br><span class="mono">docs/guide/images/pack-oval-4-369.png</span><br><span class="mono">docs/guide/images/pack-oval-4-48.png</span><br><span class="mono">docs/guide/images/pack-para-3-3579.png</span><br><span class="mono">docs/guide/images/packs.png</span><br><span class="mono">docs/guide/images/piano.png</span><br><span class="mono">docs/guide/images/places.png</span><br><span class="mono">docs/guide/images/playing.png</span><br><span class="mono">docs/guide/images/practice.png</span><br><span class="mono">docs/guide/images/recorder.png</span><br><span class="mono">docs/guide/images/scale-card.png</span><br><span class="mono">docs/guide/images/settings-a-la-carte.png</span><br><span class="mono">docs/guide/images/settings-about.png</span><br><span class="mono">docs/guide/images/settings-general.png</span><br><span class="mono">docs/guide/images/settings-program.png</span><br><span class="mono">docs/guide/images/settings-progress.png</span><br><span class="mono">docs/guide/images/settings-series.png</span><br><span class="mono">docs/guide/images/settings-touch.png</span><br><span class="mono">docs/guide/images/song.png</span><br><span class="mono">docs/guide/images/touch-heads.png</span><br><span class="mono">docs/guide/images/touch-letters.png</span><br><span class="mono">docs/guide/images/touch.png</span><br><span class="mono">docs/guide/images/ukulele.png</span></td><td>done</td></tr>
+<tr><td>Guide words</td><td><p>Write docs/guide/index.md, practice.md, settings.md, instruments.md, packs.md and privacy.md as the session plan lists their contents, each screen's page with its pictures, using the names on the screen and checked against the app's source. The guide says that the exercises, songs and programs hold no chords yet, so Strum is for playing freely; confirm docs/program-files.md says the same.</p></td><td><span class="mono">docs/guide/index.md</span><br><span class="mono">docs/guide/instruments.md</span><br><span class="mono">docs/guide/packs.md</span><br><span class="mono">docs/guide/practice.md</span><br><span class="mono">docs/guide/privacy.md</span><br><span class="mono">docs/guide/settings.md</span></td><td>done</td></tr>
+<tr><td>Guide pages</td><td><p>Add marked as a root development dependency and write tools/build-guide.mjs: docs/guide/*.md and docs/program-files.md into HTML pages with one template in the site's style, light and dark, each with the list of pages, .md links turned into links to pages, and a missing page or picture refused by name. Test it in tools/build-guide.test.mjs, add that file to the suite tools-unit's command and covers in dabbler.yaml and to README.md's account of the suite, and look at the built pages in a browser, light and dark, narrow and wide.</p></td><td><span class="mono">README.md</span><br><span class="mono">dabbler.yaml</span><br><span class="mono">package-lock.json</span><br><span class="mono">package.json</span><br><span class="mono">tools/build-guide.mjs</span><br><span class="mono">tools/build-guide.test.mjs</span></td><td>done</td></tr>
+<tr><td>Publish guide</td><td><p>Have .github/workflows/pages.yml install marked and build the guide into _site/guide/, and run also on a change to the guide's sources, its pictures, the builder or the lock file; bring its opening comment up to date.</p></td><td><span class="mono">.github/workflows/pages.yml</span></td><td>done</td></tr>
+<tr><td>Guide links</td><td><p>Open the guide from the About tab's Instructions link and guide/program-files.html from the Series tab's link under Teacher's program, the words on the screen unchanged; link the guide from site/index.html, its teachers' part linking the program files' page in place of the file on GitHub. Test each link's address in __tests__/about.test.tsx and __tests__/index.test.tsx.</p></td><td><span class="mono">apps/trainer/__tests__/about.test.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/about.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">site/index.html</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[13:47:53]</span> <span class="muted">run-started</span> session=136 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[13:47:54]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[13:48:37]</span> <span class="muted">run-resumed</span> session=136 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[13:48:37]</span> <span class="muted">answer-taken</span> seq=1 steps=5</div>
+<div class="line"><span class="at">[13:48:37]</span> <span class="muted">plan-accepted</span> steps=[&quot;guide-pictures&quot;,&quot;guide-words&quot;,&quot;guide-pages&quot;,&quot;publish-guide&quot;,&quot;guide-links&quot;]</div>
+<div class="line"><span class="at">[13:48:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[13:48:42]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=guide-pictures</div>
+<div class="line"><span class="at">[13:54:07]</span> <span class="muted">run-resumed</span> session=136 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:54:07]</span> <span class="muted">answer-taken</span> seq=2 step=guide-pictures status=done notes=30 pictures taken from the web export into docs/guide/images: the practice screen, its passes, each settings tab, the instruments, Touch's faces, the pack screen and the nine packs; each looked at</div>
+<div class="line"><span class="at">[13:54:14]</span> <span class="muted">report-accepted</span> seq=2 step=guide-pictures files=[&quot;docs/guide/images/count-in.png&quot;,&quot;docs/guide/images/mandolin.png&quot;,&quot;docs/guide/images/pack-heart-4-369.png&quot;,&quot;docs/guide/images/pack-kite-4-369.png&quot;,&quot;docs/guide/images/pack-oval-2-3579.png&quot;,&quot;docs/guide/images/pack-oval-3-3579.png&quot;,&quot;docs/guide/images/pack-oval-3-369.png&quot;,&quot;docs/guide/images/pack-oval-3-48.png&quot;,&quot;docs/guide/images/pack-oval-4-369.png&quot;,&quot;docs/guide/images/pack-oval-4-48.png&quot;,&quot;docs/guide/images/pack-para-3-3579.png&quot;,&quot;docs/guide/images/packs.png&quot;,&quot;docs/guide/images/piano.png&quot;,&quot;docs/guide/images/places.png&quot;,&quot;docs/guide/images/playing.png&quot;,&quot;docs/guide/images/practice.png&quot;,&quot;docs/guide/images/recorder.png&quot;,&quot;docs/guide/images/scale-card.png&quot;,&quot;docs/guide/images/settings-a-la-carte.png&quot;,&quot;docs/guide/images/settings-about.png&quot;,&quot;docs/guide/images/settings-general.png&quot;,&quot;docs/guide/images/settings-program.png&quot;,&quot;docs/guide/images/settings-progress.png&quot;,&quot;docs/guide/images/settings-series.png&quot;,&quot;docs/guide/images/settings-touch.png&quot;,&quot;docs/guide/images/song.png&quot;,&quot;docs/guide/images/touch-heads.png&quot;,&quot;docs/guide/images/touch-letters.png&quot;,&quot;docs/guide/images/touch.png&quot;,&quot;docs/guide/images/ukulele.png&quot;] notes=30 pictures taken from the web export into docs/guide/images: the practice screen, its passes, each settings tab, the instruments, Touch's faces, the pack screen and the nine packs; each looked at</div>
+<div class="line"><span class="at">[13:54:14]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=guide-words</div>
+<div class="line"><span class="at">[13:57:27]</span> <span class="muted">run-resumed</span> session=136 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:57:27]</span> <span class="muted">answer-taken</span> seq=3 step=guide-words status=done notes=Six pages written in docs/guide, checked against the app's source; the manifest example in packs.md read by the core's loadManifest; docs/program-files.md already says programs hold no chords and Strum is for playing freely, so it is unchanged</div>
+<div class="line"><span class="at">[13:57:30]</span> <span class="muted">report-accepted</span> seq=3 step=guide-words files=[&quot;docs/guide/index.md&quot;,&quot;docs/guide/instruments.md&quot;,&quot;docs/guide/packs.md&quot;,&quot;docs/guide/practice.md&quot;,&quot;docs/guide/privacy.md&quot;,&quot;docs/guide/settings.md&quot;] notes=Six pages written in docs/guide, checked against the app's source; the manifest example in packs.md read by the core's loadManifest; docs/program-files.md already says programs hold no chords and Strum is for playing freely, so it is unchanged</div>
+<div class="line"><span class="at">[13:57:30]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=guide-pages</div>
+<div class="line"><span class="at">[13:59:44]</span> <span class="muted">run-resumed</span> session=136 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:59:44]</span> <span class="muted">answer-taken</span> seq=4 step=guide-pages status=done notes=tools/build-guide.mjs builds the seven pages with marked; its five tests join tools-unit; dabbler.yaml and README.md updated; pages looked at in Chromium, light and dark, 412 and 1100 wide</div>
+<div class="line"><span class="at">[13:59:45]</span> <span class="muted">report-accepted</span> seq=4 step=guide-pages files=[&quot;README.md&quot;,&quot;dabbler.yaml&quot;,&quot;package-lock.json&quot;,&quot;package.json&quot;,&quot;tools/build-guide.mjs&quot;,&quot;tools/build-guide.test.mjs&quot;] notes=tools/build-guide.mjs builds the seven pages with marked; its five tests join tools-unit; dabbler.yaml and README.md updated; pages looked at in Chromium, light and dark, 412 and 1100 wide</div>
+<div class="line"><span class="at">[13:59:45]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=publish-guide</div>
+<div class="line"><span class="at">[14:00:18]</span> <span class="muted">run-resumed</span> session=136 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:00:18]</span> <span class="muted">answer-taken</span> seq=5 step=publish-guide status=done notes=pages.yml installs the root's one dependency and builds the guide into _site/guide; the install and the assembly run here with the same commands, on Windows; the workflow itself first runs at the push</div>
+<div class="line"><span class="at">[14:00:21]</span> <span class="muted">report-accepted</span> seq=5 step=publish-guide files=[&quot;.github/workflows/pages.yml&quot;] notes=pages.yml installs the root's one dependency and builds the guide into _site/guide; the install and the assembly run here with the same commands, on Windows; the workflow itself first runs at the push</div>
+<div class="line"><span class="at">[14:00:21]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=guide-links</div>
+<div class="line"><span class="at">[14:01:58]</span> <span class="muted">run-resumed</span> session=136 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:01:58]</span> <span class="muted">answer-taken</span> seq=6 step=guide-links status=done notes=About's Instructions opens guide/, both links of Teacher's program (the tab's and a refused program's) open guide/program-files.html, words unchanged; site/index.html links both; each address tested by a press</div>
+<div class="line"><span class="at">[14:02:04]</span> <span class="muted">report-accepted</span> seq=6 step=guide-links files=[&quot;apps/trainer/__tests__/about.test.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/about.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;site/index.html&quot;] notes=About's Instructions opens guide/, both links of Teacher's program (the tab's and a refused program's) open guide/program-files.html, words unchanged; site/index.html links both; each address tested by a press</div>
+<div class="line"><span class="at">[14:02:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[14:02:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[14:02:09]</span> <span class="muted">job-started</span> name=verification pid=9716 log=.dabbler/runs/s136/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:04:16]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:04:16]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[14:04:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[14:04:29]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[14:04:31]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=66768 log=.dabbler/runs/s136/driver/jobs/run-of-record-core-unit.log usual=0:20</div>
+<div class="line"><span class="at">[14:05:07]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[14:05:09]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[14:05:11]</span> <span class="muted">job-started</span> name=run of record: app-check pid=42052 log=.dabbler/runs/s136/driver/jobs/run-of-record-app-check.log usual=1:54</div>
+<div class="line"><span class="at">[14:07:27]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[14:07:33]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[14:07:34]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=45324 log=.dabbler/runs/s136/driver/jobs/run-of-record-app-web-uat.log usual=0:29</div>
+<div class="line"><span class="at">[14:08:50]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[14:08:52]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[14:08:53]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=32548 log=.dabbler/runs/s136/driver/jobs/run-of-record-core-oracle.log usual=9:09</div>
+<div class="line"><span class="at">[14:29:39]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="bad">1</span> log=.dabbler/runs/s136/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[14:29:39]</span> <span class="muted">tests-failed</span> command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[14:29:39]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=fix-run-of-record</div>
+<div class="line"><span class="at">[14:30:48]</span> <span class="muted">run-resumed</span> session=136 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[14:30:48]</span> <span class="muted">answer-taken</span> seq=7 step=fix-run-of-record status=done notes=No change: a transient crash of one lilypond 2.24.2 process (dead after 0.5 s with no output); the same engraving, tried again by the next test of the same run, succeeded, the case passed three times over just now, and this session changes nothing the suite covers</div>
+<div class="line"><span class="at">[14:30:51]</span> <span class="muted">report-accepted</span> seq=7 step=fix-run-of-record files=[] notes=No change: a transient crash of one lilypond 2.24.2 process (dead after 0.5 s with no output); the same engraving, tried again by the next test of the same run, succeeded, the case passed three times over just now, and this session changes nothing the suite covers</div>
+<div class="line"><span class="at">[14:30:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[14:30:58]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-25T09:05:07.093000-05:00</div>
+<div class="line"><span class="at">[14:31:02]</span> <span class="muted">run-of-record-standing</span> suite=app-check reason=fresh, green, recorded 2026-12-25T09:07:27.187000-05:00</div>
+<div class="line"><span class="at">[14:31:05]</span> <span class="muted">run-of-record-standing</span> suite=app-web-uat reason=fresh, green, recorded 2026-12-25T09:08:50.358000-05:00</div>
+<div class="line"><span class="at">[14:31:06]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[14:31:07]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=25840 log=.dabbler/runs/s136/driver/jobs/run-of-record-core-oracle.log usual=9:09</div>
+<div class="line"><span class="at">[14:41:48]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[14:41:49]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[14:41:50]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=18732 log=.dabbler/runs/s136/driver/jobs/run-of-record-packs-build.log usual=0:23</div>
+<div class="line"><span class="at">[14:42:05]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[14:42:06]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs tools/build-guide.test.mjs</div>
+<div class="line"><span class="at">[14:42:07]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=26880 log=.dabbler/runs/s136/driver/jobs/run-of-record-tools-unit.log usual=0:05</div>
+<div class="line"><span class="at">[14:42:13]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[14:42:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[14:42:24]</span> <span class="muted">committing</span> subject=Session 136: The guide on the trainer's site (V16 S2)</div>
+<div class="line"><span class="at">[14:42:27]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[14:42:34]</span> <span class="muted">landed</span> commit=c73c6280daaaa15c204512cbbb5eda91b0bbfdb0</div>
+<div class="line"><span class="at">[14:42:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[14:42:35]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[14:42:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[14:42:36]</span> <span class="muted">job-started</span> name=close pid=66300 log=.dabbler/runs/s136/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:42:59]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s136/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:42:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[14:42:59]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>28s</td><td>454</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>120s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>70s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="bad">failed</span></td><td>1239s</td><td></td><td></td><td></td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>637s</td><td>2569</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>12s</td><td>29</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>12</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs tools/build-guide.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
