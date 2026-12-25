@@ -1,4 +1,5 @@
 {
   "dabbler.reviewerModel": "gemini-4-argon",
-  "dabbler.auxiliaryModel": "gpt-6.2-sol"
+  "dabbler.auxiliaryModel": "gpt-6.2-sol",
+  "dabbler.reviewerTransport": "copilot-cli"
 }
