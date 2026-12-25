@@ -1232,6 +1232,13 @@
       "dateTime": "2026-12-24T03:52:06.316000-05:00",
       "reason": "Rollback to Start of This Session from the Work Explorer",
       "by": "operator"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 133,
+      "dateTime": "2026-12-25T05:42:40.482000-05:00",
+      "task": "Build the nine reference packs from Configurator 1.5.0 and draw every stem behind its notehead. The core reads each shape's second set of stem anchors (anchorsPlace, otherAnchors), says whether the stem's place can be chosen and lays a scene out at the place asked for; its SVG draws each stem before its head or cluster, clipped to the outside of the heads' outlines, and fills a hollow head with the colour of the surface it is drawn on, white by default. packages/packs builds nine packs in the operator's order, the core's fixtures take them with the release's lines-beyond-the-staff.json, the oracle holds the five new packs to their LilyPond engravings and one oval at its other place, and the app bundles and offers the nine, a new learner starting on Kite 4-369. The Stem switch on the screen is session 134's.",
+      "releasable": false
     }
   ]
 }

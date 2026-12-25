@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { PACKS } from "../packs.ts";
 import {
   loadNotation,
   majorKey,
@@ -165,7 +166,6 @@ test("songIn with no staff moves the melody least: unmoved in its own key when i
 /** The NoteComb's range, F#3 to B5: NOTE_COMB_LOWEST and the 29 semitones above it. */
 const COMB = { lowest: NOTE_COMB_LOWEST, highest: NOTE_COMB_LOWEST + 29 };
 
-const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
 /** Each bundled pack's staff span, by id. */
 const SPANS = PACKS.map((id) => ({
   id,

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadManifest, NotationError, packLoader, PackError, type Fetch } from "../../src/index.ts";
+import { PACKS } from "../packs.ts";
 
 const packDir = join(import.meta.dirname, "..", "..", "fixtures", "packs", "kite-4-369");
 const PACK_URL = "https://example.test/packs/kite-4-369/";
@@ -53,7 +54,7 @@ test("loadManifest reads the Kite fixture's manifest", () => {
   assert.equal(m.name, "Kite 4-369");
   assert.equal(m.config, "kite-4-369-config.json");
   assert.equal(m.lilypondInclude, "kite-4-369-from-configurator.ly");
-  assert.equal(m.built.configurator, "1.3.0");
+  assert.equal(m.built.configurator, "1.5.0");
   assert.equal(m.printables, undefined);
 });
 
@@ -94,7 +95,7 @@ test("packLoader loads the Kite pack from its PACK_URL", async () => {
   assert.deepEqual(calls, [`${PACK_URL}manifest.json`, `${PACK_URL}kite-4-369-config.json`]);
 });
 
-test("packLoader loads the four bundled packs, each with its staff and head height", async () => {
+test("packLoader loads the nine bundled packs, each with its staff and head height", async () => {
   const packs = join(import.meta.dirname, "..", "..", "fixtures", "packs");
   // Serves the fixture pack directories under https://example.test/packs/.
   const fetch: Fetch = async (url) => {
@@ -110,10 +111,16 @@ test("packLoader loads the four bundled packs, each with its staff and head heig
   const load = packLoader(fetch);
   const expected = [
     { id: "kite-4-369", staff: [3, 6, 9], height: 4 },
-    { id: "oval-4-369", staff: [3, 6, 9], height: 4 },
-    { id: "oval-3-3579", staff: [3, 5, 7, 9], height: 3 },
-    { id: "oval-3-48", staff: [4, 8], height: 3 },
+    { id: "oval-4-369", staff: [3, 6, 9], height: 4.2533 },
+    { id: "oval-3-369", staff: [3, 6, 9], height: 3.19 },
+    { id: "oval-2-3579", staff: [3, 5, 7, 9], height: 2.1267 },
+    { id: "oval-3-3579", staff: [3, 5, 7, 9], height: 3.19 },
+    { id: "oval-3-48", staff: [4, 8], height: 3.19 },
+    { id: "oval-4-48", staff: [4, 8], height: 4.2533 },
+    { id: "heart-4-369", staff: [3, 6, 9], height: 4 },
+    { id: "para-3-3579", staff: [3, 5, 7, 9], height: 3 },
   ];
+  assert.deepEqual(expected.map((e) => e.id), PACKS);
   for (const { id, staff, height } of expected) {
     const pack = await load(`https://example.test/packs/${id}/`);
     assert.equal(pack.manifest.id, id);
@@ -121,6 +128,7 @@ test("packLoader loads the four bundled packs, each with its staff and head heig
     const shapes = Object.values(pack.notation.shapes);
     assert.ok(shapes.length > 0, id);
     assert.ok(shapes.every((s) => s.semitoneHeight === height), id);
+    assert.deepEqual(pack.notation.stems, { own: "middle", choosable: true }, id);
   }
 });
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadManifest, loadNotation } from "@cnt/core";
 
@@ -11,14 +11,23 @@ const bundled = join(import.meta.dirname, "..", "..", "core", "fixtures", "packs
 const lf = (text) => text.replace(/\r\n/g, "\n");
 const read = (dir, id, name) => lf(readFileSync(join(dir, id, name), "utf8"));
 
+test("nine notations are built, in the operator's order", () => {
+  assert.deepEqual(
+    NOTATIONS.map((n) => n.name),
+    ["Kite 4-369", "Oval-4-369", "Oval-3-369", "Oval-2-3579", "Oval-3-3579", "Oval-3-48", "Oval-4-48", "Heart-4-369", "Para-3-3579"],
+  );
+  assert.deepEqual(readdirSync(BUILT).sort(), NOTATIONS.map((n) => n.id).sort());
+});
+
 for (const { id } of NOTATIONS) {
   test(`the built ${id} pack loads, naming the files beside it`, () => {
     const manifest = loadManifest(JSON.parse(read(BUILT, id, "manifest.json")));
     assert.equal(manifest.id, id);
-    assert.deepEqual(manifest.built, { configurator: "1.3.0" });
+    assert.deepEqual(manifest.built, { configurator: "1.5.0" });
     assert.ok(existsSync(join(BUILT, id, manifest.lilypondInclude)), manifest.lilypondInclude);
     const notation = loadNotation(JSON.parse(read(BUILT, id, manifest.config)));
     assert.ok(notation.staff, "a staff");
+    assert.deepEqual(notation.stems, { own: "middle", choosable: true });
   });
 
   test(`the built ${id} pack's homepage is its place on the trainer's site`, () => {
@@ -40,5 +49,5 @@ for (const { id } of NOTATIONS) {
 }
 
 test("a release missing a notation is refused, naming it and the release", () => {
-  assert.throws(() => buildPacks(configurator, "v1.1.0"), /Configurator v1\.1\.0 has no oval-4-369 notation/);
+  assert.throws(() => buildPacks(configurator, "v1.4.0"), /Configurator v1\.4\.0 has no oval-3-369 notation/);
 });

@@ -18,14 +18,19 @@
 // notehead, so each of its heads is compared with that one. It runs for Kite
 // 4-369, for Oval-3-3579, whose heads the engine places by their pitch point,
 // not their centre, and for Oval-4-369, which also takes the key lesson's
-// phrases (its scale in C and its tune in C and G). A Kite half and whole
-// note's heads are compared across, as offsets from the first head in head
-// widths.
+// phrases (its scale in C and its tune in C and G); the five packs added in
+// session 133 take the first three phrases, which hold every pitch class,
+// every rhythm and the lines beyond the staff. A Kite half and whole note's
+// heads are compared across, as offsets from the first head in head widths.
+//
+// Each note's stem is compared across too, from its heads' left edge in their
+// width, at the pack's own place, the middle, and in Oval-3-369 at its other
+// place, the side, which the engine is told with cnb:stem-place.
 //
 // The continued lines beyond the staff too, on every phrase, and on a passage
 // beyond the staff (beamed eighths rising through the next line group above
 // the staff and falling through it below, with a rest and a bar line inside
-// the runs) compared for all three packs and, for this passage only,
+// the runs) compared for every pack, for this passage only in
 // Oval-3-48: the engine's lines (engine 1.11.0's "continued-line" elements)
 // against the scene's continuedRuns, as many at each height, each at the
 // run's height within TOLERANCE, and each end's reach past its run's first or
@@ -34,9 +39,9 @@
 // not absolutely.
 //
 // The preamble too, against the scene drawn with `signature: true`: where
-// the pack enables the clef (Oval-3-3579's dozenal clef, on every phrase),
+// the pack enables the clef (every pack's dozenal clef, on every phrase),
 // its digits' left edges, baselines and sizes; and where it enables the key
-// signature (Oval-4-369's, on every phrase, each in its own key), each
+// signature (every pack's, on every phrase, each in its own key), each
 // head's colour, hollowness, centre on the staff and place across in head
 // widths, and the separator's colour, ends and place across. Needs
 // LilyPond, the engine checkout and Python (see tools/oracle.mjs); suite
@@ -62,6 +67,7 @@ import {
   songs,
   type Notation,
   type Phrase,
+  type StemPlace,
 } from "../src/index.ts";
 import { engraving, oracle } from "../../../tools/oracle.mjs";
 
@@ -77,6 +83,7 @@ interface EngravedHead {
   width: number;
   left: number;
   right: number;
+  stem: number | null;
 }
 
 /** A continued line the engine engraves: its centre on the staff and its ends across, in staff spaces. */
@@ -96,6 +103,10 @@ interface EngravedKeySignature {
 }
 
 const PACKS = ["kite-4-369", "oval-3-3579", "oval-4-369"];
+/** The packs compared on the first three phrases alone (NEW_PACK_PHRASES). */
+const NEW_PACKS = ["oval-3-369", "oval-2-3579", "oval-4-48", "heart-4-369", "para-3-3579"];
+/** The new pack compared with its stems at its other place too. */
+const OTHER_PLACE_PACK = "oval-3-369";
 const SEED = 13;
 const RANGE = { lowest: 48, highest: 72 };
 /** How far, in semitones, an engraved head may sit from the scene's. */
@@ -117,6 +128,8 @@ const CLEF_SIZE_TOLERANCE = 0.001;
  * head's drawn outline against its glyph's box lie between them.
  */
 const END_TOLERANCE = 0.02;
+/** How far, in its note's heads' widths, a stem's centre line may be from the scene's: the SVG's places and the outline's, as END_TOLERANCE. */
+const STEM_TOLERANCE = 0.02;
 
 const VERSIONS = [
   { version: "2.24.2", lilypond: "lilypond", from: "the lilypond on PATH" },
@@ -170,6 +183,9 @@ const PHRASES: { name: string; phrase: Phrase }[] = [
   })),
 ];
 
+/** The passage beyond the staff, the chromatic sequence and every rhythm. */
+const NEW_PACK_PHRASES = PHRASES.slice(0, 3);
+
 // Each series of the example programs (site/programs, curriculum/program.ts) on the piano, its groups joined
 // again, but for one drawn above already: the songs' series are their melodies as written.
 const PROGRAMS = join(import.meta.dirname, "..", "..", "..", "site", "programs");
@@ -198,20 +214,20 @@ const KEY_SIGNATURE_PHRASES: { name: string; phrase: Phrase }[] = (() => {
   ];
 })();
 
-for (const id of PACKS) {
+for (const id of PACKS) comparePack(id, id === KEY_SIGNATURE_PACK ? [...PHRASES, ...KEY_SIGNATURE_PHRASES] : PHRASES);
+for (const id of NEW_PACKS) comparePack(id, NEW_PACK_PHRASES);
+comparePack(OTHER_PLACE_PACK, NEW_PACK_PHRASES, "side");
+
+// Oval-3-48 on the passage beyond the staff alone: its lines beyond the staff, beside its gap ledgers.
+comparePack("oval-3-48", [BEYOND]);
+
+/** Each phrase's scene for this pack against the engine, its stems at the pack's own place or at `stemPlace`. */
+function comparePack(id: string, phrases: { name: string; phrase: Phrase }[], stemPlace?: StemPlace): void {
   const pack = join(import.meta.dirname, "..", "fixtures", "packs", id);
   const manifest = JSON.parse(readFileSync(join(pack, "manifest.json"), "utf8"));
   const notation = loadNotation(JSON.parse(readFileSync(join(pack, manifest.config), "utf8")));
-  const phrases = id === KEY_SIGNATURE_PACK ? [...PHRASES, ...KEY_SIGNATURE_PHRASES] : PHRASES;
-  for (const { name, phrase } of phrases) comparePhrase(pack, manifest.name, notation, name, phrase);
-}
-
-// Oval-3-48 on the passage beyond the staff alone: its lines beyond the staff, beside its gap ledgers.
-{
-  const pack = join(import.meta.dirname, "..", "fixtures", "packs", "oval-3-48");
-  const manifest = JSON.parse(readFileSync(join(pack, "manifest.json"), "utf8"));
-  const notation = loadNotation(JSON.parse(readFileSync(join(pack, manifest.config), "utf8")));
-  comparePhrase(pack, manifest.name, notation, BEYOND.name, BEYOND.phrase);
+  const packName = stemPlace ? `${manifest.name}, stems at the ${stemPlace}` : manifest.name;
+  for (const { name, phrase } of phrases) comparePhrase(pack, packName, notation, name, phrase, stemPlace);
 }
 
 /** A head's width in semitones, as the scene sizes it. */
@@ -221,8 +237,8 @@ function headWidth(notation: Notation, shapeId: string): number {
 }
 
 /** The phrase's scene for this pack against the engine on each LilyPond version. */
-function comparePhrase(pack: string, packName: string, notation: Notation, name: string, phrase: Phrase): void {
-  const [line, ...more] = phraseScene(notation, phrase, Number.MAX_SAFE_INTEGER).lines;
+function comparePhrase(pack: string, packName: string, notation: Notation, name: string, phrase: Phrase, stemPlace?: StemPlace): void {
+  const [line, ...more] = phraseScene(notation, phrase, Number.MAX_SAFE_INTEGER, 1, { stemPlace }).lines;
   const [signed] = phraseScene(notation, phrase, Number.MAX_SAFE_INTEGER, 1, { signature: true }).lines;
   const lowest = Math.min(...line.staffLines);
   const highest = Math.max(...line.staffLines);
@@ -256,7 +272,7 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
     assert.ok(lilypond, `${from} is not set: it names LilyPond ${version}'s lilypond executable`);
     const reported = execFileSync(lilypond, ["--version"], { encoding: "utf8", timeout: 60_000 }).split("\n")[0];
     assert.ok(reported.includes(`GNU LilyPond ${version}`), `${from} is ${reported.trim()}, not ${version}`);
-    const { heads: engraved, clef, keySignature, continuedLines } = engraving(printPhrase(phrase), { pack, lilypond }) as {
+    const { heads: engraved, clef, keySignature, continuedLines } = engraving(printPhrase(phrase), { pack, lilypond, stemPlace }) as {
       heads: EngravedHead[];
       clef: EngravedClef | null;
       keySignature: EngravedKeySignature | null;
@@ -326,6 +342,19 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
         each((head, engine, at) => {
           const y = semitones(engine.vertical);
           assert.ok(Math.abs(y - head.y) <= TOLERANCE, `${at}: engine y ${y.toFixed(3)}, scene y ${head.y}`);
+        });
+      });
+
+      test("stands each note's stem where the scene does, and none where it draws none", () => {
+        each((head, engine, at) => {
+          const heads = line.heads.filter((h) => h.bar === head.bar && h.note === head.note);
+          const stemmed = heads.find((h) => h.stem);
+          assert.equal(engine.stem !== null, stemmed !== undefined, `${at}: a stem in one and not the other`);
+          if (engine.stem === null || !stemmed) return;
+          const column = columns.get(`${head.bar}:${head.note}`)!;
+          const x = (engine.stem - engine.left) / (engine.right - engine.left);
+          const scene = (stemmed.x + stemmed.stem!.x - column.left) / column.width;
+          assert.ok(Math.abs(x - scene) <= STEM_TOLERANCE, `${at}: engine ${x.toFixed(4)} of its heads' width across, scene ${scene.toFixed(4)}`);
         });
       });
 

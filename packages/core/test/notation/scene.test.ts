@@ -24,6 +24,7 @@ import {
 } from "../../src/index.ts";
 import { continuedStyle } from "../../src/notation/scene.ts";
 import { phrases } from "../music/phrases.ts";
+import { PACKS, STEM_PAST_HEAD } from "../packs.ts";
 
 const kite = () =>
   loadNotation(
@@ -48,7 +49,7 @@ function kiteTable(pc: number) {
   return {
     shape: pc % 4 === 0 || pc % 4 === 3 ? "kite-down" : "kite-up",
     hollow: pc % 2 === 1,
-    color: [SKYBLUE, ROSE, BLACK][pc % 3],
+    color: [BLACK, SKYBLUE, ROSE][pc % 3],
   };
 }
 
@@ -66,7 +67,7 @@ test("resolveHead lets a later rule override an earlier one, and skips rules for
     { name: "C green", priority: 10, match: { pitchClasses: [0], durations: "all" }, apply: { color: "#00ff00" } },
   );
   assert.equal(resolveHead(notation, 0, "crotchet").color, "#00ff00");
-  assert.equal(resolveHead(notation, 2, "crotchet").color, BLACK);
+  assert.equal(resolveHead(notation, 2, "crotchet").color, ROSE);
   assert.equal(resolveHead(notation, 2, "minim").color, "#ff0000");
 });
 
@@ -113,12 +114,59 @@ test("quarterNoteScene puts the stem up below the midpoint and down from it, on 
   const low = quarterNoteScene(notation, 69);
   assert.equal(low.stem?.direction, "up");
   assert.equal(low.stem?.x, 0);
-  assert.equal(low.stem?.y1, -3 + 1.8);
+  assert.equal(low.stem?.y1, -3 + 1.666683);
   assert.ok(Math.abs(low.stem!.y2 - (-3 + KITE_STEM)) < 1e-9);
   const middle = quarterNoteScene(notation, 72);
   assert.equal(middle.stem?.direction, "down");
-  assert.equal(middle.stem?.y1, -1.8);
+  assert.equal(middle.stem?.y1, -notation.shapes["kite-down"].anchors.crotchetDown.y / 100);
   assert.ok(Math.abs(middle.stem!.y2 + KITE_STEM) < 1e-9);
+});
+
+/** Kite with a side set of anchors beside its middle one. */
+const kiteWithBoth = (): Notation => {
+  const config = JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8"),
+  );
+  for (const shape of Object.values<any>(config.shapes)) {
+    shape.anchorsPlace = "middle";
+    shape.otherAnchors = { crotchetUp: { x: 170, y: -20 }, crotchetDown: { x: -170, y: 20 } };
+  }
+  return loadNotation(config);
+};
+
+test("quarterNoteScene stands the stem at the place asked for, its far end the same, and at the pack's own with none asked", () => {
+  const notation = kiteWithBoth();
+  for (const [midi, x, y1] of [[69, 1.7, -3 + 0.2], [72, -1.7, -0.2]] as const) {
+    const own = quarterNoteScene(notation, midi);
+    assert.deepEqual(quarterNoteScene(notation, midi, "middle"), own);
+    const side = quarterNoteScene(notation, midi, "side");
+    assert.ok(Math.abs(side.stem!.x - x) < 1e-9 && Math.abs(side.stem!.y1 - y1) < 1e-9, `MIDI ${midi}`);
+    assert.deepEqual({ ...side, stem: null }, { ...own, stem: null });
+    assert.equal(side.stem!.y2, own.stem!.y2);
+  }
+});
+
+test("phraseScene stands every stem at the place asked for, beamed, flagged and in a cluster, its beams on them", () => {
+  const notation = kiteWithBoth();
+  const phrase = parsePhrase("\\key c \\major \\time 4/4 a'8 b'8 c''2 r8 d''8 |");
+  const own = phraseScene(notation, phrase, Infinity).lines[0];
+  assert.deepEqual(phraseScene(notation, phrase, Infinity, 1, { stemPlace: "middle" }).lines[0], own);
+  const side = phraseScene(notation, phrase, Infinity, 1, { stemPlace: "side" }).lines[0];
+  const stems = side.heads.filter((h) => h.stem);
+  assert.equal(stems.length, own.heads.filter((h) => h.stem).length);
+  for (const { stem } of stems) assert.ok(Math.abs(stem!.x - (stem!.direction === "up" ? 1.7 : -1.7)) < 1e-9);
+  assert.equal(side.beams.length, 1);
+  assert.equal(side.beams[0].x1, stems[0].x + stems[0].stem!.x);
+  assert.equal(side.beams[0].x2, stems[1].x + stems[1].stem!.x);
+});
+
+test("a stem's place the notation cannot offer falls back to the pack's own, in a note and in a phrase", () => {
+  const notation = kiteWithBoth();
+  delete notation.shapes["kite-up"].otherAnchors;
+  notation.stems.choosable = false;
+  const phrase = parsePhrase("\\key c \\major \\time 4/4 a'4 b'4 c''4 d''4 |");
+  assert.deepEqual(quarterNoteScene(notation, 72, "side"), quarterNoteScene(notation, 72));
+  assert.deepEqual(phraseScene(notation, phrase, Infinity, 1, { stemPlace: "side" }), phraseScene(notation, phrase, Infinity));
 });
 
 /** Kite with the ledger template at C it carried before Configurator session 89, for the tests of how a ledger is drawn. */
@@ -356,7 +404,7 @@ test("phraseScene breaks lines only at bar lines, each fitting the width or hold
 });
 
 // Oval-4-369's durations name default shapes the pack does not define; a rule
-// gives every note ellipse-45deg, so the shape a head ends up with is drawn.
+// gives every note one of its two ovals, so the shape a head ends up with is drawn.
 const oval4 = () =>
   loadNotation(
     JSON.parse(
@@ -367,11 +415,12 @@ const oval4 = () =>
     ),
   );
 
-test("phraseScene draws every Oval-4-369 head as ellipse-45deg, whole, half and quarter", () => {
+test("phraseScene draws every Oval-4-369 head as the oval its rules name, whole, half and quarter", () => {
   const scene = phraseScene(oval4(), parsePhrase("c'1 | d'2 ees'2 | e'4 f'4 fis'4 g'4"), Infinity);
   const drawn = heads(scene);
   assert.equal(drawn.length, 4 + 4 + 4);
-  assert.ok(drawn.every((h) => h.shape === "ellipse-45deg"), JSON.stringify(drawn.map((h) => h.shape)));
+  const ovals = [...Array(8).fill("backslash"), "split", "backslash", "backslash", "split"];
+  assert.deepEqual(drawn.map((h) => h.shape), ovals.map((name) => `oval-4-narrow-${name}`));
 });
 
 test("quarterNoteScene and phraseScene keep Oval-4-369's heads, which have no reference point, on their pitch", () => {
@@ -381,11 +430,11 @@ test("quarterNoteScene and phraseScene keep Oval-4-369's heads, which have no re
   assert.deepEqual(heads(phraseScene(notation, phrase, Infinity)).map((h) => h.y), [0, 1, 2, -1]);
 });
 
-// ---- Oval-3-3579 and Oval-3-48: 3-semitone heads with a pitch point ---------
+// ---- Oval-3-3579, Oval-3-48 and Para-3-3579: heads with a pitch point -------
 //
-// Their shape's reference point is half a semitone above its centre, so the
-// pitch sits 2/3 of the way up the head and the centre half a semitone below
-// the pitch (to the config's precision: 50 of 300.025 units in 3 semitones).
+// Their shapes' reference point is half a semitone above the centre, so the
+// pitch sits about 2/3 of the way up the head and the centre half a semitone
+// below the pitch.
 
 const packNotation = (id: string) =>
   loadNotation(
@@ -396,17 +445,28 @@ const packNotation = (id: string) =>
 const near = (actual: number, expected: number, message: string) =>
   assert.ok(Math.abs(actual - expected) < 1e-3, `${message}: ${actual}, not ${expected}`);
 
-/**
- * Each pack's stem past its head (from the head's far edge to the tip), in
- * semitones, by the operator's rule 3 (session 119's second form): 0.52 of a
- * staff space and 1.92 times the head's size, the square root of its area.
- */
-const STEM_PAST_HEAD: Record<string, number> = {
-  "oval-3-48": 7.0334,
-  "oval-3-3579": 5.9934,
-  "oval-4-369": 7.9535,
-  "kite-4-369": 6.9906,
-};
+test("every bundled pack offers its stem's place: the middle its own, the side its other anchors', in a note and a phrase", () => {
+  const phrase = parsePhrase("c'4 g'8 a'8 d''2");
+  for (const id of PACKS) {
+    const notation = packNotation(id);
+    assert.deepEqual(notation.stems, { own: "middle", choosable: true }, id);
+    for (const midi of [62, 81]) {
+      const own = quarterNoteScene(notation, midi);
+      const side = quarterNoteScene(notation, midi, "side");
+      const shape = notation.shapes[own.head.shape];
+      const point = own.stem!.direction === "up" ? "crotchetUp" : "crotchetDown";
+      const scale = shape.semitoneHeight / shape.naturalHeight;
+      near(own.stem!.x, shape.anchors[point].x * scale, `${id}, MIDI ${midi}`);
+      near(side.stem!.x, shape.otherAnchors![point].x * scale, `${id}, MIDI ${midi} at the side`);
+      assert.ok(Math.abs(side.stem!.x) > 1 && Math.abs(own.stem!.x) < 0.1, id);
+    }
+    const stems = (stemPlace?: "middle" | "side") =>
+      heads(phraseScene(notation, phrase, Infinity, 1, { stemPlace })).flatMap((h) => (h.stem ? [h.stem.x] : []));
+    assert.equal(stems("side").length, 4, id);
+    assert.ok(stems("side").every((x) => Math.abs(x) > 1), id);
+    assert.deepEqual(stems("middle"), stems(), id);
+  }
+});
 
 test("quarterNoteScene stems each pack's notes up and down past the head by the approved rule", () => {
   for (const [id, past] of Object.entries(STEM_PAST_HEAD)) {
@@ -458,8 +518,8 @@ test("quarterNoteScene puts an Oval-3-3579 head's centre half a semitone below i
   // C5 is on the midpoint: its centre is below it, and its stem still goes down, from the anchor.
   const c5 = quarterNoteScene(notation, 72);
   assert.equal(c5.stem?.direction, "down");
-  const shape = notation.shapes["oval-3-3579"];
-  near(c5.stem!.y1, c5.head.y - shape.anchors.crotchetDown.y * (3 / shape.naturalHeight), "stem y1");
+  const shape = notation.shapes[c5.head.shape];
+  near(c5.stem!.y1, c5.head.y - shape.anchors.crotchetDown.y * (shape.semitoneHeight / shape.naturalHeight), "stem y1");
 });
 
 test("phraseScene puts each Oval-3-3579 head's centre half a semitone below its pitch", () => {
@@ -500,7 +560,7 @@ test("resolveHead throws a NotationError naming the duration and the shape a hea
 
 // ---- Spacing: closer notes that never touch ---------------------------------
 
-const BUNDLED = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
+const BUNDLED = PACKS;
 /** A ledger's length in head widths, as svg.ts draws it. */
 const LEDGER_HEADS = 1.5;
 
@@ -992,6 +1052,13 @@ test("phraseScene gives each line's notes' and rests' onsets in beats from the p
 
 const TUNE = "c'4 d'4 e'4 f'4 | g'2 g'2 | r4 a'4 b'4 c''4";
 
+/** A pack with its clef or its key signature turned off, or both. */
+const without = (id: string, ...off: ("clef" | "keySignature")[]) => {
+  const notation = packNotation(id);
+  for (const part of off) notation[part].enabled = false;
+  return notation;
+};
+
 /** The opening of a phrase's first line with `signature: true`, and the line without it. */
 function opened(notation: Notation, text: string) {
   const phrase = parsePhrase(text);
@@ -1002,7 +1069,7 @@ function opened(notation: Notation, text: string) {
 }
 
 test("phraseScene with signature draws Oval-3-3579's dozenal clef, 50, before the first bar", () => {
-  const { signed } = opened(packNotation("oval-3-3579"), TUNE);
+  const { plain, signed } = opened(without("oval-3-3579", "keySignature"), TUNE);
   // Six semitones tall (three of its symbol spaces of 2), its baseline 1.5 staff spaces below the middle line.
   const [five, zero] = signed.clef!.digits;
   assert.equal(five.digit, "5");
@@ -1017,7 +1084,7 @@ test("phraseScene with signature draws Oval-3-3579's dozenal clef, 50, before th
   assert.equal(signed.keySignature, undefined);
   // The first bar after the clef and its gutter of 12 px, 0.75 semitones.
   const lead = zero.x + zero.width + 0.75;
-  near(signed.heads[0].x - lead, opened(packNotation("oval-3-3579"), TUNE).plain.heads[0].x, "the first head");
+  near(signed.heads[0].x - lead, plain.heads[0].x, "the first head");
 });
 
 test("phraseScene with signature sizes Oval-3-48's clef to three of its symbol spaces of 3, its offsets scaled with it", () => {
@@ -1031,16 +1098,17 @@ test("phraseScene with signature sizes Oval-3-48's clef to three of its symbol s
 });
 
 test("phraseScene with signature draws Oval-4-369's key signature of C: C4 to C5 in two columns, the separator between them", () => {
-  const notation = oval4();
+  const notation = without("oval-4-369", "clef");
   const { signed } = opened(notation, `\\key c \\major ${TUNE}`);
   assert.equal(signed.clef, undefined);
   const signature = signed.keySignature!;
   // Middle C is 12 below the midpoint; the scale's heads at its semitones.
   assert.deepEqual(signature.heads.map((h) => h.y), [0, 2, 4, 5, 7, 9, 11, 12].map((s) => s - 12));
-  assert.deepEqual(signature.heads.map((h) => h.shape), Array(8).fill("ellipse-45deg"));
-  assert.deepEqual(signature.heads.map((h) => h.hollow), [false, false, false, true, true, true, true, false]);
-  // The left column a staff space (3) in, the right a head's width (4) on; the bar half a head left of it.
-  const width = 400.029 / 100;
+  const ovals = ["backslash", "backslash", "split", "backslash", "split", "backslash", "backslash", "backslash"];
+  assert.deepEqual(signature.heads.map((h) => h.shape), ovals.map((name) => `oval-4-narrow-${name}`));
+  assert.deepEqual(signature.heads.map((h) => h.hollow), [false, true, true, true, true, false, true, false]);
+  // The left column a staff space (3) in, the right a head's width (4.25) on; the bar half a head left of it.
+  const width = 425.331 * (4.2533 / 425.33);
   assert.deepEqual(signature.heads.map((h) => h.x), [3, 3 + width, 3, 3 + width, 3, 3 + width, 3, 3 + width]);
   assert.deepEqual(signature.separator, { x: 3 + width / 2, y1: -12, y2: 12, thickness: 1.6, color: "#ffd42a" });
   // C4, below the staff, takes the lines its pitch calls for, its continued lines as ledgers (design §6.1).
@@ -1055,10 +1123,10 @@ test("phraseScene with signature draws Oval-4-369's key signature of G: G4 to G5
 });
 
 test("phraseScene with signature moves the notes after the key signature on by its width", () => {
-  const notation = oval4();
+  const notation = without("oval-4-369", "clef");
   const { plain, signed } = opened(notation, `\\key c \\major ${TUNE}`);
   // The right column's right edge, then the gutter of 12 px.
-  const lead = 3 + 1.5 * (400.029 / 100) + 0.75;
+  const lead = 3 + 1.5 * (425.331 * (4.2533 / 425.33)) + 0.75;
   const moved = (xs: number[], by: number) => xs.map((x) => x + by);
   for (const [i, x] of moved(plain.heads.map((h) => h.x), lead).entries()) near(signed.heads[i].x, x, `head ${i}`);
   for (const [i, x] of moved(plain.barLines, lead).entries()) near(signed.barLines[i], x, `bar line ${i}`);
@@ -1077,8 +1145,19 @@ test("phraseScene with signature breaks lines with the signature's width taken",
   assert.ok(lines.every((line) => line.keySignature), "every line opens with the key signature");
 });
 
-test("phraseScene with signature draws neither for Kite 4-369 and moves nothing", () => {
-  const notation = kite();
+test("phraseScene with signature draws a pack's clef and then its key signature, a staff space past the clef's gutter", () => {
+  for (const id of BUNDLED) {
+    const { signed } = opened(packNotation(id), TUNE);
+    const clefOnly = opened(without(id, "keySignature"), TUNE);
+    const lead = clefOnly.signed.heads[0].x - clefOnly.plain.heads[0].x;
+    assert.deepEqual(signed.clef, clefOnly.signed.clef, id);
+    near(signed.keySignature!.heads[0].x, lead + packNotation(id).staff.semitonesPerStaffSpace, `${id}: the signature's left column`);
+    assert.ok(Math.max(...signed.keySignature!.heads.map((h) => h.x)) < signed.heads[0].x, id);
+  }
+});
+
+test("phraseScene with signature draws neither for a pack with both off and moves nothing", () => {
+  const notation = without("kite-4-369", "clef", "keySignature");
   const phrase = parsePhrase(`\\key g \\major ${TUNE}`);
   assert.deepEqual(phraseScene(notation, phrase, 60, 1, { signature: true }), phraseScene(notation, phrase, 60));
 });
@@ -1091,7 +1170,7 @@ test("phraseScene without signature draws neither clef nor key signature", () =>
   }
 });
 
-// The Configurator's lines beyond the staff (v1.3.0, lines-beyond-the-staff.json):
+// The Configurator's lines beyond the staff (v1.5.0, lines-beyond-the-staff.json):
 // each reference notation's nominal head, and each semitone's continued lines
 // and gap ledgers under each combination of reveal, floating and gapLedgersHold.
 const fixturesDir = join(import.meta.dirname, "..", "..", "fixtures");
@@ -1099,8 +1178,14 @@ const linesFixture = JSON.parse(readFileSync(join(fixturesDir, "lines-beyond-the
 const packConfig = (id: string) =>
   JSON.parse(readFileSync(join(fixturesDir, "packs", id, `${id}-config.json`), "utf8"));
 
+const linesId = (entry: { config: string }) => entry.config.replace(/^.*\//, "").replace(/-config\.json$/, "");
+
+test("the lines beyond the staff fixture has every bundled pack", () => {
+  assert.deepEqual(linesFixture.notations.map(linesId).sort(), [...PACKS].sort());
+});
+
 for (const entry of linesFixture.notations) {
-  const id = String(entry.config).replace(/^.*\//, "").replace(/-config\.json$/, "");
+  const id = linesId(entry);
 
   test(`nominalHead of ${entry.name} is the Configurator's`, () => {
     assert.deepEqual(nominalHead(loadNotation(packConfig(id))), entry.nominalHead);

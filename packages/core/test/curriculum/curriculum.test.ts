@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { PACKS } from "../packs.ts";
 import {
   barGroups,
   cardBefore,
@@ -294,7 +295,7 @@ test("every later series' exercise, on piano and mandolin, is laid out in Kite 4
 
 test("no bar of any series, on piano or mandolin, in any bundled notation, is laid out wider than 1.1 bars of quarters", () => {
   // Demo 8: a wider bar is fitted to the same width, so drawn smaller. Walked from the curriculum, so a later series is held too.
-  for (const id of ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"]) {
+  for (const id of PACKS) {
     const notation = fixture("packs", id, `${id}-config.json`);
     const quarters = phraseScene(notation, parsePhrase("\\time 4/4 c'4 c'4 c'4 c'4"), Infinity).lines[0].width;
     for (const instrument of [piano, mandolin]) {

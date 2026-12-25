@@ -1,13 +1,12 @@
 // Copies the core's test fixtures from the pinned Configurator commit and
 // records where they came from in packages/core/fixtures/SOURCES.json: the
 // Kite config, and the config and .ly export of each bundled pack directory
-// (packs/kite-4-369/, packs/oval-4-369/, packs/oval-3-3579/ and
-// packs/oval-3-48/, whose manifest.json files are written by hand), and the
-// lines beyond the staff of the four (lines-beyond-the-staff.json: each
-// notation's nominal head, and each semitone's continued lines and gap
-// ledgers under each setting). The ref is the Configurator's release
-// v1.3.0, which carries Kite 4-369 without its ledger and the lines beyond
-// the staff; the packs builder builds from the same tag.
+// (packs/<id>/, the nine in PACKS, whose manifest.json files are written by
+// hand), and the lines beyond the staff of the nine
+// (lines-beyond-the-staff.json: each notation's nominal head, and each
+// semitone's continued lines and gap ledgers under each setting). The ref is
+// the Configurator's release v1.5.0, which carries the nine notations and
+// both sets of stem anchors; the packs builder builds from the same tag.
 //
 //   node tools/copy-fixtures.mjs [--configurator <path>] [--check]
 //
@@ -20,8 +19,18 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REF = "v1.3.0";
-const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
+const REF = "v1.5.0";
+const PACKS = [
+  "kite-4-369",
+  "oval-4-369",
+  "oval-3-369",
+  "oval-2-3579",
+  "oval-3-3579",
+  "oval-3-48",
+  "oval-4-48",
+  "heart-4-369",
+  "para-3-3579",
+];
 const FILES = {
   "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
   "lines-beyond-the-staff.json": "cnb/fixtures/lines-beyond-the-staff.json",

@@ -2,12 +2,12 @@
   "packVersion": 1,
   "id": "oval-4-369",
   "name": "Oval-4-369",
-  "description": "4-semitone ovals turned 45° (formerly 45deg-369), a three-colour cycle, alternating solid and hollow heads, staff lines at ±3, 6 and 9 semitones.",
+  "description": "Ovals 4.25 semitones tall and as wide (formerly 45deg-369), four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
   "author": "",
   "licence": "CC0-1.0",
   "homepage": "https://notationtrainer.darndestdabbler.org/packs/oval-4-369/",
   "config": "oval-4-369-config.json",
   "configSchema": "1.0",
   "lilypondInclude": "oval-4-369-from-configurator.ly",
-  "built": { "configurator": "1.3.0", "date": "2026-12-13" }
+  "built": { "configurator": "1.5.0", "date": "2026-12-25" }
 }

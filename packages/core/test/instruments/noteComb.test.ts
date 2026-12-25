@@ -15,6 +15,7 @@ import type { TouchFace } from "../../src/instruments/touch.ts";
 import { loadNotation, type Notation } from "../../src/pack/notation.ts";
 import { quarterNoteScene } from "../../src/notation/scene.ts";
 import { majorKey } from "../../src/curriculum/key.ts";
+import { PACKS } from "../packs.ts";
 
 const close = (a: number, b: number, within = 1e-9) => Math.abs(a - b) < within;
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -149,7 +150,6 @@ test("noteCombAt gives a point within a quarter of a hexagon's width outside the
 
 // ---- The NoteComb drawn -----------------------------------------------------
 
-const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
 const notation = (id: string): Notation =>
   loadNotation(
     JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8")),
@@ -193,8 +193,13 @@ const viewBox = (svg: string) => svg.match(/viewBox="([^"]+)"/)![1].split(" ").m
 const UNDER: Record<string, number[]> = {
   "kite-4-369": [51],
   "oval-4-369": [51],
+  "oval-3-369": [51],
+  "oval-2-3579": [51, 53],
   "oval-3-3579": [51, 53],
   "oval-3-48": [52],
+  "oval-4-48": [52],
+  "heart-4-369": [51],
+  "para-3-3579": [51, 53],
 };
 
 test("noteCombSvg's staff face draws every line group it reaches whole, the bottom group's lowest line among them, edge to edge, at the score's thickness, inside its frame", () => {

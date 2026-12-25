@@ -6,6 +6,29 @@ import { BUNDLED_PACK, BUNDLED_PACKS, PACK_URLS, packStore } from '../src/pack/p
 import type { KeyValueStorage } from '../src/settings/settingsStore';
 
 const LOCAL = 'http://localhost:8080/kite-4-369/';
+/** The nine packs' ids and names, in the order they are offered. */
+const IDS = [
+  'kite-4-369',
+  'oval-4-369',
+  'oval-3-369',
+  'oval-2-3579',
+  'oval-3-3579',
+  'oval-3-48',
+  'oval-4-48',
+  'heart-4-369',
+  'para-3-3579',
+];
+const NAMES = [
+  'Kite 4-369',
+  'Oval-4-369',
+  'Oval-3-369',
+  'Oval-2-3579',
+  'Oval-3-3579',
+  'Oval-3-48',
+  'Oval-4-48',
+  'Heart-4-369',
+  'Para-3-3579',
+];
 const BAD = 'http://localhost:8080/missing/';
 const TRAINER_SITE = 'https://notationtrainer.darndestdabbler.org/packs/';
 /** Where the packs were suggested before they moved to the trainer's site. */
@@ -36,18 +59,16 @@ function fakeStorage() {
 
 beforeEach(() => load.mockClear());
 
-test("the pack screen offers the four packs on the trainer's site and the local one", () => {
-  expect(PACK_URLS.map((p) => p.name)).toEqual(['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48', 'Local Kite']);
-  expect(PACK_URLS.slice(0, 4).map((p) => p.url)).toEqual(
-    ['kite-4-369', 'oval-4-369', 'oval-3-3579', 'oval-3-48'].map((id) => `${TRAINER_SITE}${id}/`),
-  );
-  expect(PACK_URLS[4].url).toBe(LOCAL);
+test("the pack screen offers the nine packs on the trainer's site and the local one", () => {
+  expect(PACK_URLS.map((p) => p.name)).toEqual([...NAMES, 'Local Kite']);
+  expect(PACK_URLS.slice(0, 9).map((p) => p.url)).toEqual(IDS.map((id) => `${TRAINER_SITE}${id}/`));
+  expect(PACK_URLS[9].url).toBe(LOCAL);
 });
 
-test('the store starts on the bundled Oval-4-369 pack', () => {
+test('the store starts on the bundled Kite 4-369 pack', () => {
   const store = packStore(fakeStorage().storage, load);
   expect(store.get()).toEqual({ pack: BUNDLED_PACK, error: null, loading: false });
-  expect(BUNDLED_PACK.manifest.id).toBe('oval-4-369');
+  expect(BUNDLED_PACK.manifest.id).toBe('kite-4-369');
 });
 
 test('a good URL becomes the current pack and is kept', async () => {
@@ -107,11 +128,12 @@ test('a restore that a load overtakes leaves the loaded pack current', async () 
   expect(store.get().pack.url).toBe(LOCAL);
 });
 
-test('the app bundles Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48, Oval-4-369 the default', () => {
-  expect(BUNDLED_PACKS.map((p) => p.manifest.name)).toEqual(['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48']);
-  expect(BUNDLED_PACKS.map((p) => p.url)).toEqual(PACK_URLS.slice(0, 4).map((p) => p.url));
+test('the app bundles the nine packs in their order, Kite 4-369 the default', () => {
+  expect(BUNDLED_PACKS.map((p) => p.manifest.name)).toEqual(NAMES);
+  expect(BUNDLED_PACKS.map((p) => p.manifest.id)).toEqual(IDS);
+  expect(BUNDLED_PACKS.map((p) => p.url)).toEqual(PACK_URLS.slice(0, 9).map((p) => p.url));
   expect(BUNDLED_PACKS.every((p) => p.url.startsWith(TRAINER_SITE) && p.manifest.homepage === p.url)).toBe(true);
-  expect(BUNDLED_PACK).toBe(BUNDLED_PACKS[1]);
+  expect(BUNDLED_PACK).toBe(BUNDLED_PACKS[0]);
 });
 
 test('a choice kept under the old name 45deg-369 restores as the bundled Oval-4-369', async () => {
@@ -147,18 +169,18 @@ test('choosing a bundled pack makes it current and keeps it, with no fetch, and 
   expect(load).toHaveBeenCalledTimes(1);
   const restarted = packStore(storage, load);
   await restarted.restore();
-  expect(restarted.get().pack.manifest.id).toBe('oval-3-3579');
+  expect(restarted.get().pack.manifest.id).toBe('oval-3-369');
   expect(restarted.get().pack.notation).toEqual(BUNDLED_PACKS[2].notation);
 });
 
-test('a kept choice of Kite is restored over the Oval-4-369 default', async () => {
+test('a kept choice of Oval-4-369 is restored over the Kite 4-369 default', async () => {
   const { storage } = fakeStorage();
-  await packStore(storage, load).choose(BUNDLED_PACKS[0]);
+  await packStore(storage, load).choose(BUNDLED_PACKS[1]);
   const restarted = packStore(storage, load);
   expect(restarted.get().pack).toBe(BUNDLED_PACK);
   await restarted.restore();
-  expect(restarted.get().pack.manifest.id).toBe('kite-4-369');
-  expect(restarted.get().pack.notation).toEqual(BUNDLED_PACKS[0].notation);
+  expect(restarted.get().pack.manifest.id).toBe('oval-4-369');
+  expect(restarted.get().pack.notation).toEqual(BUNDLED_PACKS[1].notation);
 });
 
 test('a restore that a choice overtakes leaves the chosen pack current', async () => {
@@ -173,11 +195,11 @@ test('a restore that a choice overtakes leaves the chosen pack current', async (
   expect(store.get().pack).toBe(BUNDLED_PACKS[2]);
 });
 
-test('a restart with nothing kept, or a kept pack that no longer loads, stays on the bundled Oval-4-369', async () => {
+test('a restart with nothing kept, or a kept pack that no longer loads, stays on the bundled Kite 4-369', async () => {
   const empty = packStore(fakeStorage().storage, load);
   await empty.restore();
   expect(empty.get().pack).toBe(BUNDLED_PACK);
-  expect(empty.get().pack.manifest.name).toBe('Oval-4-369');
+  expect(empty.get().pack.manifest.name).toBe('Kite 4-369');
 
   const { storage, items } = fakeStorage();
   items.pack = JSON.stringify({ url: LOCAL, manifest: { packVersion: 2 }, config: kiteConfig });

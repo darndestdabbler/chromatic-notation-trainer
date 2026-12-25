@@ -44,7 +44,7 @@ const field = () => screen.getByLabelText('Pack URL');
 
 test('the pack screen shows the current pack and its URL in the field', async () => {
   await render(<PackScreen />);
-  expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy();
+  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
   expect(field().props.value).toBe(BUNDLED_PACK.url);
   expect(screen.queryByTestId('pack-error')).toBeNull();
 });
@@ -63,7 +63,7 @@ test("a URL that fails to load keeps the current pack and shows the core's error
   await fireEvent.press(screen.getByRole('button', { name: 'Load' }));
   await waitFor(() => expect(screen.getByTestId('pack-error')).toBeTruthy());
   expect(screen.getByText(/http:\/\/localhost:8080\/missing\/manifest\.json: could not be fetched: status 404/)).toBeTruthy();
-  expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy();
+  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
   expect(packs.get().pack).toBe(BUNDLED_PACK);
 });
 
@@ -82,44 +82,47 @@ test('an empty field cannot be loaded', async () => {
   expect(screen.getByRole('button', { name: 'Load' })).toBeDisabled();
 });
 
-test('the pack screen offers the four bundled packs', async () => {
+test('the pack screen offers the nine bundled packs, in their order', async () => {
   await render(<PackScreen />);
-  for (const name of ['Kite 4-369', 'Oval-4-369', 'Oval-3-3579', 'Oval-3-48']) {
-    expect(screen.getByRole('button', { name: `Use ${name}` })).toBeTruthy();
-  }
+  const uses = screen.getAllByRole('button', { name: /^Use / });
+  expect(uses).toHaveLength(9);
+  uses.forEach((use, i) => expect(within(use).getByText(`Use ${BUNDLED_PACKS[i].manifest.name}`)).toBeTruthy());
 });
 
-test('choosing Oval-3-3579 makes it current with no fetch', async () => {
+test('each bundled pack is chosen with no fetch, and becomes current', async () => {
   await render(<PackScreen />);
   fetchMock.mockClear();
-  await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-3-3579' }));
-  await waitFor(() => expect(screen.getByText('Current pack: Oval-3-3579')).toBeTruthy());
-  expect(packs.get().pack).toBe(BUNDLED_PACKS[2]);
+  for (const pack of BUNDLED_PACKS) {
+    const { name } = pack.manifest;
+    await fireEvent.press(screen.getByRole('button', { name: `Use ${name}` }));
+    await waitFor(() => expect(screen.getByText(`Current pack: ${name}`)).toBeTruthy());
+    expect(packs.get().pack).toBe(pack);
+  }
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('Kite is chosen with no fetch, and Oval-4-369 can be chosen back', async () => {
+test('Oval-4-369 is chosen with no fetch, its URL in the field, and Kite can be chosen back', async () => {
   await render(<PackScreen />);
   fetchMock.mockClear();
-  await fireEvent.press(screen.getByRole('button', { name: 'Use Kite 4-369' }));
-  await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
-  expect(packs.get().pack).toBe(BUNDLED_PACKS[0]);
-  expect(field().props.value).toBe(BUNDLED_PACKS[0].url);
   await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-4-369' }));
   await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
+  expect(packs.get().pack).toBe(BUNDLED_PACKS[1]);
+  expect(field().props.value).toBe(BUNDLED_PACKS[1].url);
+  await fireEvent.press(screen.getByRole('button', { name: 'Use Kite 4-369' }));
+  await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
   expect(packs.get().pack).toBe(BUNDLED_PACK);
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
 test('each suggested site URL is a built pack’s homepage and loads that pack through the store', async () => {
-  expect(SITE_PACKS.map((p) => p.id)).toEqual(['kite-4-369', 'oval-4-369', 'oval-3-3579', 'oval-3-48']);
+  expect(SITE_PACKS.map((p) => p.id)).toEqual(BUNDLED_PACKS.map((p) => p.manifest.id));
   for (const { name, url, id } of SITE_PACKS) {
     expect(url).toBe(`https://notationtrainer.darndestdabbler.org/packs/${id}/`);
     expect(builtFile(id, 'manifest.json').homepage).toBe(url);
     await packs.load(url);
     expect(packs.get().error).toBeNull();
     expect(packs.get().pack.url).toBe(url);
-    expect(packs.get().pack.manifest).toMatchObject({ id, name, built: { configurator: '1.3.0' } });
+    expect(packs.get().pack.manifest).toMatchObject({ id, name, built: { configurator: '1.5.0' } });
   }
 });
 

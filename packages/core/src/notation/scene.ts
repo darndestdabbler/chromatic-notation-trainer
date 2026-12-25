@@ -8,7 +8,7 @@
 // defaults at Kite 4-369's staff space (INK_SPACE), equally thick in
 // semitones in every pack (session 120). Its display.stemExtension and
 // lineDefaults change neither.
-import { NotationError, type Notation, type LedgerTemplate, type Shape } from "../pack/notation";
+import { NotationError, ruleMatches, type Anchors, type Notation, type LedgerTemplate, type Shape, type StemPlace } from "../pack/notation";
 import { add, duration } from "../music/duration";
 import {
   barLength,
@@ -83,10 +83,7 @@ export function resolveHead(notation: Notation, pitchClass: number, duration: st
     color: "#000000",
   };
   for (const rule of notation.noteheadRules) {
-    const { pitchClasses, durations } = rule.match;
-    if (pitchClasses !== "all" && !pitchClasses.includes(pitchClass)) continue;
-    if (durations !== "all" && !durations.includes(duration)) continue;
-    Object.assign(head, rule.apply);
+    if (ruleMatches(rule, pitchClass, duration)) Object.assign(head, rule.apply);
   }
   if (!(head.shape in notation.shapes)) {
     throw new NotationError(`durations.${duration}.defaultShape`, `names no shape: "${head.shape}"`);
@@ -342,11 +339,18 @@ function stemLength(notation: Notation, shape: Shape): number {
   return STEM_PER_STAFF_SPACE * notation.staff.semitonesPerStaffSpace + STEM_PER_HEAD_SIZE * size + shape.semitoneHeight / 2;
 }
 
+/** A shape's anchors at the place asked for, or those in use when none is or the notation cannot offer it. */
+function anchorsAt(notation: Notation, shape: Shape, place: StemPlace | undefined): Anchors {
+  if (place === undefined || !notation.stems.choosable || shape.anchorsPlace === place) return shape.anchors;
+  return shape.otherAnchors ?? shape.anchors;
+}
+
 /** A stem from the shape's anchor of a head centred at y, one stem length long. */
-function stemFor(notation: Notation, shapeName: string, y: number, direction: "up" | "down"): SceneStem {
+function stemFor(notation: Notation, shapeName: string, y: number, direction: "up" | "down", place: StemPlace | undefined): SceneStem {
   const shape = notation.shapes[shapeName];
   const scale = shape.semitoneHeight / shape.naturalHeight;
-  const anchor = direction === "up" ? shape.anchors.crotchetUp : shape.anchors.crotchetDown;
+  const anchors = anchorsAt(notation, shape, place);
+  const anchor = direction === "up" ? anchors.crotchetUp : anchors.crotchetDown;
   const length = stemLength(notation, shape);
   return {
     direction,
@@ -362,8 +366,12 @@ function definitionOf(notation: Notation, name: string) {
   return definition;
 }
 
-/** One written pitch (a MIDI number) as a quarter note on the notation's staff. */
-export function quarterNoteScene(notation: Notation, writtenMidi: number): Scene {
+/**
+ * One written pitch (a MIDI number) as a quarter note on the notation's
+ * staff, its stem at `stemPlace` where the notation offers it, else at the
+ * pack's own place.
+ */
+export function quarterNoteScene(notation: Notation, writtenMidi: number, stemPlace?: StemPlace): Scene {
   const { midpoint } = notation.staff;
   const semi = gridSemitone(writtenMidi);
   const resolved = resolveHead(notation, pitchClassOf(writtenMidi), "crotchet");
@@ -374,7 +382,7 @@ export function quarterNoteScene(notation: Notation, writtenMidi: number): Scene
     staffLines: staffSemitones(notation).map((s) => s - midpoint),
     ...linesFromMidpoint(notation, semi),
     head: { ...resolved, y },
-    stem: hasStem ? stemFor(notation, resolved.shape, y, stemDirectionAt(pitch)) : null,
+    stem: hasStem ? stemFor(notation, resolved.shape, y, stemDirectionAt(pitch), stemPlace) : null,
   };
 }
 
@@ -746,16 +754,18 @@ function lineSignature(notation: Notation, key: Key): { lead: number; clef?: Sce
  *
  * With `signature: true` every line opens with the pack's clef and the
  * phrase's key signature where the pack enables them (lineSignature), and
- * all the line draws after them moves on by their width.
+ * all the line draws after them moves on by their width. Every stem stands at
+ * `stemPlace` where the notation offers it, else at the pack's own place.
  */
 export function phraseScene(
   notation: Notation,
   phrase: Phrase,
   width: number,
   spacing = 1,
-  options: { signature?: boolean } = {},
+  options: { signature?: boolean; stemPlace?: StemPlace } = {},
 ): PhraseScene {
   const { lead, ...opening } = options.signature ? lineSignature(notation, phrase.key) : { lead: 0 };
+  const { stemPlace } = options;
   const { midpoint } = notation.staff;
   const unitShape = notation.shapes[resolveHead(notation, 0, "crotchet").shape];
   const unit = unitShape.naturalWidth * (unitShape.semitoneHeight / unitShape.naturalHeight);
@@ -896,7 +906,7 @@ export function phraseScene(
           group++;
         }
         if (group < 2 || filled.num / filled.den !== 1 / 4) {
-          const head = dotted({ ...placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), xAt(n), b, n), flags: note.base === 8 ? 1 : 2 });
+          const head = dotted({ ...placeHead(notation, midi, y, "crotchet", stemDirectionAt(y), stemPlace, xAt(n), b, n), flags: note.base === 8 ? 1 : 2 });
           line.heads.push(head);
           tie(note, y, head, head);
           onset = add(onset, value);
@@ -906,7 +916,7 @@ export function phraseScene(
         const ys = members.map((m) => gridSemitone(midiNumber(m.pitch!)) - midpoint);
         const direction = stemDirectionAt(ys.reduce((far, my) => (Math.abs(my) > Math.abs(far) ? my : far)));
         const placed = members.map((m, i) => {
-          const head = placeHead(notation, midiNumber(m.pitch!), ys[i], "crotchet", direction, xAt(n + i), b, n + i);
+          const head = placeHead(notation, midiNumber(m.pitch!), ys[i], "crotchet", direction, stemPlace, xAt(n + i), b, n + i);
           onset = add(onset, noteDuration(m));
           return dotOn(head, m.dots, ys[i]);
         });
@@ -946,7 +956,7 @@ export function phraseScene(
       const offsets = offsetsOf(midi, name);
       const stemmed = direction === "up" ? offsets.length - 1 : 0;
       const cluster = offsets.map((offset, i) => {
-        const head = placeHead(notation, midi, y, name, direction, xAt(n) + offset, b, n);
+        const head = placeHead(notation, midi, y, name, direction, stemPlace, xAt(n) + offset, b, n);
         const drawn = i === stemmed ? head : { ...head, stem: null };
         return i === offsets.length - 1 ? dotted(drawn) : drawn;
       });
@@ -1060,13 +1070,14 @@ export function continuedRuns(notation: Notation, line: PhraseLine): ContinuedRu
   return runs;
 }
 
-/** A head of `midi`, whose pitch is at y, its stem turned `direction`. */
+/** A head of `midi`, whose pitch is at y, its stem turned `direction` and at `stemPlace`. */
 function placeHead(
   notation: Notation,
   midi: number,
   y: number,
   durationName: string,
   direction: "up" | "down",
+  stemPlace: StemPlace | undefined,
   x: number,
   bar: number,
   note: number,
@@ -1079,7 +1090,7 @@ function placeHead(
     y: centre,
     x,
     ...linesFromMidpoint(notation, gridSemitone(midi)),
-    stem: definitionOf(notation, durationName).hasStem ? stemFor(notation, resolved.shape, centre, direction) : null,
+    stem: definitionOf(notation, durationName).hasStem ? stemFor(notation, resolved.shape, centre, direction, stemPlace) : null,
     flags: 0,
     bar,
     note,

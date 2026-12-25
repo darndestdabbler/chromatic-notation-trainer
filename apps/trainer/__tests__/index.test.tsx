@@ -69,7 +69,7 @@ import {
 import { landscapeRegions } from '../src/layout/landscape';
 import PackScreen from '../src/app/pack';
 import SettingsScreen from '../src/app/settings';
-import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
+import { BUNDLED_PACK, BUNDLED_PACKS, packs } from '../src/pack/packStore';
 import { programs } from '../src/program/programStore';
 import {
   DEFAULT_SETTINGS,
@@ -169,7 +169,9 @@ const SIGNATURE_HEADS = 8;
 
 /** A drawn measure (the practice one unless named): its SVG, its viewBox's left, its pixels per unit, its heads' x and those in the cursor band. */
 function measure(testID = 'measure') {
-  const { xml, width } = screen.getByTestId(testID).props as { xml: string; width: number };
+  const { xml: whole, width } = screen.getByTestId(testID).props as { xml: string; width: number };
+  // Without the outlines each stem is clipped to (session 133), which are drawn nowhere.
+  const xml = whole.replace(/<defs>.*?<\/defs>/gs, '');
   const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   // A hollow head is drawn over a white path of its outline: that path is no head, and nor is a rest. A key
   // signature's heads (a major scale's eight, tonic to tonic, over its separator) are drawn before the notes'.
@@ -288,7 +290,7 @@ test('the screen, drawn with no native header, keeps clear of the status bar, a 
   for (const edge of ['top', 'left', 'right', 'bottom']) expect(root.props.edges[edge]).toBe('additive');
 });
 
-test('the measure draws no clef: the first bar is four Oval-4-369 heads, none lit before play', async () => {
+test('the first bar is four Kite 4-369 heads, none lit before play', async () => {
   await renderPractice();
   const first = measure();
   expect(first.heads).toHaveLength(4);
@@ -312,8 +314,8 @@ test("the series' dropdown shows its short title, its bars its value, following 
   expect(place()).toMatch(/^Series 12 · bar 1 of /);
 });
 
-/** The units the pack's clef and key signature take before a phrase's first bar: Oval-4-369's unless named. */
-const signatureRoom = (phrase: Phrase, notation = BUNDLED_PACKS[1].notation) =>
+/** The units the pack's clef and key signature take before a phrase's first bar: Kite 4-369's unless named. */
+const signatureRoom = (phrase: Phrase, notation = BUNDLED_PACK.notation) =>
   phraseScene(notation, phrase, Infinity, 1, { signature: true }).lines[0].width -
   phraseScene(notation, phrase, Infinity).lines[0].width;
 
@@ -1555,7 +1557,7 @@ test('on a portrait window wider than the column the measure is no wider than th
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(width).toBeGreaterThan(0);
-  // Held at 70% of the column's inner width (within a pixel: Oval-4-369's bar is BAR_SEMITONES to a hundredth), and
+  // Held at 70% of the column's inner width (within a pixel: Kite 4-369's bar is BAR_SEMITONES to a hundredth), and
   // the key signature's room on top of it.
   const room = signatureRoom(fixedExercise()) * (width / boxWidth);
   expect(width - room).toBeCloseTo(STAFF_SHARE * (COLUMN_PIXELS - 2 * 16), 0);
@@ -1577,24 +1579,16 @@ test("on a 360 by 640 phone the measure spans 70% of the column's inner width, t
   await act(() => Dimensions.set(before));
 });
 
-test('the practice measure draws the key signature before its first bar in Oval-4-369, and nothing before it in Kite 4-369', async () => {
+test('the practice measure draws the clef and key signature before its first bar', async () => {
   await renderPractice();
-  const oval = measure();
-  const separator = Number(oval.xml.match(/<line class="separator" x1="([-\d.]+)"/)![1]);
+  const drawn = measure();
+  const separator = Number(drawn.xml.match(/<line class="separator" x1="([-\d.]+)"/)![1]);
   // The signature's eight heads, then the bar's four, each after the separator and the signature's room.
-  const all = [...oval.xml.matchAll(/<path (?![^>]*fill="#ffffff")[^>]*transform="translate\(([-\d.]+) /g)];
+  const all = [...drawn.xml.matchAll(/<path (?![^>]*fill="#ffffff")[^>]*transform="translate\(([-\d.]+) /g)];
   expect(all).toHaveLength(SIGNATURE_HEADS + 4);
-  expect(Math.min(...oval.heads)).toBeGreaterThan(separator);
-  expect(Math.min(...oval.heads)).toBeGreaterThan(signatureRoom(fixedExercise()));
-  expect(oval.xml).not.toContain('class="clef"');
-  await act(() => packs.choose(BUNDLED_PACKS[0]));
-  const kite = measure();
-  expect(kite.xml).not.toContain('class="separator"');
-  expect(kite.xml).not.toContain('class="clef"');
-  const firstBar = { ...fixedExercise(), bars: [fixedExercise().bars[0]] };
-  expect(kite.heads).toHaveLength(phraseScene(BUNDLED_PACKS[0].notation, firstBar, Infinity).lines[0].heads.length);
-  expect(signatureRoom(fixedExercise(), BUNDLED_PACKS[0].notation)).toBe(0);
-  await act(() => packs.choose(BUNDLED_PACKS[1]));
+  expect(Math.min(...drawn.heads)).toBeGreaterThan(separator);
+  expect(Math.min(...drawn.heads)).toBeGreaterThan(signatureRoom(fixedExercise()));
+  expect(drawn.xml).toContain('class="clef"');
 });
 
 test("on a 360 by 640 phone series 4's bar is drawn within a tenth of its size before the key signature came onto the staff", async () => {
@@ -1603,7 +1597,7 @@ test("on a 360 by 640 phone series 4's bar is drawn within a tenth of its size b
   Dimensions.set({ window: phone, screen: phone });
   await act(() => settings.update({ series: 4, group: 0 }));
   await renderPractice();
-  const { notation } = BUNDLED_PACKS[1];
+  const { notation } = BUNDLED_PACK;
   const bar = { ...fixedExercise(4), bars: [fixedExercise(4).bars[0]] };
   // Before, the bar with no signature took 70% of the column's inner width.
   const plain = phraseSceneToSvg(phraseScene(notation, bar, Infinity), notation);
@@ -1633,7 +1627,7 @@ test("on a 360 by 640 phone a series' two-bar group is drawn at a bar's scale ac
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const phone = { width: 360, height: 640, scale: 1, fontScale: 1 };
   Dimensions.set({ window: phone, screen: phone });
-  const { notation } = BUNDLED_PACKS[1];
+  const { notation } = BUNDLED_PACK;
   const inner = 360 - 2 * 16;
   const unit = semitonePixels(phone, 16);
   /** The group's first bar's heads, laid out on one line. */
@@ -1654,7 +1648,8 @@ test("on a 360 by 640 phone a series' two-bar group is drawn at a bar's scale ac
     expect(drawn.scale).toBeCloseTo(unit, 6);
     const across = drawnSvg('measure')!.width - signatureRoom({ ...fixedExercise(series), bars }) * drawn.scale;
     expect(across).toBeGreaterThan(STAFF_SHARE * inner);
-    expect(drawnSvg('measure')!.width).toBeLessThanOrEqual(inner);
+    // To the hundredth: the drawing's box is written to three places.
+    expect(drawnSvg('measure')!.width).toBeLessThanOrEqual(inner + 0.01);
     const [line1, line2] = [...drawn.xml.matchAll(/<line x1="([-\d.]+)" y1="[^"]+" x2="\1"/g)].map((m) => Number(m[1]));
     expect(drawn.heads.filter((x) => x > 0 && x < line1)).toHaveLength(old.firstBar);
     expect(drawn.heads.filter((x) => x > line1 && x < line2)).toHaveLength(drawn.heads.length - old.firstBar);
@@ -1673,30 +1668,29 @@ test('the colourblind-safe setting redraws the measure in the safe colours', asy
   await act(() => settings.update({ series: 8, group: 1 }));
   await renderPractice();
   const colours = () => new Set([...measure().xml.matchAll(/fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]));
-  // Series 8's bars climb through every pitch class: turn to one drawn in Oval-4-369's sky blue.
-  for (let i = 0; i < 12 && !colours().has('#56b3e9'); i++) await press('Next');
+  // Series 8's bars climb through every pitch class: turn to one drawn in Kite 4-369's sky blue.
+  for (let i = 0; i < 12 && !colours().has('#50b4e9'); i++) await press('Next');
   const before = [...colours()];
-  expect(before).toContain('#56b3e9');
+  expect(before).toContain('#50b4e9');
   await act(() => settings.update({ colourblindSafe: true }));
-  // Oval-4-369's sky blue becomes Okabe-Ito's; its rose and black already are.
-  expect(colours()).toEqual(new Set(before.map((c) => (c === '#56b3e9' ? '#56b4e9' : c))));
+  // Kite 4-369's sky blue becomes Okabe-Ito's; its rose and black already are.
+  expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c))));
 });
 
-test("the measure starts in Oval-4-369's ellipse-45deg heads, and choosing Kite on the pack screen draws Kite's", async () => {
+test("the measure starts in Kite 4-369's heads, and choosing Oval-4-369 on the pack screen draws its ovals", async () => {
   const [kite, oval4] = BUNDLED_PACKS;
   const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
-  const ellipse = oval4.notation.shapes['ellipse-45deg'].svgPath;
+  const ovalPaths = Object.values(oval4.notation.shapes).map((s) => s.svgPath);
   const paths = () => [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
   await renderPractice();
   expect(paths().length).toBeGreaterThan(0);
-  expect(paths().every((d) => d.startsWith(ellipse))).toBe(true);
+  expect(paths().every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
   await render(<PackScreen />);
-  await press('Use Kite 4-369');
+  await press('Use Oval-4-369');
   await renderPractice();
   expect(paths().length).toBeGreaterThan(0);
-  expect(paths().every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
-  expect(paths().some((d) => d.startsWith(ellipse))).toBe(false);
-  await act(() => packs.choose(oval4));
+  expect(paths().every((d) => ovalPaths.some((k) => d.startsWith(k)))).toBe(true);
+  await act(() => packs.choose(kite));
 });
 
 const FOUR_EIGHTHS: ExerciseParams = {
@@ -1719,11 +1713,11 @@ test("a la carte the top line's dropdown reads its exercise, the chromatic seque
   expect(screen.queryByText(/^Series 1/)).toBeNull();
   // Before anything plays (session 125): the exercise in the Series tab's words, the sequence then the rhythm.
   expect(screen.getByTestId('series').props.children).toBe('Chromatic sequence · 4 beamed eighths');
-  expect(within(screen.getByTestId('top-line')).queryByText(/Oval-4-369/)).toBeNull();
+  expect(within(screen.getByTestId('top-line')).queryByText(/Kite 4-369/)).toBeNull();
   expect(button('Exercise: Chromatic sequence · 4 beamed eighths')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   await press('Exercise: Chromatic sequence · 4 beamed eighths');
-  for (const name of ['Kite 4-369', 'Oval-4-369', 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
+  for (const name of [...BUNDLED_PACKS.map((p) => p.manifest.name), 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
     expect(button(name)).toBeTruthy();
   }
   expect(button('Beamed eighths').props.accessibilityState).toMatchObject({ selected: true });
@@ -1789,20 +1783,20 @@ test('the note count steps from 1 to 8 and no further', async () => {
   expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
 });
 
-test("choosing Kite in the notation row draws the heads in Kite's shapes; Load from URL opens the pack screen", async () => {
+test("choosing Oval-4-369 in the notation row draws the heads in its shapes; Load from URL opens the pack screen", async () => {
   const [kite, oval4] = BUNDLED_PACKS;
   await renderAlaCarte();
   await press(/^Exercise: /);
-  expect(button('Oval-4-369').props.accessibilityState).toMatchObject({ selected: true });
-  await press('Kite 4-369');
-  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
-  const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
-  expect(paths.length).toBeGreaterThan(0);
-  expect(paths.every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
   expect(button('Kite 4-369').props.accessibilityState).toMatchObject({ selected: true });
+  await press('Oval-4-369');
+  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
+  const ovalPaths = Object.values(oval4.notation.shapes).map((s) => s.svgPath);
+  expect(paths.length).toBeGreaterThan(0);
+  expect(paths.every((d) => ovalPaths.some((k) => d.startsWith(k)))).toBe(true);
+  expect(button('Oval-4-369').props.accessibilityState).toMatchObject({ selected: true });
   await press('Load from URL');
   expect(router.push).toHaveBeenCalledWith('/pack');
-  await act(() => packs.choose(oval4));
+  await act(() => packs.choose(kite));
 });
 
 test('a la carte New gives another exercise of the same parameters', async () => {
@@ -1887,25 +1881,22 @@ const FRERE_JACQUES_C: [number, number][] = [
 const frereJacquesCalls = (semitones: number) =>
   FRERE_JACQUES_C.map(([midi, beat]) => [...Object.values(bankSample('piano', midi + semitones)), beat]);
 
-test("the key lesson before series 1 draws the scale and Frère Jacques in C and in G, each with its key signature in Oval-4-369 and with none in Kite 4-369", async () => {
+test("the key lesson before series 1 draws the scale and Frère Jacques in C and in G, each with its clef and key signature", async () => {
   await render(<PracticeScreen />);
   expect(screen.getByText('Frère Jacques in C major')).toBeTruthy();
   expect(screen.getByText('Frère Jacques in G major')).toBeTruthy();
   const staves = () => [...screen.getAllByTestId(/^scale-card-/), ...screen.getAllByTestId(/^lesson-tune-/)];
   expect(screen.getAllByTestId(/^lesson-tune-/)).toHaveLength(2);
-  for (const staff of staves()) expect((staff.props as Drawn).xml).toContain('class="separator"');
+  for (const staff of staves()) {
+    expect((staff.props as Drawn).xml).toContain('class="separator"');
+    expect((staff.props as Drawn).xml).toContain('class="clef"');
+  }
   // Each tune's four bars, Frère Jacques' fourteen notes, after the signature's heads.
   keyLesson('C', piano, RANGE).tunes.forEach(({ melody }, t) => {
     expect(melody.bars.flat()).toHaveLength(14);
-    const heads = phraseScene(BUNDLED_PACKS[1].notation, melody, Infinity).lines[0].heads;
+    const heads = phraseScene(BUNDLED_PACK.notation, melody, Infinity).lines[0].heads;
     expect(measure(`lesson-tune-${t + 1}`).heads).toHaveLength(heads.length);
   });
-  await act(() => packs.choose(BUNDLED_PACKS[0]));
-  for (const staff of staves()) {
-    expect((staff.props as Drawn).xml).not.toContain('class="separator"');
-    expect((staff.props as Drawn).xml).not.toContain('class="clef"');
-  }
-  await act(() => packs.choose(BUNDLED_PACKS[1]));
 });
 
 test('a tap on each of the key lesson\'s tunes stops what plays and plays the tune from its start; Start series 1 opens series 1', async () => {
@@ -2065,31 +2056,29 @@ test('on a short window, where the practice measure is drawn small, the scale ca
   await act(() => Dimensions.set(before));
 });
 
-test('a scale of eight exactly as wide as the card is one bar; a pixel wider, two', async () => {
+test('a scale of eight is one bar on the narrowest card that holds it, to the pixel; on a card a pixel narrower, two', async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  const [kite, oval4] = BUNDLED_PACKS;
-  await act(() => packs.choose(kite));
-  // On the Kite staff, whose units are whole: the scale's one bar is 118 wide. A window this short is landscape (session
-  // 75): at 740/3 high the staff region, all the top bar (40 since session 116) and the strip leave since the rhythm
-  // graph went (session 115), is 108 high, the tallest one-staff place's 36 semitones at 3 pixels, so a semitone is 3
-  // pixels and the scale's bar 354; in landscape the card fills the window (session 76), so a window 386 wide makes a
-  // card 354 wide.
-  const height = 740 / 3;
-  for (const width of [386, 385]) expect(landscapeSemitonePixels(landscapeRegions({ width, height }).staff, 16)).toBeCloseTo(3);
+  // On the Kite staff the scale's one bar is 118 wide, its clef and key signature before it. A window this short is landscape (session
+  // 75): at 845/3 high the staff region, all the top bar (40 since session 116) and the strip leave since the rhythm
+  // graph went (session 115), is 129 high, the tallest one-staff place's 43 semitones at 3 pixels, so a semitone is 3
+  // pixels; in landscape the card fills the window (session 76), less 16 pixels either side.
+  const height = 845 / 3;
+  const drawn = 3 * (118 + signatureRoom(fixedExercise()));
+  const narrowest = Math.ceil(drawn) + 2 * 16;
+  for (const width of [narrowest, narrowest - 1]) expect(landscapeSemitonePixels(landscapeRegions({ width, height }).staff, 16)).toBeCloseTo(3);
   for (const [width, bars] of [
-    [386, 1],
-    [385, 2],
+    [narrowest, 1],
+    [narrowest - 1, 2],
   ]) {
     const size = { width, height, scale: 1, fontScale: 1 };
     await act(() => Dimensions.set({ window: size, screen: size }));
     await openScaleCard();
     expect(cardBars()).toHaveLength(bars);
-    if (bars === 1) expect((screen.getByTestId('scale-card-1').props as { width: number }).width).toBeCloseTo(354);
+    if (bars === 1) expect((screen.getByTestId('scale-card-1').props as { width: number }).width).toBeCloseTo(drawn, 1);
     expect(await practiceScale()).toBeCloseTo(3);
     await act(() => settings.update(DEFAULT_SETTINGS));
   }
   await act(() => Dimensions.set(before));
-  await act(() => packs.choose(oval4));
 });
 
 test("the scale card's band follows each note on the audio clock as it is heard, and is back on the tonic at the end", async () => {
@@ -2197,7 +2186,7 @@ test('on the mandolin the program is in C major from C4 too, inside its range', 
   expect(midis(phrase)).toEqual(C_MAJOR.flatMap((midi) => [midi, midi]));
   const fingering = screen.getByTestId('fingering').props as { xml: string };
   expect(fingering.xml).toBe(fingeringSvg(mandolin, 60));
-  expect(measure().heads).toHaveLength(4); // two half notes, two Oval-4-369 heads each
+  expect(measure().heads).toHaveLength(4); // two half notes, two Kite 4-369 heads each
 });
 
 test("a la carte the sequence row offers each beginner key's scale and random notes; a choice is kept and draws that exercise", async () => {
@@ -2245,8 +2234,8 @@ test("the mandolin's sequence row offers G, D and A", async () => {
 
 /** Frère Jacques, the song after series 3. */
 const SONG = 'frere-jacques';
-/** The staff of the pack the screen starts on, Oval-4-369's: a song is placed with the most notes on it. */
-const STAFF = staffSpan(BUNDLED_PACKS[1].notation);
+/** The staff of the pack the screen starts on, Kite 4-369's: a song is placed with the most notes on it. */
+const STAFF = staffSpan(BUNDLED_PACK.notation);
 /** A song as the screen plays it, whole: its melody in a key, on the piano unless given, on a pack's staff (the first pack's unless given). */
 const wholeSong = (id: string, key = 'C', instrument = piano, staff = STAFF, range?: PitchRange) => ({
   phrase: songInCore(id, key, instrument, staff, range),
@@ -2293,7 +2282,7 @@ test("next from series 3's last bar shows Frère Jacques whole on the tape, its 
   expect(staves()).toEqual(['tape-line']);
   const { phrase } = songIn();
   const line = measure('tape-line');
-  expect(line.heads).toHaveLength(phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads.length);
+  expect(line.heads).toHaveLength(phraseScene(BUNDLED_PACK.notation, phrase, Infinity).lines[0].heads.length);
   // No rhythm graph under it (session 115).
   expect(drawnSvg('tape-graph')).toBeUndefined();
   // A series shows no tape and no chips.
@@ -2421,7 +2410,7 @@ test("next from series 7's last group shows Mary Had a Little Lamb, its melody o
   expect(screen.getByTestId('series').props.children).toBe('Mary Had a Little Lamb');
   expect(screen.queryByRole('button', { name: /^Part: / })).toBeNull();
   expect(measure('tape-line').heads).toHaveLength(
-    phraseScene(BUNDLED_PACKS[1].notation, wholeSong(MARY).phrase, Infinity).lines[0].heads.length,
+    phraseScene(BUNDLED_PACK.notation, wholeSong(MARY).phrase, Infinity).lines[0].heads.length,
   );
   await press('Back');
   expect(place()).toBe('Mary Had a Little Lamb · bars 1–8 of 8');
@@ -2483,7 +2472,7 @@ test.each(songs.flatMap((song) => [piano, mandolin].map((instrument) => [song.ti
     expect({ where, staves: staves() }).toEqual({ where, staves: ['tape-line'] });
     expect({ where, heads: measure('tape-line').heads.length }).toEqual({
       where,
-      heads: phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads.length,
+      heads: phraseScene(BUNDLED_PACK.notation, phrase, Infinity).lines[0].heads.length,
     });
     // No rhythm graph under it (session 115).
     expect({ where, graph: drawnSvg('tape-graph') }).toEqual({ where, graph: undefined });
@@ -2540,9 +2529,9 @@ function staffHeight(drawn: ReturnType<typeof measure>) {
 }
 
 // The guard: every place of the program, walked from programPlaces() so a series or song added later
-// is held too, in each of the four bundled notations. Every staff of a notation, a song's on the tape too, is drawn
+// is held too, in each of the bundled notations. Every staff of a notation, a song's on the tape too, is drawn
 // one height at every place, Kite 4-369's and Oval-4-369's (both 3-6-9) the same height, and a semitone one height,
-// within a tenth, in all four; each head between its own bar lines, the first bar's from its start after the clef and
+// within a tenth, in all of them; each head between its own bar lines, the first bar's from its start after the clef and
 // key signature.
 test.each(
   [
@@ -2599,7 +2588,7 @@ test.each(
     expect(heights.get('kite-4-369')![0]).toBeCloseTo(heights.get('oval-4-369')![0], 6);
     const all = [...semitones.values()].flat();
     expect(Math.max(...all) / Math.min(...all)).toBeLessThan(1.1);
-    await act(() => packs.choose(BUNDLED_PACKS[1]));
+    await act(() => packs.choose(BUNDLED_PACK));
     await act(() => Dimensions.set(before));
   },
   300_000,
@@ -2612,7 +2601,7 @@ test.each(
 test.each(['piano', 'touch'] as const)(
   'with Kite 4-369 on a portrait phone with the %s, the measure holds the continued lines below the staff, each across the heads that take it',
   async (instrument) => {
-    const kite = BUNDLED_PACKS[0];
+    const kite = BUNDLED_PACK;
     await onWindow(PORTRAIT, async () => {
       await act(() => packs.choose(kite));
       await act(() => settings.update({ instrument, series: 1, group: 0 }));
@@ -2647,7 +2636,7 @@ test.each(['piano', 'touch'] as const)(
       });
       expect(heads.some((h) => h.continuedLines.length > 0)).toBe(true);
       await screen.unmount();
-      await act(() => packs.choose(BUNDLED_PACKS[1]));
+      await act(() => packs.choose(BUNDLED_PACK));
     });
   },
 );
@@ -2987,9 +2976,9 @@ function onsets(bar: Note[]): number[] {
   });
 }
 
-/** The drawn measure's heads of each note of the one-bar phrase, in Oval-4-369 (the scene's heads in its order). */
+/** The drawn measure's heads of each note of the one-bar phrase, in Kite 4-369 (the scene's heads in its order). */
 function headsOfNote(drawn: ReturnType<typeof measure>, phrase: Phrase) {
-  const scene = phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads;
+  const scene = phraseScene(BUNDLED_PACK.notation, phrase, Infinity).lines[0].heads;
   expect(scene).toHaveLength(drawn.heads.length);
   return (note: number) => drawn.heads.filter((_, k) => scene[k].note === note);
 }
@@ -3049,7 +3038,7 @@ test("a tap on a rest's place on series 16's measure goes into Manual Touch on t
   await renderPractice();
   const drawn = measure();
   const headsOf = headsOfNote(drawn, phrase);
-  const scene = phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines[0].heads;
+  const scene = phraseScene(BUNDLED_PACK.notation, phrase, Infinity).lines[0].heads;
   const rests = [...drawn.xml.matchAll(/<path class="rest"[^>]*transform="translate\(([-\d.]+) /g)].map((m) => Number(m[1]));
   expect(rests.length).toBeGreaterThan(0);
   for (const x of rests) {
@@ -3293,7 +3282,7 @@ test('in portrait the chips are on one line under the top line, scrolling sidewa
 });
 
 // Since session 110, stopped and playing (docs/planning/mockups/presentation-mode.svg). Series 1's C4 takes the line
-// group below Oval-4-369's staff; with Touch in Pluck or Strum the instruction's line says how to pull until the first pull.
+// group below Kite 4-369's staff; with Touch in Pluck or Strum the instruction's line says how to pull until the first pull.
 // Since session 122 with each instrument of the list: the piano's keyboard, the mandolin's and the ukulele's
 // fretboards and the recorder's holes, the largest picture among them included.
 test.each([
@@ -4169,7 +4158,7 @@ test("on a 640 by 360 phone a song's tape keeps its two-bar spacing", async () =
     await act(() => settings.update({ series: 15, song: 'yankee-doodle', group: 0, songKey: 'C' }));
     await renderPractice();
     const { phrase } = wholeSong('yankee-doodle');
-    expect(measure('tape-line').xml).toBe(tapeOf(BUNDLED_PACKS[1].notation, phrase, TWO_BAR_SPACING).svg);
+    expect(drawnSvg('tape-line')!.xml).toBe(tapeOf(BUNDLED_PACK.notation, phrase, TWO_BAR_SPACING).svg);
   });
 });
 
@@ -4187,12 +4176,12 @@ test("on a 360 by 640 phone Yankee Doodle's melody, the widest bars of any song,
     expect(line.scale).toBeCloseTo(scale, 9);
     // Its widest bar already fits right of the playhead, so it is set no closer.
     const { phrase } = wholeSong('yankee-doodle');
-    expect(tapeUnits(line.xml)).toBeCloseTo(tapeUnits(tapeOf(BUNDLED_PACKS[1].notation, phrase, TWO_BAR_SPACING).svg), 9);
+    expect(tapeUnits(line.xml)).toBeCloseTo(tapeUnits(tapeOf(BUNDLED_PACK.notation, phrase, TWO_BAR_SPACING).svg), 9);
   });
 });
 
 test('songSpacing is two bars\' spacing where the widest bar fits, and else as close as it must be and no closer', () => {
-  const notation = BUNDLED_PACKS[1].notation;
+  const notation = BUNDLED_PACK.notation;
   // Mary Had a Little Lamb: quarters, halves and a whole, whose bars close up with the spacing (a bar of eighths does not).
   const { phrase } = wholeSong(MARY);
   const widest = (spacing: number) =>
@@ -4425,9 +4414,9 @@ const notePlays = (state: PlayerState, span: PitchRange) =>
   );
 /** The plays the screen has made. */
 const notesPlayed = () => rounded(play.mock.calls);
-/** The heads a phrase's scene draws in Oval-4-369, every line's: what the score shows of its notes. */
+/** The heads a phrase's scene draws in Kite 4-369, every line's: what the score shows of its notes. */
 const sceneHeads = (phrase: Phrase) =>
-  phraseScene(BUNDLED_PACKS[1].notation, phrase, Infinity).lines.flatMap((l) => l.heads).length;
+  phraseScene(BUNDLED_PACK.notation, phrase, Infinity).lines.flatMap((l) => l.heads).length;
 /** Whether every MIDI number lies in F#3 to B5. */
 const inTouchRange = (midis: number[]) => midis.every((m) => m >= TOUCH_RANGE.lowest && m <= TOUCH_RANGE.highest);
 
@@ -4491,7 +4480,7 @@ test.each(songs.map((song) => [song.title, song] as const))(
           play.mockClear();
         }
       }
-      await act(() => packs.choose(BUNDLED_PACKS[1]));
+      await act(() => packs.choose(BUNDLED_PACK));
     });
   },
 );

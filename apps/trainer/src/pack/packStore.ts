@@ -2,24 +2,39 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadManifest, loadNotation, packLoader, type Pack } from '@cnt/core';
 import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
 import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
-import oval4Config from '@cnt/core/fixtures/packs/oval-4-369/oval-4-369-config.json';
-import oval4Manifest from '@cnt/core/fixtures/packs/oval-4-369/manifest.json';
-import oval3579Config from '@cnt/core/fixtures/packs/oval-3-3579/oval-3-3579-config.json';
-import oval3579Manifest from '@cnt/core/fixtures/packs/oval-3-3579/manifest.json';
-import oval48Config from '@cnt/core/fixtures/packs/oval-3-48/oval-3-48-config.json';
-import oval48Manifest from '@cnt/core/fixtures/packs/oval-3-48/manifest.json';
+import oval4369Config from '@cnt/core/fixtures/packs/oval-4-369/oval-4-369-config.json';
+import oval4369Manifest from '@cnt/core/fixtures/packs/oval-4-369/manifest.json';
+import oval3369Config from '@cnt/core/fixtures/packs/oval-3-369/oval-3-369-config.json';
+import oval3369Manifest from '@cnt/core/fixtures/packs/oval-3-369/manifest.json';
+import oval23579Config from '@cnt/core/fixtures/packs/oval-2-3579/oval-2-3579-config.json';
+import oval23579Manifest from '@cnt/core/fixtures/packs/oval-2-3579/manifest.json';
+import oval33579Config from '@cnt/core/fixtures/packs/oval-3-3579/oval-3-3579-config.json';
+import oval33579Manifest from '@cnt/core/fixtures/packs/oval-3-3579/manifest.json';
+import oval348Config from '@cnt/core/fixtures/packs/oval-3-48/oval-3-48-config.json';
+import oval348Manifest from '@cnt/core/fixtures/packs/oval-3-48/manifest.json';
+import oval448Config from '@cnt/core/fixtures/packs/oval-4-48/oval-4-48-config.json';
+import oval448Manifest from '@cnt/core/fixtures/packs/oval-4-48/manifest.json';
+import heart4369Config from '@cnt/core/fixtures/packs/heart-4-369/heart-4-369-config.json';
+import heart4369Manifest from '@cnt/core/fixtures/packs/heart-4-369/manifest.json';
+import para33579Config from '@cnt/core/fixtures/packs/para-3-3579/para-3-3579-config.json';
+import para33579Manifest from '@cnt/core/fixtures/packs/para-3-3579/manifest.json';
 import { useSyncExternalStore } from 'react';
 
 import type { KeyValueStorage } from '@/settings/settingsStore';
 
 const SITE = 'https://notationtrainer.darndestdabbler.org/packs/';
 
-/** The packs the pack screen offers: the four on the trainer's site, and the one tools/serve-packs.mjs serves. */
+/** The packs the pack screen offers: the nine on the trainer's site, and the one tools/serve-packs.mjs serves. */
 export const PACK_URLS = [
   { name: 'Kite 4-369', url: `${SITE}kite-4-369/` },
   { name: 'Oval-4-369', url: `${SITE}oval-4-369/` },
+  { name: 'Oval-3-369', url: `${SITE}oval-3-369/` },
+  { name: 'Oval-2-3579', url: `${SITE}oval-2-3579/` },
   { name: 'Oval-3-3579', url: `${SITE}oval-3-3579/` },
   { name: 'Oval-3-48', url: `${SITE}oval-3-48/` },
+  { name: 'Oval-4-48', url: `${SITE}oval-4-48/` },
+  { name: 'Heart-4-369', url: `${SITE}heart-4-369/` },
+  { name: 'Para-3-3579', url: `${SITE}para-3-3579/` },
   { name: 'Local Kite', url: 'http://localhost:8080/kite-4-369/' },
 ] as const;
 
@@ -30,19 +45,21 @@ const bundled = (url: string, manifest: unknown, config: unknown): Pack => ({
   notation: loadNotation(config),
 });
 
-/**
- * The packs bundled with the app, to choose between with no network: Kite
- * 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48.
- */
+/** The packs bundled with the app, to choose between with no network: the nine on the trainer's site, in their order. */
 export const BUNDLED_PACKS: readonly Pack[] = [
   bundled(PACK_URLS[0].url, kiteManifest, kiteConfig),
-  bundled(PACK_URLS[1].url, oval4Manifest, oval4Config),
-  bundled(PACK_URLS[2].url, oval3579Manifest, oval3579Config),
-  bundled(PACK_URLS[3].url, oval48Manifest, oval48Config),
+  bundled(PACK_URLS[1].url, oval4369Manifest, oval4369Config),
+  bundled(PACK_URLS[2].url, oval3369Manifest, oval3369Config),
+  bundled(PACK_URLS[3].url, oval23579Manifest, oval23579Config),
+  bundled(PACK_URLS[4].url, oval33579Manifest, oval33579Config),
+  bundled(PACK_URLS[5].url, oval348Manifest, oval348Config),
+  bundled(PACK_URLS[6].url, oval448Manifest, oval448Config),
+  bundled(PACK_URLS[7].url, heart4369Manifest, heart4369Config),
+  bundled(PACK_URLS[8].url, para33579Manifest, para33579Config),
 ];
 
-/** The bundled Oval-4-369 pack, current until another is loaded, chosen or restored. */
-export const BUNDLED_PACK = BUNDLED_PACKS[1];
+/** The bundled Kite 4-369 pack, current until another is loaded, chosen or restored. */
+export const BUNDLED_PACK = BUNDLED_PACKS[0];
 
 export interface PackState {
   /** The last good pack. */
@@ -71,7 +88,7 @@ function readPack(text: string | null): Pack | undefined {
 
 /**
  * The current pack, kept in `storage` and loaded through `load` or chosen
- * from the bundled ones: the bundled Oval-4-369 pack until `restore` reads a kept
+ * from the bundled ones: the bundled Kite 4-369 pack until `restore` reads a kept
  * one. A URL that fails to load leaves the last good pack current and holds
  * the core's error.
  */

@@ -6,12 +6,22 @@
 // and `ledgers.lineOverrides` are not read: the Configurator retired them in
 // 1.1.0 (its session 34), and its preview and export, like the engine, draw
 // every pack's lines at LilyPond's defaults, as svg.ts does. A pack saved
-// before then may still carry them.
+// before then may still carry them. Nor is `engine.stemsBehindHeads`, which a
+// config saved by 1.4.0 may carry: svg.ts draws every stem behind its head.
 
 /** A point in a shape's own SVG units (y grows downwards). */
 export interface Point {
   x: number;
   y: number;
+}
+
+/** Where a head's stem stands: at its middle or at its side. */
+export type StemPlace = "middle" | "side";
+
+/** The points a crotchet's stem leaves the head at. */
+export interface Anchors {
+  crotchetUp: Point;
+  crotchetDown: Point;
 }
 
 export interface Shape {
@@ -23,7 +33,11 @@ export interface Shape {
   naturalHeight: number;
   /** How many semitones `naturalHeight` spans. */
   semitoneHeight: number;
-  anchors: { crotchetUp: Point; crotchetDown: Point };
+  /** The anchors in use, at `anchorsPlace` where the config says. */
+  anchors: Anchors;
+  anchorsPlace?: StemPlace;
+  /** The same points at the other place, where the shape has both. */
+  otherAnchors?: Anchors;
   /**
    * The head's pitch point, where it aligns to its semitone, in the shape's
    * own SVG units (LY spec §4.1e). With none, the head is centred on its
@@ -156,8 +170,19 @@ export interface KeySignature {
   paddingH: number;
 }
 
+/**
+ * The stem's place over every shape a head can resolve to: `own` is where
+ * their anchors in use are, null when one does not say or they differ, and
+ * `choosable` is true when every one has both sets of anchors.
+ */
+export interface Stems {
+  own: StemPlace | null;
+  choosable: boolean;
+}
+
 export interface Notation {
   shapes: Record<string, Shape>;
+  stems: Stems;
   staff: Staff;
   ledgers: Ledgers;
   /** Sorted by ascending priority: a later rule overrides an earlier one. */
@@ -226,9 +251,23 @@ function point(value: unknown, field: string): Point {
   return { x: number(p.x, `${field}.x`), y: number(p.y, `${field}.y`) };
 }
 
+function anchors(value: unknown, field: string): Anchors {
+  const a = object(value, field);
+  return {
+    crotchetUp: point(a.crotchetUp, `${field}.crotchetUp`),
+    crotchetDown: point(a.crotchetDown, `${field}.crotchetDown`),
+  };
+}
+
 function shape(value: unknown, field: string): Shape {
   const s = object(value, field);
-  const anchors = object(s.anchors, `${field}.anchors`);
+  const place = s.anchorsPlace;
+  if (place !== undefined && place !== "middle" && place !== "side") {
+    throw new NotationError(`${field}.anchorsPlace`, `is not supported: ${JSON.stringify(place)}`);
+  }
+  if (s.otherAnchors !== undefined && place === undefined) {
+    throw new NotationError(`${field}.anchorsPlace`, "is missing, and otherAnchors needs it");
+  }
   return {
     svgPath: string(s.svgPath, `${field}.svgPath`),
     ...(s.svgHollowPath === undefined
@@ -237,10 +276,9 @@ function shape(value: unknown, field: string): Shape {
     naturalWidth: number(s.naturalWidth, `${field}.naturalWidth`),
     naturalHeight: number(s.naturalHeight, `${field}.naturalHeight`),
     semitoneHeight: number(s.semitoneHeight, `${field}.semitoneHeight`),
-    anchors: {
-      crotchetUp: point(anchors.crotchetUp, `${field}.anchors.crotchetUp`),
-      crotchetDown: point(anchors.crotchetDown, `${field}.anchors.crotchetDown`),
-    },
+    anchors: anchors(s.anchors, `${field}.anchors`),
+    ...(place === undefined ? {} : { anchorsPlace: place }),
+    ...(s.otherAnchors === undefined ? {} : { otherAnchors: anchors(s.otherAnchors, `${field}.otherAnchors`) }),
     ...(s.reference === undefined || s.reference === null
       ? {}
       : { reference: point(s.reference, `${field}.reference`) }),
@@ -288,6 +326,31 @@ function rule(value: unknown, field: string, shapes: Record<string, Shape>): Not
       durations: allOr(match.durations, `${field}.match.durations`, string),
     },
     apply: out,
+  };
+}
+
+/** True when the rule applies to a head of this pitch class and duration. */
+export function ruleMatches({ match }: NoteheadRule, pitchClass: number, duration: string): boolean {
+  return (
+    (match.pitchClasses === "all" || match.pitchClasses.includes(pitchClass)) &&
+    (match.durations === "all" || match.durations.includes(duration))
+  );
+}
+
+function stems(shapes: Record<string, Shape>, rules: NoteheadRule[], definitions: DurationDefinition[]): Stems {
+  const reached = new Set<Shape>();
+  for (const { name, defaultShape } of definitions) {
+    for (let pc = 0; pc < 12; pc++) {
+      const rule = rules.filter((r) => r.apply.shape !== undefined && ruleMatches(r, pc, name)).at(-1);
+      const head = shapes[rule?.apply.shape ?? defaultShape];
+      if (head) reached.add(head);
+    }
+  }
+  const all = [...reached];
+  const place = all[0]?.anchorsPlace;
+  return {
+    own: place !== undefined && all.every((s) => s.anchorsPlace === place) ? place : null,
+    choosable: all.length > 0 && all.every((s) => s.otherAnchors !== undefined),
   };
 }
 
@@ -470,6 +533,7 @@ export function loadNotation(config: unknown): Notation {
 
   return {
     shapes,
+    stems: stems(shapes, noteheadRules, definitions),
     staff,
     ledgers,
     noteheadRules,

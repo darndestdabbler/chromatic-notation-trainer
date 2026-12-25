@@ -7,8 +7,8 @@ import { noteCombLayout } from "../../src/instruments/noteComb.ts";
 import { loadNotation, type Notation } from "../../src/pack/notation.ts";
 import { quarterNoteScene, resolveHead } from "../../src/notation/scene.ts";
 import { majorKey } from "../../src/curriculum/key.ts";
+import { PACKS } from "../packs.ts";
 
-const PACKS = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
 const notation = (id: string): Notation =>
   loadNotation(
     JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8")),
@@ -16,9 +16,15 @@ const notation = (id: string): Notation =>
 const C = majorKey("C");
 /** The NoteComb at a 360-wide phone's column, whose hexagons the drawer draws. */
 const COMB = noteCombLayout(360);
+/** A pack's notation with every head black, so its twelve heads are not all different. */
+const allBlack = (id: string): Notation => {
+  const n = notation(id);
+  for (const rule of n.noteheadRules) delete rule.apply.color;
+  return n;
+};
 /** The twelve pitch classes' drawings in a face, C first. */
-const drawings = (id: string, face: "letters" | "heads", key = C) => {
-  const draw = buttonDrawer(COMB, notation(id), face, key);
+const drawings = (pack: string | Notation, face: "letters" | "heads", key = C) => {
+  const draw = buttonDrawer(COMB, typeof pack === "string" ? notation(pack) : pack, face, key);
   return Array.from({ length: 12 }, (_, pc) => draw(pc));
 };
 
@@ -64,7 +70,7 @@ test("buttonDrawer's letters take Kite's sequence for a pack whose heads have on
     }),
     "Kite's sequence is Kite's own heads",
   );
-  for (const [pc, svg] of drawings("oval-3-3579", "letters").entries()) {
+  for (const [pc, svg] of drawings(allBlack("oval-3-3579"), "letters").entries()) {
     const { color, hollow } = KITE_SEQUENCE[pc];
     const colour = svg.match(/<path class="colour"[^>]*>/)![0];
     assert.match(colour, hollow ? new RegExp(`stroke="${color}"`) : new RegExp(`fill="${color}"/>`), `${pc}`);
@@ -72,9 +78,9 @@ test("buttonDrawer's letters take Kite's sequence for a pack whose heads have on
 });
 
 test("buttonDrawer's large heads carry no letter where the pack's twelve heads all differ, and one where they do not", () => {
-  const letters = (id: string) => drawings(id, "heads").filter((svg) => svg.includes('class="letter"')).length;
-  assert.equal(letters("kite-4-369"), 0);
-  assert.equal(letters("oval-4-369"), 12);
+  const letters = (pack: string | Notation) => drawings(pack, "heads").filter((svg) => svg.includes('class="letter"')).length;
+  for (const id of PACKS) assert.equal(letters(id), 0, id);
+  assert.equal(letters(allBlack("oval-4-369")), 12);
 });
 
 test("touchLetters spells once from the key: flats in F, sharps in G and C", () => {

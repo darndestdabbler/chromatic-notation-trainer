@@ -21,9 +21,10 @@
 // as engine 1.11.0 engraves them, in the same ink. Its gap ledgers are drawn
 // as ledgers.
 // Every line is drawn before the heads, so none crosses a head;
-// a hollow head is drawn over a white fill of its outline, so no line shows
-// through the hollow (a dark mode, which the app does not have, would fill it
-// with its background instead).
+// a hollow head is drawn over a fill of its outline in the colour of the
+// surface the score is on (white when none is given), so no line shows through
+// the hollow. A stem is drawn before its note's heads and clipped to the
+// outside of their outlines, in every pack, so none shows inside a head.
 import type { Notation } from "../pack/notation";
 import { continuedStyle, DOT_RADIUS_SPACES, INK_SPACE, type PhraseRest, type PhraseScene, type Scene, type SceneHead, type SceneStem } from "./scene";
 
@@ -66,19 +67,24 @@ function continuedLines(notation: Notation, ys: number[], x: number, width: numb
   return ys.map((y) => hLine(x - half, x + half, y, ink.thickness, ink.color, ink.round));
 }
 
-/** The white fill under a hollow head, so nothing shows through its hollow. */
-const HOLLOW_FILL = "#ffffff";
+/** The surface a score is drawn on when none is given. */
+const WHITE = "#ffffff";
 
-/** A head centred at x, scene height y; a hollow head over a white fill of its outline. */
-function headPath(head: SceneHead, x: number, notation: Notation): string {
+/** Moves a shape's own units to a head centred at x, scene height y. */
+function headTransform(head: SceneHead, x: number, notation: Notation): string {
   const shape = notation.shapes[head.shape];
-  const scale = shape.semitoneHeight / shape.naturalHeight;
-  const transform = `transform="translate(${n(x)} ${n(-head.y)}) scale(${n(scale)})"`;
+  return `transform="translate(${n(x)} ${n(-head.y)}) scale(${n(shape.semitoneHeight / shape.naturalHeight)})"`;
+}
+
+/** A head centred at x, scene height y; a hollow head over a fill of its outline in the surface's colour. */
+function headPath(head: SceneHead, x: number, notation: Notation, surface: string): string {
+  const shape = notation.shapes[head.shape];
+  const transform = headTransform(head, x, notation);
   if (!(head.hollow && shape.svgHollowPath)) {
     return `<path d="${shape.svgPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`;
   }
   return (
-    `<path d="${shape.svgPath}" fill="${HOLLOW_FILL}" ${transform}/>` +
+    `<path d="${shape.svgPath}" fill="${surface}" ${transform}/>` +
     `<path d="${shape.svgPath} ${shape.svgHollowPath}" fill="${head.color}" fill-rule="evenodd" ${transform}/>`
   );
 }
@@ -94,7 +100,39 @@ function stemRect(stem: SceneStem, headX: number): { svg: string; ys: number[] }
   };
 }
 
-export function sceneToSvg(scene: Scene, notation: Notation): string {
+/** How far a clip reaches from its head, in semitones: past any stem. */
+const CLIP_REACH = 200;
+
+/** A short hash (FNV-1a) of a text, for an id that is the same only for the same content. */
+function hash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * A stem clipped to the outside of its note's heads, each centred at its x: one clip a head,
+ * the head's outline cut out of a square about it. A clip's id comes from its content, as a web
+ * page may hold several of these drawings and an id is the whole page's. The clip rule stands on
+ * the group too, where react-native-svg reads it on the phone.
+ */
+function behindHeads(stem: string, heads: { head: SceneHead; x: number }[], notation: Notation): string {
+  return heads.reduce((inner, { head, x }) => {
+    const shape = notation.shapes[head.shape];
+    const r = n((CLIP_REACH * shape.naturalHeight) / shape.semitoneHeight);
+    const outside =
+      `<path clip-rule="evenodd" d="${shape.svgPath} M -${r} -${r} L ${r} -${r} L ${r} ${r} L -${r} ${r} Z" ` +
+      `${headTransform(head, x, notation)}/>`;
+    const id = `outside-${hash(outside)}`;
+    return (
+      `<defs><clipPath id="${id}">${outside}</clipPath></defs>` +
+      `<g clip-path="url(#${id})" clip-rule="evenodd">${inner}</g>`
+    );
+  }, stem);
+}
+
+/** A scene as one SVG, on a surface of the colour `surface`. */
+export function sceneToSvg(scene: Scene, notation: Notation, surface = WHITE): string {
   const space = notation.staff.semitonesPerStaffSpace;
   const shape = notation.shapes[scene.head.shape];
   const scale = shape.semitoneHeight / shape.naturalHeight;
@@ -108,7 +146,6 @@ export function sceneToSvg(scene: Scene, notation: Notation): string {
     ...scene.staffLines.map((y) => hLine(-staffHalf, staffHalf, y, STAFF_LINE_SPACES)),
     ...continuedLines(notation, scene.continuedLines, 0, headWidth),
     ...scene.ledgers.map((y) => hLine(-ledgerHalf, ledgerHalf, y, LEDGER_SPACES)),
-    headPath(scene.head, 0, notation),
   ];
 
   const ys = [
@@ -120,9 +157,10 @@ export function sceneToSvg(scene: Scene, notation: Notation): string {
   ];
   if (scene.stem) {
     const stem = stemRect(scene.stem, 0);
-    parts.push(stem.svg);
+    parts.push(behindHeads(stem.svg, [{ head: scene.head, x: 0 }], notation));
     ys.push(...stem.ys);
   }
+  parts.push(headPath(scene.head, 0, notation, surface));
 
   const margin = MARGIN_SPACES * space;
   const minY = Math.min(...ys) - margin;
@@ -192,8 +230,9 @@ const REST_REACH: Record<PhraseRest["kind"], [number, number]> = {
  * a dot a black circle, and a tie a black crescent, thin at its ends. A
  * line's clef is its digits as bold text, and its key signature its heads as
  * the notes' are drawn, over the separator, a round-ended line in its colour.
+ * `surface` is the colour of what the score is drawn on.
  */
-export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string {
+export function phraseSceneToSvg(scene: PhraseScene, notation: Notation, surface = WHITE): string {
   const space = notation.staff.semitonesPerStaffSpace;
   const groups: string[] = [];
   let cursor = 0;
@@ -242,17 +281,26 @@ export function phraseSceneToSvg(scene: PhraseScene, notation: Notation): string
     }
     for (const head of signatureHeads) {
       const shape = notation.shapes[head.shape];
-      parts.push(headPath(head, head.x, notation));
+      parts.push(headPath(head, head.x, notation, surface));
       ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
     }
+    let note = "";
     for (const head of line.heads) {
       const shape = notation.shapes[head.shape];
-      parts.push(headPath(head, head.x, notation));
+      // At a note's first head, its stem, behind every head of its cluster.
+      if (note !== `${head.bar}:${head.note}`) {
+        note = `${head.bar}:${head.note}`;
+        const cluster = line.heads.filter((h) => h.bar === head.bar && h.note === head.note);
+        const stemmed = cluster.find((h) => h.stem);
+        if (stemmed) {
+          const stem = stemRect(stemmed.stem!, stemmed.x);
+          parts.push(behindHeads(stem.svg, cluster.map((h) => ({ head: h, x: h.x })), notation));
+          ys.push(...stem.ys);
+        }
+      }
+      parts.push(headPath(head, head.x, notation, surface));
       ys.push(...head.ledgers.map((y) => -y), -head.y - shape.semitoneHeight / 2, -head.y + shape.semitoneHeight / 2);
       if (head.stem) {
-        const stem = stemRect(head.stem, head.x);
-        parts.push(stem.svg);
-        ys.push(...stem.ys);
         // Each flag from the stem's tip (a second further back), to its right and back towards the head.
         const x = head.x + head.stem.x;
         const back = head.stem.direction === "up" ? INK_SPACE : -INK_SPACE;

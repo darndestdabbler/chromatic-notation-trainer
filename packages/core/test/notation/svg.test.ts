@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { loadNotation, parsePhrase, phraseScene, phraseSceneToSvg, quarterNoteScene, sceneToSvg } from "../../src/index.ts";
 import { phrases } from "../music/phrases.ts";
 import type { SceneHead } from "../../src/notation/scene.ts";
+import { PACKS, STEM_PAST_HEAD } from "../packs.ts";
 
 const notation = loadNotation(
   JSON.parse(
@@ -21,7 +22,9 @@ const withLedger = loadNotation(
 withLedger.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0, 1, 2], triggerMode: "override" }];
 withLedger.ledgers.beyondStaff = "ledgers";
 
-const count = (svg: string, tag: string) => svg.split(`<${tag} `).length - 1;
+/** An SVG without its clips' definitions, whose outlines are not drawn. */
+const drawn = (svg: string) => svg.replace(/<defs>.*?<\/defs>/g, "");
+const count = (svg: string, tag: string) => drawn(svg).split(`<${tag} `).length - 1;
 
 function viewBox(svg: string) {
   const [x, y, width, height] = svg.match(/viewBox="([^"]+)"/)![1].split(" ").map(Number);
@@ -33,7 +36,7 @@ const isHollow = (head: SceneHead) => head.hollow && notation.shapes[head.shape]
 
 /** The paths of an SVG in order: their d, fill and transform. */
 const paths = (svg: string) =>
-  [...svg.matchAll(/<path d="([^"]+)" fill="([^"]+)"[^>]*transform="([^"]+)"/g)].map((m) => ({
+  [...drawn(svg).matchAll(/<path d="([^"]+)" fill="([^"]+)"[^>]*transform="([^"]+)"/g)].map((m) => ({
     d: m[1],
     fill: m[2],
     transform: m[3],
@@ -104,9 +107,7 @@ test("sceneToSvg draws one line per staff line, continued line and ledger, and a
 });
 
 test("sceneToSvg draws each pack's stem from where it meets the head to the approved length past the head", () => {
-  // The operator's rule 3 (session 119): past the head by 0.52 of a staff space and 1.92 times the head's size.
-  const past: Record<string, number> = { "oval-3-48": 7.0334, "oval-3-3579": 5.9934, "oval-4-369": 7.9535, "kite-4-369": 6.9906 };
-  for (const [id, length] of Object.entries(past)) {
+  for (const [id, length] of Object.entries(STEM_PAST_HEAD)) {
     const pack = loadNotation(
       JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`), "utf8")),
     );
@@ -121,24 +122,89 @@ test("sceneToSvg draws each pack's stem from where it meets the head to the appr
   }
 });
 
+/** Each stem's clips: the outlines it is kept outside of, and the transforms they are cut out at. */
+function stemClips(svg: string) {
+  return [...svg.matchAll(/((?:<defs>.*?<\/defs><g [^>]*>)+)<rect /g)].map((m) => {
+    const clips = [...m[1].matchAll(/<clipPath id="([^"]+)"><path clip-rule="evenodd" d="([^"]+)" transform="([^"]+)"\/><\/clipPath><\/defs><g clip-path="url\(#([^)]+)\)" clip-rule="evenodd">/g)];
+    for (const [, id, , , used] of clips) assert.equal(used, id);
+    return clips.map(([, , d, transform]) => ({ d, transform }));
+  });
+}
+
+/** A Kite config as Configurator 1.4.0 might have saved it: stemsBehindHeads true, false or absent. */
+const savedWith = (behind: boolean | undefined) => {
+  const config = JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8"));
+  if (behind === undefined) delete config.engine.stemsBehindHeads;
+  else config.engine.stemsBehindHeads = behind;
+  return loadNotation(config);
+};
+
+test("sceneToSvg draws the stem before its head and clipped to the outside of its outline, whatever stemsBehindHeads says", () => {
+  for (const behind of [true, false, undefined]) {
+    const saved = savedWith(behind);
+    for (const midi of [61, 62, 74]) {
+      const scene = quarterNoteScene(saved, midi);
+      const svg = sceneToSvg(scene, saved);
+      const [clips] = stemClips(svg);
+      const [head] = paths(svg);
+      assert.equal(clips.length, 1);
+      assert.ok(clips[0].d.startsWith(`${saved.shapes[scene.head.shape].svgPath} M `), `MIDI ${midi}`);
+      assert.equal(clips[0].transform, head.transform);
+      assert.ok(drawn(svg).indexOf("<rect ") < drawn(svg).indexOf("<path "), `MIDI ${midi}, ${behind}`);
+    }
+  }
+});
+
+test("phraseSceneToSvg draws each stem before every head of its note, clipped to the outside of them all, whatever stemsBehindHeads says", () => {
+  // A quarter, a half drawn as two heads with its stem up on the last, one with it down on the first, and beamed eighths.
+  const phrase = parsePhrase("\\time 4/4 \\key c \\major c'4 cis'2 d'4 | d''2 c''8 d''8 e'8 f'8");
+  for (const behind of [true, false, undefined]) {
+    const saved = savedWith(behind);
+    const scene = phraseScene(saved, phrase, Infinity);
+    const [{ svg }] = groups(phraseSceneToSvg(scene, saved));
+    const clips = stemClips(svg);
+    const { heads } = scene.lines[0];
+    const notes = [...new Set(heads.map((h) => `${h.bar}:${h.note}`))].map((key) => heads.filter((h) => `${h.bar}:${h.note}` === key));
+    assert.deepEqual(clips.map((c) => c.length), notes.map((cluster) => cluster.length));
+    assert.deepEqual(clips.map((c) => c.length), [1, 2, 1, 2, 1, 1, 1, 1]);
+    // What stands between one stem and the next: the note's heads, each hollow one two paths.
+    const between = drawn(svg).split("<rect ").slice(1).map((part) => part.split("<path ").length - 1);
+    assert.equal(drawn(svg).split("<rect ")[0].includes("<path "), false);
+    assert.deepEqual(between, notes.map((cluster) => cluster.length + cluster.filter(isHollow).length));
+    // Each clip is cut out where one of its heads is drawn.
+    const drawnAt = new Set(paths(svg).map((p) => p.transform));
+    for (const clip of clips.flat()) assert.ok(drawnAt.has(clip.transform));
+    assert.equal(new Set(clips.flat().map((c) => c.transform)).size, heads.length);
+  }
+});
+
+test("sceneToSvg and phraseSceneToSvg fill a hollow with the surface's colour, white when none is given", () => {
+  const scene = quarterNoteScene(notation, 61);
+  const phrase = phraseScene(notation, parsePhrase("\\time 4/4 \\key c \\major cis'4 d'4 cis'2"), Infinity);
+  for (const [svg, hollows] of [
+    [(surface?: string) => sceneToSvg(scene, notation, surface), 1],
+    [(surface?: string) => phraseSceneToSvg(phrase, notation, surface), 3],
+  ] as const) {
+    const fills = (text: string, colour: string) => paths(text).filter((p) => p.fill === colour).length;
+    assert.equal(fills(svg(), "#ffffff"), hollows);
+    assert.equal(fills(svg("#f2f2f2"), "#f2f2f2"), hollows);
+    assert.equal(svg("#f2f2f2"), svg().replaceAll("#ffffff", "#f2f2f2"));
+  }
+});
+
 /** Every horizontal line's length, colour and thickness, staff lines and ledgers alike. */
 const horizontalLines = (svg: string) =>
   [...svg.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)" stroke="([^"]+)" stroke-width="([-\d.]+)"\/>/g)]
     .filter((m) => m[2] === m[4])
     .map((m) => ({ length: Number(m[3]) - Number(m[1]), stroke: m[5], thickness: Number(m[6]) }));
 
-test("Kite 4-369's leftover line settings are not drawn: its lines and ledgers are the engine's, in a scene and a phrase", () => {
+test("a saved config's leftover line settings are not drawn: Kite 4-369's lines and ledgers are the engine's, in a scene and a phrase", () => {
   const config = JSON.parse(
     readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8"),
   );
-  assert.deepEqual(config.staff.lineDefaults, { thicknessPct: 20, style: "solid", color: "#000000" });
-  assert.deepEqual(config.ledgers.lineDefaults, {
-    thicknessPct: 40,
-    widthMultiplier: 2,
-    style: "solid",
-    color: "#000000",
-    roundedEnds: true,
-  });
+  config.staff.lineDefaults = { thicknessPct: 20, style: "solid", color: "#000000" };
+  config.ledgers.lineDefaults = { thicknessPct: 40, widthMultiplier: 2, style: "solid", color: "#000000", roundedEnds: true };
+  assert.deepEqual(loadNotation(config), notation);
   const space = notation.staff.semitonesPerStaffSpace;
   const headWidth = (name: string) => {
     const shape = notation.shapes[name];
@@ -207,10 +273,10 @@ test("sceneToSvg's viewBox contains the staff, the ledgers, the head and the ste
 
 /** Each line's group and the vertical offset it is moved down by. */
 function groups(svg: string) {
-  return [...svg.matchAll(/<g transform="translate\(0 ([^)]+)\)">(.*?)<\/g>/g)].map((m) => ({
-    offset: Number(m[1]),
-    svg: m[2],
-  }));
+  return svg.split('<g transform="translate(0 ').slice(1).map((part) => {
+    const at = part.indexOf(')">');
+    return { offset: Number(part.slice(0, at)), svg: part.slice(at + 3) };
+  });
 }
 
 test("phraseSceneToSvg draws a head path per head, a stem rect per stem, a polygon per beam, and the lines", () => {
@@ -426,8 +492,10 @@ const pack = (id: string) =>
     ),
   );
 const TUNE = "c'4 d'4 e'4 f'4 | g'2 g'2";
-const signed = (id: string, text: string) => {
+/** A phrase drawn in a pack with its clef, its key signature or both turned off. */
+const signed = (id: string, text: string, ...off: ("clef" | "keySignature")[]) => {
   const packNotation = pack(id);
+  for (const part of off) packNotation[part].enabled = false;
   const scene = phraseScene(packNotation, parsePhrase(text), Infinity, 1, { signature: true });
   return { scene, svg: phraseSceneToSvg(scene, packNotation), packNotation };
 };
@@ -435,7 +503,7 @@ const signed = (id: string, text: string) => {
 const pathXs = (svg: string) => paths(svg).map((p) => Number(p.transform.match(/translate\(([-\d.]+)/)![1]));
 
 test("phraseSceneToSvg draws Oval-3-3579's clef, a bold 5 and 0, before the first bar's heads", () => {
-  const { scene, svg } = signed("oval-3-3579", TUNE);
+  const { scene, svg } = signed("oval-3-3579", TUNE, "keySignature");
   const texts = [...svg.matchAll(/<text class="clef"[^>]*font-weight="bold"[^>]*transform="translate\(([-\d.]+) [^"]*"[^>]*>(\d)<\/text>/g)];
   assert.deepEqual(texts.map((m) => m[2]), ["5", "0"]);
   const firstHead = scene.lines[0].heads[0].x;
@@ -445,7 +513,7 @@ test("phraseSceneToSvg draws Oval-3-3579's clef, a bold 5 and 0, before the firs
 
 test("phraseSceneToSvg draws Oval-4-369's key signature of C and of G, its heads before the notes and over the gold separator", () => {
   for (const key of ["c", "g"]) {
-    const { scene, svg } = signed("oval-4-369", `\\key ${key} \\major ${TUNE}`);
+    const { scene, svg } = signed("oval-4-369", `\\key ${key} \\major ${TUNE}`, "clef");
     const [line] = scene.lines;
     const signature = line.keySignature!;
     assert.equal(count(svg, "text"), 0, key);
@@ -462,11 +530,9 @@ test("phraseSceneToSvg draws Oval-4-369's key signature of C and of G, its heads
   }
 });
 
-test("phraseSceneToSvg draws Kite 4-369 with neither clef nor key signature, the same as without the option", () => {
-  const kite = pack("kite-4-369");
-  const phrase = parsePhrase(`\\key g \\major ${TUNE}`);
-  const svg = phraseSceneToSvg(phraseScene(kite, phrase, Infinity, 1, { signature: true }), kite);
-  assert.equal(svg, phraseSceneToSvg(phraseScene(kite, phrase, Infinity), kite));
+test("phraseSceneToSvg draws a pack with both off with neither clef nor key signature, the same as without the option", () => {
+  const { svg, packNotation: kite } = signed("kite-4-369", `\\key g \\major ${TUNE}`, "clef", "keySignature");
+  assert.equal(svg, phraseSceneToSvg(phraseScene(kite, parsePhrase(`\\key g \\major ${TUNE}`), Infinity), kite));
   assert.equal(count(svg, "text"), 0);
 });
 
@@ -525,7 +591,7 @@ test("sceneToSvg keeps Oval-3-48's C ledger inside its staff, drawn as a ledger"
 
 test("every pack's staff lines, ledgers, stems, beams and bar lines are equally thick in semitones, as Kite 4-369 draws them", () => {
   // Approved in session 119's second form: staff lines 0.3, ledgers 0.6, stems 0.39, beams 1.44, bar lines 0.57.
-  for (const id of ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"]) {
+  for (const id of PACKS) {
     const pack = packNotation(id);
     // The 4-369 packs have no ledger of their own: Kite's former C ledger gives them one.
     if (pack.ledgers.templates.length === 0) {

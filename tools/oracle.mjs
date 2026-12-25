@@ -12,10 +12,10 @@
 // printPhrase writes it (`\time 4/4 \key c \major c'4 c'4 | ...`).
 //
 // The engine checkout is CNB_ENGINE, else ../lilypond-chromatic-notation-base
-// beside this repository, and must be engine 1.11.0 or later: the packs'
-// exports (Configurator 1.3.0) set cnb:continued-lines-by-semitone, which
-// an earlier engine leaves unbound, and LilyPond stops. Python is CNB_PYTHON, else `python` on Windows and
-// `python3` elsewhere. The harvest records a head's colour but not whether
+// beside this repository, and must be engine 1.13.0 or later: the packs'
+// exports (Configurator 1.5.0) set cnb:stem-place, which an earlier engine
+// leaves unbound, and LilyPond stops. Python is CNB_PYTHON, else `python`
+// on Windows and `python3` elsewhere. The harvest records a head's colour but not whether
 // it is hollow, so that is read from the SVG: the engine draws a hollow
 // head's cut-out inside the head's element, as a path in white (the
 // config's falseHollow) or as a second subpath of the head's own path.
@@ -38,14 +38,17 @@ const TIMEOUT_MS = 300_000;
 /**
  * The noteheads LilyPond engraves for `music` with the pack's include, in
  * the order of the harvest: { measure, beat, midi, duration, vertical,
- * color, hollow, copies, width, left, right }. `vertical` is the head's centre on the
+ * color, hollow, copies, width, left, right, stem }. `vertical` is the head's centre on the
  * staff, 0 at the bottom line and 1 at the top; `color` is "#rrggbb";
  * `duration` is LilyPond's log (0 whole, 1 half, 2 quarter, 3 eighth).
  * `copies` is the horizontal place of each head the notehead draws, left to
  * right (a repeat-mode note is one notehead whose stencil holds its heads),
  * and `width` one head's width, both in the SVG's units inside the
  * notehead's element. `left` and `right` are its heads' ink across, every
- * copy's, in staff spaces from the staff's start.
+ * copy's, in staff spaces from the staff's start, and `stem` is its stem's
+ * centre line across, as they are, or null where it has none. With
+ * `options.stemPlace`, "middle" or "side", every stem is engraved there in
+ * place of the pack's own place.
  */
 export function oracle(music, options = {}) {
   return engraving(music, options).heads;
@@ -93,6 +96,7 @@ export function engraving(music, options = {}) {
         hollow: isHollow(elementSvg(svg, e.id)),
         ...headPlaces(elementSvg(svg, e.id)),
         ...headExtent(elementSvg(svg, e.id), frame),
+        stem: stemAcross(e, harvested, frame),
       })),
     ...preamble(harvested, svg, frame),
     continuedLines: continuedLines(harvested, frame),
@@ -126,6 +130,16 @@ function headExtent(element, frame) {
     left: (Math.min(...drawn.map((h) => h.x - h.width / 2)) - frame.start) / frame.space,
     right: (Math.max(...drawn.map((h) => h.x + h.width / 2)) - frame.start) / frame.space,
   };
+}
+
+/** The centre line of a notehead's stem, the one at its measure and beat, in staff spaces from the staff's start; null without one. */
+function stemAcross(head, harvested, frame) {
+  const stem = harvested.elements.find(
+    (e) => e.type === "stem" && e.data.measure === head.data.measure && e.data.beat === head.data.beat,
+  );
+  if (!stem) return null;
+  const { x, w } = stem.visual.bbox;
+  return (x + w / 2 - frame.start) / frame.space;
 }
 
 /**
@@ -173,6 +187,8 @@ function engrave(music, options) {
       [
         '\\version "2.24.2"',
         `\\include "${lilypondInclude}"`,
+        // After the export, which sets the pack's own place.
+        ...(options.stemPlace ? [`#(set! cnb:stem-place '${options.stemPlace})`] : []),
         '\\include "cnb/test-ids.ly"',
         // One system, as the scene draws a phrase on one line: a line break would end the continued lines there.
         "\\paper { page-breaking = #ly:one-line-breaking }",

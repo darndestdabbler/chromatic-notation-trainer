@@ -27,8 +27,9 @@ What runs today:
   count chosen by the student.
 - **Two instruments**: the piano and the mandolin, each with its own
   sound bank and its keyboard or fretboard picture.
-- **Four bundled notations**: Kite 4-369, Oval-4-369, Oval-3-3579 and
-  Oval-3-48.
+- **Nine bundled notations**: Kite 4-369, Oval-4-369, Oval-3-369,
+  Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Heart-4-369 and
+  Para-3-3579.
 - **The practice loop**: *Listen*, then *Your turn*, each pass after a
   counted lead-in; the Metronome, which clicks the count-in and the beats
   while it is on; the rhythm graph under the bars; and Manual Touch, where
@@ -65,7 +66,7 @@ its web build is not hosted yet, so for now it is run from source (see
 <https://notationtrainer.darndestdabbler.org/>, which shows a Coming Soon
 page for now.
 
-The four reference notation packs, built from a Configurator release, are
+The nine reference notation packs, built from a Configurator release, are
 hosted on the trainer's own site, at
 `https://notationtrainer.darndestdabbler.org/packs/<id>/`, and the pack
 screen suggests them.
@@ -101,7 +102,7 @@ One npm workspace (the root `package.json`):
 |---|---|
 | `packages/core` (`@cnt/core`) | Every rule about music and notation. Pure TypeScript with no runtime dependencies, consumed as source (`exports` → `src/index.ts`); tested in Node with `node --test` through `tsx`. |
 | `apps/trainer` | The Expo app (TypeScript, Expo Router, SDK 58). Draws and plays only; reaches the core through the workspace dependency `@cnt/core`. |
-| `packages/packs` | The pack builder: the four reference notation packs built from a Configurator release into `built/`, published with the site (see its [README](packages/packs/README.md)). |
+| `packages/packs` | The pack builder: the nine reference notation packs built from a Configurator release into `built/`, published with the site (see its [README](packages/packs/README.md)). |
 
 ## Handoff artifacts
 
@@ -182,7 +183,7 @@ generated and ignored by git. The web needs no build.
 The cloud build (EAS Build, whose `development` profile is kept in
 `apps/trainer/eas.json`) and the iPhone wait for a rented Mac.
 
-The four notations are bundled with the app. To load a pack by URL
+The nine notations are bundled with the app. To load a pack by URL
 instead, serve the fixture packs on this machine, with CORS, from the
 root:
 

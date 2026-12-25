@@ -28,17 +28,18 @@ export const TWO_BAR_SHARE = 0.85;
 /**
  * A bar of four quarters, the room either side of it but not the clef and key
  * signature before it, in semitones (a drawing's unit): series 4's bar laid
- * out on one line in Oval-4-369 (62.004), the widest of the four bundled
- * notations' (Kite 4-369's is 62, 3-5-7-9's 46 and 4-8's 50). The staff's
- * scale is set so it spans STAFF_SHARE of the column's inner width, the size
- * Oval-4-369's was drawn at before session 74, and no bundled notation's is
- * set closer to fit.
+ * out on one line in Kite 4-369 (62), the pack the app starts on. The staff's
+ * scale is set so it spans STAFF_SHARE of the column's inner width. Since
+ * session 133 some of the nine bundled notations' heads are wider (their bar
+ * is 46 in Para-3-3579 to 92.01 in Oval-4-48): their notes are set closer to
+ * fit, and the staff keeps its scale.
  */
 export const BAR_SEMITONES = 62.01;
 
 /**
  * The tallest place's drawing, in semitones: a song's two staves, Yankee
- * Doodle's roots under its melody in C on the piano in Oval-4-369 (86). 96
+ * Doodle's roots under its melody in C on the piano in the Oval-4-369 of
+ * before session 133 (86), whose scale is kept. 96
  * until session 115, when the rhythm graph under them (10 semitones at most,
  * and its beat numbers' row) was removed.
  */
@@ -63,13 +64,14 @@ export function semitonePixels(window: { width: number; height: number }, pad: n
 
 /**
  * The tallest one-staff place's staff, in semitones: every series' group,
- * its clef and key signature too, on the piano and the mandolin, in the four
- * bundled notations, laid out on one line. 4-8's series 18 on the piano (36)
- * is the tallest; Oval-4-369's is 33.05, Kite 4-369's 30.5, 3-5-7-9's 27. A
+ * its clef and key signature too, on the piano and the mandolin, in the nine
+ * bundled notations, laid out on one line. Oval-4-369's (42.71) is the
+ * tallest, then Heart-4-369's (42.36) and Kite 4-369's (40.99); Oval-2-3579's
+ * is the least (31.86). 36 until session 133, before every pack had a clef. A
  * song's two staves, which the scrolling song replaces, are taller and
  * scroll.
  */
-export const ONE_STAFF_SEMITONES = 36;
+export const ONE_STAFF_SEMITONES = 43;
 
 /**
  * Since session 75, the pixels to a semitone every staff is drawn at in the

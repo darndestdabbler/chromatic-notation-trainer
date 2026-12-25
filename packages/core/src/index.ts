@@ -15,6 +15,7 @@ export type {
   Point,
   Shape,
   Staff,
+  StemPlace,
 } from "./pack/notation";
 export { loadManifest, packLoader, PackError } from "./pack/pack";
 export type { Fetch, Manifest, Pack } from "./pack/pack";

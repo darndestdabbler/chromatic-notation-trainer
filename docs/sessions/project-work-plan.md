@@ -144,8 +144,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 130 | A program opened from a file or a link (V15 S6) | no | 2026-12-20 |
 | 131 | Demo 16 (V15 S7) | no | 2026-12-20 |
 | 132 | Write V16's sessions from Demo 16's feedback | no | 2026-12-23 |
-| 133 | Oval-4-48, the fifth pack, and stems behind the noteheads (from the operator's consultation) | — | not declared |
-| 134 | The stem's place chosen, stems clipped to the head, and nine packs (from the operator's consultation) | — | not declared |
+| 133 | Nine packs, and every stem behind its notehead (from the operator's consultation) | no | 2026-12-25 |
+| 134 | The Stem switch on the screen (from the operator's consultation) | — | not declared |
+| 135 | The web export and its suite (V16 S1) | — | not declared |
+| 136 | The guide on the trainer's site (V16 S2) | — | not declared |
+| 137 | The phone's release build and the stores' text (V16 S3) | — | not declared |
+| 138 | The documents, the version and the web build live (V16 S4) | — | not declared |
+| 139 | Release 1.0.0 (release: 1.0.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1062,7 +1067,11 @@ Write Demo 16 (V15 S7). docs/planning/feedback.md gains a dated '## Demo 16 (202
 
 Write V16's sessions. Demo 16's form (docs/planning/feedback/demo-16.form.json) is blank: its status is "blank" and no field holds a value, so it is recorded as blank and changes nothing. This session records that under Demo 16's heading in feedback.md and in solution-plan.md, with latency and drift again not measured, and appends the release's numbered sessions to session-plan.md from 135, each of at most three work steps with every test run named by its suite, ending with the session headed Release 1.0.0 (release: 1.0.0) with no steps, and moves V16 out of Later slices. It writes the plan and nothing else: no code, no site page, no test.
 
-### Session 133 — Oval-4-48, the fifth pack, and stems behind the noteheads (from the operator's consultation)
+### Session 133 — Nine packs, and every stem behind its notehead (from the operator's consultation)
+
+**Releasable: no.**
+
+Build the nine reference packs from Configurator 1.5.0 and draw every stem behind its notehead. The core reads each shape's second set of stem anchors (anchorsPlace, otherAnchors), says whether the stem's place can be chosen and lays a scene out at the place asked for; its SVG draws each stem before its head or cluster, clipped to the outside of the heads' outlines, and fills a hollow head with the colour of the surface it is drawn on, white by default. packages/packs builds nine packs in the operator's order, the core's fixtures take them with the release's lines-beyond-the-staff.json, the oracle holds the five new packs to their LilyPond engravings and one oval at its other place, and the app bundles and offers the nine, a new learner starting on Kite 4-369. The Stem switch on the screen is session 134's.
 
 **Rolled back:**
 

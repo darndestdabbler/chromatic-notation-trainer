@@ -46,7 +46,7 @@ export type TouchFace = "staff" | "letters" | "heads";
  * pack whose heads have one colour takes for its letters.
  */
 export const KITE_SEQUENCE: readonly { color: string; hollow: boolean }[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(
-  (pc) => ({ color: ["#50b4e9", "#cc79a7", "#000000"][pc % 3], hollow: pc % 2 === 1 }),
+  (pc) => ({ color: ["#000000", "#50b4e9", "#cc79a7"][pc % 3], hollow: pc % 2 === 1 }),
 );
 
 /** A hexagon's face, pale, alternating along a row. */

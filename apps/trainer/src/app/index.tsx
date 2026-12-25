@@ -427,7 +427,8 @@ export default function PracticeScreen() {
   const atUnit = (aspect: number, units: number) => ({ width: units * unit, height: units * unit * aspect });
   // The staff's spacing. A group's bars meet the share of the column they have by their spacing, set closer where they
   // would be wider, never by a smaller staff: a one-bar group's STAFF_SHARE, two bars' TWO_BAR_SHARE, or more where their
-  // notes need more room than that at a bar's, up to the whole column. A song runs past on the tape at a two-bar
+  // notes need more room than that at a bar's, up to the whole column, less the clef and key signature before them
+  // where the notes can stand that close; where they cannot, the measure scrolls. A song runs past on the tape at a two-bar
   // group's spacing; in portrait closer, as close as it must be and no closer, so that the room right of the playhead
   // holds its widest bar: one full bar ahead is always in view (the operator's goal, 2026-12-06).
   const spacing = useMemo(() => {
@@ -438,7 +439,13 @@ export default function PracticeScreen() {
     const share = twoBars
       ? Math.min(1, Math.max(TWO_BAR_SHARE, (STAFF_SHARE * units(base)) / oneBarUnits(notation, phrase)))
       : STAFF_SHARE;
-    return fitSpacing(units, base, (share * (column - 2 * PAD)) / unit);
+    const inner = (column - 2 * PAD) / unit;
+    // The clef and key signature's room, which a spacing does not change.
+    const lead =
+      phraseScene(notation, phrase, Infinity, 1, { signature: true }).lines[0].width -
+      phraseScene(notation, phrase, Infinity).lines[0].width;
+    const left = Math.min(share * inner, inner - lead);
+    return fitSpacing(units, base, units(0) <= left ? left : share * inner);
   }, [notation, phrase, song, wide, twoBars, column, unit]);
   const measure = useMemo(
     () => staffMeasure(notation, phrase, atUnit, true, spacing),

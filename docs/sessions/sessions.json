@@ -2894,18 +2894,42 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "1d0b8e1c386a4b3a88ff11a58993642b19542a8b",
-      "frameworkVersion": "3.46.2",
       "verification": {
         "rounds": 1,
         "verifierModel": "gemini-4-argon",
         "verifierProvider": "google",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.46.2",
+      "startCommit": "1d0b8e1c386a4b3a88ff11a58993642b19542a8b"
     },
     {
       "number": 133,
-      "title": "Oval-4-48, the fifth pack, and stems behind the noteheads (from the operator's consultation)",
+      "title": "Nine packs, and every stem behind its notehead (from the operator's consultation)",
+      "status": "in-progress",
+      "startedAt": "2026-12-25T05:41:35.008000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-6",
+        "identityProvenance": "direct",
+        "effortUsed": "engine default",
+        "contextSizeUsed": "engine default"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "e0feccaf88d03dbfe264ab46bed2ab7622da48d3",
+      "frameworkVersion": "3.48.0",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "mai-code-2",
+        "verifierProvider": "microsoft",
+        "transport": "copilot-cli"
+      }
+    },
+    {
+      "number": 134,
+      "title": "The Stem switch on the screen (from the operator's consultation)",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,
@@ -2913,8 +2937,44 @@
       "verificationVerdict": null
     },
     {
-      "number": 134,
-      "title": "The stem's place chosen, stems clipped to the head, and nine packs (from the operator's consultation)",
+      "number": 135,
+      "title": "The web export and its suite (V16 S1)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 136,
+      "title": "The guide on the trainer's site (V16 S2)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 137,
+      "title": "The phone's release build and the stores' text (V16 S3)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 138,
+      "title": "The documents, the version and the web build live (V16 S4)",
+      "status": "not-started",
+      "startedAt": null,
+      "completedAt": null,
+      "orchestrator": null,
+      "verificationVerdict": null
+    },
+    {
+      "number": 139,
+      "title": "Release 1.0.0 (release: 1.0.0)",
       "status": "not-started",
       "startedAt": null,
       "completedAt": null,
