@@ -2954,9 +2954,9 @@
     {
       "number": 135,
       "title": "The web export and its suite (V16 S1)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-25T07:59:13.958000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-25T08:30:39.897000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
