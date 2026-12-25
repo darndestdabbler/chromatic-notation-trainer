@@ -111,7 +111,7 @@ Nothing here runs on a server. What is handed over:
 | Artifact | Built from | Standard command | Hosted by |
 |---|---|---|---|
 | iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V16) |
-| Static web build | `apps/trainer` | `npx expo export --platform web` | GitHub (V16) |
+| Static web build | `apps/trainer` | `npm run export -w apps/trainer` | GitHub (V16) |
 | Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site under `packs/`, published by `.github/workflows/pages.yml` |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
 
@@ -129,6 +129,19 @@ Run the tests:
     npm test -w packages/core          # suite core-unit
     npm run check -w apps/trainer      # suite app-check: tsc --noEmit, then jest
     node --test tools/phone.test.mjs   # suite tools-unit: npm run phone's checks
+    npm run uat -w apps/trainer        # suite app-web-uat: the web build, in a browser
+
+The last exports the web build and then uses it as a student does, in
+Chromium and a phone-sized window, with nothing asked of the network: the
+trainer's packs and programs are answered from this repository. Its tests
+are in `apps/trainer/web-uat/`. It needs its browser installed once, and
+again when Playwright's version changes:
+
+    npx playwright install chromium
+
+To make the web build alone, into `apps/trainer/dist/` (ignored by git):
+
+    npm run export -w apps/trainer
 
 Run the app, from the root or any folder under it:
 

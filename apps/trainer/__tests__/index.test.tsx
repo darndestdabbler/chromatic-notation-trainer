@@ -1981,6 +1981,21 @@ test('a tap on each of the key lesson\'s tunes stops what plays and plays the tu
   expect(place()).toBe('Series 1 · bar 1 of 8');
 });
 
+test("the kept place read back after the screen opened closes series 1's scale card, or shows that place's own", async () => {
+  await render(<PracticeScreen />);
+  expect(button('Start series 1')).toBeTruthy();
+  // As the layout's restore does once the storage answers.
+  await act(async () => settings.update({ series: 5, song: null, group: 1 }));
+  expect(screen.queryByRole('button', { name: /^Start series/ })).toBeNull();
+  expect(settings.get()).toMatchObject({ series: 5, group: 1 });
+  await screen.unmount();
+
+  await act(async () => settings.update({ series: 1, song: null, group: 0 }));
+  await render(<PracticeScreen />);
+  await act(async () => settings.update({ series: 8, song: null, group: 0 }));
+  expect(button('Start series 8')).toBeTruthy();
+});
+
 test('switching to a la carte while a scale card is open closes it for the exercise, and the program comes back without it', async () => {
   await render(<PracticeScreen />);
   expect(screen.getByText('The C major scale')).toBeTruthy();

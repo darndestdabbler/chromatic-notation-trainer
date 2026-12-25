@@ -25,6 +25,10 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # (../chromatic-notation-configurator), as core-oracle needs the engine.
 # tools-unit tests the pure parts of `npm run phone` (tools/phone.mjs): the
 # reading of `adb devices` and the choice of commands, needing no phone.
+# app-web-uat exports the web build and drives it in Chromium with Playwright
+# (apps/trainer/web-uat/), with a time limit per test and for the whole run in
+# apps/trainer/playwright.config.ts; it needs Chromium installed once
+# (README.md, Running it) and asks nothing of the network.
 testing:
   suites:
     - name: core-unit
@@ -37,6 +41,10 @@ testing:
       test_glob: "*.test.ts"
     - name: app-check
       command: npm run check -w apps/trainer
+      expensive: true
+      covers: [apps/trainer/, packages/core/src/]
+    - name: app-web-uat
+      command: npm run uat -w apps/trainer
       expensive: true
       covers: [apps/trainer/, packages/core/src/]
     - name: core-oracle

@@ -36,7 +36,7 @@ import {
   type StemPlace,
 } from '@cnt/core';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
   Linking,
   Modal,
@@ -222,6 +222,19 @@ const RHYTHM_TYPES: [ExerciseParams['rhythmType'], string][] = [
 ];
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
+/** Nothing changes between a page's first drawing and the next: only which of the two it is. */
+const never = () => () => {};
+
+/**
+ * The practice screen, once there is a window to lay it out in. The web export draws every page ahead with no window, 0
+ * across, and a browser keeps those sizes when it takes the page over (session 135); so the exported page holds nothing
+ * here, and the browser draws the screen. On the phone it is drawn at once.
+ */
+export default function PracticeRoute() {
+  const windowed = useSyncExternalStore(never, () => true, () => false);
+  return windowed ? <PracticeScreen /> : null;
+}
+
 /**
  * The practice screen (session 116, docs/planning/mockups/top-line-and-chips.svg): the top line, the app's icon (which
  * opens the About popup), the series' dropdown (its bars in its name) and the Listen/Your turn toggle; the chips line,
@@ -234,7 +247,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
  * in portrait (session 110, docs/planning/mockups/presentation-mode.svg) the screen is one line, the series' short
  * title, the toggle and Pause, then the staff and the strip, as a presentation is; stopped, the rest comes back.
  */
-export default function PracticeScreen() {
+function PracticeScreen() {
   const stored = useSettings();
   const { pack } = usePack();
   // The instrument played: Touch plays as the piano, its bank and keys, in its own range, F#3 to B5.
@@ -614,6 +627,10 @@ export default function PracticeScreen() {
     const moved = stored.series !== state.series || stored.song !== state.song || stored.group !== state.group;
     if (playMode === 'program' && (changed || moved)) {
       dispatch({ type: 'goTo', series: stored.series, group: stored.group, song: stored.song });
+      // The kept place read back after the screen opened on a scale card (session 135): the card goes, or is that place's.
+      if (moved && card !== undefined) {
+        setCard(!stored.song && stored.group === 0 && cardBefore(stored.series, RANGE) ? stored.series : undefined);
+      }
     }
     const elsewhere = state.program !== open?.program || teacherPlace.series !== state.series || teacherPlace.group !== state.group;
     if (playMode === 'teacher' && (changed || elsewhere)) {

@@ -146,7 +146,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 132 | Write V16's sessions from Demo 16's feedback | no | 2026-12-23 |
 | 133 | Nine packs, and every stem behind its notehead (from the operator's consultation) | no | 2026-12-25 |
 | 134 | The Stem switch on the screen (from the operator's consultation) | no | 2026-12-25 |
-| 135 | The web export and its suite (V16 S1) | — | not declared |
+| 135 | The web export and its suite (V16 S1) | no | 2026-12-25 |
 | 136 | The guide on the trainer's site (V16 S2) | — | not declared |
 | 137 | The phone's release build and the stores' text (V16 S3) | — | not declared |
 | 138 | The documents, the version and the web build live (V16 S4) | — | not declared |
@@ -1082,3 +1082,9 @@ Build the nine reference packs from Configurator 1.5.0 and draw every stem behin
 **Releasable: no.**
 
 Put the choice of a stem's place on the screen. The settings popup's General tab gains a Stem group, Middle or Side, shown only while the chosen pack offers both places. Its place in the popup is mocked up and approved by the operator before it is built. The choice is kept for each pack by its id in settingsStore.ts, starts at the pack's own place and falls back to it when the pack no longer offers the kept one; progress is untouched by it. Every score the app draws (the exercise's bars, the scale card's staves, the song on the Tape) is laid out at the chosen place through the core's existing stemPlace option, and its hollow heads, like those on the NoteComb's hexagons, are filled with the colour of the surface they sit on. Tests cover the switch shown and absent, the choice kept for each pack apart and across a restart, the fallback, and the score redrawn.
+
+### Session 135 — The web export and its suite (V16 S1)
+
+**Releasable: no.**
+
+Make the trainer's static web export (`npm run export -w apps/trainer`, into the git-ignored apps/trainer/dist/), with a title and a description on its pages, and fix whatever the export shows that `npm run web` does not. Add the suite `app-web-uat`: Playwright on Chromium over the exported files, served locally as GitHub Pages serves them, with no request leaving the machine, covering in a phone-sized window the opening, the packs, the instruments, the practice loop, a song and its key, a teacher's program from a link and a file and a refused one, and what is kept over a reload. Declare the suite in dabbler.yaml and describe it in README.md. Nothing is published.
