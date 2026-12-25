@@ -2930,9 +2930,9 @@
     {
       "number": 134,
       "title": "The Stem switch on the screen (from the operator's consultation)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-25T07:25:15.804000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-25T07:58:40.933000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
