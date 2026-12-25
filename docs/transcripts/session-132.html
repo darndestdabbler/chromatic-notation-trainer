@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 132 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 132 transcript</h1>
+<p class="stamp">Rendered 2026-12-24T02:05:29.342Z by dabbler-ai-router 3.46.2 at 6f2919102a26efb9d596a3228868f1a3bd30c654.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-23T20:56:21.017-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 132: Write V16's sessions from Demo 16's feedback</h3>
+<ol><li>Register.</li><li>Read the completed form, <code>docs/planning/feedback/demo-16.form.json</code> (its <code>status</code> <code>&quot;submitted&quot;</code>; each answer at <code>sections[].fields[].value</code>). Write a summary of its answers and measurements under Demo 16's heading in <code>docs/planning/feedback.md</code>, record in <code>docs/planning/solution-plan.md</code> what they change and the latency and drift measured, and append V16's numbered sessions to this file in full (each at most three work steps, every test run named by its suite), numbered from 135: first whatever the form asks of V15's fixes and the program files, each layout change mocked up and approved before it is built; then the release's work, its guide pages carrying <code>docs/program-files.md</code> and saying that the exercises, the songs and the programs hold no chords yet, so *Strum* is for playing freely; ending with the release session, headed <code>Release 1.0.0 (release: 1.0.0)</code> with no steps. Move V16 out of *Later slices*. A form left blank is recorded as blank and changes nothing. This session writes the plan and nothing else.</li></ol>
+<h2>Work Plan</h2>
+<p>Write V16's sessions. Demo 16's form (docs/planning/feedback/demo-16.form.json) is blank: its status is &quot;blank&quot; and no field holds a value, so it is recorded as blank and changes nothing. This session records that under Demo 16's heading in feedback.md and in solution-plan.md, with latency and drift again not measured, and appends the release's numbered sessions to session-plan.md from 135, each of at most three work steps with every test run named by its suite, ending with the session headed Release 1.0.0 (release: 1.0.0) with no steps, and moves V16 out of Later slices. It writes the plan and nothing else: no code, no site page, no test.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/f11cb7f04afaa58e3e8e39dfc52a4cf091fa2d49"><code>f11cb7f04afaa58e3e8e39dfc52a4cf091fa2d49</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Feedback summary</td><td><p>Under Demo 16's heading in docs/planning/feedback.md, record that session 132 found the form blank: no test answered, no measurement taken, no closing question answered, so it changes nothing, and it approves nothing either.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const fs=require('fs');const f=JSON.parse(fs.readFileSync('docs/planning/feedback/demo-16.form.json','utf8'));const answered=f.sections.flatMap(s=&gt;s.fields).filter(x=&gt;x.value!==undefined&amp;&amp;x.value!==null&amp;&amp;x.value!=='');const t=fs.readFileSync('docs/planning/feedback.md','utf8').split('## Demo 16 (2026-12-20)')[1]||'';process.exit(f.status==='blank'&amp;&amp;answered.length===0&amp;&amp;/session 132/.test(t)&amp;&amp;/blank/.test(t)?0:1)</code></td><td>yes</td></tr>
+<tr><td>Solution plan</td><td><p>In docs/planning/solution-plan.md add a section for Demo 16's feedback (session 132): the form blank, nothing changed by it, latency and drift not measured, and V16's sessions in outline with the release's proposed version, 1.0.0. Bring the V16 row of the slice table to the sessions as numbered.</p></td><td><span class="mono">docs/planning/solution-plan.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const s=t.split(/^### Demo 16's feedback/m)[1]||'';process.exit(/blank/.test(s)&amp;&amp;/[Ll]atency and drift/.test(s)&amp;&amp;/1\.0\.0/.test(s)&amp;&amp;/^\| V16 Release \|.*135/m.test(t)?0:1)</code></td><td>yes</td></tr>
+<tr><td>V16 sessions</td><td><p>In docs/sessions/session-plan.md append V16's sessions in full after session 134, numbered from 135: the web export with its suite app-web-uat and its deployment, the guide pages (carrying docs/program-files.md, and saying that the exercises, the songs and the programs hold no chords yet, so Strum is for playing freely), the store builds and their text, and the documents and version for the release; then the release session, headed Release 1.0.0 (release: 1.0.0) with no steps. Move V16 out of Later slices, leaving After 1.0 there.</p></td><td><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const [a,b]=t.split(/^## Later slices.*$/m);const h=[...a.matchAll(/^### Session (\d+): (.*)$/gm)].filter(m=&gt;+m[1]&gt;=135);const last=h[h.length-1];const inOrder=h.every((m,i)=&gt;+m[1]===135+i);const body=last?a.slice(last.index+last[0].length):'';const few=h.every((m,i)=&gt;{const s=a.slice(m.index,h[i+1]?h[i+1].index:undefined);return (s.match(/^\d+\. (?!Register)/gm)||[]).length&lt;=3});process.exit(h.length&gt;1&amp;&amp;inOrder&amp;&amp;few&amp;&amp;last[2]==='Release 1.0.0 (release: 1.0.0)'&amp;&amp;!/^\d+\. /m.test(body)&amp;&amp;!/^\*\*V16/m.test(b)&amp;&amp;/^\*\*After 1\.0/m.test(b)?0:1)</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:56:21]</span> <span class="muted">run-started</span> session=132 mode=pull</div>
+<div class="line"><span class="at">[01:56:21]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:57:17]</span> <span class="muted">run-resumed</span> session=132 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:57:17]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[01:57:18]</span> <span class="muted">plan-accepted</span> steps=[&quot;feedback-summary&quot;,&quot;solution-plan&quot;,&quot;v16-sessions&quot;]</div>
+<div class="line"><span class="at">[01:57:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:57:19]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=feedback-summary</div>
+<div class="line"><span class="at">[01:57:32]</span> <span class="muted">run-resumed</span> session=132 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:57:32]</span> <span class="muted">answer-taken</span> seq=2 step=feedback-summary status=done notes=Demo 16's form recorded as blank: it changes nothing and approves nothing</div>
+<div class="line"><span class="at">[01:57:33]</span> <span class="muted">check-started</span> step=feedback-summary argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const f=JSON.parse(fs.readFileSync('docs/planning/feedback/demo-16.form.json','utf8'));const answered=f.sections.flatMap(s=&gt;s.fields).filter(x=&gt;x.value!==undefined&amp;&amp;x.value!==null&amp;&amp;x.value!=='');const t=fs.readFileSync('docs/planning/feedback.md','utf8').split('## Demo 16 (2026-12-20)')[1]||'';process.exit(f.status==='blank'&amp;&amp;answered.length===0&amp;&amp;/session 132/.test(t)&amp;&amp;/blank/.test(t)?0:1)&quot;]</div>
+<div class="line"><span class="at">[01:57:34]</span> <span class="muted">check-ended</span> step=feedback-summary argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const f=JSON.parse(fs.readFileSync('docs/planning/feedback/demo-16.form.json','utf8'));const answered=f.sections.flatMap(s=&gt;s.fields).filter(x=&gt;x.value!==undefined&amp;&amp;x.value!==null&amp;&amp;x.value!=='');const t=fs.readFileSync('docs/planning/feedback.md','utf8').split('## Demo 16 (2026-12-20)')[1]||'';process.exit(f.status==='blank'&amp;&amp;answered.length===0&amp;&amp;/session 132/.test(t)&amp;&amp;/blank/.test(t)?0:1)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:57:35]</span> <span class="muted">report-accepted</span> seq=2 step=feedback-summary files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 16's form recorded as blank: it changes nothing and approves nothing</div>
+<div class="line"><span class="at">[01:57:35]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=solution-plan</div>
+<div class="line"><span class="at">[01:58:28]</span> <span class="muted">run-resumed</span> session=132 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:58:28]</span> <span class="muted">answer-taken</span> seq=3 step=solution-plan status=done notes=Demo 16's blank form recorded, V16 outlined as sessions 135-139, store accounts added as an open point</div>
+<div class="line"><span class="at">[01:58:29]</span> <span class="muted">check-started</span> step=solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const s=t.split(/^### Demo 16's feedback/m)[1]||'';process.exit(/blank/.test(s)&amp;&amp;/[Ll]atency and drift/.test(s)&amp;&amp;/1\\.0\\.0/.test(s)&amp;&amp;/^\\| V16 Release \\|.*135/m.test(t)?0:1)&quot;]</div>
+<div class="line"><span class="at">[01:58:29]</span> <span class="muted">check-ended</span> step=solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const s=t.split(/^### Demo 16's feedback/m)[1]||'';process.exit(/blank/.test(s)&amp;&amp;/[Ll]atency and drift/.test(s)&amp;&amp;/1\\.0\\.0/.test(s)&amp;&amp;/^\\| V16 Release \\|.*135/m.test(t)?0:1)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:58:29]</span> <span class="muted">report-accepted</span> seq=3 step=solution-plan files=[&quot;docs/planning/solution-plan.md&quot;] notes=Demo 16's blank form recorded, V16 outlined as sessions 135-139, store accounts added as an open point</div>
+<div class="line"><span class="at">[01:58:29]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=v16-sessions</div>
+<div class="line"><span class="at">[01:59:10]</span> <span class="muted">run-resumed</span> session=132 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:59:10]</span> <span class="muted">answer-taken</span> seq=4 step=v16-sessions status=done notes=V16 written as sessions 135-139, ending with Release 1.0.0, and moved out of Later slices</div>
+<div class="line"><span class="at">[01:59:10]</span> <span class="muted">check-started</span> step=v16-sessions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const [a,b]=t.split(/^## Later slices.*$/m);const h=[...a.matchAll(/^### Session (\\d+): (.*)$/gm)].filter(m=&gt;+m[1]&gt;=135);const last=h[h.length-1];const inOrder=h.every((m,i)=&gt;+m[1]===135+i);const body=last?a.slice(last.index+last[0].length):'';const few=h.every((m,i)=&gt;{const s=a.slice(m.index,h[i+1]?h[i+1].index:undefined);return (s.match(/^\\d+\\. (?!Register)/gm)||[]).length&lt;=3});process.exit(h.length&gt;1&amp;&amp;inOrder&amp;&amp;few&amp;&amp;last[2]==='Release 1.0.0 (release: 1.0.0)'&amp;&amp;!/^\\d+\\. /m.test(body)&amp;&amp;!/^\\*\\*V16/m.test(b)&amp;&amp;/^\\*\\*After 1\\.0/m.test(b)?0:1)&quot;]</div>
+<div class="line"><span class="at">[01:59:11]</span> <span class="muted">check-ended</span> step=v16-sessions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const [a,b]=t.split(/^## Later slices.*$/m);const h=[...a.matchAll(/^### Session (\\d+): (.*)$/gm)].filter(m=&gt;+m[1]&gt;=135);const last=h[h.length-1];const inOrder=h.every((m,i)=&gt;+m[1]===135+i);const body=last?a.slice(last.index+last[0].length):'';const few=h.every((m,i)=&gt;{const s=a.slice(m.index,h[i+1]?h[i+1].index:undefined);return (s.match(/^\\d+\\. (?!Register)/gm)||[]).length&lt;=3});process.exit(h.length&gt;1&amp;&amp;inOrder&amp;&amp;few&amp;&amp;last[2]==='Release 1.0.0 (release: 1.0.0)'&amp;&amp;!/^\\d+\\. /m.test(body)&amp;&amp;!/^\\*\\*V16/m.test(b)&amp;&amp;/^\\*\\*After 1\\.0/m.test(b)?0:1)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:59:11]</span> <span class="muted">report-accepted</span> seq=4 step=v16-sessions files=[&quot;docs/sessions/session-plan.md&quot;] notes=V16 written as sessions 135-139, ending with Release 1.0.0, and moved out of Later slices</div>
+<div class="line"><span class="at">[01:59:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:59:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:59:12]</span> <span class="muted">job-started</span> name=verification pid=8212 log=.dabbler/runs/s132/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:00:37]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s132/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:00:37]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[02:00:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[02:00:37]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[02:00:37]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=34820 log=.dabbler/runs/s132/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:00:49]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s132/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:00:49]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[02:00:49]</span> <span class="muted">job-started</span> name=run of record: app-check pid=26768 log=.dabbler/runs/s132/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:01:48]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s132/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:01:48]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[02:01:48]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=42900 log=.dabbler/runs/s132/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:05:10]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s132/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:05:10]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[02:05:10]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=47660 log=.dabbler/runs/s132/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:05:16]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s132/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:05:16]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[02:05:16]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=20456 log=.dabbler/runs/s132/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[02:05:18]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s132/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[02:05:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[02:05:19]</span> <span class="muted">committing</span> subject=Session 132: Write V16's sessions from Demo 16's feedback</div>
+<div class="line"><span class="at">[02:05:20]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[02:05:22]</span> <span class="muted">landed</span> commit=f11cb7f04afaa58e3e8e39dfc52a4cf091fa2d49</div>
+<div class="line"><span class="at">[02:05:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[02:05:22]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[02:05:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[02:05:22]</span> <span class="muted">job-started</span> name=close pid=50936 log=.dabbler/runs/s132/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:05:29]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s132/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:05:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[02:05:29]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>10s</td><td>428</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>58s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>201s</td><td>1645</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
