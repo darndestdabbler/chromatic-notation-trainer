@@ -147,7 +147,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 133 | Nine packs, and every stem behind its notehead (from the operator's consultation) | no | 2026-12-25 |
 | 134 | The Stem switch on the screen (from the operator's consultation) | no | 2026-12-25 |
 | 135 | The web export and its suite (V16 S1) | no | 2026-12-25 |
-| 136 | The guide on the trainer's site (V16 S2) | — | not declared |
+| 136 | The guide on the trainer's site (V16 S2) | no | 2026-12-25 |
 | 137 | The phone's release build and the stores' text (V16 S3) | — | not declared |
 | 138 | The documents, the version and the web build live (V16 S4) | — | not declared |
 | 139 | Release 1.0.0 (release: 1.0.0) | — | not declared |
@@ -1088,3 +1088,9 @@ Put the choice of a stem's place on the screen. The settings popup's General tab
 **Releasable: no.**
 
 Make the trainer's static web export (`npm run export -w apps/trainer`, into the git-ignored apps/trainer/dist/), with a title and a description on its pages, and fix whatever the export shows that `npm run web` does not. Add the suite `app-web-uat`: Playwright on Chromium over the exported files, served locally as GitHub Pages serves them, with no request leaving the machine, covering in a phone-sized window the opening, the packs, the instruments, the practice loop, a song and its key, a teacher's program from a link and a file and a refused one, and what is kept over a reload. Declare the suite in dabbler.yaml and describe it in README.md. Nothing is published.
+
+### Session 136 — The guide on the trainer's site (V16 S2)
+
+**Releasable: no.**
+
+Write the trainer's guide for a student and a teacher who have never seen it, as Markdown in docs/guide/ (index, practice, settings, instruments, packs, privacy) with pictures taken from the web export; build it and docs/program-files.md into HTML pages with tools/build-guide.mjs (marked, one template in the site's present style, light and dark), tested in tools/build-guide.test.mjs under the suite tools-unit; have .github/workflows/pages.yml publish the pages at https://notationtrainer.darndestdabbler.org/guide/ beside the Coming Soon page; and lead the About tab's Instructions link, the Series tab's Teacher's program link and site/index.html to it.

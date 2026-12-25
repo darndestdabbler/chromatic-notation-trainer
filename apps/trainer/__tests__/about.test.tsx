@@ -31,8 +31,8 @@ test('after one tap the screen says the figure is of that one tap', async () => 
   expect(screen.getByText(/^Tap to sound: 32 ms, from the one tap so far: /)).toBeTruthy();
 });
 
-test('the instructions are linked at the trainer\'s own site', () => {
-  expect(INSTRUCTIONS_URL).toBe('https://notationtrainer.darndestdabbler.org/');
+test('the instructions are the guide on the trainer\'s own site', () => {
+  expect(INSTRUCTIONS_URL).toBe('https://notationtrainer.darndestdabbler.org/guide/');
 });
 
 test('about is two short lists of what the trainer does, then the link to its instructions, which opens it', async () => {

@@ -10,5 +10,8 @@
     "packages/core",
     "packages/packs",
     "apps/trainer"
-  ]
+  ],
+  "devDependencies": {
+    "marked": "^18.4.4"
+  }
 }

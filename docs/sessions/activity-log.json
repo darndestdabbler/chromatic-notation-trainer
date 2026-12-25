@@ -1253,6 +1253,13 @@
       "dateTime": "2026-12-25T08:00:06.630000-05:00",
       "task": "Make the trainer's static web export (`npm run export -w apps/trainer`, into the git-ignored apps/trainer/dist/), with a title and a description on its pages, and fix whatever the export shows that `npm run web` does not. Add the suite `app-web-uat`: Playwright on Chromium over the exported files, served locally as GitHub Pages serves them, with no request leaving the machine, covering in a phone-sized window the opening, the packs, the instruments, the practice loop, a song and its key, a teacher's program from a link and a file and a refused one, and what is kept over a reload. Declare the suite in dabbler.yaml and describe it in README.md. Nothing is published.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 136,
+      "dateTime": "2026-12-25T08:48:38.987000-05:00",
+      "task": "Write the trainer's guide for a student and a teacher who have never seen it, as Markdown in docs/guide/ (index, practice, settings, instruments, packs, privacy) with pictures taken from the web export; build it and docs/program-files.md into HTML pages with tools/build-guide.mjs (marked, one template in the site's present style, light and dark), tested in tools/build-guide.test.mjs under the suite tools-unit; have .github/workflows/pages.yml publish the pages at https://notationtrainer.darndestdabbler.org/guide/ beside the Coming Soon page; and lead the About tab's Instructions link, the Series tab's Teacher's program link and site/index.html to it.",
+      "releasable": false
     }
   ]
 }

@@ -128,7 +128,7 @@ Run the tests:
 
     npm test -w packages/core          # suite core-unit
     npm run check -w apps/trainer      # suite app-check: tsc --noEmit, then jest
-    node --test tools/phone.test.mjs   # suite tools-unit: npm run phone's checks
+    node --test tools/phone.test.mjs tools/build-guide.test.mjs   # suite tools-unit: npm run phone's checks, the guide's pages
     npm run uat -w apps/trainer        # suite app-web-uat: the web build, in a browser
 
 The last exports the web build and then uses it as a student does, in
@@ -138,6 +138,12 @@ are in `apps/trainer/web-uat/`. It needs its browser installed once, and
 again when Playwright's version changes:
 
     npx playwright install chromium
+
+The guide for students and teachers is written in `docs/guide/` and
+`docs/program-files.md`, and published at
+<https://notationtrainer.darndestdabbler.org/guide/>. To see its pages:
+
+    node tools/build-guide.mjs .dabbler/scratch/guide
 
 To make the web build alone, into `apps/trainer/dist/` (ignored by git):
 

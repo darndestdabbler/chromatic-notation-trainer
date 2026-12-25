@@ -2214,10 +2214,8 @@ function CountInDigit({
   );
 }
 
-/** Where the site shows how to write a program, with the examples to copy. */
-export const PROGRAMS_SITE = 'https://notationtrainer.darndestdabbler.org/';
-/** The guide to program files: what the trainer reads, and what to write instead of what it refuses. */
-export const PROGRAMS_GUIDE = 'https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/docs/program-files.md';
+/** The guide's page on program files: how to write one, examples to copy, and what to write instead of what is refused. */
+export const PROGRAMS_GUIDE = 'https://notationtrainer.darndestdabbler.org/guide/program-files.html';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** A day in words: "19 December". */
 const dayOf = (ms: number) => `${new Date(ms).getDate()} ${MONTHS[new Date(ms).getMonth()]}`;
@@ -2311,7 +2309,7 @@ function TeacherProgramGroup() {
       )}
       {!open && (
         <Text style={[styles.programText, styles.programLines]}>
-          How to write one, and examples to copy: <WebLink label="notationtrainer.darndestdabbler.org" url={PROGRAMS_SITE} />
+          How to write one, and examples to copy: <WebLink label="notationtrainer.darndestdabbler.org" url={PROGRAMS_GUIDE} />
         </Text>
       )}
       {fault && (

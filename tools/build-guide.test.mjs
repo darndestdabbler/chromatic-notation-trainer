@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { buildGuide } from './build-guide.mjs';
+
+const temporary = mkdtempSync(path.join(tmpdir(), 'build-guide-'));
+after(() => rmSync(temporary, { recursive: true }));
+
+const guide = fileURLToPath(new URL('../docs/guide/', import.meta.url));
+const out = path.join(temporary, 'guide');
+buildGuide(out);
+const pages = readdirSync(out).filter((file) => file.endsWith('.html'));
+const read = (page) => readFileSync(path.join(out, page), 'utf8');
+/** Every value of an attribute in a page. */
+const values = (html, attribute) => [...html.matchAll(new RegExp(`\\s${attribute}="([^"]*)"`, 'g'))].map((m) => m[1]);
+const isExternal = (address) => /^[a-z]+:/.test(address);
+
+test('every source has its page, program-files.html among them', () => {
+  const sources = readdirSync(guide).filter((file) => file.endsWith('.md'));
+  assert.deepEqual(pages.toSorted(), [...sources.map((file) => file.replace(/\.md$/, '.html')), 'program-files.html'].toSorted());
+});
+
+test('each page has its title and lists every page, itself marked', () => {
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, /<title>[^<]+<\/title>/);
+    for (const other of pages) assert.ok(html.includes(`<li><a href="${other}"`), `${page} does not list ${other}`);
+    assert.ok(html.includes(`<a href="${page}" aria-current="page">`), page);
+  }
+});
+
+test('every link between pages leads to a page that is there, and to a heading on it', () => {
+  for (const page of pages) {
+    for (const href of values(read(page), 'href').filter((h) => !isExternal(h) && h !== '../')) {
+      const [file, fragment] = href.split('#');
+      const target = file || page;
+      assert.ok(pages.includes(target), `${page}: ${href}`);
+      if (fragment) assert.ok(values(read(target), 'id').includes(fragment), `${page}: ${href}`);
+    }
+  }
+});
+
+test('every picture is there, and each picture of the guide is shown', () => {
+  const shown = pages.flatMap((page) => values(read(page), 'src'));
+  for (const src of shown) assert.ok(existsSync(path.join(out, src)), src);
+  for (const file of readdirSync(path.join(guide, 'images'))) assert.ok(shown.includes(`images/${file}`), file);
+});
+
+test('a link to a file that is not a page, and a picture that is not there, are refused by name', () => {
+  const source = path.join(temporary, 'page.md');
+  const build = (markdown) => {
+    writeFileSync(source, markdown);
+    buildGuide(path.join(temporary, 'refused'), [{ source, name: 'Page' }]);
+  };
+  assert.throws(() => build('# Page\n\n[There](missing.md#part)'), /page\.md: missing\.md#part is not a page of the guide/);
+  assert.throws(() => build('# Page\n\n![There](images/missing.png)'), /page\.md: images\/missing\.png is not there/);
+});

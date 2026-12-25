@@ -24,7 +24,9 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # their tests; it needs the Configurator checkout
 # (../chromatic-notation-configurator), as core-oracle needs the engine.
 # tools-unit tests the pure parts of `npm run phone` (tools/phone.mjs): the
-# reading of `adb devices` and the choice of commands, needing no phone.
+# reading of `adb devices` and the choice of commands, needing no phone; and
+# the guide's pages (tools/build-guide.mjs), built into a temporary folder:
+# every source has its page, and every link and picture leads somewhere.
 # app-web-uat exports the web build and drives it in Chromium with Playwright
 # (apps/trainer/web-uat/), with a time limit per test and for the whole run in
 # apps/trainer/playwright.config.ts; it needs Chromium installed once
@@ -61,9 +63,10 @@ testing:
       test_roots: [packages/packs/test]
       test_glob: "*.test.mjs"
     - name: tools-unit
-      command: node --test tools/phone.test.mjs
+      command: node --test tools/phone.test.mjs tools/build-guide.test.mjs
       expensive: true
-      covers: [tools/phone.mjs, tools/phone.test.mjs]
+      covers: [tools/phone.mjs, tools/phone.test.mjs, tools/build-guide.mjs, tools/build-guide.test.mjs,
+               docs/guide/, docs/program-files.md]
 
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never

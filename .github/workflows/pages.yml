@@ -1,17 +1,25 @@
 # Publishes site/, the trainer's Coming Soon page, to GitHub Pages
 # (https://notationtrainer.darndestdabbler.org/), with the reference
 # notation packs from packages/packs/built/ beside it as packs/, served at
-# https://notationtrainer.darndestdabbler.org/packs/<id>/. It runs on a push
-# to main that changes site/ or packages/packs/built/, or by hand. The
-# custom domain is set in the repository's Pages settings, not by a CNAME
-# file. The release's web export (V13) deploys the trainer's web build here
-# in the Coming Soon page's place, and keeps packs/ beside it.
+# https://notationtrainer.darndestdabbler.org/packs/<id>/, and the guide,
+# built by tools/build-guide.mjs from docs/guide/ and docs/program-files.md,
+# as guide/. It runs on a push to main that changes any of these, or by hand.
+# The custom domain is set in the repository's Pages settings, not by a CNAME
+# file. The release's web export (V16) deploys the trainer's web build here
+# in the Coming Soon page's place, and keeps packs/ and guide/ beside it.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", "packages/packs/built/**"]
+    paths:
+      - "site/**"
+      - "packages/packs/built/**"
+      - "docs/guide/**"
+      - "docs/program-files.md"
+      - "tools/build-guide.mjs"
+      - "package-lock.json"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,11 +40,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
-      - name: Assemble the site and the packs
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      # The root's own dependencies alone: the guide's Markdown library.
+      - run: npm ci --workspaces=false
+      - name: Assemble the site, the packs and the guide
         run: |
           mkdir _site
           cp -R site/. _site/
           cp -R packages/packs/built _site/packs
+          node tools/build-guide.mjs _site/guide
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

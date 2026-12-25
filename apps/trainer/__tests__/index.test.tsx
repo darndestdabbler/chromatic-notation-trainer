@@ -30,7 +30,7 @@ import {
 } from '@cnt/core';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Dimensions, StyleSheet, Vibration } from 'react-native';
+import { Dimensions, Linking, StyleSheet, Vibration } from 'react-native';
 
 import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
@@ -4635,6 +4635,8 @@ const OCTAVES = [
 ].join('\n');
 /** Line 10 is the tune X:4, which has no T:. */
 const WEEK_3 = ['%%program-title Week 3', '', 'X:1', 'T:One', 'M:4/4', 'L:1/4', 'K:C', 'C D E F |]', '', 'X:4', 'M:4/4', 'L:1/4', 'K:C', 'C D E F |]'].join('\n');
+/** The guide's page on program files, which the Series tab's links open. */
+const PROGRAMS_PAGE = 'https://notationtrainer.darndestdabbler.org/guide/program-files.html';
 const OCTAVES_LINK = 'https://notationtrainer.darndestdabbler.org/programs/octaves.abc';
 
 const pickDocument = require('expo-document-picker').getDocumentAsync as jest.Mock;
@@ -4665,7 +4667,8 @@ describe("a teacher's program on the Series tab", () => {
     await act(() => programs.remove());
   });
 
-  test("with no program the group says what one is, offers a file and a link, and links to the guide's site", async () => {
+  test("with no program the group says what one is, offers a file and a link, and links to the guide's page on programs", async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await renderSeriesTab();
     expect(screen.getByText("Teacher's program")).toBeTruthy();
     expect(screen.getByText('A program your teacher wrote: an ABC file.')).toBeTruthy();
@@ -4674,7 +4677,9 @@ describe("a teacher's program on the Series tab", () => {
     await press('Open a link');
     expect(screen.getByLabelText("The program's link")).toBeTruthy();
     expect(screen.getByText(/^Paste the link your teacher sent\./)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'notationtrainer.darndestdabbler.org' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('link', { name: 'notationtrainer.darndestdabbler.org' }));
+    expect(open).toHaveBeenCalledWith(PROGRAMS_PAGE);
+    open.mockRestore();
     // Practise offers no third choice yet.
     expect(screen.queryByRole('button', { name: 'Octaves' })).toBeNull();
   });
@@ -4735,7 +4740,10 @@ describe("a teacher's program on the Series tab", () => {
     expect(fault.getByText('10 │ X:4')).toBeTruthy();
     expect(fault.getByText('11 │ M:4/4')).toBeTruthy();
     expect(fault.getByText('Octaves is still open, its progress kept.')).toBeTruthy();
-    expect(fault.getByRole('link', { name: 'What the trainer reads, and what to write ›' })).toBeTruthy();
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await fireEvent.press(fault.getByRole('link', { name: 'What the trainer reads, and what to write ›' }));
+    expect(open).toHaveBeenCalledWith(PROGRAMS_PAGE);
+    open.mockRestore();
     expect(screen.getByText('Octaves · 3 series')).toBeTruthy();
     expect(screen.getByTestId('series').props.children).toBe('Octaves 1 · Over middle C');
     await press('Dismiss');

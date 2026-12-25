@@ -3,8 +3,8 @@ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { tapToSound } from '../audio/audioApiPort';
 
-/** The trainer's own site, where its instructions are (session 125). */
-export const INSTRUCTIONS_URL = 'https://notationtrainer.darndestdabbler.org/';
+/** The guide on the trainer's own site, its instructions (session 136). */
+export const INSTRUCTIONS_URL = 'https://notationtrainer.darndestdabbler.org/guide/';
 
 /** What the trainer does, and where its instructions are; it scrolls, so a short window reads it all. */
 export default function AboutScreen() {
