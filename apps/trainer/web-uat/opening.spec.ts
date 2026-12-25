@@ -10,8 +10,8 @@ test('the app opens on its practice screen, every sample loaded', async ({ page 
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page).toHaveTitle(TITLE);
   await expect(page.getByTestId('top-line')).toBeVisible();
-  // The piano's twenty samples and the metronome's click.
-  expect(sounds).toEqual(Array(21).fill(200));
+  // The piano's twenty samples and the metronome's click, waited for: a busy machine's network goes idle between them.
+  await expect.poll(() => sounds).toEqual(Array(21).fill(200));
 });
 
 for (const [address, heading, shows] of [

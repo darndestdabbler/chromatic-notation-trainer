@@ -7,8 +7,15 @@
     "icon": "./assets/images/icon.png",
     "scheme": "chromatic-notation-trainer",
     "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "org.darndestdabbler.notationtrainer",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
     "android": {
       "package": "org.darndestdabbler.notationtrainer",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -43,7 +50,14 @@
           "imageWidth": 76
         }
       ],
-      "react-native-audio-api",
+      [
+        "react-native-audio-api",
+        {
+          "iosBackgroundMode": false,
+          "androidForegroundService": false,
+          "androidPermissions": []
+        }
+      ],
       "expo-asset"
     ],
     "experiments": {

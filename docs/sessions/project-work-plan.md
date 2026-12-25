@@ -148,7 +148,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 134 | The Stem switch on the screen (from the operator's consultation) | no | 2026-12-25 |
 | 135 | The web export and its suite (V16 S1) | no | 2026-12-25 |
 | 136 | The guide on the trainer's site (V16 S2) | no | 2026-12-25 |
-| 137 | The phone's release build and the stores' text (V16 S3) | — | not declared |
+| 137 | The phone's release build and the stores' text (V16 S3) | no | 2026-12-25 |
 | 138 | The documents, the version and the web build live (V16 S4) | — | not declared |
 | 139 | Release 1.0.0 (release: 1.0.0) | — | not declared |
 
@@ -1094,3 +1094,13 @@ Make the trainer's static web export (`npm run export -w apps/trainer`, into the
 **Releasable: no.**
 
 Write the trainer's guide for a student and a teacher who have never seen it, as Markdown in docs/guide/ (index, practice, settings, instruments, packs, privacy) with pictures taken from the web export; build it and docs/program-files.md into HTML pages with tools/build-guide.mjs (marked, one template in the site's present style, light and dark), tested in tools/build-guide.test.mjs under the suite tools-unit; have .github/workflows/pages.yml publish the pages at https://notationtrainer.darndestdabbler.org/guide/ beside the Coming Soon page; and lead the About tab's Instructions link, the Series tab's Teacher's program link and site/index.html to it.
+
+### Session 137 — The phone's release build and the stores' text (V16 S3)
+
+**Releasable: no.**
+
+Prepare the phone's release build and the stores' text, with no store account and no submission. apps/trainer/app.json gains the iPhone's bundle identifier org.darndestdabbler.notationtrainer and the declaration that the app uses no encryption of its own; the icons and the splash image are checked against what each store asks; apps/trainer/eas.json gains a preview profile (an Android package to install directly) and a production profile (the stores' builds, the build number raised by EAS). The release build is made on this machine and tried on the operator's attached Samsung: it starts with no development server and the network off, an exercise sounds, a program opens from a file and, with the network on, from a tapped link; what fails is fixed. docs/store-release.md is written: the store text, the answers to each store's privacy form, the pictures each store asks for and where they are, and the operator's steps in order. The text claims four instruments and Touch and no more, and no latency figure.
+
+**Amended after acceptance:**
+
+- 2026-12-25 — the remaining steps, replaced: release-on-phone, store-release-doc -> store-release-doc, release-on-phone: The release build is made and installed, but the phone is locked and only the operator can unlock it: the store document goes first, the phone's tries last (claude-code (anthropic, claude-opus-5-6))

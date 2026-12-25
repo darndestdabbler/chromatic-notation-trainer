@@ -73,6 +73,10 @@ in grey, *Too wide*, and passed over.
 In a browser, a link opens only if the website it leads to lets other pages
 read its files. If yours does not open, save the file and use **Open a file**.
 
+On an Android phone with the app, you can also tap the link in a message and
+choose the trainer. A link on a web page is different: Chrome saves the file, and
+you open it with **Open a file**.
+
 ## Progress
 
 ![The Progress tab: Series 1, bar 1 of 8, and the list of series and songs with series 1 checked](images/settings-progress.png)
