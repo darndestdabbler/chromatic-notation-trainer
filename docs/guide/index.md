@@ -6,8 +6,7 @@ sounds and its fingering shown on a picture of your instrument; then you play
 the bar, in the same time. The bars grow into scales, rhythms and songs.
 
 It runs in the browser of a phone, a tablet or a computer, at
-<https://notationtrainer.darndestdabbler.org/>. Until its first release,
-1.0.0, that page says *Coming soon*.
+<https://notationtrainer.darndestdabbler.org/>.
 
 ![The practice screen: series 4, "Two halves, two pitches", with one bar on the staff, a piano keyboard under it and the Play button at the foot](images/practice.png)
 

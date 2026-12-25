@@ -149,7 +149,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 135 | The web export and its suite (V16 S1) | no | 2026-12-25 |
 | 136 | The guide on the trainer's site (V16 S2) | no | 2026-12-25 |
 | 137 | The phone's release build and the stores' text (V16 S3) | no | 2026-12-25 |
-| 138 | The documents, the version and the web build live (V16 S4) | — | not declared |
+| 138 | The documents, the version and the web build live (V16 S4) | no | 2026-12-25 |
 | 139 | Release 1.0.0 (release: 1.0.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
@@ -1104,3 +1104,9 @@ Prepare the phone's release build and the stores' text, with no store account an
 **Amended after acceptance:**
 
 - 2026-12-25 — the remaining steps, replaced: release-on-phone, store-release-doc -> store-release-doc, release-on-phone: The release build is made and installed, but the phone is locked and only the operator can unlock it: the store document goes first, the phone's tries last (claude-code (anthropic, claude-opus-5-6))
+
+### Session 138 — The documents, the version and the web build live (V16 S4)
+
+**Releasable: no.**
+
+Bring the documents and the version to 1.0.0 and put the web build at the site's address. version.json, apps/trainer/app.json, the package.json files that carry a version and package-lock.json say 1.0.0. README.md drops 'A work in progress' and says what 1.0.0 does, with a new picture of the practice screen and chords as the work ahead; CHANGELOG.md is written with 1.0.0 as its first entry; the guide's opening page no longer says 'Coming soon'; docs/store-release.md records that the operator heard the release build play an exercise. .github/workflows/pages.yml installs with npm ci, exports the web build and publishes it at the site's root with packs/, programs/ and guide/ beside it at the addresses they have; the Coming Soon page and its picture are removed. The packaging is rehearsed and the archive's list of files read; links in archived documents to files the archive leaves out go to GitHub.

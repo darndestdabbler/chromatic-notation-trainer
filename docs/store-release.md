@@ -131,16 +131,13 @@ working the phone over USB.
 | Tried | Result |
 | --- | --- |
 | It starts with no development server, Wi-Fi and mobile data off | Works; the settings and the progress were kept. |
-| An exercise plays, network off | *Frère Jacques* ran through *Listen* with the phone's sound output playing. Not confirmed by ear. |
+| An exercise plays, network off | *Frère Jacques* ran through *Listen* with the phone's sound output playing. The operator then played an exercise, *Octaves*, and confirmed by ear that it sounded right. |
 | A program opens from a file, network off | Works: `starter.abc`, with **Open a file**. |
 | A program opens from a tapped link, network on | Works: `octaves.abc`, the link sent to the phone as another app sends it, and the trainer chosen under Android's *Open with*. |
 | The same link tapped on a web page in Chrome | Chrome saves the file instead. It then opens with **Open a file**, as the [guide](guide/settings.md#a-teachers-program) says. |
 
 The operator then opened `octaves.abc` from its link on the phone, the same day,
 and it worked.
-
-**Left for the operator, before session 139**: play an exercise on this build and
-hear that it sounds right.
 
 ## The steps
 

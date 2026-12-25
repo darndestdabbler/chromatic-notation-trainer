@@ -5,40 +5,48 @@ configuration and teaches a student to play from that notation on their
 own instrument: short exercises heard first and then played, with the
 fingering shown on a picture of the instrument, and then a song.
 
-![The trainer's practice screen on a phone-sized window: series 4, "Two halves, two pitches", on the mandolin in the Oval-4-369 notation, with the bar on the staff, the rhythm graph under it and the mandolin's fretboard below](docs/images/trainer.png)
+**Open the trainer: <https://notationtrainer.darndestdabbler.org/>**, in the
+browser of a phone, a tablet or a computer. It is free and needs no account.
+[The guide](https://notationtrainer.darndestdabbler.org/guide/) starts with
+the first five minutes.
 
-*The practice screen: series 4, Two halves, two pitches, on the mandolin,
-in the Oval-4-369 notation, with the rhythm graph under the bar and the
-note's place on the fretboard.*
+<img src="docs/images/trainer.png" width="360" alt="The trainer's practice screen on a phone-sized window: the song Frère Jacques in C, in the Kite 4-369 notation, with a piano keyboard under the staff, the first note's key blue, and the Play button at the foot">
 
-## A work in progress
+*The practice screen: Frère Jacques in the Kite 4-369 notation, on the piano.*
 
-As of 2026-12-03 the trainer is unfinished and has **no release yet**. The
-first will be 1.0.0, at the end of slice V16 (see [The work ahead](#the-work-ahead)).
+## What it does
 
-What runs today:
+Version 1.0.0; the [change log](CHANGELOG.md) says what is in it and what it
+does not do yet.
 
-- **The training program**: fourteen series, each with its bars generated
-  from a seed, the scale card shown before series 1 (C major) and series 8
-  (chromatic), and *Frère Jacques* after series 3, in three keys of the
-  instrument (C, G and F on the piano; G, D and A on the mandolin), with
-  the root or the root and fifth as the student's part.
-- **À la carte**: the notation, the sequence, the rhythm and the note
-  count chosen by the student.
-- **Two instruments**: the piano and the mandolin, each with its own
-  sound bank and its keyboard or fretboard picture.
-- **Nine bundled notations**: Kite 4-369, Oval-4-369, Oval-3-369,
-  Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Heart-4-369 and
-  Para-3-3579.
-- **The practice loop**: *Listen*, then *Your turn*, each pass after a
-  counted lead-in; the Metronome, which clicks the count-in and the beats
-  while it is on; the rhythm graph under the bars; and Manual Touch, where
-  a tap on any note plays it.
-- **Where it runs**: in a web browser, and on Android as a development
-  build installed from this machine (see [Running it](#running-it)).
+- **Listen, then Your turn.** The trainer plays a bar, each note lit as it
+  sounds and its fingering shown; then the notes are lit again in silence,
+  and the student plays them. Each pass is counted in, with a metronome for
+  those who want it, from a quarter of full speed to twice it.
+- **A training program**: nineteen short series, from one pitch to
+  syncopation, first in C major and then on all twelve pitches, with four
+  songs among them.
+- **À la carte**: exercises of the student's own choosing, by sequence,
+  rhythm and note count.
+- **Four instruments**: mandolin, piano, soprano recorder and ukulele, each
+  with its own sound, range and fingering.
+- **Touch**: an instrument on the screen, thirty hexagons laid out as the
+  notes climb the staff, to strike, pluck or strum. The music can wait for
+  the student on every note.
+- **Nine notations**: Kite 4-369, Oval-4-369, Oval-3-369, Oval-2-3579,
+  Oval-3-3579, Oval-3-48, Oval-4-48, Heart-4-369 and Para-3-3579. Another can
+  be loaded from its web address, and
+  [the guide](docs/guide/packs.md#making-a-notation-of-your-own) says how to
+  make one.
+- **Teachers' programs**: a teacher writes exercises and songs as one text
+  file in ABC notation, and a student opens it from the file or a link.
+  [Writing a program](docs/program-files.md) has examples to copy.
+- **Private**: no account, no advertising and no tracking. Settings and
+  progress stay on the student's device, and the microphone is never used.
 
-What does not yet: the iPhone; store builds for either phone; instruments
-other than the piano and the mandolin.
+It runs in a web browser, and on Android as an app built from this source.
+The builds for the App Store and Google Play are not yet submitted;
+[`docs/store-release.md`](docs/store-release.md) has the steps.
 
 ## Where it fits
 
@@ -59,17 +67,11 @@ the Configurator; the Configurator's configuration drives the engine,
 which engraves music; and the configuration with its LilyPond export makes
 the notation pack the trainer reads.
 
-The Configurator runs on GitHub Pages: try it at
-<https://configurator.darndestdabbler.org/>. The trainer's source is public here;
-its web build is not hosted yet, so for now it is run from source (see
-[Running it](#running-it)). The trainer will be live on GitHub later, at
-<https://notationtrainer.darndestdabbler.org/>, which shows a Coming Soon
-page for now.
-
-The nine reference notation packs, built from a Configurator release, are
-hosted on the trainer's own site, at
-`https://notationtrainer.darndestdabbler.org/packs/<id>/`, and the pack
-screen suggests them.
+The Configurator and the trainer both run on GitHub Pages: the Configurator at
+<https://configurator.darndestdabbler.org/>, the trainer at
+<https://notationtrainer.darndestdabbler.org/>. The nine notation packs, built
+from a Configurator release, are on the trainer's site too, at
+`https://notationtrainer.darndestdabbler.org/packs/<id>/`.
 
 ## How it teaches
 
@@ -77,22 +79,22 @@ The training program is a run of short series, each adding one thing to
 the one before: a longer note, another pitch, a new rhythm, then the whole
 scale, first in C major and then chromatically. Each series is practised a
 bar group at a time: the student hears the bars played first, each note
-lit in time, then plays them on their own instrument while the notes are
-lit again in silence, with the fingering shown on the instrument's own
-picture. After the early series comes a song.
+lit in time and its fingering shown on the instrument's own picture, then
+plays them on their own instrument while the notes are lit again in
+silence. After the early series comes a song.
 
 ## The work ahead
 
-The slices still to come, from the session plan. None is promised by a
-date.
+**Chords** come next. The exercises, the songs and the teachers' programs are
+melodies, one note at a time, and a chromatic notation is judged partly by how
+its chords look. Chords would bring several pitches to a note, their fingering
+on each instrument that can play them, and chords in the teachers' programs.
+No date is promised.
 
-| Slice | What it brings |
-|---|---|
-| V15 | Demo 15's fixes: the Play Area (the score, a margin and the instrument as one block, centred), the About tab as two short lists and à la carte's first label, the recorder's sound, the piano in *Strike* as the Piano's note, and the web's Tape warning gone. *Pluck* and *Strum* apart again, three modes with *Strike*. Then program files a teacher writes in ABC, each tune a series of written music, with examples and a guide, which a student opens from a file or a link, its progress kept apart; ending with Demo 16. |
-| V16 | The release: the web build hosted, the store builds, the guides, and version 1.0.0. |
-
-The detail is in [`docs/sessions/session-plan.md`](docs/sessions/session-plan.md)
-and [`docs/planning/solution-plan.md`](docs/planning/solution-plan.md).
+The plans are in the repository on GitHub: the
+[session plan](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/docs/sessions/session-plan.md)
+and the
+[solution plan](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/docs/planning/solution-plan.md).
 
 ## Layout
 
@@ -103,20 +105,24 @@ One npm workspace (the root `package.json`):
 | `packages/core` (`@cnt/core`) | Every rule about music and notation. Pure TypeScript with no runtime dependencies, consumed as source (`exports` → `src/index.ts`); tested in Node with `node --test` through `tsx`. |
 | `apps/trainer` | The Expo app (TypeScript, Expo Router, SDK 58). Draws and plays only; reaches the core through the workspace dependency `@cnt/core`. |
 | `packages/packs` | The pack builder: the nine reference notation packs built from a Configurator release into `built/`, published with the site (see its [README](packages/packs/README.md)). |
+| `docs/guide`, `docs/program-files.md` | The guide for students and teachers, made into pages by `tools/build-guide.mjs`. |
+| `site/programs` | The example programs for teachers. |
 
 ## Handoff artifacts
 
-Nothing here runs on a server. What is handed over:
+The trainer has no server of its own. What is handed over:
 
 | Artifact | Built from | Standard command | Hosted by |
 |---|---|---|---|
-| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | TestFlight, Play internal testing (V16) |
-| Static web build | `apps/trainer` | `npm run export -w apps/trainer` | GitHub (V16) |
-| Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site under `packs/`, published by `.github/workflows/pages.yml` |
-| Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or `mandolin`) | bundled with the app |
+| Web build | `apps/trainer` | `npm run export -w apps/trainer` | the trainer's site, at its root |
+| Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site, under `packs/` |
+| Guide | `docs/guide`, `docs/program-files.md` | `node tools/build-guide.mjs <folder>` | the trainer's site, under `guide/` |
+| Example programs | `site/programs` | none: written by hand | the trainer's site, under `programs/` |
+| iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | not yet submitted: TestFlight and Play internal testing first |
+| Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or another) | bundled with the app |
 
-The app, the notation packs and the sound banks exist so far; the store
-and web builds arrive with V16.
+`.github/workflows/pages.yml` publishes the site on every push to `main` that
+changes one of its parts.
 
 ## Running it
 
@@ -199,8 +205,9 @@ with no Expo account. The phone needs **Android 7.0 (API 24) or later**.
 The build writes the native project to `apps/trainer/android/`, which is
 generated and ignored by git. The web needs no build.
 
-The cloud build (EAS Build, whose `development` profile is kept in
-`apps/trainer/eas.json`) and the iPhone wait for a rented Mac.
+The builds for the stores, and the first one for an iPhone, are made in the
+cloud by EAS Build, with the profiles in `apps/trainer/eas.json`:
+[`docs/store-release.md`](docs/store-release.md) has the steps.
 
 The nine notations are bundled with the app. To load a pack by URL
 instead, serve the fixture packs on this machine, with CORS, from the

@@ -83,7 +83,7 @@ function render(source, pages) {
   return { html, pictures };
 }
 
-/** The one template, in the style of site/index.html: the list of pages, then the page. */
+/** The one template: the list of pages, then the page. */
 function template(page, html, pages) {
   const list = pages
     .map((p) => `<li><a href="${pageOf(p.source)}"${p === page ? ' aria-current="page"' : ''}>${p.name}</a></li>`)

@@ -1,18 +1,20 @@
-# Publishes site/, the trainer's Coming Soon page, to GitHub Pages
-# (https://notationtrainer.darndestdabbler.org/), with the reference
-# notation packs from packages/packs/built/ beside it as packs/, served at
-# https://notationtrainer.darndestdabbler.org/packs/<id>/, and the guide,
+# Publishes the trainer's web build to GitHub Pages, at the site's root
+# (https://notationtrainer.darndestdabbler.org/), and beside it: the example
+# programs from site/, as programs/; the reference notation packs from
+# packages/packs/built/, served at
+# https://notationtrainer.darndestdabbler.org/packs/<id>/; and the guide,
 # built by tools/build-guide.mjs from docs/guide/ and docs/program-files.md,
 # as guide/. It runs on a push to main that changes any of these, or by hand.
 # The custom domain is set in the repository's Pages settings, not by a CNAME
-# file. The release's web export (V16) deploys the trainer's web build here
-# in the Coming Soon page's place, and keeps packs/ and guide/ beside it.
+# file.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
+      - "apps/trainer/**"
+      - "packages/core/**"
       - "site/**"
       - "packages/packs/built/**"
       - "docs/guide/**"
@@ -43,11 +45,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      # The root's own dependencies alone: the guide's Markdown library.
-      - run: npm ci --workspaces=false
-      - name: Assemble the site, the packs and the guide
+      - run: npm ci
+      - run: npm run export -w apps/trainer
+      - name: Assemble the web build, the programs, the packs and the guide
         run: |
           mkdir _site
+          cp -R apps/trainer/dist/. _site/
           cp -R site/. _site/
           cp -R packages/packs/built _site/packs
           node tools/build-guide.mjs _site/guide

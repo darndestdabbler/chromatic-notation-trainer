@@ -1275,6 +1275,13 @@
       "what": "the remaining steps, replaced: release-on-phone, store-release-doc -> store-release-doc, release-on-phone",
       "reason": "The release build is made and installed, but the phone is locked and only the operator can unlock it: the store document goes first, the phone's tries last",
       "by": "claude-code (anthropic, claude-opus-5-6)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 138,
+      "dateTime": "2026-12-25T13:33:25.202000-05:00",
+      "task": "Bring the documents and the version to 1.0.0 and put the web build at the site's address. version.json, apps/trainer/app.json, the package.json files that carry a version and package-lock.json say 1.0.0. README.md drops 'A work in progress' and says what 1.0.0 does, with a new picture of the practice screen and chords as the work ahead; CHANGELOG.md is written with 1.0.0 as its first entry; the guide's opening page no longer says 'Coming soon'; docs/store-release.md records that the operator heard the release build play an exercise. .github/workflows/pages.yml installs with npm ci, exports the web build and publishes it at the site's root with packs/, programs/ and guide/ beside it at the addresses they have; the Coming Soon page and its picture are removed. The packaging is rehearsed and the archive's list of files read; links in archived documents to files the archive leaves out go to GitHub.",
+      "releasable": false
     }
   ]
 }

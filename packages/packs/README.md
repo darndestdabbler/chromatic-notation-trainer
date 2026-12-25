@@ -29,8 +29,8 @@ suite `packs-build` builds the packs and then runs `test/build.test.mjs`.
 ## Publishing the packs
 
 The packs are published with the trainer's own site. On a push to `main`
-that changes `built/` (or `site/`), `.github/workflows/pages.yml` deploys
-`site/` with each `built/<id>/` beside it as `packs/<id>/`, so nothing is
+that changes `built/`, `.github/workflows/pages.yml` deploys the web build
+with each `built/<id>/` beside it as `packs/<id>/`, so nothing is
 handed over to another repository. GitHub Pages serves them with
 `Access-Control-Allow-Origin: *`, which the web build's fetch needs.
 
