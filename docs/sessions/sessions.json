@@ -3038,23 +3038,29 @@
         "contextSizeUsed": "engine default"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "f199d4efdf2d3ff968226c1a44a79105aa7483f0",
-      "frameworkVersion": "3.48.0",
       "verification": {
         "rounds": 1,
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
-      }
+      },
+      "frameworkVersion": "3.48.0",
+      "startCommit": "f199d4efdf2d3ff968226c1a44a79105aa7483f0"
     },
     {
       "number": 139,
       "title": "Release 1.0.0 (release: 1.0.0)",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "status": "complete",
+      "startedAt": "2026-12-25T16:30:11.290000-05:00",
+      "completedAt": "2026-12-25T16:31:27.630000-05:00",
+      "orchestrator": {
+        "engine": "framework",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": null,
+      "startCommit": "6d8dae641ab99d3e29660c0bba429c4adfce4bd5",
+      "frameworkVersion": "3.48.0",
+      "noChange": true
     }
   ]
 }
