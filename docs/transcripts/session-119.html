@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 119 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 119 transcript</h1>
+<p class="stamp">Rendered 2026-12-16T09:22:54.495Z by dabbler-ai-router 3.44.0 at dd10230cb8f476f4aadc7e9549a94582343fa751.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-15T19:42:50.876-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 119: Stems by the pack (V14 S7, from Demo 14's feedback)</h3>
+<p>The operator's item 1: in Yankee Doodle the stems are far too tall in 3-48 (about an octave), a little short in 3-3579 (about five semitones) and a little long in 4-369 (about nine); 3-48's should be eight semitones, as on Clairnote's landing page, 3-3579's six, 4-369's seven to eight; perhaps a rule from 3-48's eight that weighs the head's height and where the stem meets it; a smart default, configurable, which may need the engine; mocked up first, every staff side by side with conventional notation. Today the trainer draws every stem 3.5 staff spaces (<code>STEM_LENGTH_SPACES</code> in <code>packages/core/src/notation/scene.ts</code>), and the oracle does not check stems.</p>
+<ol><li>Register.</li><li>Mock-ups first, for the operator's approval before any code: <code>docs/planning/mockups/stems.svg</code> and a form, <code>docs/planning/feedback/session-119-mockups.form.json</code>, valid against the Form App's schema. The four packs and conventional notation side by side, a bar of Yankee Doodle in each with stems up and down, at candidate lengths: 3-48 at eight semitones; 3-3579 at five (today's) and six; 4-369 at seven, seven and a half, eight and nine (today's); conventional at 3.5 staff spaces; and a rule from 3-48's eight that weighs each pack's head height and the stem's attachment, its lengths shown beside the operator's. The operator chooses in the form and saves it before step 3. Tests: a mechanical check that the mock-up and the form are there and the form parses.</li><li>Core <code>scene.ts</code>: each notation's stem length by the approved rule, in place of <code>STEM_LENGTH_SPACES</code>; the beams and the flags follow. Tests in <code>packages/core/test/notation/scene.test.ts</code> and <code>svg.test.ts</code> (suite <code>core-unit</code>): each pack's stem the approved length; and the app's room for the score still fitting (suite <code>app-check</code>). The setting the operator wants configurable is recorded in <code>docs/planning/solution-plan.md</code> as a handoff to the Configurator, whose packs hold the notation's settings, and to the engine, which engraves stems; the trainer reads it from the pack once a Configurator release carries it.</li></ol>
+<h2>Work Plan</h2>
+<p>From Demo 14's feedback (the operator's item 1), session 119 gives each notation its own stem length, mock-ups first. Today every stem is 3.5 staff spaces (STEM_LENGTH_SPACES in packages/core/src/notation/scene.ts), which the operator finds far too tall in 3-48, a little short in 3-3579 and a little long in 4-369. The mock-up, docs/planning/mockups/stems.svg, shows a bar of Yankee Doodle with stems up and down in conventional notation (3.5 staff spaces) and in each of the four packs (Oval 3-48, Oval 3-3579, Oval 4-369 and Kite 4-369) at candidate lengths: 3-48 at eight semitones; 3-3579 at five and six; 4-369 at seven, seven and a half, eight and nine; and a rule fixed by 3-48's eight that weighs each pack's head height and where the stem meets the head, its lengths shown beside the operator's. The operator chooses in a Form App form, docs/planning/feedback/session-119-mockups.form.json, and saves it before the code changes. Then scene.ts draws each notation's stems at the approved length, the beams and flags following, with tests that each pack's stem is that length and that the app's room for the score still fits; and the setting the operator wants configurable is recorded in docs/planning/solution-plan.md as a handoff to the Configurator, whose packs hold the notation's settings, and to the engine, which engraves stems.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/8aee088aa13a3b1ec78b0eb9c6b6cdd10ec0aa5f"><code>8aee088aa13a3b1ec78b0eb9c6b6cdd10ec0aa5f</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Mockups</td><td><p>Draw docs/planning/mockups/stems.svg: the first bar of Yankee Doodle (as the trainer's song holds it) with stems up and down, in conventional notation at 3.5 staff spaces and in Oval 3-48, Oval 3-3579, Oval 4-369 and Kite 4-369 drawn from the core's own scene with only the stem length changed, side by side, each candidate labelled with its length in semitones and staff spaces. Frames with ids: conventional; oval-3-48 (eight semitones); oval-3-3579 (five, today's, and six); oval-4-369 and kite-4-369 (seven, seven and a half, eight, and nine, today's); and rule (every pack at the length a rule fixed by 3-48's eight gives, weighing each pack's head height and where the stem meets the head, the rule stated in words and its lengths shown beside the operator's). Write docs/planning/feedback/session-119-mockups.form.json as session 117's form was, valid against the Form App's schemas/form-schema.json (../html-json-form-app), asking the operator to choose each pack's length (or the rule), whether the rule should be the smart default, and what should be configurable. Change no code. The step's notes say the operator fills the form in and saves it before step stem-lengths is built.</p></td><td><span class="mono">docs/planning/mockups/stems.svg</span><br><span class="mono">docs/planning/feedback/session-119-mockups.form.json</span></td><td><code>node -e const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/stems.svg','utf8');const want=['conventional','oval-3-48','oval-3-3579','oval-4-369','kite-4-369','rule'];const miss=want.filter(id=&gt;!s.includes('id=&quot;'+id+'&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-119-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Stem lengths</td><td><p>Read docs/planning/feedback/session-119-mockups.form.json first (it must be saved filled in) and build what the operator approved in packages/core/src/notation/scene.ts: each notation's stem length by the approved rule or lengths, in place of STEM_LENGTH_SPACES, for quarter-note scenes and phrase scenes alike, the beams and flags following the stems. Tests in packages/core/test/notation/scene.test.ts: each of the four packs' stems, up and down, the approved length, and a beam still running from stem tip to stem tip; in packages/core/test/notation/svg.test.ts: a drawn stem the approved length. Confirm the app's room for the score still fits (apps/trainer/__tests__/fitMeasure.test.ts, suite app-check). Record in docs/planning/solution-plan.md, under its handoff artifacts, the stem length as a notation setting for the Configurator's packs and the engine's engraving, with the smart default approved, and that the trainer reads it from the pack once a Configurator release carries it.</p></td><td><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span><br><span class="mono">packages/core/test/notation/svg.test.ts</span><br><span class="mono">docs/planning/solution-plan.md</span><br><span class="mono">docs/planning/feedback/session-119-mockups.form.json</span><br><span class="mono">docs/planning/mockups/stems.svg</span><br><span class="mono">docs/planning/feedback/session-119-mockups-2.form.json</span></td><td><code>npm exec -w packages/core -- node --import tsx --test --test-timeout=300000 test/notation/scene.test.ts test/notation/svg.test.ts</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/fitMeasure.test.ts</code><br><code>node -e const fs=require('fs');const s=fs.readFileSync('packages/core/src/notation/scene.ts','utf8');const p=fs.readFileSync('docs/planning/solution-plan.md','utf8');if(/STEM_LENGTH_SPACES/.test(s)){console.error('STEM_LENGTH_SPACES still in scene.ts');process.exit(1)}if(!/stem length/i.test(p)){console.error('no stem length handoff in solution-plan.md');process.exit(1)}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[00:42:50]</span> <span class="muted">run-started</span> session=119 mode=pull</div>
+<div class="line"><span class="at">[00:42:51]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[00:44:18]</span> <span class="muted">run-resumed</span> session=119 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[00:44:18]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[00:44:19]</span> <span class="muted">plan-accepted</span> steps=[&quot;mockups&quot;,&quot;stem-lengths&quot;]</div>
+<div class="line"><span class="at">[00:44:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[00:44:25]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=mockups</div>
+<div class="line"><span class="at">[00:48:56]</span> <span class="muted">run-resumed</span> session=119 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[00:48:56]</span> <span class="muted">answer-taken</span> seq=2 step=mockups status=done notes=Mock-up drawn from the core's own scenes (stem length only changed), conventional beside; form valid against the Form App schema. The operator fills the form in and saves it before step stem-lengths is built.</div>
+<div class="line"><span class="at">[00:49:00]</span> <span class="muted">check-started</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/stems.svg','utf8');const want=['conventional','oval-3-48','oval-3-3579','oval-4-369','kite-4-369','rule'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-119-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[00:49:03]</span> <span class="muted">check-ended</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('docs/planning/mockups/stems.svg','utf8');const want=['conventional','oval-3-48','oval-3-3579','oval-4-369','kite-4-369','rule'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('svg missing: '+miss.join(', '));process.exit(1)}const f=JSON.parse(fs.readFileSync('docs/planning/feedback/session-119-mockups.form.json','utf8'));if(typeof f.formTitle!=='string'||!Array.isArray(f.sections)||!f.sections.length){console.error('form has no title or sections');process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[00:49:05]</span> <span class="muted">report-accepted</span> seq=2 step=mockups files=[&quot;docs/planning/mockups/stems.svg&quot;,&quot;docs/planning/feedback/session-119-mockups.form.json&quot;] notes=Mock-up drawn from the core's own scenes (stem length only changed), conventional beside; form valid against the Form App schema. The operator fills the form in and saves it before step stem-lengths is built.</div>
+<div class="line"><span class="at">[00:49:05]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=stem-lengths</div>
+<div class="line"><span class="at">[09:10:41]</span> <span class="muted">run-resumed</span> session=119 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:10:41]</span> <span class="muted">answer-taken</span> seq=3 step=stem-lengths status=done notes=Second round of mock-ups (rules 3/3a, equal thickness) approved by the operator: rule 3 unrounded built in scene.ts from each head's outline area; equal thickness approved, recorded for a session of its own; handoff to Configurator/engine in solution-plan.md.</div>
+<div class="line"><span class="at">[09:10:44]</span> <span class="muted">check-started</span> step=stem-lengths argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/notation/scene.test.ts&quot;,&quot;test/notation/svg.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:11:00]</span> <span class="muted">check-ended</span> step=stem-lengths argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;test/notation/scene.test.ts&quot;,&quot;test/notation/svg.test.ts&quot;] outcome=<span class="good">passed</span> seconds=16</div>
+<div class="line"><span class="at">[09:11:00]</span> <span class="muted">check-started</span> step=stem-lengths argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/fitMeasure.test.ts&quot;]</div>
+<div class="line"><span class="at">[09:11:17]</span> <span class="muted">check-ended</span> step=stem-lengths argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/fitMeasure.test.ts&quot;] outcome=<span class="good">passed</span> seconds=16</div>
+<div class="line"><span class="at">[09:11:17]</span> <span class="muted">check-started</span> step=stem-lengths argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('packages/core/src/notation/scene.ts','utf8');const p=fs.readFileSync('docs/planning/solution-plan.md','utf8');if(/STEM_LENGTH_SPACES/.test(s)){console.error('STEM_LENGTH_SPACES still in scene.ts');process.exit(1)}if(!/stem length/i.test(p)){console.error('no stem length handoff in solution-plan.md');process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[09:11:20]</span> <span class="muted">check-ended</span> step=stem-lengths argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const s=fs.readFileSync('packages/core/src/notation/scene.ts','utf8');const p=fs.readFileSync('docs/planning/solution-plan.md','utf8');if(/STEM_LENGTH_SPACES/.test(s)){console.error('STEM_LENGTH_SPACES still in scene.ts');process.exit(1)}if(!/stem length/i.test(p)){console.error('no stem length handoff in solution-plan.md');process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[09:11:22]</span> <span class="muted">report-accepted</span> seq=3 step=stem-lengths files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;,&quot;docs/planning/solution-plan.md&quot;,&quot;docs/planning/feedback/session-119-mockups.form.json&quot;,&quot;docs/planning/mockups/stems.svg&quot;,&quot;docs/planning/feedback/session-119-mockups-2.form.json&quot;] notes=Second round of mock-ups (rules 3/3a, equal thickness) approved by the operator: rule 3 unrounded built in scene.ts from each head's outline area; equal thickness approved, recorded for a session of its own; handoff to Configurator/engine in solution-plan.md.</div>
+<div class="line"><span class="at">[09:11:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:11:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:11:26]</span> <span class="muted">job-started</span> name=verification pid=28616 log=.dabbler/runs/s119/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:16:39]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s119/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:16:39]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:16:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:16:41]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[09:16:43]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=35128 log=.dabbler/runs/s119/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:17:11]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s119/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:17:12]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[09:17:13]</span> <span class="muted">job-started</span> name=run of record: app-check pid=36788 log=.dabbler/runs/s119/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:18:16]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s119/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[09:18:18]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[09:18:19]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=33504 log=.dabbler/runs/s119/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:21:04]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s119/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[09:21:07]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[09:21:08]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=26652 log=.dabbler/runs/s119/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[09:21:31]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s119/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[09:21:33]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[09:21:34]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=44836 log=.dabbler/runs/s119/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[09:21:43]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s119/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[09:21:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:21:58]</span> <span class="muted">committing</span> subject=Session 119: Stems by the pack (V14 S7, from Demo 14's feedback)</div>
+<div class="line"><span class="at">[09:22:02]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:22:09]</span> <span class="muted">landed</span> commit=8aee088aa13a3b1ec78b0eb9c6b6cdd10ec0aa5f</div>
+<div class="line"><span class="at">[09:22:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:22:10]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:22:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:22:12]</span> <span class="muted">job-started</span> name=close pid=9236 log=.dabbler/runs/s119/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:22:54]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s119/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:22:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:22:54]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>4 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `packages/core/src/notation/scene.ts:306-307`, the tokenizer regex explicitly includes `(?:e[-+]?\d+)?` to parse scientific-notation coordinates, but line 307 checks `tokens.some((t) =&gt; /[A-Za-z]/.test(t) &amp;&amp; !/[MLCZ]/.test(t))` without anchors (`^...$`). Any number token containing `e` (e.g. `1.2246e-14` from floating-point rotation) matches `/[A-Za-z]/`, fails `/[MLCZ]/`, and silently falls back to the bounding-box ellipse area instead of Green's theorem. Anchoring the command test (`/^[A-Za-z]$/.test(t) &amp;&amp; !/^[MLCZ]$/.test(t)`) and accepting lowercase `z` closepaths would fix this. Test case to pin it: starting from `packNotation(&quot;kite-4-369&quot;)`, set each shape's `svgPath` to `&quot;M 0 -200 L 200 1.2246e-14 L 0 200 L -200 -1.2246e-14 Z&quot;`, drive `quarterNoteScene(notation, 81)`, and assert `-(scene.stem!.y2 - scene.head.y) - 2` is `near(..., 0.52 * 3 + 1.92 * Math.sqrt(8))` (`6.9906`), whereas today's code returns the ellipse fallback `0.52 * 3 + 1.92 * 2 * Math.sqrt(Math.PI)` (`8.3662`).</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `packages/core/test/notation/scene.test.ts:425-445`, the Yankee Doodle beam test asserts `outward * (h.stem!.y2 - h.y) - half &gt;= past - 1e-3` on beamed notes and checks exact equality (`near(..., past)`) only on the unbeamed quarter note (`bar === 0 &amp;&amp; note === 6`). Because the old `3.5 * semitonesPerStaffSpace` stems were *longer* than Rule 3 in three of the four packs (`oval-3-48`, `oval-4-369`, `kite-4-369`), `&gt;= past - 1e-3` would still pass on those packs if `phraseScene` had retained a `3.5 * space` floor on beams. Test case to pin it: on the same `phraseScene(notation, yankee, Infinity)` result, select the repeated-pitch beamed eighth pair `bar === 0, note === 0` and `note === 1` (`&quot;c'8 c'8&quot;`, horizontal beam) and `bar === 1, note === 0` and `note === 1` (`&quot;c''8 c''8&quot;`), and assert `near(outward * (h.stem!.y2 - h.y) - half, past)` for every pack.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** Step 3 notes that *&quot;the beams and the flags follow&quot;*, and `packages/core/test/notation/svg.test.ts:107-123` checks only unbeamed quarter notes (`sceneToSvg`) and checks `&lt;rect&gt;` `height` (`rect[2]`) without checking `&lt;rect&gt;` `y` (`rect[1]`) or flagged notes in `phraseToSvg`. Test case to pin flagged stems and SVG placement: for each of the four packs, drive `phraseScene(pack, parsePhrase(&quot;c'8 r8 c''8 r8&quot;), Infinity)` (and `phraseToSvg` if exported in `svg.test.ts`), asserting that both lone eighths carry `flags === 1` with `outward * (h.stem!.y2 - h.y) - half` within `1e-3` of `STEM_PAST_HEAD[id]`, and in `sceneToSvg` assert `Number(rect[1])` matches `-Math.max(scene.stem!.y1, scene.stem!.y2)` in SVG coordinates.</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Nit:** Step 2 specifies *&quot;Tests: a mechanical check that the mock-up and the form are there and the form parses&quot;*, and no persistent unit test in the diff checks those planning artifacts. If intended as part of the automated suite rather than a Step-2 gate check, add a test that reads `docs/planning/mockups/stems.svg`, `docs/planning/feedback/session-119-mockups.form.json`, and `docs/planning/feedback/session-119-mockups-2.form.json` from the repo root and asserts the SVG starts with `&lt;svg` and both forms parse via `JSON.parse` with non-empty responses.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>22s</td><td>366</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>58s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>160s</td><td>646</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>18s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

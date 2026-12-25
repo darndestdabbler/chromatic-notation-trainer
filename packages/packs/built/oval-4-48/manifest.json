@@ -1,0 +1,15 @@
+{
+  "packVersion": 1,
+  "id": "oval-4-48",
+  "name": "Oval-4-48",
+  "description": "Tilted ovals 4.25 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, on Clairnote's staff with lines at 4 and 8 semitones.",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "https://notationtrainer.darndestdabbler.org/packs/oval-4-48/",
+  "config": "oval-4-48-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "oval-4-48-from-configurator.ly",
+  "built": {
+    "configurator": "1.5.0"
+  }
+}
