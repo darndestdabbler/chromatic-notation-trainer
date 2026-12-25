@@ -101,15 +101,15 @@ function dark(colour: string): boolean {
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 }
 
-/** A head centred at (x, y) scaled by `scale`, a hollow head over a white fill of its outline, as svg.ts draws it. */
-function head(notation: Notation, h: ResolvedHead, x: number, y: number, scale: number): string {
+/** A head centred at (x, y) scaled by `scale`, a hollow head over a fill of its outline in `surface`, its hexagon's face, as svg.ts draws it. */
+function head(notation: Notation, h: ResolvedHead, x: number, y: number, scale: number, surface: string): string {
   const shape = notation.shapes[h.shape];
   const transform = `transform="translate(${n(x)} ${n(y)}) scale(${n(scale)})"`;
   if (!(h.hollow && shape.svgHollowPath)) {
     return `<path d="${shape.svgPath}" fill="${h.color}" fill-rule="evenodd" ${transform}/>`;
   }
   return (
-    `<path d="${shape.svgPath}" fill="#ffffff" ${transform}/>` +
+    `<path d="${shape.svgPath}" fill="${surface}" ${transform}/>` +
     `<path d="${shape.svgPath} ${shape.svgHollowPath}" fill="${h.color}" fill-rule="evenodd" ${transform}/>`
   );
 }
@@ -123,7 +123,8 @@ export const staffLine = (width: number, y: number, u: number) => hLine("line", 
 /**
  * A written pitch's crotchet head and the ledgers the pack gives it, as the
  * score draws them, about x 0: `y` gives the height of a semitone over the
- * staff's middle and `u` is a semitone's height.
+ * staff's middle and `u` is a semitone's height. A hollow head is filled with
+ * its hexagon's face.
  */
 export function staffHead(notation: Notation, written: number, u: number, y: (semitone: number) => number): string {
   const scene = quarterNoteScene(notation, written);
@@ -131,7 +132,7 @@ export function staffHead(notation: Notation, written: number, u: number, y: (se
   const scale = (shape.semitoneHeight / shape.naturalHeight) * u;
   const half = (shape.naturalWidth * scale * LEDGER_LENGTH_HEADS) / 2;
   const ledgers = scene.ledgers.map((l) => hLine("ledger", -half, half, y(l), LEDGER * u));
-  return ledgers.join("") + head(notation, scene.head, 0, y(scene.head.y), scale);
+  return ledgers.join("") + head(notation, scene.head, 0, y(scene.head.y), scale, faceOf(written % 12));
 }
 
 /** A letter centred at (x, y), its size in units. */
@@ -225,7 +226,7 @@ export function buttonDrawer(layout: Hexes, notation: Notation, face: "letters" 
     const [k, y] = allDiffer ? [1, 0] : [0.75, 0.12 * w];
     const scale = k * Math.min((LARGE_HEAD * w) / shape.naturalHeight, (LARGE_HEAD_WIDTH * w) / shape.naturalWidth);
     return (
-      head(notation, heads[pc], 0, y, scale) + (allDiffer ? "" : letter(letters[pc], 0, -0.24 * w, 0.2 * w, "#000000", "middle"))
+      head(notation, heads[pc], 0, y, scale, faceOf(pc)) + (allDiffer ? "" : letter(letters[pc], 0, -0.24 * w, 0.2 * w, "#000000", "middle"))
     );
   };
 }

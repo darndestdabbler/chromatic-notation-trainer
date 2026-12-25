@@ -1,5 +1,6 @@
 import { mandolin, midiNumber, NOTE_COMB_LOWEST, piano, recorder, songIn, songs, ukulele } from '@cnt/core';
 
+import { BUNDLED_PACKS } from '../src/pack/packStore';
 import {
   CHOICES,
   DEFAULT_SETTINGS,
@@ -12,6 +13,7 @@ import {
   playedRange,
   readSettings,
   settingsStore,
+  stemPlaceOf,
   TOUCH,
   TOUCH_BUTTONS,
   TOUCH_MODES,
@@ -40,6 +42,7 @@ test("the defaults are the program from its first bar, 1x, the pack's own colour
     songKey: 'C',
     speed: 1,
     colourblindSafe: false,
+    stems: {},
     click: false,
     leadIn: 'full',
     instrument: 'piano',
@@ -450,6 +453,30 @@ test('resetProgress clears the marks and puts the learner at series 1, keeping e
   const restarted = settingsStore(storage);
   await restarted.restore();
   expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, ...kept });
+});
+
+test("a stem's place starts at the pack's own and is kept for each pack apart, across a restart, the progress untouched", async () => {
+  const [kite, oval] = BUNDLED_PACKS;
+  const { storage, items } = fakeStorage();
+  const store = settingsStore(storage);
+  await store.update({ series: 3, group: 1 });
+  expect(stemPlaceOf(store.get(), kite)).toBe('middle');
+  await store.update({ stems: { [kite.manifest.id]: 'side' } });
+  const restarted = settingsStore(fakeStorage(items).storage);
+  await restarted.restore();
+  expect(stemPlaceOf(restarted.get(), kite)).toBe('side');
+  expect(stemPlaceOf(restarted.get(), oval)).toBe('middle');
+  expect(restarted.get()).toMatchObject({ series: 3, group: 1 });
+});
+
+test("a kept stem's place the pack no longer offers falls back to the pack's own, and one that is no place is dropped", () => {
+  const [kite] = BUNDLED_PACKS;
+  const kept = readSettings(JSON.stringify({ stems: { [kite.manifest.id]: 'side', other: 'top', odd: 3 } }));
+  expect(kept.stems).toEqual({ [kite.manifest.id]: 'side' });
+  const withStems = (stems: typeof kite.notation.stems) => ({ ...kite, notation: { ...kite.notation, stems } });
+  expect(stemPlaceOf(kept, withStems({ own: 'middle', choosable: false }))).toBe('middle');
+  expect(stemPlaceOf(kept, withStems({ own: null, choosable: false }))).toBeUndefined();
+  for (const stems of ['side', ['side'], null]) expect(readSettings(JSON.stringify({ stems })).stems).toEqual({});
 });
 
 test('a storage that fails keeps the settings in use', async () => {

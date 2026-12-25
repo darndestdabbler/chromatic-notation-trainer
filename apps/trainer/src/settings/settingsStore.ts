@@ -12,8 +12,10 @@ import {
   type ExerciseParams,
   type Instrument,
   type LeadIn,
+  type Pack,
   type PitchRange,
   type Place,
+  type StemPlace,
   type TouchFace,
   ukulele,
 } from '@cnt/core';
@@ -162,6 +164,21 @@ function readPrograms(value: unknown): Record<string, ProgramProgress> {
 /** The progress kept for the teacher's program of that title, or a new program's. */
 export const programProgress = (s: Settings, title: string): ProgramProgress => s.programs[title] ?? NEW_PROGRESS;
 
+const STEM_PLACES: readonly StemPlace[] = ['middle', 'side'];
+
+/** The kept stems' places, by pack: each that is a place. */
+function readStems(value: unknown): Record<string, StemPlace> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([, place]) => STEM_PLACES.includes(place)));
+}
+
+/**
+ * Where a pack's stems stand (session 134): the place kept for it where it offers the choice, else its own; none where
+ * its heads have no one place of their own.
+ */
+export const stemPlaceOf = (s: Settings, { manifest, notation: { stems } }: Pack): StemPlace | undefined =>
+  (stems.choosable ? s.stems[manifest.id] : undefined) ?? stems.own ?? undefined;
+
 export interface Settings {
   /** Whether the practice screen follows the training program or the learner's own parameters. */
   mode: Mode;
@@ -179,6 +196,8 @@ export interface Settings {
   speed: Speed;
   /** Whether noteheads are drawn in the colourblind-safe palette rather than the pack's own colours. */
   colourblindSafe: boolean;
+  /** The stem's place chosen for a pack, by the pack's id; none until one is chosen (stemPlaceOf). */
+  stems: Record<string, StemPlace>;
   /** Whether the metronome clicks each beat as the bars are played; off unless the learner turns it on. */
   click: boolean;
   /** The count-in before every pass: a full bar, unless the learner chooses the bar's last two beats. */
@@ -213,6 +232,7 @@ export const DEFAULT_SETTINGS: Settings = {
   songKey: piano.keys[0],
   speed: 1,
   colourblindSafe: false,
+  stems: {},
   click: false,
   leadIn: 'full',
   instrument: piano.id,
@@ -248,6 +268,7 @@ export function readSettings(text: string | null): Settings {
     songKey,
     speed,
     colourblindSafe,
+    stems,
     click,
     leadIn,
     instrument,
@@ -274,6 +295,7 @@ export function readSettings(text: string | null): Settings {
     songKey: offered.includes(songKey as string) ? (songKey as string) : offered[0],
     speed: SPEEDS.includes(speed as Speed) ? (speed as Speed) : DEFAULT_SETTINGS.speed,
     colourblindSafe: typeof colourblindSafe === 'boolean' ? colourblindSafe : DEFAULT_SETTINGS.colourblindSafe,
+    stems: readStems(stems),
     click: typeof click === 'boolean' ? click : DEFAULT_SETTINGS.click,
     leadIn: LEAD_INS.includes(leadIn as LeadIn) ? (leadIn as LeadIn) : DEFAULT_SETTINGS.leadIn,
     instrument: chosen,

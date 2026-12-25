@@ -83,6 +83,20 @@ test("buttonDrawer's large heads carry no letter where the pack's twelve heads a
   assert.equal(letters(allBlack("oval-4-369")), 12);
 });
 
+test("a hollow head on a hexagon, a large head or a staff's, is filled with its hexagon's face, never white", () => {
+  for (const id of PACKS) {
+    const n = notation(id);
+    for (const [pc, large] of drawings(id, "heads").entries()) {
+      const face = pc % 2 === 0 ? "#ececec" : "#f5f5f5";
+      const { hollow } = resolveHead(n, pc, "crotchet");
+      for (const svg of [large, staffHead(n, 60 + pc, 1, (s) => -s)]) {
+        assert.equal(svg.includes(`fill="${face}"`), hollow, `${id}, ${pc}`);
+        assert.ok(!svg.includes('fill="#ffffff"'), `${id}, ${pc}`);
+      }
+    }
+  }
+});
+
 test("touchLetters spells once from the key: flats in F, sharps in G and C", () => {
   assert.equal(touchLetters(majorKey("F"))[10], "Bb");
   assert.equal(touchLetters(majorKey("G"))[10], "A#");

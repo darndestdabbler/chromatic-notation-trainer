@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Dimensions, StyleSheet } from 'react-native';
 
 import SettingsScreen, { PractiseGroup } from '../src/app/settings';
+import { BUNDLED_PACKS, packs } from '../src/pack/packStore';
 import { programs } from '../src/program/programStore';
 import { DEFAULT_SETTINGS, settings } from '../src/settings/settingsStore';
 
@@ -123,10 +124,35 @@ test("with Touch chosen its face, how it plays, its buttons and its rhythm are o
   }
 });
 
+test("the Stem switch, between Palette and Notation pack, starts at the pack's own place and keeps the choice for that pack alone", async () => {
+  const [kite, oval] = BUNDLED_PACKS;
+  await render(<SettingsScreen />);
+  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
+  expect(names.slice(-4)).toEqual(['Colourblind-safe', 'Stem: Middle', 'Stem: Side', 'Notation pack']);
+  expect(button('Stem: Middle').props.accessibilityState).toMatchObject({ selected: true });
+  await fireEvent.press(button('Stem: Side'));
+  expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Stem: Middle').props.accessibilityState).toMatchObject({ selected: false });
+  expect((await kept()).stems).toEqual({ [kite.manifest.id]: 'side' });
+  await act(() => packs.choose(oval));
+  expect(button('Stem: Middle').props.accessibilityState).toMatchObject({ selected: true });
+  await act(() => packs.choose(kite));
+  expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: true });
+});
+
+test('a pack whose heads have one set of stem anchors shows no Stem switch', async () => {
+  const [kite] = BUNDLED_PACKS;
+  await act(() => packs.choose({ ...kite, notation: { ...kite.notation, stems: { own: 'middle', choosable: false } } }));
+  await render(<SettingsScreen />);
+  expect(screen.queryByText('Stem')).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Stem: / })).toBeNull();
+  await act(() => packs.choose(kite));
+});
+
 test('the groups are between horizontal rules, one fewer than the groups', async () => {
   await render(<SettingsScreen />);
-  // Practise, Instrument, Speed, Lead-in, Palette and Notation pack.
-  expect(screen.getAllByTestId('rule')).toHaveLength(5);
+  // Practise, Instrument, Speed, Lead-in, Palette, Stem and Notation pack.
+  expect(screen.getAllByTestId('rule')).toHaveLength(6);
 });
 
 /** A host element of the rendered tree: its props and its children. */

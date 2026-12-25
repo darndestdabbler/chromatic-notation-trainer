@@ -145,7 +145,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 131 | Demo 16 (V15 S7) | no | 2026-12-20 |
 | 132 | Write V16's sessions from Demo 16's feedback | no | 2026-12-23 |
 | 133 | Nine packs, and every stem behind its notehead (from the operator's consultation) | no | 2026-12-25 |
-| 134 | The Stem switch on the screen (from the operator's consultation) | — | not declared |
+| 134 | The Stem switch on the screen (from the operator's consultation) | no | 2026-12-25 |
 | 135 | The web export and its suite (V16 S1) | — | not declared |
 | 136 | The guide on the trainer's site (V16 S2) | — | not declared |
 | 137 | The phone's release build and the stores' text (V16 S3) | — | not declared |
@@ -1076,3 +1076,9 @@ Build the nine reference packs from Configurator 1.5.0 and draw every stem behin
 **Rolled back:**
 
 - 2026-12-24 — session 133 — Rollback to Start of This Session from the Work Explorer (operator)
+
+### Session 134 — The Stem switch on the screen (from the operator's consultation)
+
+**Releasable: no.**
+
+Put the choice of a stem's place on the screen. The settings popup's General tab gains a Stem group, Middle or Side, shown only while the chosen pack offers both places. Its place in the popup is mocked up and approved by the operator before it is built. The choice is kept for each pack by its id in settingsStore.ts, starts at the pack's own place and falls back to it when the pack no longer offers the kept one; progress is untouched by it. Every score the app draws (the exercise's bars, the scale card's staves, the song on the Tape) is laid out at the chosen place through the core's existing stemPlace option, and its hollow heads, like those on the NoteComb's hexagons, are filled with the colour of the surface they sit on. Tests cover the switch shown and absent, the choice kept for each pack apart and across a restart, the fallback, and the score redrawn.

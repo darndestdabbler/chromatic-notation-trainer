@@ -33,6 +33,7 @@ import {
   type PitchRange,
   type Place,
   type Rhythm,
+  type StemPlace,
 } from '@cnt/core';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
@@ -111,6 +112,7 @@ import {
   playedRange,
   programProgress,
   settings,
+  stemPlaceOf,
   TOUCH,
   useSettings,
   type Mode,
@@ -127,6 +129,8 @@ type Tab = (typeof TABS)[number];
 /** The widest the column is drawn, so a wide window shows the screen at a phone's width. */
 export const COLUMN_PIXELS = 480;
 const PAD = 16;
+/** The practice screen's colour, and the scale card's: the surface every score is drawn on, which fills a hollow head. */
+const SURFACE = '#f2f2f2';
 /** The metronome icon's size in the strip, in a touch target a little larger. */
 const METRONOME_PIXELS = 32;
 /** The gear, first on the chips line, which opens the series' settings (session 99; session 116): eight teeth round a ring. */
@@ -244,6 +248,7 @@ export default function PracticeScreen() {
     () => (stored.colourblindSafe ? colourblindSafe(pack.notation) : pack.notation),
     [pack, stored.colourblindSafe],
   );
+  const stemPlace = stemPlaceOf(stored, pack);
   // The pack's staff, its outer lines' pitches: a song is placed with the most notes on it.
   const staff = useMemo(() => staffSpan(pack.notation), [pack]);
   // The teacher's program (session 130): practised when it is chosen under Practise, open, and has a series the
@@ -448,9 +453,9 @@ export default function PracticeScreen() {
     return fitSpacing(units, base, units(0) <= left ? left : share * inner);
   }, [notation, phrase, song, wide, twoBars, column, unit]);
   const measure = useMemo(
-    () => staffMeasure(notation, phrase, atUnit, true, spacing),
+    () => staffMeasure(notation, phrase, stemPlace, atUnit, true, spacing),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notation, phrase, unit, spacing],
+    [notation, phrase, stemPlace, unit, spacing],
   );
   // The Play Area (session 125, docs/planning/mockups/play-area.svg as the operator approved it): the score or bars, a
   // margin and the instrument as one block, centred in its room, the margin at most PLAY_AREA_MOST and shrunk where the
@@ -939,6 +944,7 @@ export default function PracticeScreen() {
   const scaleCard = card !== undefined && (
     <ScaleCard
       notation={notation}
+      stemPlace={stemPlace}
       instrument={instrument}
       series={card}
       range={range}
@@ -957,6 +963,8 @@ export default function PracticeScreen() {
         notation={notation}
         phrase={phrase}
         spacing={spacing}
+        stemPlace={stemPlace}
+        surface={SURFACE}
         scale={unit}
         width={tapeWidth}
         playhead={playhead}
@@ -1713,6 +1721,7 @@ const TONIC: Cursor = { bar: 0, note: 0 };
  */
 function ScaleCard({
   notation,
+  stemPlace,
   instrument,
   series,
   range,
@@ -1722,6 +1731,7 @@ function ScaleCard({
   onStart,
 }: {
   notation: Notation;
+  stemPlace: StemPlace | undefined;
   instrument: Instrument;
   /** The series the card leads into. */
   series: number;
@@ -1746,12 +1756,12 @@ function ScaleCard({
     const scale = cardBefore(series, range)!;
     // At the practice measure's size, or the card's width where a bar of four is wider still.
     const draw = (p: Phrase, b: number) =>
-      staffMeasure(notation, { ...p, bars: [p.bars[b]] }, (aspect, units) => {
+      staffMeasure(notation, { ...p, bars: [p.bars[b]] }, stemPlace, (aspect, units) => {
         const px = Math.min(units * unit, width);
         return { width: px, height: px * aspect };
       });
     // One bar where it fits at the practice measure's size, unclamped.
-    const one = staffMeasure(notation, scale, (aspect, units) => ({ width: units * unit, height: units * unit * aspect }));
+    const one = staffMeasure(notation, scale, stemPlace, (aspect, units) => ({ width: units * unit, height: units * unit * aspect }));
     if (one.width <= width) return { phrase: scale, lines: [one] };
     const bars = generateExercise(
       { ...params, notesPerMeasure: 4, rhythm: 'quarter', sequenceType: 'whole-scale', rhythmType: 'uniform' },
@@ -1759,7 +1769,7 @@ function ScaleCard({
       range,
     );
     return { phrase: bars, lines: bars.bars.map((_, b) => draw(bars, b)) };
-  }, [notation, series, params, range, unit, width]);
+  }, [notation, stemPlace, series, params, range, unit, width]);
   const events = useMemo(
     () => phraseEvents(phrase, instrument.transposition, BASE_BPM * speed),
     [phrase, instrument, speed],
@@ -1804,9 +1814,9 @@ function ScaleCard({
       keyLesson(tonic, instrument, range).tunes.map(({ key, melody }) => ({
         key,
         events: phraseEvents(melody, instrument.transposition, BASE_BPM * speed),
-        staff: staffMeasure(notation, melody, (aspect) => ({ width, height: width * aspect })),
+        staff: staffMeasure(notation, melody, stemPlace, (aspect) => ({ width, height: width * aspect })),
       })),
-    [notation, tonic, instrument, range, speed, width],
+    [notation, stemPlace, tonic, instrument, range, speed, width],
   );
   /** The sounds of the tune playing, to stop it when another sound starts or the lesson closes. */
   const tuneSounds = useRef<Cancel[]>([]);
@@ -1929,26 +1939,28 @@ type Measure = {
 /**
  * The phrase's bars on one line, the pack's clef and key signature before
  * them where it enables them, its notes centred in each bar unless not
- * `centred` and set apart at `spacing` (phraseScene's, 1 unless given),
+ * `centred` and set apart at `spacing` (phraseScene's, 1 unless given), its
+ * stems at `stemPlace` and its hollow heads filled with SURFACE,
  * drawn at the size `fit` gives for its aspect and its width in units, with
  * an outlined band behind the heads of the note at the cursor.
  */
 function staffMeasure(
   notation: Notation,
   phrase: Phrase,
+  stemPlace: StemPlace | undefined,
   fit: (aspect: number, units: number) => { width: number; height: number },
   centred = true,
   spacing = 1,
 ): Measure {
   const space = notation.staff.semitonesPerStaffSpace;
   // An unbounded width lays the phrase out on one line, its notes where their time puts them.
-  const laid = phraseScene(notation, phrase, Infinity, spacing, { signature: true }).lines[0];
+  const laid = phraseScene(notation, phrase, Infinity, spacing, { signature: true, stemPlace }).lines[0];
   // The room the clef and key signature take: how much wider the line is than without them.
   const lead = laid.width - phraseScene(notation, phrase, Infinity, spacing).lines[0].width;
   // Centring moves each bar's heads by its own amount, so the continued lines joined across them are taken anew.
   const moved = centred ? centreBar(laid, lead) : laid;
   const line = centred ? { ...moved, continuedRuns: continuedRuns(notation, moved) } : laid;
-  const svg = phraseSceneToSvg({ lines: [line] }, notation);
+  const svg = phraseSceneToSvg({ lines: [line] }, notation, SURFACE);
   const [left, y, w, h] = svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const fitted = fit(h / w, w);
   const scale = fitted.width / w;
@@ -2350,7 +2362,7 @@ function ListItem({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1 },
+  safe: { flex: 1, backgroundColor: SURFACE },
   // Scrolls, so a short screen still reaches every control; the column centred on a wide window.
   screen: { flexGrow: 1, alignItems: 'center' },
   column: { flexGrow: 1 },
@@ -2425,7 +2437,7 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: '#1e88e5' },
   chipTextSelected: { color: '#ffffff' },
   disabled: { opacity: 0.4 },
-  card: { alignSelf: 'center', marginTop: 12, padding: CARD_PAD, gap: 10, borderRadius: 8, backgroundColor: '#f2f2f2' },
+  card: { alignSelf: 'center', marginTop: 12, padding: CARD_PAD, gap: 10, borderRadius: 8, backgroundColor: SURFACE },
   cardStaff: { marginHorizontal: -CARD_PAD, alignItems: 'center', gap: 8 },
   cardTonic: { fontSize: 16, fontWeight: '600' },
   rowChoices: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },

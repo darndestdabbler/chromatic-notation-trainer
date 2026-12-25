@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadNotation, parsePhrase, phraseScene, tape } from "../../src/index.ts";
+import { loadNotation, parsePhrase, phraseScene, phraseSceneToSvg, tape } from "../../src/index.ts";
 
 const notation = loadNotation(
   JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "fixtures", "kite-4-369-config.json"), "utf8")),
@@ -25,6 +25,15 @@ test("tape: the line is the phrase's on one line, with its clef and key signatur
   const t = tape(notation, phrase, 0.8);
   assert.deepEqual(t.line, phraseScene(notation, phrase, Infinity, 0.8, { signature: true }).lines[0]);
   assert.equal(t.beats, 16);
+});
+
+test("tape: its stems stand at the place asked for and its hollow heads take the surface's colour", () => {
+  const t = tape(notation, phrase, 1, { stemPlace: "side", surface: "#f2f2f2" });
+  const side = phraseScene(notation, phrase, Infinity, 1, { signature: true, stemPlace: "side" });
+  assert.deepEqual(t.line, side.lines[0]);
+  assert.notDeepEqual(t.line, tape(notation, phrase).line);
+  assert.equal(t.svg, phraseSceneToSvg(side, notation, "#f2f2f2"));
+  assert.ok(t.svg.includes('fill="#f2f2f2"') && !t.svg.includes('fill="#ffffff"'));
 });
 
 test("tape: the x never falls as the beat rises, across bar lines and across widened sixteenths", () => {

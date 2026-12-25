@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
-import type { LeadIn, TouchFace } from '@cnt/core';
+import type { LeadIn, StemPlace, TouchFace } from '@cnt/core';
 import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SPEEDS } from '@/player/exercisePlayer';
+import { usePack } from '@/pack/packStore';
 import { useProgram } from '@/program/programStore';
 import {
   CHOICES,
   settings,
+  stemPlaceOf,
   TOUCH,
   TOUCH_BUTTONS,
   TOUCH_MODES,
@@ -23,6 +25,10 @@ const MODES: [Mode, string][] = [
 const LEAD_INS: [LeadIn, string][] = [
   ['full', 'Full bar'],
   ['two', 'Two beats'],
+];
+const STEM_PLACES: [StemPlace, string][] = [
+  ['middle', 'Middle'],
+  ['side', 'Side'],
 ];
 /** The touch instrument's faces, each with its name. */
 export const TOUCH_FACES: [TouchFace, string][] = [
@@ -89,11 +95,13 @@ export function PractiseGroup() {
 
 /**
  * The General tab's groups (session 117), after any given first: the instrument, with Touch chosen its face, how it
- * plays, its buttons and its rhythm; the speed, the count-in's length, the palette and the way to the pack screen,
- * `onLeave` called as it is opened.
+ * plays, its buttons and its rhythm; the speed, the count-in's length, the palette, the stem's place where the pack
+ * offers the choice (session 134, docs/planning/mockups/stem-switch.svg) and the way to the pack screen, `onLeave`
+ * called as it is opened.
  */
 export function GeneralGroups({ onLeave, children }: { onLeave?: () => void; children?: ReactNode }) {
   const s = useSettings();
+  const { pack } = usePack();
   const mode = TOUCH_MODES.find((m) => m.id === s.touchMode)!;
   return (
     <Groups>
@@ -167,6 +175,19 @@ export function GeneralGroups({ onLeave, children }: { onLeave?: () => void; chi
           onPress={() => void settings.update({ colourblindSafe: true })}
         />
       </OptionGroup>
+      {pack.notation.stems.choosable && (
+        <OptionGroup label="Stem">
+          {STEM_PLACES.map(([place, label]) => (
+            <Choice
+              key={place}
+              label={label}
+              name={`Stem: ${label}`}
+              selected={stemPlaceOf(s, pack) === place}
+              onPress={() => void settings.update({ stems: { ...s.stems, [pack.manifest.id]: place } })}
+            />
+          ))}
+        </OptionGroup>
+      )}
       <OptionGroup label="Notation pack" under="Choose a pack, or load one from its URL.">
         <Choice
           label="Notation pack"

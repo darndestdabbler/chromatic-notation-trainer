@@ -115,6 +115,9 @@ jest.mock('react-native-svg', () => ({
     require('react').createElement('SvgXml', props),
 }));
 
+/** The practice screen's colour, which fills a hollow head. */
+const SURFACE = '#f2f2f2';
+
 const play = audioApiPort.play as jest.Mock;
 const preload = audioApiPort.preload as jest.Mock;
 const prime = audioApiPort.prime as jest.Mock;
@@ -173,9 +176,9 @@ function measure(testID = 'measure') {
   // Without the outlines each stem is clipped to (session 133), which are drawn nowhere.
   const xml = whole.replace(/<defs>.*?<\/defs>/gs, '');
   const [left, , boxWidth] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  // A hollow head is drawn over a white path of its outline: that path is no head, and nor is a rest. A key
+  // A hollow head is drawn over a path of its outline in the screen's colour: that path is no head, and nor is a rest. A key
   // signature's heads (a major scale's eight, tonic to tonic, over its separator) are drawn before the notes'.
-  const heads = [...xml.matchAll(/<path (?![^>]*fill="#ffffff")(?![^>]*class="rest")[^>]*transform="translate\(([-\d.]+) /g)]
+  const heads = [...xml.matchAll(/<path (?![^>]*fill="#f2f2f2")(?![^>]*class="rest")[^>]*transform="translate\(([-\d.]+) /g)]
     .map((m) => Number(m[1]))
     .slice(xml.includes('class="separator"') ? SIGNATURE_HEADS : 0);
   const band = xml.match(/<rect x="([-\d.e]+)" y="[^"]+" width="([-\d.e]+)"[^>]*fill="#ffd54f"[^>]*stroke="[^"]+"/);
@@ -1329,11 +1332,11 @@ test("the gear opens the settings popup on General, its large tabs General, Seri
   expect(screen.getByTestId('popup-title').props.children).toBe('Settings');
   expect(tabs()).toEqual({ names: ['General', 'Series', 'Progress', 'About'], shown: 'General' });
   // General: Settings' screen, each group a row of option buttons, the one chosen shown.
-  for (const name of ['Piano', 'Mandolin', 'Touch', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colourblind-safe', 'Notation pack']) {
+  for (const name of ['Piano', 'Mandolin', 'Touch', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colourblind-safe', 'Stem: Middle', 'Stem: Side', 'Notation pack']) {
     expect(inPopup()).toContain(name);
   }
   expect(button('Piano').props.accessibilityState).toMatchObject({ selected: true });
-  expect(within(screen.getByTestId('popup')).getAllByTestId('rule')).toHaveLength(4);
+  expect(within(screen.getByTestId('popup')).getAllByTestId('rule')).toHaveLength(5);
   // Series: Practise, and the program's place.
   await showTab('Series');
   expect(tabs().shown).toBe('Series');
@@ -1584,7 +1587,7 @@ test('the practice measure draws the clef and key signature before its first bar
   const drawn = measure();
   const separator = Number(drawn.xml.match(/<line class="separator" x1="([-\d.]+)"/)![1]);
   // The signature's eight heads, then the bar's four, each after the separator and the signature's room.
-  const all = [...drawn.xml.matchAll(/<path (?![^>]*fill="#ffffff")[^>]*transform="translate\(([-\d.]+) /g)];
+  const all = [...drawn.xml.matchAll(/<path (?![^>]*fill="#f2f2f2")[^>]*transform="translate\(([-\d.]+) /g)];
   expect(all).toHaveLength(SIGNATURE_HEADS + 4);
   expect(Math.min(...drawn.heads)).toBeGreaterThan(separator);
   expect(Math.min(...drawn.heads)).toBeGreaterThan(signatureRoom(fixedExercise()));
@@ -1675,6 +1678,64 @@ test('the colourblind-safe setting redraws the measure in the safe colours', asy
   await act(() => settings.update({ colourblindSafe: true }));
   // Kite 4-369's sky blue becomes Okabe-Ito's; its rose and black already are.
   expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c))));
+});
+
+/** Each stem drawn in a score, its x. */
+const stemXs = (testID: string) =>
+  [...drawnSvg(testID)!.xml.matchAll(/<rect x="([-\d.]+)"[^>]*fill="#000000"/g)].map((m) => Number(m[1]));
+
+test("the Stem switch redraws the bars, the scale card and a song's tape at the chosen place, for the chosen pack alone, the place in the program kept", async () => {
+  const [kite, oval] = BUNDLED_PACKS;
+  /** Draws `testID` with the stems in the middle, then at the side: every stem moves by its anchor's offset. */
+  const redrawn = async (testID: string) => {
+    await act(() => settings.update({ stems: {} }));
+    const middle = stemXs(testID);
+    expect(middle.length).toBeGreaterThan(0);
+    await act(() => settings.update({ stems: { [kite.manifest.id]: 'side' } }));
+    const side = stemXs(testID);
+    expect(side).toHaveLength(middle.length);
+    side.forEach((x, i) => expect(Math.abs(x - middle[i])).toBeGreaterThan(1));
+  };
+  await act(() => settings.update({ series: 1, group: 0 }));
+  await render(<PracticeScreen />);
+  await redrawn('scale-card-1');
+  await redrawn('lesson-tune-1');
+  await screen.unmount();
+  await renderQuarters();
+  await redrawn('measure');
+  // By the switch itself: back to the middle.
+  const side = stemXs('measure');
+  await press('Settings');
+  await press('Stem: Middle');
+  expect(stemXs('measure')).not.toEqual(side);
+  await press('Stem: Side');
+  expect(stemXs('measure')).toEqual(side);
+  expect(settings.get()).toMatchObject({ series: 7, group: 0 });
+  // Another pack stands at its own place.
+  await act(() => packs.choose(oval));
+  const ovals = stemXs('measure');
+  await act(() => settings.update({ stems: {} }));
+  expect(stemXs('measure')).toEqual(ovals);
+  await act(() => packs.choose(kite));
+  await screen.unmount();
+  await renderSong();
+  await redrawn('tape-line');
+});
+
+test("a hollow head is filled with the colour of the screen it is drawn on, in the bars, the scale card and a song's tape", async () => {
+  const filled = (testID: string) => {
+    expect(drawnSvg(testID)!.xml).toContain(`fill="${SURFACE}"`);
+    expect(drawnSvg(testID)!.xml).not.toContain('fill="#ffffff"');
+  };
+  await render(<PracticeScreen />);
+  filled('scale-card-1');
+  filled('lesson-tune-1');
+  await screen.unmount();
+  await renderQuarters();
+  filled('measure');
+  await screen.unmount();
+  await renderSong();
+  filled('tape-line');
 });
 
 test("the measure starts in Kite 4-369's heads, and choosing Oval-4-369 on the pack screen draws its ovals", async () => {
@@ -4158,7 +4219,7 @@ test("on a 640 by 360 phone a song's tape keeps its two-bar spacing", async () =
     await act(() => settings.update({ series: 15, song: 'yankee-doodle', group: 0, songKey: 'C' }));
     await renderPractice();
     const { phrase } = wholeSong('yankee-doodle');
-    expect(drawnSvg('tape-line')!.xml).toBe(tapeOf(BUNDLED_PACK.notation, phrase, TWO_BAR_SPACING).svg);
+    expect(drawnSvg('tape-line')!.xml).toBe(tapeOf(BUNDLED_PACK.notation, phrase, TWO_BAR_SPACING, { surface: SURFACE }).svg);
   });
 });
 

@@ -1,4 +1,4 @@
-import { tape as tapeOf, type Notation, type Phrase } from '@cnt/core';
+import { tape as tapeOf, type Notation, type Phrase, type StemPlace } from '@cnt/core';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -11,6 +11,10 @@ export interface TapeProps {
   phrase: Phrase;
   /** phraseScene's spacing. */
   spacing?: number;
+  /** Where the stems stand; the pack's own place unless given. */
+  stemPlace?: StemPlace;
+  /** The colour of what the tape is drawn on, which fills a hollow head; white unless given. */
+  surface?: string;
   /** Pixels per semitone. */
   scale: number;
   /** The tape's window, in pixels: the playhead stands PLAYHEAD_SHARE of it from its left. */
@@ -27,9 +31,9 @@ export interface TapeProps {
  * from the left. The lit band is drawn over the tape at the playhead, not into
  * it. The rhythm graph once drawn under it went in session 115.
  */
-export function Tape({ notation, phrase, spacing = 1, scale, width, playhead, cursor }: TapeProps) {
+export function Tape({ notation, phrase, spacing = 1, stemPlace, surface, scale, width, playhead, cursor }: TapeProps) {
   const drawn = useMemo(() => {
-    const tape = tapeOf(notation, phrase, spacing);
+    const tape = tapeOf(notation, phrase, spacing, { stemPlace, surface });
     const [left, , w, h] = tape.svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
     const beats = [...tape.line.onsets.map((o) => o.beat), tape.beats];
     return {
@@ -40,7 +44,7 @@ export function Tape({ notation, phrase, spacing = 1, scale, width, playhead, cu
       outputRange: beats.map((beat) => PLAYHEAD_SHARE * width - (tape.x(beat) - left) * scale),
       line: <SvgXml testID="tape-line" xml={tape.svg} width={w * scale} height={h * scale} />,
     };
-  }, [notation, phrase, spacing, scale, width]);
+  }, [notation, phrase, spacing, stemPlace, surface, scale, width]);
 
   const beat = useRef(new Animated.Value(0)).current;
   const translateX = useMemo(

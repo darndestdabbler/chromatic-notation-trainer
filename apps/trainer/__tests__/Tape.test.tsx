@@ -105,6 +105,16 @@ test('on the native driver each frame sends its beat to the native transform, on
   }
 });
 
+test("the tape is drawn at the stem's place and on the surface it is given", async () => {
+  const props = { notation, phrase, scale: SCALE, width: WIDTH, playhead: null, cursor: null };
+  await render(<Tape {...props} stemPlace="side" surface="#f2f2f2" />);
+  const side = tape(notation, phrase, 1, { stemPlace: 'side', surface: '#f2f2f2' }).svg;
+  expect(screen.getByTestId('tape-line').props.xml).toBe(side);
+  await screen.rerender(<Tape {...props} />);
+  expect(screen.getByTestId('tape-line').props.xml).toBe(tape(notation, phrase).svg);
+  expect(tape(notation, phrase).svg).not.toBe(side);
+});
+
 test("across a pass the line's SVG is rendered once", async () => {
   const core = tape(notation, phrase);
   await render(<Pass start={Date.now() / 1000} />);

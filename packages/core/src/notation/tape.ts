@@ -1,4 +1,4 @@
-import type { Notation } from "../pack/notation";
+import type { Notation, StemPlace } from "../pack/notation";
 import type { Phrase } from "../music/phrase";
 import { phraseScene } from "./scene";
 import type { PhraseLine } from "./scene";
@@ -19,10 +19,16 @@ export interface Tape {
  * A phrase laid out on one line to be moved past a playhead: the line, its
  * drawing, and its x at any beat. Between two onsets the x moves in
  * proportion; after the last it moves on to the last bar line at the
- * phrase's end, so it never falls as the beat rises.
+ * phrase's end, so it never falls as the beat rises. `stemPlace` is
+ * phraseScene's and `surface` phraseSceneToSvg's.
  */
-export function tape(notation: Notation, phrase: Phrase, spacing = 1): Tape {
-  const [line] = phraseScene(notation, phrase, Infinity, spacing, { signature: true }).lines;
+export function tape(
+  notation: Notation,
+  phrase: Phrase,
+  spacing = 1,
+  { stemPlace, surface }: { stemPlace?: StemPlace; surface?: string } = {},
+): Tape {
+  const [line] = phraseScene(notation, phrase, Infinity, spacing, { signature: true, stemPlace }).lines;
   const beats = phrase.bars.length * phrase.time.beats;
   const points = [...line.onsets.map(({ beat, x }) => ({ beat, x })), { beat: beats, x: line.barLines.at(-1)! }];
   const x = (beat: number) => {
@@ -32,5 +38,5 @@ export function tape(notation: Notation, phrase: Phrase, spacing = 1): Tape {
     const [a, b] = [points[i - 1], points[i]];
     return a.x + ((beat - a.beat) * (b.x - a.x)) / (b.beat - a.beat);
   };
-  return { line, svg: phraseSceneToSvg({ lines: [line] }, notation), beats, x };
+  return { line, svg: phraseSceneToSvg({ lines: [line] }, notation, surface), beats, x };
 }

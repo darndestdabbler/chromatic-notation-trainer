@@ -1239,6 +1239,13 @@
       "dateTime": "2026-12-25T05:42:40.482000-05:00",
       "task": "Build the nine reference packs from Configurator 1.5.0 and draw every stem behind its notehead. The core reads each shape's second set of stem anchors (anchorsPlace, otherAnchors), says whether the stem's place can be chosen and lays a scene out at the place asked for; its SVG draws each stem before its head or cluster, clipped to the outside of the heads' outlines, and fills a hollow head with the colour of the surface it is drawn on, white by default. packages/packs builds nine packs in the operator's order, the core's fixtures take them with the release's lines-beyond-the-staff.json, the oracle holds the five new packs to their LilyPond engravings and one oval at its other place, and the app bundles and offers the nine, a new learner starting on Kite 4-369. The Stem switch on the screen is session 134's.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 134,
+      "dateTime": "2026-12-25T07:27:22.153000-05:00",
+      "task": "Put the choice of a stem's place on the screen. The settings popup's General tab gains a Stem group, Middle or Side, shown only while the chosen pack offers both places. Its place in the popup is mocked up and approved by the operator before it is built. The choice is kept for each pack by its id in settingsStore.ts, starts at the pack's own place and falls back to it when the pack no longer offers the kept one; progress is untouched by it. Every score the app draws (the exercise's bars, the scale card's staves, the song on the Tape) is laid out at the chosen place through the core's existing stemPlace option, and its hollow heads, like those on the NoteComb's hexagons, are filled with the colour of the surface they sit on. Tests cover the switch shown and absent, the choice kept for each pack apart and across a restart, the fallback, and the score redrawn.",
+      "releasable": false
     }
   ]
 }
