@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 134 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 134 transcript</h1>
+<p class="stamp">Rendered 2026-12-25T12:59:15.144Z by dabbler-ai-router 3.48.0 at 09be01f505e9541c44e2c73946ab75dec5af5128.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-25T07:25:39.898-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 134: The Stem switch on the screen (from the operator's consultation)</h3>
+<p>The operator's consultation of 2026-12-21 made a stem's place, in the middle of the head or at its side, a choice within a pack. Session 133 gives the core both places and the app the nine packs that offer them; this session puts the choice on the screen. Its other work moved to session 133 on 2026-12-24.</p>
+<ol><li>Register.</li><li>The switch on the screen. The settings popup gains *Stem*, *Middle* or *Side*, shown only while the chosen pack offers the choice. The choice is kept for each pack by <code>apps/trainer/src/settings/settingsStore.ts</code>, starts at the pack's own place, and returns to it when a kept choice is one the pack no longer offers; a learner's progress is the pack's, whichever place is chosen. Every score the app draws (the exercise, the song, the Tape and the instruments' staves) takes the chosen place and the colour of the surface it sits on. The switch's place in the popup is mocked up and approved before it is built. Tests in <code>__tests__/settingsStore.test.ts</code>, <code>__tests__/settings.test.tsx</code> and <code>__tests__/index.test.tsx</code> (suite <code>app-check</code>): the switch shown for a bundled pack and absent for a pack with one set; the choice kept for each pack apart and across a restart; a kept choice the pack no longer offers falling back; the score redrawn at the chosen place.</li></ol>
+<h2>Work Plan</h2>
+<p>Put the choice of a stem's place on the screen. The settings popup's General tab gains a Stem group, Middle or Side, shown only while the chosen pack offers both places. Its place in the popup is mocked up and approved by the operator before it is built. The choice is kept for each pack by its id in settingsStore.ts, starts at the pack's own place and falls back to it when the pack no longer offers the kept one; progress is untouched by it. Every score the app draws (the exercise's bars, the scale card's staves, the song on the Tape) is laid out at the chosen place through the core's existing stemPlace option, and its hollow heads, like those on the NoteComb's hexagons, are filled with the colour of the surface they sit on. Tests cover the switch shown and absent, the choice kept for each pack apart and across a restart, the fallback, and the score redrawn.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/4b178bf62707abdc2b7556ac0814ff4caae23fd9"><code>4b178bf62707abdc2b7556ac0814ff4caae23fd9</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Mockup</td><td><p>Draw docs/planning/mockups/stem-switch.svg: the settings popup's General tab with the Stem group (Middle, Side) in its candidate places, render it and look at it, and get the operator's approval of one place before anything is built. Record the approved place in the mockup.</p></td><td><span class="mono">docs/planning/mockups/stem-switch.svg</span></td><td>done</td></tr>
+<tr><td>Core surface</td><td><p>In packages/core, let tape() take the stem's place and the surface's colour and pass them to phraseScene and phraseSceneToSvg, and fill a hollow head on a hexagon with that hexagon's face colour instead of white. Update the tests named after the changed files.</p></td><td><span class="mono">packages/core/src/instruments/touch.ts</span><br><span class="mono">packages/core/src/notation/tape.ts</span><br><span class="mono">packages/core/test/instruments/touch.test.ts</span><br><span class="mono">packages/core/test/notation/tape.test.ts</span></td><td>done</td></tr>
+<tr><td>Settings store</td><td><p>In apps/trainer/src/settings/settingsStore.ts keep a stem's place for each pack by its id, dropping unreadable values, and give the place in use for a pack: the kept one where the pack offers the choice, else the pack's own. Test in __tests__/settingsStore.test.ts: kept for each pack apart, across a restart, and the fallback.</p></td><td><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/src/settings/settingsStore.ts</span></td><td>done</td></tr>
+<tr><td>Switch</td><td><p>Add the Stem group to the General tab in apps/trainer/src/app/settings.tsx at the approved place, shown only while the current pack offers the choice. Test in __tests__/settings.test.tsx: shown for a bundled pack, absent for a pack with one set of anchors, and a press kept for that pack.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/src/app/settings.tsx</span></td><td>done</td></tr>
+<tr><td>Scores</td><td><p>In apps/trainer/src/app/index.tsx and src/layout/Tape.tsx draw every score (the exercise, the scale card's staves, the song's tape) at the chosen place and on its own surface's colour. Test in __tests__/index.test.tsx and __tests__/Tape.test.tsx: the score redrawn at the chosen place, and hollow heads filled with the surface's colour. Update the README where it describes the settings, if it does.</p></td><td><span class="mono">apps/trainer/__tests__/Tape.test.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/layout/Tape.tsx</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[12:25:39]</span> <span class="muted">run-started</span> session=134 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[12:25:41]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[12:27:21]</span> <span class="muted">run-resumed</span> session=134 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[12:27:21]</span> <span class="muted">answer-taken</span> seq=1 steps=5</div>
+<div class="line"><span class="at">[12:27:21]</span> <span class="muted">plan-accepted</span> steps=[&quot;mockup&quot;,&quot;core-surface&quot;,&quot;settings-store&quot;,&quot;switch&quot;,&quot;scores&quot;]</div>
+<div class="line"><span class="at">[12:27:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[12:27:24]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=mockup</div>
+<div class="line"><span class="at">[12:31:04]</span> <span class="muted">run-resumed</span> session=134 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:31:04]</span> <span class="muted">answer-taken</span> seq=2 step=mockup status=done notes=Mockup drawn, rendered and read; the operator approved place A, Stem between Palette and Notation pack, on 2026-12-25</div>
+<div class="line"><span class="at">[12:31:08]</span> <span class="muted">report-accepted</span> seq=2 step=mockup files=[&quot;docs/planning/mockups/stem-switch.svg&quot;] notes=Mockup drawn, rendered and read; the operator approved place A, Stem between Palette and Notation pack, on 2026-12-25</div>
+<div class="line"><span class="at">[12:31:08]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=core-surface</div>
+<div class="line"><span class="at">[12:31:52]</span> <span class="muted">run-resumed</span> session=134 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:31:52]</span> <span class="muted">answer-taken</span> seq=3 step=core-surface status=done notes=tape() takes stemPlace and surface; a hollow head on a hexagon is filled with its hexagon's face colour</div>
+<div class="line"><span class="at">[12:31:54]</span> <span class="muted">report-accepted</span> seq=3 step=core-surface files=[&quot;packages/core/src/instruments/touch.ts&quot;,&quot;packages/core/src/notation/tape.ts&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;,&quot;packages/core/test/notation/tape.test.ts&quot;] notes=tape() takes stemPlace and surface; a hollow head on a hexagon is filled with its hexagon's face colour</div>
+<div class="line"><span class="at">[12:31:54]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=settings-store</div>
+<div class="line"><span class="at">[12:32:49]</span> <span class="muted">run-resumed</span> session=134 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:32:49]</span> <span class="muted">answer-taken</span> seq=4 step=settings-store status=done notes=Settings.stems keeps a stem's place by pack id; stemPlaceOf gives the place in use, falling back to the pack's own</div>
+<div class="line"><span class="at">[12:32:51]</span> <span class="muted">report-accepted</span> seq=4 step=settings-store files=[&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/src/settings/settingsStore.ts&quot;] notes=Settings.stems keeps a stem's place by pack id; stemPlaceOf gives the place in use, falling back to the pack's own</div>
+<div class="line"><span class="at">[12:32:51]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=switch</div>
+<div class="line"><span class="at">[12:33:49]</span> <span class="muted">run-resumed</span> session=134 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:33:49]</span> <span class="muted">answer-taken</span> seq=5 step=switch status=done notes=Stem group, Middle or Side, between Palette and Notation pack, shown only while the pack offers both places</div>
+<div class="line"><span class="at">[12:33:53]</span> <span class="muted">report-accepted</span> seq=5 step=switch files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/src/app/settings.tsx&quot;] notes=Stem group, Middle or Side, between Palette and Notation pack, shown only while the pack offers both places</div>
+<div class="line"><span class="at">[12:33:53]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=scores</div>
+<div class="line"><span class="at">[12:43:04]</span> <span class="muted">run-resumed</span> session=134 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:43:04]</span> <span class="muted">answer-taken</span> seq=6 step=scores status=done notes=The bars, the scale card's staves and the song's tape take the chosen stem place and the screen's colour under hollow heads; seen in the web app, kept across a reload. The README does not describe the settings, so it is unchanged</div>
+<div class="line"><span class="at">[12:43:10]</span> <span class="muted">report-accepted</span> seq=6 step=scores files=[&quot;apps/trainer/__tests__/Tape.test.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/layout/Tape.tsx&quot;] notes=The bars, the scale card's staves and the song's tape take the chosen stem place and the screen's colour under hollow heads; seen in the web app, kept across a reload. The README does not describe the settings, so it is unchanged</div>
+<div class="line"><span class="at">[12:43:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:43:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:43:13]</span> <span class="muted">job-started</span> name=verification pid=13872 log=.dabbler/runs/s134/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:45:01]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s134/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:45:01]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:45:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:45:03]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[12:45:03]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=66180 log=.dabbler/runs/s134/driver/jobs/run-of-record-core-unit.log usual=0:29</div>
+<div class="line"><span class="at">[12:45:40]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s134/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:45:43]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[12:45:43]</span> <span class="muted">job-started</span> name=run of record: app-check pid=53536 log=.dabbler/runs/s134/driver/jobs/run-of-record-app-check.log usual=1:43</div>
+<div class="line"><span class="at">[12:47:58]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s134/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:48:01]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[12:48:01]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=29504 log=.dabbler/runs/s134/driver/jobs/run-of-record-core-oracle.log usual=10:05</div>
+<div class="line"><span class="at">[12:57:15]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s134/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:57:17]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[12:57:18]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=60356 log=.dabbler/runs/s134/driver/jobs/run-of-record-packs-build.log usual=0:31</div>
+<div class="line"><span class="at">[12:57:44]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s134/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:57:45]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[12:57:46]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=2412 log=.dabbler/runs/s134/driver/jobs/run-of-record-tools-unit.log usual=0:08</div>
+<div class="line"><span class="at">[12:57:55]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s134/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:57:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:58:02]</span> <span class="muted">committing</span> subject=Session 134: The Stem switch on the screen (from the operator's consult…</div>
+<div class="line"><span class="at">[12:58:05]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:58:09]</span> <span class="muted">landed</span> commit=4b178bf62707abdc2b7556ac0814ff4caae23fd9</div>
+<div class="line"><span class="at">[12:58:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:58:10]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:58:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:58:12]</span> <span class="muted">job-started</span> name=close pid=27524 log=.dabbler/runs/s134/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:59:15]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s134/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:59:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:59:15]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>29s</td><td>454</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>126s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>549s</td><td>2569</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>23s</td><td>29</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

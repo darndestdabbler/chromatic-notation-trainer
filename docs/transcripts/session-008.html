@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 008 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 008 transcript</h1>
+<p class="stamp">Rendered 2026-11-20T10:38:19.669Z by dabbler-ai-router 3.38.0 at 60e3b1c3d82cef6f8c835b19a449d62c91811466.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-20T05:20:19.810-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 8: Phrases and durations (V1 S4)</h3>
+<ol><li>Register.</li><li>Core <code>music/</code>: pitch, key, rational duration, time signature, <code>Phrase</code>, and the LilyPond-subset parser and printer, with a typed error naming the token at fault. Tests in <code>packages/core/test/music/</code> (suite <code>core-unit</code>) from a table of phrases: <code>print(parse(s))</code> is stable, durations add up per bar, bad tokens are named.</li><li>Core <code>notation/</code>: the renderer extended to a four-bar phrase — whole, half, quarter and eighth notes, stems up and down, beams on eighth pairs, bar lines, the <code>repeat</code> duration mode (two and four heads), and line breaks at bar boundaries for a width. Tests in <code>packages/core/test/notation/</code> (suite <code>core-unit</code>) over the same table.</li></ol>
+<h2>Work Plan</h2>
+<p>Add the core's music model and the four-bar phrase renderer. In <code>packages/core/src/music/</code>: a rational duration (<code>duration.ts</code>: reduced num/den, add, compare, and a note value from a base of 1, 2, 4, 8 or 16 with dots); pitch, key, time signature, note and <code>Phrase</code> (<code>phrase.ts</code>: a pitch as step, alteration and octave with its MIDI number, a key as tonic and major/minor, a time signature and its bar length, a note as pitch or rest with base, dots and tie, and a phrase as time, key and bars of notes); and the LilyPond-subset parser and printer (<code>lilypond.ts</code>: absolute pitch letters with <code>is</code>/<code>es</code>, <code>'</code> and <code>,</code>, durations with dots carried over when omitted, <code>~</code> ties, <code>r</code> rests, <code>|</code> bar checks, <code>\time</code> and <code>\key</code>), the printer writing one canonical form so <code>print(parse(s))</code> is stable, and a <code>LilyPondError</code> naming the token at fault and its offset — an unknown token, or a bar check where the durations do not add up to a full bar. In <code>packages/core/src/notation/</code>: <code>phraseScene(notation, phrase, width)</code> laying a phrase out as lines of whole bars that fit the width, with bar lines, heads spaced by onset time, stems up or down by the existing rule, a beam joining each pair of eighths that starts on a beat (both stems turned the way of the note farther from the midpoint), and in <code>repeat</code> mode a half or whole note drawn as <code>repeatCounts</code> heads (two and four in Kite) sharing its time; an eighth takes the crotchet's head; and <code>phraseSceneToSvg</code> drawing it. The existing <code>quarterNoteScene</code> and <code>sceneToSvg</code> keep their behaviour and share the head and stem code. Tests in <code>packages/core/test/music/</code> and <code>packages/core/test/notation/</code> (suite <code>core-unit</code>) read one table of phrases (<code>test/music/phrases.ts</code>).</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/bc86cfbb4f3d36d4d122ee7e4b30aace2630cee0"><code>bc86cfbb4f3d36d4d122ee7e4b30aace2630cee0</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Music</td><td><p>Write <code>packages/core/src/music/duration.ts</code>, <code>phrase.ts</code> and <code>lilypond.ts</code> as the task describes, export their public functions, types and <code>LilyPondError</code> from <code>packages/core/src/index.ts</code>, and write their tests: <code>test/music/phrases.ts</code> holds the table of phrases (canonical LilyPond strings, several four-bar phrases of whole, half, quarter and eighth notes in 4/4 and one in 3/4, plus non-canonical spellings with their canonical form); <code>lilypond.test.ts</code> checks <code>print(parse(s)) === s</code> for every canonical entry, the non-canonical ones print to their canonical form, <code>parse(print(p))</code> deep-equals <code>p</code>, and each bad token (an unknown word, a bad duration, a short or long bar at <code>|</code>) throws <code>LilyPondError</code> naming that token; <code>phrase.test.ts</code> checks MIDI numbers, bar length and that every bar of every table phrase adds up to its time signature; <code>duration.test.ts</code> checks reduction, addition, comparison and dotted values.</p></td><td><span class="mono">packages/core/src/music/duration.ts</span><br><span class="mono">packages/core/src/music/phrase.ts</span><br><span class="mono">packages/core/src/music/lilypond.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/music/phrases.ts</span><br><span class="mono">packages/core/test/music/duration.test.ts</span><br><span class="mono">packages/core/test/music/phrase.test.ts</span><br><span class="mono">packages/core/test/music/lilypond.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/music/*.test.ts</code></td><td>yes</td></tr>
+<tr><td>Notation</td><td><p>Extend <code>packages/core/src/notation/scene.ts</code> with <code>phraseScene</code> and its types and <code>packages/core/src/notation/svg.ts</code> with <code>phraseSceneToSvg</code>, as the task describes, keeping <code>quarterNoteScene</code> and <code>sceneToSvg</code> as they are in behaviour; export the new names from <code>packages/core/src/index.ts</code>. Tests over the table in <code>test/music/phrases.ts</code>: in <code>scene.test.ts</code>, the Kite fixture's heads per bar (one per quarter or eighth, two per half, four per whole in repeat mode, one per note in shape mode), head colour and hollowness by pitch class, stems up below the midpoint and down above, a beam on every eighth pair and both its stems one way, a bar line after every bar, lines breaking only at bar boundaries and fitting the width (and one bar per line when the width is smaller than a bar), and the RangeError for a rest, a dot, a tie and a lone eighth; in <code>svg.test.ts</code>, the SVG of a table phrase has one head path per scene head, one stem rect per stem, the beams and bar lines, and a viewBox that holds every line.</p></td><td><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/src/notation/svg.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span><br><span class="mono">packages/core/test/notation/svg.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/notation/*.test.ts</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>Drawing rests, dots, ties, sixteenths or a flag on a lone eighth: the parser and printer accept the subset, and the renderer throws a RangeError naming the bar and note it cannot draw; drawing them is V4's (rests, dots, sixteenths and ties).</li><li>Key signatures on the staff, and anything keyed by <code>\key</code> beyond parsing and printing it: the key lesson is V4's, the plain key V2's.</li><li>Any app change: the exercise screen that draws a phrase is session 9's, and the existing screen keeps drawing <code>quarterNoteScene</code>.</li><li>The curriculum, the generator, playback of a phrase, and the oracle comparison with the engine (sessions 9 and 12).</li><li><code>\relative</code> mode, chords, tuplets, lyrics or any LilyPond outside the brief's subset.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[10:20:19]</span> <span class="muted">run-started</span> session=008 mode=pull</div>
+<div class="line"><span class="at">[10:20:20]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[10:22:50]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[10:22:50]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[10:22:50]</span> <span class="muted">plan-accepted</span> steps=[&quot;music&quot;,&quot;notation&quot;] non_goals=5</div>
+<div class="line"><span class="at">[10:22:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[10:22:56]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=music</div>
+<div class="line"><span class="at">[10:25:58]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:25:58]</span> <span class="muted">answer-taken</span> seq=2 step=music status=done notes=Rational duration, pitch/key/time/note/Phrase, LilyPond-subset parser and canonical printer with LilyPondError naming token and offset; table-driven tests.</div>
+<div class="line"><span class="at">[10:26:01]</span> <span class="muted">check-started</span> step=music argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[10:26:04]</span> <span class="muted">check-ended</span> step=music argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[10:26:04]</span> <span class="muted">check-started</span> step=music argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/music/*.test.ts&quot;]</div>
+<div class="line"><span class="at">[10:26:10]</span> <span class="muted">check-ended</span> step=music argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/music/*.test.ts&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[10:26:11]</span> <span class="muted">report-accepted</span> seq=2 step=music files=[&quot;packages/core/src/music/duration.ts&quot;,&quot;packages/core/src/music/phrase.ts&quot;,&quot;packages/core/src/music/lilypond.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/music/phrases.ts&quot;,&quot;packages/core/test/music/duration.test.ts&quot;,&quot;packages/core/test/music/phrase.test.ts&quot;,&quot;packages/core/test/music/lilypond.test.ts&quot;] notes=Rational duration, pitch/key/time/note/Phrase, LilyPond-subset parser and canonical printer with LilyPondError naming token and offset; table-driven tests.</div>
+<div class="line"><span class="at">[10:26:11]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=notation</div>
+<div class="line"><span class="at">[10:31:09]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:31:09]</span> <span class="muted">answer-taken</span> seq=3 step=notation status=done notes=phraseScene (bars into width-fitting lines, onset spacing, repeat-mode heads, stems, eighth-pair beams, bar lines, RangeError for undrawn notes) and phraseSceneToSvg; quarterNoteScene/sceneToSvg share the head and stem helpers unchanged in behaviour.</div>
+<div class="line"><span class="at">[10:31:12]</span> <span class="muted">check-started</span> step=notation argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[10:31:16]</span> <span class="muted">check-ended</span> step=notation argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[10:31:16]</span> <span class="muted">check-started</span> step=notation argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/*.test.ts&quot;]</div>
+<div class="line"><span class="at">[10:31:21]</span> <span class="muted">check-ended</span> step=notation argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/*.test.ts&quot;] outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[10:31:23]</span> <span class="muted">report-accepted</span> seq=3 step=notation files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/src/notation/svg.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] notes=phraseScene (bars into width-fitting lines, onset spacing, repeat-mode heads, stems, eighth-pair beams, bar lines, RangeError for undrawn notes) and phraseSceneToSvg; quarterNoteScene/sceneToSvg share the head and stem helpers unchanged in behaviour.</div>
+<div class="line"><span class="at">[10:31:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:31:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:31:26]</span> <span class="muted">job-started</span> name=verification pid=24556 log=.dabbler/runs/s8/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:33:04]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s8/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:33:04]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[10:33:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[10:33:04]</span> <span class="muted">instruction-issued</span> seq=4 kind=rejection reasons=2</div>
+<div class="line"><span class="at">[10:33:49]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[10:33:49]</span> <span class="muted">answer-taken</span> seq=4 round=1 dispositions=1</div>
+<div class="line"><span class="at">[10:33:49]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[0] reject=[] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[10:33:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[10:33:49]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[10:35:37]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[10:35:37]</span> <span class="muted">answer-taken</span> seq=5 step=fix-round-1 status=done notes=Lone eighths (off a quarter beat or not followed by an eighth) are now drawn with a flag (PhraseHead.flagged, a flag polygon in the SVG) instead of throwing; pairs on a beat stay beamed; table gains a lone-eighth phrase.</div>
+<div class="line"><span class="at">[10:35:40]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=music</div>
+<div class="line"><span class="at">[10:35:43]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=music outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[10:35:43]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/music/*.test.ts&quot;] owner=music</div>
+<div class="line"><span class="at">[10:35:47]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/music/*.test.ts&quot;] owner=music outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[10:35:47]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=notation</div>
+<div class="line"><span class="at">[10:35:49]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=notation outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[10:35:49]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/*.test.ts&quot;] owner=notation</div>
+<div class="line"><span class="at">[10:35:54]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/notation/*.test.ts&quot;] owner=notation outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[10:35:55]</span> <span class="muted">report-accepted</span> seq=5 step=fix-round-1 files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/src/notation/svg.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;,&quot;packages/core/test/music/phrases.ts&quot;] notes=Lone eighths (off a quarter beat or not followed by an eighth) are now drawn with a flag (PhraseHead.flagged, a flag polygon in the SVG) instead of throwing; pairs on a beat stay beamed; table gains a lone-eighth phrase.</div>
+<div class="line"><span class="at">[10:35:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:35:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:35:56]</span> <span class="muted">job-started</span> name=verification pid=44672 log=.dabbler/runs/s8/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:37:06]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s8/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:37:06]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:37:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:37:07]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[10:37:08]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=12272 log=.dabbler/runs/s8/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:37:20]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s8/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:37:21]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[10:37:22]</span> <span class="muted">job-started</span> name=run of record: app-check pid=25500 log=.dabbler/runs/s8/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:37:31]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s8/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:37:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:37:36]</span> <span class="muted">committing</span> subject=Session 8: Phrases and durations (V1 S4)</div>
+<div class="line"><span class="at">[10:37:40]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:37:47]</span> <span class="muted">landed</span> commit=bc86cfbb4f3d36d4d122ee7e4b30aace2630cee0</div>
+<div class="line"><span class="at">[10:37:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:37:48]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:37:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:37:50]</span> <span class="muted">job-started</span> name=close pid=18528 log=.dabbler/runs/s8/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:38:19]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s8/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:38:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:38:19]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>The renderer rejects valid phrases containing unpaired eighth notes.**</td><td>fixed — Lone eighths (off a quarter beat or not followed by an eighth) are now drawn with a flag (PhraseHead.flagged, a flag polygon in the SVG) instead of throwing; pairs on a beat stay beamed; table gains a lone-eighth phrase. — (packages/core/src/notation/scene.ts, packages/core/src/notation/svg.ts, packages/core/test/notation/scene.test.ts, packages/core/test/notation/svg.test.ts, packages/core/test/music/phrases.ts)</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** With `\time 2/2 c'4 d'8 e'8 f'2`, the eighth pair starts at a quarter-note offset, not on a half-note beat. Assert that it is not treated as an on-beat pair; `phraseScene` hard-codes quarter-note beats and beams it.</td><td>not answered</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Re-raised from Round 1:** In `packages/core/src/notation/scene.ts`, `onBeat` still assumes quarter-note beats. For `\time 2/2 c'4 d'8 e'8 f'2`, the eighths start halfway through a half-note beat but are beamed. A test should assert that they are not treated as an on-beat pair.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Flag overrun:** In `packages/core/src/notation/svg.ts`, the flag’s rightmost point extends one staff space beyond the stem. If `head.stem.x + space &gt; unit`, a final eighth at onset `7/8`, as in `g8 a4 b8 c'8 d'4 g8`, extends past its bar line. A test with a notation satisfying that condition should assert the flag remains within the bar; the current geometry would not.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>6s</td><td>55</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

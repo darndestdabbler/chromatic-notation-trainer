@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 092 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 092 transcript</h1>
+<p class="stamp">Rendered 2026-12-08T22:18:31.986Z by dabbler-ai-router 3.42.2 at 5b2798a4f0f8ee8099d390c404d6e0d1804e3e7c.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-08T16:55:08.555-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 92: Adaptive rhythm on the PitchOct (V11 S7)</h3>
+<p>The operator's choice of 2026-12-07, which changes *nothing is graded*: the PitchOct may wait for the right note. Nothing is scored and nothing is kept.</p>
+<ol><li>Register.</li><li>App <code>src/player/exercisePlayer.ts</code>: the rhythm is fixed, as now, or adaptive. An adaptive Your turn has no clock: it stands on the part's first note, lit, and each note played on the PitchOct that is the note it stands on, pitch class and octave, moves it to the next, rests passed over (in *Guitar chords*, a pluck that sounds that note and no other: strict, the operator's word; a wrong fret is toggled off and the string plucked again); any other note changes nothing. After the last note the pass ends as a fixed one does and the loop carries on. It has no count-in and no click, and a song's other voice is not heard. Listen is always fixed. Jest tests in <code>exercisePlayer.test.ts</code> (suite <code>app-check</code>): the right note, a wrong one, the right pitch class in the wrong octave, a rest, the last note, a pluck in *Guitar chords* with the right note and a wrong fret moving nothing, and a fixed pass unchanged.</li><li>App <code>src/settings/settingsStore.ts</code> and <code>src/app/index.tsx</code>: the rhythm is a stored setting, offered with Touch alone. Each note the PitchOct sounds is given to the player; the rhythm graph's playhead and a song's tape stand at the note waited for and move as it is played; session 91's next note is the note waited for. Jest tests in <code>settingsStore.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>): a tune played note by note at any pace reaches its end; a wrong note sounds and moves nothing; the setting is not offered with the piano or the mandolin.</li></ol>
+<p>Scoring how well the notes and the rhythm were played, and moving a learner from adaptive to fixed and faster, are for a later slice.</p>
+<h2>Work Plan</h2>
+<p>Adaptive rhythm on the PitchOct: the player's rhythm is fixed, as now, or adaptive, a stored setting offered with Touch alone. An adaptive Your turn has no clock: it stands on the part's first note, lit, and each note the PitchOct plays that is that note, pitch class and octave, moves it to the next, rests passed over (in Guitar chords only a pluck sounding that note and no other); any other note changes nothing. After the last note the pass ends as a fixed one does and the loop carries on. It has no count-in and no click, and a song's other voice is not heard; Listen is always fixed. The PitchOct tells the screen each note (or chord) it sounds, the screen gives it to the player, and the rhythm graph's playhead, a song's tape and session 91's next note stand at the note waited for. Nothing is scored and nothing is kept. Tests follow in exercisePlayer.test.ts, touches.test.ts, settingsStore.test.ts and index.test.tsx (app-check).</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/4a6591512184da37eba84a4458252735cff07dc5"><code>4a6591512184da37eba84a4458252735cff07dc5</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Player adaptive</td><td><p>In apps/trainer/src/player/exercisePlayer.ts the player's rhythm is 'fixed' (the default, as now) or 'adaptive', given to initialState and changed with a setRhythm action. An adaptive Your turn has no clock: its timeline is empty (no count-in, no click, no song melody), its head stands lit on the first sounding note of the pass heard, and a played action carrying the sounding MIDI notes of one strike or pluck moves the head to the next sounding note, rests passed over, when they are exactly that note's sounding pitch (pitch class and octave, one note and no other); anything else changes nothing. Played after the last note ends the pass as a fixed pass's end does (on to the next pass, or stopped when the count of pairs is played). Listen is always fixed, and a played action outside an adaptive Your turn changes nothing. Jest tests in apps/trainer/__tests__/exercisePlayer.test.ts: the right note moves the head, a wrong one does not, the right pitch class in the wrong octave does not, a rest is passed over, the last note ends the pass and the loop carries on, a chord holding the right note and another moves nothing, the adaptive Your turn's timeline is empty, Listen stays fixed, and a fixed pass is unchanged.</p></td><td><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/exercisePlayer.test.ts</code></td><td>yes</td></tr>
+<tr><td>Touches played</td><td><p>In apps/trainer/src/player/touches.ts the assist gains a played callback, told the sounding MIDI notes each time the PitchOct sounds: in piano a button's strike (one note), in guitar a string's pluck (the notes it plucks), in guitar chords a string's pluck (every fretted note together); a fret toggled, a silenced button and a refused string tell it nothing. Jest tests in apps/trainer/__tests__/touches.test.ts: what each mode reports, a chord reported as one, and a toggled fret reporting nothing.</p></td><td><span class="mono">apps/trainer/src/player/touches.ts</span><br><span class="mono">apps/trainer/__tests__/touches.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/touches.test.ts</code></td><td>yes</td></tr>
+<tr><td>Rhythm setting</td><td><p>In apps/trainer/src/settings/settingsStore.ts the rhythm is a stored setting, touchRhythm ('fixed' the default, 'adaptive'), a value not understood read as 'fixed', listed as Fixed rhythm and Adaptive rhythm. In apps/trainer/src/app/index.tsx it is listed with Touch's settings, offered only with Touch chosen, and the player is given it with Touch and 'fixed' otherwise; each note the PitchOct sounds is dispatched to the player as played; in an adaptive Your turn the rhythm graph's playhead and a song's tape stand at the start of the note waited for and move as it is played, and session 91's next note is the note waited for. Jest tests: apps/trainer/__tests__/settingsStore.test.ts reads each value back and an unknown one as 'fixed'; apps/trainer/__tests__/index.test.tsx a tune played note by note at any pace reaches its end, a wrong note sounds and moves nothing, and the setting is not offered with the piano or the mandolin.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:55:08]</span> <span class="muted">run-started</span> session=092 mode=pull</div>
+<div class="line"><span class="at">[21:55:08]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:56:00]</span> <span class="muted">run-resumed</span> session=092 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:56:00]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[21:56:00]</span> <span class="muted">plan-accepted</span> steps=[&quot;player-adaptive&quot;,&quot;touches-played&quot;,&quot;rhythm-setting&quot;]</div>
+<div class="line"><span class="at">[21:56:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:56:00]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=player-adaptive</div>
+<div class="line"><span class="at">[21:58:32]</span> <span class="muted">run-resumed</span> session=092 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:58:32]</span> <span class="muted">answer-taken</span> seq=2 step=player-adaptive status=done notes=Rhythm fixed|adaptive with setRhythm and played; adaptive Your turn: empty timeline, no count-in, head lit on first note, playhead at it, exact note moves on past rests and ties, last note ends the pass; spanOf exported for the screen</div>
+<div class="line"><span class="at">[21:58:32]</span> <span class="muted">check-started</span> step=player-adaptive argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:58:36]</span> <span class="muted">check-ended</span> step=player-adaptive argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:58:36]</span> <span class="muted">check-started</span> step=player-adaptive argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;]</div>
+<div class="line"><span class="at">[21:58:39]</span> <span class="muted">check-ended</span> step=player-adaptive argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:58:39]</span> <span class="muted">report-accepted</span> seq=2 step=player-adaptive files=[&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;] notes=Rhythm fixed|adaptive with setRhythm and played; adaptive Your turn: empty timeline, no count-in, head lit on first note, playhead at it, exact note moves on past rests and ties, last note ends the pass; spanOf exported for the screen</div>
+<div class="line"><span class="at">[21:58:39]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=touches-played</div>
+<div class="line"><span class="at">[21:59:15]</span> <span class="muted">run-resumed</span> session=092 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:59:15]</span> <span class="muted">answer-taken</span> seq=3 step=touches-played status=done notes=Assist gains played(midis): piano strike, guitar pluck and guitar-chords pluck report their sounding notes together; frets, silenced buttons, refused strings and empty plucks report nothing</div>
+<div class="line"><span class="at">[21:59:16]</span> <span class="muted">check-started</span> step=touches-played argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:59:19]</span> <span class="muted">check-ended</span> step=touches-played argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:59:19]</span> <span class="muted">check-started</span> step=touches-played argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;]</div>
+<div class="line"><span class="at">[21:59:21]</span> <span class="muted">check-ended</span> step=touches-played argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:59:22]</span> <span class="muted">report-accepted</span> seq=3 step=touches-played files=[&quot;apps/trainer/src/player/touches.ts&quot;,&quot;apps/trainer/__tests__/touches.test.ts&quot;] notes=Assist gains played(midis): piano strike, guitar pluck and guitar-chords pluck report their sounding notes together; frets, silenced buttons, refused strings and empty plucks report nothing</div>
+<div class="line"><span class="at">[21:59:22]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=rhythm-setting</div>
+<div class="line"><span class="at">[22:07:16]</span> <span class="muted">run-resumed</span> session=092 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[22:07:16]</span> <span class="muted">answer-taken</span> seq=4 step=rhythm-setting status=done notes=touchRhythm stored (Fixed default), listed with Touch alone; player given it with Touch, fixed otherwise; PitchOct's played notes dispatched; playhead, tape and next note stand at the note waited for; span via spanOf</div>
+<div class="line"><span class="at">[22:07:17]</span> <span class="muted">check-started</span> step=rhythm-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[22:07:20]</span> <span class="muted">check-ended</span> step=rhythm-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[22:07:20]</span> <span class="muted">check-started</span> step=rhythm-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[22:10:24]</span> <span class="muted">check-ended</span> step=rhythm-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=184</div>
+<div class="line"><span class="at">[22:10:24]</span> <span class="muted">report-accepted</span> seq=4 step=rhythm-setting files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=touchRhythm stored (Fixed default), listed with Touch alone; player given it with Touch, fixed otherwise; PitchOct's played notes dispatched; playhead, tape and next note stand at the note waited for; span via spanOf</div>
+<div class="line"><span class="at">[22:10:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[22:10:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[22:10:24]</span> <span class="muted">job-started</span> name=verification pid=17680 log=.dabbler/runs/s92/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[22:12:29]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s92/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[22:12:29]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[22:12:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[22:12:30]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[22:12:30]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=28012 log=.dabbler/runs/s92/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[22:12:32]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s92/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[22:12:32]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[22:12:32]</span> <span class="muted">job-started</span> name=run of record: app-check pid=44556 log=.dabbler/runs/s92/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[22:15:22]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s92/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[22:15:23]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[22:15:23]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=37300 log=.dabbler/runs/s92/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[22:18:19]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s92/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[22:18:19]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[22:18:19]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=43888 log=.dabbler/runs/s92/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[22:18:21]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s92/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[22:18:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[22:18:22]</span> <span class="muted">committing</span> subject=Session 92: Adaptive rhythm on the PitchOct (V11 S7)</div>
+<div class="line"><span class="at">[22:18:23]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[22:18:25]</span> <span class="muted">landed</span> commit=4a6591512184da37eba84a4458252735cff07dc5</div>
+<div class="line"><span class="at">[22:18:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[22:18:25]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[22:18:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[22:18:25]</span> <span class="muted">job-started</span> name=close pid=43132 log=.dabbler/runs/s92/driver/jobs/close.log</div>
+<div class="line"><span class="at">[22:18:31]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s92/driver/jobs/close.log</div>
+<div class="line"><span class="at">[22:18:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[22:18:31]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** `touches.test.ts` verifies that `guitar-chords` reports all fretted notes in a single `played` call and `exercisePlayer.test.ts` verifies that `played` ignores multi-note arrays, but no test in `index.test.tsx` drives the integrated Strum (`guitar-chords`) path end-to-end. A test could start from `adaptiveTurn()` with `settings.update({ touchMode: 'guitar-chords' })`, tap buttons `'0'` (C) and `'4'` (E) then pluck `'string-60'`, assert `litHead()` remains `0`, then tap `'0'` alone and pluck `'string-60'`, asserting `litHead()` advances to `1`.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `index.tsx`, `waitedFor` feeds `coming` (session 91's next-note aid) and `playhead` feeds `Tape` for songs during an adaptive `Your turn`, while `index.test.tsx` exercises adaptive `Your turn` only with the default `touchButtons: 'all'` on a series bar group. A test starting in an adaptive `Your turn` with `touchButtons: 'only'` (or on a song) that taps a non-target pitch class (asserting it is silenced) and then taps the waited-for note (asserting the newly waited-for note becomes the unsilenced target and the song's `Tape` advances) would pin those bindings at the screen level.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>353</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>170s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>175s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
