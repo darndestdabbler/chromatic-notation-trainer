@@ -2978,9 +2978,9 @@
     {
       "number": 136,
       "title": "The guide on the trainer's site (V16 S2)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-25T08:47:40.973000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-25T09:42:49.776000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
