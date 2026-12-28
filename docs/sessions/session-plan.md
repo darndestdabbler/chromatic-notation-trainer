@@ -4625,6 +4625,35 @@ computer, and is content with it, before starting session 139.
 
 ### Session 139: Release 1.0.0 (release: 1.0.0)
 
+### Session 140: The README's picture, from the phone (from the operator's consultation)
+
+From the operator's consultation of 2026-12-28. The README's picture is a
+browser window at a phone's size, with the piano and Kite 4-369; the
+operator's blog post shows a newer one, taken on the phone, with Touch. This
+session puts that picture in the README. It changes no code and nothing the
+site serves, and it calls for no release: the README is read on GitHub.
+
+1. Register.
+2. Copy the operator's screenshot,
+   `D:\Projects\blog-notion-of-a-new-notation\content\posts\the-notion-of-a-new-notation\trainer.jpg`
+   (1080 by 2050: the practice screen on the phone, *Frère Jacques* in G,
+   Your turn, an oval notation on a 3-5-7-9 staff, and the Touch
+   instrument's hexagons under the staff, one ringed in yellow), to
+   `docs/images/trainer.jpg`, unchanged, and remove
+   `docs/images/trainer.png`, which nothing else uses. If the screenshot is
+   not there, report the step blocked and say so; never draw or generate
+   one in its place. The check is that `docs/images/trainer.jpg` is a JPEG
+   of 1080 by 2050 and that `docs/images/trainer.png` is gone.
+3. `README.md`: the picture is `docs/images/trainer.jpg`, at the width the
+   present one has, with alt text and a caption that say what this picture
+   shows: the phone, the song and its key, the notation by its name, and
+   Touch. The notation is named as the operator names it; the plan's
+   reading of the picture is Oval-3-3579, to be confirmed with the operator
+   before it is written. Nothing else in the README changes. The check is
+   that the README names `docs/images/trainer.jpg`, that the file is there,
+   and that the README no longer names `trainer.png` or the piano in the
+   picture's alt text and caption.
+
 ---
 
 ## Later slices (not yet numbered)
