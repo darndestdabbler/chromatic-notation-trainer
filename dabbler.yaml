@@ -19,7 +19,15 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # needs the engine checkout (CNB_ENGINE, else ../lilypond-chromatic-notation-base),
 # at engine 1.13.0 or later since the packs' exports set
 # cnb:stem-place, and Python. It is kept apart from core-unit so the run of record needs only
-# Node. packs-build builds the reference notation packs
+# Node. It runs when code changes: no test is named after a source file there,
+# so a changed .ts or .mjs source file selects the smoke test below, which is
+# the oracle, and a session that changes only documents and pictures selects
+# none of it. The framework still runs it whole before a release, and whole in
+# any session where its last whole run was short (a minute, or a twentieth of
+# a usual session where that is longer). What does not select it, and so may
+# wait for the run before a release: a change to a program in site/programs/
+# or to a fixture (packages/core/fixtures/) alone, though it reads both.
+# packs-build builds the reference notation packs
 # (packages/packs/build.mjs) from the pinned Configurator release and runs
 # their tests; it needs the Configurator checkout
 # (../chromatic-notation-configurator), as core-oracle needs the engine.
@@ -56,6 +64,8 @@ testing:
                packages/core/oracle/, tools/oracle.mjs]
       test_roots: [packages/core/oracle]
       test_glob: "*.test.ts"
+      test_name: ["{name}.test.ts", "{name}.test.mjs"]
+      select: node --import tsx --test --test-timeout=600000 {paths}
     - name: packs-build
       command: npm run check -w packages/packs
       expensive: true
@@ -67,6 +77,9 @@ testing:
       expensive: true
       covers: [tools/phone.mjs, tools/phone.test.mjs, tools/build-guide.mjs, tools/build-guide.test.mjs,
                docs/guide/, docs/program-files.md]
+  # What a changed source file with no test named after it runs (core-oracle, above).
+  selection:
+    smoke: [packages/core/oracle/oracle.test.ts]
 
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never

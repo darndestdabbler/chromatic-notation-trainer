@@ -152,12 +152,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 138 | The documents, the version and the web build live (V16 S4) | no | 2026-12-25 |
 | 139 | Release 1.0.0 (release: 1.0.0) | yes | 2026-12-25 |
 | 140 | The README's picture, from the phone (from the operator's consultation) | no | 2027-01-01 |
-| 141 | Commands that check a program and make a pack, and the schemas (from the operator's consultation) | — | not declared |
-| 142 | A notation opened from a file (from the operator's consultation) | — | not declared |
-| 143 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | — | not declared |
-| 144 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | — | not declared |
-| 145 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
-| 146 | Release 1.1.0 (release: 1.1.0) | — | not declared |
+| 141 | The oracle suite, faster and only when code changes (from the operator's consultation) | no | 2027-01-01 |
+| 142 | Commands that check a program and make a pack, and the schemas (from the operator's consultation) | — | not declared |
+| 143 | A notation opened from a file (from the operator's consultation) | — | not declared |
+| 144 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | — | not declared |
+| 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | — | not declared |
+| 146 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
+| 147 | Release 1.1.0 (release: 1.1.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1129,3 +1130,9 @@ Release 1.0.0: the framework packs and publishes what is on the trunk.
 **Releasable: no.**
 
 Put the operator's phone screenshot in the README in place of the browser-window picture: copy trainer.jpg (1080 by 2050) from the blog post's folder to docs/images/trainer.jpg unchanged, remove docs/images/trainer.png, and point README.md's picture at the new file at the same width, with alt text and a caption that name the phone, the song and its key, the notation as the operator confirms it, and Touch. No code, nothing the site serves and no release changes.
+
+### Session 141 — The oracle suite, faster and only when code changes (from the operator's consultation)
+
+**Releasable: no.**
+
+Make the core-oracle suite faster without dropping or loosening any comparison, and leave it out of a session that changes no code. Each LilyPond's version is checked once a run instead of once an engraving; tools/oracle.mjs runs its programs without blocking and the tests take their engravings from one pool of half the machine's processors (at least one, at most eight), each in its own temporary folder, a program's time limit starting when it starts. dabbler.yaml then lets the framework select core-oracle: a changed .ts or .mjs source file runs it, and a change to documents and pictures alone runs none of it, the whole suite still running before a release. No release.

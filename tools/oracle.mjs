@@ -25,11 +25,12 @@
 // signature, read from their elements' SVG) and the continued lines beyond
 // the staff engine 1.11.0 draws, which the harvest reports as elements of
 // type "continued-line" (see its comment).
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const KITE = join(ROOT, "packages", "core", "fixtures", "packs", "kite-4-369");
@@ -50,8 +51,8 @@ const TIMEOUT_MS = 300_000;
  * `options.stemPlace`, "middle" or "side", every stem is engraved there in
  * place of the pack's own place.
  */
-export function oracle(music, options = {}) {
-  return engraving(music, options).heads;
+export async function oracle(music, options = {}) {
+  return (await engraving(music, options)).heads;
 }
 
 /**
@@ -80,8 +81,8 @@ export function oracle(music, options = {}) {
  * else { across, bottom, top, color }, its line's place across as a head's,
  * and its ends on the staff.
  */
-export function engraving(music, options = {}) {
-  const { harvested, svg } = engrave(music, options);
+export async function engraving(music, options = {}) {
+  const { harvested, svg } = await engrave(music, options);
   const frame = staffFrame(harvested, svg);
   return {
     heads: harvested.elements
@@ -166,7 +167,7 @@ function continuedLines(harvested, frame) {
 }
 
 /** `music` engraved with the pack's include: the harvest and the SVG it was read from. */
-function engrave(music, options) {
+async function engrave(music, options) {
   // Every path is made absolute here, because the commands run in a
   // temporary directory; a bare command name is left to PATH.
   const pack = resolve(options.pack ?? KITE);
@@ -198,10 +199,10 @@ function engrave(music, options) {
     );
     // The pack first: the engine checkout keeps an older Kite export of the
     // same name at its root, which would otherwise be included in its place.
-    run(lilypond, ["-dbackend=svg", "-dno-point-and-click", "-I", pack, "-I", engine, "-o", join(dir, "score"), score], dir);
+    await run(lilypond, ["-dbackend=svg", "-dno-point-and-click", "-I", pack, "-I", engine, "-o", join(dir, "score"), score], dir);
     const svgPath = join(dir, "score.svg");
     if (!existsSync(svgPath)) throw new Error(`LilyPond wrote no ${svgPath} (a score of more than one page?)`);
-    return { harvested: JSON.parse(run(python, [harvester, svgPath], dir)), svg: readFileSync(svgPath, "utf8") };
+    return { harvested: JSON.parse(await run(python, [harvester, svgPath], dir)), svg: readFileSync(svgPath, "utf8") };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -391,18 +392,17 @@ function command(name) {
   return basename(name) === name ? name : resolve(name);
 }
 
-function run(command, args, cwd) {
+/** A program's output, the caller free to run others meanwhile; its time limit starts as it does. */
+async function run(command, args, cwd) {
   try {
-    return execFileSync(command, args, {
-      cwd,
-      encoding: "utf8",
-      maxBuffer: 1 << 26,
-      timeout: TIMEOUT_MS,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    const running = promisify(execFile)(command, args, { cwd, encoding: "utf8", maxBuffer: 1 << 26, timeout: TIMEOUT_MS });
+    running.child.stdin?.end();
+    return (await running).stdout;
   } catch (error) {
     const output = [error.stdout, error.stderr].filter(Boolean).join("\n").trim();
-    throw new Error(`${command} ${args.join(" ")} failed: ${error.message}${output ? `\n${output}` : ""}`);
+    // The message says neither that the time limit stopped a program nor the code it exited with.
+    const message = error.killed && !error.code ? `stopped after ${TIMEOUT_MS / 1000} s` : `${error.message} (exit code ${error.code})`;
+    throw new Error(`${command} ${args.join(" ")} failed: ${message}${output ? `\n${output}` : ""}`);
   }
 }
 
@@ -470,7 +470,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error("usage: node tools/oracle.mjs <music.ly> [--pack <dir>] [--lilypond <exe>]");
     process.exit(2);
   }
-  const heads = oracle(readFileSync(args[0], "utf8"), {
+  const heads = await oracle(readFileSync(args[0], "utf8"), {
     pack: pack && resolve(pack),
     lilypond,
   });

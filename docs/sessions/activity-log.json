@@ -1296,6 +1296,13 @@
       "dateTime": "2027-01-01T01:19:47.950000-05:00",
       "task": "Put the operator's phone screenshot in the README in place of the browser-window picture: copy trainer.jpg (1080 by 2050) from the blog post's folder to docs/images/trainer.jpg unchanged, remove docs/images/trainer.png, and point README.md's picture at the new file at the same width, with alt text and a caption that name the phone, the song and its key, the notation as the operator confirms it, and Touch. No code, nothing the site serves and no release changes.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 141,
+      "dateTime": "2027-01-01T04:24:54.267000-05:00",
+      "task": "Make the core-oracle suite faster without dropping or loosening any comparison, and leave it out of a session that changes no code. Each LilyPond's version is checked once a run instead of once an engraving; tools/oracle.mjs runs its programs without blocking and the tests take their engravings from one pool of half the machine's processors (at least one, at most eight), each in its own temporary folder, a program's time limit starting when it starts. dabbler.yaml then lets the framework select core-oracle: a changed .ts or .mjs source file runs it, and a change to documents and pictures alone runs none of it, the whole suite still running before a release. No release.",
+      "releasable": false
     }
   ]
 }

@@ -50,6 +50,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import {
   generateExercise,
@@ -135,6 +136,59 @@ const VERSIONS = [
   { version: "2.24.2", lilypond: "lilypond", from: "the lilypond on PATH" },
   { version: "2.26.0", lilypond: process.env.CNB_LILYPOND_2_26, from: "CNB_LILYPOND_2_26" },
 ];
+
+const reportedVersions = new Map<string, { line?: string; error?: unknown }>();
+
+/** The first line of a LilyPond's `--version`, asked once in a run: a failure to ask is kept too, and thrown to every caller. */
+function reportedVersion(lilypond: string): string {
+  let reported = reportedVersions.get(lilypond);
+  if (!reported) {
+    try {
+      reported = { line: execFileSync(lilypond, ["--version"], { encoding: "utf8", timeout: 60_000 }).split("\n")[0] };
+    } catch (error) {
+      reported = { error };
+    }
+    reportedVersions.set(lilypond, reported);
+  }
+  if (reported.line === undefined) throw reported.error;
+  return reported.line;
+}
+
+/** How many engravings run at a time: half the machine's processors, so that the computer stays usable. */
+const POOL = Math.min(8, Math.max(1, Math.floor(availableParallelism() / 2)));
+/** Every engraving the tests take, in the tests' order, each begun once. */
+const engravings: (() => Promise<unknown>)[] = [];
+let running = 0;
+const waiting: (() => void)[] = [];
+
+/**
+ * `engrave` as one of the pool's engravings. Taking it begins it and the
+ * next few, in order, as the pool has room: the tests run one after another,
+ * so a test's own engraving has begun by the time the test awaits it, and a
+ * run of a few tests by name engraves little more than they need.
+ */
+function pooled<T>(engrave: () => Promise<T>): () => Promise<T> {
+  let begun: Promise<T> | undefined;
+  const begin = () =>
+    (begun ??= (async () => {
+      if (running < POOL) running++;
+      else await new Promise<void>((resolve) => waiting.push(resolve));
+      try {
+        return await engrave();
+      } finally {
+        // Its place goes to the next in line, if any.
+        const next = waiting.shift();
+        if (next) next();
+        else running--;
+      }
+    })());
+  const at = engravings.push(begin) - 1;
+  return () => {
+    // A failure is the awaiting test's to report, not the process's.
+    for (const next of engravings.slice(at, at + 2 * POOL)) next().catch(() => {});
+    return begin();
+  };
+}
 
 /**
  * A passage beyond the staff, as the Configurator's step 4 strip: beamed
@@ -259,20 +313,20 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
    * The phrase engraved with this lilypond: each bar's noteheads by its notes' places in the bar (a bar's
    * noteheads, in beat order, are its pitched notes' in order, and a rest has none), and the preamble.
    */
-  function engrave(
+  async function engrave(
     lilypond: string | undefined,
     version: string,
     from: string,
-  ): {
+  ): Promise<{
     bars: (EngravedHead | undefined)[][];
     clef: EngravedClef | null;
     keySignature: EngravedKeySignature | null;
     continuedLines: EngravedLine[];
-  } {
+  }> {
     assert.ok(lilypond, `${from} is not set: it names LilyPond ${version}'s lilypond executable`);
-    const reported = execFileSync(lilypond, ["--version"], { encoding: "utf8", timeout: 60_000 }).split("\n")[0];
+    const reported = reportedVersion(lilypond);
     assert.ok(reported.includes(`GNU LilyPond ${version}`), `${from} is ${reported.trim()}, not ${version}`);
-    const { heads: engraved, clef, keySignature, continuedLines } = engraving(printPhrase(phrase), { pack, lilypond, stemPlace }) as {
+    const { heads: engraved, clef, keySignature, continuedLines } = (await engraving(printPhrase(phrase), { pack, lilypond, stemPlace })) as {
       heads: EngravedHead[];
       clef: EngravedClef | null;
       keySignature: EngravedKeySignature | null;
@@ -309,12 +363,11 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
 
   for (const { version, lilypond, from } of VERSIONS) {
     // One engraving per version, shared by the heads' tests and the preamble's.
-    let engravedOnce: ReturnType<typeof engrave> | undefined;
-    const engraved = () => (engravedOnce ??= engrave(lilypond, version, from));
+    const engraved = pooled(() => engrave(lilypond, version, from));
 
     describe(`${packName}, ${name}, on the engine on LilyPond ${version}`, () => {
-      const each = (check: (scene: (typeof line.heads)[number], engine: EngravedHead, at: string) => void) => {
-        const engravedBars = engraved().bars;
+      const each = async (check: (scene: (typeof line.heads)[number], engine: EngravedHead, at: string) => void) => {
+        const engravedBars = (await engraved()).bars;
         assert.ok(line.heads.length > 0, "the scene has no heads to compare");
         for (const head of line.heads) {
           const at = `bar ${head.bar + 1}, note ${head.note + 1}`;
@@ -324,29 +377,29 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
         }
       };
 
-      test("engraves each note of the phrase at its pitch", () => {
-        each((head, engine, at) =>
+      test("engraves each note of the phrase at its pitch", async () => {
+        await each((head, engine, at) =>
           assert.equal(engine.midi, midiNumber(phrase.bars[head.bar][head.note].pitch!), `${at}: pitch`),
         );
       });
 
-      test("colours each head as the scene does", () => {
-        each((head, engine, at) => assert.equal(engine.color, head.color.toLowerCase(), `${at}: colour`));
+      test("colours each head as the scene does", async () => {
+        await each((head, engine, at) => assert.equal(engine.color, head.color.toLowerCase(), `${at}: colour`));
       });
 
-      test("hollows the heads the scene hollows", () => {
-        each((head, engine, at) => assert.equal(engine.hollow, head.hollow, `${at}: hollow`));
+      test("hollows the heads the scene hollows", async () => {
+        await each((head, engine, at) => assert.equal(engine.hollow, head.hollow, `${at}: hollow`));
       });
 
-      test("puts each head where the scene does", () => {
-        each((head, engine, at) => {
+      test("puts each head where the scene does", async () => {
+        await each((head, engine, at) => {
           const y = semitones(engine.vertical);
           assert.ok(Math.abs(y - head.y) <= TOLERANCE, `${at}: engine y ${y.toFixed(3)}, scene y ${head.y}`);
         });
       });
 
-      test("stands each note's stem where the scene does, and none where it draws none", () => {
-        each((head, engine, at) => {
+      test("stands each note's stem where the scene does, and none where it draws none", async () => {
+        await each((head, engine, at) => {
           const heads = line.heads.filter((h) => h.bar === head.bar && h.note === head.note);
           const stemmed = heads.find((h) => h.stem);
           assert.equal(engine.stem !== null, stemmed !== undefined, `${at}: a stem in one and not the other`);
@@ -360,8 +413,8 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
 
       // The engine and the scene set notes apart differently, so a line's ends are measured from the notes it
       // overhangs: how far it reaches past its first note's left edge and its last note's right edge, in head widths.
-      test("draws the continued lines the scene draws, at its heights and joined across its notes", () => {
-        const { bars, continuedLines } = engraved();
+      test("draws the continued lines the scene draws, at its heights and joined across its notes", async () => {
+        const { bars, continuedLines } = await engraved();
         const drawn = continuedLines.map((l) => ({ ...l, y: semitones(l.vertical) }));
         for (const l of drawn) {
           assert.ok(
@@ -394,8 +447,8 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
 
     if (signed.clef) {
       const { digits } = signed.clef;
-      test(`${packName}, ${name}: the dozenal clef as the engine engraves it on LilyPond ${version}`, () => {
-        const clef = engraved().clef;
+      test(`${packName}, ${name}: the dozenal clef as the engine engraves it on LilyPond ${version}`, async () => {
+        const { clef } = await engraved();
         assert.ok(clef, "the scene draws a clef where the engine engraves none");
         assert.deepEqual(
           clef.digits.map((d) => d.digit),
@@ -426,8 +479,8 @@ function comparePhrase(pack: string, packName: string, notation: Notation, name:
       const width = headWidth(notation, heads[0].shape);
       /** A place across in the scene's semitones from the first head's centre, in the first head's widths. */
       const across = (x: number) => (x - heads[0].x) / width;
-      test(`${packName}, ${name}: the key signature as the engine engraves it on LilyPond ${version}`, () => {
-        const keySignature = engraved().keySignature;
+      test(`${packName}, ${name}: the key signature as the engine engraves it on LilyPond ${version}`, async () => {
+        const { keySignature } = await engraved();
         assert.ok(keySignature, "the scene draws a key signature where the engine engraves none");
         assert.equal(keySignature.heads.length, heads.length, "the key signature's heads");
         keySignature.heads.forEach((engine, i) => {
@@ -474,9 +527,12 @@ const kiteManifest = JSON.parse(readFileSync(join(kitePack, "manifest.json"), "u
 const kite = loadNotation(JSON.parse(readFileSync(join(kitePack, kiteManifest.config), "utf8")));
 
 for (const { version, lilypond, from } of VERSIONS) {
-  test(`${kiteManifest.name} on LilyPond ${version}: a half and a whole note's heads overlap as the scene's`, () => {
+  const clusters = pooled(async () => {
     assert.ok(lilypond, `${from} is not set: it names LilyPond ${version}'s lilypond executable`);
-    const engraved: EngravedHead[] = oracle(printPhrase(CLUSTER_PHRASE), { pack: kitePack, lilypond });
+    return (await oracle(printPhrase(CLUSTER_PHRASE), { pack: kitePack, lilypond })) as EngravedHead[];
+  });
+  test(`${kiteManifest.name} on LilyPond ${version}: a half and a whole note's heads overlap as the scene's`, async () => {
+    const engraved = await clusters();
     const [line] = phraseScene(kite, CLUSTER_PHRASE, Number.MAX_SAFE_INTEGER).lines;
     CLUSTER_PHRASE.bars.forEach((notes, b) => {
       const bar = engraved.filter((h) => h.measure === b + 1).sort((x, y) => x.beat - y.beat);
