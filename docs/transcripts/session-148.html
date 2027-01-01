@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 148 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 148 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T15:34:38.683Z by dabbler-ai-router 4.3.0 at 1ec757da2f9d02f7cbc565f964a777ea6918b899.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T10:16:21.222-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 148: Ovals first, the stem at the side, and the pack screen (from the operator's consultation)</h3>
+<p>Inserted before the changelog and the release, which with session 149 after it become 150 and 151. The operator, 2027-01-01, looking at the settings for notation packs:</p>
+<ul><li>The pack chosen is not shown blue, as every other setting chosen is. <code>pack.tsx</code> draws each pack as a grey &quot;Use …&quot; button, and only the *Current pack* line above them changes.</li><li>After a pack is chosen there is no way back to the settings, to set the stem's place for it. *Notation pack* closes the settings popup as it opens the pack screen (<code>GeneralGroups</code>' <code>onLeave</code>, and the à la carte rows' in <code>index.tsx</code>), so Back lands on the practice screen.</li><li>Oval-4-369 comes first and is the pack a new learner starts on; Kite 4-369 moves to just before the heart. Most music notationists prefer ovals, which dominate musicnotation.org, and the trainer should not lead with a head they do not like. It replaces the Kite-first order of 2026-12-24 (session 133).</li><li>The stem stands at the side of the head unless the learner says otherwise, which notationists would prefer too.</li></ul>
+<p>Not here: Oval-4-48's head, which the operator finds far too big and wants at 45°. It takes the 30° head at 4.25 semitones tall, 6.00 wide, as the mock-ups of 2026-12-21 had it; the 45° head, as wide as it is tall, is Oval-4-369's. The change is the Configurator's, in its <code>oval-4-48</code> notation, and reaches the trainer's packs with a release of it, in a session yet to be planned. No release: session 151 publishes.</p>
+<ol><li>Register.</li><li><strong>The order and the start.</strong> The nine are listed Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Kite 4-369, Heart-4-369, Para-3-3579, wherever they are listed: <code>BUNDLED_PACKS</code> and <code>PACK_URLS</code> (<code>pack/packStore.ts</code>, *Local Kite* still last) and <code>NOTATIONS</code> (<code>packages/packs/build.mjs</code>). Oval-4-369 is current until a pack is loaded, chosen or restored, and takes the place of one of the learner's own that is removed while in use. A pack already kept stays the learner's pack, Kite 4-369 among them, and one kept as 45deg-369 is still Oval-4-369, found by its id and not by its place in the list. The packs' files do not change: <code>build.mjs --check</code> holds.</li><li><strong>The stem at the side.</strong> <code>stemPlaceOf</code> (<code>settings/settingsStore.ts</code>) gives the side where the pack offers the choice and the learner has kept none for it; a place kept stays, and a pack that offers no choice keeps its own. The *Stem* switch shows *Side* chosen then. The core and the packs' configs do not change.</li><li><strong>The pack in use, blue.</strong> On the pack screen the pack in use, a bundled one or one of the learner's own, is drawn as a chosen option is in the settings, blue with white words, and says so to a screen reader (<code>selected</code>); the others stay grey. Choosing another moves the blue at once. The *Current pack* line stays.</li><li><strong>Back to the settings.</strong> Left by Back, the pack screen opened from the settings popup returns to the popup, open on the tab it was left from, with the *Stem* switch as the pack now in use has it; this holds for the General tab's *Notation pack* and for the à la carte row that opens the pack screen, in the app and in a browser. Nothing plays while the popup is open, as now. The Settings screen of its own (<code>settings.tsx</code>) already gets Back.</li><li><strong>The guide.</strong> <code>docs/guide/index.md</code> says the trainer starts with Oval-4-369 and shows its first notes in it; <code>docs/guide/packs.md</code> lists the nine in the new order, names Oval-4-369 as the start and as what takes a removed pack's place, and says the stem starts at the side; <code>README.md</code> lists the nine in the new order. The guide's pictures that show a stem, the pack screen or the settings are made again.</li></ol>
+<p>Non-goals: no change to any pack's files, head or name; no change to Oval-4-48's head; no Configurator release; no change to what the LilyPond export carries; no new pack.</p>
+<p>Tests: <code>packStore.test.ts</code> has the order, Oval-4-369 as the start and after a removal, a kept Kite 4-369 restored, and 45deg-369 restored as Oval-4-369. The tests beside <code>settingsStore.ts</code> have the side with no place kept, a kept middle holding, and a pack with no choice keeping its own. <code>pack.test.tsx</code> has the pack in use selected and no other, bundled and the learner's own, moving with a choice. <code>index.test.tsx</code> has the popup open again on its tab after Back from the pack screen, from both ways in, and <code>settings.test.tsx</code> the *Stem* switch at *Side* for a pack newly chosen. <code>packages/packs/test/build.test.mjs</code> has the order. <code>app-web-uat</code> (<code>packs.spec.ts</code>) chooses a pack, sees it blue, goes back, and sets the stem in the popup. Tests that took Kite 4-369 or a middle stem as what the app starts with are changed to say so, or to the new start.</p>
+<p><strong>After it:</strong> the push publishes the web build, and the operator opens the settings, chooses a pack and sets its stem.</p>
+<h2>Work Plan</h2>
+<p>List the nine notation packs ovals first, with Oval-4-369 as the pack a new learner starts on and the one that takes a removed pack's place; stand the stem at the side wherever a pack offers the choice and the learner has kept none; show the pack in use in blue and as selected on the pack screen; bring Back from the pack screen to the settings popup it was opened from, on the same tab; and bring the guide, its pictures and the README up to date. No pack's files, the core, or the LilyPond export change.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/063e0d27eda137513afc95f30a002ed521a3d8a4"><code>063e0d27eda137513afc95f30a002ed521a3d8a4</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Order and start</td><td><p>Put the nine packs in the new order (Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Kite 4-369, Heart-4-369, Para-3-3579) in PACK_URLS and BUNDLED_PACKS (apps/trainer/src/pack/packStore.ts, Local Kite still last) and NOTATIONS (packages/packs/build.mjs). Oval-4-369 becomes the start and what replaces a removed pack; a pack kept as 45deg-369 is found as Oval-4-369 by its id. Update packStore.test.ts and build.test.mjs as the plan says, and the other tests that took Kite 4-369 as the start; build.mjs --check holds.</p></td><td><span class="mono">apps/trainer/__tests__/centreBar.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/pack.test.tsx</span><br><span class="mono">apps/trainer/__tests__/packStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/src/pack/packStore.ts</span><br><span class="mono">packages/packs/build.mjs</span><br><span class="mono">packages/packs/test/build.test.mjs</span></td><td>done</td></tr>
+<tr><td>Stem at the side</td><td><p>Make stemPlaceOf (apps/trainer/src/settings/settingsStore.ts) give the side where the pack offers the choice and no place is kept for it; a kept place stays and a pack with no choice keeps its own. Test it in settingsStore.test.ts, test the Stem switch at Side for a newly chosen pack in settings.test.tsx, and update the tests that took a middle stem as the start.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/src/settings/settingsStore.ts</span></td><td>done</td></tr>
+<tr><td>Pack in use blue</td><td><p>On the pack screen (apps/trainer/src/app/pack.tsx) draw the pack in use, bundled or the learner's own, blue with white words and selected to a screen reader, the others grey, moving at once with a choice; the Current pack line stays. Test it in pack.test.tsx.</p></td><td><span class="mono">apps/trainer/__tests__/pack.test.tsx</span><br><span class="mono">apps/trainer/src/app/pack.tsx</span></td><td>done</td></tr>
+<tr><td>Back to settings</td><td><p>In apps/trainer/src/app/index.tsx, open the settings popup again on the tab it was left from when Back leaves a pack screen that was opened from it, by the General tab's Notation pack or the a la carte row, in the app and in a browser; nothing plays while it is open. Test both ways in index.test.tsx.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span></td><td>done</td></tr>
+<tr><td>Web uat</td><td><p>Update apps/trainer/web-uat for the new start and for Back returning to the popup, and have packs.spec.ts choose a pack, see it blue, go back, and set the stem in the popup. Run the web acceptance tests against a fresh web export.</p></td><td><span class="mono">apps/trainer/web-uat/packs.spec.ts</span><br><span class="mono">apps/trainer/web-uat/reload.spec.ts</span></td><td>done</td></tr>
+<tr><td>Guide</td><td><p>Bring docs/guide/index.md, docs/guide/packs.md, README.md and any other guide page that states the start, the order, the stem's place or the way back up to date, and make again the guide's pictures that show a stem, the pack screen or the settings, looking at each one.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/guide/images/count-in.png</span><br><span class="mono">docs/guide/images/mandolin.png</span><br><span class="mono">docs/guide/images/pack-heart-4-369.png</span><br><span class="mono">docs/guide/images/pack-kite-4-369.png</span><br><span class="mono">docs/guide/images/pack-oval-2-3579.png</span><br><span class="mono">docs/guide/images/pack-oval-3-3579.png</span><br><span class="mono">docs/guide/images/pack-oval-3-369.png</span><br><span class="mono">docs/guide/images/pack-oval-3-48.png</span><br><span class="mono">docs/guide/images/pack-oval-4-369.png</span><br><span class="mono">docs/guide/images/pack-oval-4-48.png</span><br><span class="mono">docs/guide/images/pack-para-3-3579.png</span><br><span class="mono">docs/guide/images/packs.png</span><br><span class="mono">docs/guide/images/piano.png</span><br><span class="mono">docs/guide/images/playing.png</span><br><span class="mono">docs/guide/images/practice.png</span><br><span class="mono">docs/guide/images/recorder.png</span><br><span class="mono">docs/guide/images/scale-card.png</span><br><span class="mono">docs/guide/images/settings-a-la-carte.png</span><br><span class="mono">docs/guide/images/settings-about.png</span><br><span class="mono">docs/guide/images/settings-general.png</span><br><span class="mono">docs/guide/images/settings-program.png</span><br><span class="mono">docs/guide/images/settings-progress.png</span><br><span class="mono">docs/guide/images/settings-series.png</span><br><span class="mono">docs/guide/images/settings-touch.png</span><br><span class="mono">docs/guide/images/song.png</span><br><span class="mono">docs/guide/images/touch-heads.png</span><br><span class="mono">docs/guide/images/touch-letters.png</span><br><span class="mono">docs/guide/images/touch.png</span><br><span class="mono">docs/guide/images/ukulele.png</span><br><span class="mono">docs/guide/index.md</span><br><span class="mono">docs/guide/packs.md</span><br><span class="mono">docs/guide/settings.md</span><br><span class="mono">packages/packs/README.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:16:21]</span> <span class="muted">run-started</span> session=148 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[15:16:21]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:16:58]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:16:58]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[15:16:58]</span> <span class="muted">plan-accepted</span> steps=[&quot;order-and-start&quot;,&quot;stem-at-the-side&quot;,&quot;pack-in-use-blue&quot;,&quot;back-to-settings&quot;,&quot;web-uat&quot;,&quot;guide&quot;]</div>
+<div class="line"><span class="at">[15:16:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:16:58]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=order-and-start</div>
+<div class="line"><span class="at">[15:20:43]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:20:43]</span> <span class="muted">answer-taken</span> seq=2 step=order-and-start status=done notes=Ovals first, Kite before the heart; Oval-4-369 is the start and the fallback; 45deg-369 found by id; tests moved to the new start; build.mjs --check holds</div>
+<div class="line"><span class="at">[15:20:43]</span> <span class="muted">report-accepted</span> seq=2 step=order-and-start files=[&quot;apps/trainer/__tests__/centreBar.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/pack.test.tsx&quot;,&quot;apps/trainer/__tests__/packStore.test.ts&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/src/pack/packStore.ts&quot;,&quot;packages/packs/build.mjs&quot;,&quot;packages/packs/test/build.test.mjs&quot;] notes=Ovals first, Kite before the heart; Oval-4-369 is the start and the fallback; 45deg-369 found by id; tests moved to the new start; build.mjs --check holds</div>
+<div class="line"><span class="at">[15:20:43]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=stem-at-the-side</div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="muted">answer-taken</span> seq=3 step=stem-at-the-side status=done notes=stemPlaceOf gives the side where a pack offers the choice and none is kept; a kept place and a pack with no choice hold; tests updated</div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="muted">report-accepted</span> seq=3 step=stem-at-the-side files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/src/settings/settingsStore.ts&quot;] notes=stemPlaceOf gives the side where a pack offers the choice and none is kept; a kept place and a pack with no choice hold; tests updated</div>
+<div class="line"><span class="at">[15:23:38]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=pack-in-use-blue</div>
+<div class="line"><span class="at">[15:24:16]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:24:16]</span> <span class="muted">answer-taken</span> seq=4 step=pack-in-use-blue status=done notes=The pack in use, bundled or own, is blue with white words and selected (aria-selected, so a browser says it too); others grey</div>
+<div class="line"><span class="at">[15:24:16]</span> <span class="muted">report-accepted</span> seq=4 step=pack-in-use-blue files=[&quot;apps/trainer/__tests__/pack.test.tsx&quot;,&quot;apps/trainer/src/app/pack.tsx&quot;] notes=The pack in use, bundled or own, is blue with white words and selected (aria-selected, so a browser says it too); others grey</div>
+<div class="line"><span class="at">[15:24:16]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=back-to-settings</div>
+<div class="line"><span class="at">[15:25:56]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:25:56]</span> <span class="muted">answer-taken</span> seq=5 step=back-to-settings status=done notes=Back from a pack screen opened from the popup opens it again on its tab, from both ways in; paused on leaving as before</div>
+<div class="line"><span class="at">[15:25:56]</span> <span class="muted">report-accepted</span> seq=5 step=back-to-settings files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;] notes=Back from a pack screen opened from the popup opens it again on its tab, from both ways in; paused on leaving as before</div>
+<div class="line"><span class="at">[15:25:56]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=web-uat</div>
+<div class="line"><span class="at">[15:27:22]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:27:22]</span> <span class="muted">answer-taken</span> seq=6 step=web-uat status=done notes=packs.spec.ts chooses a pack, sees it blue, goes Back to the popup and sets the stem; Back to the Series tab too; reload keeps a Kite 4-369 choice</div>
+<div class="line"><span class="at">[15:27:22]</span> <span class="muted">report-accepted</span> seq=6 step=web-uat files=[&quot;apps/trainer/web-uat/packs.spec.ts&quot;,&quot;apps/trainer/web-uat/reload.spec.ts&quot;] notes=packs.spec.ts chooses a pack, sees it blue, goes Back to the popup and sets the stem; Back to the Series tab too; reload keeps a Kite 4-369 choice</div>
+<div class="line"><span class="at">[15:27:22]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=guide</div>
+<div class="line"><span class="at">[15:29:52]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:29:52]</span> <span class="muted">answer-taken</span> seq=7 step=guide status=done notes=Guide and READMEs say the new order, the Oval-4-369 start and the stem at the side; 29 of the guide's 30 pictures retaken from this session's web export and looked at (places.png shows no stem, pack or setting); README's phone photo left as it is</div>
+<div class="line"><span class="at">[15:29:52]</span> <span class="muted">report-accepted</span> seq=7 step=guide files=[&quot;README.md&quot;,&quot;docs/guide/images/count-in.png&quot;,&quot;docs/guide/images/mandolin.png&quot;,&quot;docs/guide/images/pack-heart-4-369.png&quot;,&quot;docs/guide/images/pack-kite-4-369.png&quot;,&quot;docs/guide/images/pack-oval-2-3579.png&quot;,&quot;docs/guide/images/pack-oval-3-3579.png&quot;,&quot;docs/guide/images/pack-oval-3-369.png&quot;,&quot;docs/guide/images/pack-oval-3-48.png&quot;,&quot;docs/guide/images/pack-oval-4-369.png&quot;,&quot;docs/guide/images/pack-oval-4-48.png&quot;,&quot;docs/guide/images/pack-para-3-3579.png&quot;,&quot;docs/guide/images/packs.png&quot;,&quot;docs/guide/images/piano.png&quot;,&quot;docs/guide/images/playing.png&quot;,&quot;docs/guide/images/practice.png&quot;,&quot;docs/guide/images/recorder.png&quot;,&quot;docs/guide/images/scale-card.png&quot;,&quot;docs/guide/images/settings-a-la-carte.png&quot;,&quot;docs/guide/images/settings-about.png&quot;,&quot;docs/guide/images/settings-general.png&quot;,&quot;docs/guide/images/settings-program.png&quot;,&quot;docs/guide/images/settings-progress.png&quot;,&quot;docs/guide/images/settings-series.png&quot;,&quot;docs/guide/images/settings-touch.png&quot;,&quot;docs/guide/images/song.png&quot;,&quot;docs/guide/images/touch-heads.png&quot;,&quot;docs/guide/images/touch-letters.png&quot;,&quot;docs/guide/images/touch.png&quot;,&quot;docs/guide/images/ukulele.png&quot;,&quot;docs/guide/index.md&quot;,&quot;docs/guide/packs.md&quot;,&quot;docs/guide/settings.md&quot;,&quot;packages/packs/README.md&quot;] notes=Guide and READMEs say the new order, the Oval-4-369 start and the stem at the side; 29 of the guide's 30 pictures retaken from this session's web export and looked at (places.png shows no stem, pack or setting); README's phone photo left as it is</div>
+<div class="line"><span class="at">[15:29:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:29:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:29:53]</span> <span class="muted">job-started</span> name=verification pid=16640 log=.dabbler/runs/s148/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:31:31]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s148/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:31:31]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[15:31:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[15:31:31]</span> <span class="muted">instruction-issued</span> seq=8 kind=rejection reasons=1</div>
+<div class="line"><span class="at">[15:31:49]</span> <span class="muted">run-resumed</span> session=148 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[15:31:49]</span> <span class="muted">answer-taken</span> seq=8 round=1 dispositions=1</div>
+<div class="line"><span class="at">[15:31:49]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[15:31:49]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The selected state is populated. React Native's Pressable builds the accessibilityState it gives its host view from the aria props first: `selected: ariaSelected ?? accessibilityState?.selected` (node_modules/react-native/Libraries/Components/Pressable/Pressable.js, line 256, passed on at line 281). So aria-selected={selected} on the pack button reaches a phone's screen reader as accessibilityState.selected, which is what the new test reads from the host element. The test passes: `npx jest --ci __tests__/pack.test.tsx` gives 17 passed, 17 total. aria-selected is used rather than accessibilityState.selected because react-native-web passes no accessibilityState on, so the latter alone would not be said in a browser; packs.spec.ts checks the aria-selected attribute there, and passes.&quot;}]</div>
+<div class="line"><span class="at">[15:31:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:31:49]</span> <span class="muted">job-started</span> name=verification pid=43908 log=.dabbler/runs/s148/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:32:39]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s148/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:32:39]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[15:32:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[15:32:40]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[15:32:40]</span> <span class="muted">job-started</span> name=run of record: app-check pid=59736 log=.dabbler/runs/s148/driver/jobs/run-of-record-app-check.log usual=1:14</div>
+<div class="line"><span class="at">[15:33:51]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s148/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:33:51]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[15:33:51]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=19492 log=.dabbler/runs/s148/driver/jobs/run-of-record-app-web-uat.log usual=0:26</div>
+<div class="line"><span class="at">[15:34:18]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s148/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[15:34:18]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[15:34:18]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=72136 log=.dabbler/runs/s148/driver/jobs/run-of-record-packs-build.log usual=0:04</div>
+<div class="line"><span class="at">[15:34:22]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s148/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[15:34:22]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</div>
+<div class="line"><span class="at">[15:34:22]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=77148 log=.dabbler/runs/s148/driver/jobs/run-of-record-tools-unit.log usual=0:02</div>
+<div class="line"><span class="at">[15:34:24]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s148/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[15:34:25]</span> <span class="muted">suite-not-run</span> suite=core-unit reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[15:34:25]</span> <span class="muted">suite-not-run</span> suite=core-oracle reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[15:34:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[15:34:27]</span> <span class="muted">committing</span> subject=Session 148: Ovals first, the stem at the side, and the pack screen (fr…</div>
+<div class="line"><span class="at">[15:34:27]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[15:34:30]</span> <span class="muted">landed</span> commit=063e0d27eda137513afc95f30a002ed521a3d8a4</div>
+<div class="line"><span class="at">[15:34:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[15:34:30]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[15:34:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[15:34:31]</span> <span class="muted">job-started</span> name=close pid=7404 log=.dabbler/runs/s148/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:34:38]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s148/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:34:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[15:34:38]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details open><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Pack buttons never populate the selected accessibility state asserted by the new test**</td><td>disputed — The selected state is populated. React Native's Pressable builds the accessibilityState it gives its host view from the aria props first: `selected: ariaSelected ?? accessibilityState?.selected` (node_modules/react-native/Libraries/Components/Pressable/Pressable.js, line 256, passed on at line 281). So aria-selected={selected} on the pack button reaches a phone's screen reader as accessibilityState.selected, which is what the new test reads from the host element. The test passes: `npx jest --ci __tests__/pack.test.tsx` gives 17 passed, 17 total. aria-selected is used rather than accessibilityState.selected because react-native-web passes no accessibilityState on, so the latter alone would not be said in a browser; packs.spec.ts checks the aria-selected attribute there, and passes.</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>71s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>26s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>31</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>94</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

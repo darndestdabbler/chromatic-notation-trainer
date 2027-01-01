@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://notationtrainer.darndestdabbler.org/schemas/pack-manifest-1.schema.json",
+  "title": "Notation pack manifest, packVersion 1",
+  "description": "The manifest.json of a notation pack for the Chromatic Notation Trainer: a folder holding this file, a Configurator config and its LilyPond export.",
+  "type": "object",
+  "required": [
+    "packVersion",
+    "id",
+    "name",
+    "description",
+    "author",
+    "licence",
+    "homepage",
+    "config",
+    "configSchema",
+    "lilypondInclude",
+    "built"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "packVersion": {
+      "description": "The version of this format.",
+      "const": 1
+    },
+    "id": {
+      "description": "A short name for the pack, without spaces, such as my-notation.",
+      "type": "string"
+    },
+    "name": {
+      "description": "The pack's name, as the trainer shows it.",
+      "type": "string"
+    },
+    "description": {
+      "description": "What the notation looks like, in a sentence. May be empty.",
+      "type": "string"
+    },
+    "author": {
+      "description": "Who designed the notation. May be empty.",
+      "type": "string"
+    },
+    "licence": {
+      "description": "The licence the pack is given under, as an SPDX identifier such as CC0-1.0. May be empty.",
+      "type": "string"
+    },
+    "homepage": {
+      "description": "The web address of the pack or of a page about it. May be empty.",
+      "type": "string"
+    },
+    "config": {
+      "description": "The Configurator's saved config, a JSON file in the pack. Its own schema is https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json.",
+      "$ref": "#/$defs/fileName"
+    },
+    "configSchema": {
+      "description": "The version of the Configurator's config schema that the config is written to.",
+      "const": "1.0"
+    },
+    "lilypondInclude": {
+      "description": "The Configurator's LilyPond export of the same notation, a .ly file in the pack, for engraving music in it.",
+      "$ref": "#/$defs/fileName"
+    },
+    "built": {
+      "description": "The version of each tool the pack was built with, by the tool's name, such as {\"configurator\": \"1.5.0\"}. May be empty.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "printables": {
+      "description": "Files to print: for each song, by its id, a file in the pack for each key, by the key's name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "$ref": "#/$defs/fileName" }
+      }
+    }
+  },
+  "$defs": {
+    "fileName": {
+      "description": "A file inside the pack, by its path from the pack's folder: parts joined by /, none of them empty, . or .., and no \\, :, ?, # or %.",
+      "type": "string",
+      "pattern": "^(?!\\.{1,2}(/|$))[^\\\\:?#%/]+(/(?!\\.{1,2}(/|$))[^\\\\:?#%/]+)*$"
+    }
+  }
+}
