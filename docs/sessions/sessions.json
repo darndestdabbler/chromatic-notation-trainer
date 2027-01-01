@@ -3188,9 +3188,9 @@
     {
       "number": 144,
       "title": "From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T06:29:59.946000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T08:37:22.229000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -3207,6 +3207,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "8ce9d7c7c9d2430c75e5252d85d99960be810af8",
+        "pushed": true
       }
     },
     {
@@ -3238,7 +3245,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "f93180f60e806a3109d90cc9a041fb826d0e8200",
+    "lookedAt": "8ce9d7c7c9d2430c75e5252d85d99960be810af8",
     "commits": []
   }
 }
