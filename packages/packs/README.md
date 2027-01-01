@@ -26,6 +26,10 @@ of its working tree does not matter. A release that lacks one of the nine
 notations is refused, and the error names the notation and the release. The
 suite `packs-build` builds the packs and then runs `test/build.test.mjs`.
 
+The manifests are made by `manifest.mjs`, which `npm run make-pack` also uses to
+make a pack of anyone's own notation (see the root README, *Checking a program
+and making a pack*).
+
 ## Publishing the packs
 
 The packs are published with the trainer's own site. On a push to `main`

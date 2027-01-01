@@ -11,6 +11,7 @@ import {
   piano,
   ProgramError,
   programGroups,
+  readProgram,
   recorder,
   type BarGroup,
   type ProgramSeries,
@@ -193,6 +194,7 @@ function refuses(source: string, line: number, words: RegExp) {
       assert.equal(e.line, line, e.message);
       assert.match(e.message, words);
       assert.match(e.message, new RegExp(`^line ${line}: `));
+      assert.notEqual(e.instead, "");
       return true;
     },
   );
@@ -254,6 +256,45 @@ test("parseProgram passes on the ABC reader's own fault, its line counted in the
     assert.match(e.message, /^line 13, column 1, "\[CEG\]": chords are not supported yet/);
     return true;
   });
+});
+
+test("readProgram gives every fault, the first in each tune and each outside them, and the program it could read", () => {
+  const { program, faults } = readProgram(
+    file(
+      "%%program-tempo 90", // 1: no such directive
+      "X:1", // 2: no title before it
+      "T:Two faults",
+      "M:4/4",
+      "K:C",
+      "[CEG]8 | C9 |]", // 6: the chord, and not the length after it
+      "",
+      "T:No number", // 8: one fault for the run of lines
+      "%%series bars",
+      ...TUNE,
+      "",
+      "X:2",
+      "T:Good",
+      ...TUNE,
+      "",
+      "%%program-title Late", // 20
+      "X:2", // 21: used already
+      "T:Again",
+      ...TUNE,
+    ),
+  );
+  assert.deepEqual(
+    faults.map((fault) => fault.line),
+    [1, 2, 6, 8, 20, 21],
+  );
+  assert.ok(faults.every((fault) => fault.instead));
+  assert.deepEqual(
+    program.series.map((s) => s.name),
+    ["Good"],
+  );
+});
+
+test("readProgram finds nothing in a good program, and gives what parseProgram does", () => {
+  assert.deepEqual(readProgram(TWO), { program: parseProgram(TWO), faults: [] });
 });
 
 // The example programs published with the site, for teachers to copy.

@@ -26,6 +26,8 @@ export { barLength, barTime, midiNumber, noteDuration, STEP_SEMITONES } from "./
 export type { Key, Note, Phrase, Pitch, Step, TimeSignature } from "./music/phrase";
 export { LilyPondError, parsePhrase, printPhrase } from "./music/lilypond";
 export { AbcError, parseAbc } from "./music/abc";
+export { constructs, directives, musicRefusals, programRefusals } from "./music/programFormat";
+export type { Construct, Refusal } from "./music/programFormat";
 
 export { generateExercise, paramsInWords } from "./curriculum/generator";
 export type { ExerciseParams, PitchRange, Rhythm, SequenceType } from "./curriculum/generator";
@@ -44,7 +46,7 @@ export { practicePass } from "./curriculum/practice";
 export type { Pass, Phase } from "./curriculum/practice";
 export type { BarGroup, Curriculum, Place, Series } from "./curriculum/curriculum";
 export { octaveIn, song, songIn, songs } from "./curriculum/songs";
-export { parseProgram, programGroups, ProgramError } from "./curriculum/program";
+export { parseProgram, programGroups, ProgramError, readProgram } from "./curriculum/program";
 export type { Program, ProgramSeries, SeriesKind } from "./curriculum/program";
 export type { ParsedSong, Song } from "./curriculum/songs";
 

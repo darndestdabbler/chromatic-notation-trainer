@@ -62,37 +62,56 @@ staff's lines, the noteheads' shapes, colours and fills, the clef and the key
 signature, and see the notes drawn as you go. Its tutorial builds a notation
 step by step.
 
-To practise from your notation in the trainer, make a pack of it. This part
-asks for a little care with files, and for somewhere on the web to put them.
+To practise from your notation in the trainer, make a pack of it: a folder
+with your notation and a file that says what it is. A command makes the
+folder. This part asks for a little care with a terminal, and for somewhere on
+the web to put the folder.
 
 1. In the Configurator, **Save** your design. That gives you a `.json` file,
    the notation itself. Then **Export for LilyPond**, which gives you a `.ly`
    file, for printing music in it.
-2. Put both files in one folder, with a third, a text file named
-   `manifest.json`, that says what they are:
+2. Get the trainer's commands, once: install [Node.js](https://nodejs.org/)
+   and [Git](https://git-scm.com/), and then, in a terminal:
 
-   ```json
-   {
-     "packVersion": 1,
-     "id": "my-notation",
-     "name": "My notation",
-     "description": "Ovals in three colours on a staff of five lines.",
-     "author": "Your name",
-     "licence": "CC0-1.0",
-     "homepage": "https://example.org/my-notation/",
-     "config": "my-notation-config.json",
-     "configSchema": "1.0",
-     "lilypondInclude": "my-notation.ly",
-     "built": {}
-   }
+   ```sh
+   git clone https://github.com/darndestdabbler/chromatic-notation-trainer
+   cd chromatic-notation-trainer
+   npm install
    ```
 
-   Every line is needed. Change the `id`, a short name without spaces; the
-   `name`, which the trainer shows; the description, author, licence and
-   homepage; and `config` and `lilypondInclude`, the names of your two files.
-   Leave `packVersion`, `configSchema` and `built` as they are.
-3. Put the folder on the web, where other pages may read its files.
+3. Make the pack from your two files:
+
+   ```sh
+   npm run make-pack -- my-notation.json my-notation.ly --out my-notation
+   ```
+
+   The folder `my-notation` now holds the two files and a third,
+   `manifest.json`, that describes them. The command checks the pack as the
+   trainer will, and prints its name, its staff lines and its heads, or what is
+   wrong. You can add any of these to the line:
+
+   | Option | What it says |
+   | --- | --- |
+   | `--name "My notation"` | The name the trainer shows. Left out, it is the one your design has in the Configurator. |
+   | `--id my-notation` | A short name without spaces, which the files are named after. Left out, it is made from the name. |
+   | `--description "Ovals in three colours"` | What the notation looks like. |
+   | `--author "Your name"` | Who designed it. |
+   | `--licence CC0-1.0` | The licence you share it under. |
+   | `--homepage https://example.org/my-notation/` | Where it is on the web. |
+
+4. Put the folder on the web, where other pages may read its files.
    [GitHub Pages](https://pages.github.com/) is free and allows it.
-4. In the trainer, load the folder's address, `https://example.org/my-notation/`
+5. In the trainer, load the folder's address, `https://example.org/my-notation/`
    in this example. Send the same address to anyone you want to share your
    notation with.
+
+To check a pack at any time, in its folder or on the web, give its place to
+`check-pack`. It names the file, and the part of the
+manifest or the config that is wrong:
+
+```sh
+npm run check-pack -- https://example.org/my-notation/
+```
+
+What a manifest may hold is written down for programs, and for an AI helping
+you, in [its schema](https://notationtrainer.darndestdabbler.org/schemas/).

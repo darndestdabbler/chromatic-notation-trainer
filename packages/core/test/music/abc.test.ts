@@ -143,6 +143,13 @@ test("parseAbc refuses each fault by its name, with its line, column and text", 
   }
 });
 
+test("parseAbc says what to write instead with each fault", () => {
+  for (const [source] of faults) {
+    assert.throws(() => parseAbc(source), (e: unknown) => e instanceof AbcError && e.instead !== "", source);
+  }
+  assert.throws(() => parseAbc(faults[0][0]), { instead: "One note at a time: a program holds no chords yet." });
+});
+
 test("AbcError names the line, the column and the text in its message", () => {
   const error = new AbcError(3, 7, "[CEG]", "chords are not supported yet");
   assert.equal(error.message, 'line 3, column 7, "[CEG]": chords are not supported yet');

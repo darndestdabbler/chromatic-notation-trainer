@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { manifestText, packManifest } from "./manifest.mjs";
 
 export const REF = "v1.5.0";
 export const SITE = "https://notationtrainer.darndestdabbler.org/packs/";
@@ -105,20 +106,15 @@ export function buildPacks(configurator, ref = REF) {
       const missing = sources[config === undefined ? 0 : 1];
       throw new Error(`Configurator ${ref} has no ${id} notation: ${missing} is not in it`);
     }
-    const manifest = {
-      packVersion: 1,
+    const manifest = packManifest({
       id,
       name,
       description,
-      author: "",
       licence: "CC0-1.0",
       homepage: `${SITE}${id}/`,
-      config: `${id}-config.json`,
-      configSchema: "1.0",
-      lilypondInclude: `${id}-from-configurator.ly`,
       built: { configurator: release },
-    };
-    files.set(`${id}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n");
+    });
+    files.set(`${id}/manifest.json`, manifestText(manifest));
     files.set(`${id}/${manifest.config}`, config);
     files.set(`${id}/${manifest.lilypondInclude}`, ly);
   }

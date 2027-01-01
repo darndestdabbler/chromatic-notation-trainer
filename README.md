@@ -107,6 +107,8 @@ One npm workspace (the root `package.json`):
 | `packages/packs` | The pack builder: the nine reference notation packs built from a Configurator release into `built/`, published with the site (see its [README](packages/packs/README.md)). |
 | `docs/guide`, `docs/program-files.md` | The guide for students and teachers, made into pages by `tools/build-guide.mjs`. |
 | `site/programs` | The example programs for teachers. |
+| `site/schemas`, `packages/core/schemas` | What a program and a pack's manifest may hold, as data, and the page that lists them. |
+| `tools` | The commands that check a program and make and check a pack ([below](#checking-a-program-and-making-a-pack)), and this repository's own. |
 
 ## Handoff artifacts
 
@@ -118,11 +120,39 @@ The trainer has no server of its own. What is handed over:
 | Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site, under `packs/` |
 | Guide | `docs/guide`, `docs/program-files.md` | `node tools/build-guide.mjs <folder>` | the trainer's site, under `guide/` |
 | Example programs | `site/programs` | none: written by hand | the trainer's site, under `programs/` |
+| Schemas | `site/schemas`, `packages/core/schemas` | `node --import tsx tools/build-program-format.mjs` (the program format's; the manifest's is written by hand) | the trainer's site, under `schemas/` |
 | iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | not yet submitted: TestFlight and Play internal testing first |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or another) | bundled with the app |
 
 `.github/workflows/pages.yml` publishes the site on every push to `main` that
 changes one of its parts.
+
+## Checking a program and making a pack
+
+Three commands check a file before it is opened in the trainer, by the
+trainer's own rules. They run from a clone, after `npm install`, and each
+exits 1 on an error:
+
+    npm run check-program -- my-program.abc
+    npm run make-pack -- config.json export.ly --out my-pack
+    npm run check-pack -- my-pack
+
+- **`check-program`** reads a teacher's program, from a file or a web address,
+  and prints each fault with its line and what to write instead
+  ([the format](docs/program-files.md)). With none it prints what the program
+  holds: each series with its notes, bars, key and range. `--json` prints the
+  same as JSON.
+- **`make-pack`** makes a notation pack of the two files the Configurator
+  gives, its saved config and its LilyPond export, and checks it. The name is
+  the config's own, or `--name`; `--id`, `--description`, `--author`,
+  `--licence` and `--homepage` fill in the rest of the manifest.
+- **`check-pack`** checks a pack in a folder or at a web address, and prints
+  each error with its file and field, of the config the first. With none it
+  prints the pack's name, staff lines, heads and stem places. A property the
+  manifest's schema does not name is an error, or a warning with `--lenient`.
+
+What they check against is published at
+<https://notationtrainer.darndestdabbler.org/schemas/>.
 
 ## Running it
 
@@ -134,7 +164,7 @@ Run the tests:
 
     npm test -w packages/core          # suite core-unit
     npm run check -w apps/trainer      # suite app-check: tsc --noEmit, then jest
-    node --test tools/phone.test.mjs tools/build-guide.test.mjs   # suite tools-unit: npm run phone's checks, the guide's pages
+    node --import tsx --test tools/*.test.mjs   # suite tools-unit: npm run phone's checks, the guide's pages, the commands above
     npm run uat -w apps/trainer        # suite app-web-uat: the web build, in a browser
 
 The last exports the web build and then uses it as a student does, in

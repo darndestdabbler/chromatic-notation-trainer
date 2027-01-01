@@ -153,7 +153,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 139 | Release 1.0.0 (release: 1.0.0) | yes | 2026-12-25 |
 | 140 | The README's picture, from the phone (from the operator's consultation) | no | 2027-01-01 |
 | 141 | The oracle suite, faster and only when code changes (from the operator's consultation) | no | 2027-01-01 |
-| 142 | Commands that check a program and make a pack, and the schemas (from the operator's consultation) | — | not declared |
+| 142 | Commands that check a program and make a pack, and the schemas (from the operator's consultation) | no | 2027-01-01 |
 | 143 | A notation opened from a file (from the operator's consultation) | — | not declared |
 | 144 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | — | not declared |
 | 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | — | not declared |
@@ -1136,3 +1136,9 @@ Put the operator's phone screenshot in the README in place of the browser-window
 **Releasable: no.**
 
 Make the core-oracle suite faster without dropping or loosening any comparison, and leave it out of a session that changes no code. Each LilyPond's version is checked once a run instead of once an engraving; tools/oracle.mjs runs its programs without blocking and the tests take their engravings from one pool of half the machine's processors (at least one, at most eight), each in its own temporary folder, a program's time limit starting when it starts. dabbler.yaml then lets the framework select core-oracle: a changed .ts or .mjs source file runs it, and a change to documents and pictures alone runs none of it, the whole suite still running before a release. No release.
+
+### Session 142 — Commands that check a program and make a pack, and the schemas (from the operator's consultation)
+
+**Releasable: no.**
+
+Give the core's rules about programs and packs three commands run from a clone, and publish what they check against. `npm run check-program` reads a program file or address, prints each fault with its line and what to write instead, or what the program holds. `npm run check-pack` checks a pack's manifest, config and named files. `npm run make-pack` makes a pack's folder from the Configurator's two files, through the same manifest function packages/packs/build.mjs uses, the nine built packs unchanged. The program format becomes format 1, with one table in the core behind the parser's refusals, docs/program-files.md and site/schemas/program-format-1.json; the pack manifest gets a JSON Schema 2020-12 held to loadManifest's verdicts; both are published under /schemas/ with an index page. README.md and docs/guide/packs.md name the commands. No release, no npm package, no change to what the app loads.

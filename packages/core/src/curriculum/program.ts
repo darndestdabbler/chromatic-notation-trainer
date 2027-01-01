@@ -20,8 +20,9 @@ import type { PitchRange } from "./generator";
 import type { Phase } from "./practice";
 import { octaveIn } from "./songs";
 import type { Instrument } from "../instruments/instrument";
-import { parseAbc } from "../music/abc";
+import { AbcError, parseAbc } from "../music/abc";
 import { midiNumber, type Phrase } from "../music/phrase";
+import { inWords, programRefusals } from "../music/programFormat";
 
 /** How a series is practised: a bar at a time, or two bars at a time as a song is. */
 export type SeriesKind = "bars" | "score";
@@ -47,34 +48,36 @@ export interface Program {
 }
 
 /**
- * A program file outside what the trainer reads, `line` counting from 1.
+ * A program file outside what the trainer reads, `line` counting from 1
+ * and `instead` what to write.
  * Its music's own faults are the ABC reader's AbcError, its line counted in
  * the whole file too.
  */
 export class ProgramError extends Error {
   readonly line: number;
-  constructor(line: number, message: string) {
+  readonly instead: string;
+  constructor(line: number, message: string, instead = "") {
     super(`line ${line}: ${message}`);
     this.name = "ProgramError";
     this.line = line;
+    this.instead = instead;
   }
 }
 
-function fail(line: number, message: string): never {
-  throw new ProgramError(line, message);
+function fail(line: number, fault: keyof typeof programRefusals, values?: Record<string, string | number>): never {
+  const refusal = programRefusals[fault];
+  throw new ProgramError(line, inWords(refusal, values), refusal.instead);
 }
 
 const PHASES: Phase[] = ["listen", "your-turn"];
 /** A directive's name and its value, before any % comment after it. */
 const DIRECTIVE = /^%%([^\s%]+)\s*([^%]*?)\s*(?:%.*)?$/;
-const BEFORE_THE_FIRST_TUNE = "goes before the first tune";
 
 function readPasses(line: number, value: string): Phase[] {
   const words = value.split(/[\s,]+/).filter(Boolean);
   const unknown = words.find((w) => !(PHASES as string[]).includes(w));
-  if (!words.length || unknown !== undefined) {
-    fail(line, `${unknown ? `"${unknown}" is not a pass` : "%%program-passes names no pass"}: write listen, your-turn or both, in the order wanted`);
-  }
+  if (!words.length) fail(line, "noPass");
+  if (unknown !== undefined) fail(line, "unknownPass", { word: unknown });
   return words as Phase[];
 }
 
@@ -84,80 +87,110 @@ function directive(line: number, text: string): { name: string; value: string } 
   if (!m) return null;
   const [, name, value] = m;
   if (/^program-/.test(name) && name !== "program-title" && name !== "program-passes") {
-    fail(line, `%%${name} is not a program directive: write %%program-title or %%program-passes`);
+    fail(line, "programDirective", { name });
   }
-  if (/^series/.test(name) && name !== "series") fail(line, `%%${name} is not a directive: write %%series bars or %%series score`);
+  if (/^series/.test(name) && name !== "series") fail(line, "seriesDirective", { name });
   return { name, value };
 }
 
-/** Reads a program file; throws ProgramError, or the ABC reader's AbcError, naming the first fault's line. */
-export function parseProgram(source: string): Program {
+/** The tune on `tune`'s lines, the first of them line `n` of the file; throws its first fault. */
+function readTune(tune: string[], n: number, numbers: Map<number, number>, passes: Phase[]): ProgramSeries {
+  const value = tune[0].split("%")[0].trim().slice(2).trim();
+  if (!/^\d+$/.test(value)) fail(n, "notANumber", { value });
+  const number = Number(value);
+  if (numbers.has(number)) fail(n, "numberTwice", { number, first: numbers.get(number)! });
+  numbers.set(number, n);
+
+  let name: string | null = null;
+  let kind: SeriesKind = "score";
+  let own: Phase[] | null = null;
+  let header = true;
+  for (let i = 0; i < tune.length; i++) {
+    const [at, t] = [n + i, tune[i]];
+    const d = directive(at, t);
+    if (d?.name === "program-title") fail(at, "lateTitle");
+    if (d?.name === "program-passes") own = readPasses(at, d.value);
+    if (d?.name === "series") {
+      if (d.value !== "bars" && d.value !== "score") fail(at, "seriesKind", { value: d.value });
+      kind = d.value;
+    }
+    if (header && name === null && /^\s*T:/.test(t)) name = t.trim().slice(2).split("%")[0].trim() || null;
+    if (/^\s*K:/.test(t)) header = false;
+  }
+  if (name === null) fail(n, "noName", { number });
+
+  // Its music, read with the file's line numbers.
+  const phrase = parseAbc("\n".repeat(n - 1) + tune.join("\n"));
+  if (!phrase.bars.flat().some((note) => note.pitch)) fail(n, "noNotes", { number });
+  return { number, name, kind, passes: own ?? passes, phrase };
+}
+
+/**
+ * Reads a program file with every fault found in it, in the file's order:
+ * the first in each tune, and each outside the tunes, a run of lines
+ * outside a tune being one. The program holds what could be read.
+ */
+export function readProgram(source: string): { program: Program; faults: (ProgramError | AbcError)[] } {
   const lines = source.split(/\r?\n/);
+  const faults: (ProgramError | AbcError)[] = [];
+  const attempt = (read: () => void) => {
+    try {
+      read();
+    } catch (error) {
+      if (!(error instanceof ProgramError || error instanceof AbcError)) throw error;
+      faults.push(error);
+    }
+  };
+  /** Null until a title, or the fault of having none, is found. */
   let title: string | null = null;
   let passes = (data.practice.passes as Phase[]).slice();
   const series: ProgramSeries[] = [];
   const numbers = new Map<number, number>();
+  let tunes = 0;
 
   for (let row = 0; row < lines.length; ) {
     const n = row + 1;
     const text = lines[row];
-    const found = directive(n, text);
-    if (!text.trim() || (text.trim().startsWith("%") && !found)) {
+    if (!text.trim() || text.trim().startsWith("%")) {
       row++;
-      continue;
-    }
-    if (found?.name === "program-title" || found?.name === "program-passes") {
-      if (series.length) fail(n, `%%${found.name} ${BEFORE_THE_FIRST_TUNE}${found.name === "program-passes" ? ", or inside a tune for that series' own" : ""}`);
-      if (found.name === "program-title") title = found.value || fail(n, "%%program-title has no title: write the program's name after it");
-      else passes = readPasses(n, found.value);
-      row++;
-      continue;
-    }
-    if (found) {
-      if (found.name === "series") fail(n, "%%series goes inside its tune, after X:");
-      row++; // Another program's directive, as other ABC programs ignore ours.
-      continue;
-    }
-    if (!/^\s*X:/.test(text)) fail(n, "is outside a tune: a tune starts with X:, its number, and ends at an empty line");
-    if (title === null) fail(n, `the program has no title: write %%program-title and its name ${BEFORE_THE_FIRST_TUNE}`);
-
-    // The tune, X: to the next empty line.
-    const start = row;
-    while (row < lines.length && lines[row].trim()) row++;
-    const tune = lines.slice(start, row);
-    const value = text.split("%")[0].trim().slice(2).trim();
-    if (!/^\d+$/.test(value)) fail(n, `X:${value} is not a series number: write a whole number, such as X:3`);
-    const number = Number(value);
-    if (numbers.has(number)) fail(n, `X:${number} is used twice: the first is on line ${numbers.get(number)}, and each series needs its own`);
-    numbers.set(number, n);
-
-    let name: string | null = null;
-    let kind: SeriesKind = "score";
-    let own: Phase[] | null = null;
-    let header = true;
-    for (let i = 0; i < tune.length; i++) {
-      const [at, t] = [start + i + 1, tune[i]];
-      const d = directive(at, t);
-      if (d?.name === "program-title") fail(at, `%%program-title ${BEFORE_THE_FIRST_TUNE}`);
-      if (d?.name === "program-passes") own = readPasses(at, d.value);
-      if (d?.name === "series") {
-        if (d.value !== "bars" && d.value !== "score") fail(at, `"${d.value}" is not a kind of series: write %%series bars or %%series score`);
-        kind = d.value;
+      attempt(() => {
+        const found = directive(n, text);
+        if (found?.name === "program-title") {
+          if (tunes) fail(n, "lateTitle");
+          title = found.value;
+          if (!title) fail(n, "emptyTitle");
+        } else if (found?.name === "program-passes") {
+          if (tunes) fail(n, "latePasses");
+          passes = readPasses(n, found.value);
+        } else if (found?.name === "series") {
+          fail(n, "seriesOutside");
+        } // Another program's directive is passed over, as other ABC programs pass over ours.
+      });
+    } else if (!/^\s*X:/.test(text)) {
+      attempt(() => fail(n, "outsideTune"));
+      while (row < lines.length && lines[row].trim() && !/^\s*(X:|%%program-)/.test(lines[row])) row++;
+    } else {
+      if (title === null) {
+        title = "";
+        attempt(() => fail(n, "noTitle"));
       }
-      if (header && name === null && /^\s*T:/.test(t)) name = t.trim().slice(2).split("%")[0].trim() || null;
-      if (/^\s*K:/.test(t)) header = false;
+      // The tune, X: to the next empty line.
+      tunes++;
+      while (row < lines.length && lines[row].trim()) row++;
+      attempt(() => series.push(readTune(lines.slice(n - 1, row), n, numbers, passes)));
     }
-    if (name === null) fail(n, `the tune X:${number} has no T:, its name: write T: and the series' name before K:`);
-
-    // Its music, read with the file's line numbers.
-    const phrase = parseAbc("\n".repeat(start) + tune.join("\n"));
-    if (!phrase.bars.flat().some((note) => note.pitch)) fail(n, `the tune X:${number} has no notes`);
-    series.push({ number, name, kind, passes: own ?? passes, phrase });
   }
 
-  if (title === null) fail(1, `the program has no title: write %%program-title and its name ${BEFORE_THE_FIRST_TUNE}`);
-  if (!series.length) fail(lines.length, "the program has no tune: a tune starts with X:, its number");
-  return { title, passes, series };
+  if (title === null) attempt(() => fail(1, "noTitle"));
+  if (!tunes) attempt(() => fail(lines.length, "noTune"));
+  return { program: { title: title ?? "", passes, series }, faults };
+}
+
+/** Reads a program file; throws the first of its faults, a ProgramError or the ABC reader's AbcError, naming its line. */
+export function parseProgram(source: string): Program {
+  const { program, faults } = readProgram(source);
+  if (faults.length) throw faults[0];
+  return program;
 }
 
 /**

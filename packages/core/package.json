@@ -12,6 +12,7 @@
     "oracle": "node --import tsx --test --test-timeout=600000 \"oracle/**/*.test.ts\""
   },
   "devDependencies": {
+    "ajv": "8.20.0",
     "tsx": "4.23.15"
   }
 }

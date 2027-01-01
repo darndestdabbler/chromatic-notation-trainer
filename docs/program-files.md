@@ -1,4 +1,4 @@
-# Writing a program for the trainer
+# Program files, format 1
 
 A program is a teacher's own set of series for the Chromatic Notation
 Trainer. It is one text file in [ABC notation](https://abcnotation.com/),
@@ -10,6 +10,10 @@ ABC programs pass over, so the same file still opens in any ABC editor.
 A program holds music and nothing else: no account and no student's name. A
 student opens it in the trainer from a file or a link, and the trainer keeps
 the student's progress through it on the student's own device.
+
+This page is the whole of the format, and its version is 1. See
+[*The format's version, and checking a file*](#the-formats-version-and-checking-a-file)
+for what that means and for the command that checks a program.
 
 ## Start from an example
 
@@ -124,11 +128,11 @@ composer, `N:` for a note or `Q:` for the tempo, are read and passed over.
 ## What the trainer refuses, and what to write instead
 
 The trainer names the line, and for the music the column and the text, of
-the first thing it cannot read, and says why. These are not read yet:
+the first thing it cannot read, and says why. In the music:
 
 | What you wrote | Write instead |
 | --- | --- |
-| A chord: `[CEG]` | One note at a time. See *Chords* below. |
+| A chord: `[CEG]` | One note at a time: a program holds no chords yet. |
 | A repeat: `\|:` `:\|` `::` | The music written out, as many times as it is played. |
 | An ending: `[1` `[2` `\|1` | The music written out. |
 | A tuplet: `(3CDE` | A rhythm of whole, half, quarter, eighth and sixteenth notes, dotted or not. |
@@ -142,24 +146,46 @@ the first thing it cannot read, and says why. These are not read yet:
 | A field inside the music: `[K:G]`, `M:3/4` after `K:` | A new series in the new key or metre. |
 | A double sharp or flat: `^^C`, `__E` | The note it sounds: `D` for `^^C`. |
 | A length no single note has: `C5` | Tied notes: `C4- C`. |
-| A bar too short or too long, a pickup bar | Bars that each fill the metre; a pickup bar filled out with rests before it. |
+| A length that is not one: `C0`, `C//3` | A length such as `C2`, `C/2` or `C3/2`. |
+| A first bar too short, a pickup bar among them | A bar that fills the metre; a pickup bar filled out with rests before it. |
+| A later bar too short | A bar that fills the metre. |
+| A bar too long | A bar that fills the metre, and the rest in the next. |
+| An invisible rest: `x` | A rest: `z`. |
+| A rest of whole bars: `Z` | A rest that fills each bar: `z4` in 4/4 under `L:1/4`. |
+| A rest with an accidental or an octave mark: `^z` | The rest alone: `z`. |
+| A tie after no note: `z-` | `-` straight after the note it ties. |
+| A tie after the last note | The note alone, or the note it is tied to after it. |
+| Another bar line: `[\|` | `\|`, `\|\|` or `\|]`. |
+| `\` before the end of its line | `\` last on its line, or nothing. |
 | No `M:` (free metre) | A metre: `M:4/4`. |
-| A mode: `K:D dor` | A major or minor key. |
+| A metre that is not a fraction of the notes the trainer reads: `M:none`, `M:5/7` | A fraction such as `M:3/4`, or `M:C` or `M:C\|`. |
+| A unit note that is not a fraction: `L:1` | A fraction such as `L:1/8`. |
+| A mode, or a key with no ordinary signature: `K:D dor`, `K:G#` | A major or minor key: `K:Dm`, `K:Ab`. |
+| Music before `K:` | `K:` and the key, then the music. |
+| No `K:` | `K:` and the key as the last field, before the music. |
+| A space before a tune's `X:` | `X:` at the start of its line. |
+| Anything else the table of symbols does not have: `?` | Only what the table has. |
 
 And for the program itself:
 
 | What you wrote | Write instead |
 | --- | --- |
 | No `%%program-title` | `%%program-title` and the program's name, before the first tune. |
+| `%%program-title` with nothing after it | `%%program-title` and the program's name. |
 | No tune | A tune: `X:`, `T:`, `M:`, `K:` and its music. |
 | Music before an `X:`, or an empty line inside a tune | `X:` and its number at the start of each tune, and no empty line until its end. |
 | An `X:` that is not a whole number | `X:` and a whole number: `X:3`. |
 | The same `X:` number twice | A number of its own for each series. |
 | A tune with no `T:` | `T:` and the series' name, before `K:`. |
 | A tune of rests alone | At least one note. |
-| `%%program-` or `%%series` followed by a word the trainer does not know | `%%program-title`, `%%program-passes`, `%%series bars` or `%%series score`. |
+| `%%program-` followed by a word the trainer does not know | `%%program-title` or `%%program-passes`. |
+| `%%series` with more joined to it: `%%series-kind` | `%%series bars` or `%%series score`. |
+| `%%series` followed by a word the trainer does not know | `%%series bars` or `%%series score`. |
 | A pass the trainer does not know | `listen` or `your-turn`. |
-| `%%program-title` inside a tune, or `%%series` outside one | The title before the first tune; `%%series` after its tune's `X:`. |
+| `%%program-passes` with nothing after it | `listen`, `your-turn` or both after it, or no `%%program-passes`. |
+| `%%program-passes` between two tunes | `%%program-passes` before the first tune, or inside the tune it is for. |
+| `%%program-title` inside a tune or after one | The title before the first tune. |
+| `%%series` outside a tune | `%%series` after its tune's `X:`. |
 
 ## See and hear it first
 
@@ -170,6 +196,32 @@ wrong note or a bar that does not add up shows at once. Paste one tune at a
 time, from its `X:` line to its last bar; the `%%` lines are passed over.
 Then open the whole file in the trainer, which says on which line anything
 it cannot read is.
+
+## The format's version, and checking a file
+
+A program is ABC text, not JSON, so it has no JSON Schema. What checks one
+is the trainer's own reader, which the
+[trainer's repository](https://github.com/darndestdabbler/chromatic-notation-trainer)
+gives as a command. In a clone of it, after `npm install`:
+
+```sh
+npm run check-program -- my-program.abc
+```
+
+It takes a file or a web address. It prints each fault with its line and what
+to write instead, the first in each series, so check again after mending
+them. With no fault it prints what the program holds: its title, its passes,
+and each series with its notes, bars, key and range, to compare with what you
+meant. `--json` after the file prints the same as JSON.
+
+The tables on this page are also published as data, for a program or an AI to
+read: [program-format-1.json](https://notationtrainer.darndestdabbler.org/schemas/program-format-1.json).
+
+The format is at version 1, and a program does not say so in the file. It
+stays 1 while every program written for it still opens and means the same,
+so the trainer may learn to read more, chords among them, within format 1.
+A change that made the trainer refuse such a program, or play it differently,
+would make format 2.
 
 ## Chords
 
