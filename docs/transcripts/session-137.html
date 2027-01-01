@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 137 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 137 transcript</h1>
+<p class="stamp">Rendered 2026-12-25T18:25:11.121Z by dabbler-ai-router 3.48.0 at d024a777af6d3214ee249b8e4ea64b9eb45406cf.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-25T10:04:54.670-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 137: The phone's release build and the stores' text (V16 S3)</h3>
+<p>The session prepares; the operator builds for the stores and submits. It needs no store account, and 1.0.0 does not wait for the stores.</p>
+<ol><li>Register.</li><li>The app's configuration for a release. <code>apps/trainer/app.json</code> gains the iPhone's bundle identifier, <code>org.darndestdabbler.notationtrainer</code> as on Android, and its declaration that it uses no encryption of its own; the icons and the splash image are checked against what each store asks. <code>apps/trainer/eas.json</code> gains a <code>preview</code> profile (an Android package to install directly) and a <code>production</code> one (the stores' builds, the build number raised by EAS). Its check reads the configuration with <code>npx expo config</code>; <code>app-check</code> holds.</li><li>The release build on the operator's Samsung, built on this machine with no account (<code>npx expo run:android --variant release</code>, after the prebuild as Demo 16's *Run it* says): the app starts with no development server and with the network off, an exercise sounds, a program opens from a file, and, with the network on, from a tapped link. What fails is fixed here. The report says what was tried on the phone and by whom; with no phone attached, it says that it was not tried, and the operator tries it before session 139.</li><li><code>docs/store-release.md</code>: the store text (the name, the short and the full description, the keywords, the category, and the guide's <code>privacy.html</code> as the privacy address), the answers to each store's privacy form, the pictures each asks for and where they are, and the operator's steps in order: the Expo, Apple and Google accounts, <code>eas build --profile production</code> for each platform, and <code>eas submit</code> to TestFlight and to Play internal testing. The text claims four instruments and Touch and no more, and no latency figure, none having been measured since Demo 10. Its check is that each address and file it names is there.</li></ol>
+<h2>Work Plan</h2>
+<p>Prepare the phone's release build and the stores' text, with no store account and no submission. apps/trainer/app.json gains the iPhone's bundle identifier org.darndestdabbler.notationtrainer and the declaration that the app uses no encryption of its own; the icons and the splash image are checked against what each store asks; apps/trainer/eas.json gains a preview profile (an Android package to install directly) and a production profile (the stores' builds, the build number raised by EAS). The release build is made on this machine and tried on the operator's attached Samsung: it starts with no development server and the network off, an exercise sounds, a program opens from a file and, with the network on, from a tapped link; what fails is fixed. docs/store-release.md is written: the store text, the answers to each store's privacy form, the pictures each store asks for and where they are, and the operator's steps in order. The text claims four instruments and Touch and no more, and no latency figure.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/39b793336566ef761a4edc5ec18a76c9f2904b54"><code>39b793336566ef761a4edc5ec18a76c9f2904b54</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Release config</td><td><p>In apps/trainer/app.json add ios.bundleIdentifier org.darndestdabbler.notationtrainer and ios.config.usesNonExemptEncryption false. In apps/trainer/eas.json add a preview profile (internal distribution, an Android APK) and a production profile (autoIncrement). Check the icons' and the splash image's sizes and transparency against what the App Store and Google Play ask, and fix what falls short. Read the result with npx expo config and run app-check.</p></td><td><span class="mono">apps/trainer/app.json</span><br><span class="mono">apps/trainer/assets/images/icon.png</span><br><span class="mono">apps/trainer/eas.json</span></td><td>done</td></tr>
+<tr><td>Store release doc</td><td><p>Write docs/store-release.md: the store text (name, short and full description, keywords, category, the guide's privacy.html as the privacy address), the answers to each store's privacy form, the pictures each store asks for and where they are (making those that are missing), and the operator's steps in order (the Expo, Apple and Google accounts, eas build --profile production for each platform, eas submit to TestFlight and to Play internal testing). Claim four instruments and Touch and no more, and no latency figure. Check that every address and file it names is there.</p></td><td><span class="mono">apps/trainer/app.json</span><br><span class="mono">apps/trainer/eas.json</span><br><span class="mono">docs/images/store/large-1-song.png</span><br><span class="mono">docs/images/store/large-2-listen.png</span><br><span class="mono">docs/images/store/large-3-ukulele.png</span><br><span class="mono">docs/images/store/large-4-touch.png</span><br><span class="mono">docs/images/store/large-5-another-notation.png</span><br><span class="mono">docs/images/store/medium-1-song.png</span><br><span class="mono">docs/images/store/medium-2-listen.png</span><br><span class="mono">docs/images/store/medium-3-ukulele.png</span><br><span class="mono">docs/images/store/medium-4-touch.png</span><br><span class="mono">docs/images/store/medium-5-another-notation.png</span><br><span class="mono">docs/images/store/play-feature-graphic.png</span><br><span class="mono">docs/images/store/play-icon.png</span><br><span class="mono">docs/store-release.md</span></td><td>done</td></tr>
+<tr><td>Release on phone</td><td><p>The release variant is built on this machine and installed on the attached Samsung, which is locked. Once the operator unlocks it, try it: it starts with no development server and with the network off, an exercise sounds, a program opens from a file, and with the network on from a tapped link. Fix what fails, with tests for any source changed. Leave the phone's network as it was found. Report what was tried and by whom, and what was not.</p></td><td><span class="mono">docs/guide/settings.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:04:54]</span> <span class="muted">run-started</span> session=137 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[15:04:57]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:07:02]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:07:02]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[15:07:02]</span> <span class="muted">plan-accepted</span> steps=[&quot;release-config&quot;,&quot;release-on-phone&quot;,&quot;store-release-doc&quot;]</div>
+<div class="line"><span class="at">[15:07:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:07:18]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=release-config</div>
+<div class="line"><span class="at">[15:11:45]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:11:45]</span> <span class="muted">answer-taken</span> seq=2 step=release-config status=done notes=app.json has the iOS bundle identifier and the no-encryption declaration, eas.json the preview (APK) and production (autoIncrement) profiles, both read back with npx expo config; icon.png loses its alpha channel, which the App Store refuses, its pixels unchanged; the other icons and the splash image need no change</div>
+<div class="line"><span class="at">[15:11:56]</span> <span class="muted">report-accepted</span> seq=2 step=release-config files=[&quot;apps/trainer/app.json&quot;,&quot;apps/trainer/assets/images/icon.png&quot;,&quot;apps/trainer/eas.json&quot;] notes=app.json has the iOS bundle identifier and the no-encryption declaration, eas.json the preview (APK) and production (autoIncrement) profiles, both read back with npx expo config; icon.png loses its alpha channel, which the App Store refuses, its pixels unchanged; the other icons and the splash image need no change</div>
+<div class="line"><span class="at">[15:11:56]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=release-on-phone</div>
+<div class="line"><span class="at">[17:05:39]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:05:39]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=store-release-doc</div>
+<div class="line"><span class="at">[17:09:26]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:09:26]</span> <span class="muted">answer-taken</span> seq=4 step=store-release-doc status=done notes=docs/store-release.md written with its pictures in docs/images/store/ (iPhone and Play screenshots from the web export, Play's icon and feature graphic); every address answered 200, every file and anchor it names is there, the text is within each store's limits. Also in this step, so the forms are true: app.json turns off the audio library's unused background playback on both platforms and Android's cloud backup, and eas.json names Play's internal track</div>
+<div class="line"><span class="at">[17:09:33]</span> <span class="muted">report-accepted</span> seq=4 step=store-release-doc files=[&quot;apps/trainer/app.json&quot;,&quot;apps/trainer/eas.json&quot;,&quot;docs/images/store/large-1-song.png&quot;,&quot;docs/images/store/large-2-listen.png&quot;,&quot;docs/images/store/large-3-ukulele.png&quot;,&quot;docs/images/store/large-4-touch.png&quot;,&quot;docs/images/store/large-5-another-notation.png&quot;,&quot;docs/images/store/medium-1-song.png&quot;,&quot;docs/images/store/medium-2-listen.png&quot;,&quot;docs/images/store/medium-3-ukulele.png&quot;,&quot;docs/images/store/medium-4-touch.png&quot;,&quot;docs/images/store/medium-5-another-notation.png&quot;,&quot;docs/images/store/play-feature-graphic.png&quot;,&quot;docs/images/store/play-icon.png&quot;,&quot;docs/store-release.md&quot;] notes=docs/store-release.md written with its pictures in docs/images/store/ (iPhone and Play screenshots from the web export, Play's icon and feature graphic); every address answered 200, every file and anchor it names is there, the text is within each store's limits. Also in this step, so the forms are true: app.json turns off the audio library's unused background playback on both platforms and Android's cloud backup, and eas.json names Play's internal track</div>
+<div class="line"><span class="at">[17:09:33]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=release-on-phone</div>
+<div class="line"><span class="at">[18:02:05]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:02:05]</span> <span class="muted">answer-taken</span> seq=5 step=release-on-phone status=done notes=Release variant (arm64) built here with no account, installed on the SM-G975U (Android 9) and tried by the orchestrator over USB: with no development server and Wi-Fi and data off it starts, keeps the progress, plays Frere Jacques (the audio stream running; not yet confirmed by ear by the operator) and opens starter.abc from the file picker; with the network on, octaves.abc opens from a link sent as another app sends it, through Android's Open with. A link tapped on a page inside Chrome is downloaded by Chrome instead, now said in docs/guide/settings.md. Network and progress left as found</div>
+<div class="line"><span class="at">[18:02:07]</span> <span class="muted">report-accepted</span> seq=5 step=release-on-phone files=[&quot;docs/guide/settings.md&quot;] notes=Release variant (arm64) built here with no account, installed on the SM-G975U (Android 9) and tried by the orchestrator over USB: with no development server and Wi-Fi and data off it starts, keeps the progress, plays Frere Jacques (the audio stream running; not yet confirmed by ear by the operator) and opens starter.abc from the file picker; with the network on, octaves.abc opens from a link sent as another app sends it, through Android's Open with. A link tapped on a page inside Chrome is downloaded by Chrome instead, now said in docs/guide/settings.md. Network and progress left as found</div>
+<div class="line"><span class="at">[18:02:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[18:02:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[18:02:09]</span> <span class="muted">job-started</span> name=verification pid=70592 log=.dabbler/runs/s137/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:03:30]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s137/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:03:30]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[18:03:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[18:03:30]</span> <span class="muted">instruction-issued</span> seq=6 kind=rejection reasons=2</div>
+<div class="line"><span class="at">[18:04:08]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[18:04:08]</span> <span class="muted">answer-taken</span> seq=6 round=1 dispositions=2</div>
+<div class="line"><span class="at">[18:04:08]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[0,1] reject=[] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[18:04:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[18:04:08]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[18:05:06]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[18:05:06]</span> <span class="muted">answer-taken</span> seq=7 step=fix-round-1 status=done notes=docs/store-release.md now records what was tried on the Samsung, by whom, with what result, and what is left for the operator before session 139 (the phone was unlocked after the plan's amendment, and the tries were made); Google Play has its own five screenshots at 1080x1920 (9:16). Play's page, read today, allows 2.3 to 1, and asks 9:16 of a featured app</div>
+<div class="line"><span class="at">[18:05:09]</span> <span class="muted">report-accepted</span> seq=7 step=fix-round-1 files=[&quot;docs/images/store/play-1-song.png&quot;,&quot;docs/images/store/play-2-listen.png&quot;,&quot;docs/images/store/play-3-ukulele.png&quot;,&quot;docs/images/store/play-4-touch.png&quot;,&quot;docs/images/store/play-5-another-notation.png&quot;,&quot;docs/store-release.md&quot;] notes=docs/store-release.md now records what was tried on the Samsung, by whom, with what result, and what is left for the operator before session 139 (the phone was unlocked after the plan's amendment, and the tries were made); Google Play has its own five screenshots at 1080x1920 (9:16). Play's page, read today, allows 2.3 to 1, and asks 9:16 of a featured app</div>
+<div class="line"><span class="at">[18:05:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[18:05:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[18:05:11]</span> <span class="muted">job-started</span> name=verification pid=57872 log=.dabbler/runs/s137/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:06:53]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:06:53]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[18:06:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[18:07:00]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[18:07:01]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=29664 log=.dabbler/runs/s137/driver/jobs/run-of-record-core-unit.log usual=0:20</div>
+<div class="line"><span class="at">[18:07:27]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:07:28]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[18:07:29]</span> <span class="muted">job-started</span> name=run of record: app-check pid=52660 log=.dabbler/runs/s137/driver/jobs/run-of-record-app-check.log usual=1:54</div>
+<div class="line"><span class="at">[18:09:18]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:09:19]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[18:09:20]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=12676 log=.dabbler/runs/s137/driver/jobs/run-of-record-app-web-uat.log usual=0:49</div>
+<div class="line"><span class="at">[18:10:20]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="bad">1</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[18:10:20]</span> <span class="muted">tests-failed</span> command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[18:10:20]</span> <span class="muted">instruction-issued</span> seq=8 kind=step step=fix-run-of-record</div>
+<div class="line"><span class="at">[18:11:32]</span> <span class="muted">run-resumed</span> session=137 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[18:11:32]</span> <span class="muted">answer-taken</span> seq=8 step=fix-run-of-record status=done notes=The opening test counted the sounds once, after networkidle, which a busy machine reaches between two of them (8 of 21 in the failed run; 8 passes of 8 alone): it now polls for all 21, each a 200. docs/store-release.md records that the operator opened octaves.abc from its link on the phone</div>
+<div class="line"><span class="at">[18:11:34]</span> <span class="muted">report-accepted</span> seq=8 step=fix-run-of-record files=[&quot;apps/trainer/web-uat/opening.spec.ts&quot;,&quot;docs/store-release.md&quot;] notes=The opening test counted the sounds once, after networkidle, which a busy machine reaches between two of them (8 of 21 in the failed run; 8 passes of 8 alone): it now polls for all 21, each a 200. docs/store-release.md records that the operator opened octaves.abc from its link on the phone</div>
+<div class="line"><span class="at">[18:11:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[18:11:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[18:11:36]</span> <span class="muted">job-started</span> name=verification pid=49068 log=.dabbler/runs/s137/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:12:49]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:12:49]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[18:12:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[18:12:51]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[18:12:52]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=45280 log=.dabbler/runs/s137/driver/jobs/run-of-record-core-unit.log usual=0:20</div>
+<div class="line"><span class="at">[18:13:14]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[18:13:15]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[18:13:16]</span> <span class="muted">job-started</span> name=run of record: app-check pid=42576 log=.dabbler/runs/s137/driver/jobs/run-of-record-app-check.log usual=1:54</div>
+<div class="line"><span class="at">[18:14:40]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[18:14:42]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[18:14:43]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=50096 log=.dabbler/runs/s137/driver/jobs/run-of-record-app-web-uat.log usual=0:49</div>
+<div class="line"><span class="at">[18:15:18]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[18:15:20]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[18:15:22]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=55068 log=.dabbler/runs/s137/driver/jobs/run-of-record-core-oracle.log usual=9:09</div>
+<div class="line"><span class="at">[18:23:03]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[18:23:05]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[18:23:06]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=39624 log=.dabbler/runs/s137/driver/jobs/run-of-record-packs-build.log usual=0:12</div>
+<div class="line"><span class="at">[18:23:39]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[18:23:40]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs tools/build-guide.test.mjs</div>
+<div class="line"><span class="at">[18:23:41]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=58812 log=.dabbler/runs/s137/driver/jobs/run-of-record-tools-unit.log usual=0:03</div>
+<div class="line"><span class="at">[18:23:51]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[18:23:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[18:24:04]</span> <span class="muted">committing</span> subject=Session 137: The phone's release build and the stores' text (V16 S3)</div>
+<div class="line"><span class="at">[18:24:08]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[18:24:17]</span> <span class="muted">landed</span> commit=39b793336566ef761a4edc5ec18a76c9f2904b54</div>
+<div class="line"><span class="at">[18:24:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[18:24:19]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[18:24:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[18:24:23]</span> <span class="muted">job-started</span> name=close pid=27748 log=.dabbler/runs/s137/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:25:11]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s137/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:25:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[18:25:11]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details open><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>The required release-on-phone verification and report are missing.**</td><td>fixed — docs/store-release.md now records what was tried on the Samsung, by whom, with what result, and what is left for the operator before session 139 (the phone was unlocked after the plan's amendment, and the tries were made); Google Play has its own five screenshots at 1080x1920 (9:16). Play's page, read today, allows 2.3 to 1, and asks 9:16 of a featured app — (docs/images/store/play-1-song.png, docs/images/store/play-2-listen.png, docs/images/store/play-3-ukulele.png, docs/images/store/play-4-touch.png, docs/images/store/play-5-another-notation.png, docs/store-release.md)</td></tr>
+<tr><td>1</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>The Play Store screenshots violate Play’s required aspect ratio.**</td><td>fixed — docs/store-release.md now records what was tried on the Samsung, by whom, with what result, and what is left for the operator before session 139 (the phone was unlocked after the plan's amendment, and the tries were made); Google Play has its own five screenshots at 1080x1920 (9:16). Play's page, read today, allows 2.3 to 1, and asks 9:16 of a featured app — (docs/images/store/play-1-song.png, docs/images/store/play-2-listen.png, docs/images/store/play-3-ukulele.png, docs/images/store/play-4-touch.png, docs/images/store/play-5-another-notation.png, docs/store-release.md)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+<tr><td>3</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>19s</td><td></td><td></td><td></td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>104s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="bad">failed</span></td><td>55s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>18s</td><td>454</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>82s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>29s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>455s</td><td>2569</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>28s</td><td>29</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>5s</td><td>12</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs tools/build-guide.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

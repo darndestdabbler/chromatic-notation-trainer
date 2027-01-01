@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 135 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 135 transcript</h1>
+<p class="stamp">Rendered 2026-12-25T13:30:46.852Z by dabbler-ai-router 3.48.0 at 384daa289f71d1ba0bdbf2e3f3cc43a78a84ef14.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-25T07:59:33.249-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 135: The web export and its suite (V16 S1)</h3>
+<p>Demo 16's form came back blank (session 132), so V16 is the release's work alone. It follows sessions 133 and 134, whose nine packs and *Stem* switch it tests and the guide describes; if Demo 16's form is filled in later, what it asks is an inserted session before the release. This session publishes nothing: the web build goes to the site in session 138.</p>
+<ol><li>Register.</li><li>The web export. <code>npm run export -w apps/trainer</code> runs <code>npx expo export --platform web</code> into <code>apps/trainer/dist/</code>, ignored by git. The exported pages carry a title and a description. Whatever the export shows that <code>npm run web</code> does not (a sound or a pack that does not load, a page that does not open by its own address) is fixed here and named in the report.</li><li>The suite <code>app-web-uat</code>: Playwright, a development dependency of <code>apps/trainer</code>, on Chromium, over the exported files, served locally as GitHub Pages serves them (<code>/about</code> is <code>about.html</code>), with no request leaving the machine: a pack or a program asked of the trainer's site is answered from <code>packages/packs/built/</code> and <code>site/programs/</code>. Its files are <code>apps/trainer/web-uat/*.spec.ts</code>, which <code>app-check</code>'s jest is told to pass over. <code>npm run uat -w apps/trainer</code> exports first and then runs them, so no test starts a build, with a time limit per test and for the whole run; <code>dabbler.yaml</code> declares it as a suite covering <code>apps/trainer/</code> and <code>packages/core/src/</code>, and <code>README.md</code> says how to run it, the browser's one-time install included. The flows, in a phone-sized window: the app opens with no error on the console; a pack chosen, and one loaded by its URL; each instrument chosen; an exercise played through Listen and Your turn, then *Got it*; a song opened and its key changed; a teacher's program opened from its link and from a file, and one with a chord in it refused in words; the settings and the progress still there after a reload. The step is proved by <code>app-web-uat</code> and <code>app-check</code>.</li></ol>
+<h2>Work Plan</h2>
+<p>Make the trainer's static web export (<code>npm run export -w apps/trainer</code>, into the git-ignored apps/trainer/dist/), with a title and a description on its pages, and fix whatever the export shows that <code>npm run web</code> does not. Add the suite <code>app-web-uat</code>: Playwright on Chromium over the exported files, served locally as GitHub Pages serves them, with no request leaving the machine, covering in a phone-sized window the opening, the packs, the instruments, the practice loop, a song and its key, a teacher's program from a link and a file and a refused one, and what is kept over a reload. Declare the suite in dabbler.yaml and describe it in README.md. Nothing is published.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/258a82d31c9d4f428f706f8985bc90a7d568145f"><code>258a82d31c9d4f428f706f8985bc90a7d568145f</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Web export</td><td><p>Add the <code>export</code> script to apps/trainer, running <code>npx expo export --platform web</code> into apps/trainer/dist/ (already git-ignored). Give the exported pages a title and a description. Serve the export, open each page by its own address, load the packs and the sounds, and fix whatever fails there and not under <code>npm run web</code>, naming each in the report.</p></td><td><span class="mono">apps/trainer/package.json</span><br><span class="mono">apps/trainer/playwright.config.ts</span><br><span class="mono">apps/trainer/src/app/+html.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/web-uat/opening.spec.ts</span><br><span class="mono">apps/trainer/web-uat/serve.mjs</span><br><span class="mono">apps/trainer/web-uat/trainer.ts</span><br><span class="mono">package-lock.json</span></td><td>done</td></tr>
+<tr><td>Uat harness</td><td><p>Add Playwright as a development dependency of apps/trainer, its configuration (Chromium, a phone-sized window, a time limit per test and for the whole run), a small local server of dist/ that answers as GitHub Pages does (/about is about.html), and a shared fixture that answers the trainer's site from packages/packs/built/ and site/programs/, and lets no request leave the machine. Tell app-check's jest to pass over apps/trainer/web-uat/. Add <code>npm run uat -w apps/trainer</code>, which exports and then runs the specs. Prove it with the first spec: the app opens with no error on the console, and each page opens by its own address.</p></td><td></td><td>done</td></tr>
+<tr><td>Uat packs instruments</td><td><p>Write the specs for the notations and the instruments: a pack chosen, a pack loaded by its URL, and each instrument chosen.</p></td><td><span class="mono">apps/trainer/web-uat/instruments.spec.ts</span><br><span class="mono">apps/trainer/web-uat/packs.spec.ts</span><br><span class="mono">apps/trainer/web-uat/trainer.ts</span></td><td>done</td></tr>
+<tr><td>Uat practice song</td><td><p>Write the specs for practice: an exercise played through Listen and Your turn, then Got it; and a song opened and its key changed.</p></td><td><span class="mono">apps/trainer/web-uat/practice.spec.ts</span><br><span class="mono">apps/trainer/web-uat/trainer.ts</span></td><td>done</td></tr>
+<tr><td>Uat programs reload</td><td><p>Write the specs for a teacher's program opened from its link and from a file, one with a chord in it refused in words, and the settings and the progress still there after a reload.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/web-uat/programs.spec.ts</span><br><span class="mono">apps/trainer/web-uat/reload.spec.ts</span></td><td>done</td></tr>
+<tr><td>Suite and readme</td><td><p>Declare app-web-uat in dabbler.yaml, covering apps/trainer/ and packages/core/src/, with its line in the comment above the suites. Say in README.md how to export and how to run the suite, the browser's one-time install included. Run <code>npm run uat -w apps/trainer</code> and <code>npm run check -w apps/trainer</code> whole.</p></td><td><span class="mono">README.md</span><br><span class="mono">dabbler.yaml</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[12:59:33]</span> <span class="muted">run-started</span> session=135 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[12:59:33]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[13:00:05]</span> <span class="muted">run-resumed</span> session=135 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[13:00:05]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[13:00:05]</span> <span class="muted">plan-accepted</span> steps=[&quot;web-export&quot;,&quot;uat-harness&quot;,&quot;uat-packs-instruments&quot;,&quot;uat-practice-song&quot;,&quot;uat-programs-reload&quot;,&quot;suite-and-readme&quot;]</div>
+<div class="line"><span class="at">[13:00:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[13:00:10]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=web-export</div>
+<div class="line"><span class="at">[13:10:12]</span> <span class="muted">run-resumed</span> session=135 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:10:12]</span> <span class="muted">answer-taken</span> seq=2 step=web-export status=done notes=npm run export added; +html.tsx gives every page the title and a description. One fault shown by the export and not by npm run web, fixed in index.tsx: the practice screen was drawn ahead for a window 0 across and stayed squashed in the browser (negative svg sizes on the console), so it is now drawn only once there is a window. All pages open by their own address and all 21 opening samples load. The browser harness of the next step was begun here to check this.</div>
+<div class="line"><span class="at">[13:10:14]</span> <span class="muted">report-accepted</span> seq=2 step=web-export files=[&quot;apps/trainer/package.json&quot;,&quot;apps/trainer/playwright.config.ts&quot;,&quot;apps/trainer/src/app/+html.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/web-uat/opening.spec.ts&quot;,&quot;apps/trainer/web-uat/serve.mjs&quot;,&quot;apps/trainer/web-uat/trainer.ts&quot;,&quot;package-lock.json&quot;] notes=npm run export added; +html.tsx gives every page the title and a description. One fault shown by the export and not by npm run web, fixed in index.tsx: the practice screen was drawn ahead for a window 0 across and stayed squashed in the browser (negative svg sizes on the console), so it is now drawn only once there is a window. All pages open by their own address and all 21 opening samples load. The browser harness of the next step was begun here to check this.</div>
+<div class="line"><span class="at">[13:10:14]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=uat-harness</div>
+<div class="line"><span class="at">[13:11:01]</span> <span class="muted">run-resumed</span> session=135 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:11:01]</span> <span class="muted">answer-taken</span> seq=3 step=uat-harness status=done notes=Playwright 1.60, its configuration, the local server, the network-tight fixture and the first spec; most of it landed with the step before. npm run uat exports and passes 5 of 5; jest passes over web-uat/.</div>
+<div class="line"><span class="at">[13:11:02]</span> <span class="muted">report-accepted</span> seq=3 step=uat-harness files=[] notes=Playwright 1.60, its configuration, the local server, the network-tight fixture and the first spec; most of it landed with the step before. npm run uat exports and passes 5 of 5; jest passes over web-uat/.</div>
+<div class="line"><span class="at">[13:11:02]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=uat-packs-instruments</div>
+<div class="line"><span class="at">[13:12:04]</span> <span class="muted">run-resumed</span> session=135 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:12:04]</span> <span class="muted">answer-taken</span> seq=4 step=uat-packs-instruments status=done notes=Six browser tests: a bundled pack chosen, a pack loaded by its URL (and a missing one refused, the pack in use staying), and Mandolin, Ukulele, Recorder and Touch each chosen and the Piano again.</div>
+<div class="line"><span class="at">[13:12:08]</span> <span class="muted">report-accepted</span> seq=4 step=uat-packs-instruments files=[&quot;apps/trainer/web-uat/instruments.spec.ts&quot;,&quot;apps/trainer/web-uat/packs.spec.ts&quot;,&quot;apps/trainer/web-uat/trainer.ts&quot;] notes=Six browser tests: a bundled pack chosen, a pack loaded by its URL (and a missing one refused, the pack in use staying), and Mandolin, Ukulele, Recorder and Touch each chosen and the Piano again.</div>
+<div class="line"><span class="at">[13:12:08]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=uat-practice-song</div>
+<div class="line"><span class="at">[13:14:04]</span> <span class="muted">run-resumed</span> session=135 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:14:04]</span> <span class="muted">answer-taken</span> seq=5 step=uat-practice-song status=done notes=An exercise played through Listen (its notes counted as they start, its head and key marked) and Your turn (silent, no key marked), then Got it and its check in Progress; a song opened and its key changed. Each passed three times over.</div>
+<div class="line"><span class="at">[13:14:08]</span> <span class="muted">report-accepted</span> seq=5 step=uat-practice-song files=[&quot;apps/trainer/web-uat/practice.spec.ts&quot;,&quot;apps/trainer/web-uat/trainer.ts&quot;] notes=An exercise played through Listen (its notes counted as they start, its head and key marked) and Your turn (silent, no key marked), then Got it and its check in Progress; a song opened and its key changed. Each passed three times over.</div>
+<div class="line"><span class="at">[13:14:08]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=uat-programs-reload</div>
+<div class="line"><span class="at">[13:18:20]</span> <span class="muted">run-resumed</span> session=135 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:18:20]</span> <span class="muted">answer-taken</span> seq=6 step=uat-programs-reload status=done notes=A program opened from its link and from a file, one with a chord refused in words, and the settings, the pack, the progress and the program kept over a reload. The reload test found a fault older than this session, on every platform by the code: the screen opened on series 1's scale card before the kept place was read back and left it there, and its Start series 1 overwrote the kept place; fixed in index.tsx with a test in index.test.tsx. All 17 browser tests and index.test.tsx's 280 pass.</div>
+<div class="line"><span class="at">[13:18:23]</span> <span class="muted">report-accepted</span> seq=6 step=uat-programs-reload files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/web-uat/programs.spec.ts&quot;,&quot;apps/trainer/web-uat/reload.spec.ts&quot;] notes=A program opened from its link and from a file, one with a chord refused in words, and the settings, the pack, the progress and the program kept over a reload. The reload test found a fault older than this session, on every platform by the code: the screen opened on series 1's scale card before the kept place was read back and left it there, and its Start series 1 overwrote the kept place; fixed in index.tsx with a test in index.test.tsx. All 17 browser tests and index.test.tsx's 280 pass.</div>
+<div class="line"><span class="at">[13:18:23]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=suite-and-readme</div>
+<div class="line"><span class="at">[13:20:32]</span> <span class="muted">run-resumed</span> session=135 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:20:32]</span> <span class="muted">answer-taken</span> seq=7 step=suite-and-readme status=done notes=app-web-uat declared in dabbler.yaml and described in README.md with the browser's install and the export. Whole runs: npm run uat 17 of 17 in 29 s; the two halves of npm run check, tsc clean and jest 595 of 595, run side by side.</div>
+<div class="line"><span class="at">[13:20:33]</span> <span class="muted">report-accepted</span> seq=7 step=suite-and-readme files=[&quot;README.md&quot;,&quot;dabbler.yaml&quot;] notes=app-web-uat declared in dabbler.yaml and described in README.md with the browser's install and the export. Whole runs: npm run uat 17 of 17 in 29 s; the two halves of npm run check, tsc clean and jest 595 of 595, run side by side.</div>
+<div class="line"><span class="at">[13:20:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[13:20:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[13:20:36]</span> <span class="muted">job-started</span> name=verification pid=53784 log=.dabbler/runs/s135/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[13:22:04]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[13:22:04]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[13:22:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[13:22:07]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[13:22:07]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=48800 log=.dabbler/runs/s135/driver/jobs/run-of-record-core-unit.log usual=0:29</div>
+<div class="line"><span class="at">[13:22:27]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[13:22:28]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[13:22:29]</span> <span class="muted">job-started</span> name=run of record: app-check pid=24760 log=.dabbler/runs/s135/driver/jobs/run-of-record-app-check.log usual=1:54</div>
+<div class="line"><span class="at">[13:23:55]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[13:23:55]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[13:23:56]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=2532 log=.dabbler/runs/s135/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[13:24:28]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[13:24:30]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[13:24:30]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=57852 log=.dabbler/runs/s135/driver/jobs/run-of-record-core-oracle.log usual=9:59</div>
+<div class="line"><span class="at">[13:29:51]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[13:29:53]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[13:29:54]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=64856 log=.dabbler/runs/s135/driver/jobs/run-of-record-packs-build.log usual=0:25</div>
+<div class="line"><span class="at">[13:30:07]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[13:30:08]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[13:30:09]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=44832 log=.dabbler/runs/s135/driver/jobs/run-of-record-tools-unit.log usual=0:07</div>
+<div class="line"><span class="at">[13:30:14]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[13:30:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[13:30:18]</span> <span class="muted">committing</span> subject=Session 135: The web export and its suite (V16 S1)</div>
+<div class="line"><span class="at">[13:30:21]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[13:30:25]</span> <span class="muted">landed</span> commit=258a82d31c9d4f428f706f8985bc90a7d568145f</div>
+<div class="line"><span class="at">[13:30:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[13:30:26]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[13:30:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[13:30:27]</span> <span class="muted">job-started</span> name=close pid=51268 log=.dabbler/runs/s135/driver/jobs/close.log</div>
+<div class="line"><span class="at">[13:30:46]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s135/driver/jobs/close.log</div>
+<div class="line"><span class="at">[13:30:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[13:30:46]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>16s</td><td>454</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>84s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>29s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>317s</td><td>2569</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>11s</td><td>29</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

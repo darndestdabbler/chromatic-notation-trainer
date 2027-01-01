@@ -1,0 +1,57 @@
+% A first term, as a teacher might write one: Bars series to learn the
+% notes and lengths, each followed by a song that uses them, as a Score.
+% Every group is heard once and played twice, and the songs are heard twice.
+%%program-title First term
+%%program-passes listen your-turn your-turn
+
+X:1
+T:Middle C and its neighbours
+%%series bars
+M:4/4
+L:1/4
+K:C
+C D C D | E D C2 | C E D C | C4 |]
+
+X:2
+T:Up to G
+%%series bars
+M:4/4
+L:1/4
+K:C
+C D E F | G2 G2 | G F E D | C4 |]
+
+X:3
+T:Mary Had a Little Lamb
+%%series score
+%%program-passes listen listen your-turn
+M:4/4
+L:1/4
+K:C
+E D C D | E E E2 | D D D2 | E G G2 |
+E D C D | E E E E | D D E D | C4 |]
+
+X:4
+T:Down to G below
+%%series bars
+M:4/4
+L:1/4
+K:C
+C B, A, G, | G,2 C2 | E D C B, | C4 |]
+
+X:5
+T:Eighths
+%%series bars
+M:4/4
+L:1/8
+K:C
+C2 D2 E2 F2 | G A G F E2 C2 | G A G F E2 C2 | C8 |]
+
+X:6
+T:Frère Jacques
+%%series score
+%%program-passes listen listen your-turn
+M:4/4
+L:1/4
+K:C
+C D E C | C D E C | E F G2 | E F G2 |
+G/A/G/F/ E C | G/A/G/F/ E C | C G, C2 | C G, C2 |]
