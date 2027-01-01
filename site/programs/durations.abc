@@ -1,0 +1,71 @@
+% Durations: Bars series whose lengths change within a bar.
+%
+% L: is the unit note, the length of a letter written alone. A number after
+% a note multiplies it and / divides it: under L:1/4, C2 is a half note, C/
+% (or C/2) an eighth, C// (or C/4) a sixteenth, C3/2 a dotted quarter and
+% C7/4 a double-dotted quarter. z is a rest, and - ties a note to the next.
+%%program-title Durations
+
+X:1
+T:Quarters, eighths, sixteenths
+%%series bars
+M:4/4
+L:1/4
+K:C
+C D E F | C/ D/ E/ F/ G/ F/ E/ D/ | C// D// E// F// G/4 F/4 E/4 D/4 C/ D/ E | C D/ E/ F// G// A/ c | c4 |]
+
+X:2
+T:A dotted quarter and its eighth
+%%series bars
+M:4/4
+L:1/4
+K:C
+C3/2 D/ E2 | G3/2 F/ E D | C4 |]
+
+X:3
+T:A double dot
+%%series bars
+M:4/4
+L:1/4
+K:C
+C7/4 D// E2 | G7/2 A/ | G4 |]
+
+X:4
+T:A half against quarters
+%%series bars
+M:4/4
+L:1/4
+K:C
+C2 E G | c2 G E | D E F2 | C4 |]
+
+X:5
+T:One bar under L:1/4
+%%series bars
+M:4/4
+L:1/4
+K:C
+C D/ E/ F3/2 G/ | c4 |]
+
+X:6
+T:The same bar under L:1/8
+%%series bars
+M:4/4
+L:1/8
+K:C
+C2 D E F3 G | c8 |]
+
+X:7
+T:Rests
+%%series bars
+M:4/4
+L:1/4
+K:C
+C z E z | z2 G2 | C/ z/ E/ z/ G z | c4 |]
+
+X:8
+T:Ties inside a bar and across a bar line
+%%series bars
+M:4/4
+L:1/4
+K:C
+C2- C D | E2 F2- | F G A B | c4 |]
