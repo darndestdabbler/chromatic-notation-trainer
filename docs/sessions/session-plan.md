@@ -4654,7 +4654,54 @@ site serves, and it calls for no release: the README is read on GitHub.
    and that the README no longer names `trainer.png` or the piano in the
    picture's alt text and caption.
 
-### Used by hand or by an AI, and open to contributors: what sessions 141 to 146 are for
+### Session 141: The oracle suite, faster and only when code changes (from the operator's consultation)
+
+From the operator's consultation of 2027-01-01. Session 140 changed the
+README and a picture, and waited 29 minutes for `core-oracle`, which
+usually takes about seven and a half. The suite engraves one phrase at a
+time, and for each it starts three programs in turn: LilyPond to ask its
+version, LilyPond to engrave, and Python to harvest. The operator's rule is
+that the one run that must be whole is the run before a release. This
+session keeps every comparison, makes the suite faster, and leaves it out of
+a session that changes no code. No release.
+
+1. Register.
+2. **The version asked once.** `packages/core/oracle/oracle.test.ts` checks
+   each LilyPond's version once in a run, not once an engraving. A missing
+   or wrong version still fails every test that needs it, in the same words.
+3. **Several engravings at a time.** `tools/oracle.mjs` runs its programs
+   without blocking (`execFile` in place of `execFileSync`), and the tests
+   take their engravings from one small pool, each in its own temporary
+   folder as now. The pool is half the machine's processors, at least one
+   and at most eight, so that the computer stays usable. A program's time
+   limit starts when the program starts, and no test fails for the time it
+   waited its turn. `node tools/oracle.mjs <music.ly>` prints what it
+   prints now. The check is that the tests' names and number are the same
+   before and after and all pass, and that a place made wrong on purpose
+   still fails, then is put back. The suite is timed before and after, one
+   after the other on the same machine, and both times are reported.
+4. **Only when code changes.** In `dabbler.yaml`, `core-oracle` declares
+   `select` and `test_name`, and `testing.selection.smoke` names
+   `packages/core/oracle/oracle.test.ts`, so that the framework (4.2.1)
+   runs the oracle when a `.ts` or `.mjs` source file changes and none of
+   it when only documents and pictures do. The framework still runs the
+   suite whole before a release, and whole where its last whole run was
+   short. The file's comment says so, and says what does not start the
+   oracle before a release: a change to a program in `site/programs/` or to
+   a fixture alone. The check asks the framework's own selection, or reads
+   its code where no command shows it, for three changes: `README.md`
+   alone selects nothing, `packages/core/src/notation/scene.ts` selects the
+   oracle, and `tools/oracle.mjs` selects it. If the framework cannot be
+   set so, report the step blocked and say why.
+
+Non-goals: no phrase, pack, LilyPond version or tolerance is dropped or
+loosened; no result is kept from one run to the next; no other suite's
+settings change, since each of them is usually done in under two minutes;
+no change to the framework, which the operator is changing separately.
+
+Tests: suite `core-oracle` itself.
+
+### Used by hand or by an AI, and open to contributors: what sessions 142 to 147 are for
 
 From the operator's consultation of 2027-01-01, with a survey of the four
 repositories. The operator wants each of the four tools usable in two
@@ -4682,19 +4729,19 @@ What the survey found here:
 Proposed as **1.1.0**, a minor version: commands, an opened file and
 documents are added, and every pack and program loads as it did. The
 toolkit's sessions 19–22, the Configurator's 116–123 and the engine's
-59–62 are the same work in those repositories. Sessions 141, 142 and 144
-wait for nothing. **Session 143 waits for the toolkit's 1.3.0, the
+59–62 are the same work in those repositories. Sessions 142, 143 and 145
+wait for nothing. **Session 144 waits for the toolkit's 1.3.0, the
 Configurator's 1.7.0 and the engine's 1.15.0**, because it names their
 addresses and checks that each answers.
 
-### Session 141: Commands that check a program and make a pack, and the schemas (from the operator's consultation)
+### Session 142: Commands that check a program and make a pack, and the schemas (from the operator's consultation)
 
 An AI asked for a learning program writes an ABC file; a person or an AI
 with a notation has the Configurator's two files. Each needs to know
 before opening the app whether the file is right, and the second needs
 the pack's folder made. The rules exist in the core; this session gives
 them commands and publishes what they check against. No release: session
-146 publishes.
+147 publishes.
 
 1. Register.
 2. **`npm run check-program -- <file.abc or address>`**
@@ -4721,7 +4768,7 @@ them commands and publishes what they check against. No release: session
    writes the `manifest.json` the loader reads (`packVersion`,
    `configSchema`, `config`, `lilypondInclude` and the rest), runs step
    3's check on the folder, and says how to load it: served from a site,
-   or opened as a file once session 142 lands. `packages/packs/build.mjs`
+   or opened as a file once session 143 lands. `packages/packs/build.mjs`
    writes its manifests through the same function, and the nine built
    packs come out byte for byte as they are.
 5. **The manifest's schema**, JSON Schema 2020-12,
@@ -4757,12 +4804,12 @@ Tests: `tools/check-program.test.mjs`, `tools/check-pack.test.mjs` and
 is in `packages/core/test/` (suite `core-unit`); `packs-build` holds the
 nine packs unchanged.
 
-### Session 142: A notation opened from a file (from the operator's consultation)
+### Session 143: A notation opened from a file (from the operator's consultation)
 
 A person who has designed a notation in the Configurator has its saved
 config on the computer or the phone, and the trainer asks for a web
 address. Programs already open from a file (`programStore.ts`,
-`openFile`); a notation should too. No release: session 146 publishes.
+`openFile`); a notation should too. No release: session 147 publishes.
 
 1. Register.
 2. **A mock-up first**, for the operator to approve before anything is
@@ -4792,7 +4839,7 @@ Tests: the store's and the screen's tests in `app-check`; a case in
 series with it, restarts and finds it there, and one that opens a bad
 file and reads the error; `core-unit` for anything the core gains.
 
-### Session 143: From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation)
+### Session 144: From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation)
 
 Each repository says what its own tool does. Nothing takes a person, or
 an AI, through the four in order. The trainer's site already carries the
@@ -4852,7 +4899,7 @@ Tests: `tools-unit` (the guide's pages and links, `llms.txt` in the
 assembled site, the worked example's files each passing the command
 that checks it).
 
-### Session 144: Contributing, CI, and a word for a visiting AI (from the operator's consultation)
+### Session 145: Contributing, CI, and a word for a visiting AI (from the operator's consultation)
 
 Nothing tells a person how to contribute, that Dabbler is not needed to
 do so, or that the code may be cloned and taken elsewhere; no test runs
@@ -4907,7 +4954,7 @@ need LilyPond, the companions' checkouts and a browser.
 Tests: a test in `tools-unit` compares the workflow's commands with
 `dabbler.yaml`'s and follows every link in the README and the new files.
 
-### Session 145: The changelog and version 1.1.0 (from the operator's consultation)
+### Session 146: The changelog and version 1.1.0 (from the operator's consultation)
 
 1.1.0 is the three commands, the schemas, a notation opened from a file,
 the two guide pages and the community files. Proposed as 1.1.0, a minor
@@ -4927,7 +4974,7 @@ Non-goals: no feature work.
 
 Tests: every suite, whole, as before a release.
 
-### Session 146: Release 1.1.0 (release: 1.1.0)
+### Session 147: Release 1.1.0 (release: 1.1.0)
 
 **After it:** the operator opens
 `https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
