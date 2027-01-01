@@ -4701,7 +4701,7 @@ no change to the framework, which the operator is changing separately.
 
 Tests: suite `core-oracle` itself.
 
-### Used by hand or by an AI, and open to contributors: what sessions 142 to 151 are for
+### Used by hand or by an AI, and open to contributors: what sessions 142 to 152 are for
 
 From the operator's consultation of 2027-01-01, with a survey of the four
 repositories. The operator wants each of the four tools usable in two
@@ -4741,7 +4741,7 @@ with a notation has the Configurator's two files. Each needs to know
 before opening the app whether the file is right, and the second needs
 the pack's folder made. The rules exist in the core; this session gives
 them commands and publishes what they check against. No release: session
-151 publishes.
+152 publishes.
 
 1. Register.
 2. **`npm run check-program -- <file.abc or address>`**
@@ -4809,7 +4809,7 @@ nine packs unchanged.
 A person who has designed a notation in the Configurator has its saved
 config on the computer or the phone, and the trainer asks for a web
 address. Programs already open from a file (`programStore.ts`,
-`openFile`); a notation should too. No release: session 151 publishes.
+`openFile`); a notation should too. No release: session 152 publishes.
 
 1. Register.
 2. **A mock-up first**, for the operator to approve before anything is
@@ -5061,7 +5061,7 @@ NaN, and `noteCombAt` gives the first hexagon, F#3. Reproduced in
 Chromium on the web export with touches sent to three hexagons; with the
 two fields supplied, each pressed its own. In the same export a mouse
 pressed nothing: the comb listens for fingers alone. `app-web-uat` chose
-Touch and pressed no hexagon, so it saw neither. No release: session 151
+Touch and pressed no hexagon, so it saw neither. No release: session 152
 publishes.
 
 1. Register.
@@ -5095,8 +5095,8 @@ Touch on the iPhone: *Strike*, *Pluck* and *Strum*.
 
 ### Session 148: Ovals first, the stem at the side, and the pack screen (from the operator's consultation)
 
-Inserted before the changelog and the release, which with session 149
-after it become 150 and 151.
+Inserted before the changelog and the release, which with sessions 149
+and 150 after it become 151 and 152.
 The operator, 2027-01-01, looking at the settings for notation packs:
 
 - The pack chosen is not shown blue, as every other setting chosen is.
@@ -5119,7 +5119,7 @@ wants at 45°. It takes the 30° head at 4.25 semitones tall, 6.00 wide,
 as the mock-ups of 2026-12-21 had it; the 45° head, as wide as it is
 tall, is Oval-4-369's. The change is the Configurator's, in its
 `oval-4-48` notation, and reaches the trainer's packs with a release of
-it, in a session yet to be planned. No release: session 151 publishes.
+it, in session 150. No release: session 152 publishes.
 
 1. Register.
 2. **The order and the start.** The nine are listed Oval-4-369,
@@ -5193,7 +5193,7 @@ alike: Oval-4-48 loses 26 pixels, the whole clef; Oval-3-48 11;
 Oval-3-369 and Heart-4-369 7; Oval-4-369 4; Kite 4-369 2; Oval-2-3579,
 Oval-3-3579 and Para-3-3579 none. In a window 1280 wide none is cut. A
 series' bars are not on the tape, and show the clef whole. No release:
-session 151 publishes.
+session 152 publishes.
 
 1. Register.
 2. **The playhead no nearer the left than the clef and key signature
@@ -5226,13 +5226,81 @@ this fails on the code as it stands.
 *Mary Had a Little Lamb* and *Ode to Joy* in Oval-4-48 and Oval-3-48 on
 the phone.
 
-### Session 150: The changelog and version 1.1.0 (from the operator's consultation)
+### Session 150: Oval-4-48's 45° heads, and a song from the window's left edge (from the operator's consultation)
+
+Inserted before the changelog and the release, which become 151 and 152.
+The operator, 2027-01-01, after session 149:
+
+- Oval-4-48 still has its old heads: 30° ovals 4.25 semitones tall and
+  6.00 wide. The 45° heads, 4.25 wide, are in the Configurator's 1.7.2,
+  released the same day; the trainer's packs are built from its 1.5.0.
+- A song has a little margin on the left that it does not need. Without
+  it, and with the narrower heads, more of the next bar is seen.
+
+Measured on the web build, *Mary Had a Little Lamb* at rest in C: in a
+window 390 wide the staff starts 12 to 16 pixels from the left of the
+window, by the pack; on a window 844 by 390, 33 to 94. Part is the staff
+space the drawing leaves before the staff, and the rest is the playhead
+held at `PLAYHEAD_SHARE` (0.22) of the window where the line's start is
+narrower than that. No release: session 152 publishes.
+
+1. Register.
+2. **The nine packs from Configurator 1.7.2.** `REF` in
+   `packages/packs/build.mjs` and `tools/copy-fixtures.mjs`, and the
+   checkout's `ref` in `.github/workflows/tests.yml`, say `v1.7.2`;
+   `packages/packs/built/` and the core's fixtures are made again by
+   their own commands, the fixtures' hand-written manifests saying 1.7.2.
+   Oval-4-48's heads are then Oval-4-369's, and its manifest's
+   description, in `build.mjs`, says they are as wide as they are tall.
+   The other eight are to draw as they did: of the three compared, each
+   config gains only `collisionSemis`, which is for chords. The exports
+   need engine 1.14.0 or later, and `tools/oracle.mjs`, `dabbler.yaml`
+   and the documents that say 1.13.0 say so; `core-oracle` holds on both
+   LilyPonds. A learner who has the bundled Oval-4-48 in use, kept from
+   before, has the new heads after the update; one opened from a file
+   keeps the heads in its file.
+3. **A song starts at the window's left edge.** At rest and at a song's
+   first beat the staff starts at the left of the tape's window, in every
+   pack, in portrait, in landscape and on a wide window: the playhead
+   stands where that puts the first note (`playheadX`, `Tape.tsx`), and
+   `PLAYHEAD_SHARE` goes. The clef keeps its place on the staff, so it is
+   whole, as session 149 made it. The lit band follows the playhead, and
+   the song's spacing in portrait takes the room right of it, so the
+   widest bar has more. This replaces session 149's rule that nothing
+   moves in landscape and on a wide window.
+4. **The full bar ahead, measured again** in the nine packs and four
+   songs in windows 360, 390 and 412 wide. The songs the test of session
+   149 lists as too wide in Oval-4-48 (`TOO_WIDE`, `index.test.tsx`) are
+   struck from it where they now fit, and `docs/planning/solution-plan.md`
+   says where the playhead stands and which songs, if any, still run
+   wider.
+5. The guide's picture of Oval-4-48 (`docs/guide/images/`) is made again,
+   with any other that shows its old heads or a song's old margin, and
+   looked at.
+
+Non-goals: no change to the core's drawing, to the clef or to a series'
+bars; no chords; nothing else taken from the Configurator's 1.6.0 to
+1.7.2; no change to a notation opened from a file.
+
+Tests: `packs-build` finds the built packs current with v1.7.2. The
+core's pack tests have Oval-4-48's heads 4.25 semitones wide and the
+version 1.7.2. `packStore.test.ts` restores a kept Oval-4-48 with the new
+heads. `Tape.test.tsx` has the staff's left edge at the window's, for a
+narrow window and a wide one, with the band at the same playhead.
+`index.test.tsx` has the widest bars in the room right of it.
+`app-web-uat` keeps session 149's test of the clef and finds the staff's
+left edge at the window's in Oval-4-48 and Oval-3-48.
+
+**After it:** the push publishes the web build, and the operator opens
+the four songs in Oval-4-48 on the phone, upright and turned.
+
+### Session 151: The changelog and version 1.1.0 (from the operator's consultation)
 
 1.1.0 is the three commands, the schemas, a notation opened from a file,
 the two guide pages and the community files, Touch put right in a
-browser, the ovals first with the stem at the side, and the clef whole
-on a song's tape. Proposed as
-1.1.0, a minor version. No release: the next session publishes.
+browser, the ovals first with the stem at the side, Oval-4-48 on the 45°
+head, and a song's tape from the window's left edge, its clef whole.
+Proposed as 1.1.0, a minor version. No release: the next session publishes.
 
 1. Register.
 2. `CHANGELOG.md` gains 1.1.0, dated, with what is new and what is
@@ -5248,7 +5316,7 @@ Non-goals: no feature work.
 
 Tests: every suite, whole, as before a release.
 
-### Session 151: Release 1.1.0 (release: 1.1.0)
+### Session 152: Release 1.1.0 (release: 1.1.0)
 
 **After it:** the operator opens
 `https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
