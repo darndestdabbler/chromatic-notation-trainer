@@ -156,7 +156,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 142 | Commands that check a program and make a pack, and the schemas (from the operator's consultation) | no | 2027-01-01 |
 | 143 | A notation opened from a file (from the operator's consultation) | no | 2027-01-01 |
 | 144 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | no | 2027-01-01 |
-| 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | — | not declared |
+| 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | no | 2027-01-01 |
 | 146 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
 | 147 | Release 1.1.0 (release: 1.1.0) | — | not declared |
 
@@ -1154,3 +1154,9 @@ Let the trainer open a notation from a file. The pack screen gains Open a file, 
 **Releasable: no.**
 
 Write the two guide pages that join the four tools, docs/guide/make-your-own.md (by hand and with an AI, tool by tool) and docs/guide/ai.md (for the person and the AI they hand it to), from one worked example run through the released toolkit 1.3.0, Configurator 1.7.0 and engine 1.15.0 and the trainer's own commands, its files kept under site/examples/ai/. Add llms.txt at the site's root, link both pages first from the guide's index and the README, give the README's table each tool's guide for an AI, and say in the guide what the Configurator is. Tests in tools-unit hold the pages, their links, llms.txt and the example's files; a check run in this session fetches every outside address. No code in the app and no release.
+
+### Session 145 — Contributing, CI, and a word for a visiting AI (from the operator's consultation)
+
+**Releasable: no.**
+
+Open the repository to contributors. Write CONTRIBUTING.md on the toolkit's model (same seven headings, a contents list, its wording wherever it fits), CODE_OF_CONDUCT.md (Contributor Covenant 2.1, reports to darndestdabbler@gmail.com) and SECURITY.md; add .github/ issue forms, a pull request template, and a workflow that runs every suite in dabbler.yaml but core-oracle on each pull request and each push to main; tell an AI that Dabbler did not start, outside the managed fence of AGENTS.md and CLAUDE.md, that it is not the orchestrator and what to read instead; move the maintainer's own way of running the app from the README to docs/maintaining.md. A new test in tools-unit holds the workflow and CONTRIBUTING.md to dabbler.yaml and follows the links. The suites are rehearsed on Linux in a local container before the push, since the first real run comes only with the framework's own push; its result is read then and reported. No code change, no oracle in CI, no release.

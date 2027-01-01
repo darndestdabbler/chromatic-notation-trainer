@@ -1,3 +1,17 @@
+## If Dabbler did not start you
+
+Read this first. The instructions after it are for an AI that
+[dabbler-ai-orchestration](https://github.com/darndestdabbler/dabbler-ai-orchestration)
+started to run a session of this repository's plan. If you were opened
+some other way, for example by a visitor who cloned the repository, **you
+are not the orchestrator**: do not run `dabbler`, and do not write under
+`docs/sessions/` or `.dabbler/`. To **use** the trainer, to write a program
+of lessons or a notation pack and check it, read
+[`docs/guide/ai.md`](docs/guide/ai.md). To **contribute** a change, read
+[`CONTRIBUTING.md`](CONTRIBUTING.md): the three things it asks of the work
+hold for you too. Have your work cross-verified by another AI agent that did
+not write it, cover it with automated tests, and document it sufficiently.
+
 <!-- dabbler:managed:start -->
 # AI orchestrator instructions — `chromatic-notation-trainer`
 

@@ -38,7 +38,10 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # does every address of the site's own, in the pages and in site/llms.txt; and
 # the commands that check a program (tools/check-program.mjs) and a pack
 # (tools/check-pack.mjs) and make one (tools/make-pack.mjs), through tsx, as
-# they read the core's source.
+# they read the core's source; and what a contributor is told
+# (tools/contributing.test.mjs): the workflow that tests a pull request
+# (.github/workflows/tests.yml) runs every suite here but core-oracle, with the
+# same command, so a suite added here is added there.
 # app-web-uat exports the web build and drives it in Chromium with Playwright
 # (apps/trainer/web-uat/), with a time limit per test and for the whole run in
 # apps/trainer/playwright.config.ts; it needs Chromium installed once
@@ -77,13 +80,14 @@ testing:
       test_roots: [packages/packs/test]
       test_glob: "*.test.mjs"
     - name: tools-unit
-      command: node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs
+      command: node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs
       expensive: true
       covers: [tools/phone.mjs, tools/phone.test.mjs, tools/build-guide.mjs, tools/build-guide.test.mjs,
                tools/read-text.mjs, tools/check-program.mjs, tools/check-program.test.mjs,
                tools/check-pack.mjs, tools/check-pack.test.mjs, packages/core/schemas/,
                tools/make-pack.mjs, tools/make-pack.test.mjs, packages/packs/manifest.mjs,
-               docs/guide/, docs/program-files.md, site/]
+               docs/guide/, docs/program-files.md, site/, tools/contributing.test.mjs,
+               .github/, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, README.md, docs/maintaining.md]
   # What a changed source file with no test named after it runs (core-oracle, above).
   selection:
     smoke: [packages/core/oracle/oracle.test.ts]
