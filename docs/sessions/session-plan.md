@@ -5113,9 +5113,12 @@ The operator, 2027-01-01, looking at the settings for notation packs:
 - The stem stands at the side of the head unless the learner says
   otherwise, which notationists would prefer too.
 
-Not here: the size of Oval-4-369's head, which the operator finds too
-big and is still deciding; it already takes the 45° head, 4.25 semitones
-tall and as wide. No release: session 150 publishes.
+Not here: Oval-4-48's head, which the operator finds far too big and
+wants at 45°. It takes the 30° head at 4.25 semitones tall, 6.00 wide,
+as the mock-ups of 2026-12-21 had it; the 45° head, as wide as it is
+tall, is Oval-4-369's. The change is the Configurator's, in its
+`oval-4-48` notation, and reaches the trainer's packs with a release of
+it, in a session yet to be planned. No release: session 150 publishes.
 
 1. Register.
 2. **The order and the start.** The nine are listed Oval-4-369,
@@ -5155,7 +5158,7 @@ tall and as wide. No release: session 150 publishes.
    again.
 
 Non-goals: no change to any pack's files, head or name; no change to
-Oval-4-369's size; no Configurator release; no change to what the
+Oval-4-48's head; no Configurator release; no change to what the
 LilyPond export carries; no new pack.
 
 Tests: `packStore.test.ts` has the order, Oval-4-369 as the start and
