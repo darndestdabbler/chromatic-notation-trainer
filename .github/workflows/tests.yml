@@ -24,7 +24,10 @@ defaults:
 
 jobs:
   suites:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is Ubuntu 26.04 now, and the Playwright pinned in
+    # package-lock.json, 1.60, has no Chromium for it. The name moves on when the
+    # pinned Playwright supports a later release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5

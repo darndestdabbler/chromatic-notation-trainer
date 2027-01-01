@@ -157,8 +157,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 143 | A notation opened from a file (from the operator's consultation) | no | 2027-01-01 |
 | 144 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | no | 2027-01-01 |
 | 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | no | 2027-01-01 |
-| 146 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
-| 147 | Release 1.1.0 (release: 1.1.0) | — | not declared |
+| 146 | The Tests workflow on a runner Playwright supports (from the operator's consultation) | no | 2027-01-01 |
+| 147 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
+| 148 | Release 1.1.0 (release: 1.1.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1160,3 +1161,9 @@ Write the two guide pages that join the four tools, docs/guide/make-your-own.md 
 **Releasable: no.**
 
 Open the repository to contributors. Write CONTRIBUTING.md on the toolkit's model (same seven headings, a contents list, its wording wherever it fits), CODE_OF_CONDUCT.md (Contributor Covenant 2.1, reports to darndestdabbler@gmail.com) and SECURITY.md; add .github/ issue forms, a pull request template, and a workflow that runs every suite in dabbler.yaml but core-oracle on each pull request and each push to main; tell an AI that Dabbler did not start, outside the managed fence of AGENTS.md and CLAUDE.md, that it is not the orchestrator and what to read instead; move the maintainer's own way of running the app from the README to docs/maintaining.md. A new test in tools-unit holds the workflow and CONTRIBUTING.md to dabbler.yaml and follows the links. The suites are rehearsed on Linux in a local container before the push, since the first real run comes only with the framework's own push; its result is read then and reported. No code change, no oracle in CI, no release.
+
+### Session 146 — The Tests workflow on a runner Playwright supports (from the operator's consultation)
+
+**Releasable: no.**
+
+Make the Tests workflow run on Linux. Its runner becomes ubuntu-24.04, which the pinned Playwright 1.60 supports, in place of ubuntu-latest, which is now Ubuntu 26.04 and which it does not; a comment says why and when the name moves on, and tools/contributing.test.mjs holds the runner to a named Ubuntu release. The change is then proven by a real run, from a temporary branch and a draft pull request that are closed and deleted when the step ends. What fails for the workflow's reasons is fixed in the workflow; a suite that cannot pass on Linux for the code's reasons is reported and left out of the workflow, CONTRIBUTING.md's table and the test, never loosened. pages.yml, Playwright's version and the code stay as they are, and CONTRIBUTING.md names no runner, so it changes only if a suite is left out. No release.
