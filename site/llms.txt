@@ -1,0 +1,37 @@
+# Chromatic Notation Trainer
+
+> A free web app that teaches a person to play from a chromatic music notation, one in which each of the twelve pitches has its own place on the staff.
+> It plays a bar, and then the student plays it, on their own instrument or on the screen.
+> It opens a notation and a program of lessons from files. Both are text files that an AI can write and a command can check.
+
+The app itself is https://notationtrainer.darndestdabbler.org/
+
+It is one of four free tools, and each makes a file for the next: the Music Glyph Toolkit draws noteheads and clefs (SVG), the Chromatic Notation Configurator designs a notation with them (JSON), ChromaticNotationBase engraves scores in it with LilyPond, and the Trainer teaches it.
+
+## Start here
+
+- [Using the four tools with an AI](https://notationtrainer.darndestdabbler.org/guide/ai.html): what to read for each kind of work, one example through all four tools with its commands and files, how to write a program of lessons, and three prompts.
+- [Make your own notation and lessons](https://notationtrainer.darndestdabbler.org/guide/make-your-own.html): the four tools in order, by hand and with an AI, and what each needs.
+
+## Programs of lessons
+
+- [The format, all of it](https://notationtrainer.darndestdabbler.org/guide/program-files.html): the part of ABC notation the trainer reads, and what it refuses. Melodies only: no chords, tuplets, repeats or pickup bars.
+- [The format as data](https://notationtrainer.darndestdabbler.org/schemas/program-format-1.json)
+- [starter.abc](https://notationtrainer.darndestdabbler.org/programs/starter.abc): the template, every line explained. Start from it.
+- More examples: [first-term.abc](https://notationtrainer.darndestdabbler.org/programs/first-term.abc), [durations.abc](https://notationtrainer.darndestdabbler.org/programs/durations.abc), [keys.abc](https://notationtrainer.darndestdabbler.org/programs/keys.abc), [octaves.abc](https://notationtrainer.darndestdabbler.org/programs/octaves.abc), [songs.abc](https://notationtrainer.darndestdabbler.org/programs/songs.abc)
+
+## Notation packs
+
+- [Notation packs](https://notationtrainer.darndestdabbler.org/guide/packs.html): the nine notations the trainer comes with, opening another, and putting one on the web.
+- [The schemas](https://notationtrainer.darndestdabbler.org/schemas/), with [the pack manifest's](https://notationtrainer.darndestdabbler.org/schemas/pack-manifest-1.schema.json)
+- [Kite 4-369's manifest](https://notationtrainer.darndestdabbler.org/packs/kite-4-369/manifest.json): a pack to compare with. It names the pack's other files, which are beside it.
+
+## The commands
+
+- [check-program, make-pack and check-pack](https://github.com/darndestdabbler/chromatic-notation-trainer#checking-a-program-and-making-a-pack): run from a clone of the repository, with Node.js.
+
+## The other three tools
+
+- Music Glyph Toolkit: [its guide for an AI](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit/blob/main/docs/using-with-ai.md) and [the format of its SVG files](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit/blob/main/docs/glyph-svg-format.md)
+- Chromatic Notation Configurator: [its guide for an AI](https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md), [its schemas](https://configurator.darndestdabbler.org/schemas/) and [its own llms.txt](https://configurator.darndestdabbler.org/llms.txt)
+- ChromaticNotationBase: [its guide for an AI](https://github.com/darndestdabbler/lilypond-chromatic-notation-base/blob/main/docs/using-with-ai.md) and [the format of the configuration it reads](https://github.com/darndestdabbler/chromatic-notation-configurator/blob/main/docs/CNB-LY-EXPORT-SPEC.md)

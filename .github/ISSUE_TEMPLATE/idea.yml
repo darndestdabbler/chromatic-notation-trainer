@@ -1,0 +1,24 @@
+name: An idea
+description: Something the trainer could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: What you are learning or teaching, on which instrument, and where the trainer falls short today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What the trainer would do. A drawing or an example file helps.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead now
+    validations:
+      required: false

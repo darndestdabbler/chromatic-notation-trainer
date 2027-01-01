@@ -1,0 +1,440 @@
+{
+  "version": "1.0",
+  "shapes": {
+    "oval-4-split": {
+      "displayName": "Oval 4 Split",
+      "svgPath": "M 280.011 -139.22 C 308.592 -96.582 306.504 -41.025 274.209 15.232 C 241.914 71.486 182.053 123.834 107.801 160.757 C 33.548 197.683 -49.016 216.155 -121.73 212.119 C -194.445 208.079 -251.352 181.858 -279.932 139.223 C -339.446 50.437 -262.345 -83.869 -107.721 -160.754 C 46.903 -237.646 220.499 -228.003 280.011 -139.22 Z",
+      "svgHollowPath": "M -48.4 -84.139 L 148.288 -15.329 L 148.341 -15.371 C 187.37 -69.536 197.901 -117.292 176.274 -142.043 C 143.309 -179.738 45.647 -154.568 -48.4 -84.139 Z M -148.261 15.326 C -187.293 69.491 -197.823 117.247 -176.196 141.999 C -143.279 179.765 -45.571 154.609 48.525 84.144 Z",
+      "naturalHeight": 425.33,
+      "naturalWidth": 600.071,
+      "semitoneHeight": 4.2533,
+      "anchors": {
+        "crotchetUp": {
+          "x": -0.0021,
+          "y": -193.769
+        },
+        "crotchetDown": {
+          "x": -0.0021,
+          "y": 193.7442
+        },
+        "minimUp": {
+          "x": -0.0021,
+          "y": -193.769
+        },
+        "minimDown": {
+          "x": -0.0021,
+          "y": 193.7442
+        }
+      },
+      "lilypondPath": "'(\n    (moveto 2.8001 1.3922)\n    (curveto 3.0859 0.9658 3.065 0.4103 2.7421 -0.1523)\n    (curveto 2.4191 -0.7149 1.8205 -1.2383 1.078 -1.6076)\n    (curveto 0.3355 -1.9768 -0.4902 -2.1616 -1.2173 -2.1212)\n    (curveto -1.9445 -2.0808 -2.5135 -1.8186 -2.7993 -1.3922)\n    (curveto -3.3945 -0.5044 -2.6235 0.8387 -1.0772 1.6075)\n    (curveto 0.469 2.3765 2.205 2.28 2.8001 1.3922)\n    (closepath))",
+      "lilypondHollowPath": "'(\n    (moveto -0.484 0.8414)\n    (lineto 1.4829 0.1533)\n    (lineto 1.4834 0.1537)\n    (curveto 1.8737 0.6954 1.979 1.1729 1.7627 1.4204)\n    (curveto 1.4331 1.7974 0.4565 1.5457 -0.484 0.8414)\n    (closepath)\n    (moveto -1.4826 -0.1533)\n    (curveto -1.8729 -0.6949 -1.9782 -1.1725 -1.762 -1.42)\n    (curveto -1.4328 -1.7976 -0.4557 -1.5461 0.4853 -0.8414)\n    (closepath))",
+      "lilypondAnchors": {
+        "crotchetUp": {
+          "x": 0,
+          "y": 1.9377
+        },
+        "crotchetDown": {
+          "x": 0,
+          "y": -1.9374
+        },
+        "minimUp": {
+          "x": 0,
+          "y": 1.9377
+        },
+        "minimDown": {
+          "x": 0,
+          "y": -1.9374
+        }
+      },
+      "anchorsPlace": "middle",
+      "otherAnchors": {
+        "crotchetUp": {
+          "x": 276.4049,
+          "y": -72.1815
+        },
+        "crotchetDown": {
+          "x": -276.4056,
+          "y": 72.247
+        },
+        "minimUp": {
+          "x": 276.4049,
+          "y": -72.1815
+        },
+        "minimDown": {
+          "x": -276.4056,
+          "y": 72.247
+        }
+      },
+      "lilypondOtherAnchors": {
+        "crotchetUp": {
+          "x": 2.764,
+          "y": 0.7218
+        },
+        "crotchetDown": {
+          "x": -2.7641,
+          "y": -0.7225
+        },
+        "minimUp": {
+          "x": 2.764,
+          "y": 0.7218
+        },
+        "minimDown": {
+          "x": -2.7641,
+          "y": -0.7225
+        }
+      }
+    },
+    "oval-4-backslash": {
+      "displayName": "Oval 4 Backslash",
+      "svgPath": "M 280.011 -139.22 C 308.592 -96.582 306.504 -41.025 274.209 15.232 C 241.914 71.486 182.053 123.834 107.801 160.757 C 33.548 197.683 -49.016 216.155 -121.73 212.119 C -194.445 208.079 -251.352 181.858 -279.932 139.223 C -339.446 50.437 -262.345 -83.869 -107.721 -160.754 C 46.903 -237.646 220.499 -228.003 280.011 -139.22 Z",
+      "svgHollowPath": "M -21.31 -111.328 L 101.388 -36.003 C 140.963 -11.704 154.986 40.709 132.827 81.523 C 110.667 122.337 60.968 135.633 21.387 111.335 L -101.309 36.009 C -140.887 11.71 -154.909 -40.706 -132.749 -81.517 C -110.589 -122.331 -60.887 -135.627 -21.31 -111.328 Z",
+      "naturalHeight": 425.33,
+      "naturalWidth": 600.071,
+      "semitoneHeight": 4.2533,
+      "anchors": {
+        "crotchetUp": {
+          "x": -0.0021,
+          "y": -193.769
+        },
+        "crotchetDown": {
+          "x": -0.0021,
+          "y": 193.7442
+        },
+        "minimUp": {
+          "x": -0.0021,
+          "y": -193.769
+        },
+        "minimDown": {
+          "x": -0.0021,
+          "y": 193.7442
+        }
+      },
+      "lilypondPath": "'(\n    (moveto 2.8001 1.3922)\n    (curveto 3.0859 0.9658 3.065 0.4103 2.7421 -0.1523)\n    (curveto 2.4191 -0.7149 1.8205 -1.2383 1.078 -1.6076)\n    (curveto 0.3355 -1.9768 -0.4902 -2.1616 -1.2173 -2.1212)\n    (curveto -1.9445 -2.0808 -2.5135 -1.8186 -2.7993 -1.3922)\n    (curveto -3.3945 -0.5044 -2.6235 0.8387 -1.0772 1.6075)\n    (curveto 0.469 2.3765 2.205 2.28 2.8001 1.3922)\n    (closepath))",
+      "lilypondHollowPath": "'(\n    (moveto -0.2131 1.1133)\n    (lineto 1.0139 0.36)\n    (curveto 1.4096 0.117 1.5499 -0.4071 1.3283 -0.8152)\n    (curveto 1.1067 -1.2234 0.6097 -1.3563 0.2139 -1.1134)\n    (lineto -1.0131 -0.3601)\n    (curveto -1.4089 -0.1171 -1.5491 0.4071 -1.3275 0.8152)\n    (curveto -1.1059 1.2233 -0.6089 1.3563 -0.2131 1.1133)\n    (closepath))",
+      "lilypondAnchors": {
+        "crotchetUp": {
+          "x": 0,
+          "y": 1.9377
+        },
+        "crotchetDown": {
+          "x": 0,
+          "y": -1.9374
+        },
+        "minimUp": {
+          "x": 0,
+          "y": 1.9377
+        },
+        "minimDown": {
+          "x": 0,
+          "y": -1.9374
+        }
+      },
+      "anchorsPlace": "middle",
+      "otherAnchors": {
+        "crotchetUp": {
+          "x": 276.4049,
+          "y": -72.1815
+        },
+        "crotchetDown": {
+          "x": -276.4056,
+          "y": 72.247
+        },
+        "minimUp": {
+          "x": 276.4049,
+          "y": -72.1815
+        },
+        "minimDown": {
+          "x": -276.4056,
+          "y": 72.247
+        }
+      },
+      "lilypondOtherAnchors": {
+        "crotchetUp": {
+          "x": 2.764,
+          "y": 0.7218
+        },
+        "crotchetDown": {
+          "x": -2.7641,
+          "y": -0.7225
+        },
+        "minimUp": {
+          "x": 2.764,
+          "y": 0.7218
+        },
+        "minimDown": {
+          "x": -2.7641,
+          "y": -0.7225
+        }
+      }
+    }
+  },
+  "staff": {
+    "semitonePattern": [
+      4,
+      8
+    ],
+    "midpoint": 12,
+    "semitonesPerStaffSpace": 4
+  },
+  "ledgers": {
+    "templates": [
+      {
+        "semiWithinOctave": 0,
+        "triggerPCs": [
+          11,
+          0,
+          1
+        ],
+        "triggerMode": "override"
+      }
+    ],
+    "proximityRule": true,
+    "beyondStaff": "octave-pattern",
+    "reveal": "group",
+    "floating": "next-group",
+    "gapLedgersHold": true,
+    "lineStyle": "staff"
+  },
+  "noteheadRules": [
+    {
+      "name": "Black and solid",
+      "priority": 0,
+      "match": {
+        "pitchClasses": "all",
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "shape": "oval-4-backslash",
+        "hollow": false,
+        "color": "#000000"
+      }
+    },
+    {
+      "name": "Split hollow, every 3 semitones from C♯",
+      "priority": 1,
+      "match": {
+        "pitchClasses": [
+          1,
+          4,
+          7,
+          10
+        ],
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "shape": "oval-4-split",
+        "hollow": true
+      }
+    },
+    {
+      "name": "Backslash hollow, every 3 semitones from D",
+      "priority": 2,
+      "match": {
+        "pitchClasses": [
+          2,
+          5,
+          8,
+          11
+        ],
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "hollow": true
+      }
+    },
+    {
+      "name": "Sky blue, every 4 semitones from C♯",
+      "priority": 3,
+      "match": {
+        "pitchClasses": [
+          1,
+          5,
+          9
+        ],
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "color": "#50b4e9"
+      }
+    },
+    {
+      "name": "Puce, every 4 semitones from D",
+      "priority": 4,
+      "match": {
+        "pitchClasses": [
+          2,
+          6,
+          10
+        ],
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "color": "#cc79a7"
+      }
+    },
+    {
+      "name": "Violet, every 4 semitones from D♯",
+      "priority": 5,
+      "match": {
+        "pitchClasses": [
+          3,
+          7,
+          11
+        ],
+        "durations": "all",
+        "keys": "all"
+      },
+      "apply": {
+        "color": "#725def"
+      }
+    }
+  ],
+  "display": {
+    "pxPerSemi": 16,
+    "label": {
+      "fontFamily": "Oswald",
+      "fontSize": 22,
+      "fontWeight": 400,
+      "color": "#555555",
+      "marginTop": 14,
+      "marginBottom": 14,
+      "padding": 6,
+      "sharpStyle": {
+        "fontSize": 0.75,
+        "raise": -0.15
+      }
+    },
+    "column": {
+      "paddingH": 16
+    },
+    "card": {
+      "background": "#FFFFFF",
+      "borderRadius": 6,
+      "shadow": "0 2px 12px rgba(0,0,0,0.12)"
+    },
+    "debugGrid": false
+  },
+  "durations": {
+    "definitions": [
+      {
+        "name": "crotchet",
+        "displayName": "Crotchet (Quarter)",
+        "lilypondDuration": 3,
+        "defaultShape": "crotchet-minim",
+        "defaultHollow": false,
+        "hasStem": true
+      },
+      {
+        "name": "minim",
+        "displayName": "Minim (Half)",
+        "lilypondDuration": 2,
+        "defaultShape": "crotchet-minim",
+        "defaultHollow": true,
+        "hasStem": true
+      },
+      {
+        "name": "semibreve",
+        "displayName": "Semibreve (Whole)",
+        "lilypondDuration": 1,
+        "defaultShape": "semibreve",
+        "defaultHollow": false,
+        "hasStem": false
+      },
+      {
+        "name": "breve",
+        "displayName": "Breve (Double Whole)",
+        "lilypondDuration": 0,
+        "defaultShape": "breve",
+        "defaultHollow": false,
+        "hasStem": false
+      }
+    ],
+    "representationMode": "repeat",
+    "repeatOverlap": 0.3333333333333333
+  },
+  "keys": {
+    "enabled": true,
+    "definitions": [],
+    "offKeyMark": {},
+    "keySignature": {
+      "enabled": true,
+      "notes": "all",
+      "upperTonic": true,
+      "looks": {
+        "all": {},
+        "natural": {},
+        "flat": {},
+        "sharp": {},
+        "line": {},
+        "space": {},
+        "spelled": {}
+      },
+      "columnGap": 0,
+      "stacking": "degrees",
+      "heights": "window",
+      "window": {
+        "sharp": 0,
+        "flat": 0
+      },
+      "alternate": {},
+      "columns": "right",
+      "placement": {
+        "rule": "scale-from-tonic",
+        "tonicOctave": null,
+        "position": "middle"
+      },
+      "separator": {
+        "enabled": true,
+        "color": "#ffd42a",
+        "thicknessPct": 160,
+        "extentSemis": 12,
+        "shareThickness": true
+      },
+      "signs": {
+        "heightSemis": null
+      }
+    }
+  },
+  "clef": {
+    "enabled": true,
+    "active": "dozenal",
+    "glyphs": {
+      "dozenal": {
+        "kind": "dozenal",
+        "displayName": "Dozenal",
+        "semitoneHeight": null
+      }
+    },
+    "gutter": {
+      "paddingH": 12
+    }
+  },
+  "timeSignature": {
+    "sizeSemis": 12,
+    "anchor": "bottom",
+    "anchorSemi": 4
+  },
+  "engine": {
+    "lilypondVersion": "2.24.2",
+    "falseHollow": true,
+    "falseHollowColor": "#ffffff",
+    "defaultMagnify": "7/4",
+    "indent": 0,
+    "collisionThreshold": 2
+  },
+  "meta": {
+    "configName": "Oval-4-48",
+    "fileSuffix": "-Oval-4-48",
+    "notationLabel": "Oval-4-48",
+    "notationFootnote": "*Oval-4-48 Notation: 4.25-semitone tilted ovals in four colours and three fills; staff lines at +/- 4 & 8 semitones",
+    "author": "",
+    "description": "Oval-4-48: 4.25-semitone tilted ovals, four colours repeating every 4 semitones from C (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split hollow, backslash hollow), with false hollows and stems for the middle and the side of the notehead, on a staff with lines at +/- 4 & 8 semitones, the dozenal clef, the key signature in seventh chords and a time signature an octave high.",
+    "created": "2026-12-23T12:00:00.000Z",
+    "modified": "2026-12-23T12:00:00.000Z"
+  }
+}
