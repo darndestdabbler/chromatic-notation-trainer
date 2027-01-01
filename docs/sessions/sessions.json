@@ -3281,9 +3281,9 @@
     {
       "number": 147,
       "title": "Touch in a browser (from the operator's consultation)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T09:27:24.607000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T09:41:06.370000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -3300,6 +3300,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "74c09de44b43252bf277898541d80fc57162099c",
+        "pushed": true
       }
     },
     {
@@ -3322,7 +3329,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "d90d9c2496ac9bd468c122f15ff8ddac7395d22d",
+    "lookedAt": "74c09de44b43252bf277898541d80fc57162099c",
     "commits": []
   }
 }
