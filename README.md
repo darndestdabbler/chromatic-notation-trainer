@@ -10,9 +10,9 @@ browser of a phone, a tablet or a computer. It is free and needs no account.
 [The guide](https://notationtrainer.darndestdabbler.org/guide/) starts with
 the first five minutes.
 
-<img src="docs/images/trainer.png" width="360" alt="The trainer's practice screen on a phone-sized window: the song Frère Jacques in C, in the Kite 4-369 notation, with a piano keyboard under the staff, the first note's key blue, and the Play button at the foot">
+<img src="docs/images/trainer.jpg" width="360" alt="The trainer's practice screen on a phone: the song Frère Jacques in G, in the Oval-3-3579 notation, with the Touch instrument's hexagons under the staff, the first note's hexagon ringed in yellow, and the Play button at the foot">
 
-*The practice screen: Frère Jacques in the Kite 4-369 notation, on the piano.*
+*The practice screen on a phone: Frère Jacques in G, in the Oval-3-3579 notation, on Touch.*
 
 ## What it does
 

@@ -151,6 +151,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 137 | The phone's release build and the stores' text (V16 S3) | no | 2026-12-25 |
 | 138 | The documents, the version and the web build live (V16 S4) | no | 2026-12-25 |
 | 139 | Release 1.0.0 (release: 1.0.0) | yes | 2026-12-25 |
+| 140 | The README's picture, from the phone (from the operator's consultation) | no | 2027-01-01 |
+| 141 | Commands that check a program and make a pack, and the schemas (from the operator's consultation) | — | not declared |
+| 142 | A notation opened from a file (from the operator's consultation) | — | not declared |
+| 143 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | — | not declared |
+| 144 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | — | not declared |
+| 145 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
+| 146 | Release 1.1.0 (release: 1.1.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1116,3 +1123,9 @@ Bring the documents and the version to 1.0.0 and put the web build at the site's
 **Releasable: yes.**
 
 Release 1.0.0: the framework packs and publishes what is on the trunk.
+
+### Session 140 — The README's picture, from the phone (from the operator's consultation)
+
+**Releasable: no.**
+
+Put the operator's phone screenshot in the README in place of the browser-window picture: copy trainer.jpg (1080 by 2050) from the blog post's folder to docs/images/trainer.jpg unchanged, remove docs/images/trainer.png, and point README.md's picture at the new file at the same width, with alt text and a caption that name the phone, the song and its key, the notation as the operator confirms it, and Touch. No code, nothing the site serves and no release changes.

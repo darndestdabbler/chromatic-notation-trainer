@@ -1289,6 +1289,13 @@
       "dateTime": "2026-12-25T16:30:15.746000-05:00",
       "task": "Release 1.0.0: the framework packs and publishes what is on the trunk.",
       "releasable": true
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 140,
+      "dateTime": "2027-01-01T01:19:47.950000-05:00",
+      "task": "Put the operator's phone screenshot in the README in place of the browser-window picture: copy trainer.jpg (1080 by 2050) from the blog post's folder to docs/images/trainer.jpg unchanged, remove docs/images/trainer.png, and point README.md's picture at the new file at the same width, with alt text and a caption that name the phone, the song and its key, the notation as the operator confirms it, and Touch. No code, nothing the site serves and no release changes.",
+      "releasable": false
     }
   ]
 }
