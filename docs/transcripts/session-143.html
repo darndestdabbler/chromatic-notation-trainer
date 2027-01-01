@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 143 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 143 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T11:29:13.923Z by dabbler-ai-router 4.3.0 at e4c78a3f986d00b2d36bcbbfe535a88a31663425.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T05:23:17.005-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 143: A notation opened from a file (from the operator's consultation)</h3>
+<p>A person who has designed a notation in the Configurator has its saved config on the computer or the phone, and the trainer asks for a web address. Programs already open from a file (<code>programStore.ts</code>, <code>openFile</code>); a notation should too. No release: session 147 publishes.</p>
+<ol><li>Register.</li><li><strong>A mock-up first</strong>, for the operator to approve before anything is built, as V14 settled for every layout change: the pack screen with *Open a file* beside the address, what an opened notation looks like in the list and in Settings, how it is removed, and what is shown when the file is refused. It is a page under <code>docs/planning/mockups/</code> at 360 by 640 and at a desktop width.</li><li><strong>Open a file.</strong> The pack screen opens either the Configurator's saved config, a <code>.json</code> alone, or a pack's <code>manifest.json</code> with its config beside it where the platform gives both. A config alone gets its name from <code>meta.notationLabel</code>, else from the file's name. It is read by <code>loadNotation</code> as a pack's config is, its errors shown as the address's are, and it is kept in the app's own storage with the packs loaded by address, so it is there at the next start and offline. On Android a <code>.json</code> shared to or opened with the trainer goes the same way where <code>+native-intent.tsx</code> can take it; if it cannot, the report says so and the screen's button is the way.</li><li><strong>The words.</strong> <code>docs/guide/packs.md</code> puts the file first and the address second, and says what the Configurator's Save gives.</li></ol>
+<p>Non-goals: no editing of a notation in the trainer; no export of a pack; no change to the nine packs or to what a pack may hold.</p>
+<p>Tests: the store's and the screen's tests in <code>app-check</code>; a case in <code>app-web-uat</code> that opens the Kite config from a file, practises one series with it, restarts and finds it there, and one that opens a bad file and reads the error; <code>core-unit</code> for anything the core gains.</p>
+<h2>Work Plan</h2>
+<p>Let the trainer open a notation from a file. The pack screen gains Open a file, which takes the Configurator's saved config (a .json alone) or a pack's manifest.json picked together with its config. The screen's layout, an opened notation's place in the list and in Settings, its removal and a refused file are mocked up first and approved by the operator before anything is built. An opened notation is read by loadNotation, is named by meta.notationLabel or else the file's name, and is kept in the app's storage with the packs loaded by address, so it is there at the next start and offline. On Android a .json opened with the trainer goes the same way where +native-intent.tsx can take it, and the report says what it cannot take. The guide's packs page puts the file first and the address second. Tests cover the store, the screen, the intent and, in the browser, opening the Kite config, practising with it, restarting, and a bad file's error.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/ac80d82fef4ce2b0766a44a916f181d65e8595ea"><code>ac80d82fef4ce2b0766a44a916f181d65e8595ea</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Mockup</td><td><p>Draw a mock-up page under docs/planning/mockups/, at 360 by 640 and at a desktop width: the pack screen with Open a file beside the address, an opened notation in the list and in Settings, how it is removed, and a refused file. Render it and look at it, and get the operator's approval before anything is built. Record what was approved in the mock-up.</p></td><td><span class="mono">docs/planning/mockups/notation-from-a-file.html</span></td><td>done</td></tr>
+<tr><td>Store</td><td><p>In apps/trainer/src/pack/packStore.ts open a notation from picked files: a config alone, named by meta.notationLabel or else the file's name, or a manifest.json with the config it names; refuse anything else in words, leaving the current pack in use. Keep opened notations in storage with the packs loaded by address, list them and remove them, as the approved mock-up shows, still restoring what earlier versions kept. Anything the core must gain for this goes in packages/core with its test. Test in __tests__/packStore.test.ts.</p></td><td><span class="mono">apps/trainer/__tests__/packStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/pickFiles.test.ts</span><br><span class="mono">apps/trainer/__tests__/programStore.test.ts</span><br><span class="mono">apps/trainer/src/files/pickFiles.ts</span><br><span class="mono">apps/trainer/src/pack/packStore.ts</span><br><span class="mono">apps/trainer/src/program/programStore.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/src/pack/pack.ts</span><br><span class="mono">packages/core/test/pack/pack.test.ts</span></td><td>done</td></tr>
+<tr><td>Screen</td><td><p>Build the approved layout in apps/trainer/src/app/pack.tsx, and the opened notations where the approved mock-up puts them in Settings (settings.tsx, and the à la carte Notation row in index.tsx). Test in __tests__/pack.test.tsx, __tests__/settings.test.tsx and __tests__/index.test.tsx.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/pack.test.tsx</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/app/pack.tsx</span><br><span class="mono">apps/trainer/src/app/settings.tsx</span></td><td>done</td></tr>
+<tr><td>Android open</td><td><p>Find out what Android hands the app for a .json opened with or shared to it. Where +native-intent.tsx can take it, add the intent filter to app.json and send the file to the pack screen, opened there through the store; where it cannot, change nothing for that case and say so in the report. Test in __tests__/+native-intent.test.ts and __tests__/pack.test.tsx.</p></td><td><span class="mono">apps/trainer/__tests__/+native-intent.test.ts</span><br><span class="mono">apps/trainer/__tests__/pack.test.tsx</span><br><span class="mono">apps/trainer/__tests__/pickFiles.test.ts</span><br><span class="mono">apps/trainer/app.json</span><br><span class="mono">apps/trainer/src/app/+native-intent.tsx</span><br><span class="mono">apps/trainer/src/app/_layout.tsx</span><br><span class="mono">apps/trainer/src/app/pack.tsx</span><br><span class="mono">apps/trainer/src/files/pickFiles.ts</span></td><td>done</td></tr>
+<tr><td>Web uat</td><td><p>Add to apps/trainer/web-uat/packs.spec.ts a case that opens the Kite config from a file, practises one series with it, restarts and finds it there, and one that opens a bad file and reads the error.</p></td><td><span class="mono">apps/trainer/web-uat/packs.spec.ts</span></td><td>done</td></tr>
+<tr><td>Guide</td><td><p>In docs/guide/packs.md put opening a file first and the address second, and say what the Configurator's Save gives; retake the page's picture of the pack screen. Correct the other places that say a notation can only be loaded by its address: the closing words of tools/make-pack.mjs, and README.md and the change log where they describe the pack screen.</p></td><td><span class="mono">CHANGELOG.md</span><br><span class="mono">README.md</span><br><span class="mono">docs/guide/images/packs.png</span><br><span class="mono">docs/guide/images/settings-a-la-carte.png</span><br><span class="mono">docs/guide/images/settings-general.png</span><br><span class="mono">docs/guide/index.md</span><br><span class="mono">docs/guide/packs.md</span><br><span class="mono">docs/guide/settings.md</span><br><span class="mono">docs/store-release.md</span><br><span class="mono">tools/make-pack.mjs</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[10:23:17]</span> <span class="muted">run-started</span> session=143 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[10:23:17]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[10:24:02]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[10:24:02]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[10:24:02]</span> <span class="muted">plan-accepted</span> steps=[&quot;mockup&quot;,&quot;store&quot;,&quot;screen&quot;,&quot;android-open&quot;,&quot;web-uat&quot;,&quot;guide&quot;]</div>
+<div class="line"><span class="at">[10:24:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[10:24:02]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=mockup</div>
+<div class="line"><span class="at">[10:51:31]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:51:31]</span> <span class="muted">instruction-outstanding</span> seq=2 step=mockup</div>
+<div class="line"><span class="at">[10:53:37]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:53:37]</span> <span class="muted">answer-taken</span> seq=2 step=mockup status=done notes=Mock-up page docs/planning/mockups/notation-from-a-file.html drawn, rendered and looked at; the operator approved it as drawn on 2027-01-01, with Remove acting at once, and the page records it.</div>
+<div class="line"><span class="at">[10:53:37]</span> <span class="muted">report-accepted</span> seq=2 step=mockup files=[&quot;docs/planning/mockups/notation-from-a-file.html&quot;] notes=Mock-up page docs/planning/mockups/notation-from-a-file.html drawn, rendered and looked at; the operator approved it as drawn on 2027-01-01, with Remove acting at once, and the page records it.</div>
+<div class="line"><span class="at">[10:53:37]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=store</div>
+<div class="line"><span class="at">[10:58:58]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:58:58]</span> <span class="muted">answer-taken</span> seq=3 step=store status=done notes=The core gains packFromFiles (a config alone, or manifest.json with its config; refusals name the file); packStore opens, lists, keeps and removes the learner's own packs, migrates a pack kept by an earlier version, and refetches an address loaded again; the file picker moved to src/files/pickFiles.ts, shared with programStore.</div>
+<div class="line"><span class="at">[10:58:59]</span> <span class="muted">report-accepted</span> seq=3 step=store files=[&quot;apps/trainer/__tests__/packStore.test.ts&quot;,&quot;apps/trainer/__tests__/pickFiles.test.ts&quot;,&quot;apps/trainer/__tests__/programStore.test.ts&quot;,&quot;apps/trainer/src/files/pickFiles.ts&quot;,&quot;apps/trainer/src/pack/packStore.ts&quot;,&quot;apps/trainer/src/program/programStore.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/src/pack/pack.ts&quot;,&quot;packages/core/test/pack/pack.test.ts&quot;] notes=The core gains packFromFiles (a config alone, or manifest.json with its config; refusals name the file); packStore opens, lists, keeps and removes the learner's own packs, migrates a pack kept by an earlier version, and refetches an address loaded again; the file picker moved to src/files/pickFiles.ts, shared with programStore.</div>
+<div class="line"><span class="at">[10:58:59]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=screen</div>
+<div class="line"><span class="at">[11:01:17]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:01:17]</span> <span class="muted">answer-taken</span> seq=4 step=screen status=done notes=The pack screen, Settings General and the a la carte Notation row follow the approved mock-up; looked at in the web build at 360 by 640 and 1120 wide with real files opened, refused and reloaded. One difference: in Settings the line naming the pack in use stays under the button, where every group's note already is, not above it.</div>
+<div class="line"><span class="at">[11:01:17]</span> <span class="muted">report-accepted</span> seq=4 step=screen files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/pack.test.tsx&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/app/pack.tsx&quot;,&quot;apps/trainer/src/app/settings.tsx&quot;] notes=The pack screen, Settings General and the a la carte Notation row follow the approved mock-up; looked at in the web build at 360 by 640 and 1120 wide with real files opened, refused and reloaded. One difference: in Settings the line naming the pack in use stays under the button, where every group's note already is, not above it.</div>
+<div class="line"><span class="at">[11:01:17]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=android-open</div>
+<div class="line"><span class="at">[11:20:38]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:20:38]</span> <span class="muted">answer-taken</span> seq=5 step=android-open status=done notes=OPENED WITH: Android hands over a content:// address as the VIEW intent's data, which +native-intent.tsx gets; app.json gains filters for application/json and for names ending in .json (older phones know no type for it), and the file opens on the pack screen over the practice screen. Tried on an Android emulator from the Files app, cold and warm, a good file and a refused one; not tried on the Samsung. SHARED TO: cannot be taken, since SEND carries the file in EXTRA_STREAM, which React Native and expo-linking do not pass on; no filter added, and Open a file is the way. A file whose address has no name is called notation.json.</div>
+<div class="line"><span class="at">[11:20:39]</span> <span class="muted">report-accepted</span> seq=5 step=android-open files=[&quot;apps/trainer/__tests__/+native-intent.test.ts&quot;,&quot;apps/trainer/__tests__/pack.test.tsx&quot;,&quot;apps/trainer/__tests__/pickFiles.test.ts&quot;,&quot;apps/trainer/app.json&quot;,&quot;apps/trainer/src/app/+native-intent.tsx&quot;,&quot;apps/trainer/src/app/_layout.tsx&quot;,&quot;apps/trainer/src/app/pack.tsx&quot;,&quot;apps/trainer/src/files/pickFiles.ts&quot;] notes=OPENED WITH: Android hands over a content:// address as the VIEW intent's data, which +native-intent.tsx gets; app.json gains filters for application/json and for names ending in .json (older phones know no type for it), and the file opens on the pack screen over the practice screen. Tried on an Android emulator from the Files app, cold and warm, a good file and a refused one; not tried on the Samsung. SHARED TO: cannot be taken, since SEND carries the file in EXTRA_STREAM, which React Native and expo-linking do not pass on; no filter added, and Open a file is the way. A file whose address has no name is called notation.json.</div>
+<div class="line"><span class="at">[11:20:39]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=web-uat</div>
+<div class="line"><span class="at">[11:22:41]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:22:41]</span> <span class="muted">answer-taken</span> seq=6 step=web-uat status=done notes=Two cases in packs.spec.ts: the Kite config opened from a file is drawn as the Kite pack is, its first bar played through and all eight bars of series 1 marked, and after a fresh load of the app it is still in use and listed; shopping.json and a file that is not JSON are refused in words and the pack in use stays.</div>
+<div class="line"><span class="at">[11:22:42]</span> <span class="muted">report-accepted</span> seq=6 step=web-uat files=[&quot;apps/trainer/web-uat/packs.spec.ts&quot;] notes=Two cases in packs.spec.ts: the Kite config opened from a file is drawn as the Kite pack is, its first bar played through and all eight bars of series 1 marked, and after a fresh load of the app it is still in use and listed; shopping.json and a file that is not JSON are refused in words and the pack in use stays.</div>
+<div class="line"><span class="at">[11:22:42]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=guide</div>
+<div class="line"><span class="at">[11:23:54]</span> <span class="muted">run-resumed</span> session=143 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:23:54]</span> <span class="muted">answer-taken</span> seq=7 step=guide status=done notes=packs.md puts opening a file first and the address second, says what Save gives, and keeps the pack folder for sharing by an address. Corrected too: make-pack's closing words, README.md, the store text, and the guide's index and settings pages. CHANGELOG.md gains a 'Not yet released' entry, and 1.0.0's is left as it was, being true of that release; session 146 turns it into 1.1.0. Retaken: packs.png, and settings-general.png and settings-a-la-carte.png, whose words had changed.</div>
+<div class="line"><span class="at">[11:23:54]</span> <span class="muted">report-accepted</span> seq=7 step=guide files=[&quot;CHANGELOG.md&quot;,&quot;README.md&quot;,&quot;docs/guide/images/packs.png&quot;,&quot;docs/guide/images/settings-a-la-carte.png&quot;,&quot;docs/guide/images/settings-general.png&quot;,&quot;docs/guide/index.md&quot;,&quot;docs/guide/packs.md&quot;,&quot;docs/guide/settings.md&quot;,&quot;docs/store-release.md&quot;,&quot;tools/make-pack.mjs&quot;] notes=packs.md puts opening a file first and the address second, says what Save gives, and keeps the pack folder for sharing by an address. Corrected too: make-pack's closing words, README.md, the store text, and the guide's index and settings pages. CHANGELOG.md gains a 'Not yet released' entry, and 1.0.0's is left as it was, being true of that release; session 146 turns it into 1.1.0. Retaken: packs.png, and settings-general.png and settings-a-la-carte.png, whose words had changed.</div>
+<div class="line"><span class="at">[11:23:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[11:23:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[11:23:55]</span> <span class="muted">job-started</span> name=verification pid=1656 log=.dabbler/runs/s143/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:25:27]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s143/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:25:27]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[11:25:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[11:25:28]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[11:25:28]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=40720 log=.dabbler/runs/s143/driver/jobs/run-of-record-core-unit.log usual=0:13</div>
+<div class="line"><span class="at">[11:25:34]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s143/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[11:25:34]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[11:25:34]</span> <span class="muted">job-started</span> name=run of record: app-check pid=75824 log=.dabbler/runs/s143/driver/jobs/run-of-record-app-check.log usual=1:25</div>
+<div class="line"><span class="at">[11:27:05]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s143/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[11:27:05]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[11:27:05]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=75844 log=.dabbler/runs/s143/driver/jobs/run-of-record-app-web-uat.log usual=0:29</div>
+<div class="line"><span class="at">[11:27:34]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s143/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[11:27:34]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-targeted why=the last whole run of core-oracle took 1722s, past 60s command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[11:27:34]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=76632 log=.dabbler/runs/s143/driver/jobs/run-of-record-core-oracle.log usual=1:22</div>
+<div class="line"><span class="at">[11:28:55]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s143/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[11:28:55]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs</div>
+<div class="line"><span class="at">[11:28:55]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=38424 log=.dabbler/runs/s143/driver/jobs/run-of-record-tools-unit.log usual=0:02</div>
+<div class="line"><span class="at">[11:28:58]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s143/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[11:28:59]</span> <span class="muted">suite-not-run</span> suite=packs-build reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[11:28:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[11:29:01]</span> <span class="muted">committing</span> subject=Session 143: A notation opened from a file (from the operator's consult…</div>
+<div class="line"><span class="at">[11:29:01]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[11:29:04]</span> <span class="muted">landed</span> commit=ac80d82fef4ce2b0766a44a916f181d65e8595ea</div>
+<div class="line"><span class="at">[11:29:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[11:29:04]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[11:29:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[11:29:04]</span> <span class="muted">job-started</span> name=close pid=35740 log=.dabbler/runs/s143/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:29:13]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s143/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:29:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[11:29:13]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** A pack loaded from one of the nine advertised bundled URLs is not added to **Your packs**, because `isBundled` compares only its URL (`apps/trainer/src/pack/packStore.ts`). This conflicts with the guide’s statement that a URL-loaded pack joins **Your packs**; a test should load the Kite site URL, switch away, and assert that the URL-loaded version remains listed and selectable. The practical impact is limited because the bundled version remains available.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>471</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>90s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>28s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-targeted</td><td><span class="good">passed</span></td><td>79s</td><td>2569</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=600000 packages/core/oracle/oracle.test.ts</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>82</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

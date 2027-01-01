@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 110 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 110 transcript</h1>
+<p class="stamp">Rendered 2026-12-13T19:34:53.093Z by dabbler-ai-router 3.44.0 at 7d6472de5187c48d172bd066967f6e0dfb3b78ef.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-13T13:02:02.473-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 110: Presentation mode while playing (V13 S8, from the operator's decision in session 108)</h3>
+<p>Proposed in session 108 and approved by the operator as written (2026-12-13): mock-ups for approval first, then the screens built and the stop-gap removed. The lines beyond the staff make a staff taller where a note sits just beyond it (Oval-4-369's C4 takes the line group below the staff), and on a 360 by 640 phone with Touch in portrait the screen no longer fit: session 108's run of record found it 15 pixels over. Session 108 fitted it with a stop-gap, <code>touchSemitonePixels</code> in <code>apps/trainer/src/layout/fitMeasure.ts</code>: with Touch in portrait, a place's staff is drawn smaller where it would not fit over the NoteComb. The operator's direction (2026-12-13): &quot;shrink or hide the other areas of the app while the app is playing … consider that we could have just one line that shows an abbreviated Series title and a play/pause button. When the music is stopped, the music staff can shrink and allow more controls to be seen, which can also have a popup for yet more detailed controls. When the person is playing along, consider it like PowerPoint in presentation mode.&quot;</p>
+<ol><li>Register.</li><li>Mock-ups first, for the operator's approval before any code: the portrait screen while playing (one line with the abbreviated series title and play/pause, then the staff and the NoteComb or the fingering picture), and while stopped (the staff smaller, the description, the chips, the instruction and the transport shown, and a popup for the detailed controls), on a 360 by 640 phone with Touch and with the piano, the staff drawn at <code>semitonePixels</code>' scale with its lines beyond the staff. The mock-ups also weigh the idea of *Listen*/*Your turn* on the transport row. Tests: a mechanical check that the mock-ups are there.</li><li>The approved screens in the app, with <code>touchSemitonePixels</code> and its stop-gap removed: every staff at one scale again, with Touch too, and the portrait screen fitting a 360 by 640 phone while playing and while stopped, with Touch and the piano. Tests: the suite <code>app-check</code> passing.</li></ol>
+<h2>Work Plan</h2>
+<p>Session 110 brings a presentation mode to the portrait screen, as the operator directed on 2026-12-13. While the music plays, the portrait screen shows one line (the series' abbreviated title and play/pause), then the staff and the NoteComb or the fingering picture. When it stops, the staff is drawn smaller and the description, the chips, the instruction and the transport come back, with a popup for the detailed controls. The mock-ups come first, for the operator's approval before any code: an SVG of the portrait screen on a 360 by 640 phone, playing and stopped, with Touch and with the piano, the staff drawn at semitonePixels' scale with its lines beyond the staff. It also weighs Listen/Your turn on the transport row. Then the approved screens are built and session 108's stop-gap, touchSemitonePixels, is removed. Every staff is drawn at one scale again, Touch included, and the portrait screen fits a 360 by 640 phone while playing and while stopped, with Touch and with the piano.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/cda950fc641f40a3fefed21617f73727e004b16b"><code>cda950fc641f40a3fefed21617f73727e004b16b</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Mockups</td><td><p>Draw the mock-ups in docs/planning/mockups/presentation-mode.svg for the operator's approval, on a 360 by 640 phone in portrait. The frames: playing with Touch (one line with the abbreviated series title and play/pause, the staff at semitonePixels' scale with its lines beyond the staff, as Oval-4-369's C4 takes the line group below it, and the NoteComb); playing with the piano (the same line, the staff and the fingering picture); stopped with Touch and stopped with the piano (the staff smaller, the description, the chips, the instruction and the transport shown); the popup of detailed controls; and Listen/Your turn on the transport row, weighed. Show the operator the frames and have them approve or amend before reporting.</p></td><td><span class="mono">docs/planning/mockups/presentation-mode.svg</span><br><span class="mono">docs/planning/feedback/session-110-mockups.form.json</span></td><td><code>node -e const s=require('fs').readFileSync('docs/planning/mockups/presentation-mode.svg','utf8');const want=['playing-touch','playing-piano','stopped-touch','stopped-piano','popup','transport-turn'];const miss=want.filter(id=&gt;!s.includes('id=&quot;'+id+'&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('missing: '+miss.join(', '));process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Presentation mode</td><td><p>Build the approved screens in apps/trainer/src/app/index.tsx. In portrait while playing: one line with the abbreviated series title and play/pause, then the staff and the NoteComb or the fingering picture. While stopped: the smaller staff, the description, the chips, the instruction and the transport, with the popup for the detailed controls. Remove touchSemitonePixels and TOUCH_CHROME_PIXELS from apps/trainer/src/layout/fitMeasure.ts, and their tests from apps/trainer/__tests__/fitMeasure.test.ts, so every staff, Touch's too, is drawn at one scale while playing. In apps/trainer/__tests__/index.test.tsx, update the compact portrait screen's tests: the portrait screen fits 360 by 640 while playing and while stopped, with Touch and with the piano, and the playing staff is drawn at semitonePixels' scale under Touch.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/__tests__/fitMeasure.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[18:02:02]</span> <span class="muted">run-started</span> session=110 mode=pull</div>
+<div class="line"><span class="at">[18:02:02]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[18:03:07]</span> <span class="muted">run-resumed</span> session=110 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[18:03:07]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[18:03:07]</span> <span class="muted">plan-accepted</span> steps=[&quot;mockups&quot;,&quot;presentation-mode&quot;]</div>
+<div class="line"><span class="at">[18:03:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[18:03:09]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=mockups</div>
+<div class="line"><span class="at">[19:14:06]</span> <span class="muted">run-resumed</span> session=110 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:14:06]</span> <span class="muted">answer-taken</span> seq=2 step=mockups status=done notes=Mock-ups drawn (six frames, real drawings at semitonePixels' scale) and approved by the operator through the Form App: frames 1-5, the popup with the place as a dropdown and Touch's face/mode/buttons moved in, and frame 6's ear/hand pass round on the transport in place of the instruction's words (hand chosen in chat, recorded in the form).</div>
+<div class="line"><span class="at">[19:14:07]</span> <span class="muted">check-started</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/mockups/presentation-mode.svg','utf8');const want=['playing-touch','playing-piano','stopped-touch','stopped-piano','popup','transport-turn'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('missing: '+miss.join(', '));process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[19:14:08]</span> <span class="muted">check-ended</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/mockups/presentation-mode.svg','utf8');const want=['playing-touch','playing-piano','stopped-touch','stopped-piano','popup','transport-turn'];const miss=want.filter(id=&gt;!s.includes('id=\&quot;'+id+'\&quot;'));if(!s.trimStart().startsWith('&lt;svg')||!s.trimEnd().endsWith('&lt;/svg&gt;')||miss.length){console.error('missing: '+miss.join(', '));process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[19:14:08]</span> <span class="muted">report-accepted</span> seq=2 step=mockups files=[&quot;docs/planning/mockups/presentation-mode.svg&quot;,&quot;docs/planning/feedback/session-110-mockups.form.json&quot;] notes=Mock-ups drawn (six frames, real drawings at semitonePixels' scale) and approved by the operator through the Form App: frames 1-5, the popup with the place as a dropdown and Touch's face/mode/buttons moved in, and frame 6's ear/hand pass round on the transport in place of the instruction's words (hand chosen in chat, recorded in the form).</div>
+<div class="line"><span class="at">[19:14:09]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=presentation-mode</div>
+<div class="line"><span class="at">[19:26:11]</span> <span class="muted">run-resumed</span> session=110 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:26:11]</span> <span class="muted">answer-taken</span> seq=3 step=presentation-mode status=done notes=Presentation mode in portrait: playing shows one line (short title, pass, Pause), the staff at semitonePixels and the strip; stopped keeps today's screen with the pass on an ear/hand transport round, the instruction line only for Manual Touch and Pluck/Strum's how-to, the staff fitted (fittedSemitonePixels) only where it would not fit; the gear's popup has the place as a dropdown and Touch's face/mode/buttons/rhythm. touchSemitonePixels and TOUCH_CHROME_PIXELS removed; mid-pass transport tests moved to landscape.</div>
+<div class="line"><span class="at">[19:26:12]</span> <span class="muted">check-started</span> step=presentation-mode argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[19:27:11]</span> <span class="muted">check-ended</span> step=presentation-mode argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=59</div>
+<div class="line"><span class="at">[19:27:12]</span> <span class="muted">report-accepted</span> seq=3 step=presentation-mode files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/__tests__/fitMeasure.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Presentation mode in portrait: playing shows one line (short title, pass, Pause), the staff at semitonePixels and the strip; stopped keeps today's screen with the pass on an ear/hand transport round, the instruction line only for Manual Touch and Pluck/Strum's how-to, the staff fitted (fittedSemitonePixels) only where it would not fit; the gear's popup has the place as a dropdown and Touch's face/mode/buttons/rhythm. touchSemitonePixels and TOUCH_CHROME_PIXELS removed; mid-pass transport tests moved to landscape.</div>
+<div class="line"><span class="at">[19:27:12]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[19:27:12]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[19:27:14]</span> <span class="muted">job-started</span> name=verification pid=58016 log=.dabbler/runs/s110/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[19:28:35]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s110/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[19:28:35]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[19:28:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[19:28:36]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[19:28:36]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=33308 log=.dabbler/runs/s110/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[19:28:42]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s110/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[19:28:43]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[19:28:43]</span> <span class="muted">job-started</span> name=run of record: app-check pid=34256 log=.dabbler/runs/s110/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[19:29:40]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s110/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[19:29:41]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[19:29:41]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=54612 log=.dabbler/runs/s110/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[19:34:09]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s110/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[19:34:09]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[19:34:09]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=47816 log=.dabbler/runs/s110/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[19:34:18]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s110/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[19:34:20]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[19:34:20]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=48372 log=.dabbler/runs/s110/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[19:34:24]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s110/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[19:34:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[19:34:28]</span> <span class="muted">committing</span> subject=Session 110: Presentation mode while playing (V13 S8, from the operator…</div>
+<div class="line"><span class="at">[19:34:30]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[19:34:34]</span> <span class="muted">landed</span> commit=cda950fc641f40a3fefed21617f73727e004b16b</div>
+<div class="line"><span class="at">[19:34:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[19:34:34]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[19:34:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[19:34:35]</span> <span class="muted">job-started</span> name=close pid=46092 log=.dabbler/runs/s110/driver/jobs/close.log</div>
+<div class="line"><span class="at">[19:34:53]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s110/driver/jobs/close.log</div>
+<div class="line"><span class="at">[19:34:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[19:34:53]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>391</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>54s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>266s</td><td>1867</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>7s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
