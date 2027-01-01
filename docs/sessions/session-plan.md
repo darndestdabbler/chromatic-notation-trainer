@@ -4701,7 +4701,7 @@ no change to the framework, which the operator is changing separately.
 
 Tests: suite `core-oracle` itself.
 
-### Used by hand or by an AI, and open to contributors: what sessions 142 to 147 are for
+### Used by hand or by an AI, and open to contributors: what sessions 142 to 149 are for
 
 From the operator's consultation of 2027-01-01, with a survey of the four
 repositories. The operator wants each of the four tools usable in two
@@ -4741,7 +4741,7 @@ with a notation has the Configurator's two files. Each needs to know
 before opening the app whether the file is right, and the second needs
 the pack's folder made. The rules exist in the core; this session gives
 them commands and publishes what they check against. No release: session
-147 publishes.
+149 publishes.
 
 1. Register.
 2. **`npm run check-program -- <file.abc or address>`**
@@ -4809,7 +4809,7 @@ nine packs unchanged.
 A person who has designed a notation in the Configurator has its saved
 config on the computer or the phone, and the trainer asks for a web
 address. Programs already open from a file (`programStore.ts`,
-`openFile`); a notation should too. No release: session 148 publishes.
+`openFile`); a notation should too. No release: session 149 publishes.
 
 1. Register.
 2. **A mock-up first**, for the operator to approve before anything is
@@ -5049,11 +5049,55 @@ named Ubuntu release, never `ubuntu-latest`, beside what it already
 holds. The run of record for the workflow is step 3's, green, and then
 the session's own push to `main`, which the operator reads.
 
-### Session 147: The changelog and version 1.1.0 (from the operator's consultation)
+### Session 147: Touch in a browser (from the operator's consultation)
+
+Inserted before the changelog and the release, which become 148 and 149.
+The operator, on an iPhone, 2027-01-01: whichever hexagon of Touch is
+pressed, the lowest note sounds. An iPhone runs the web build. There
+`touchComb` (`apps/trainer/src/app/index.tsx`) reads each finger's
+`locationX` and `locationY`, which Android gives and a browser's touch
+does not, so the place is NaN; `polygonDistance` answers 0, inside, for
+NaN, and `noteCombAt` gives the first hexagon, F#3. Reproduced in
+Chromium on the web export with touches sent to three hexagons; with the
+two fields supplied, each pressed its own. In the same export a mouse
+pressed nothing: the comb listens for fingers alone. `app-web-uat` chose
+Touch and pressed no hexagon, so it saw neither. No release: session 149
+publishes.
+
+1. Register.
+2. **A finger's place, from the page.** `touchComb` takes each touch's
+   place from its `pageX` and `pageY` less the comb's left and top on
+   the page, as `tapX` does for the measure, in a browser and on Android
+   alike. A strike sounds no later than it does now, and a touch's down,
+   moves and up stay in their order. `noteCombAt` gives no hexagon for a
+   place that is not a number.
+3. **The mouse.** In a browser the mouse's button pressed on a hexagon
+   is a touch landing, its move with the button down a pull, and its
+   release a lift, on the comb or off it: *Strike*, *Pluck* and *Strum*
+   work with a mouse. The mouse events a browser sends after a finger's
+   touch do not sound the note a second time.
+4. **The page still under a pull.** In a browser a pull that starts on
+   the comb does not scroll the page or select anything.
+
+Non-goals: no change to how Touch looks, to its three modes or to what
+it sounds; no keyboard play; no landscape Touch; no new phone build.
+
+Tests: `noteComb.test.ts` has the place that is not a number.
+`index.test.tsx` gives its touches a place on the page, with the comb
+away from the page's corner. `app-web-uat` presses at least three
+hexagons far apart with a finger and with the mouse, each marking its
+own and no other, and in *Pluck* pulls a note with each, the page not
+moving; these fail on the code as it stands. Chromium stands for Safari
+here.
+
+**After it:** the push publishes the web build, and the operator tries
+Touch on the iPhone: *Strike*, *Pluck* and *Strum*.
+
+### Session 148: The changelog and version 1.1.0 (from the operator's consultation)
 
 1.1.0 is the three commands, the schemas, a notation opened from a file,
-the two guide pages and the community files. Proposed as 1.1.0, a minor
-version. No release: the next session publishes.
+the two guide pages and the community files, and Touch put right in a
+browser. Proposed as 1.1.0, a minor version. No release: the next session publishes.
 
 1. Register.
 2. `CHANGELOG.md` gains 1.1.0, dated, with what is new and what is
@@ -5069,7 +5113,7 @@ Non-goals: no feature work.
 
 Tests: every suite, whole, as before a release.
 
-### Session 148: Release 1.1.0 (release: 1.1.0)
+### Session 149: Release 1.1.0 (release: 1.1.0)
 
 **After it:** the operator opens
 `https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
