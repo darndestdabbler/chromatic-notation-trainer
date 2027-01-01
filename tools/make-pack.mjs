@@ -71,10 +71,11 @@ async function main(args) {
   console.log(`${inWords(result)}
 
 The pack is in ${typedPath(out)}.
-To load it, put the folder on a website that lets other pages read its files,
-as GitHub Pages does, and give the trainer the folder's address: Settings,
-General, Notation pack, Pack URL. Opening a notation from a file on the device
-is to come in a later version of the trainer.`);
+To use it, in the trainer go to Settings, General, Notation pack, tap Open a
+file, and choose the folder's manifest.json and its config together.
+To give it to others by an address, put the folder on a website that lets other
+pages read its files, as GitHub Pages does, and load the folder's address under
+Pack URL.`);
   return 0;
 }
 

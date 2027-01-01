@@ -188,7 +188,7 @@ export function GeneralGroups({ onLeave, children }: { onLeave?: () => void; chi
           ))}
         </OptionGroup>
       )}
-      <OptionGroup label="Notation pack" under="Choose a pack, or load one from its URL.">
+      <OptionGroup label="Notation pack" under={`In use: ${pack.manifest.name}. Choose another, open one from a file, or load one from its URL.`}>
         <Choice
           label="Notation pack"
           onPress={() => {

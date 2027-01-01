@@ -1,4 +1,5 @@
-import { programStore, linkName, type PickedFile } from '../src/program/programStore';
+import type { PickedFile } from '../src/files/pickFiles';
+import { programStore, linkName } from '../src/program/programStore';
 import type { KeyValueStorage } from '../src/settings/settingsStore';
 
 const GOOD = [

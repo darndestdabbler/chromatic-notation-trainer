@@ -40,7 +40,7 @@ YOUR INSTRUMENT
 Mandolin, piano, soprano recorder or ukulele, each with its own sound, range and fingering. With none at hand, choose Touch and play on the screen: thirty notes laid out as they climb the staff.
 
 NINE NOTATIONS
-Choose from nine notation packs, with different staffs and different shapes of notehead, or load one of your own from its web address.
+Choose from nine notation packs, with different staffs and different shapes of notehead, or open one of your own from a file or its web address.
 
 AT YOUR OWN PACE
 Play from a quarter of the speed to twice the speed, with a metronome if you want one. With Touch, the music can wait for you on every note.

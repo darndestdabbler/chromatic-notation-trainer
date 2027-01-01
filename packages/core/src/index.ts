@@ -17,8 +17,8 @@ export type {
   Staff,
   StemPlace,
 } from "./pack/notation";
-export { loadManifest, packLoader, PackError } from "./pack/pack";
-export type { Fetch, Manifest, Pack } from "./pack/pack";
+export { loadManifest, packFromFiles, packLoader, PackError } from "./pack/pack";
+export type { Fetch, Manifest, Pack, PackFile } from "./pack/pack";
 
 export { add, compare, duration, noteValue, BASES } from "./music/duration";
 export type { Duration } from "./music/duration";

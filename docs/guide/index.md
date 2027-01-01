@@ -65,7 +65,7 @@ Too fast? Tap **Speed** until it says 0.5x or 0.75x.
 | [Practising](practice.md) | The practice screen, *Listen* and *Your turn*, the lead-in, the Metronome, songs and *Got it*. |
 | [Settings](settings.md) | The settings popup, tab by tab. |
 | [Instruments and Touch](instruments.md) | The four instruments, and Touch, the one you play on the screen. |
-| [Notation packs](packs.md) | The nine notations, loading another, and making your own. |
+| [Notation packs](packs.md) | The nine notations, opening another, and making your own. |
 | [Privacy and licences](privacy.md) | What the trainer keeps, and whose sounds it plays. |
 | [Writing a program](../program-files.md) | For teachers: a set of series of your own. |
 

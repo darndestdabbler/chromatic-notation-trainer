@@ -43,7 +43,7 @@ Under **Practise**, choose:
 
 | Setting | What it does |
 | --- | --- |
-| **Notation** | The notation pack, chosen here without leaving the settings. |
+| **Notation** | The notation pack, one of the nine or of your own, chosen here without leaving the settings. *Open or load…* opens the page where you add one. |
 | **Sequence** | Which pitches: one pitch, all twelve in a row, or a major scale in one of your instrument's keys, in order or at random. |
 | **Rhythm** | The note values in each bar. |
 | **Note count** | How many notes to a bar, from 1 to 8, where the rhythm leaves it open. |

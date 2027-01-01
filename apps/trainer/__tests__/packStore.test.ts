@@ -57,6 +57,23 @@ function fakeStorage() {
   return { storage, items };
 }
 
+/** A storage whose kept pack is not read until `resolve` gives it; nothing else is kept. */
+function slowStorage() {
+  let resolve!: (text: string | null) => void;
+  const pack = new Promise<string | null>((r) => (resolve = r));
+  const storage: KeyValueStorage = { getItem: async (key) => (key === 'pack' ? pack : null), setItem: async () => {} };
+  return { storage, resolve };
+}
+
+/** A picked file holding `content`: text as it is, anything else as JSON. */
+const file = (name: string, content: unknown) => ({
+  name,
+  read: jest.fn(async () => (typeof content === 'string' ? content : JSON.stringify(content))),
+});
+/** The Kite config under another label, as the Configurator saves it. */
+const labelled = (notationLabel: string, description = '') => ({ ...kiteConfig, meta: { notationLabel, description } });
+const ownNames = (store: ReturnType<typeof packStore>) => store.get().own.map((p) => p.manifest.name);
+
 beforeEach(() => load.mockClear());
 
 test("the pack screen offers the nine packs on the trainer's site and the local one", () => {
@@ -67,7 +84,7 @@ test("the pack screen offers the nine packs on the trainer's site and the local 
 
 test('the store starts on the bundled Kite 4-369 pack', () => {
   const store = packStore(fakeStorage().storage, load);
-  expect(store.get()).toEqual({ pack: BUNDLED_PACK, error: null, loading: false });
+  expect(store.get()).toEqual({ pack: BUNDLED_PACK, own: [], error: null, fileError: null, loading: false });
   expect(BUNDLED_PACK.manifest.id).toBe('kite-4-369');
 });
 
@@ -118,8 +135,7 @@ test('a restart restores the kept pack', async () => {
 
 test('a restore that a load overtakes leaves the loaded pack current', async () => {
   const kept = JSON.stringify({ url: 'https://elsewhere.test/kite/', manifest: kiteManifest, config: kiteConfig });
-  let resolve!: (text: string | null) => void;
-  const storage: KeyValueStorage = { getItem: () => new Promise((r) => (resolve = r)), setItem: async () => {} };
+  const { storage, resolve } = slowStorage();
   const store = packStore(storage, load);
   const restoring = store.restore();
   await store.load(LOCAL);
@@ -165,7 +181,7 @@ test('choosing a bundled pack makes it current and keeps it, with no fetch, and 
   const store = packStore(storage, load);
   await store.load(BAD);
   await store.choose(BUNDLED_PACKS[2]);
-  expect(store.get()).toEqual({ pack: BUNDLED_PACKS[2], error: null, loading: false });
+  expect(store.get()).toEqual({ pack: BUNDLED_PACKS[2], own: [], error: null, fileError: null, loading: false });
   expect(load).toHaveBeenCalledTimes(1);
   const restarted = packStore(storage, load);
   await restarted.restore();
@@ -185,8 +201,7 @@ test('a kept choice of Oval-4-369 is restored over the Kite 4-369 default', asyn
 
 test('a restore that a choice overtakes leaves the chosen pack current', async () => {
   const kept = JSON.stringify({ url: LOCAL, manifest: kiteManifest, config: kiteConfig });
-  let resolve!: (text: string | null) => void;
-  const storage: KeyValueStorage = { getItem: () => new Promise((r) => (resolve = r)), setItem: async () => {} };
+  const { storage, resolve } = slowStorage();
   const store = packStore(storage, load);
   const restoring = store.restore();
   await store.choose(BUNDLED_PACKS[2]);
@@ -206,4 +221,138 @@ test('a restart with nothing kept, or a kept pack that no longer loads, stays on
   const broken = packStore(storage, load);
   await broken.restore();
   expect(broken.get().pack).toBe(BUNDLED_PACK);
+});
+
+test('a config opened from a file is current at once, and a restart finds it with no fetch', async () => {
+  const { storage } = fakeStorage();
+  const store = packStore(storage, load, async () => [file('whole-tone-ovals.json', labelled('Whole-tone ovals'))]);
+  await store.openFile();
+  expect(store.get()).toMatchObject({ error: null, fileError: null, pack: { file: 'whole-tone-ovals.json' } });
+  expect(store.get().pack.manifest.name).toBe('Whole-tone ovals');
+  expect(store.get().own).toEqual([store.get().pack]);
+
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(restarted.get()).toEqual(store.get());
+  expect(load).not.toHaveBeenCalled();
+});
+
+test('a config with no label is named after its file', async () => {
+  const store = packStore(fakeStorage().storage, load);
+  await store.openFiles([file('My kites.json', { ...kiteConfig, meta: undefined })]);
+  expect(store.get().pack.manifest.name).toBe('My kites');
+});
+
+test('a manifest.json opens with the config it names', async () => {
+  const store = packStore(fakeStorage().storage, load);
+  await store.openFiles([file('kite-4-369-config.json', kiteConfig), file('manifest.json', { ...kiteManifest, name: 'My pack' })]);
+  expect(store.get().fileError).toBeNull();
+  expect(store.get().pack).toMatchObject({ file: 'manifest.json', manifest: { id: 'kite-4-369', name: 'My pack' } });
+  expect(ownNames(store)).toEqual(['My pack']);
+});
+
+test('a refused file says why and leaves the current pack, and keeps nothing; the next good pack clears it', async () => {
+  const { storage, items } = fakeStorage();
+  const store = packStore(storage, load);
+  await store.load(BAD);
+  const film = file('film.mp4', 'x');
+  const unreadable = { name: 'gone.json', read: async () => Promise.reject(new Error('no such file')) };
+  for (const [files, words] of [
+    [[file('shopping.json', {})], 'shopping.json: version: is missing'],
+    [[file('notes.json', 'eggs')], 'notes.json: is not JSON'],
+    [[film], 'film.mp4: is not a .json file'],
+    [[file('manifest.json', kiteManifest)], 'manifest.json: choose it together with kite-4-369-config.json, the config it names'],
+    [[unreadable], 'gone.json: could not be read: no such file'],
+  ] as const) {
+    await store.openFiles(files);
+    expect(store.get()).toEqual({ pack: BUNDLED_PACK, own: [], error: null, fileError: words, loading: false });
+  }
+  expect(film.read).not.toHaveBeenCalled();
+  expect(items).toEqual({});
+  await store.load(BAD);
+  expect(store.get().fileError).toBeNull();
+  await store.openFiles([file('notes.json', 'eggs')]);
+  await store.choose(BUNDLED_PACKS[1]);
+  expect(store.get().fileError).toBeNull();
+});
+
+test('a cancelled pick changes nothing, and a picker that fails says so', async () => {
+  const cancelled = packStore(fakeStorage().storage, load);
+  const before = cancelled.get();
+  await cancelled.openFile();
+  expect(cancelled.get()).toBe(before);
+  const broken = packStore(fakeStorage().storage, load, async () => Promise.reject(new Error('no picker')));
+  await broken.openFile();
+  expect(broken.get()).toMatchObject({ pack: BUNDLED_PACK, fileError: 'the file: no picker' });
+});
+
+test('packs opened and loaded are listed in order, one opened again replaces itself, and a bundled one is not listed', async () => {
+  const { storage } = fakeStorage();
+  const store = packStore(storage, load);
+  await store.openFiles([file('a.json', labelled('A', 'first'))]);
+  await store.load(LOCAL);
+  await store.choose(BUNDLED_PACKS[3]);
+  await store.openFiles([file('a (1).json', labelled('A', 'second'))]);
+  await store.load(LOCAL);
+  expect(ownNames(store)).toEqual(['A', 'Kite from the URL']);
+  expect(store.get().own[0]).toMatchObject({ file: 'a (1).json', manifest: { description: 'second' } });
+
+  await store.choose(BUNDLED_PACKS[3]);
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(ownNames(restarted)).toEqual(['A', 'Kite from the URL']);
+  expect(restarted.get().pack.manifest.id).toBe('oval-2-3579');
+});
+
+test('removing the current pack puts the bundled Kite 4-369 in its place; removing another leaves the current one', async () => {
+  const { storage } = fakeStorage();
+  const store = packStore(storage, load);
+  await store.openFiles([file('a.json', labelled('A'))]);
+  await store.openFiles([file('b.json', labelled('B'))]);
+  const [a, b] = store.get().own;
+  await store.remove(a);
+  expect(store.get().pack).toBe(b);
+  expect(ownNames(store)).toEqual(['B']);
+  await store.remove(b);
+  expect(store.get().pack).toBe(BUNDLED_PACK);
+
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(restarted.get().own).toEqual([]);
+  expect(restarted.get().pack.manifest.id).toBe('kite-4-369');
+});
+
+test('a pack an earlier version kept joins the list, and stays there when another is chosen', async () => {
+  const { storage, items } = fakeStorage();
+  items.pack = JSON.stringify({ url: LOCAL, manifest: kiteManifest, config: kiteConfig });
+  const upgraded = packStore(storage, load);
+  await upgraded.restore();
+  expect(upgraded.get().own.map((p) => p.url)).toEqual([LOCAL]);
+  expect(upgraded.get().pack.url).toBe(LOCAL);
+  await upgraded.choose(BUNDLED_PACKS[1]);
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(restarted.get().own.map((p) => p.url)).toEqual([LOCAL]);
+});
+
+test('a file opened before the restore is done loses none of the kept packs', async () => {
+  const { storage } = fakeStorage();
+  await packStore(storage, load).openFiles([file('a.json', labelled('A'))]);
+  const store = packStore(storage, load);
+  await Promise.all([store.restore(), store.openFiles([file('b.json', labelled('B'))])]);
+  expect(ownNames(store)).toEqual(['A', 'B']);
+  expect(store.get().pack.manifest.name).toBe('B');
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(ownNames(restarted)).toEqual(['A', 'B']);
+});
+
+test('a kept pack that no longer loads is left out, and the others stay', async () => {
+  const { storage, items } = fakeStorage();
+  const store = packStore(storage, load);
+  await store.openFiles([file('a.json', labelled('A'))]);
+  items.ownPacks = JSON.stringify([{ url: 'file:Broken', manifest: {}, config: {} }, null, ...JSON.parse(items.ownPacks)]);
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(ownNames(restarted)).toEqual(['A']);
 });

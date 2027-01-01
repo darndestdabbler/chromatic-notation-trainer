@@ -1,10 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AbcError, parseProgram, ProgramError, type Program } from '@cnt/core';
-import { getDocumentAsync } from 'expo-document-picker';
-import { File as DeviceFile } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
 
+import { pickFiles, type PickedFile } from '@/files/pickFiles';
 import type { KeyValueStorage } from '@/settings/settingsStore';
 
 /** The teacher's program open (session 130): one at a time, kept on the device with its text, so it opens offline. */
@@ -36,12 +34,6 @@ export interface ProgramState {
   /** The last program refused, until another opens or it is dismissed. */
   fault: ProgramFault | null;
   opening: boolean;
-}
-
-/** A file chosen in the picker: its name, and a way to read its text. */
-export interface PickedFile {
-  name: string;
-  read(): Promise<string>;
 }
 
 const KEY = 'program';
@@ -179,17 +171,8 @@ async function fetchText(url: string): Promise<string> {
   return response.text();
 }
 
-/** The platform's picker: the browser's offers .abc files alone; the phone's offers every file, its name checked after. */
-async function pickFile(): Promise<PickedFile | null> {
-  const result = await getDocumentAsync({ type: Platform.OS === 'web' ? '.abc' : '*/*', base64: false });
-  const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset) return null;
-  const web = asset.file;
-  return { name: asset.name, read: () => (web ? web.text() : new DeviceFile(asset.uri).text()) };
-}
-
 /** The app's teacher's program, kept on the device. */
-export const programs = programStore(AsyncStorage, fetchText, pickFile);
+export const programs = programStore(AsyncStorage, fetchText, async () => (await pickFiles('.abc', false))[0] ?? null);
 
 /** The teacher's program's state, re-rendering when it changes. */
 export function useProgram(): ProgramState {

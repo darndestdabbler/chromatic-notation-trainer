@@ -1,10 +1,24 @@
 import kiteConfig from '@cnt/core/fixtures/packs/kite-4-369/kite-4-369-config.json';
 import kiteManifest from '@cnt/core/fixtures/packs/kite-4-369/manifest.json';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Dimensions, StyleSheet } from 'react-native';
 
 import PackScreen from '../src/app/pack';
 import { BUNDLED_PACK, BUNDLED_PACKS, PACK_URLS, packs } from '../src/pack/packStore';
+
+jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
+let mockParams: { file?: string } = {};
+jest.mock('expo-router', () => ({ router: { setParams: jest.fn() }, useLocalSearchParams: () => mockParams }));
+const mockRead = jest.fn();
+jest.mock('expo-file-system', () => ({ File: jest.fn((uri: string) => ({ text: async () => mockRead(uri) })) }));
+const pickDocument = require('expo-document-picker').getDocumentAsync as jest.Mock;
+/** The picker gives these files, by name, as the browser's does. */
+const picks = (files: Record<string, unknown>) =>
+  pickDocument.mockResolvedValue({
+    canceled: false,
+    assets: Object.entries(files).map(([name, json]) => ({ name, uri: `blob:${name}`, file: { text: async () => JSON.stringify(json) } })),
+  });
 
 declare const __dirname: string;
 const { readFileSync } = require('fs') as { readFileSync: (path: string, encoding: 'utf8') => string };
@@ -84,8 +98,11 @@ test('an empty field cannot be loaded', async () => {
 
 test('the pack screen offers the nine bundled packs, in their order', async () => {
   await render(<PackScreen />);
-  const uses = screen.getAllByRole('button', { name: /^Use / });
-  expect(uses).toHaveLength(9);
+  const all = screen.getAllByRole('button', { name: /^Use / });
+  // The tenth is the pack the test before loaded by its URL, under Your packs.
+  expect(all).toHaveLength(10);
+  expect(within(all[9]).getByText('Use Kite served locally')).toBeTruthy();
+  const uses = all.slice(0, 9);
   uses.forEach((use, i) => expect(within(use).getByText(`Use ${BUNDLED_PACKS[i].manifest.name}`)).toBeTruthy());
 });
 
@@ -157,4 +174,99 @@ test('on a 640 by 360 window the pack screen scrolls, every pack, the field, the
     expect(within(scroll).getByRole('button', { name: /^(Load|Loading…)$/ })).toBeTruthy();
     for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
   });
+});
+
+/** Takes the learner's own packs off the store the tests share, and puts Kite 4-369 back. */
+const clearOwn = async () => {
+  for (const p of packs.get().own) await act(() => packs.remove(p));
+  await act(() => packs.choose(BUNDLED_PACK));
+};
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+const ovals = { ...kiteConfig, meta: { notationLabel: 'Whole-tone ovals' } };
+
+test('with no pack of the learner\'s own there is no such heading, and Open a file is between the bundled packs and the URL', async () => {
+  await clearOwn();
+  await render(<PackScreen />);
+  expect(screen.queryByText('Your packs')).toBeNull();
+  const names = screen.getAllByRole('button').map((b) => within(b).getByText(/./).props.children);
+  expect(names.slice(8, 11)).toEqual(['Use Para-3-3579', 'Open a file', 'Kite 4-369']);
+});
+
+test('a notation opened from a file is in use at once and listed with its file, chosen again from there, and removed', async () => {
+  await clearOwn();
+  await render(<PackScreen />);
+  fetchMock.mockClear();
+  picks({ 'whole-tone-ovals.json': ovals });
+  await press('Open a file');
+  await waitFor(() => expect(screen.getByText('Current pack: Whole-tone ovals')).toBeTruthy());
+  expect(screen.getByText('whole-tone-ovals.json, opened from a file')).toBeTruthy();
+  expect(screen.getByText('Your packs')).toBeTruthy();
+  expect(within(screen.getByTestId('own-pack')).getByText('whole-tone-ovals.json')).toBeTruthy();
+
+  await press('Use Oval-4-369');
+  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
+  await press('Use Whole-tone ovals');
+  await waitFor(() => expect(screen.getByText('Current pack: Whole-tone ovals')).toBeTruthy());
+  // The field is for addresses: a file's pack leaves it as it was.
+  expect(field().props.value).toBe(BUNDLED_PACKS[1].url);
+
+  await press('Remove Whole-tone ovals');
+  await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
+  expect(screen.queryByText('Your packs')).toBeNull();
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('a manifest and its config chosen together are opened; a pack loaded by URL is listed with its URL', async () => {
+  await clearOwn();
+  await render(<PackScreen />);
+  picks({ 'manifest.json': { ...kiteManifest, name: 'My pack' }, 'kite-4-369-config.json': kiteConfig });
+  await press('Open a file');
+  await waitFor(() => expect(screen.getByText('Current pack: My pack')).toBeTruthy());
+  await fireEvent.changeText(field(), LOCAL);
+  await press('Load');
+  await waitFor(() => expect(screen.getByText('Current pack: Kite served locally')).toBeTruthy());
+  const [first, second] = screen.getAllByTestId('own-pack');
+  expect(within(first).getByText('manifest.json')).toBeTruthy();
+  expect(within(second).getByText(LOCAL)).toBeTruthy();
+  await clearOwn();
+});
+
+test('with a pack from a file in use the screen opens with no URL in the field', async () => {
+  await act(() => packs.openFiles([{ name: 'a.json', read: async () => JSON.stringify(ovals) }]));
+  await render(<PackScreen />);
+  expect(field().props.value).toBe('');
+  await clearOwn();
+});
+
+test('a refused file says why under the button and leaves the pack in use, until another is chosen', async () => {
+  await clearOwn();
+  await render(<PackScreen />);
+  picks({ 'shopping.json': { eggs: 6 } });
+  await press('Open a file');
+  await waitFor(() => expect(screen.getByTestId('file-error')).toHaveTextContent('Could not open shopping.json: version: is missing'));
+  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
+  expect(screen.queryByTestId('pack-error')).toBeNull();
+  await press('Use Oval-4-369');
+  await waitFor(() => expect(screen.queryByTestId('file-error')).toBeNull());
+  await clearOwn();
+});
+
+test('a .json the phone opened the trainer with is opened as the screen shows, once, and its address cleared; a bad one is refused', async () => {
+  await clearOwn();
+  const uri = 'content://com.android.externalstorage.documents/document/primary%3ADownload%2Fwhole-tone-ovals.json';
+  mockRead.mockResolvedValue(JSON.stringify(ovals));
+  mockParams = { file: uri };
+  const { unmount } = await render(<PackScreen />);
+  await waitFor(() => expect(screen.getByText('Current pack: Whole-tone ovals')).toBeTruthy());
+  expect(screen.getByText('whole-tone-ovals.json, opened from a file')).toBeTruthy();
+  expect(mockRead.mock.calls).toEqual([[uri]]);
+  expect(router.setParams).toHaveBeenCalledWith({ file: undefined });
+  await unmount();
+
+  mockRead.mockRejectedValue(new Error('java.lang.SecurityException'));
+  await render(<PackScreen />);
+  await waitFor(() => expect(screen.getByTestId('file-error')).toHaveTextContent('Could not open whole-tone-ovals.json: could not be read: the phone did not let the trainer read it. Choose it here, with Open a file'));
+  expect(screen.getByText('Current pack: Whole-tone ovals')).toBeTruthy();
+  mockParams = {};
+  await clearOwn();
 });

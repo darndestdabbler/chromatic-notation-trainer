@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadManifest, NotationError, packLoader, PackError, type Fetch } from "../../src/index.ts";
+import { loadManifest, NotationError, packFromFiles, packLoader, PackError, type Fetch } from "../../src/index.ts";
 import { PACKS } from "../packs.ts";
 
 const packDir = join(import.meta.dirname, "..", "..", "fixtures", "packs", "kite-4-369");
@@ -174,4 +174,71 @@ test("packLoader throws a NotationError for a bad config and keeps nothing", asy
   await assert.rejects(load(PACK_URL), NotationError);
   await assert.rejects(load(PACK_URL), NotationError);
   assert.equal(calls.length, 4);
+});
+
+const CONFIG = "kite-4-369-config.json";
+/** The Kite config's text with its `meta` replaced. */
+const withMeta = (meta: unknown) => JSON.stringify({ ...JSON.parse(read(CONFIG)), meta });
+
+test("packFromFiles opens a config alone, under its own label", () => {
+  const config = withMeta({ notationLabel: " Whole-tone ovals ", author: "A", description: "D" });
+  const pack = packFromFiles([{ name: "my #1.json", text: config }]);
+  assert.equal(pack.url, "file:Whole-tone ovals");
+  assert.equal(pack.file, "my #1.json");
+  assert.equal(pack.manifest.name, "Whole-tone ovals");
+  assert.equal(pack.manifest.author, "A");
+  assert.equal(pack.manifest.description, "D");
+  assert.deepEqual(pack.config, JSON.parse(config));
+  assert.deepEqual(pack.notation.staff.semitonePattern, [3, 6, 9]);
+  // It is kept and read back through loadManifest.
+  assert.deepEqual(loadManifest(pack.manifest), pack.manifest);
+});
+
+test("packFromFiles names a config with no label after its file, and its id is no bundled pack's", () => {
+  for (const meta of [undefined, {}, null, { notationLabel: "  " }, { notationLabel: 7 }]) {
+    const pack = packFromFiles([{ name: "kite-4-369.JSON", text: "\uFEFF" + withMeta(meta) }]);
+    assert.equal(pack.manifest.name, "kite-4-369");
+    assert.ok(!PACKS.includes(pack.manifest.id));
+  }
+});
+
+test("packFromFiles opens a manifest with the config it names, in either order", () => {
+  const files = [
+    { name: "manifest.json", text: read("manifest.json") },
+    { name: CONFIG, text: read(CONFIG) },
+  ];
+  for (const picked of [files, [...files].reverse(), [{ ...files[0], name: "manifest (1).json" }, files[1]]]) {
+    const pack = packFromFiles(picked);
+    assert.equal(pack.url, "file:Kite 4-369");
+    assert.match(pack.file!, /^manifest/);
+    assert.deepEqual(pack.manifest, loadManifest(manifest()));
+    assert.deepEqual(pack.config, JSON.parse(read(CONFIG)));
+  }
+  // A config in a folder of the pack is known by its own name.
+  const inFolder = JSON.stringify({ ...manifest(), config: `configs/${CONFIG}` });
+  assert.equal(packFromFiles([{ name: "manifest.json", text: inFolder }, files[1]]).manifest.id, "kite-4-369");
+});
+
+test("packFromFiles refuses anything else, in words that begin with the file's name", () => {
+  const good = { name: CONFIG, text: read(CONFIG) };
+  const pack = { name: "manifest.json", text: read("manifest.json") };
+  const refusals: [{ name: string; text: string }[], string][] = [
+    [[{ name: "shopping.json", text: "{}" }], "shopping.json: version: is missing"],
+    [[{ name: "list.json", text: "[]" }], "list.json: config: must be an object"],
+    [[{ name: "notes.json", text: "eggs" }], "notes.json: is not JSON"],
+    [[{ name: "notes.txt", text: read(CONFIG) }], "notes.txt: is not a .json file"],
+    [[pack], `manifest.json: choose it together with ${CONFIG}, the config it names`],
+    [[pack, { ...good, name: "other.json" }], `manifest.json: choose it together with ${CONFIG}, the config it names`],
+    [[pack, good, { ...good, name: "other.json" }], `other.json: is not part of that pack: choose manifest.json and ${CONFIG} alone`],
+    [[pack, { ...good, text: "{}" }], `${CONFIG}: version: is missing`],
+    [[{ name: "manifest.json", text: "{}" }, good], "manifest.json: manifest.packVersion: is missing"],
+    [[good, { ...good, name: "b.json" }], `${CONFIG}, b.json: choose one notation, or a pack's manifest.json and the config it names`],
+  ];
+  for (const [files, message] of refusals) {
+    assert.throws(() => packFromFiles(files), (error) => {
+      assert.ok(error instanceof PackError);
+      assert.equal(error.message, message);
+      return true;
+    });
+  }
 });

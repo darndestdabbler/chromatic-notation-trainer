@@ -84,6 +84,16 @@ test('the notation pack button opens the pack screen', async () => {
   expect(router.push).toHaveBeenCalledWith('/pack');
 });
 
+test('the line under Notation pack names the one in use and the ways to another', async () => {
+  const [kite, oval] = BUNDLED_PACKS;
+  await render(<SettingsScreen />);
+  const line = (name: string) => `In use: ${name}. Choose another, open one from a file, or load one from its URL.`;
+  expect(screen.getByText(line('Kite 4-369'))).toBeTruthy();
+  await act(() => packs.choose(oval));
+  expect(screen.getByText(line('Oval-4-369'))).toBeTruthy();
+  await act(() => packs.choose(kite));
+});
+
 // Session 117: the speed's slider and the palette's switch are each a row of option buttons.
 test('the speed buttons set and keep the speed, every speed offered, the one chosen shown', async () => {
   await render(<SettingsScreen />);

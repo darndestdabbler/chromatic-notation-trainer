@@ -249,7 +249,7 @@ export default function PracticeRoute() {
  */
 function PracticeScreen() {
   const stored = useSettings();
-  const { pack } = usePack();
+  const { pack, own } = usePack();
   // The instrument played: Touch plays as the piano, its bank and keys, in its own range, F#3 to B5.
   const instrument = playedInstrument(stored.instrument);
   const partRange = playedRange(stored.instrument);
@@ -1284,7 +1284,7 @@ function PracticeScreen() {
     ) : tab === 'Series' ? (
       <Groups>
         <PractiseGroup />
-        {alaCarte ? rowGroups(pack, stored.alaCarte, instrument.keys, closeSheet) : placeGroup}
+        {alaCarte ? rowGroups(pack, own, stored.alaCarte, instrument.keys, closeSheet) : placeGroup}
         <TeacherProgramGroup />
       </Groups>
     ) : tab === 'Progress' ? (
@@ -1637,22 +1637,27 @@ function PresentRound({
  * `keys` are the instrument's beginner keys, each offering its scale and random notes from it; `onLeave` is called as
  * the pack screen is opened.
  */
-function rowGroups(pack: Pack, params: ExerciseParams, keys: string[], onLeave: () => void): ReactNode[] {
+function rowGroups(
+  pack: Pack,
+  own: readonly Pack[],
+  params: ExerciseParams,
+  keys: string[],
+  onLeave: () => void,
+): ReactNode[] {
   const change = (next: Partial<ExerciseParams>) => void settings.update({ alaCarte: { ...params, ...next } });
   const count = params.notesPerMeasure;
   // Every note of the bar alike: the note count may change.
   const uniform = params.rhythmType === 'uniform';
   const base = RHYTHMS.find(([r]) => r === params.rhythm)![2];
   const time = barTime(count, base);
-  // The bundled packs, and the current one when it was loaded from a URL.
-  const choices = BUNDLED_PACKS.some((p) => p.url === pack.url) ? BUNDLED_PACKS : [...BUNDLED_PACKS, pack];
   return [
     <OptionGroup key="notation" label="Notation">
-      {choices.map((p) => (
+      {/* The bundled packs, then the learner's own, opened from a file or loaded by URL. */}
+      {[...BUNDLED_PACKS, ...own].map((p) => (
         <Chip key={p.url} label={p.manifest.name} selected={p.url === pack.url} onPress={() => void packs.choose(p)} />
       ))}
       <Chip
-        label="Load from URL"
+        label="Open or load…"
         onPress={() => {
           onLeave();
           router.push('/pack');

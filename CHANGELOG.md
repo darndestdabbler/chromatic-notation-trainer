@@ -2,6 +2,14 @@
 
 What each release of the Chromatic Notation Trainer brings, the newest first.
 
+## Not yet released
+
+- **A notation opened from a file**: *Open a file*, on the Notation pack page,
+  takes the file the Configurator saves, or a pack's `manifest.json` with its
+  config. What you open, or load from a web address, is listed under *Your
+  packs*, kept on the device, and can be removed. On Android a `.json` file can
+  be opened with the trainer from the phone's file manager.
+
 ## 1.0.0
 
 The first release. It runs in a web browser at

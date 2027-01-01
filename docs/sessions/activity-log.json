@@ -1310,6 +1310,13 @@
       "dateTime": "2027-01-01T05:10:19.465000-05:00",
       "task": "Give the core's rules about programs and packs three commands run from a clone, and publish what they check against. `npm run check-program` reads a program file or address, prints each fault with its line and what to write instead, or what the program holds. `npm run check-pack` checks a pack's manifest, config and named files. `npm run make-pack` makes a pack's folder from the Configurator's two files, through the same manifest function packages/packs/build.mjs uses, the nine built packs unchanged. The program format becomes format 1, with one table in the core behind the parser's refusals, docs/program-files.md and site/schemas/program-format-1.json; the pack manifest gets a JSON Schema 2020-12 held to loadManifest's verdicts; both are published under /schemas/ with an index page. README.md and docs/guide/packs.md name the commands. No release, no npm package, no change to what the app loads.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 143,
+      "dateTime": "2027-01-01T05:24:02.471000-05:00",
+      "task": "Let the trainer open a notation from a file. The pack screen gains Open a file, which takes the Configurator's saved config (a .json alone) or a pack's manifest.json picked together with its config. The screen's layout, an opened notation's place in the list and in Settings, its removal and a refused file are mocked up first and approved by the operator before anything is built. An opened notation is read by loadNotation, is named by meta.notationLabel or else the file's name, and is kept in the app's storage with the packs loaded by address, so it is there at the next start and offline. On Android a .json opened with the trainer goes the same way where +native-intent.tsx can take it, and the report says what it cannot take. The guide's packs page puts the file first and the address second. Tests cover the store, the screen, the intent and, in the browser, opening the Kite config, practising with it, restarting, and a bad file's error.",
+      "releasable": false
     }
   ]
 }

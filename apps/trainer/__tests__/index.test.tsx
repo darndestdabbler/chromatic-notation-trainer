@@ -1778,7 +1778,7 @@ test("a la carte the top line's dropdown reads its exercise, the chromatic seque
   expect(button('Exercise: Chromatic sequence · 4 beamed eighths')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   await press('Exercise: Chromatic sequence · 4 beamed eighths');
-  for (const name of [...BUNDLED_PACKS.map((p) => p.manifest.name), 'Load from URL', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
+  for (const name of [...BUNDLED_PACKS.map((p) => p.manifest.name), 'Open or load…', 'One pitch', 'Chromatic sequence', 'Whole', 'Half', 'Quarter', 'Beamed eighths', 'Fewer notes', 'More notes']) {
     expect(button(name)).toBeTruthy();
   }
   expect(button('Beamed eighths').props.accessibilityState).toMatchObject({ selected: true });
@@ -1844,7 +1844,7 @@ test('the note count steps from 1 to 8 and no further', async () => {
   expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
 });
 
-test("choosing Oval-4-369 in the notation row draws the heads in its shapes; Load from URL opens the pack screen", async () => {
+test("choosing Oval-4-369 in the notation row draws the heads in its shapes; Open or load… opens the pack screen", async () => {
   const [kite, oval4] = BUNDLED_PACKS;
   await renderAlaCarte();
   await press(/^Exercise: /);
@@ -1855,9 +1855,28 @@ test("choosing Oval-4-369 in the notation row draws the heads in its shapes; Loa
   expect(paths.length).toBeGreaterThan(0);
   expect(paths.every((d) => ovalPaths.some((k) => d.startsWith(k)))).toBe(true);
   expect(button('Oval-4-369').props.accessibilityState).toMatchObject({ selected: true });
-  await press('Load from URL');
+  await press('Open or load…');
   expect(router.push).toHaveBeenCalledWith('/pack');
   await act(() => packs.choose(kite));
+});
+
+test("the learner's own packs follow the nine in the notation row, there to choose again until removed", async () => {
+  const [kite, oval4] = BUNDLED_PACKS;
+  const config = { ...(oval4.config as object), meta: { notationLabel: 'Whole-tone ovals' } };
+  await act(() => packs.openFiles([{ name: 'whole-tone-ovals.json', read: async () => JSON.stringify(config) }]));
+  await renderAlaCarte();
+  await press(/^Exercise: /);
+  const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
+  const first = names.indexOf(kite.manifest.name);
+  expect(names.slice(first, first + 11)).toEqual([...BUNDLED_PACKS.map((p) => p.manifest.name), 'Whole-tone ovals', 'Open or load…']);
+  expect(button('Whole-tone ovals').props.accessibilityState).toMatchObject({ selected: true });
+  await press('Kite 4-369');
+  expect(button('Whole-tone ovals').props.accessibilityState).toMatchObject({ selected: false });
+  await press('Whole-tone ovals');
+  expect(packs.get().pack.file).toBe('whole-tone-ovals.json');
+  await act(() => packs.remove(packs.get().pack));
+  expect(screen.queryByRole('button', { name: 'Whole-tone ovals' })).toBeNull();
+  expect(button('Kite 4-369').props.accessibilityState).toMatchObject({ selected: true });
 });
 
 test('a la carte New gives another exercise of the same parameters', async () => {

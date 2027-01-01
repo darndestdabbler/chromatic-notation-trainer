@@ -1,14 +1,14 @@
 # Notation packs
 
 A notation pack is one chromatic notation: its staff, its noteheads, their
-colours and its clef. The trainer comes with nine, and can load others.
+colours and its clef. The trainer comes with nine, and can open others.
 Everything in the trainer, the exercises, the songs and Touch, is drawn in the
 one you choose.
 
 To choose, open the settings, and at the foot of the *General* tab tap
 **Notation pack**.
 
-![The Notation pack page: the current pack, the nine bundled packs, and a field for a pack's URL with the Load button](images/packs.png)
+![The Notation pack page: the current pack, the nine bundled packs, a notation opened from a file under Your packs, the Open a file button, and a field for a pack's URL](images/packs.png)
 
 Under **Bundled packs**, tap the one you want: *Use Oval-4-369*, say. The
 arrow at the top takes you back.
@@ -44,11 +44,36 @@ If you do not know which to choose, stay with the first until you have
 practised a few series, or use the one your teacher uses. Your progress is
 the same whichever you choose.
 
+## Opening a notation from a file
+
+A notation of your own, or one somebody sent you, opens from a file. On the
+same page, under **From a file**, tap **Open a file** and choose one of these:
+
+- the `.json` file that **Save** gives in the
+  [Configurator](#making-a-notation-of-your-own);
+- a pack's `manifest.json` and the config it names, chosen together.
+
+The trainer uses it at once, and lists it under **Your packs**, by the name the
+design has in the Configurator, or else by the file's name. It is kept on your
+device, so it opens again without the file and without the network. When you
+have changed the design and saved it again, open the new file: under the same
+name, it takes the old one's place.
+
+**Remove**, beside a pack of yours, takes it off the list. Your file is not
+touched, and if that pack was in use, Kite 4-369 takes its place.
+
+If a file cannot be opened, the page says why, and the pack you had stays.
+
+On an Android phone you can also start from the file: tap it in the phone's
+file manager and choose the trainer to open it with. *Share* does not offer the
+trainer.
+
 ## Loading a pack by its URL
 
 A pack can also come from a website. On the same page, type or paste its
-address under **Pack URL** and tap **Load**. The trainer keeps the pack on
-your device, so it opens again without the network.
+address under **Pack URL** and tap **Load**. It joins **Your packs**, and is
+kept on your device in the same way. Load the address again to get a newer
+version of it.
 
 If the pack cannot be loaded, the page says why, and the one you had stays.
 The buttons under the field fill in the addresses of the trainer's own packs;
@@ -62,14 +87,24 @@ staff's lines, the noteheads' shapes, colours and fills, the clef and the key
 signature, and see the notes drawn as you go. Its tutorial builds a notation
 step by step.
 
-To practise from your notation in the trainer, make a pack of it: a folder
-with your notation and a file that says what it is. A command makes the
-folder. This part asks for a little care with a terminal, and for somewhere on
-the web to put the folder.
+To practise from your notation in the trainer:
 
 1. In the Configurator, **Save** your design. That gives you a `.json` file,
-   the notation itself. Then **Export for LilyPond**, which gives you a `.ly`
-   file, for printing music in it.
+   which is the whole notation: its staff, noteheads, colours, clef and key
+   signature, and its name.
+2. In the trainer, [open that file](#opening-a-notation-from-a-file).
+
+To share it, send somebody the same file, and they open it in the same way.
+
+### Putting it on the web
+
+With many students, an address is easier to give than a file. For that, make a
+pack of your notation: a folder with your notation and a file that says what
+it is. A command makes the folder. This part asks for a little care with a
+terminal, and for somewhere on the web to put the folder.
+
+1. In the Configurator, **Save** your design, and then **Export for
+   LilyPond**, which gives you a `.ly` file, for printing music in it.
 2. Get the trainer's commands, once: install [Node.js](https://nodejs.org/)
    and [Git](https://git-scm.com/), and then, in a terminal:
 
