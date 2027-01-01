@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 104 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 104 transcript</h1>
+<p class="stamp">Rendered 2026-12-11T08:34:16.358Z by dabbler-ai-router 3.43.3 at 6219ca28eb0435390de7a8519dec59cd0eae8cb9.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-11T02:55:20.594-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 104: Touch's range and the tunes that fit it (V13 S2, from the operator's consultation)</h3>
+<p>The NoteComb has no way to reach a note outside its five rows, so a tune is fitted to F♯3–B5 before it is played, the score and the sound moved together (Sol's and Argon's advice, 2026-12-10). Today Touch takes the piano's range, C3 to C6, and a song is moved by whole octaves until all its voices are in it; against F♯3–B5 that rule refuses Frère Jacques, Mary Had a Little Lamb and Ode to Joy in F, whose roots reach F3 (measured in the consultation). This session gives Touch its own range and asks only the student's part to fit it. The PitchOct plays these notes as it is: its strings cover them.</p>
+<ol><li>Register.</li><li>Core <code>packages/core/src/curriculum/songs.ts</code>: <code>songIn</code> takes the range the student's part must lie in, apart from the instrument's own; every voice is still moved by the same whole octaves, the fewest that put the student's part in that range, and the app's voice may then lie outside it, being heard and not played. A part no octave of which fits is a RangeError naming the song, the key and the part, as today. Tests in <code>packages/core/test/curriculum/songs.test.ts</code> (suite <code>core-unit</code>): with the range F♯3–B5 every bundled song fits in every one of the piano's keys and every part it offers, the student's part inside the range; a part that spans more than the range is refused; with no range given every result is what it was.</li><li>App <code>apps/trainer/src/settings/settingsStore.ts</code> and <code>src/app/index.tsx</code>: Touch plays in F♯3–B5 (the core's <code>NOTE_COMB_LOWEST</code> and the thirty notes above it) wherever it took the piano's range — the exercises' notes, the songs through item 2's range, the hint — the piano's bank and keys still Touch's. A key in which the chosen song and part cannot be fitted is not offered by the *Key* chip for it, and a stored key that is not offered falls to the first that is. Jest tests in <code>__tests__/index.test.tsx</code> and <code>__tests__/settingsStore.test.ts</code> (suite <code>app-check</code>): with Touch, every note of an exercise in each series and of each bundled song in each key and part lies in F♯3–B5, and the score shows the notes that sound; with the piano nothing changes.</li></ol>
+<h2>Work Plan</h2>
+<p>Give Touch its own range, the NoteComb's F#3-B5 (NOTE_COMB_LOWEST and the 29 semitones above it, thirty notes), and fit only the student's part of a song to it. In the core, songIn takes an optional range the student's part must lie in, apart from the instrument's own: every voice is moved by the same whole octaves, those nearest the smallest movement that put the student's part in that range, the app's voice free to lie outside it; a part no octave of which fits is a RangeError naming the song, the key and the part; with no range given every result is unchanged. In the app the player state carries that range for Touch (exercisePlayer.ts, which calls songIn and draws the exercises' span, so it is changed beside the two files the plan names): the exercises' span is clipped to it, songs are moved through it, and the key a song is played in is one of the instrument's keys in which the song and part fit. Touch's choice gives F#3-B5 wherever it took the piano's range -- exercises, songs, the hint's fingering span -- keeping the piano's bank and keys; the Key chip steps only through the keys that fit, and a stored key that does not fit falls to the first that does. The piano and the mandolin are unchanged.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/41957590049721af90ee82cb68aa52f9c7b360ba"><code>41957590049721af90ee82cb68aa52f9c7b360ba</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Core songin range</td><td><p>In packages/core/src/curriculum/songs.ts give songIn an optional last parameter, range?: PitchRange, the range the student's part must lie in. With it, the whole-octave shift is chosen from the student's part's pitches alone against that range (same preference as today: nearest the smallest movement, down when the interval is more than a tritone), every voice moved by it, the app's voice unconstrained; without it, today's rule (all voices in the instrument's range) and today's results. A part no octave of which fits is a RangeError naming the song, the key and the part. Update the doc comment. Tests in packages/core/test/curriculum/songs.test.ts: with F#3-B5 (54-83) every bundled song fits in every one of the piano's keys and every part it offers, the student's part inside the range and every voice moved by the same octaves; a part spanning more than the range is refused with a RangeError naming song, key and part; with no range given every result equals the current one (the existing tests confirm it, plus an explicit equality check against an undefined range).</p></td><td><span class="mono">packages/core/src/curriculum/songs.ts</span><br><span class="mono">packages/core/test/curriculum/songs.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/curriculum/songs.test.ts</code></td><td>yes</td></tr>
+<tr><td>Player reach</td><td><p>In apps/trainer/src/player/exercisePlayer.ts let the player state carry an optional range the student plays in (initialState option and the setInstrument action carry it; absent for the piano and the mandolin). spanOf takes it and clips RANGE to it as well as to the instrument's range; groups passes it to songIn; every internal spanOf(state.instrument) passes it. Add songKeys(song, part, instrument, range?): the instrument's keys in which the song and part fit (songIn does not throw), all of them for no song; songKeyOf falls to the first of those when the kept key is not one. Tests in apps/trainer/__tests__/exercisePlayer.test.ts: with F#3-B5 the span is 60-83 and every note of each series' groups and of every song in each key and part lies in it; songKeys gives all the piano's keys for every bundled song and part; without a range everything is as before.</p></td><td><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/exercisePlayer.test.ts</code></td><td>yes</td></tr>
+<tr><td>Touch range app</td><td><p>In apps/trainer/src/settings/settingsStore.ts export Touch's range, { lowest: NOTE_COMB_LOWEST, highest: NOTE_COMB_LOWEST + 29 } (F#3-B5), and the range a choice plays in (Touch's for TOUCH, none otherwise); readSettings keeps a stored songKey only if it is one of songKeys for the kept song, part and played instrument with that range, else the first that is. In apps/trainer/src/app/index.tsx pass that range to the player (initialState, setInstrument when the choice changes, spanOf for the span, so the exercises, the song's keyboard and the hint's fingering follow it), and let the Key chip step through songKeys for the song and part only. Jest tests in apps/trainer/__tests__/index.test.tsx and apps/trainer/__tests__/settingsStore.test.ts: with Touch, every note of an exercise in each series and of each bundled song in each key and part lies in F#3-B5 and the score shows the notes that sound; with the piano nothing changes; a stored key not offered falls to the first offered.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[07:55:20]</span> <span class="muted">run-started</span> session=104 mode=pull</div>
+<div class="line"><span class="at">[07:55:20]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[07:57:05]</span> <span class="muted">run-resumed</span> session=104 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[07:57:05]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[07:57:05]</span> <span class="muted">plan-accepted</span> steps=[&quot;core-songin-range&quot;,&quot;player-reach&quot;,&quot;touch-range-app&quot;]</div>
+<div class="line"><span class="at">[07:57:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[07:57:05]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=core-songin-range</div>
+<div class="line"><span class="at">[07:57:50]</span> <span class="muted">run-resumed</span> session=104 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[07:57:50]</span> <span class="muted">answer-taken</span> seq=2 step=core-songin-range status=done notes=songIn takes an optional student's range: the octave is chosen from the student's part alone against it, every voice moved alike; refusal names song, key and part</div>
+<div class="line"><span class="at">[07:57:50]</span> <span class="muted">check-started</span> step=core-songin-range argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[07:57:52]</span> <span class="muted">check-ended</span> step=core-songin-range argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[07:57:52]</span> <span class="muted">check-started</span> step=core-songin-range argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/curriculum/songs.test.ts&quot;]</div>
+<div class="line"><span class="at">[07:57:52]</span> <span class="muted">check-ended</span> step=core-songin-range argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/curriculum/songs.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[07:57:53]</span> <span class="muted">report-accepted</span> seq=2 step=core-songin-range files=[&quot;packages/core/src/curriculum/songs.ts&quot;,&quot;packages/core/test/curriculum/songs.test.ts&quot;] notes=songIn takes an optional student's range: the octave is chosen from the student's part alone against it, every voice moved alike; refusal names song, key and part</div>
+<div class="line"><span class="at">[07:57:53]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=player-reach</div>
+<div class="line"><span class="at">[07:59:01]</span> <span class="muted">run-resumed</span> session=104 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[07:59:01]</span> <span class="muted">answer-taken</span> seq=3 step=player-reach status=done notes=PlayerState.partRange (initialState, setInstrument) clips spanOf and goes to songIn; songKeys lists the keys a song and part fit; songKeyOf falls to the first</div>
+<div class="line"><span class="at">[07:59:02]</span> <span class="muted">check-started</span> step=player-reach argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[07:59:05]</span> <span class="muted">check-ended</span> step=player-reach argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[07:59:05]</span> <span class="muted">check-started</span> step=player-reach argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;]</div>
+<div class="line"><span class="at">[07:59:09]</span> <span class="muted">check-ended</span> step=player-reach argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[07:59:09]</span> <span class="muted">report-accepted</span> seq=3 step=player-reach files=[&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;] notes=PlayerState.partRange (initialState, setInstrument) clips spanOf and goes to songIn; songKeys lists the keys a song and part fit; songKeyOf falls to the first</div>
+<div class="line"><span class="at">[07:59:09]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=touch-range-app</div>
+<div class="line"><span class="at">[08:20:20]</span> <span class="muted">run-resumed</span> session=104 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:20:20]</span> <span class="muted">answer-taken</span> seq=4 step=touch-range-app status=done notes=TOUCH_RANGE F#3-B5 and playedRange; readSettings and the Key chip offer songKeys; the screen passes the range to the player and span; songKeys caches its last answer (amended in)</div>
+<div class="line"><span class="at">[08:20:20]</span> <span class="muted">check-started</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:20:24]</span> <span class="muted">check-ended</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[08:20:24]</span> <span class="muted">check-started</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[08:24:48]</span> <span class="muted">check-ended</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="bad">failed</span> seconds=265</div>
+<div class="line"><span class="at">[08:24:48]</span> <span class="muted">report-rejected</span> seq=4 step=touch-range-app rejection=1 reasons=[&quot;[check-failed] check failed: npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/index.test.tsx -&gt; exit 1\nng shows the new part's first note\&quot;\u001b[39m\u001b[33m,\u001b[39m\n         \u001b[90m 2365 |\u001b[39m   \u001b[36masync\u001b[39m (_\u001b[33m,\u001b[39m song) \u001b[33m=&gt;\u001b[39m {\n         \u001b[90m 2366 |\u001b[39m     \u001b[36mconst\u001b[39m parts \u001b[33m=\u001b[39m songParts(song\u001b[33m.\u001b[39mid)\u001b[33m;\u001b[39m\u001b[0m\n\n          at eachBind (../../node_modules/jest-each/build/index.js:54:13)\n          at Object.&lt;anonymous&gt; (__tests__/index.test.tsx:2363:60)\n\nTest Suites: 1 failed, 1 passed, 2 total\nTests:       1 failed, 254 passed, 255 total\nSnapshots:   0 total\nTime:        262.705 s\nRan all test suites matching __tests__/settingsStore.test.ts|__tests__/index.test.tsx.\n(the whole output is in .dabbler/runs/s104/driver/check-touch-range-app-2.log)\nA check that no longer describes its step is amended, not fought: dabbler session plan amend --step &lt;id&gt; --checks-file &lt;path&gt; --reason \&quot;&lt;why&gt;\&quot;. A step that cannot be done is reported --status blocked, with the reason in --notes.&quot;]</div>
+<div class="line"><span class="at">[08:24:49]</span> <span class="muted">instruction-issued</span> seq=5 kind=rejection step=touch-range-app reasons=1</div>
+<div class="line"><span class="at">[08:27:00]</span> <span class="muted">run-resumed</span> session=104 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:27:00]</span> <span class="muted">answer-taken</span> seq=5 step=touch-range-app status=done notes=Touch plays in F#3-B5; Key chip and readSettings offer songKeys; the player keeps its last moved song and fitting keys, so the song tests no longer time out (file 262 s -&gt; 77 s)</div>
+<div class="line"><span class="at">[08:27:01]</span> <span class="muted">check-started</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:27:08]</span> <span class="muted">check-ended</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=7</div>
+<div class="line"><span class="at">[08:27:08]</span> <span class="muted">check-started</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[08:28:15]</span> <span class="muted">check-ended</span> step=touch-range-app argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=66</div>
+<div class="line"><span class="at">[08:28:15]</span> <span class="muted">report-accepted</span> seq=5 step=touch-range-app files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/player/exercisePlayer.ts&quot;] notes=Touch plays in F#3-B5; Key chip and readSettings offer songKeys; the player keeps its last moved song and fitting keys, so the song tests no longer time out (file 262 s -&gt; 77 s)</div>
+<div class="line"><span class="at">[08:28:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[08:28:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[08:28:15]</span> <span class="muted">job-started</span> name=verification pid=50116 log=.dabbler/runs/s104/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:30:18]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s104/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:30:18]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[08:30:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[08:30:18]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[08:30:18]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=28112 log=.dabbler/runs/s104/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:30:20]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s104/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:30:20]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[08:30:21]</span> <span class="muted">job-started</span> name=run of record: app-check pid=33132 log=.dabbler/runs/s104/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:31:08]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s104/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:31:08]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[08:31:08]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=44096 log=.dabbler/runs/s104/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[08:34:03]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s104/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[08:34:03]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[08:34:03]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=43388 log=.dabbler/runs/s104/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[08:34:06]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s104/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[08:34:06]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[08:34:06]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=43452 log=.dabbler/runs/s104/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[08:34:07]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s104/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[08:34:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[08:34:08]</span> <span class="muted">committing</span> subject=Session 104: Touch's range and the tunes that fit it (V13 S2, from the…</div>
+<div class="line"><span class="at">[08:34:08]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[08:34:10]</span> <span class="muted">landed</span> commit=41957590049721af90ee82cb68aa52f9c7b360ba</div>
+<div class="line"><span class="at">[08:34:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[08:34:10]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[08:34:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[08:34:10]</span> <span class="muted">job-started</span> name=close pid=27832 log=.dabbler/runs/s104/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:34:16]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s104/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:34:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[08:34:16]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the `test.each` loops unmount `PracticeScreen` between `'touch'` and `'piano'`, so the `useEffect` in `apps/trainer/src/app/index.tsx` watching `[stored.instrument]` (lines 461–467) is not exercised across a live switch between Touch and Piano (where `instrument` stays `piano` and only `partRange` changes). A test starting with `PracticeScreen` mounted on `{ instrument: 'touch', series: 3, song: 'frere-jacques', group: 0, songKey: 'F', songPart: 'root' }`, calling `act(() =&gt; settings.update({ instrument: 'piano' }))` without unmounting, and pressing `Play` to assert that the root sounds at F3 (MIDI 53) instead of F4 (MIDI 65) would directly pin that transition.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>387</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>47s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>174s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

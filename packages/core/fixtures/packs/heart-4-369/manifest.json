@@ -1,0 +1,13 @@
+{
+  "packVersion": 1,
+  "id": "heart-4-369",
+  "name": "Heart-4-369",
+  "description": "Hearts 4 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, left half hollow, right half hollow), stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "https://notationtrainer.darndestdabbler.org/packs/heart-4-369/",
+  "config": "heart-4-369-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "heart-4-369-from-configurator.ly",
+  "built": { "configurator": "1.5.0", "date": "2026-12-25" }
+}

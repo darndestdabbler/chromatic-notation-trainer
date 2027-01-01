@@ -1,0 +1,13 @@
+{
+  "packVersion": 1,
+  "id": "lens-3-369",
+  "name": "Lens-3-369",
+  "description": "Lenses in three colours, solid and hollow by turns",
+  "author": "",
+  "licence": "CC0-1.0",
+  "homepage": "",
+  "config": "lens-3-369-config.json",
+  "configSchema": "1.0",
+  "lilypondInclude": "lens-3-369-from-configurator.ly",
+  "built": {}
+}

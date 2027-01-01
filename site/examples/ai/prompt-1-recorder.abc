@@ -1,0 +1,35 @@
+% Written by an AI for prompt 1 of the guide's page "Using the four tools with an AI".
+%%program-title First notes on the recorder
+%%program-passes listen your-turn your-turn
+
+X:1
+T:B and A
+%%series bars
+M:4/4
+L:1/4
+K:G
+B4 | A4 | B2 A2 | B A B2 |]
+
+X:2
+T:Down to G
+%%series bars
+M:4/4
+L:1/4
+K:G
+G4 | A2 G2 | B A G2 | G A B2 |]
+
+X:3
+T:A rest to breathe
+%%series bars
+M:4/4
+L:1/4
+K:G
+B A G z | G A B z | B z A z | B A G2 |]
+
+X:4
+T:Three notes together
+%%series score
+M:4/4
+L:1/4
+K:G
+G A B A | G A B2 | B A G A | B A G2 |]

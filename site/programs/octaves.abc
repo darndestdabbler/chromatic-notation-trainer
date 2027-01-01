@@ -1,0 +1,59 @@
+% Octaves: Bars series that cross each C, where one octave ends and the next
+% begins, going up and coming down; that leap an octave; and that run two
+% octaves through.
+%
+% C to B is the octave from middle C up, c to b the octave above it, and
+% c' to b' the one above that: each ' raises a note an octave and each ,
+% lowers it, so C, is the C below middle C and C,, the one below that.
+%
+% The trainer moves a series by whole octaves, never anything else, where an
+% instrument cannot play it as written.
+%%program-title Octaves
+
+X:1
+T:Over the C below middle C
+%%series bars
+M:4/4
+L:1/4
+K:C
+A,, B,, C, D, | D, C, B,, A,, |]
+
+X:2
+T:Over middle C
+%%series bars
+M:4/4
+L:1/4
+K:C
+A, B, C D | D C B, A, |]
+
+X:3
+T:Over the C above middle C
+%%series bars
+M:4/4
+L:1/4
+K:C
+A B c d | d c B A |]
+
+X:4
+T:Over the C two octaves above middle C
+%%series bars
+M:4/4
+L:1/4
+K:C
+a b c' d' | d' c' b a |]
+
+X:5
+T:Octave leaps
+%%series bars
+M:4/4
+L:1/4
+K:C
+C c C c | G, G G, G | c C c C | C4 |]
+
+X:6
+T:Two octaves up and down
+%%series bars
+M:4/4
+L:1/8
+K:C
+C D E F G A B c | d e f g a b c'2 | c' b a g f e d c | B A G F E D C2 |]
