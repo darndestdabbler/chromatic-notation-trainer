@@ -4701,7 +4701,7 @@ no change to the framework, which the operator is changing separately.
 
 Tests: suite `core-oracle` itself.
 
-### Used by hand or by an AI, and open to contributors: what sessions 142 to 150 are for
+### Used by hand or by an AI, and open to contributors: what sessions 142 to 151 are for
 
 From the operator's consultation of 2027-01-01, with a survey of the four
 repositories. The operator wants each of the four tools usable in two
@@ -4741,7 +4741,7 @@ with a notation has the Configurator's two files. Each needs to know
 before opening the app whether the file is right, and the second needs
 the pack's folder made. The rules exist in the core; this session gives
 them commands and publishes what they check against. No release: session
-150 publishes.
+151 publishes.
 
 1. Register.
 2. **`npm run check-program -- <file.abc or address>`**
@@ -4809,7 +4809,7 @@ nine packs unchanged.
 A person who has designed a notation in the Configurator has its saved
 config on the computer or the phone, and the trainer asks for a web
 address. Programs already open from a file (`programStore.ts`,
-`openFile`); a notation should too. No release: session 150 publishes.
+`openFile`); a notation should too. No release: session 151 publishes.
 
 1. Register.
 2. **A mock-up first**, for the operator to approve before anything is
@@ -5061,7 +5061,7 @@ NaN, and `noteCombAt` gives the first hexagon, F#3. Reproduced in
 Chromium on the web export with touches sent to three hexagons; with the
 two fields supplied, each pressed its own. In the same export a mouse
 pressed nothing: the comb listens for fingers alone. `app-web-uat` chose
-Touch and pressed no hexagon, so it saw neither. No release: session 150
+Touch and pressed no hexagon, so it saw neither. No release: session 151
 publishes.
 
 1. Register.
@@ -5095,7 +5095,8 @@ Touch on the iPhone: *Strike*, *Pluck* and *Strum*.
 
 ### Session 148: Ovals first, the stem at the side, and the pack screen (from the operator's consultation)
 
-Inserted before the changelog and the release, which become 149 and 150.
+Inserted before the changelog and the release, which with session 149
+after it become 150 and 151.
 The operator, 2027-01-01, looking at the settings for notation packs:
 
 - The pack chosen is not shown blue, as every other setting chosen is.
@@ -5118,7 +5119,7 @@ wants at 45°. It takes the 30° head at 4.25 semitones tall, 6.00 wide,
 as the mock-ups of 2026-12-21 had it; the 45° head, as wide as it is
 tall, is Oval-4-369's. The change is the Configurator's, in its
 `oval-4-48` notation, and reaches the trainer's packs with a release of
-it, in a session yet to be planned. No release: session 150 publishes.
+it, in a session yet to be planned. No release: session 151 publishes.
 
 1. Register.
 2. **The order and the start.** The nine are listed Oval-4-369,
@@ -5178,11 +5179,59 @@ start.
 **After it:** the push publishes the web build, and the operator opens
 the settings, chooses a pack and sets its stem.
 
-### Session 149: The changelog and version 1.1.0 (from the operator's consultation)
+### Session 149: The clef whole on a song's tape (from the operator's consultation)
+
+The operator, 2027-01-01: in some notations, Oval-3-48 for one, the
+dozenal clef is cut off on the left; see *Mary Had a Little Lamb* and
+*Ode to Joy* in Oval-4-48 and Oval-3-48. A song runs on the tape
+(`layout/Tape.tsx`), which at rest stands with its first note under the
+playhead, `PLAYHEAD_SHARE` (0.22) of the window from its left, and cuts
+what falls outside the window. The clef and key signature stand before
+the first note, and where they are wider than that share the clef is
+pushed out. Measured on the web build in a window 390 wide, every song
+alike: Oval-4-48 loses 26 pixels, the whole clef; Oval-3-48 11;
+Oval-3-369 and Heart-4-369 7; Oval-4-369 4; Kite 4-369 2; Oval-2-3579,
+Oval-3-3579 and Para-3-3579 none. In a window 1280 wide none is cut. A
+series' bars are not on the tape, and show the clef whole. No release:
+session 151 publishes.
+
+1. Register.
+2. **The playhead no nearer the left than the clef and key signature
+   need.** The tape's playhead stands `PLAYHEAD_SHARE` of the window
+   from its left, or further right where the line's start, its margin,
+   clef and key signature up to its first note, is wider than that: at
+   rest and at a song's first beat the whole clef is inside the window,
+   with the margin the drawing gives it, in every bundled pack and in a
+   pack of the learner's own. The lit band and the tap that finds a note
+   follow the same playhead. The song's spacing (`songSpacing`,
+   `index.tsx`) takes the room right of that playhead, so a full bar
+   ahead is still in view, as the operator asked on 2026-12-06. In
+   landscape and on a wide window, where the share already holds the
+   line's start, nothing moves.
+
+Non-goals: no change to the clef's size or place on the staff, to the
+key signature, or to the core's drawing; no change to a series' bars; no
+clef that stays in view as the tape runs.
+
+Tests: `Tape.test.tsx` has a line whose start is wider than the share,
+its strip at rest leaving the line's left edge inside the window, and
+one whose start is narrower, its playhead where it was. `index.test.tsx`
+has the song's spacing taken from the room right of the playhead that is
+used. `app-web-uat` opens *Mary Had a Little Lamb* in Oval-4-48 and in
+Oval-3-48 in a window 390 wide and finds both of the clef's digits
+wholly inside the tape's window, at rest and as the first note sounds;
+this fails on the code as it stands.
+
+**After it:** the push publishes the web build, and the operator opens
+*Mary Had a Little Lamb* and *Ode to Joy* in Oval-4-48 and Oval-3-48 on
+the phone.
+
+### Session 150: The changelog and version 1.1.0 (from the operator's consultation)
 
 1.1.0 is the three commands, the schemas, a notation opened from a file,
 the two guide pages and the community files, Touch put right in a
-browser, and the ovals first with the stem at the side. Proposed as
+browser, the ovals first with the stem at the side, and the clef whole
+on a song's tape. Proposed as
 1.1.0, a minor version. No release: the next session publishes.
 
 1. Register.
@@ -5199,7 +5248,7 @@ Non-goals: no feature work.
 
 Tests: every suite, whole, as before a release.
 
-### Session 150: Release 1.1.0 (release: 1.1.0)
+### Session 151: Release 1.1.0 (release: 1.1.0)
 
 **After it:** the operator opens
 `https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
