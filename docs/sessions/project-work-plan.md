@@ -155,7 +155,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 141 | The oracle suite, faster and only when code changes (from the operator's consultation) | no | 2027-01-01 |
 | 142 | Commands that check a program and make a pack, and the schemas (from the operator's consultation) | no | 2027-01-01 |
 | 143 | A notation opened from a file (from the operator's consultation) | no | 2027-01-01 |
-| 144 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | — | not declared |
+| 144 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | no | 2027-01-01 |
 | 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | — | not declared |
 | 146 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
 | 147 | Release 1.1.0 (release: 1.1.0) | — | not declared |
@@ -1148,3 +1148,9 @@ Give the core's rules about programs and packs three commands run from a clone, 
 **Releasable: no.**
 
 Let the trainer open a notation from a file. The pack screen gains Open a file, which takes the Configurator's saved config (a .json alone) or a pack's manifest.json picked together with its config. The screen's layout, an opened notation's place in the list and in Settings, its removal and a refused file are mocked up first and approved by the operator before anything is built. An opened notation is read by loadNotation, is named by meta.notationLabel or else the file's name, and is kept in the app's storage with the packs loaded by address, so it is there at the next start and offline. On Android a .json opened with the trainer goes the same way where +native-intent.tsx can take it, and the report says what it cannot take. The guide's packs page puts the file first and the address second. Tests cover the store, the screen, the intent and, in the browser, opening the Kite config, practising with it, restarting, and a bad file's error.
+
+### Session 144 — From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation)
+
+**Releasable: no.**
+
+Write the two guide pages that join the four tools, docs/guide/make-your-own.md (by hand and with an AI, tool by tool) and docs/guide/ai.md (for the person and the AI they hand it to), from one worked example run through the released toolkit 1.3.0, Configurator 1.7.0 and engine 1.15.0 and the trainer's own commands, its files kept under site/examples/ai/. Add llms.txt at the site's root, link both pages first from the guide's index and the README, give the README's table each tool's guide for an AI, and say in the guide what the Configurator is. Tests in tools-unit hold the pages, their links, llms.txt and the example's files; a check run in this session fetches every outside address. No code in the app and no release.

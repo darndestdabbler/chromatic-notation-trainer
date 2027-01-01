@@ -38,6 +38,18 @@ test("the nine built packs pass", async () => {
   }
 });
 
+test("the guide's example pack passes, and holds the example's own config and export", async () => {
+  const example = join(root, "site", "examples", "ai");
+  const folder = join(example, "lens-3-369-pack");
+  const { errors, warnings, holds } = await checkPack(folder);
+  assert.deepEqual([errors, warnings], [[], []]);
+  assert.equal(holds.name, "Lens-3-369");
+  const manifest = JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8"));
+  const read = (...path) => readFileSync(join(example, ...path), "utf8");
+  assert.equal(read("lens-3-369-pack", manifest.config), read("lens-3-369.json"));
+  assert.equal(read("lens-3-369-pack", manifest.lilypondInclude), read("lens-3-369.ly"));
+});
+
 test("a good pack's name, staff lines, heads and stem places are given", async () => {
   const result = await checkPack(kite);
   assert.equal(

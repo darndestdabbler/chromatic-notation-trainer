@@ -108,6 +108,14 @@ test("the six programs in site/programs pass, each series described", () => {
   }
 });
 
+test("the programs an AI wrote for the guide's page pass, three series in the worked example", () => {
+  const example = join(root, "site", "examples", "ai");
+  for (const file of readdirSync(example).filter((name) => name.endsWith(".abc"))) {
+    assert.equal(checkProgram(readFileSync(join(example, file), "utf8")).faults, undefined, file);
+  }
+  assert.equal(checkProgram(readFileSync(join(example, "hot-cross-buns.abc"), "utf8")).series.length, 3);
+});
+
 test("checkProgram says what a series holds: its notes at the pitch they sound, bars, key and range", () => {
   const result = checkProgram(lines("%%program-title P", "", "X:3", "T:A", "%%series bars", "M:3/4", "L:1/4", "K:Bb", "B, z E- | E =B c' |]"));
   assert.deepEqual(result, {

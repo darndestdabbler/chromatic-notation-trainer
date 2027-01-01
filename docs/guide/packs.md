@@ -96,6 +96,11 @@ To practise from your notation in the trainer:
 
 To share it, send somebody the same file, and they open it in the same way.
 
+Not every design opens in the trainer.
+[Make your own notation and lessons](make-your-own.md#2-design-the-notation)
+says which choices to keep to, and also how to draw your own noteheads and
+print music in your notation.
+
 ### Putting it on the web
 
 With many students, an address is easier to give than a file. For that, make a

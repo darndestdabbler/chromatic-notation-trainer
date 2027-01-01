@@ -1,0 +1,29 @@
+% Written by an AI for the guide's page "Using the four tools with an AI":
+% two exercises that teach what a tune needs, and then the tune.
+%%program-title Hot Cross Buns
+%%program-passes listen your-turn
+
+X:1
+T:Three notes: C, D and E
+%%series bars
+M:4/4
+L:1/4
+K:C
+C2 D2 | E2 D2 | C D E2 | E D C2 |]
+
+X:2
+T:Two eighths to a beat
+%%series bars
+M:4/4
+L:1/4
+K:C
+C C C C | C/C/C/C/ C2 | D/D/D/D/ D2 | C/C/C/C/ D/D/D/D/ |]
+
+X:3
+T:Hot Cross Buns
+%%series score
+%%program-passes listen listen your-turn
+M:4/4
+L:1/4
+K:C
+E D C2 | E D C2 | C/C/C/C/ D/D/D/D/ | E D C2 |]

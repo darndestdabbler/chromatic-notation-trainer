@@ -1317,6 +1317,35 @@
       "dateTime": "2027-01-01T05:24:02.471000-05:00",
       "task": "Let the trainer open a notation from a file. The pack screen gains Open a file, which takes the Configurator's saved config (a .json alone) or a pack's manifest.json picked together with its config. The screen's layout, an opened notation's place in the list and in Settings, its removal and a refused file are mocked up first and approved by the operator before anything is built. An opened notation is read by loadNotation, is named by meta.notationLabel or else the file's name, and is kept in the app's storage with the packs loaded by address, so it is there at the next start and offline. On Android a .json opened with the trainer goes the same way where +native-intent.tsx can take it, and the report says what it cannot take. The guide's packs page puts the file first and the address second. Tests cover the store, the screen, the intent and, in the browser, opening the Kite config, practising with it, restarting, and a bad file's error.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 144,
+      "dateTime": "2027-01-01T08:18:46.010000-05:00",
+      "task": "Write the two guide pages that join the four tools, docs/guide/make-your-own.md (by hand and with an AI, tool by tool) and docs/guide/ai.md (for the person and the AI they hand it to), from one worked example run through the released toolkit 1.3.0, Configurator 1.7.0 and engine 1.15.0 and the trainer's own commands, its files kept under site/examples/ai/. Add llms.txt at the site's root, link both pages first from the guide's index and the README, give the README's table each tool's guide for an AI, and say in the guide what the Configurator is. Tests in tools-unit hold the pages, their links, llms.txt and the example's files; a check run in this session fetches every outside address. No code in the app and no release.",
+      "releasable": false
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D2",
+      "ordinal": 2,
+      "sessionNumber": 144,
+      "decidedOn": "2027-01-01",
+      "recordedAt": "2027-01-01T08:31:35.422000-05:00",
+      "decider": "operator",
+      "headline": "About keeps its one link, to the guide; the guide leads on to the Configurator",
+      "body": "Asked in session 144, as its plan requires, whether About should link to the Configurator again after session 125 dropped the link. The guide now describes and links the Configurator on its first page, on Notation packs and on Make your own notation and lessons. The operator chose to leave About as it is, so no later session is owed."
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D3",
+      "ordinal": 3,
+      "sessionNumber": 144,
+      "decidedOn": "2027-01-01",
+      "recordedAt": "2027-01-01T08:31:35.599000-05:00",
+      "decider": "operator",
+      "headline": "The four tools are shown by what a person wants to do, by hand and with an AI, with two footnotes",
+      "body": "During session 144 the operator asked for the table from their Notationists' Toolbox slide at the top of Make your own notation and lessons and in the README. Its footnotes say which notations the tools do not make (Klavar, Dodeka) and name ScaleShift as the easier way for a person who only wants a score converted."
     }
   ]
 }

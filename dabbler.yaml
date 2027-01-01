@@ -34,7 +34,8 @@ posture: greenfield  # no tracked source or build file when bootstrap ran: the f
 # tools-unit tests the pure parts of `npm run phone` (tools/phone.mjs): the
 # reading of `adb devices` and the choice of commands, needing no phone; and
 # the guide's pages (tools/build-guide.mjs), built into a temporary folder:
-# every source has its page, and every link and picture leads somewhere; and
+# every source has its page, and every link and picture leads somewhere, as
+# does every address of the site's own, in the pages and in site/llms.txt; and
 # the commands that check a program (tools/check-program.mjs) and a pack
 # (tools/check-pack.mjs) and make one (tools/make-pack.mjs), through tsx, as
 # they read the core's source.
@@ -82,7 +83,7 @@ testing:
                tools/read-text.mjs, tools/check-program.mjs, tools/check-program.test.mjs,
                tools/check-pack.mjs, tools/check-pack.test.mjs, packages/core/schemas/,
                tools/make-pack.mjs, tools/make-pack.test.mjs, packages/packs/manifest.mjs,
-               docs/guide/, docs/program-files.md]
+               docs/guide/, docs/program-files.md, site/]
   # What a changed source file with no test named after it runs (core-oracle, above).
   selection:
     smoke: [packages/core/oracle/oracle.test.ts]

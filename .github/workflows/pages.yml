@@ -1,8 +1,9 @@
 # Publishes the trainer's web build to GitHub Pages, at the site's root
 # (https://notationtrainer.darndestdabbler.org/), and beside it: the example
-# programs and the schemas' page from site/, as programs/ and schemas/, with
-# the pack manifest's schema from packages/core/schemas/ put beside the page,
-# at the address its $id gives; the reference notation packs from
+# programs, the schemas' page and the guide's worked example from site/, as
+# programs/, schemas/ and examples/, and llms.txt at the root, which tells an
+# AI what is here; the pack manifest's schema from packages/core/schemas/,
+# beside the schemas' page, at the address its $id gives; the reference notation packs from
 # packages/packs/built/, served at
 # https://notationtrainer.darndestdabbler.org/packs/<id>/; and the guide,
 # built by tools/build-guide.mjs from docs/guide/ and docs/program-files.md,

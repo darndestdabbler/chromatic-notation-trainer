@@ -10,6 +10,11 @@ browser of a phone, a tablet or a computer. It is free and needs no account.
 [The guide](https://notationtrainer.darndestdabbler.org/guide/) starts with
 the first five minutes.
 
+**To teach with it, or to make a notation of your own**, start with
+[Make your own notation and lessons](docs/guide/make-your-own.md), by hand or
+with an AI. [Using the four tools with an AI](docs/guide/ai.md) is the page to
+give to the AI.
+
 <img src="docs/images/trainer.jpg" width="360" alt="The trainer's practice screen on a phone: the song Frère Jacques in G, in the Oval-3-3579 notation, with the Touch instrument's hexagons under the staff, the first note's hexagon ringed in yellow, and the Play button at the foot">
 
 *The practice screen on a phone: Frère Jacques in G, in the Oval-3-3579 notation, on Touch.*
@@ -57,12 +62,28 @@ place of its own on the staff, so music is written with no sharps or flats.
 The trainer is one of **four main projects** that together make it easier
 to create a custom chromatic notation and to help people learn it:
 
-| Project | What it does | Repository |
-|---|---|---|
-| Music Glyph Toolkit for Inkscape | Draw the notehead and clef shapes, saved as annotated SVG. | [inkscape-music-glyph-toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) |
-| Chromatic Notation Configurator | Design the notation in a browser from those shapes, and export its configuration. | [chromatic-notation-configurator](https://github.com/darndestdabbler/chromatic-notation-configurator) |
-| ChromaticNotationBase | The engine for LilyPond that engraves music in the notation the configuration describes. | [lilypond-chromatic-notation-base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) |
-| Chromatic Notation Trainer | Learn to play from the notation: this repository. | [chromatic-notation-trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) |
+| You want to | The tool | By hand | With an AI: have it read |
+|---|---|---|---|
+| **Draw** high-quality noteheads and clefs | [Music Glyph Toolkit for Inkscape](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) | Yes, in Inkscape, with the toolkit's extension | [The toolkit's guide for an AI](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit/blob/main/docs/using-with-ai.md) |
+| **Design** a notation\*: its noteheads, staff, ledger lines, key signatures and clef | [Chromatic Notation Configurator](https://github.com/darndestdabbler/chromatic-notation-configurator) | Yes, in [a web browser](https://configurator.darndestdabbler.org/) | [The Configurator's guide for an AI](https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md) |
+| **Engrave** sheet music in that notation\*\* | [ChromaticNotationBase](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) | Yes, by adding one line to a LilyPond score | [The engine's guide for an AI](https://github.com/darndestdabbler/lilypond-chromatic-notation-base/blob/main/docs/using-with-ai.md) |
+| **Learn** the notation, or **teach** it with a program of your own | Chromatic Notation Trainer: this repository | Yes, in [a web browser](https://notationtrainer.darndestdabbler.org/), on a phone, a tablet or a computer | [Using the four tools with an AI](docs/guide/ai.md) |
+
+\* The tools are for the kinds of notation shown in the
+[Music Notation Project's gallery](https://musicnotation.org/systems/), on a
+horizontal staff whose lines repeat in every octave. They do not make
+notations read from top to bottom, as Klavar is, or ones where a note's width
+shows its length, as in Dodeka. The trainer opens fewer notations than the
+Configurator can design: [the guide](docs/guide/make-your-own.md#2-design-the-notation)
+says which.
+
+\*\* If you only want a score you have turned into an alternative notation, an
+online service is easier. [ScaleShift](https://scaleshift.app/notations) is
+free and converts a PDF or a MusicXML file into Clairnote, TwinNote, MUTO or
+Chromatic Lyre. It does not convert into a notation you have designed.
+
+[Make your own notation and lessons](docs/guide/make-your-own.md) takes you
+through the four in order.
 
 The work flows from one to the next: the toolkit's annotated SVG goes into
 the Configurator; the Configurator's configuration drives the engine,
@@ -109,6 +130,8 @@ One npm workspace (the root `package.json`):
 | `packages/packs` | The pack builder: the nine reference notation packs built from a Configurator release into `built/`, published with the site (see its [README](packages/packs/README.md)). |
 | `docs/guide`, `docs/program-files.md` | The guide for students and teachers, made into pages by `tools/build-guide.mjs`. |
 | `site/programs` | The example programs for teachers. |
+| `site/examples/ai` | The worked example of the guide's page for an AI: every file, from a notehead to a program. |
+| `site/llms.txt` | What is on the site, for an AI that visits it. |
 | `site/schemas`, `packages/core/schemas` | What a program and a pack's manifest may hold, as data, and the page that lists them. |
 | `tools` | The commands that check a program and make and check a pack ([below](#checking-a-program-and-making-a-pack)), and this repository's own. |
 
@@ -122,6 +145,7 @@ The trainer has no server of its own. What is handed over:
 | Notation packs | `packages/packs` | `npm run build -w packages/packs` | the trainer's site, under `packs/` |
 | Guide | `docs/guide`, `docs/program-files.md` | `node tools/build-guide.mjs <folder>` | the trainer's site, under `guide/` |
 | Example programs | `site/programs` | none: written by hand | the trainer's site, under `programs/` |
+| Worked example for an AI | `site/examples/ai` | the commands on [its page](docs/guide/ai.md#one-example-from-end-to-end) | the trainer's site, under `examples/ai/` |
 | Schemas | `site/schemas`, `packages/core/schemas` | `node --import tsx tools/build-program-format.mjs` (the program format's; the manifest's is written by hand) | the trainer's site, under `schemas/` |
 | iOS and Android binaries | `apps/trainer` | `eas build` (EAS Build, cloud) | not yet submitted: TestFlight and Play internal testing first |
 | Sound banks | `tools/build-bank.mjs` | `node tools/build-bank.mjs --instrument piano` (or another) | bundled with the app |

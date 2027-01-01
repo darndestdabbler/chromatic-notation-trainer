@@ -67,9 +67,15 @@ Too fast? Tap **Speed** until it says 0.5x or 0.75x.
 | [Instruments and Touch](instruments.md) | The four instruments, and Touch, the one you play on the screen. |
 | [Notation packs](packs.md) | The nine notations, opening another, and making your own. |
 | [Privacy and licences](privacy.md) | What the trainer keeps, and whose sounds it plays. |
+| [Make your own notation and lessons](make-your-own.md) | For teachers and designers: the four tools, from a shape you draw to a lesson. |
+| [Using the four tools with an AI](ai.md) | The same with an AI doing the work: what to give it, an example and prompts. |
 | [Writing a program](../program-files.md) | For teachers: a set of series of your own. |
 
-## For teachers
+## For teachers and designers
+
+Start with [Make your own notation and lessons](make-your-own.md). It shows
+the four tools that go together, and how to use each one by hand or with an
+AI. [Using the four tools with an AI](ai.md) is the page to give to the AI.
 
 You can give your students a **program** of your own, exercises and songs in
 the order you teach them, in place of the trainer's. It is one text file in
@@ -79,3 +85,10 @@ or from a link, on the [Series tab](settings.md#a-teachers-program).
 
 The exercises, the songs and the programs hold no chords yet: each is a
 melody, one note at a time.
+
+You can also practise and teach from a **notation** of your own. The
+[Chromatic Notation Configurator](https://configurator.darndestdabbler.org/)
+is a free web page for designing one: you choose the staff's lines, the
+noteheads and their colours, the clef and the key signature, and it draws the
+notes as you go. The trainer
+[opens the file it saves](packs.md#making-a-notation-of-your-own).
