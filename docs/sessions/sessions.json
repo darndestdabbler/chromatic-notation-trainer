@@ -3157,7 +3157,7 @@
     {
       "number": 143,
       "title": "A notation opened from a file (from the operator's consultation)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T05:23:09.913000-05:00",
       "orchestrator": {
         "engine": "claude-code",
@@ -3169,13 +3169,20 @@
       },
       "frameworkVersion": "4.3.0",
       "startCommit": "0607da689f3e34b894f8f4991c6f8ad72408e876",
-      "completedAt": null,
+      "completedAt": "2027-01-01T06:29:10.010000-05:00",
       "verificationVerdict": "VERIFIED",
       "verification": {
         "rounds": 1,
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "ac80d82fef4ce2b0766a44a916f181d65e8595ea",
+        "pushed": true
       }
     },
     {
@@ -3216,7 +3223,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "0607da689f3e34b894f8f4991c6f8ad72408e876",
+    "lookedAt": "ac80d82fef4ce2b0766a44a916f181d65e8595ea",
     "commits": []
   }
 }
