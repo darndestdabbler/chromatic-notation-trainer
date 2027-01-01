@@ -4654,6 +4654,285 @@ site serves, and it calls for no release: the README is read on GitHub.
    and that the README no longer names `trainer.png` or the piano in the
    picture's alt text and caption.
 
+### Used by hand or by an AI, and open to contributors: what sessions 141 to 146 are for
+
+From the operator's consultation of 2027-01-01, with a survey of the four
+repositories. The operator wants each of the four tools usable in two
+ways: by a person working in the application, and by an AI that works
+from published schemas, documents and commands. And the four are to be a
+community's: people contribute, or clone them and make something better.
+What the survey found here:
+
+- **A program of one's own works today**, from a file or an address, and
+  `docs/program-files.md` says the format precisely, with six examples on
+  the site. It has no version, and nothing checks a program outside the
+  app, though `parseProgram` gives its errors with line numbers.
+- **A notation of one's own needs a web site.** A pack loads by address
+  only (`apps/trainer/src/app/pack.tsx`), from a folder with a
+  hand-written `manifest.json` on a site that allows it. There is no
+  file to open and no command that makes the folder.
+- **The manifest has no schema**: it is TypeScript in
+  `packages/core/src/pack/pack.ts`. `/schemas/` on the site answers 404.
+- **No page for an AI**, no `llms.txt`, and no page that takes a person
+  through the four tools from a shape to a lesson.
+- **No CONTRIBUTING, no test on a pull request** (`pages.yml` deploys and
+  tests nothing), and `AGENTS.md` tells a visitor's AI that it is the
+  orchestrator.
+
+Proposed as **1.1.0**, a minor version: commands, an opened file and
+documents are added, and every pack and program loads as it did. The
+toolkit's sessions 19–22, the Configurator's 116–123 and the engine's
+59–62 are the same work in those repositories. Sessions 141, 142 and 144
+wait for nothing. **Session 143 waits for the toolkit's 1.3.0, the
+Configurator's 1.7.0 and the engine's 1.15.0**, because it names their
+addresses and checks that each answers.
+
+### Session 141: Commands that check a program and make a pack, and the schemas (from the operator's consultation)
+
+An AI asked for a learning program writes an ABC file; a person or an AI
+with a notation has the Configurator's two files. Each needs to know
+before opening the app whether the file is right, and the second needs
+the pack's folder made. The rules exist in the core; this session gives
+them commands and publishes what they check against. No release: session
+146 publishes.
+
+1. Register.
+2. **`npm run check-program -- <file.abc or address>`**
+   (`tools/check-program.mjs`, through `tsx` as the core's tests run). It
+   reads the program with `parseProgram`, prints each error with its
+   line and the replacement `docs/program-files.md` gives for a refused
+   construct, and exits 1 on any. With none it prints what the program
+   holds: its title, its passes, and each series with its notes, bars,
+   key and range, so that an AI can compare what it wrote with what it
+   meant. `--json` prints the same as JSON. The check is that the six
+   programs in `site/programs/` pass and that a bad sample for each
+   refusal in `docs/program-files.md` fails on the right line.
+3. **`npm run check-pack -- <folder or address>`**
+   (`tools/check-pack.mjs`): the manifest by `loadManifest`, the config
+   by `loadNotation`, each error printed with the file and the field; a
+   key the manifest's schema does not name is an error, `--lenient`
+   making it a warning. With none it prints the pack's name, its staff
+   lines, its heads and its stem places. The check is the nine built
+   packs and a bad sample for each rule.
+4. **`npm run make-pack -- <config.json> <export.ly> --out <folder>`**
+   (`tools/make-pack.mjs`), with `--id`, `--name`, `--description`,
+   `--author` and `--homepage`, the name taken from the config's
+   `meta.notationLabel` when it is not given. It copies the two files,
+   writes the `manifest.json` the loader reads (`packVersion`,
+   `configSchema`, `config`, `lilypondInclude` and the rest), runs step
+   3's check on the folder, and says how to load it: served from a site,
+   or opened as a file once session 142 lands. `packages/packs/build.mjs`
+   writes its manifests through the same function, and the nine built
+   packs come out byte for byte as they are.
+5. **The manifest's schema**, JSON Schema 2020-12,
+   `packages/core/schemas/pack-manifest-1.schema.json`, its `$id`
+   `https://notationtrainer.darndestdabbler.org/schemas/pack-manifest-1.schema.json`,
+   every property described, refusing a property it does not name. A
+   test holds it and `loadManifest` to the same verdict for the nine
+   packs and the bad samples. For the config it names the
+   Configurator's schema by its address
+   (`https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json`,
+   its session 116) and copies nothing.
+6. **The program format gets a version.** `docs/program-files.md` is
+   headed *Program files, format 1*, says that a program is ABC text and
+   so has no JSON Schema, that `check-program` is what checks one, and
+   what would make a format 2. A summary of the format as data,
+   `site/schemas/program-format-1.json` (each directive with its
+   meaning, each construct read and each refused with its replacement),
+   is written from the same table the page and the parser's messages
+   use, and a test holds the three to one another.
+7. **On the site.** `.github/workflows/pages.yml` publishes `/schemas/`
+   with the manifest's schema, the program format's summary and an index
+   page. The check assembles the site as the workflow does and finds
+   each at the path its `$id` or the page names.
+8. `README.md` and `docs/guide/packs.md` (*Making a notation of your
+   own*) name the three commands in place of the hand-written manifest.
+
+Non-goals: no npm package, the commands run from a clone; no change to
+what the app loads; no schema for the config, which is the
+Configurator's.
+
+Tests: `tools/check-program.test.mjs`, `tools/check-pack.test.mjs` and
+`tools/make-pack.test.mjs` join `tools-unit`; the schema's parity test
+is in `packages/core/test/` (suite `core-unit`); `packs-build` holds the
+nine packs unchanged.
+
+### Session 142: A notation opened from a file (from the operator's consultation)
+
+A person who has designed a notation in the Configurator has its saved
+config on the computer or the phone, and the trainer asks for a web
+address. Programs already open from a file (`programStore.ts`,
+`openFile`); a notation should too. No release: session 146 publishes.
+
+1. Register.
+2. **A mock-up first**, for the operator to approve before anything is
+   built, as V14 settled for every layout change: the pack screen with
+   *Open a file* beside the address, what an opened notation looks like
+   in the list and in Settings, how it is removed, and what is shown
+   when the file is refused. It is a page under `docs/planning/mockups/`
+   at 360 by 640 and at a desktop width.
+3. **Open a file.** The pack screen opens either the Configurator's
+   saved config, a `.json` alone, or a pack's `manifest.json` with its
+   config beside it where the platform gives both. A config alone gets
+   its name from `meta.notationLabel`, else from the file's name. It is
+   read by `loadNotation` as a pack's config is, its errors shown as the
+   address's are, and it is kept in the app's own storage with the
+   packs loaded by address, so it is there at the next start and
+   offline. On Android a `.json` shared to or opened with the trainer
+   goes the same way where `+native-intent.tsx` can take it; if it
+   cannot, the report says so and the screen's button is the way.
+4. **The words.** `docs/guide/packs.md` puts the file first and the
+   address second, and says what the Configurator's Save gives.
+
+Non-goals: no editing of a notation in the trainer; no export of a pack;
+no change to the nine packs or to what a pack may hold.
+
+Tests: the store's and the screen's tests in `app-check`; a case in
+`app-web-uat` that opens the Kite config from a file, practises one
+series with it, restarts and finds it there, and one that opens a bad
+file and reads the error; `core-unit` for anything the core gains.
+
+### Session 143: From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation)
+
+Each repository says what its own tool does. Nothing takes a person, or
+an AI, through the four in order. The trainer's site already carries the
+guide and the example programs, so the page lives here, and the three
+other repositories link to it. It also puts right what session 125 left:
+About dropped its link to the Configurator, and the site must describe
+and link it. **Waits for the toolkit's 1.3.0, the Configurator's 1.7.0
+and the engine's 1.15.0.** No release: the site is published by the push.
+
+1. Register.
+2. **`docs/guide/make-your-own.md`, *Make your own notation and
+   lessons*.** The four tools in order, each with what goes in, what
+   comes out and where the file goes next: shapes drawn in Inkscape with
+   the toolkit; the notation designed in the Configurator and saved; a
+   score engraved with the engine; the notation and a program opened in
+   the trainer. For each, two short columns: **by hand** (the
+   application, the button, the tutorial's address) and **with an AI**
+   (the format or schema's address, the command, the tool's own AI
+   guide). It says what needs installing for each route, and which steps
+   need nothing but a browser: the Configurator, and the trainer with a
+   config and a program opened from files.
+3. **`docs/guide/ai.md`, *Using the four tools with an AI*.** Written
+   for the person and for the AI they hand it to. What to give the AI,
+   one list of addresses; the whole chain as one worked example, run in
+   this session and its files kept under `site/examples/ai/`: a
+   notehead's SVG, formatted and checked; a config that uses it,
+   validated and rendered; its export, a sample sheet engraved; a pack
+   made and checked; a program of three series written and checked; the
+   two opened in the trainer. Then, for the trainer's own part, what a
+   program can hold and what it refuses (melody only: no chords,
+   tuplets, repeats or pickup bars), how to write for a learner (the
+   order of the examples in `site/programs/`, `starter.abc` as the
+   template), and three prompts that work, each run against
+   `check-program`. Then what an AI with no terminal can still do:
+   write the program and the config, which the trainer and the
+   Configurator check when the person opens them.
+4. **`llms.txt`** at the site's root: what the trainer is and what the
+   four tools are, in a few lines, then the addresses of the two pages
+   above, `program-files.html`, `/schemas/`, `/programs/`, `/packs/`,
+   and the three companions' guides for an AI, their schemas and their
+   formats. The workflow publishes it.
+5. **The guide's index and the README** link both pages first among
+   what a teacher or a designer reads, and the README's table of the
+   four repositories gains each one's guide for an AI. The guide says
+   what the Configurator is and links it, and About's link is
+   considered again with the operator.
+6. **Every address answers.** `tools/build-guide.test.mjs` holds every
+   link within the site. A second check, run in this session and named
+   in its report, fetches every address on the two pages and in
+   `llms.txt` that is outside the site, and the step is blocked, not
+   worked around, while one of them does not answer.
+
+Non-goals: no MCP server and no packaged skill, the pages, the schemas
+and the commands being what any AI can use; no code in the app.
+
+Tests: `tools-unit` (the guide's pages and links, `llms.txt` in the
+assembled site, the worked example's files each passing the command
+that checks it).
+
+### Session 144: Contributing, CI, and a word for a visiting AI (from the operator's consultation)
+
+Nothing tells a person how to contribute, that Dabbler is not needed to
+do so, or that the code may be cloned and taken elsewhere; no test runs
+on a pull request; and a visitor's AI that opens the repository reads
+`AGENTS.md` and takes itself for the orchestrator. No release.
+
+**Before it starts**, the operator: turns GitHub Discussions on for the
+repository (Issues are on); gives the address the Code of Conduct names
+for reports; and confirms or changes the rule for outside pull requests
+proposed in step 2.
+
+1. Register.
+2. **`CONTRIBUTING.md`.** How to set up (`npm ci`, Chromium once for the
+   UAT), run each suite and what each needs (the Configurator's and the
+   engine's checkouts for `packs-build` and `core-oracle`), and add a
+   test beside the file it tests. That the licence is CC0 1.0, with the
+   sound banks under their own, so a contribution is given to the public
+   domain and anyone may clone the code and build something else from
+   it, with no permission asked. That Dabbler, `AGENTS.md`,
+   `dabbler.yaml`, `docs/sessions/` and `docs/transcripts/` are the
+   maintainer's own way of working with AI and are needed by no
+   contributor. **Proposed rule for a pull request from outside:** it is
+   opened against `main`, CI runs `core-unit`, `app-check` and
+   `tools-unit`, the maintainer runs the others, reviews it and merges
+   it between sessions, and a change too large to review in one reading
+   is asked for in parts. Where to ask a question (Discussions) and
+   report a fault (Issues). What is wanted most, from the README's *The
+   work ahead*: chords, instruments, notations as packs, programs for
+   `site/programs/`. A short map of the source: the core, the app, the
+   packs, the tools, the site.
+3. **`CODE_OF_CONDUCT.md`**, the Contributor Covenant 2.1, with the
+   operator's address for reports. **`SECURITY.md`**, short: the app
+   keeps its data on the device, as the guide's privacy page says, and
+   how to report a fault privately.
+4. **`.github/`**: issue forms for a fault (the device, the browser or
+   the build, the pack, what happened), for an idea, and for a program
+   or a notation offered to the site; a pull request template; and a
+   workflow, apart from `pages.yml`, that runs `core-unit`, `app-check`
+   and `tools-unit` on every pull request and every push to `main`.
+5. **`AGENTS.md`, outside the managed fence**, and `CLAUDE.md`'s tail: a
+   paragraph for an AI that was not started by Dabbler. It is not the
+   orchestrator; to write a program or a pack it reads
+   `docs/guide/ai.md`; to contribute it reads `CONTRIBUTING.md`. The
+   check is that `dabbler bootstrap` leaves the paragraph where it is.
+6. **The README**, *Running it*: what is the maintainer's own (the
+   phone by name, `npm run phone`) moves to `docs/maintaining.md`,
+   linked, nothing lost; what a contributor needs stays.
+
+Non-goals: no code change; no oracle, pack build or UAT in CI, which
+need LilyPond, the companions' checkouts and a browser.
+
+Tests: a test in `tools-unit` compares the workflow's commands with
+`dabbler.yaml`'s and follows every link in the README and the new files.
+
+### Session 145: The changelog and version 1.1.0 (from the operator's consultation)
+
+1.1.0 is the three commands, the schemas, a notation opened from a file,
+the two guide pages and the community files. Proposed as 1.1.0, a minor
+version. No release: the next session publishes.
+
+1. Register.
+2. `CHANGELOG.md` gains 1.1.0, dated, with what is new and what is
+   still not there (chords; the store builds, whichever way they stand).
+   `version.json`, `apps/trainer/app.json` and the `package.json` files
+   that carry a version say 1.1.0, with `package-lock.json`. The check
+   compares the versions; `app-check` holds.
+3. `dabbler packaging --rehearse`, and the archive's list read: the
+   commands, the schemas, the guide and the community files in, the
+   process records out, as `.gitattributes` says.
+
+Non-goals: no feature work.
+
+Tests: every suite, whole, as before a release.
+
+### Session 146: Release 1.1.0 (release: 1.1.0)
+
+**After it:** the operator opens
+`https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
+pages, and a notation from a file on the phone.
+
 ---
 
 ## Later slices (not yet numbered)
