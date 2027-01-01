@@ -1,0 +1,24 @@
+% A program for the Chromatic Notation Trainer: copy this file, then change what each comment says.
+% Everything from a % to the line's end is a comment: the trainer and other ABC programs pass over it.
+%%program-title My first program % the program's name, as the student sees it: change it
+%%program-passes listen your-turn % what the student does with each group: listen, your-turn, or both, in the order you want
+
+X:1 % a series starts with X: and its number: give each its own, and keep it once students have started
+T:Steps up and down % the series' name, as the student sees it: change it
+%%series bars % practised a bar at a time; write score to practise two bars at a time, as a song is
+M:4/4 % the metre: 3/4, 2/4, 6/8, or C for 4/4
+L:1/4 % the unit note: here a letter alone is a quarter, C2 a half, C/ an eighth
+K:C % the key: G, F, Bb, Am and so on; its sharps or flats apply to every note
+C D E F | G A B c | % the notes: C to B from middle C up, c to b the octave above, | between bars
+c B A G | F E D C |] % every bar fills the metre, and |] ends the last one
+% An empty line ends a series, and the next starts with X:.
+
+X:2 % a second series, its own number
+T:A short tune % its name
+%%series score % two bars at a time, as a song is; leave %%series out and a series is a score too
+%%program-passes listen listen your-turn % this series' own passes, in place of the program's
+M:3/4 % three quarters a bar
+L:1/4 % a letter alone is a quarter
+K:G % G major: every F is F sharp
+G A B | d2 B | % d2 is a half note; ^ before a note sharpens it, _ flattens it, = makes it natural
+A2 G | G3 |] % G3 is a dotted half, a whole bar of 3/4

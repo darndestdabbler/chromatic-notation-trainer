@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 101 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 101 transcript</h1>
+<p class="stamp">Rendered 2026-12-11T02:26:11.053Z by dabbler-ai-router 3.42.2 at e23d51af3770f6a1ff8cc3df32ea3e5dbd614cb9.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-10T21:18:05.962-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 101: Write V13's sessions from Demo 13's feedback</h3>
+<ol><li>Register.</li><li>Read the completed form, <code>docs/planning/feedback/demo-13.form.json</code> (its <code>status</code> <code>&quot;submitted&quot;</code>; each answer at <code>sections[].fields[].value</code>). Write a summary of its answers and measurements under Demo 13's heading in <code>docs/planning/feedback.md</code>, record in <code>docs/planning/solution-plan.md</code> what they change and the latency and drift measured. V13's sessions are already written: the operator's consultation of 2026-12-10 made V13 the NoteComb, sessions 103–109 below, which takes the PitchOct's place, and moved the instruments to V14, written by session 109. So this session appends none. What the form asks that the NoteComb's sessions do not already answer — of the compact screen, the transport, the latency, or of the PitchOct where it still holds for thirty hexagons with no strings — it writes into the step of sessions 103–108 it belongs to, keeping each at three work steps or fewer, and what fits none of them it records in <code>docs/planning/solution-plan.md</code> for session 109 to place in V14. An answer about the strings, the octave's settings, the lockout or *Strum* as a mode is summarised and changes nothing: they are gone. A form left blank is recorded as blank and changes nothing. This session writes the plan and nothing else. Session 102, below, is the phone's start, and each demo's *Run it* from Demo 14 on gives <code>npm run phone</code> for the Samsung.</li></ol>
+<h2>Work Plan</h2>
+<p>Record Demo 13's feedback. The form, docs/planning/feedback/demo-13.form.json, came back blank (status &quot;blank&quot;, no answers), and the operator, after an overhaul of the app, deferred any further feedback until the instrument is fixed: the NoteComb of sessions 103-107, which Demo 14 (session 108) tests with its measurements and closing questions. Under the rule that a form left blank is recorded as blank and changes nothing, this session writes, under Demo 13's heading in docs/planning/feedback.md, that the form was not filled in and why, and records in docs/planning/solution-plan.md that nothing was answered or measured (latency and drift still unmeasured), that the PitchOct's tests and questions about the strings, the octave's settings, the lockout and Strum fall away with it, and that no session of 103-109 is changed and nothing is left for session 109 to place. It appends no session and changes nothing else.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/3126c2699f696f123a79f6b93fe894db9ffa48d5"><code>3126c2699f696f123a79f6b93fe894db9ffa48d5</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Record demo 13</td><td><p>Under the Demo 13 heading at the end of docs/planning/feedback.md, add a 'Not run as a form' paragraph: the form was left blank (status &quot;blank&quot;, no answers); the operator, after overhauling the app, deferred further feedback until the instrument is fixed, so the next feedback is Demo 14's form on the NoteComb (session 108); tap to sound and drift remain unmeasured. In docs/planning/solution-plan.md, add a section 'Demo 13's feedback (2026-12-10, session 101)' just before 'Open points for the operator', saying the same: nothing answered or measured; the PitchOct's strings, octave settings, lockout and Strum are gone with the NoteComb, so their tests and closing questions lapse; the compact screen, the transport and the measurements are asked again on Demo 14's form as session 108 already lists them, or not at all; no session 103-109 is changed and nothing is left for session 109 to place.</p></td><td><span class="mono">docs/planning/feedback.md</span><br><span class="mono">docs/planning/solution-plan.md</span></td><td><code>git grep --quiet -F Demo 13's form was left blank -- docs/planning/feedback.md</code><br><code>git grep --quiet -F ### Demo 13's feedback (2026-12-10, session 101) -- docs/planning/solution-plan.md</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[02:18:05]</span> <span class="muted">run-started</span> session=101 mode=pull</div>
+<div class="line"><span class="at">[02:18:06]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[02:19:41]</span> <span class="muted">run-resumed</span> session=101 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[02:19:41]</span> <span class="muted">answer-taken</span> steps=1</div>
+<div class="line"><span class="at">[02:19:41]</span> <span class="muted">plan-accepted</span> steps=[&quot;record-demo-13&quot;]</div>
+<div class="line"><span class="at">[02:19:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[02:19:42]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=record-demo-13</div>
+<div class="line"><span class="at">[02:19:57]</span> <span class="muted">run-resumed</span> session=101 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[02:19:57]</span> <span class="muted">answer-taken</span> seq=2 step=record-demo-13 status=done notes=Demo 13's form recorded as blank and deferred until the NoteComb; no session changed</div>
+<div class="line"><span class="at">[02:19:57]</span> <span class="muted">check-started</span> step=record-demo-13 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;--quiet&quot;,&quot;-F&quot;,&quot;Demo 13's form was left blank&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;]</div>
+<div class="line"><span class="at">[02:19:57]</span> <span class="muted">check-ended</span> step=record-demo-13 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;--quiet&quot;,&quot;-F&quot;,&quot;Demo 13's form was left blank&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[02:19:57]</span> <span class="muted">check-started</span> step=record-demo-13 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;--quiet&quot;,&quot;-F&quot;,&quot;### Demo 13's feedback (2026-12-10, session 101)&quot;,&quot;--&quot;,&quot;docs/planning/solution-plan.md&quot;]</div>
+<div class="line"><span class="at">[02:19:57]</span> <span class="muted">check-ended</span> step=record-demo-13 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;--quiet&quot;,&quot;-F&quot;,&quot;### Demo 13's feedback (2026-12-10, session 101)&quot;,&quot;--&quot;,&quot;docs/planning/solution-plan.md&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[02:19:58]</span> <span class="muted">report-accepted</span> seq=2 step=record-demo-13 files=[&quot;docs/planning/feedback.md&quot;,&quot;docs/planning/solution-plan.md&quot;] notes=Demo 13's form recorded as blank and deferred until the NoteComb; no session changed</div>
+<div class="line"><span class="at">[02:19:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[02:19:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[02:19:58]</span> <span class="muted">job-started</span> name=verification pid=46944 log=.dabbler/runs/s101/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:20:21]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s101/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[02:20:21]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[02:20:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[02:20:21]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[02:20:21]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=35240 log=.dabbler/runs/s101/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:20:23]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s101/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[02:20:23]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[02:20:23]</span> <span class="muted">job-started</span> name=run of record: app-check pid=51616 log=.dabbler/runs/s101/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:23:19]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s101/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[02:23:19]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[02:23:20]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=2740 log=.dabbler/runs/s101/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:26:00]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s101/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[02:26:00]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[02:26:00]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=62080 log=.dabbler/runs/s101/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:26:02]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s101/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[02:26:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[02:26:03]</span> <span class="muted">committing</span> subject=Session 101: Write V13's sessions from Demo 13's feedback</div>
+<div class="line"><span class="at">[02:26:03]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[02:26:05]</span> <span class="muted">landed</span> commit=3126c2699f696f123a79f6b93fe894db9ffa48d5</div>
+<div class="line"><span class="at">[02:26:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[02:26:05]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[02:26:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[02:26:06]</span> <span class="muted">job-started</span> name=close pid=56232 log=.dabbler/runs/s101/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:26:11]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s101/driver/jobs/close.log</div>
+<div class="line"><span class="at">[02:26:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[02:26:11]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>366</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>175s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>160s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

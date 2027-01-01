@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 147 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 147 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T14:41:09.506Z by dabbler-ai-router 4.3.0 at 8675b566fa406dd0733b9b7733ce9fda3f6c2f09.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T09:27:29.139-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 147: Touch in a browser (from the operator's consultation)</h3>
+<p>Inserted before the changelog and the release, which become 148 and 149. The operator, on an iPhone, 2027-01-01: whichever hexagon of Touch is pressed, the lowest note sounds. An iPhone runs the web build. There <code>touchComb</code> (<code>apps/trainer/src/app/index.tsx</code>) reads each finger's <code>locationX</code> and <code>locationY</code>, which Android gives and a browser's touch does not, so the place is NaN; <code>polygonDistance</code> answers 0, inside, for NaN, and <code>noteCombAt</code> gives the first hexagon, F#3. Reproduced in Chromium on the web export with touches sent to three hexagons; with the two fields supplied, each pressed its own. In the same export a mouse pressed nothing: the comb listens for fingers alone. <code>app-web-uat</code> chose Touch and pressed no hexagon, so it saw neither. No release: session 149 publishes.</p>
+<ol><li>Register.</li><li><strong>A finger's place, from the page.</strong> <code>touchComb</code> takes each touch's place from its <code>pageX</code> and <code>pageY</code> less the comb's left and top on the page, as <code>tapX</code> does for the measure, in a browser and on Android alike. A strike sounds no later than it does now, and a touch's down, moves and up stay in their order. <code>noteCombAt</code> gives no hexagon for a place that is not a number.</li><li><strong>The mouse.</strong> In a browser the mouse's button pressed on a hexagon is a touch landing, its move with the button down a pull, and its release a lift, on the comb or off it: *Strike*, *Pluck* and *Strum* work with a mouse. The mouse events a browser sends after a finger's touch do not sound the note a second time.</li><li><strong>The page still under a pull.</strong> In a browser a pull that starts on the comb does not scroll the page or select anything.</li></ol>
+<p>Non-goals: no change to how Touch looks, to its three modes or to what it sounds; no keyboard play; no landscape Touch; no new phone build.</p>
+<p>Tests: <code>noteComb.test.ts</code> has the place that is not a number. <code>index.test.tsx</code> gives its touches a place on the page, with the comb away from the page's corner. <code>app-web-uat</code> presses at least three hexagons far apart with a finger and with the mouse, each marking its own and no other, and in *Pluck* pulls a note with each, the page not moving; these fail on the code as it stands. Chromium stands for Safari here.</p>
+<p><strong>After it:</strong> the push publishes the web build, and the operator tries Touch on the iPhone: *Strike*, *Pluck* and *Strum*.</p>
+<h2>Work Plan</h2>
+<p>Make Touch playable in a browser. Each finger's place on the NoteComb is taken from its pageX and pageY less the comb's left and top on the page, read as the touch arrives, in a browser and on Android alike, so each hexagon sounds its own note on an iPhone; noteCombAt gives no hexagon for a place that is not a number. In a browser the mouse's button pressed on a hexagon, moved and released, on the comb or off it, is a touch landing, pulling and lifting, and a finger's touch is never sounded a second time by the mouse events that follow it. A pull that starts on the comb neither scrolls the page nor selects anything. The suite app-web-uat presses and pulls hexagons with a finger and with the mouse, and the unit tests cover the place on the page. Touch's look, modes and sounds do not change.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/74c09de44b43252bf277898541d80fc57162099c"><code>74c09de44b43252bf277898541d80fc57162099c</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Web uat</td><td><p>In apps/trainer/web-uat/instruments.spec.ts, press at least three hexagons far apart with a finger and with the mouse, each marking its own and no other and sounding once, and in Pluck pull a note with each, the page not moving and nothing selected, the mouse released off the comb. See these tests fail on the code as it stands, before the steps that mend it.</p></td><td><span class="mono">apps/trainer/web-uat/instruments.spec.ts</span></td><td>done</td></tr>
+<tr><td>Not a number</td><td><p>noteCombAt gives undefined for a place that is not a number, with its test in packages/core/test/instruments/noteComb.test.ts.</p></td><td><span class="mono">packages/core/src/instruments/noteComb.ts</span><br><span class="mono">packages/core/test/instruments/noteComb.test.ts</span></td><td>done</td></tr>
+<tr><td>Finger place</td><td><p>In apps/trainer/src/app/index.tsx, touchComb takes each touch's place from its pageX and pageY less the comb's left and top on the page, read at once in a browser and on Android, so a strike sounds no later and a touch's events stay in order. index.test.tsx gives its touches a place on the page, with the comb away from the page's corner.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span></td><td>done</td></tr>
+<tr><td>Mouse</td><td><p>In a browser, the mouse's main button pressed on a hexagon is a touch landing, its move with the button down a pull, and its release, on the comb or off it, a lift; the mouse events a browser sends after a finger's touch sound nothing. Test it in index.test.tsx, and say in docs/guide/instruments.md that Touch is played with a mouse in a browser.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">docs/guide/instruments.md</span></td><td>done</td></tr>
+<tr><td>Page still</td><td><p>In a browser, a pull that starts on the comb does not scroll the page or select anything. Then run the web-uat tests and the app's check and see them pass.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/web-uat/instruments.spec.ts</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[14:27:29]</span> <span class="muted">run-started</span> session=147 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[14:27:29]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[14:28:35]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[14:28:35]</span> <span class="muted">answer-taken</span> seq=1 steps=5</div>
+<div class="line"><span class="at">[14:28:35]</span> <span class="muted">plan-accepted</span> steps=[&quot;web-uat&quot;,&quot;not-a-number&quot;,&quot;finger-place&quot;,&quot;mouse&quot;,&quot;page-still&quot;]</div>
+<div class="line"><span class="at">[14:28:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[14:28:36]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=web-uat</div>
+<div class="line"><span class="at">[14:30:09]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:30:09]</span> <span class="muted">answer-taken</span> seq=2 step=web-uat status=done notes=Four browser tests added (strike and pluck, by finger and by mouse); all four fail on the code as it stands: a finger always marks F#3, the mouse nothing. They pass only after the later steps.</div>
+<div class="line"><span class="at">[14:30:09]</span> <span class="muted">report-accepted</span> seq=2 step=web-uat files=[&quot;apps/trainer/web-uat/instruments.spec.ts&quot;] notes=Four browser tests added (strike and pluck, by finger and by mouse); all four fail on the code as it stands: a finger always marks F#3, the mouse nothing. They pass only after the later steps.</div>
+<div class="line"><span class="at">[14:30:09]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=not-a-number</div>
+<div class="line"><span class="at">[14:30:18]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:30:18]</span> <span class="muted">answer-taken</span> seq=3 step=not-a-number status=done notes=noteCombAt answers undefined where x or y is NaN, with its test.</div>
+<div class="line"><span class="at">[14:30:19]</span> <span class="muted">report-accepted</span> seq=3 step=not-a-number files=[&quot;packages/core/src/instruments/noteComb.ts&quot;,&quot;packages/core/test/instruments/noteComb.test.ts&quot;] notes=noteCombAt answers undefined where x or y is NaN, with its test.</div>
+<div class="line"><span class="at">[14:30:19]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=finger-place</div>
+<div class="line"><span class="at">[14:31:47]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:31:47]</span> <span class="muted">answer-taken</span> seq=4 step=finger-place status=done notes=touchComb reads pageX/pageY less the comb's corner, read synchronously: measure on the phone (Fabric answers before it returns), getBoundingClientRect on the web, whose measure answers only after a timeout.</div>
+<div class="line"><span class="at">[14:31:47]</span> <span class="muted">report-accepted</span> seq=4 step=finger-place files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;] notes=touchComb reads pageX/pageY less the comb's corner, read synchronously: measure on the phone (Fabric answers before it returns), getBoundingClientRect on the web, whose measure answers only after a timeout.</div>
+<div class="line"><span class="at">[14:31:47]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=mouse</div>
+<div class="line"><span class="at">[14:33:05]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:33:05]</span> <span class="muted">answer-taken</span> seq=5 step=mouse status=done notes=In a browser the mouse's pointer events play the comb, captured so a release off it is seen; a finger's pointer and compatibility mouse events are ignored. Two jest tests and a line in the guide. Seven of eight browser tests pass; the eighth shows the mouse's drag selecting text, the next step's work.</div>
+<div class="line"><span class="at">[14:33:05]</span> <span class="muted">report-accepted</span> seq=5 step=mouse files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;docs/guide/instruments.md&quot;] notes=In a browser the mouse's pointer events play the comb, captured so a release off it is seen; a finger's pointer and compatibility mouse events are ignored. Two jest tests and a line in the guide. Seven of eight browser tests pass; the eighth shows the mouse's drag selecting text, the next step's work.</div>
+<div class="line"><span class="at">[14:33:05]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=page-still</div>
+<div class="line"><span class="at">[14:34:51]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:34:51]</span> <span class="muted">answer-taken</span> seq=6 step=page-still status=done notes=touch-action none and user-select none on the comb in a browser. The pluck tests now pull in a window the page can scroll in, and were seen to fail without the styles (3 scrolls by finger). All 23 browser tests and the app's 621 tests pass, and the type check is clean.</div>
+<div class="line"><span class="at">[14:34:51]</span> <span class="muted">report-accepted</span> seq=6 step=page-still files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/web-uat/instruments.spec.ts&quot;] notes=touch-action none and user-select none on the comb in a browser. The pluck tests now pull in a window the page can scroll in, and were seen to fail without the styles (3 scrolls by finger). All 23 browser tests and the app's 621 tests pass, and the type check is clean.</div>
+<div class="line"><span class="at">[14:34:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[14:34:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[14:34:52]</span> <span class="muted">job-started</span> name=verification pid=66016 log=.dabbler/runs/s147/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:37:03]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s147/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:37:03]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[14:37:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[14:37:04]</span> <span class="muted">instruction-issued</span> seq=7 kind=rejection reasons=1</div>
+<div class="line"><span class="at">[14:37:18]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[14:37:18]</span> <span class="muted">answer-taken</span> seq=7 round=1 dispositions=1</div>
+<div class="line"><span class="at">[14:37:18]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[0] reject=[] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[14:37:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[14:37:18]</span> <span class="muted">instruction-issued</span> seq=8 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[14:37:59]</span> <span class="muted">run-resumed</span> session=147 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[14:37:59]</span> <span class="muted">answer-taken</span> seq=8 step=fix-round-1 status=done notes=The comb's corner is handed to a callback (fromCorner), so a touch is played when the measure answers, in order, whether at once or later; a jest test defers the measure. For the record: React Native 0.88's NativeDOM::measure takes a SyncCallback and answers before it returns, so an Android strike sounds as soon as before.</div>
+<div class="line"><span class="at">[14:38:00]</span> <span class="muted">report-accepted</span> seq=8 step=fix-round-1 files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;] notes=The comb's corner is handed to a callback (fromCorner), so a touch is played when the measure answers, in order, whether at once or later; a jest test defers the measure. For the record: React Native 0.88's NativeDOM::measure takes a SyncCallback and answers before it returns, so an Android strike sounds as soon as before.</div>
+<div class="line"><span class="at">[14:38:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[14:38:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[14:38:00]</span> <span class="muted">job-started</span> name=verification pid=72640 log=.dabbler/runs/s147/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:39:20]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s147/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:39:20]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[14:39:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[14:39:20]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[14:39:20]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=23952 log=.dabbler/runs/s147/driver/jobs/run-of-record-core-unit.log usual=0:03</div>
+<div class="line"><span class="at">[14:39:23]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s147/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[14:39:23]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[14:39:23]</span> <span class="muted">job-started</span> name=run of record: app-check pid=55708 log=.dabbler/runs/s147/driver/jobs/run-of-record-app-check.log usual=1:30</div>
+<div class="line"><span class="at">[14:40:31]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s147/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[14:40:31]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[14:40:31]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=49576 log=.dabbler/runs/s147/driver/jobs/run-of-record-app-web-uat.log usual=0:26</div>
+<div class="line"><span class="at">[14:40:56]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s147/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[14:40:56]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</div>
+<div class="line"><span class="at">[14:40:56]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=64480 log=.dabbler/runs/s147/driver/jobs/run-of-record-tools-unit.log usual=0:02</div>
+<div class="line"><span class="at">[14:40:58]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s147/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[14:40:59]</span> <span class="muted">suite-not-run</span> suite=core-oracle reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[14:40:59]</span> <span class="muted">suite-not-run</span> suite=packs-build reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[14:40:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[14:41:00]</span> <span class="muted">committing</span> subject=Session 147: Touch in a browser (from the operator's consultation)</div>
+<div class="line"><span class="at">[14:41:00]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[14:41:02]</span> <span class="muted">landed</span> commit=74c09de44b43252bf277898541d80fc57162099c</div>
+<div class="line"><span class="at">[14:41:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[14:41:03]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[14:41:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[14:41:03]</span> <span class="muted">job-started</span> name=close pid=58296 log=.dabbler/runs/s147/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:41:09]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s147/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:41:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[14:41:09]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details open><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Native Touch coordinates are discarded because measurement is treated as synchronous**</td><td>fixed — The comb's corner is handed to a callback (fromCorner), so a touch is played when the measure answers, in order, whether at once or later; a jest test defers the measure. For the record: React Native 0.88's NativeDOM::measure takes a SyncCallback and answers before it returns, so an Android strike sounds as soon as before. — (apps/trainer/__tests__/index.test.tsx, apps/trainer/src/app/index.tsx)</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>472</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>67s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>24s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>94</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

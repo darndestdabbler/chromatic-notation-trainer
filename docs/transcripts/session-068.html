@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 068 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 068 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T08:50:58.150Z by dabbler-ai-router 3.42.2 at 2d5082ee22e7c66b38fc0832f23795fbbe30eceb.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T03:26:55.592-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 68: The song's staves labelled, and the part change fixed (V9 S2, from Demo 9's feedback)</h3>
+<p>Demo 9's items 2 and 3: with <strong>Melody</strong> and <strong>Roots</strong> the screen does not say which staff the student plays; and on *Ode to Joy*, changing the Part away from <strong>Melody</strong> while stopped raised &quot;Cannot read properties of undefined (reading 'pitch')&quot;, because the player keeps the lit note's bar and note index across the change (<code>setSongPart</code>, whose <code>again()</code> clears it only while playing) and the screen reads that note of the new part for the fingering picture.</p>
+<ol><li>Register.</li><li>App <code>src/player/exercisePlayer.ts</code> (and <code>src/app/index.tsx</code> if the cursor needs it): a change of part, key or instrument clears the lit note, playing or stopped, and the screen's cursor falls back to the group's first note when the lit note is not in its part. Jest tests in <code>apps/trainer/__tests__/exercisePlayer.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>): on *Ode to Joy* with Melody, a melody note lit by a tap (Manual Touch) and the Part changed to each other part, stopped and playing, nothing throws and the fingering picture shows the new part's first note; the same on each new song.</li><li>App <code>src/app/index.tsx</code>: each of a song's two staves labelled with who plays it — &quot;App&quot; over the app's voice and &quot;You&quot; over the student's part, in words, beside or above the staff, not by colour alone — for every part, the labels moving with the voices when the part is Melody; the series' single staff unlabelled. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>): with Roots the upper staff labelled App and the lower You; with Melody the same labels over the roots and the melody; the staves still at session 67's size.</li></ol>
+<h2>Work Plan</h2>
+<p>Fix the song's part change and label a song's two staves (V9 S2, from Demo 9's items 2 and 3). In apps/trainer/src/player/exercisePlayer.ts a change of part, key or instrument (setSongPart, setSongKey, setInstrument) clears the lit note (head and melodyHead), stopped, paused, in Manual Touch or playing, where today again() clears it only while playing, so the screen no longer reads the old part's bar and note index in the new part and throws &quot;Cannot read properties of undefined (reading 'pitch')&quot;; in apps/trainer/src/app/index.tsx the cursor the fingering picture shows falls back to the group's first note when the lit note is not a note of the part. Then in index.tsx each of a song's two staves is labelled in words with who plays it: &quot;App&quot; over the app's voice (the upper staff) and &quot;You&quot; over the student's part (the lower staff), in every part, so with Melody App is over the roots and You over the melody; a series' single staff is unlabelled. The labels are laid over the staves' top-left corner without taking room from them, so the staves stay at session 67's size. Jest tests (suite app-check) in apps/trainer/__tests__/exercisePlayer.test.ts and apps/trainer/__tests__/index.test.tsx.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/49506f7d8f0496656f24aaa4362f1798cde9e073"><code>49506f7d8f0496656f24aaa4362f1798cde9e073</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Part change</td><td><p>In apps/trainer/src/player/exercisePlayer.ts, setSongPart, setSongKey and setInstrument clear the lit note (head and melodyHead) whatever the status, playing or not; while playing they still start the pass again as today, and their status is otherwise kept. In apps/trainer/src/app/index.tsx the cursor the fingering picture shows is the lit note only when it is a note (not a rest, not out of range) of the group's part, else the group's first note. Tests: in apps/trainer/__tests__/exercisePlayer.test.ts, from a lit head and a lit melody head, stopped, in Manual Touch and playing, each of setSongPart, setSongKey and setInstrument leaves nothing lit. In apps/trainer/__tests__/index.test.tsx, on Ode to Joy with Melody, a melody note lit by a tap (Manual Touch) and the Part changed to each other part, stopped and playing, nothing throws and the fingering picture shows the new part's first note; the same on each of the songs (Frere Jacques, Mary Had a Little Lamb, Yankee Doodle, Ode to Joy) in each part it offers. The existing test that opened each part afresh to avoid a lit note left from the one before keeps passing.</p></td><td><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/exercisePlayer.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Staff labels</td><td><p>In apps/trainer/src/app/index.tsx, label each of a song's two staves in words with who plays it: &quot;App&quot; at the top-left of the app's voice's staff (the upper one) and &quot;You&quot; at the top-left of the student's part's staff (the lower one), in every part, so with Melody App labels the roots and You the melody; a series' single staff carries no label. The labels are small text laid over the staff's top-left corner (absolutely positioned), so they take no room from the staves and the fit is unchanged; they are not hidden from screen readers. Tests in apps/trainer/__tests__/index.test.tsx: with Roots on a song the upper staff is labelled App and the lower You; with Melody the same labels, over the roots and the melody; a series shows neither label; the song staves' scale is unchanged by the labels (the session 67 size tests pass as before).</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[08:26:55]</span> <span class="muted">run-started</span> session=068 mode=pull</div>
+<div class="line"><span class="at">[08:26:55]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[08:27:43]</span> <span class="muted">run-resumed</span> session=068 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[08:27:43]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[08:27:43]</span> <span class="muted">plan-accepted</span> steps=[&quot;part-change&quot;,&quot;staff-labels&quot;]</div>
+<div class="line"><span class="at">[08:27:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[08:27:43]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=part-change</div>
+<div class="line"><span class="at">[08:35:35]</span> <span class="muted">run-resumed</span> session=068 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:35:35]</span> <span class="muted">answer-taken</span> seq=2 step=part-change status=done notes=setSongKey/setSongPart/setInstrument clear the lit note in any status; the fingering cursor falls back to the first note when the lit one is not in the part; new tests reproduce the 'reading pitch' error without the fix and pass with it</div>
+<div class="line"><span class="at">[08:35:35]</span> <span class="muted">check-started</span> step=part-change argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:35:39]</span> <span class="muted">check-ended</span> step=part-change argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[08:35:39]</span> <span class="muted">check-started</span> step=part-change argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[08:38:41]</span> <span class="muted">check-ended</span> step=part-change argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=181</div>
+<div class="line"><span class="at">[08:38:41]</span> <span class="muted">report-accepted</span> seq=2 step=part-change files=[&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=setSongKey/setSongPart/setInstrument clear the lit note in any status; the fingering cursor falls back to the first note when the lit one is not in the part; new tests reproduce the 'reading pitch' error without the fix and pass with it</div>
+<div class="line"><span class="at">[08:38:41]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=staff-labels</div>
+<div class="line"><span class="at">[08:40:58]</span> <span class="muted">run-resumed</span> session=068 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:40:58]</span> <span class="muted">answer-taken</span> seq=3 step=staff-labels status=done notes=A song's upper staff labelled App and its lower You, small text absolutely positioned at each staff's top-left with pointerEvents none, so the fit and taps are unchanged; a series' staff carries none</div>
+<div class="line"><span class="at">[08:40:58]</span> <span class="muted">check-started</span> step=staff-labels argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[08:41:02]</span> <span class="muted">check-ended</span> step=staff-labels argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[08:41:02]</span> <span class="muted">check-started</span> step=staff-labels argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[08:44:04]</span> <span class="muted">check-ended</span> step=staff-labels argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=182</div>
+<div class="line"><span class="at">[08:44:04]</span> <span class="muted">report-accepted</span> seq=3 step=staff-labels files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=A song's upper staff labelled App and its lower You, small text absolutely positioned at each staff's top-left with pointerEvents none, so the fit and taps are unchanged; a series' staff carries none</div>
+<div class="line"><span class="at">[08:44:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[08:44:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[08:44:05]</span> <span class="muted">job-started</span> name=verification pid=23312 log=.dabbler/runs/s68/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:45:22]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s68/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:45:22]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[08:45:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[08:45:22]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[08:45:23]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=46984 log=.dabbler/runs/s68/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:45:32]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s68/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[08:45:32]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[08:45:33]</span> <span class="muted">job-started</span> name=run of record: app-check pid=11300 log=.dabbler/runs/s68/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:48:44]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s68/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[08:48:44]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[08:48:45]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=38704 log=.dabbler/runs/s68/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[08:50:45]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s68/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[08:50:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[08:50:46]</span> <span class="muted">committing</span> subject=Session 68: The song's staves labelled, and the part change fixed (V9 S…</div>
+<div class="line"><span class="at">[08:50:47]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[08:50:49]</span> <span class="muted">landed</span> commit=49506f7d8f0496656f24aaa4362f1798cde9e073</div>
+<div class="line"><span class="at">[08:50:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[08:50:50]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[08:50:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[08:50:50]</span> <span class="muted">job-started</span> name=close pid=43812 log=.dabbler/runs/s68/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:50:58]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s68/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:50:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[08:50:58]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>4 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the part-change UI test (`&quot;on %s, a note of Melody (else the last part) lit by a tap or by Play and the Part changed to each other part...&quot;`) taps only the student's part (`measure()`), which sets `state.head`. Although `exercisePlayer.test.ts` covers `melodyHead` at the reducer level, an end-to-end UI case could also verify tapping the upper staff before changing parts:</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Precondition:** Render `PracticeScreen` on `ode-to-joy` with `songPart: 'melody'` and `songKey: 'C'`.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Input:** Press `button(/, the roots: tap a note to hear it$/)` at `(melody.heads.at(-1)! - melody.left) * melody.scale` so `measure('melody').highlighted` is non-empty in Manual Touch, then call `settings.update({ songPart: 'root' })`.</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Expectation:** `measure('melody').highlighted` and `measure().highlighted` are both `[]` (whereas without clearing `melodyHead` in `setSongPart` when not playing, the upper staff's note would remain highlighted across the part change).</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>308</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>190s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>119s</td><td>995</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

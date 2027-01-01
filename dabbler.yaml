@@ -1,0 +1,108 @@
+# dabbler.yaml -- what this repository declares about itself.
+#
+# Tracked, unlike local-overrides.yaml, because CI reads these facts and so
+# does the next machine to pick up a session. Precedence is the packaged
+# router-config.yaml, then this file, then local-overrides.yaml. Providers,
+# models, roles and transports are deliberately absent: those are
+# distribution facts, and a repository that restated them here would fork
+# the model registry in order to say how to run a test suite.
+schema_version: 1
+posture: greenfield  # no tracked source or build file when bootstrap ran: the framework lays out new projects. Changing this word to maintenance changes it.
+
+# The suites. core-unit is the run of record: the core's node --test suite
+# through tsx, with a per-test time limit in its script. app-check is the
+# app's type check and its jest-expo tests, with a per-test time limit in
+# its script; it covers the core's source because the app imports it.
+# core-oracle is the core's scene against the LilyPond engine
+# (tools/oracle.mjs), with a per-test time limit in its script: it runs once
+# on LilyPond 2.24.2 on PATH and once on 2.26.0 via CNB_LILYPOND_2_26, and
+# needs the engine checkout (CNB_ENGINE, else ../lilypond-chromatic-notation-base),
+# at engine 1.14.0 or later since the packs' exports set
+# cnb:collision-semitones, and Python. It is kept apart from core-unit so the run of record needs only
+# Node. It runs when code changes: no test is named after a source file there,
+# so a changed .ts or .mjs source file selects the smoke test below, which is
+# the oracle, and a session that changes only documents and pictures selects
+# none of it. The framework still runs it whole before a release, and whole in
+# any session where its last whole run was short (a minute, or a twentieth of
+# a usual session where that is longer). What does not select it, and so may
+# wait for the run before a release: a change to a program in site/programs/
+# or to a fixture (packages/core/fixtures/) alone, though it reads both.
+# packs-build builds the reference notation packs
+# (packages/packs/build.mjs) from the pinned Configurator release and runs
+# their tests; it needs the Configurator checkout
+# (../chromatic-notation-configurator), as core-oracle needs the engine.
+# tools-unit tests the pure parts of `npm run phone` (tools/phone.mjs): the
+# reading of `adb devices` and the choice of commands, needing no phone; and
+# the guide's pages (tools/build-guide.mjs), built into a temporary folder:
+# every source has its page, and every link and picture leads somewhere, as
+# does every address of the site's own, in the pages and in site/llms.txt; and
+# the commands that check a program (tools/check-program.mjs) and a pack
+# (tools/check-pack.mjs) and make one (tools/make-pack.mjs), through tsx, as
+# they read the core's source; and what a contributor is told
+# (tools/contributing.test.mjs): the workflow that tests a pull request
+# (.github/workflows/tests.yml) runs every suite here but core-oracle, with the
+# same command, so a suite added here is added there.
+# app-web-uat exports the web build and drives it in Chromium with Playwright
+# (apps/trainer/web-uat/), with a time limit per test and for the whole run in
+# apps/trainer/playwright.config.ts; it needs Chromium installed once
+# (README.md, Running it) and asks nothing of the network.
+testing:
+  suites:
+    - name: core-unit
+      command: npm test -w packages/core
+      expensive: true
+      whole_at_close: true
+      runs_whole: true
+      covers: [packages/core/]
+      test_roots: [packages/core/test]
+      test_glob: "*.test.ts"
+    - name: app-check
+      command: npm run check -w apps/trainer
+      expensive: true
+      covers: [apps/trainer/, packages/core/src/]
+    - name: app-web-uat
+      command: npm run uat -w apps/trainer
+      expensive: true
+      covers: [apps/trainer/, packages/core/src/]
+    - name: core-oracle
+      command: npm run oracle -w packages/core
+      expensive: true
+      covers: [packages/core/src/notation/, packages/core/src/pack/, packages/core/fixtures/packs/,
+               packages/core/oracle/, tools/oracle.mjs]
+      test_roots: [packages/core/oracle]
+      test_glob: "*.test.ts"
+      test_name: ["{name}.test.ts", "{name}.test.mjs"]
+      select: node --import tsx --test --test-timeout=600000 {paths}
+    - name: packs-build
+      command: npm run check -w packages/packs
+      expensive: true
+      covers: [packages/packs/]
+      test_roots: [packages/packs/test]
+      test_glob: "*.test.mjs"
+    - name: tools-unit
+      command: node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs
+      expensive: true
+      covers: [tools/phone.mjs, tools/phone.test.mjs, tools/build-guide.mjs, tools/build-guide.test.mjs,
+               tools/read-text.mjs, tools/check-program.mjs, tools/check-program.test.mjs,
+               tools/check-pack.mjs, tools/check-pack.test.mjs, packages/core/schemas/,
+               tools/make-pack.mjs, tools/make-pack.test.mjs, packages/packs/manifest.mjs,
+               docs/guide/, docs/program-files.md, site/, tools/contributing.test.mjs,
+               .github/, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, README.md, docs/maintaining.md]
+  # What a changed source file with no test named after it runs (core-oracle, above).
+  selection:
+    smoke: [packages/core/oracle/oracle.test.ts]
+
+# Step (f) of the lifecycle: pack, then push to a feed. A session that
+# declared itself releasable publishes through these -- both argv, never
+# shell strings, and `push` naming the credential rather than holding it.
+# This repository declares a pack and no push: the artifact is a zip source
+# archive of the trunk (`git archive` of HEAD), and it publishes to no feed.
+# `dabbler packaging --dry-run` rehearses the block and exits 0 when it
+# loads, in a session that may not publish too; `dabbler packaging
+# --rehearse` runs the pack and pushes nothing. `.gitattributes` lists what
+# the archive leaves out; `--worktree-attributes` makes a rehearsal honour an
+# uncommitted change to it (on the release trunk the result is the same).
+packaging:
+  pack:
+    argv: ["git", "archive", "--format=zip", "--worktree-attributes",
+           "--output={output}/chromatic-notation-trainer-{version}.zip", "HEAD"]
