@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 048 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 048 transcript</h1>
+<p class="stamp">Rendered 2026-12-02T01:38:59.409Z by dabbler-ai-router 3.41.0 at 525815e60e2f449c76acc3eb9a2fb9c662892ce6.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-01T20:32:18.735-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 48: Write V7's sessions from Demo 7's feedback</h3>
+<ol><li>Register.</li><li>Read Demo 7 in <code>docs/planning/feedback.md</code> (with Demo 5's and Demo 6's tables, if the operator has filled them in, and the word on session 43's taps), record in <code>docs/planning/solution-plan.md</code> what it changes and the latency and drift measured, and append V7's numbered sessions to this file in full (each at most three work steps, every test run named by its suite), ending with V7's demo and a plan session that writes V8's. Move V7 out of *Later slices*. This session writes the plan and nothing else.</li></ol>
+<h2>Work Plan</h2>
+<p>Write V7's sessions from Demo 7's feedback. Demo 7 in docs/planning/feedback.md carries five items from the operator, given after session 47: Next does nothing and looks as always on the program's last group (series 14, bars 3-4) and should be greyed out there; a la carte's rows are hidden behind a tap on the banner, so a visible Change button should open them; the series indicator on the strip could be a dropdown listing every series and Frere Jacques after series 3, to jump to any of them; the two-bar measures (series 7 and 14's whole-scale groups) are drawn too small and should be larger with less space between notes; and on series 14 bars 3-4 bar 3's last quarter is drawn past its bar line, because centreBar centres a two-bar group as if it were one bar. Demo 5's, Demo 6's and Demo 7's measurement tables are still empty and the word on session 43's taps was not written, so nothing was measured. This session records in docs/planning/solution-plan.md what the feedback changes and that nothing was measured, and brings the Phases paragraph, the slice table and the ordering up to date: V7 opens with Demo 7's fixes (the two-bar group drawn in time and larger; Next greyed at the program's end and a la carte's Change button; the jump to any series) and goes on to the later rhythms of the whole curriculum (rests and dots, then ties and sixteenths, drawn, heard and graphed; the later series that use them in the generator and the curriculum; the oracle over them, with Demo 8), while the rest of the whole curriculum (the later series' songs, the key lesson in full, the curriculum map with progress and reset) becomes V8 and the later slices move back by one (packs V9, instruments V10, teacher program files V11, release V12). It then appends V7's numbered sessions to docs/sessions/session-plan.md in full from session 49, each at most three work steps after Register with every test run named by its suite (core-unit, app-check, core-oracle), ending with V7's demo (Demo 8) and a plan session that writes V8's; V7 moves out of Later slices, V8 is outlined there, and the slices after it are renumbered.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/99d775af5f1f6e2f5bb1b357f8c762441fa9cfd0"><code>99d775af5f1f6e2f5bb1b357f8c762441fa9cfd0</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Solution plan</td><td><p>In docs/planning/solution-plan.md add '### Demo 7 feedback (2026-12-01, session 48)' after Demo 6's: the operator's five items (Next greyed on the program's last group; a Change button opening a la carte's rows; a dropdown on the strip to jump to any series and to Frere Jacques; the two-bar measures larger with less space between notes; a two-bar group drawn in time, or each bar centred within its own bar lines, so no note crosses its bar line), that nothing was measured (Demo 5's, 6's and 7's tables empty, no word on session 43's taps; Demo 8 asks again), and what changes: V7 is Demo 7's fixes and the later rhythms, sessions 49-55 with plan session 56, each named; the rest of the whole curriculum (the later series' songs, the key lesson in full, the curriculum map with progress and reset) becomes V8, and packs, instruments, teacher program files and release become V9-V12, their demos 10-13. Update the Phases paragraph, the slice table (V6 done with sessions 43-48, V7's sessions and deliverables, the new V8 row, the later rows renumbered), the Ordering paragraph and the Releases line to match.</p></td><td><span class="mono">docs/planning/solution-plan.md</span></td><td><code>node -e const f=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');for(const s of ['### Demo 7 feedback','| V7 ','| V8 ','| V9 Packs','| V12 Release','session 49','session 56','centreBar']){if(!f.includes(s))throw new Error('solution plan lacks '+s)}if(f.includes('| V11 Release'))throw new Error('release still V11 in the table')</code></td><td>yes</td></tr>
+<tr><td>Session plan</td><td><p>Append to docs/sessions/session-plan.md, after session 48 and before Later slices, V7's sessions in full from session 49, each at most three work steps after Register, every test run named by its suite: 49 a two-bar group drawn in time and larger (Demo 7 items 4 and 5: apps/trainer src/app/index.tsx and src/layout/centreBar.ts, each bar's notes kept within its own bar lines and the two-bar group drawn at a larger scale with less space between notes; app-check tests that no head crosses its bar line on series 7 and 14's groups); 50 Next greyed on the program's last group and a la carte's Change button (items 1 and 2; app-check); 51 the strip's place a dropdown listing every series and Frere Jacques after series 3, jumping to the chosen one's first group (item 3; core-unit for any core list of the program's places, app-check for the screen); 52 rests and dots drawn (core notation/scene.ts and svg.ts), heard and graphed (a rest the grid alone with the ball, a dot's length), core-unit tests; 53 ties and sixteenths drawn (a tie's curve; sixteenths' flags and second beams), a tied note heard and graphed as one held note, core-unit tests; 54 the later rhythms in the generator (rests, dotted, eighths, sixteenths, ties) and the later series that use them appended to curriculum.json after series 14, core-unit tests; 55 the later series on the screen (app-check) and core-oracle over rests, dots, ties and sixteenths, with a dated Demo 8 heading in docs/planning/feedback.md and its measurement table; 56 a plan session headed 'Write V8's sessions from Demo 8's feedback'. Move V7 out of Later slices, outline V8 (the later series' songs, the key lesson in full, the curriculum map with progress and reset) there, renumber the slices after it V9-V12 with their demos, and update the notes on how the slices moved and the deferred items that name a slice.</p></td><td><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const f=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const i=f.indexOf('## Later slices');if(i&lt;0)throw new Error('no Later slices');const before=f.slice(0,i),later=f.slice(i);for(const s of ['### Session 49:','### Session 55:','### Session 56:','Demo 8','centreBar','core-oracle']){if(!before.includes(s))throw new Error('session plan lacks '+s)}if(!/### Session 56: Write V8.s sessions from Demo 8/.test(before))throw new Error('no V8 plan session');if(later.includes('**V7 \u2014'))throw new Error('V7 still in Later slices');for(const s of ['**V8 \u2014','**V9 \u2014','**V12 \u2014']){if(!later.includes(s))throw new Error('Later slices lack '+s)}</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No source, test, asset or configuration change: this session writes the plan and nothing else (Demo 7's fixes are V7's first sessions, from session 49).</li><li>Does not fill in Demo 5's, Demo 6's or Demo 7's latency and drift tables, nor write the word on session 43's taps; the operator fills them in later, and Demo 8 asks for the measurements again.</li><li>Does not number V8 onward as sessions: V7's plan session, the last of the sessions this one appends, writes V8's from Demo 8's feedback.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:32:18]</span> <span class="muted">run-started</span> session=048 mode=pull</div>
+<div class="line"><span class="at">[01:32:18]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:34:02]</span> <span class="muted">run-resumed</span> session=048 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:34:02]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[01:34:02]</span> <span class="muted">plan-accepted</span> steps=[&quot;solution-plan&quot;,&quot;session-plan&quot;] non_goals=3</div>
+<div class="line"><span class="at">[01:34:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:34:02]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=solution-plan</div>
+<div class="line"><span class="at">[01:35:03]</span> <span class="muted">run-resumed</span> session=048 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:35:03]</span> <span class="muted">answer-taken</span> seq=2 step=solution-plan status=done notes=Demo 7 feedback recorded (five items, nothing measured); V7 = fixes + later rhythms (49-55, plan 56), V8 the rest of the whole curriculum, later slices renumbered V9-V12; Phases, table, Ordering, Releases updated.</div>
+<div class="line"><span class="at">[01:35:04]</span> <span class="muted">check-started</span> step=solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');for(const s of ['### Demo 7 feedback','| V7 ','| V8 ','| V9 Packs','| V12 Release','session 49','session 56','centreBar']){if(!f.includes(s))throw new Error('solution plan lacks '+s)}if(f.includes('| V11 Release'))throw new Error('release still V11 in the table')&quot;]</div>
+<div class="line"><span class="at">[01:35:04]</span> <span class="muted">check-ended</span> step=solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');for(const s of ['### Demo 7 feedback','| V7 ','| V8 ','| V9 Packs','| V12 Release','session 49','session 56','centreBar']){if(!f.includes(s))throw new Error('solution plan lacks '+s)}if(f.includes('| V11 Release'))throw new Error('release still V11 in the table')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[01:35:04]</span> <span class="muted">report-accepted</span> seq=2 step=solution-plan files=[&quot;docs/planning/solution-plan.md&quot;] notes=Demo 7 feedback recorded (five items, nothing measured); V7 = fixes + later rhythms (49-55, plan 56), V8 the rest of the whole curriculum, later slices renumbered V9-V12; Phases, table, Ordering, Releases updated.</div>
+<div class="line"><span class="at">[01:35:04]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=session-plan</div>
+<div class="line"><span class="at">[01:36:59]</span> <span class="muted">run-resumed</span> session=048 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:36:59]</span> <span class="muted">answer-taken</span> seq=3 step=session-plan status=done notes=V7 sessions 49-56 appended (two-bar groups, Next at the end and Change, jump dropdown, rests/dots, ties/sixteenths, later series 15-19 in the core, screen + oracle + Demo 8, plan V8); V7 out of Later slices, V8 outlined, later slices renumbered V9-V12.</div>
+<div class="line"><span class="at">[01:36:59]</span> <span class="muted">check-started</span> step=session-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const i=f.indexOf('## Later slices');if(i&lt;0)throw new Error('no Later slices');const before=f.slice(0,i),later=f.slice(i);for(const s of ['### Session 49:','### Session 55:','### Session 56:','Demo 8','centreBar','core-oracle']){if(!before.includes(s))throw new Error('session plan lacks '+s)}if(!/### Session 56: Write V8.s sessions from Demo 8/.test(before))throw new Error('no V8 plan session');if(later.includes('**V7 \\u2014'))throw new Error('V7 still in Later slices');for(const s of ['**V8 \\u2014','**V9 \\u2014','**V12 \\u2014']){if(!later.includes(s))throw new Error('Later slices lack '+s)}&quot;]</div>
+<div class="line"><span class="at">[01:36:59]</span> <span class="muted">check-ended</span> step=session-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const i=f.indexOf('## Later slices');if(i&lt;0)throw new Error('no Later slices');const before=f.slice(0,i),later=f.slice(i);for(const s of ['### Session 49:','### Session 55:','### Session 56:','Demo 8','centreBar','core-oracle']){if(!before.includes(s))throw new Error('session plan lacks '+s)}if(!/### Session 56: Write V8.s sessions from Demo 8/.test(before))throw new Error('no V8 plan session');if(later.includes('**V7 \\u2014'))throw new Error('V7 still in Later slices');for(const s of ['**V8 \\u2014','**V9 \\u2014','**V12 \\u2014']){if(!later.includes(s))throw new Error('Later slices lack '+s)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[01:37:00]</span> <span class="muted">report-accepted</span> seq=3 step=session-plan files=[&quot;docs/sessions/session-plan.md&quot;] notes=V7 sessions 49-56 appended (two-bar groups, Next at the end and Change, jump dropdown, rests/dots, ties/sixteenths, later series 15-19 in the core, screen + oracle + Demo 8, plan V8); V7 out of Later slices, V8 outlined, later slices renumbered V9-V12.</div>
+<div class="line"><span class="at">[01:37:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:37:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:37:00]</span> <span class="muted">job-started</span> name=verification pid=69140 log=.dabbler/runs/s48/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:37:48]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s48/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:37:48]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[01:37:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[01:37:48]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[01:37:48]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=58244 log=.dabbler/runs/s48/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:37:50]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s48/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:37:51]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[01:37:51]</span> <span class="muted">job-started</span> name=run of record: app-check pid=67040 log=.dabbler/runs/s48/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:38:17]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s48/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:38:17]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[01:38:17]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=61960 log=.dabbler/runs/s48/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:38:50]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s48/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:38:50]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[01:38:50]</span> <span class="muted">committing</span> subject=Session 48: Write V7's sessions from Demo 7's feedback</div>
+<div class="line"><span class="at">[01:38:51]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[01:38:53]</span> <span class="muted">landed</span> commit=99d775af5f1f6e2f5bb1b357f8c762441fa9cfd0</div>
+<div class="line"><span class="at">[01:38:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[01:38:53]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[01:38:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[01:38:53]</span> <span class="muted">job-started</span> name=close pid=65208 log=.dabbler/runs/s48/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:38:59]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s48/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:38:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[01:38:59]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Issue →** Session 52 asks for a dotted quarter and eighth to be beamed together, but a quarter note has no beam. **Location →** `docs/sessions/session-plan.md`, Session 52, step 3. **Fix →** Specify correct notation for the dotted quarter and eighth; reserve beaming for beamable durations such as a dotted eighth and sixteenth.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Issue →** Sessions 50 and 51 plan assertions that series 14 is the program’s end and that there are 15 places. Sessions 54–55 extend the program but do not explicitly replace those assertions. If retained, they will fail. **Location →** `docs/sessions/session-plan.md`, Sessions 50–51 and 54–55. **Fix →** Explicitly update the tests to expect 20 places, Next enabled at series 14’s end, and Next disabled at series 19’s end.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>233</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>25s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>32s</td><td>200</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

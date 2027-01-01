@@ -1,0 +1,29 @@
+{
+  "configurator": {
+    "repository": "chromatic-notation-configurator",
+    "ref": "v1.7.2",
+    "commit": "5e772a570b057d06d2b25da700f3658dfeb45155",
+    "files": {
+      "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+      "lines-beyond-the-staff.json": "cnb/fixtures/lines-beyond-the-staff.json",
+      "packs/kite-4-369/kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
+      "packs/kite-4-369/kite-4-369-from-configurator.ly": "cnb/fixtures/kite-4-369-export-baseline.ly",
+      "packs/oval-4-369/oval-4-369-config.json": "cnb/fixtures/oval-4-369-config.json",
+      "packs/oval-4-369/oval-4-369-from-configurator.ly": "cnb/fixtures/oval-4-369-export-baseline.ly",
+      "packs/oval-3-369/oval-3-369-config.json": "cnb/fixtures/oval-3-369-config.json",
+      "packs/oval-3-369/oval-3-369-from-configurator.ly": "cnb/fixtures/oval-3-369-export-baseline.ly",
+      "packs/oval-2-3579/oval-2-3579-config.json": "cnb/fixtures/oval-2-3579-config.json",
+      "packs/oval-2-3579/oval-2-3579-from-configurator.ly": "cnb/fixtures/oval-2-3579-export-baseline.ly",
+      "packs/oval-3-3579/oval-3-3579-config.json": "cnb/fixtures/oval-3-3579-config.json",
+      "packs/oval-3-3579/oval-3-3579-from-configurator.ly": "cnb/fixtures/oval-3-3579-export-baseline.ly",
+      "packs/oval-3-48/oval-3-48-config.json": "cnb/fixtures/oval-3-48-config.json",
+      "packs/oval-3-48/oval-3-48-from-configurator.ly": "cnb/fixtures/oval-3-48-export-baseline.ly",
+      "packs/oval-4-48/oval-4-48-config.json": "cnb/fixtures/oval-4-48-config.json",
+      "packs/oval-4-48/oval-4-48-from-configurator.ly": "cnb/fixtures/oval-4-48-export-baseline.ly",
+      "packs/heart-4-369/heart-4-369-config.json": "cnb/fixtures/heart-4-369-config.json",
+      "packs/heart-4-369/heart-4-369-from-configurator.ly": "cnb/fixtures/heart-4-369-export-baseline.ly",
+      "packs/para-3-3579/para-3-3579-config.json": "cnb/fixtures/para-3-3579-config.json",
+      "packs/para-3-3579/para-3-3579-from-configurator.ly": "cnb/fixtures/para-3-3579-export-baseline.ly"
+    }
+  }
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 049 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 049 transcript</h1>
+<p class="stamp">Rendered 2026-12-02T01:49:55.924Z by dabbler-ai-router 3.41.0 at 60f5b305c8d69a0a5d1367115d659e9a5ef61332.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-01T20:40:42.573-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 49: A two-bar group drawn in time, and larger (V7 S1, from Demo 7's feedback)</h3>
+<p>Demo 7's items 5 and 4 (<code>docs/planning/feedback.md</code>). On series 14 bars 3–4, bar 3's last quarter is drawn past its bar line, beside bar 4's whole note: <code>staffMeasure</code> in <code>apps/trainer/src/app/index.tsx</code> centres every series group with <code>centreBar</code> (<code>apps/trainer/src/layout/centreBar.ts</code>), written for a one-bar line, which moves all the heads by one amount and leaves the bar lines where they are. And a two-bar group (series 7, series 14's two) is fitted to the width as two bars, so its heads are drawn at half a bar's size, too small to read.</p>
+<ol><li>Register.</li><li>App <code>src/layout/centreBar.ts</code>: each bar's heads, and the beams with them, centred between that bar's own bar lines — the first bar's from <code>lead</code>, each later bar's from the bar line before it — so no head crosses a bar line; a one-bar line is centred as now. Jest tests in <code>apps/trainer/__tests__/centreBar.test.ts</code> (suite <code>app-check</code>): a two-bar line of four quarters then a whole note keeps every head between its own bar lines, the whole note centred in bar 2; a one-bar line moves as before.</li><li>Core <code>notation/scene.ts</code>: <code>phraseScene</code> takes an optional spacing, a fraction of the distance its notes are set apart by now, never so small that a head, stem or ledger of one note touches the next's (session 34's rule). Tests in <code>packages/core/test/notation/scene.test.ts</code> (suite <code>core-unit</code>): at a smaller spacing the onsets are closer by that fraction and no two notes' boxes overlap, at the default nothing moves.</li><li>App <code>src/app/index.tsx</code> (and <code>src/layout/fitMeasure.ts</code> if the fit needs it): a two-bar group of a series laid out at the closer spacing, so it is drawn larger in the same room; it may take more of the column's width than a one-bar group's 70%, the room for signatures being needed only before its first bar. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> and <code>fitMeasure.test.ts</code> (suite <code>app-check</code>): on a 360 by 640 window series 7's and series 14's groups are drawn at a larger scale than before, every head between its own bar lines, and a one-bar group as before.</li></ol>
+<h2>Work Plan</h2>
+<p>Draw a series' two-bar group in time and larger (V7 S1, Demo 7's items 5 and 4). centreBar (apps/trainer/src/layout/centreBar.ts) centres each bar's heads, and the beams with them, between that bar's own bar lines -- the first bar's from <code>lead</code>, each later bar's from the bar line before it -- so no head crosses a bar line (series 14 bars 3-4's last quarter of bar 3 stays in bar 3, the whole note centred in bar 4), a one-bar line centred as now. The core's phraseScene (packages/core/src/notation/scene.ts) takes an optional spacing, a fraction of the distance it sets notes apart by now, held no smaller than keeps one note's head, stem and ledgers clear of the next's (session 34's rule: no closer than an eighth is set from an eighth now, past the earlier note's last head); omitted, nothing moves. The app's staffMeasure lays out a series' two-bar group (series 7, series 14's groups) at a closer spacing and fitMeasure lets it take a larger share of the column's width than a one-bar group's 70%, so on a 360 by 640 window it is drawn at a larger scale than before with every head between its own bar lines; a one-bar group and the song's staves are drawn as before. Tests: centreBar.test.ts, scene.test.ts, fitMeasure.test.ts and index.test.tsx.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/2b448e4ae014afee6402aea2803aa14e70012134"><code>2b448e4ae014afee6402aea2803aa14e70012134</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Centre each bar</td><td><p>In apps/trainer/src/layout/centreBar.ts centre each bar of the line on its own: group the heads by bar (in the line's order, the i-th bar closing at line.barLines[i]); bar i's heads move by one shift so their span's centre sits midway between its left (lead for the first bar, barLines[i-1] for a later one) and barLines[i]; each beam moves with the bar whose span holds its x1. Staff, width and bar lines stay put; a line with no heads is returned as is. Update the doc comment. In apps/trainer/__tests__/centreBar.test.ts keep the one-bar tests and add: a two-bar line of four quarters then a whole note (phraseScene on Kite) centred with lead 0 keeps every head between its own bar lines (bar 1's after 0 and before barLines[0], bar 2's after barLines[0] and before barLines[1]), the whole note's heads centred in bar 2; and a two-bar line's beams move with their own bar's heads.</p></td><td><span class="mono">apps/trainer/src/layout/centreBar.ts</span><br><span class="mono">apps/trainer/__tests__/centreBar.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/centreBar.test.ts</code></td><td>yes</td></tr>
+<tr><td>Scene spacing</td><td><p>In packages/core/src/notation/scene.ts give phraseScene an optional fourth parameter <code>spacing</code> (default 1): the fraction of today's whole-note width (8 * EIGHTH_HEADS head widths) its onsets are set apart by. Hold it no smaller than the phrase allows: for every two notes following in a bar, their onsets' distance must stay at least the first's last head offset (repeatedHeadOffsets) plus EIGHTH_HEADS head widths, today's distance between two eighths, so no head, stem or ledger touches the next note's (session 34's rule); bars keep a head width after their last head as now. Document the parameter. In packages/core/test/notation/scene.test.ts add tests: at spacing 0.6 a phrase of quarters' onsets are 0.6 of the default's apart and the bar narrower; no two following notes' boxes (heads with their ledgers, 1.5 head widths wide, and stems) overlap, including at a spacing far too small (e.g. 0.1) where the floor holds; spacing 1 or omitted gives the same scene as today.</p></td><td><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit -p .</code><br><code>npm exec -w packages/core -- node --import tsx --test test/notation/scene.test.ts</code></td><td>yes</td></tr>
+<tr><td>Two bar larger</td><td><p>In apps/trainer/src/layout/fitMeasure.ts give fitMeasure an optional <code>share</code> of the window's width (default STAFF_SHARE) and export a TWO_BAR_SHARE larger than STAFF_SHARE for a two-bar group, documented as the signatures' room being needed only before its first bar. In apps/trainer/src/app/index.tsx staffMeasure lays out a series' group of more than one bar at a closer spacing (a TWO_BAR_SPACING constant passed to phraseScene) and fits it with TWO_BAR_SHARE; a one-bar group and the song's staves (uncentred) keep the default spacing and STAFF_SHARE. In apps/trainer/__tests__/fitMeasure.test.ts test that a larger share gives a wider measure when the width binds and the default share is unchanged. In apps/trainer/__tests__/index.test.tsx test on a 360 by 640 window that series 7's and series 14's two-bar groups are drawn at a larger unit (pixels per unit) than at the default spacing and share, with every head between its own bar lines, and that a one-bar group's size is as before.</p></td><td><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/fitMeasure.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/fitMeasure.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to how the song's two staves are laid out: they stay drawn in time, uncentred, at today's spacing; only a series' two-bar group is spaced closer and widened.</li><li>No clef, key or time signature drawn: LEAD stays 0 and the room beside the staff is not filled.</li><li>No change to the oracle, tools/oracle.mjs, the SVG renderer or the core's default spacing; core-oracle compares phrases at the default spacing as now.</li><li>Demo 7's items 1-3 (Next greyed on the program's last group, a la carte's Change button, jumping to a series) are left to the later V7 sessions the session plan names for them.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:40:42]</span> <span class="muted">run-started</span> session=049 mode=pull</div>
+<div class="line"><span class="at">[01:40:42]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:42:02]</span> <span class="muted">run-resumed</span> session=049 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:42:02]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[01:42:02]</span> <span class="muted">plan-accepted</span> steps=[&quot;centre-each-bar&quot;,&quot;scene-spacing&quot;,&quot;two-bar-larger&quot;] non_goals=4</div>
+<div class="line"><span class="at">[01:42:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:42:03]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=centre-each-bar</div>
+<div class="line"><span class="at">[01:42:40]</span> <span class="muted">run-resumed</span> session=049 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:42:40]</span> <span class="muted">answer-taken</span> seq=2 step=centre-each-bar status=done notes=centreBar centres each bar's heads and beams between its own bar lines; two-bar tests added</div>
+<div class="line"><span class="at">[01:42:40]</span> <span class="muted">check-started</span> step=centre-each-bar argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:42:43]</span> <span class="muted">check-ended</span> step=centre-each-bar argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:42:43]</span> <span class="muted">check-started</span> step=centre-each-bar argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/centreBar.test.ts&quot;]</div>
+<div class="line"><span class="at">[01:42:46]</span> <span class="muted">check-ended</span> step=centre-each-bar argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/centreBar.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:42:47]</span> <span class="muted">report-accepted</span> seq=2 step=centre-each-bar files=[&quot;apps/trainer/src/layout/centreBar.ts&quot;,&quot;apps/trainer/__tests__/centreBar.test.ts&quot;] notes=centreBar centres each bar's heads and beams between its own bar lines; two-bar tests added</div>
+<div class="line"><span class="at">[01:42:47]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=scene-spacing</div>
+<div class="line"><span class="at">[01:43:44]</span> <span class="muted">run-resumed</span> session=049 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:43:44]</span> <span class="muted">answer-taken</span> seq=3 step=scene-spacing status=done notes=phraseScene takes an optional spacing, floored per phrase so notes never touch and never applied above today's at 1; tests added</div>
+<div class="line"><span class="at">[01:43:45]</span> <span class="muted">check-started</span> step=scene-spacing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;]</div>
+<div class="line"><span class="at">[01:43:46]</span> <span class="muted">check-ended</span> step=scene-spacing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;,&quot;-p&quot;,&quot;.&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[01:43:46]</span> <span class="muted">check-started</span> step=scene-spacing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/notation/scene.test.ts&quot;]</div>
+<div class="line"><span class="at">[01:43:49]</span> <span class="muted">check-ended</span> step=scene-spacing argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/notation/scene.test.ts&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[01:43:49]</span> <span class="muted">report-accepted</span> seq=3 step=scene-spacing files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;] notes=phraseScene takes an optional spacing, floored per phrase so notes never touch and never applied above today's at 1; tests added</div>
+<div class="line"><span class="at">[01:43:49]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=two-bar-larger</div>
+<div class="line"><span class="at">[01:46:50]</span> <span class="muted">run-resumed</span> session=049 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:46:50]</span> <span class="muted">answer-taken</span> seq=4 step=two-bar-larger status=done notes=A series' two-bar group is laid out at spacing 0.6 and fitted at TWO_BAR_SHARE 0.85: about 1.96x larger on 360x640, every head in its own bar; one-bar groups and the song unchanged</div>
+<div class="line"><span class="at">[01:46:50]</span> <span class="muted">check-started</span> step=two-bar-larger argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[01:46:53]</span> <span class="muted">check-ended</span> step=two-bar-larger argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:46:53]</span> <span class="muted">check-started</span> step=two-bar-larger argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/fitMeasure.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[01:47:21]</span> <span class="muted">check-ended</span> step=two-bar-larger argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/fitMeasure.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=28</div>
+<div class="line"><span class="at">[01:47:21]</span> <span class="muted">report-accepted</span> seq=4 step=two-bar-larger files=[&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/fitMeasure.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=A series' two-bar group is laid out at spacing 0.6 and fitted at TWO_BAR_SHARE 0.85: about 1.96x larger on 360x640, every head in its own bar; one-bar groups and the song unchanged</div>
+<div class="line"><span class="at">[01:47:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:47:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:47:22]</span> <span class="muted">job-started</span> name=verification pid=56524 log=.dabbler/runs/s49/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:48:48]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s49/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:48:48]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[01:48:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[01:48:49]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[01:48:49]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=56552 log=.dabbler/runs/s49/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:48:51]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s49/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:48:51]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[01:48:51]</span> <span class="muted">job-started</span> name=run of record: app-check pid=57108 log=.dabbler/runs/s49/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:49:16]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s49/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:49:16]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[01:49:16]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=40580 log=.dabbler/runs/s49/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:49:46]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s49/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[01:49:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[01:49:46]</span> <span class="muted">committing</span> subject=Session 49: A two-bar group drawn in time, and larger (V7 S1, from Demo…</div>
+<div class="line"><span class="at">[01:49:47]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[01:49:49]</span> <span class="muted">landed</span> commit=2b448e4ae014afee6402aea2803aa14e70012134</div>
+<div class="line"><span class="at">[01:49:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[01:49:49]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[01:49:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[01:49:50]</span> <span class="muted">job-started</span> name=close pid=48468 log=.dabbler/runs/s49/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:49:55]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s49/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:49:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[01:49:55]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>An empty first bar makes `centreBar` misidentify the following bar.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>The default-spacing test compares two calls to the same new implementation, rather than checking the previous positions.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>236</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>24s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>29s</td><td>200</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

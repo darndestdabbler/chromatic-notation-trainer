@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 144 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 144 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T13:37:28.674Z by dabbler-ai-router 4.3.0 at 8c23777bcd1f5fe20af8af776d7a6a0fbbe3a819.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T06:30:05.145-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 144: From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation)</h3>
+<p>Each repository says what its own tool does. Nothing takes a person, or an AI, through the four in order. The trainer's site already carries the guide and the example programs, so the page lives here, and the three other repositories link to it. It also puts right what session 125 left: About dropped its link to the Configurator, and the site must describe and link it. <strong>Waits for the toolkit's 1.3.0, the Configurator's 1.7.0 and the engine's 1.15.0.</strong> No release: the site is published by the push.</p>
+<ol><li>Register.</li><li>**<code>docs/guide/make-your-own.md</code>, *Make your own notation and lessons*.<strong> The four tools in order, each with what goes in, what comes out and where the file goes next: shapes drawn in Inkscape with the toolkit; the notation designed in the Configurator and saved; a score engraved with the engine; the notation and a program opened in the trainer. For each, two short columns: </strong>by hand<strong> (the application, the button, the tutorial's address) and </strong>with an AI** (the format or schema's address, the command, the tool's own AI guide). It says what needs installing for each route, and which steps need nothing but a browser: the Configurator, and the trainer with a config and a program opened from files.</li><li>**<code>docs/guide/ai.md</code>, *Using the four tools with an AI*.** Written for the person and for the AI they hand it to. What to give the AI, one list of addresses; the whole chain as one worked example, run in this session and its files kept under <code>site/examples/ai/</code>: a notehead's SVG, formatted and checked; a config that uses it, validated and rendered; its export, a sample sheet engraved; a pack made and checked; a program of three series written and checked; the two opened in the trainer. Then, for the trainer's own part, what a program can hold and what it refuses (melody only: no chords, tuplets, repeats or pickup bars), how to write for a learner (the order of the examples in <code>site/programs/</code>, <code>starter.abc</code> as the template), and three prompts that work, each run against <code>check-program</code>. Then what an AI with no terminal can still do: write the program and the config, which the trainer and the Configurator check when the person opens them.</li><li>**<code>llms.txt</code>** at the site's root: what the trainer is and what the four tools are, in a few lines, then the addresses of the two pages above, <code>program-files.html</code>, <code>/schemas/</code>, <code>/programs/</code>, <code>/packs/</code>, and the three companions' guides for an AI, their schemas and their formats. The workflow publishes it.</li><li><strong>The guide's index and the README</strong> link both pages first among what a teacher or a designer reads, and the README's table of the four repositories gains each one's guide for an AI. The guide says what the Configurator is and links it, and About's link is considered again with the operator.</li><li><strong>Every address answers.</strong> <code>tools/build-guide.test.mjs</code> holds every link within the site. A second check, run in this session and named in its report, fetches every address on the two pages and in <code>llms.txt</code> that is outside the site, and the step is blocked, not worked around, while one of them does not answer.</li></ol>
+<p>Non-goals: no MCP server and no packaged skill, the pages, the schemas and the commands being what any AI can use; no code in the app.</p>
+<p>Tests: <code>tools-unit</code> (the guide's pages and links, <code>llms.txt</code> in the assembled site, the worked example's files each passing the command that checks it).</p>
+<h2>Work Plan</h2>
+<p>Write the two guide pages that join the four tools, docs/guide/make-your-own.md (by hand and with an AI, tool by tool) and docs/guide/ai.md (for the person and the AI they hand it to), from one worked example run through the released toolkit 1.3.0, Configurator 1.7.0 and engine 1.15.0 and the trainer's own commands, its files kept under site/examples/ai/. Add llms.txt at the site's root, link both pages first from the guide's index and the README, give the README's table each tool's guide for an AI, and say in the guide what the Configurator is. Tests in tools-unit hold the pages, their links, llms.txt and the example's files; a check run in this session fetches every outside address. No code in the app and no release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/8ce9d7c7c9d2430c75e5252d85d99960be810af8"><code>8ce9d7c7c9d2430c75e5252d85d99960be810af8</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Worked example</td><td><p>Run the whole chain once and keep its files under site/examples/ai/: a notehead's SVG written as text, formatted and checked with the toolkit's command; a config that uses it, validated, rendered and looked at with the Configurator's command; its LilyPond export, and a sample sheet engraved with the engine; a pack made with make-pack and checked with check-pack; a program of three series checked with check-program; and the config and the program opened from files in the trainer's web build, with a picture of it. Record the commands as run. Add tests to tools-unit that the pack and the program pass the commands that check them, and that the config in the pack is the example's own.</p></td><td><span class="mono">site/examples/ai/hot-cross-buns.abc</span><br><span class="mono">site/examples/ai/lens-3-369-pack/lens-3-369-config.json</span><br><span class="mono">site/examples/ai/lens-3-369-pack/lens-3-369-from-configurator.ly</span><br><span class="mono">site/examples/ai/lens-3-369-pack/manifest.json</span><br><span class="mono">site/examples/ai/lens-3-369-sample-sheet.png</span><br><span class="mono">site/examples/ai/lens-3-369-trainer.png</span><br><span class="mono">site/examples/ai/lens-3-369.json</span><br><span class="mono">site/examples/ai/lens-3-369.ly</span><br><span class="mono">site/examples/ai/lens-3-369.png</span><br><span class="mono">site/examples/ai/lens-notehead-formatted.svg</span><br><span class="mono">site/examples/ai/lens-notehead.svg</span><br><span class="mono">tools/check-pack.test.mjs</span><br><span class="mono">tools/check-program.test.mjs</span></td><td>done</td></tr>
+<tr><td>Make your own page</td><td><p>Write docs/guide/make-your-own.md, Make your own notation and lessons: the four tools in order, each with what goes in, what comes out and where the file goes next, and a table of two columns, by hand and with an AI; what needs installing for each route, and which steps need only a browser. Add it to the guide's pages in tools/build-guide.mjs, build it and look at it.</p></td><td><span class="mono">docs/guide/make-your-own.md</span><br><span class="mono">tools/build-guide.mjs</span></td><td>done</td></tr>
+<tr><td>Ai page</td><td><p>Write docs/guide/ai.md, Using the four tools with an AI: what to give the AI as one list of addresses; the worked example with its commands, files and pictures; what a program can hold and what it refuses; how to write for a learner; three prompts, each run and its answer checked with check-program and kept with the example; and what an AI with no terminal can still do. Add it to the guide's pages, build it and look at it, and have tools-unit check the prompts' programs.</p></td><td><span class="mono">docs/guide/ai.md</span><br><span class="mono">site/examples/ai/prompt-1-recorder.abc</span><br><span class="mono">site/examples/ai/prompt-2-au-clair-de-la-lune.abc</span><br><span class="mono">site/examples/ai/prompt-3-when-the-saints.abc</span><br><span class="mono">tools/build-guide.mjs</span><br><span class="mono">tools/build-guide.test.mjs</span></td><td>done</td></tr>
+<tr><td>Llms txt</td><td><p>Write site/llms.txt, which the Pages workflow copies to the site's root: what the trainer and the four tools are, then the addresses the plan lists. Say so in the workflow's comment. Extend tools/build-guide.test.mjs to hold llms.txt and every link to the trainer's own site, in the guide and in llms.txt, to a file of the site assembled as the workflow assembles it, and bring the tools-unit suite's covers in dabbler.yaml up to date.</p></td><td><span class="mono">.github/workflows/pages.yml</span><br><span class="mono">dabbler.yaml</span><br><span class="mono">site/llms.txt</span><br><span class="mono">tools/build-guide.test.mjs</span></td><td>done</td></tr>
+<tr><td>Index and readme</td><td><p>Link both pages first among what a teacher or a designer reads, in docs/guide/index.md and README.md; give the README's table of the four repositories each one's guide for an AI; say in the guide what the Configurator is, with its link; and put the question of About's link to the operator, recording the answer, with no change to the app in this session.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/guide/index.md</span><br><span class="mono">docs/guide/packs.md</span></td><td>done</td></tr>
+<tr><td>Addresses answer</td><td><p>Fetch every address outside the trainer's site that the two pages and llms.txt name, and report the check and its count; report the step blocked if one does not answer. Run tools-unit whole and read both pages through once more.</p></td><td><span class="mono">docs/guide/make-your-own.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:30:05]</span> <span class="muted">run-started</span> session=144 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[11:30:05]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[13:18:45]</span> <span class="muted">run-resumed</span> session=144 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[13:18:45]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[13:18:45]</span> <span class="muted">plan-accepted</span> steps=[&quot;worked-example&quot;,&quot;make-your-own-page&quot;,&quot;ai-page&quot;,&quot;llms-txt&quot;,&quot;index-and-readme&quot;,&quot;addresses-answer&quot;]</div>
+<div class="line"><span class="at">[13:18:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[13:18:46]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=worked-example</div>
+<div class="line"><span class="at">[13:21:04]</span> <span class="muted">run-resumed</span> session=144 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:21:04]</span> <span class="muted">answer-taken</span> seq=2 step=worked-example status=done notes=Lens-3-369 drawn, formatted, checked, validated, rendered, exported, engraved, packed and opened in the web build with Hot Cross Buns; the first config was valid for the Configurator but refused by the trainer for settings left to their defaults, so they are written out, and the AI page will say so and carry the commands as run</div>
+<div class="line"><span class="at">[13:21:04]</span> <span class="muted">report-accepted</span> seq=2 step=worked-example files=[&quot;site/examples/ai/hot-cross-buns.abc&quot;,&quot;site/examples/ai/lens-3-369-pack/lens-3-369-config.json&quot;,&quot;site/examples/ai/lens-3-369-pack/lens-3-369-from-configurator.ly&quot;,&quot;site/examples/ai/lens-3-369-pack/manifest.json&quot;,&quot;site/examples/ai/lens-3-369-sample-sheet.png&quot;,&quot;site/examples/ai/lens-3-369-trainer.png&quot;,&quot;site/examples/ai/lens-3-369.json&quot;,&quot;site/examples/ai/lens-3-369.ly&quot;,&quot;site/examples/ai/lens-3-369.png&quot;,&quot;site/examples/ai/lens-notehead-formatted.svg&quot;,&quot;site/examples/ai/lens-notehead.svg&quot;,&quot;tools/check-pack.test.mjs&quot;,&quot;tools/check-program.test.mjs&quot;] notes=Lens-3-369 drawn, formatted, checked, validated, rendered, exported, engraved, packed and opened in the web build with Hot Cross Buns; the first config was valid for the Configurator but refused by the trainer for settings left to their defaults, so they are written out, and the AI page will say so and carry the commands as run</div>
+<div class="line"><span class="at">[13:21:04]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=make-your-own-page</div>
+<div class="line"><span class="at">[13:25:30]</span> <span class="muted">run-resumed</span> session=144 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:25:30]</span> <span class="muted">answer-taken</span> seq=3 step=make-your-own-page status=done notes=The page opens with the table and the two footnotes the operator asked for during the step (from their Notationists' Toolbox slide); built with a stand-in for ai.md, which the next step writes, and looked at on a desktop and a phone width</div>
+<div class="line"><span class="at">[13:25:30]</span> <span class="muted">report-accepted</span> seq=3 step=make-your-own-page files=[&quot;docs/guide/make-your-own.md&quot;,&quot;tools/build-guide.mjs&quot;] notes=The page opens with the table and the two footnotes the operator asked for during the step (from their Notationists' Toolbox slide); built with a stand-in for ai.md, which the next step writes, and looked at on a desktop and a phone width</div>
+<div class="line"><span class="at">[13:25:30]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=ai-page</div>
+<div class="line"><span class="at">[13:28:07]</span> <span class="muted">run-resumed</span> session=144 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:28:07]</span> <span class="muted">answer-taken</span> seq=4 step=ai-page status=done notes=The page is written, built and looked at; its three prompts' answers pass check-program and are kept with the example; an AI's short config, refused by the trainer, was opened and saved in the live Configurator and then loaded, which the no-terminal route relies on; the guide's test now holds the site's own pictures to the site's files</div>
+<div class="line"><span class="at">[13:28:07]</span> <span class="muted">report-accepted</span> seq=4 step=ai-page files=[&quot;docs/guide/ai.md&quot;,&quot;site/examples/ai/prompt-1-recorder.abc&quot;,&quot;site/examples/ai/prompt-2-au-clair-de-la-lune.abc&quot;,&quot;site/examples/ai/prompt-3-when-the-saints.abc&quot;,&quot;tools/build-guide.mjs&quot;,&quot;tools/build-guide.test.mjs&quot;] notes=The page is written, built and looked at; its three prompts' answers pass check-program and are kept with the example; an AI's short config, refused by the trainer, was opened and saved in the live Configurator and then loaded, which the no-terminal route relies on; the guide's test now holds the site's own pictures to the site's files</div>
+<div class="line"><span class="at">[13:28:07]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=llms-txt</div>
+<div class="line"><span class="at">[13:28:45]</span> <span class="muted">run-resumed</span> session=144 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:28:45]</span> <span class="muted">answer-taken</span> seq=5 step=llms-txt status=done notes=site/llms.txt written; /programs/ and /packs/ have no index page and answer 404, so it names the six programs and a pack's manifest instead; the guide's test assembles the site and holds every address of its own, in the pages and llms.txt, to a file served and a heading there; site/ joins the suite's covers</div>
+<div class="line"><span class="at">[13:28:45]</span> <span class="muted">report-accepted</span> seq=5 step=llms-txt files=[&quot;.github/workflows/pages.yml&quot;,&quot;dabbler.yaml&quot;,&quot;site/llms.txt&quot;,&quot;tools/build-guide.test.mjs&quot;] notes=site/llms.txt written; /programs/ and /packs/ have no index page and answer 404, so it names the six programs and a pack's manifest instead; the guide's test assembles the site and holds every address of its own, in the pages and llms.txt, to a file served and a heading there; site/ joins the suite's covers</div>
+<div class="line"><span class="at">[13:28:45]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=index-and-readme</div>
+<div class="line"><span class="at">[13:31:44]</span> <span class="muted">run-resumed</span> session=144 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:31:44]</span> <span class="muted">answer-taken</span> seq=6 step=index-and-readme status=done notes=Both pages are linked first for teachers and designers in the guide's index and the README; the README has the operator's table with each tool's guide for an AI and the two footnotes; the guide says what the Configurator is; the operator chose to leave About as it is (D2, D3)</div>
+<div class="line"><span class="at">[13:31:44]</span> <span class="muted">report-accepted</span> seq=6 step=index-and-readme files=[&quot;README.md&quot;,&quot;docs/guide/index.md&quot;,&quot;docs/guide/packs.md&quot;] notes=Both pages are linked first for teachers and designers in the guide's index and the README; the README has the operator's table with each tool's guide for an AI and the two footnotes; the guide says what the Configurator is; the operator chose to leave About as it is (D2, D3)</div>
+<div class="line"><span class="at">[13:31:44]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=addresses-answer</div>
+<div class="line"><span class="at">[13:32:05]</span> <span class="muted">run-resumed</span> session=144 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:32:06]</span> <span class="muted">answer-taken</span> seq=7 step=addresses-answer status=done notes=All 22 outside addresses on the two pages and in llms.txt answered 200, the two that name a heading with that heading there; so did the 6 more in the README, the guide's index and Notation packs (28 in all), fetched by a one-off script, .dabbler/scratch/addresses-s144.mjs; tools-unit whole: 86 pass</div>
+<div class="line"><span class="at">[13:32:06]</span> <span class="muted">report-accepted</span> seq=7 step=addresses-answer files=[&quot;docs/guide/make-your-own.md&quot;] notes=All 22 outside addresses on the two pages and in llms.txt answered 200, the two that name a heading with that heading there; so did the 6 more in the README, the guide's index and Notation packs (28 in all), fetched by a one-off script, .dabbler/scratch/addresses-s144.mjs; tools-unit whole: 86 pass</div>
+<div class="line"><span class="at">[13:32:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[13:32:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[13:32:06]</span> <span class="muted">job-started</span> name=verification pid=8436 log=.dabbler/runs/s144/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[13:33:38]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[13:33:38]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[13:33:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[13:33:39]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[13:33:39]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=55172 log=.dabbler/runs/s144/driver/jobs/run-of-record-core-unit.log usual=0:08</div>
+<div class="line"><span class="at">[13:33:44]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[13:33:44]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[13:33:44]</span> <span class="muted">job-started</span> name=run of record: app-check pid=13496 log=.dabbler/runs/s144/driver/jobs/run-of-record-app-check.log usual=1:30</div>
+<div class="line"><span class="at">[13:35:21]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[13:35:21]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[13:35:21]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=34856 log=.dabbler/runs/s144/driver/jobs/run-of-record-app-web-uat.log usual=0:28</div>
+<div class="line"><span class="at">[13:35:54]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[13:35:54]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-targeted why=the last whole run of core-oracle took 1722s, past 134s command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[13:35:54]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=77212 log=.dabbler/runs/s144/driver/jobs/run-of-record-core-oracle.log usual=1:19</div>
+<div class="line"><span class="at">[13:37:04]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[13:37:05]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[13:37:05]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=35736 log=.dabbler/runs/s144/driver/jobs/run-of-record-packs-build.log usual=0:09</div>
+<div class="line"><span class="at">[13:37:09]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[13:37:10]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs</div>
+<div class="line"><span class="at">[13:37:10]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=24836 log=.dabbler/runs/s144/driver/jobs/run-of-record-tools-unit.log usual=0:02</div>
+<div class="line"><span class="at">[13:37:12]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[13:37:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[13:37:15]</span> <span class="muted">committing</span> subject=Session 144: From a shape to a lesson: the page that joins the four, an…</div>
+<div class="line"><span class="at">[13:37:15]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[13:37:17]</span> <span class="muted">landed</span> commit=8ce9d7c7c9d2430c75e5252d85d99960be810af8</div>
+<div class="line"><span class="at">[13:37:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[13:37:18]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[13:37:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[13:37:18]</span> <span class="muted">job-started</span> name=close pid=26632 log=.dabbler/runs/s144/driver/jobs/close.log</div>
+<div class="line"><span class="at">[13:37:28]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s144/driver/jobs/close.log</div>
+<div class="line"><span class="at">[13:37:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[13:37:28]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>`site/llms.txt` links individual programs and one pack manifest, but omits the explicitly required `/programs/` and `/packs/` addresses; `tools/build-guide.test.mjs` does not require them.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>`tools-unit` validates the example ABC files and pack, but does not run the toolkit SVG check, Configurator validation/render/export, or engine engraving checks, despite the plan requiring every worked-example file to pass its checking command.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>471</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>94s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>32s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-targeted</td><td><span class="good">passed</span></td><td>69s</td><td>2569</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=600000 packages/core/oracle/oracle.test.ts</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>4s</td><td>31</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>86</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
