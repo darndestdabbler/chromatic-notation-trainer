@@ -4809,7 +4809,7 @@ nine packs unchanged.
 A person who has designed a notation in the Configurator has its saved
 config on the computer or the phone, and the trainer asks for a web
 address. Programs already open from a file (`programStore.ts`,
-`openFile`); a notation should too. No release: session 147 publishes.
+`openFile`); a notation should too. No release: session 148 publishes.
 
 1. Register.
 2. **A mock-up first**, for the operator to approve before anything is
@@ -5009,7 +5009,47 @@ and holds `CONTRIBUTING.md` to its seven headings, to every suite in
 `dabbler.yaml` being in its table, and to the three things the
 preference names.
 
-### Session 146: The changelog and version 1.1.0 (from the operator's consultation)
+### Session 146: The Tests workflow on a runner Playwright supports (from the operator's consultation)
+
+Inserted before the changelog and the release, which become 147 and 148.
+Every run of the Tests workflow has failed since session 145 added it,
+all three at the same step, before a single suite ran: `npx playwright
+install --with-deps chromium` ends with *Playwright does not support
+chromium on ubuntu26.04-x64*. `ubuntu-latest` is now Ubuntu 26.04, and
+the Playwright the app pins, 1.60, has no build for it. So no suite has
+yet run on Linux, and session 145's first run proved nothing. No release.
+
+1. Register.
+2. **The runner named.** `.github/workflows/tests.yml` runs on
+   `ubuntu-24.04`, which Playwright 1.60 supports, and not on
+   `ubuntu-latest`; its comment says why, and that the name moves on
+   when the pinned Playwright supports a later release. `pages.yml`
+   installs no browser and keeps `ubuntu-latest`. `CONTRIBUTING.md`
+   says which runner CI uses only where it already names one.
+3. **A run on Linux before the session lands.** The step puts its change
+   on a branch of its own at the remote, without moving `main` and
+   without leaving anything in the working tree, and opens a draft pull
+   request from it, which starts the workflow. It reads the run. A step
+   that fails for the workflow's reasons (a package the runner lacks, a
+   path, a checkout) is fixed in the workflow, in this session, and run
+   again. A suite that fails for the code's reasons, or that cannot pass
+   on Linux, is reported with its log and the reason, and is left out
+   of the workflow, of `CONTRIBUTING.md`'s table of what CI runs and of
+   the test that holds the two together, rather than loosened; a later
+   session gets it. The pull request is closed and the branch deleted
+   when the step ends, whichever way it went.
+
+Non-goals: no newer Playwright, which would change what `app-web-uat`
+runs with and is a session of its own; no code change outside the
+workflow, the test that holds it and the document that describes it; no
+oracle in CI.
+
+Tests: `tools/contributing.test.mjs` holds the workflow's runner to a
+named Ubuntu release, never `ubuntu-latest`, beside what it already
+holds. The run of record for the workflow is step 3's, green, and then
+the session's own push to `main`, which the operator reads.
+
+### Session 147: The changelog and version 1.1.0 (from the operator's consultation)
 
 1.1.0 is the three commands, the schemas, a notation opened from a file,
 the two guide pages and the community files. Proposed as 1.1.0, a minor
@@ -5029,7 +5069,7 @@ Non-goals: no feature work.
 
 Tests: every suite, whole, as before a release.
 
-### Session 147: Release 1.1.0 (release: 1.1.0)
+### Session 148: Release 1.1.0 (release: 1.1.0)
 
 **After it:** the operator opens
 `https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
