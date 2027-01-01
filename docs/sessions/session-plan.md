@@ -4701,7 +4701,7 @@ no change to the framework, which the operator is changing separately.
 
 Tests: suite `core-oracle` itself.
 
-### Used by hand or by an AI, and open to contributors: what sessions 142 to 149 are for
+### Used by hand or by an AI, and open to contributors: what sessions 142 to 150 are for
 
 From the operator's consultation of 2027-01-01, with a survey of the four
 repositories. The operator wants each of the four tools usable in two
@@ -4741,7 +4741,7 @@ with a notation has the Configurator's two files. Each needs to know
 before opening the app whether the file is right, and the second needs
 the pack's folder made. The rules exist in the core; this session gives
 them commands and publishes what they check against. No release: session
-149 publishes.
+150 publishes.
 
 1. Register.
 2. **`npm run check-program -- <file.abc or address>`**
@@ -4809,7 +4809,7 @@ nine packs unchanged.
 A person who has designed a notation in the Configurator has its saved
 config on the computer or the phone, and the trainer asks for a web
 address. Programs already open from a file (`programStore.ts`,
-`openFile`); a notation should too. No release: session 149 publishes.
+`openFile`); a notation should too. No release: session 150 publishes.
 
 1. Register.
 2. **A mock-up first**, for the operator to approve before anything is
@@ -5061,7 +5061,7 @@ NaN, and `noteCombAt` gives the first hexagon, F#3. Reproduced in
 Chromium on the web export with touches sent to three hexagons; with the
 two fields supplied, each pressed its own. In the same export a mouse
 pressed nothing: the comb listens for fingers alone. `app-web-uat` chose
-Touch and pressed no hexagon, so it saw neither. No release: session 149
+Touch and pressed no hexagon, so it saw neither. No release: session 150
 publishes.
 
 1. Register.
@@ -5093,11 +5093,94 @@ here.
 **After it:** the push publishes the web build, and the operator tries
 Touch on the iPhone: *Strike*, *Pluck* and *Strum*.
 
-### Session 148: The changelog and version 1.1.0 (from the operator's consultation)
+### Session 148: Ovals first, the stem at the side, and the pack screen (from the operator's consultation)
+
+Inserted before the changelog and the release, which become 149 and 150.
+The operator, 2027-01-01, looking at the settings for notation packs:
+
+- The pack chosen is not shown blue, as every other setting chosen is.
+  `pack.tsx` draws each pack as a grey "Use …" button, and only the
+  *Current pack* line above them changes.
+- After a pack is chosen there is no way back to the settings, to set
+  the stem's place for it. *Notation pack* closes the settings popup as
+  it opens the pack screen (`GeneralGroups`' `onLeave`, and the à la
+  carte rows' in `index.tsx`), so Back lands on the practice screen.
+- Oval-4-369 comes first and is the pack a new learner starts on; Kite
+  4-369 moves to just before the heart. Most music notationists prefer
+  ovals, which dominate musicnotation.org, and the trainer should not
+  lead with a head they do not like. It replaces the Kite-first order of
+  2026-12-24 (session 133).
+- The stem stands at the side of the head unless the learner says
+  otherwise, which notationists would prefer too.
+
+Not here: the size of Oval-4-369's head, which the operator finds too
+big and is still deciding; it already takes the 45° head, 4.25 semitones
+tall and as wide. No release: session 150 publishes.
+
+1. Register.
+2. **The order and the start.** The nine are listed Oval-4-369,
+   Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Kite
+   4-369, Heart-4-369, Para-3-3579, wherever they are listed:
+   `BUNDLED_PACKS` and `PACK_URLS` (`pack/packStore.ts`, *Local Kite*
+   still last) and `NOTATIONS` (`packages/packs/build.mjs`). Oval-4-369
+   is current until a pack is loaded, chosen or restored, and takes the
+   place of one of the learner's own that is removed while in use. A
+   pack already kept stays the learner's pack, Kite 4-369 among them,
+   and one kept as 45deg-369 is still Oval-4-369, found by its id and
+   not by its place in the list. The packs' files do not change:
+   `build.mjs --check` holds.
+3. **The stem at the side.** `stemPlaceOf` (`settings/settingsStore.ts`)
+   gives the side where the pack offers the choice and the learner has
+   kept none for it; a place kept stays, and a pack that offers no
+   choice keeps its own. The *Stem* switch shows *Side* chosen then.
+   The core and the packs' configs do not change.
+4. **The pack in use, blue.** On the pack screen the pack in use, a
+   bundled one or one of the learner's own, is drawn as a chosen option
+   is in the settings, blue with white words, and says so to a screen
+   reader (`selected`); the others stay grey. Choosing another moves the
+   blue at once. The *Current pack* line stays.
+5. **Back to the settings.** Left by Back, the pack screen opened from
+   the settings popup returns to the popup, open on the tab it was left
+   from, with the *Stem* switch as the pack now in use has it; this
+   holds for the General tab's *Notation pack* and for the à la carte
+   row that opens the pack screen, in the app and in a browser. Nothing
+   plays while the popup is open, as now. The Settings screen of its own
+   (`settings.tsx`) already gets Back.
+6. **The guide.** `docs/guide/index.md` says the trainer starts with
+   Oval-4-369 and shows its first notes in it; `docs/guide/packs.md`
+   lists the nine in the new order, names Oval-4-369 as the start and as
+   what takes a removed pack's place, and says the stem starts at the
+   side; `README.md` lists the nine in the new order. The guide's
+   pictures that show a stem, the pack screen or the settings are made
+   again.
+
+Non-goals: no change to any pack's files, head or name; no change to
+Oval-4-369's size; no Configurator release; no change to what the
+LilyPond export carries; no new pack.
+
+Tests: `packStore.test.ts` has the order, Oval-4-369 as the start and
+after a removal, a kept Kite 4-369 restored, and 45deg-369 restored as
+Oval-4-369. The tests beside `settingsStore.ts` have the side with no
+place kept, a kept middle holding, and a pack with no choice keeping its
+own. `pack.test.tsx` has the pack in use selected and no other, bundled
+and the learner's own, moving with a choice. `index.test.tsx` has the
+popup open again on its tab after Back from the pack screen, from both
+ways in, and `settings.test.tsx` the *Stem* switch at *Side* for a pack
+newly chosen. `packages/packs/test/build.test.mjs` has the order.
+`app-web-uat` (`packs.spec.ts`) chooses a pack, sees it blue, goes back,
+and sets the stem in the popup. Tests that took Kite 4-369 or a middle
+stem as what the app starts with are changed to say so, or to the new
+start.
+
+**After it:** the push publishes the web build, and the operator opens
+the settings, chooses a pack and sets its stem.
+
+### Session 149: The changelog and version 1.1.0 (from the operator's consultation)
 
 1.1.0 is the three commands, the schemas, a notation opened from a file,
-the two guide pages and the community files, and Touch put right in a
-browser. Proposed as 1.1.0, a minor version. No release: the next session publishes.
+the two guide pages and the community files, Touch put right in a
+browser, and the ovals first with the stem at the side. Proposed as
+1.1.0, a minor version. No release: the next session publishes.
 
 1. Register.
 2. `CHANGELOG.md` gains 1.1.0, dated, with what is new and what is
@@ -5113,7 +5196,7 @@ Non-goals: no feature work.
 
 Tests: every suite, whole, as before a release.
 
-### Session 149: Release 1.1.0 (release: 1.1.0)
+### Session 150: Release 1.1.0 (release: 1.1.0)
 
 **After it:** the operator opens
 `https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
