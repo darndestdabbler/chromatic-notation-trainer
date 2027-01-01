@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 127 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 127 transcript</h1>
+<p class="stamp">Rendered 2026-12-18T12:56:27.174Z by dabbler-ai-router 3.44.0 at ca37fd4c4876c94548f22c1f613480b520dbbff6.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-18T06:57:04.351-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 127: Pluck and Strum apart (V15 S3, from the operator's consultation)</h3>
+<p>The operator, 2026-12-18, having practised on the NoteComb: in *Pluck/Strum* a tap while stopped chooses a note for a chord, which trips a student who means only to play single notes as on a guitar. *Pluck* and *Strum* are modes of their own again, three with *Strike*. No series, song or program holds a chord yet (chords are a slice after 1.0, *Later slices* below), so *Strum* is for playing freely, and its line says so. No mock-up: the mode's list gains a third value, as it had until session 106, and nothing else on the screen moves.</p>
+<ol><li>Register.</li><li>App <code>src/player/noteCombTouches.ts</code>: three modes, strike, pluck and strum. *Pluck*: a touch that lands sounds nothing, a pull of <code>PULL_POINTS</code> sounds its own note alone from the guitar's bank, and a tap chooses nothing and is drawn as nothing, stopped or playing — what Pluck/Strum does today while a passage plays. *Strum*: as Pluck/Strum is today, a tap while stopped choosing up to three notes, a pull strumming them down or up, and only plucking while a passage plays. Adaptive rhythm is told each pull's notes as now. Jest tests in <code>__tests__/noteCombTouches.test.ts</code> (suite <code>app-check</code>): in Pluck a tap while stopped marks nothing and a pull after it sounds its own note alone, once, from the guitar's bank; in Strum every test of Pluck/Strum's still passes under its new name; in Strike a moving touch still strikes on landing and pulls nothing.</li><li>App <code>src/settings/settingsStore.ts</code>, <code>src/app/index.tsx</code> and the settings popup: the mode's row has three values, *Strike (like a piano, one note at a time)*, *Pluck (like a guitar: pull a note to pluck it)* and *Strum (like a guitar: tap notes first, then pull one to strum the chord; for playing freely, the exercises have no chords yet)*. The stored ids are those of before session 106: <code>guitar</code> is Pluck, so a stored Pluck/Strum reads as Pluck, and <code>guitar-chords</code> is Strum, no longer read as another. Until the first pull of the visit the instruction line says in Pluck how a note is pulled, and in Strum that too and how notes are tapped first. Jest tests in <code>__tests__/settingsStore.test.ts</code>, <code>__tests__/settings.test.tsx</code> and <code>__tests__/index.test.tsx</code> (suite <code>app-check</code>): the three modes listed with their lines, each stored and read back; settings stored by the last build with <code>guitar</code> loading as Pluck; a tap on a hexagon in Pluck drawing nothing chosen; tapped notes drawn chosen in Strum and a pull strumming them; each mode's instruction shown and gone after the first pull.</li></ol>
+<h2>Work Plan</h2>
+<p>Part Pluck and Strum again, as the operator asked on 2026-12-18 after practising on the NoteComb: in Pluck/Strum a tap while stopped chooses a note for a chord, which trips a student who means to play single notes as on a guitar. The NoteComb's touches (src/player/noteCombTouches.ts) gain three modes, strike, pluck and strum: Pluck sounds a pulled note alone from the guitar's bank and a tap chooses and draws nothing, stopped or playing, as Pluck/Strum does today while a passage plays; Strum is today's Pluck/Strum under its new name. The settings store, the settings popup and the play screen (index.tsx) list three modes with their lines, Strike, Pluck and Strum, the last saying it is for playing freely since the exercises have no chords yet; the stored ids are those of before session 106, guitar for Pluck (so a stored Pluck/Strum loads as Pluck) and guitar-chords for Strum. Until the first pull of the visit the instruction line says, in Pluck, how a note is pulled, and in Strum that and how notes are tapped first. Nothing else on the screen moves. Jest tests in the app-check suite cover each.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/093fcc4fa9e657214d3193763f3e6b11ee8d9918"><code>093fcc4fa9e657214d3193763f3e6b11ee8d9918</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Touches three modes</td><td><p>In apps/trainer/src/player/noteCombTouches.ts make NoteCombMode 'strike' | 'pluck' | 'strum' and update the header comment. Strike is unchanged. Strum is today's pluck-strum, unchanged. Pluck is the pulled touches with no choosing: a landing sounds nothing, a pull of PULL_POINTS sounds its own note alone once from the guitar's bank (stopping the last pull's ring as now), a tap chooses nothing, and chosen() is always empty, stopped or playing; adaptive rhythm is told each pull's notes as now. Do it simply, e.g. by having Pluck treat itself as always plucking in the existing pulled() rather than a second copy. In apps/trainer/src/app/index.tsx change only the mode passed to noteCombTouches so it still compiles with today's behaviour ('strum' for the stored 'guitar'); the settings come in the next step. Tests in apps/trainer/__tests__/noteCombTouches.test.ts: the Pluck/Strum tests renamed to Strum and passing under mode 'strum'; new Pluck tests: a tap while stopped marks nothing chosen, and a pull after it sounds its own note alone, once, from the guitar's bank, with played told that note alone; Strike's moving touch still strikes on landing and pulls nothing.</p></td><td><span class="mono">apps/trainer/src/player/noteCombTouches.ts</span><br><span class="mono">apps/trainer/__tests__/noteCombTouches.test.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span></td><td><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/noteCombTouches.test.ts</code><br><code>npm exec -w apps/trainer -- tsc --noEmit</code></td><td>yes</td></tr>
+<tr><td>Three modes settings</td><td><p>In apps/trainer/src/settings/settingsStore.ts make TouchMode 'piano' | 'guitar' | 'guitar-chords' and TOUCH_MODES three entries: piano, Strike, 'like a piano, one note at a time'; guitar, Pluck, 'like a guitar: pull a note to pluck it'; guitar-chords, Strum, 'like a guitar: tap notes first, then pull one to strum the chord; for playing freely, the exercises have no chords yet'. The reading keeps each stored id as itself (guitar-chords no longer read as guitar; a stored guitar, the last build's Pluck/Strum, loads as Pluck); update the comments. apps/trainer/src/app/settings.tsx already lists TOUCH_MODES and needs at most its comment touched. In apps/trainer/src/app/index.tsx pass 'strike', 'pluck' or 'strum' from the stored mode; a pull in either Pluck or Strum ticks and sets pulledOnce; the instruction line until the first pull shows in Pluck a PULL_HOW that says how a note is pulled, and in Strum a STRUM_HOW that says that and how notes are tapped first, both exported beside each other. Tests: __tests__/settingsStore.test.ts, the three modes listed with their lines, each stored and read back, a stored guitar loading as Pluck and guitar-chords as Strum; __tests__/settings.test.tsx, the three rows with their lines, each chosen stored; __tests__/index.test.tsx, a tap on a hexagon in Pluck drawing nothing chosen, tapped notes drawn chosen in Strum and a pull strumming them, each mode's instruction shown and gone after the first pull, and the existing Pluck/Strum tests moved to whichever mode they test.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/settings.test.tsx __tests__/index.test.tsx</code><br><code>npm exec -w apps/trainer -- tsc --noEmit</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:57:04]</span> <span class="muted">run-started</span> session=127 mode=pull</div>
+<div class="line"><span class="at">[11:57:07]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[11:58:24]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[11:58:24]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[11:58:26]</span> <span class="muted">plan-accepted</span> steps=[&quot;touches-three-modes&quot;,&quot;three-modes-settings&quot;]</div>
+<div class="line"><span class="at">[11:58:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[11:58:34]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=touches-three-modes</div>
+<div class="line"><span class="at">[12:00:00]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:00:00]</span> <span class="muted">answer-taken</span> seq=2 step=touches-three-modes status=done notes=NoteCombMode is strike, pluck, strum: Pluck is pulled() always plucking (a pull sounds its own note alone, a tap chooses nothing), Strum is the Pluck/Strum of before; index passes strum for stored guitar until the next step; tests renamed to Strum, two Pluck tests added</div>
+<div class="line"><span class="at">[12:00:09]</span> <span class="muted">check-started</span> step=touches-three-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/noteCombTouches.test.ts&quot;]</div>
+<div class="line"><span class="at">[12:00:33]</span> <span class="muted">check-ended</span> step=touches-three-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/noteCombTouches.test.ts&quot;] outcome=<span class="good">passed</span> seconds=24</div>
+<div class="line"><span class="at">[12:00:33]</span> <span class="muted">check-started</span> step=touches-three-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[12:00:44]</span> <span class="muted">check-ended</span> step=touches-three-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=11</div>
+<div class="line"><span class="at">[12:00:47]</span> <span class="muted">report-accepted</span> seq=2 step=touches-three-modes files=[&quot;apps/trainer/src/player/noteCombTouches.ts&quot;,&quot;apps/trainer/__tests__/noteCombTouches.test.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;] notes=NoteCombMode is strike, pluck, strum: Pluck is pulled() always plucking (a pull sounds its own note alone, a tap chooses nothing), Strum is the Pluck/Strum of before; index passes strum for stored guitar until the next step; tests renamed to Strum, two Pluck tests added</div>
+<div class="line"><span class="at">[12:00:47]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=three-modes-settings</div>
+<div class="line"><span class="at">[12:04:19]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:04:19]</span> <span class="muted">answer-taken</span> seq=3 step=three-modes-settings status=done notes=TOUCH_MODES are Strike (piano), Pluck (guitar) and Strum (guitar-chords), each stored id read as itself; index maps them to strike/pluck/strum, ticks and sets pulledOnce on any pull, shows PULL_HOW in Pluck and STRUM_HOW in Strum until the first pull; settings.tsx needed no change; tests moved to Pluck or Strum, Pluck tap draws nothing chosen</div>
+<div class="line"><span class="at">[12:04:26]</span> <span class="muted">step-file-unchanged</span> step=three-modes-settings file=apps/trainer/src/app/settings.tsx</div>
+<div class="line"><span class="at">[12:04:26]</span> <span class="muted">check-started</span> step=three-modes-settings argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/settings.test.tsx&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[12:05:59]</span> <span class="muted">check-ended</span> step=three-modes-settings argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/settings.test.tsx&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=93</div>
+<div class="line"><span class="at">[12:05:59]</span> <span class="muted">check-started</span> step=three-modes-settings argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[12:06:09]</span> <span class="muted">check-ended</span> step=three-modes-settings argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=10</div>
+<div class="line"><span class="at">[12:06:13]</span> <span class="muted">report-accepted</span> seq=3 step=three-modes-settings files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=TOUCH_MODES are Strike (piano), Pluck (guitar) and Strum (guitar-chords), each stored id read as itself; index maps them to strike/pluck/strum, ticks and sets pulledOnce on any pull, shows PULL_HOW in Pluck and STRUM_HOW in Strum until the first pull; settings.tsx needed no change; tests moved to Pluck or Strum, Pluck tap draws nothing chosen</div>
+<div class="line"><span class="at">[12:06:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:06:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:06:18]</span> <span class="muted">job-started</span> name=verification pid=49860 log=.dabbler/runs/s127/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:11:51]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">1</span> log=.dabbler/runs/s127/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:11:53]</span> <span class="muted">mechanic-called</span> stop=verification model=claude-fable-5-1</div>
+<div class="line"><span class="at">[12:12:05]</span> <span class="muted">mechanic-handed-back</span> stop=verification</div>
+<div class="line"><span class="at">[12:36:48]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">verify</span> mode=pull after=verification</div>
+<div class="line"><span class="at">[12:36:53]</span> <span class="muted">job-started</span> name=verification pid=25504 log=.dabbler/runs/s127/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:37:38]</span> <span class="muted">instruction-issued</span> seq=4 kind=wait</div>
+<div class="line"><span class="at">[12:43:42]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">verify</span> mode=pull</div>
+<div class="line"><span class="at">[12:43:42]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s127/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:43:42]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:43:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:43:42]</span> <span class="good">progress-resumed</span> past=verification from=verify phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:43:51]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[12:43:52]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=26628 log=.dabbler/runs/s127/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:44:37]</span> <span class="muted">instruction-issued</span> seq=5 kind=wait</div>
+<div class="line"><span class="at">[12:45:04]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[12:45:10]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s127/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[12:45:10]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-18T07:44:38.781000-05:00</div>
+<div class="line"><span class="at">[12:45:12]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[12:45:13]</span> <span class="muted">job-started</span> name=run of record: app-check pid=16500 log=.dabbler/runs/s127/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:45:58]</span> <span class="muted">instruction-issued</span> seq=6 kind=wait</div>
+<div class="line"><span class="at">[12:46:55]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[12:47:04]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-18T07:44:38.781000-05:00</div>
+<div class="line"><span class="at">[12:47:11]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s127/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[12:47:11]</span> <span class="muted">run-of-record-standing</span> suite=app-check reason=fresh, green, recorded 2026-12-18T07:46:41.570000-05:00</div>
+<div class="line"><span class="at">[12:47:19]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[12:47:20]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=23628 log=.dabbler/runs/s127/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:48:05]</span> <span class="muted">instruction-issued</span> seq=7 kind=wait</div>
+<div class="line"><span class="at">[12:51:50]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[12:51:59]</span> <span class="muted">run-of-record-standing</span> suite=core-unit reason=fresh, green, recorded 2026-12-18T07:44:38.781000-05:00</div>
+<div class="line"><span class="at">[12:52:08]</span> <span class="muted">run-of-record-standing</span> suite=app-check reason=fresh, green, recorded 2026-12-18T07:46:41.570000-05:00</div>
+<div class="line"><span class="at">[12:52:12]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s127/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[12:52:12]</span> <span class="muted">run-of-record-standing</span> suite=core-oracle reason=fresh, green, recorded 2026-12-18T07:51:37.402000-05:00</div>
+<div class="line"><span class="at">[12:52:18]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[12:52:19]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=28620 log=.dabbler/runs/s127/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:53:04]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s127/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[12:53:12]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[12:53:13]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=33172 log=.dabbler/runs/s127/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:53:33]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s127/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[12:53:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:53:56]</span> <span class="muted">committing</span> subject=Session 127: Pluck and Strum apart (V15 S3, from the operator's consult…</div>
+<div class="line"><span class="at">[12:54:07]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:54:27]</span> <span class="muted">landed</span> commit=093fcc4fa9e657214d3193763f3e6b11ee8d9918</div>
+<div class="line"><span class="at">[12:54:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:54:32]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:54:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:54:37]</span> <span class="muted">job-started</span> name=close pid=59816 log=.dabbler/runs/s127/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:56:10]</span> <span class="muted">instruction-issued</span> seq=8 kind=wait</div>
+<div class="line"><span class="at">[12:56:27]</span> <span class="muted">run-resumed</span> session=127 phase=<span class="milestone">close</span> mode=pull</div>
+<div class="line"><span class="at">[12:56:27]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s127/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:56:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:56:27]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx` (lines 4073–4088), the parameterized instruction test asserts `expect(screen.queryByText(how)).toBeNull()` after `pullNote(2, 64)`. In a `PORTRAIT` window (`360x640`) with `settings.update({ instrument: 'touch', touchMode: 'guitar-chords' })` and `pullNote(2, 64)` driven after `&lt;PracticeScreen /&gt;` renders, asserting `expect(screen.queryByTestId('instruction')).toBeNull()` as well would verify that the portrait instruction row itself unmounts (`saysHow` becomes `false`), whereas `queryByText(how)` alone would still pass if `testID=&quot;instruction&quot;` stayed mounted displaying `words` (`'Listen'`) or `PULL_HOW`.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, no test exercises switching from `Strum` to `Pluck` while chord notes are chosen: starting in `PORTRAIT` with `{ instrument: 'touch', touchMode: 'guitar-chords' }` and tapping hexagons `60` and `67` (`combChosen()` is `[60, 67]`), opening `Settings`, pressing `PLUCK_ROW`, closing `Settings`, and calling `pullNote(3, 64)` should assert `combChosen()` is immediately `[]` on mode change and `held()` equals `[heldNote('guitar', 64)]` alone (which today's `useMemo` + `useEffect` reset on `combMode` satisfies, guarding against future ref-based mode updates leaking chosen notes).</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/noteCombTouches.test.ts`, the new `Pluck` tests only pass `playing = false` (`strum(false, 'pluck')`); starting from `const { held, played, touches, tap, pull, plays } = strum(true, 'pluck')`, driving `tap(1, 60)`, `pull(2, 64)`, `plays(false)`, `tap(3, 67)`, `pull(4, 62)` and asserting `touches.chosen()` stays `[]`, `held` equals `[plucked(64, true), plucked(62)]`, and `played` equals `[[64], [62]]` would directly pin the plan's &quot;stopped or playing&quot; invariant for `'pluck'`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>33s</td><td>393</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>78s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>247s</td><td>646</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>36s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>9s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

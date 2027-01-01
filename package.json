@@ -1,0 +1,21 @@
+{
+  "name": "chromatic-notation-trainer",
+  "private": true,
+  "scripts": {
+    "check-pack": "node --import tsx tools/check-pack.mjs",
+    "check-program": "node --import tsx tools/check-program.mjs",
+    "make-pack": "node --import tsx tools/make-pack.mjs",
+    "phone": "node tools/phone.mjs",
+    "start": "npm run start -w apps/trainer",
+    "web": "npm run web -w apps/trainer"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/packs",
+    "apps/trainer"
+  ],
+  "devDependencies": {
+    "marked": "^18.4.4",
+    "tsx": "4.23.15"
+  }
+}

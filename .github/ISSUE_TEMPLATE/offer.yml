@@ -1,0 +1,45 @@
+name: A program or a notation for the site
+description: Offer a teacher's program, or a notation pack, to be published with the trainer.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for offering it. If you would rather open a pull request, CONTRIBUTING.md says how.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What you are offering
+      options:
+        - A program
+        - A notation
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: What it is
+      description: For a program, whom it is for, on which instrument, and what it teaches. For a notation, its name and what sets it apart from the nine on the site.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: The files, or their address
+      description: A program is one .abc file. A notation is a pack's folder, or the file the Configurator saves and its LilyPond export. Drag them into this box, zipped if GitHub refuses them.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: What the check printed
+      description: The output of "npm run check-program" or "npm run check-pack" (the README says how to run them). If you cannot run them, say whether the trainer opened it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: It is mine to give, or in the public domain (the tunes as well), and I dedicate it to the public domain under CC0 1.0.
+          required: true

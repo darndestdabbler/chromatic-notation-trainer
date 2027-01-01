@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 022 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 022 transcript</h1>
+<p class="stamp">Rendered 2026-11-22T19:34:26.265Z by dabbler-ai-router 3.40.0 at a7c53660733160da84935161782bf38cf8ea4c25.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-22T14:23:07.464-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 22: The Android development build on this machine (V2 S4)</h3>
+<p>Inserted after session 21 by the operator's choice (2026-11-22): the phone is the operator's old Samsung, built here on Windows with no Expo and no Apple account; an iPhone waits for a rented cloud Mac.</p>
+<ol><li>Register.</li><li>Give the app its Android package name in <code>apps/trainer/app.json</code> (<code>android.package</code>): <code>org.darndestdabbler.notationtrainer</code>, the operator's choice — it is permanent once the app is in the Play Store; the display name is separate and is chosen with the store listing in V7. Rewrite the README's phone instructions around a local Android build: Android Studio (the Android SDK and its JDK); Developer options and USB debugging on the phone; from <code>apps/trainer</code>, <code>npx expo run:android --device</code>, which builds the development build and installs it over USB; then <code>npx expo start</code> and the app opened in it. Say that Android 7.0 (API 24) or later is needed. Keep <code>eas.json</code>, and say that the cloud build and the iPhone wait for a rented Mac. The generated <code>android/</code> folder stays ignored by git. The <code>app-check</code> suite passes.</li><li>Rewrite Demo 3's *Run it* in <code>docs/planning/feedback.md</code> for the operator's Samsung in the Android development build, the web as it is.</li></ol>
+<h2>Work Plan</h2>
+<p>Make the Android development build something the operator builds on this Windows machine and installs over USB on their old Samsung, with no Expo account and no Apple account. Give the app its permanent Android package name, org.darndestdabbler.notationtrainer, as android.package in apps/trainer/app.json; rewrite the README's phone instructions around a local Android build (Android Studio with its Android SDK and JDK, Developer options and USB debugging on the phone, <code>npx expo run:android --device</code> from apps/trainer to build and install the development build, then <code>npx expo start</code> and the app opened in it; Android 7.0, API 24, or later), keeping eas.json and saying that the cloud build and the iPhone wait for a rented Mac, with the generated android/ folder still ignored by git; and rewrite Demo 3's Run it in docs/planning/feedback.md for the operator's Samsung in the Android development build, the web as it is.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/a973a498301b4422b9f427ffcdb98e7380476a42"><code>a973a498301b4422b9f427ffcdb98e7380476a42</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Android package</td><td><p>Add &quot;package&quot;: &quot;org.darndestdabbler.notationtrainer&quot; to the android block of apps/trainer/app.json, leaving the rest of the file as it is.</p></td><td><span class="mono">apps/trainer/app.json</span></td><td><code>node -e const a=require('./apps/trainer/app.json');if(a.expo.android.package!=='org.darndestdabbler.notationtrainer')throw new Error('android.package is '+a.expo.android.package)</code></td><td>yes</td></tr>
+<tr><td>Readme local android</td><td><p>Rewrite the README's phone instructions (Running it) around a local Android build: install Android Studio (the Android SDK and its JDK); turn on Developer options and USB debugging on the phone and connect it by USB; from apps/trainer run <code>npx expo run:android --device</code>, which builds the development build and installs it over USB (again only when a native package changes); then <code>npx expo start</code> and open the app in the development build. Say that Android 7.0 (API 24) or later is needed, that Expo Go does not run the app, that apps/trainer/eas.json is kept for the cloud build, and that the cloud build and the iPhone wait for a rented Mac. Say the generated android/ folder is ignored by git (it already is, in apps/trainer/.gitignore). Update the status line's date-free wording only where it would now be wrong.</p></td><td><span class="mono">README.md</span></td><td><code>node -e const s=require('fs').readFileSync('README.md','utf8');for(const t of ['npx expo run:android --device','API 24','USB debugging','Android Studio','eas.json','npx expo start','rented'])if(!s.includes(t))throw new Error('README is missing: '+t);if(s.includes('eas-cli login'))throw new Error('README still asks for an Expo account login')</code><br><code>git check-ignore -q apps/trainer/android</code></td><td>yes</td></tr>
+<tr><td>Demo3 run it</td><td><p>Rewrite the Run it paragraph of Demo 3 in docs/planning/feedback.md: on the operator's Samsung, build and install the Android development build once over USB as the README says (<code>npx expo run:android --device</code> from apps/trainer), then <code>npx expo start</code> and open the app in it; the web as it is (<code>npx expo start --web</code>). Leave the rest of Demo 3 as it is.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>node -e const s=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=s.indexOf('## Demo 3');if(i&lt;0)throw new Error('no Demo 3');const d=s.slice(i);for(const t of ['npx expo run:android --device','npx expo start --web','Samsung'])if(!d.includes(t))throw new Error('Demo 3 is missing: '+t);if(d.includes('eas-cli build'))throw new Error('Demo 3 still names the cloud build')</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No iPhone build and no EAS cloud build: both wait for a rented cloud Mac; eas.json is kept unchanged.</li><li>No display name or store listing change: the display name is chosen with the store listing in V7.</li><li>The generated android/ folder is not committed, and no native code, Gradle setting or package dependency is changed.</li><li>Demo 3's Look at and listen for, Measure and write down, and Feedback sections are not changed, and the web instructions stay as they are.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[19:23:07]</span> <span class="muted">run-started</span> session=022 mode=pull</div>
+<div class="line"><span class="at">[19:23:08]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[19:24:20]</span> <span class="muted">run-resumed</span> session=022 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[19:24:20]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[19:24:20]</span> <span class="muted">plan-accepted</span> steps=[&quot;android-package&quot;,&quot;readme-local-android&quot;,&quot;demo3-run-it&quot;] non_goals=4</div>
+<div class="line"><span class="at">[19:24:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[19:24:34]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=android-package</div>
+<div class="line"><span class="at">[19:24:53]</span> <span class="muted">run-resumed</span> session=022 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:24:53]</span> <span class="muted">answer-taken</span> seq=2 step=android-package status=done notes=android.package set to org.darndestdabbler.notationtrainer in app.json</div>
+<div class="line"><span class="at">[19:24:58]</span> <span class="muted">check-started</span> step=android-package argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const a=require('./apps/trainer/app.json');if(a.expo.android.package!=='org.darndestdabbler.notationtrainer')throw new Error('android.package is '+a.expo.android.package)&quot;]</div>
+<div class="line"><span class="at">[19:25:04]</span> <span class="muted">check-ended</span> step=android-package argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const a=require('./apps/trainer/app.json');if(a.expo.android.package!=='org.darndestdabbler.notationtrainer')throw new Error('android.package is '+a.expo.android.package)&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[19:25:07]</span> <span class="muted">report-accepted</span> seq=2 step=android-package files=[&quot;apps/trainer/app.json&quot;] notes=android.package set to org.darndestdabbler.notationtrainer in app.json</div>
+<div class="line"><span class="at">[19:25:07]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=readme-local-android</div>
+<div class="line"><span class="at">[19:25:34]</span> <span class="muted">run-resumed</span> session=022 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:25:34]</span> <span class="muted">answer-taken</span> seq=3 step=readme-local-android status=done notes=README phone instructions rewritten around a local Android build over USB; eas.json kept, cloud build and iPhone wait for a rented Mac</div>
+<div class="line"><span class="at">[19:25:44]</span> <span class="muted">check-started</span> step=readme-local-android argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('README.md','utf8');for(const t of ['npx expo run:android --device','API 24','USB debugging','Android Studio','eas.json','npx expo start','rented'])if(!s.includes(t))throw new Error('README is missing: '+t);if(s.includes('eas-cli login'))throw new Error('README still asks for an Expo account login')&quot;]</div>
+<div class="line"><span class="at">[19:25:52]</span> <span class="muted">check-ended</span> step=readme-local-android argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('README.md','utf8');for(const t of ['npx expo run:android --device','API 24','USB debugging','Android Studio','eas.json','npx expo start','rented'])if(!s.includes(t))throw new Error('README is missing: '+t);if(s.includes('eas-cli login'))throw new Error('README still asks for an Expo account login')&quot;] outcome=<span class="good">passed</span> seconds=9</div>
+<div class="line"><span class="at">[19:25:52]</span> <span class="muted">check-started</span> step=readme-local-android argv=[&quot;git&quot;,&quot;check-ignore&quot;,&quot;-q&quot;,&quot;apps/trainer/android&quot;]</div>
+<div class="line"><span class="at">[19:25:56]</span> <span class="muted">check-ended</span> step=readme-local-android argv=[&quot;git&quot;,&quot;check-ignore&quot;,&quot;-q&quot;,&quot;apps/trainer/android&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[19:26:03]</span> <span class="muted">report-accepted</span> seq=3 step=readme-local-android files=[&quot;README.md&quot;] notes=README phone instructions rewritten around a local Android build over USB; eas.json kept, cloud build and iPhone wait for a rented Mac</div>
+<div class="line"><span class="at">[19:26:03]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=demo3-run-it</div>
+<div class="line"><span class="at">[19:26:34]</span> <span class="muted">run-resumed</span> session=022 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:26:34]</span> <span class="muted">answer-taken</span> seq=4 step=demo3-run-it status=done notes=Demo 3 Run it rewritten for the operator's Samsung in the local Android development build; web unchanged</div>
+<div class="line"><span class="at">[19:26:47]</span> <span class="muted">check-started</span> step=demo3-run-it argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=s.indexOf('## Demo 3');if(i&lt;0)throw new Error('no Demo 3');const d=s.slice(i);for(const t of ['npx expo run:android --device','npx expo start --web','Samsung'])if(!d.includes(t))throw new Error('Demo 3 is missing: '+t);if(d.includes('eas-cli build'))throw new Error('Demo 3 still names the cloud build')&quot;]</div>
+<div class="line"><span class="at">[19:26:55]</span> <span class="muted">check-ended</span> step=demo3-run-it argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/feedback.md','utf8');const i=s.indexOf('## Demo 3');if(i&lt;0)throw new Error('no Demo 3');const d=s.slice(i);for(const t of ['npx expo run:android --device','npx expo start --web','Samsung'])if(!d.includes(t))throw new Error('Demo 3 is missing: '+t);if(d.includes('eas-cli build'))throw new Error('Demo 3 still names the cloud build')&quot;] outcome=<span class="good">passed</span> seconds=8</div>
+<div class="line"><span class="at">[19:27:02]</span> <span class="muted">report-accepted</span> seq=4 step=demo3-run-it files=[&quot;docs/planning/feedback.md&quot;] notes=Demo 3 Run it rewritten for the operator's Samsung in the local Android development build; web unchanged</div>
+<div class="line"><span class="at">[19:27:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[19:27:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[19:27:13]</span> <span class="muted">job-started</span> name=verification pid=70476 log=.dabbler/runs/s22/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[19:28:45]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s22/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[19:28:45]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[19:28:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[19:28:53]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[19:28:55]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=59992 log=.dabbler/runs/s22/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[19:29:26]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s22/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[19:29:30]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[19:29:33]</span> <span class="muted">job-started</span> name=run of record: app-check pid=59644 log=.dabbler/runs/s22/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[19:31:04]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s22/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[19:31:11]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[19:31:13]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=30376 log=.dabbler/runs/s22/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[19:31:34]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s22/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[19:31:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[19:32:06]</span> <span class="muted">committing</span> subject=Session 22: The Android development build on this machine (V2 S4)</div>
+<div class="line"><span class="at">[19:32:25]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[19:32:47]</span> <span class="muted">landed</span> commit=a973a498301b4422b9f427ffcdb98e7380476a42</div>
+<div class="line"><span class="at">[19:32:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[19:32:51]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[19:32:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[19:32:57]</span> <span class="muted">job-started</span> name=close pid=17636 log=.dabbler/runs/s22/driver/jobs/close.log</div>
+<div class="line"><span class="at">[19:34:26]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s22/driver/jobs/close.log</div>
+<div class="line"><span class="at">[19:34:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[19:34:26]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>A fresh Windows installation may not expose Android Studio’s bundled JDK to Gradle, causing the build to fail because `JAVA_HOME` is unset.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>`npx expo run:android --device` also starts Metro, so starting another server immediately afterward can cause a port conflict.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>21s</td><td>156</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>74s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>12s</td><td>9</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
