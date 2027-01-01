@@ -51,6 +51,7 @@ import {
   View,
   type GestureResponderEvent,
   type HostInstance,
+  type PointerEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -547,20 +548,42 @@ function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [comb, touched, touchHint, dimmed, notation, left, top, units],
   );
-  /** Each finger that lands on the NoteComb, moves on it or lifts from it, by its identifier, its place in pixels. */
-  const touchComb = (e: GestureResponderEvent, how: 'down' | 'move' | 'up') => {
+  /**
+   * Each finger that lands on the NoteComb, moves on it or lifts from it, or the mouse, by its identifier, its place in
+   * pixels from the NoteComb's top left: its place on the page less that corner's, as a browser's touch has no location
+   * of its own.
+   */
+  const touchComb = (view: HostInstance, hands: Iterable<Hand>, how: 'down' | 'move' | 'up') => {
     if (!comb || !touchXml) return;
-    for (const t of e.nativeEvent.changedTouches) {
-      const id = Number(t.identifier);
-      const point = { x: t.locationX, y: t.locationY };
-      if (how === 'up') touches.up(id);
-      else if (how === 'move') touches.move(id, point);
-      else {
-        const pitch = noteCombAt(comb, inDrawing(point));
-        if (pitch !== undefined) touches.down(id, pitch, point);
+    fromCorner(view, (left, top) => {
+      for (const t of hands) {
+        const id = Number(t.identifier);
+        const point = { x: t.pageX - left, y: t.pageY - top };
+        if (how === 'up') touches.up(id);
+        else if (how === 'move') touches.move(id, point);
+        else {
+          const pitch = noteCombAt(comb, inDrawing(point));
+          if (pitch !== undefined) touches.down(id, pitch, point);
+        }
       }
-    }
-    setTouched(touchedNow());
+      setTouched(touchedNow());
+    });
+  };
+  const fingers = (how: 'down' | 'move' | 'up') => (e: GestureResponderEvent) =>
+    touchComb(e.currentTarget as HostInstance, e.nativeEvent.changedTouches, how);
+  /**
+   * In a browser the mouse, its main button pressed, plays as a finger does; captured as it lands, so its move and its
+   * release off the NoteComb still come here. A finger's own pointer events, and the mouse events a browser sends after
+   * its touch, are not the mouse's. The phone gives a mouse's press as a touch.
+   */
+  const mouse = (how: 'down' | 'move' | 'up') => (e: PointerEvent) => {
+    const { pointerType, pointerId, button, buttons, pageX, pageY } = e.nativeEvent;
+    if (pointerType !== 'mouse') return;
+    if (how === 'down' && button !== 0) return;
+    if (how === 'move' && !(buttons & 1)) return;
+    const view = e.currentTarget as HostInstance;
+    if (how === 'down') view.setPointerCapture(pointerId);
+    touchComb(view, [{ identifier: MOUSE, pageX, pageY }], how);
   };
 
   // Decode every sample of the instrument's bank now, and again for a new instrument, so its first note sounds without a load.
@@ -1100,19 +1123,26 @@ function PracticeScreen() {
   // the word to turn the phone.
   const touchPicture = touchXml ? (
     <View style={styles.noteComb}>
-      {/* The view takes every finger's touch itself, so each touch's place is from the NoteComb's top left. It claims
+      {/* The view takes every finger's touch itself, not the drawings in it. It claims
           the touch it starts and keeps it until the finger lifts, the scroll view round the screen blocked from taking
           it, so a pull up or down the comb is never cancelled before it has pulled (session 118). */}
       <View
         testID="noteComb"
+        style={combStill}
         pointerEvents="box-only"
         onStartShouldSetResponder={() => true}
         onResponderGrant={() => true}
         onResponderTerminationRequest={() => false}
-        onTouchStart={(e) => touchComb(e, 'down')}
-        onTouchMove={(e) => touchComb(e, 'move')}
-        onTouchEnd={(e) => touchComb(e, 'up')}
-        onTouchCancel={(e) => touchComb(e, 'up')}>
+        onTouchStart={fingers('down')}
+        onTouchMove={fingers('move')}
+        onTouchEnd={fingers('up')}
+        onTouchCancel={fingers('up')}
+        {...(Platform.OS === 'web' && {
+          onPointerDown: mouse('down'),
+          onPointerMove: mouse('move'),
+          onPointerUp: mouse('up'),
+          onPointerCancel: mouse('up'),
+        })}>
         <SvgXml
           testID="touch"
           accessibilityLabel="Touch: thirty note hexagons, F sharp 3 to B 5, climbing a staff in five rows of six"
@@ -2062,6 +2092,25 @@ function withBand(svg: string, line: PhraseLine, cursor: Cursor | null, pad: num
 function tapX(e: GestureResponderEvent, use: (x: number) => void) {
   const { pageX } = e.nativeEvent;
   (e.currentTarget as HostInstance).measure((_x, _y, _width, _height, left) => use(pageX - left));
+}
+
+/** In a browser a pull that starts on the NoteComb neither scrolls the page nor selects anything; `touchAction` is the web's alone. */
+const combStill = Platform.OS === 'web' ? ({ touchAction: 'none', userSelect: 'none' } as ViewStyle) : undefined;
+
+/** A finger or the mouse on the NoteComb: its identifier and its place on the page. */
+type Hand = { identifier: string | number; pageX: number; pageY: number };
+/** The mouse's identifier, apart from the fingers'. */
+const MOUSE = -1;
+
+/**
+ * A view's left and top on the page, handed to `use`, one call's before the next's. The phone's `measure` answers
+ * before it returns; the web's only after a timeout, too late for a note struck, so there the element is asked itself.
+ */
+function fromCorner(view: HostInstance, use: (left: number, top: number) => void) {
+  if (Platform.OS === 'web') {
+    const { left, top } = view.getBoundingClientRect();
+    use(left + window.scrollX, top + window.scrollY);
+  } else view.measure((_x, _y, _width, _height, left, top) => use(left, top));
 }
 
 /** A phrase's drawing's height in semitones, on one line with its clef and key signature, as staffMeasure draws it. */

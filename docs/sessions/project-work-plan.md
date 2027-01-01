@@ -158,8 +158,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 144 | From a shape to a lesson: the page that joins the four, and the page for an AI (from the operator's consultation) | no | 2027-01-01 |
 | 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | no | 2027-01-01 |
 | 146 | The Tests workflow on a runner Playwright supports (from the operator's consultation) | no | 2027-01-01 |
-| 147 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
-| 148 | Release 1.1.0 (release: 1.1.0) | — | not declared |
+| 147 | Touch in a browser (from the operator's consultation) | no | 2027-01-01 |
+| 148 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
+| 149 | Release 1.1.0 (release: 1.1.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1167,3 +1168,9 @@ Open the repository to contributors. Write CONTRIBUTING.md on the toolkit's mode
 **Releasable: no.**
 
 Make the Tests workflow run on Linux. Its runner becomes ubuntu-24.04, which the pinned Playwright 1.60 supports, in place of ubuntu-latest, which is now Ubuntu 26.04 and which it does not; a comment says why and when the name moves on, and tools/contributing.test.mjs holds the runner to a named Ubuntu release. The change is then proven by a real run, from a temporary branch and a draft pull request that are closed and deleted when the step ends. What fails for the workflow's reasons is fixed in the workflow; a suite that cannot pass on Linux for the code's reasons is reported and left out of the workflow, CONTRIBUTING.md's table and the test, never loosened. pages.yml, Playwright's version and the code stay as they are, and CONTRIBUTING.md names no runner, so it changes only if a suite is left out. No release.
+
+### Session 147 — Touch in a browser (from the operator's consultation)
+
+**Releasable: no.**
+
+Make Touch playable in a browser. Each finger's place on the NoteComb is taken from its pageX and pageY less the comb's left and top on the page, read as the touch arrives, in a browser and on Android alike, so each hexagon sounds its own note on an iPhone; noteCombAt gives no hexagon for a place that is not a number. In a browser the mouse's button pressed on a hexagon, moved and released, on the comb or off it, is a touch landing, pulling and lifting, and a finger's touch is never sounded a second time by the mouse events that follow it. A pull that starts on the comb neither scrolls the page nor selects anything. The suite app-web-uat presses and pulls hexagons with a finger and with the mouse, and the unit tests cover the place on the page. Touch's look, modes and sounds do not change.

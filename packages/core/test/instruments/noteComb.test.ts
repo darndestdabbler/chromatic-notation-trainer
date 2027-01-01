@@ -148,6 +148,11 @@ test("noteCombAt gives a point within a quarter of a hexagon's width outside the
   }
 });
 
+test("noteCombAt gives no hexagon for a place that is not a number", () => {
+  const { x, y } = COMB.cells[0];
+  for (const p of [{ x: NaN, y: NaN }, { x: NaN, y }, { x, y: NaN }]) assert.equal(noteCombAt(COMB, p), undefined, `${p.x},${p.y}`);
+});
+
 // ---- The NoteComb drawn -----------------------------------------------------
 
 const notation = (id: string): Notation =>

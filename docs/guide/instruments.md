@@ -77,6 +77,9 @@ What is drawn on the hexagons.
 
 How a hexagon sounds.
 
+In a browser the mouse plays as a finger does: click to tap, and press the
+button and drag to pull.
+
 - **Strike**, like a piano: tap a note and it sounds.
 - **Pluck**, like a guitar: touch a note and pull it a little, in any
   direction, and it sounds. A tap alone is silent.

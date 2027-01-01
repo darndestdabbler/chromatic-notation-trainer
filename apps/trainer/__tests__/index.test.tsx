@@ -30,7 +30,7 @@ import {
 } from '@cnt/core';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Dimensions, Linking, StyleSheet, Vibration } from 'react-native';
+import { Dimensions, Linking, Platform, StyleSheet, Vibration } from 'react-native';
 
 import { LEAD } from '../src/audio/AudioPort';
 import { audioApiPort } from '../src/audio/audioApiPort';
@@ -3902,16 +3902,23 @@ function combPlace(pitch: number): { x: number; y: number } {
   const [, x, y] = noteComb()!.match(new RegExp(`<g id="note-comb-${pitch}" transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`))!;
   return { x: Number(x), y: Number(y) };
 }
+/** Where a test puts the NoteComb's top left on the page. */
+const COMB_CORNER = { x: 23, y: 310 };
 /**
- * A finger's touch event on the NoteComb, as the platform gives it: its identifier, and its place in pixels from the
- * NoteComb's top left, at a hexagon's centre by its pitch, or at a point of the drawing.
+ * A finger's touch event on the NoteComb, as the platform gives it: its identifier, its place on the page, at a
+ * hexagon's centre by its pitch, or at a point of the drawing, and the NoteComb, which measures its own place there.
  */
 function combTouch(id: number, at: number | { x: number; y: number }) {
   const { xml, width } = screen.getByTestId('touch').props as Drawn & { width: number };
   const [left, top, frame] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   const { x, y } = typeof at === 'number' ? combPlace(at) : at;
   const pixels = width / frame;
-  return { nativeEvent: { changedTouches: [{ identifier: id, locationX: (x - left) * pixels, locationY: (y - top) * pixels }] } };
+  return {
+    nativeEvent: {
+      changedTouches: [{ identifier: id, pageX: COMB_CORNER.x + (x - left) * pixels, pageY: COMB_CORNER.y + (y - top) * pixels }],
+    },
+    currentTarget: { measure: (done: (...at: number[]) => void) => done(0, 0, 0, 0, COMB_CORNER.x, COMB_CORNER.y) },
+  };
 }
 type CombPoint = Parameters<typeof combTouch>[1];
 const fingerDown = (id: number, at: CombPoint) => fireEvent(screen.getByTestId('noteComb'), 'touchStart', combTouch(id, at));
@@ -4128,6 +4135,101 @@ test('in Strum notes chosen while stopped are cleared when Play starts the passa
     await fingerDown(3, 64);
     await fingerUp(3, 64);
     expect(combChosen()).toEqual([]);
+  });
+});
+
+test("a touch whose NoteComb is measured only later still lands on its own hexagon, its down, moves and up in their order", async () => {
+  await onWindow(PORTRAIT, async () => {
+    await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+    await renderPractice();
+    const answers: (() => void)[] = [];
+    const later = (at: CombPoint) => {
+      const { nativeEvent, currentTarget } = combTouch(1, at);
+      return { nativeEvent, currentTarget: { measure: (done: (...at: number[]) => void) => answers.push(() => currentTarget.measure(done)) } };
+    };
+    const comb = screen.getByTestId('noteComb');
+    await fireEvent(comb, 'touchStart', later(67));
+    await fireEvent(comb, 'touchMove', later(rightOf(67, 13)));
+    await fireEvent(comb, 'touchEnd', later(rightOf(67, 13)));
+    expect(held()).toEqual([]);
+    await act(() => answers.forEach((answer) => answer()));
+    expect(held()).toEqual([heldNote('guitar', 67)]);
+    expect(combPressed()).toEqual([]);
+  });
+});
+
+/** The mouse's event on the NoteComb in a browser, at a place as a finger's is: its type, its button and those held. */
+function mouseEvent(at: CombPoint, more: { pointerType?: string; button?: number; buttons?: number } = {}) {
+  const [{ pageX, pageY }] = combTouch(0, at).nativeEvent.changedTouches;
+  return {
+    nativeEvent: { pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, pageX, pageY, ...more },
+    currentTarget: {
+      getBoundingClientRect: () => ({ left: COMB_CORNER.x - window.scrollX, top: COMB_CORNER.y - window.scrollY }),
+      setPointerCapture: captured,
+    },
+  };
+}
+const captured = jest.fn();
+const mouseOn = (event: 'pointerDown' | 'pointerMove' | 'pointerUp' | 'pointerCancel', ...at: Parameters<typeof mouseEvent>) =>
+  fireEvent(screen.getByTestId('noteComb'), event, mouseEvent(...at));
+
+describe('the mouse on the NoteComb in a browser', () => {
+  const os = Platform.OS;
+  const scroll = { scrollX: window.scrollX, scrollY: window.scrollY };
+  beforeEach(() => {
+    Platform.OS = 'web';
+    Object.assign(window, { scrollX: 5, scrollY: 40 });
+    captured.mockClear();
+  });
+  afterEach(() => {
+    Platform.OS = os;
+    Object.assign(window, scroll);
+  });
+
+  test("strikes with its main button, captured until its release; another button, a hover and a finger's pointer sound nothing", async () => {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument: 'touch' }));
+      await renderPractice();
+      await mouseOn('pointerDown', 64, { pointerType: 'touch' });
+      await mouseOn('pointerDown', 64, { button: 2, buttons: 2 });
+      await mouseOn('pointerMove', 64, { button: -1, buttons: 0 });
+      expect(struck()).toEqual([]);
+      expect(combPressed()).toEqual([]);
+      expect(captured).not.toHaveBeenCalled();
+      for (const end of ['pointerUp', 'pointerCancel'] as const) {
+        play.mockClear();
+        await mouseOn('pointerDown', 64);
+        expect(captured).toHaveBeenLastCalledWith(1);
+        expect(struck()).toEqual([heldNote('piano', 64)]);
+        expect(combPressed()).toEqual([64]);
+        await mouseOn(end, 64, { buttons: 0 });
+        expect(combPressed()).toEqual([]);
+        expect(struck()).toEqual([heldNote('piano', 64)]);
+      }
+    });
+  });
+
+  test('plucks a note pulled, and in Strum chooses a note clicked and strums it with the one pulled', async () => {
+    await onWindow(PORTRAIT, async () => {
+      await act(() => settings.update({ instrument: 'touch', touchMode: 'guitar' }));
+      await renderPractice();
+      await mouseOn('pointerDown', 67);
+      await mouseOn('pointerMove', rightOf(67, 11));
+      expect(held()).toEqual([]);
+      await mouseOn('pointerMove', rightOf(67, 13));
+      await mouseOn('pointerUp', rightOf(67, 13), { buttons: 0 });
+      expect(held()).toEqual([heldNote('guitar', 67)]);
+
+      await act(() => settings.update({ touchMode: 'guitar-chords' }));
+      hold.mockClear();
+      await mouseOn('pointerDown', 60);
+      await mouseOn('pointerUp', 60, { buttons: 0 });
+      expect(combChosen()).toEqual([60]);
+      await mouseOn('pointerDown', 64);
+      await mouseOn('pointerMove', rightOf(64, 13));
+      await advance(100);
+      expect(held()).toEqual([heldNote('guitar', 60), heldNote('guitar', 64)]);
+    });
   });
 });
 

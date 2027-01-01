@@ -115,9 +115,11 @@ export function noteCombLayout(width: number, lowest: number = NOTE_COMB_LOWEST)
 /**
  * The pitch of the hexagon a point is in, or of the nearest within a quarter
  * of a hexagon's width of it (so a point in a seam, or just outside the face,
- * gives the nearer), or undefined for a point farther from every one.
+ * gives the nearer), or undefined for a point farther from every one, or whose
+ * x or y is not a number.
  */
 export function noteCombAt(comb: NoteComb, point: Point): number | undefined {
+  if (Number.isNaN(point.x) || Number.isNaN(point.y)) return undefined;
   let nearest: number | undefined;
   let best = REACH * comb.hexWidth;
   for (const cell of comb.cells) {
