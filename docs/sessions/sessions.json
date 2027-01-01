@@ -3343,9 +3343,9 @@
     {
       "number": 149,
       "title": "The clef whole on a song's tape (from the operator's consultation)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T10:34:59.566000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T10:44:37.151000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -3362,6 +3362,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "e837c9dc287939cbeeca362209f3c2f6df60d0c9",
+        "pushed": true
       }
     },
     {
@@ -3384,7 +3391,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "e92224a401a5bf7ce234c641ad7842fedc3a9822",
+    "lookedAt": "e837c9dc287939cbeeca362209f3c2f6df60d0c9",
     "commits": []
   }
 }
