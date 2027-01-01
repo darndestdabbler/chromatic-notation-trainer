@@ -1,0 +1,61 @@
+# Publishes the trainer's web build to GitHub Pages, at the site's root
+# (https://notationtrainer.darndestdabbler.org/), and beside it: the example
+# programs from site/, as programs/; the reference notation packs from
+# packages/packs/built/, served at
+# https://notationtrainer.darndestdabbler.org/packs/<id>/; and the guide,
+# built by tools/build-guide.mjs from docs/guide/ and docs/program-files.md,
+# as guide/. It runs on a push to main that changes any of these, or by hand.
+# The custom domain is set in the repository's Pages settings, not by a CNAME
+# file.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/trainer/**"
+      - "packages/core/**"
+      - "site/**"
+      - "packages/packs/built/**"
+      - "docs/guide/**"
+      - "docs/program-files.md"
+      - "tools/build-guide.mjs"
+      - "package-lock.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run export -w apps/trainer
+      - name: Assemble the web build, the programs, the packs and the guide
+        run: |
+          mkdir _site
+          cp -R apps/trainer/dist/. _site/
+          cp -R site/. _site/
+          cp -R packages/packs/built _site/packs
+          node tools/build-guide.mjs _site/guide
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

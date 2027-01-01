@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 081 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 081 transcript</h1>
+<p class="stamp">Rendered 2026-12-06T22:56:54.336Z by dabbler-ai-router 3.42.2 at 5403296928b3f3e49c0fd166bee9e9dbadc504c5.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-06T17:20:24.906-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 81: Touch as an instrument on the screen (V10 S6)</h3>
+<ol><li>Register.</li><li>App <code>src/settings/settingsStore.ts</code>: <strong>Touch</strong> as a choice beside the instruments, sounding with the piano's bank, and its face kept, heads on a staff by default. App <code>src/app/index.tsx</code>: with Touch chosen the strip is the touch instrument in place of a fingering picture, its face chosen in the sheet; its range is fitted to the exercise or the song before the count-in and does not move while it plays, as many columns as the window holds at the landscape button's width (C4 to E5 on 640 by 360, C4 to C5 on 360 by 640); a song's part that does not fit is not offered with Touch, the screen saying to turn the phone where landscape would hold it. Jest tests in <code>apps/trainer/__tests__/settingsStore.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>).</li><li>The hint, on the touch instrument and on the fingering pictures alike: the note that sounds is marked in Listen and not in Your turn. Jest tests in <code>apps/trainer/__tests__/index.test.tsx</code> (suite <code>app-check</code>).</li></ol>
+<h2>Work Plan</h2>
+<p>Put the touch instrument (session 79's core) on the practice screen as an instrument the learner chooses, and show the hint in Listen only. In apps/trainer/src/settings/settingsStore.ts, Touch becomes a choice beside the piano and the mandolin (the instrument list on the practice screen and on the Settings screen); it plays as the piano (the piano's bank, range and keys), and its face (heads on a staff, letters or large heads) is kept, heads on a staff by default. A new apps/trainer/src/layout/touchStrip.ts fits Touch's range: it starts at the C at or below the lowest note of the exercise's group or of the song's part, and holds as many pitches as the strip's width holds at a minimum button width. That width is the landscape button's (about 56 pixels, so C4 to E5 on 640 by 360) and narrower in portrait (about 43 pixels, so C4 to C5 on 360 by 640), by the operator's choice of 2026-12-06 because one width cannot give both of the plan's examples. In apps/trainer/src/app/index.tsx, with Touch chosen, the strip draws the touch instrument (the core's touchLayout and touchSvg, its letters spelled from the phrase's key) in place of the fingering picture. Its face is chosen in the instrument list, in the sheet in landscape. Its range is set from the group or the whole song before the count-in and never moves while it plays. A song's Part chip offers only the parts the range holds. Where the part in hand does not fit, the strip says to turn the phone to landscape if landscape would hold it, and otherwise that the part is too wide for Touch; it is never transposed. The hint: the core's fingering pictures (keyboardSvg, fretboardSvg, fingeringSvg) can be drawn with no note marked. The practice screen marks the note that sounds (the fingering's mark, or the touch button's ring) in Listen and in Manual Touch, and marks nothing in Your turn. Jest tests in apps/trainer/__tests__/settingsStore.test.ts, settings.test.tsx, touchStrip.test.ts and index.test.tsx (suite app-check), and core tests in packages/core/test/instruments/keyboard.test.ts, fretboard.test.ts and instrument.test.ts (suite core-unit). No release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/4f7cc081d6588450413f71704c86e5bbb9da9b3e"><code>4f7cc081d6588450413f71704c86e5bbb9da9b3e</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Touch choice</td><td><p>In apps/trainer/src/settings/settingsStore.ts add Touch as a choice beside the instruments. Export TOUCH = 'touch' and CHOICES: each instrument of INSTRUMENTS as { id, name }, then { id: TOUCH, name: 'Touch' }. Export playedInstrument(id): the instrument a choice plays, which is the instrument with that id, and the piano for Touch or an unknown id. Touch sounds with the piano's bank and takes its range and keys. Add a touchFace: TouchFace setting (the core's 'staff' | 'letters' | 'heads'), defaulting to 'staff' (heads on a staff). readSettings keeps instrument 'touch' and checks songKey against playedInstrument's keys; a touchFace that is not one of the three is 'staff'. Leave INSTRUMENTS as the instruments with banks. In apps/trainer/src/app/settings.tsx the instrument list maps CHOICES, so Touch is offered there too. Tests in apps/trainer/__tests__/settingsStore.test.ts: the default face is 'staff'; Touch and each face are kept and read back; an unknown face reads as 'staff'; playedInstrument('touch') is the piano; a song key the piano does not offer is the piano's first under Touch. Test in apps/trainer/__tests__/settings.test.tsx: Touch is listed, chosen and kept.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/app/settings.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/settings.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/settings.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Touch range</td><td><p>Add a new apps/trainer/src/layout/touchStrip.ts with the touch instrument's range on the screen. Export TOUCH_BUTTON_PIXELS = { landscape: 56, portrait: 43 }: the least width a button is drawn at, the landscape strip's from the mockup, and narrower in portrait (the operator's choice of 2026-12-06). Export touchRange(part: PitchRange, width: number, landscape: boolean): PitchRange | undefined. The range starts at the C at or below the part's lowest note and rises one pitch at a time while the core's touchLayout of it, at the least button width, still fits in <code>width</code>. (A range's width in buttons is the width touchLayout gives it in a box one button wide per unit; work that out from touchLayout rather than repeating its geometry.) It returns undefined when that range does not reach the part's highest note. Tests in apps/trainer/__tests__/touchStrip.test.ts: the landscape strip of a 640 by 360 window (landscapeRegions' instrument width less 2 by 16 of padding) gives C4 to E5 for a part in C4 to C5; the portrait strip of a 360 by 640 window (328 pixels) gives C4 to C5; a part starting on E4 starts at C4; a part wider than the range gives undefined; a part one window holds in landscape and not in portrait gives a range in landscape and undefined in portrait.</p></td><td><span class="mono">apps/trainer/src/layout/touchStrip.ts</span><br><span class="mono">apps/trainer/__tests__/touchStrip.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/touchStrip.test.ts</code></td><td>yes</td></tr>
+<tr><td>Touch strip</td><td><p>In apps/trainer/src/app/index.tsx, take the instrument played from playedInstrument(stored.instrument), so Touch sounds, preloads and ranges as the piano. The instrument list (portrait and the landscape sheet) offers CHOICES, labelled by name. With Touch chosen, the list also offers its three faces as selectable rows (Heads on a staff, Letters, Large heads), which update touchFace. With Touch chosen, the strip draws, in place of the fingering picture, the core's touchSvg of touchLayout(range, box) in the stored face, with the phrase's key and testID 'touch'. The box is the strip's width (the landscape instrument region less padding, or the portrait column less padding), and its height is the landscape strip's height less padding, or in portrait two rows at the mockup's 58 by 60 button proportion. The range is touchRange over the written pitches of the group's phrase, or for a song over the student's part across all its groups. It is memoised on the part and the window only, so it is set before the count-in and never moves while the pass plays. For a song under Touch, the Part chip cycles only the parts touchRange holds on this window. Where the part in hand does not fit, the strip shows text in place of the instrument: 'Turn the phone to landscape to play this part on Touch' when landscape's strip would hold it, otherwise 'This part is too wide for Touch'. Nothing is transposed. Tests in apps/trainer/__tests__/index.test.tsx: with Touch chosen no fingering picture is drawn and the touch strip is, its buttons C4 to E5 on 640 by 360 and C4 to C5 on 360 by 640; its range is the same at the count-in and on every lit note through a pass; choosing each face from the list (and from the sheet in landscape) redraws the strip in that face; a song part wider than the portrait range is skipped by the Part chip in portrait, and the turn-the-phone text is shown when it is the part in hand; a Touch note sounds from the piano's bank.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Fingering unmarked</td><td><p>In the core, let a fingering picture be drawn with no note marked, for the hint's Your turn. In packages/core/src/instruments/keyboard.ts, keyboardSvg(range, key?) draws no key pressed when key is undefined, the range check applying only to a key given. In packages/core/src/instruments/fretboard.ts, fretboardSvg(tuning, frets, written?) draws no mark when written is undefined. In packages/core/src/instruments/instrument.ts, fingeringSvg(instrument, written?, span) passes an undefined written through, the range check applying only to a note given. Update each doc comment. Tests in packages/core/test/instruments/keyboard.test.ts, fretboard.test.ts and instrument.test.ts: with no note, the keyboard has no pressed key, the fretboard no mark, and fingeringSvg gives each, and the pictures are otherwise the same as with a note (same viewBox); a given note outside the range still throws.</p></td><td><span class="mono">packages/core/src/instruments/keyboard.ts</span><br><span class="mono">packages/core/src/instruments/fretboard.ts</span><br><span class="mono">packages/core/src/instruments/instrument.ts</span><br><span class="mono">packages/core/test/instruments/keyboard.test.ts</span><br><span class="mono">packages/core/test/instruments/fretboard.test.ts</span><br><span class="mono">packages/core/test/instruments/instrument.test.ts</span></td><td><code>npm exec -w packages/core -- node --import tsx --test test/instruments/keyboard.test.ts test/instruments/fretboard.test.ts test/instruments/instrument.test.ts</code></td><td>yes</td></tr>
+<tr><td>Hint</td><td><p>In apps/trainer/src/app/index.tsx, mark the note that sounds in Listen and not in Your turn, on the fingering pictures and the touch instrument alike. The hint is shown when practice(state).phase is 'listen', or in Manual Touch (status 'touch'), where the tapped note sounds. In Your turn (playing, paused or stopped on it) nothing is marked. A fingering picture is then drawn with no note (fingeringSvg with written undefined), and the touch instrument with no hint ring. When shown, the fingering marks the lit note as now, and touchSvg's hint is that note's written pitch. Update the fingering's comments and accessibility label to say the mark is Listen's. Tests in apps/trainer/__tests__/index.test.tsx: on piano and on mandolin, the fingering picture has its pressed key or fret mark while a Listen pass lights a note, and none through a Your turn pass; under Touch, the lit note's button carries the hint ring in Listen and no button does in Your turn; a tap in Manual Touch marks the tapped note.</p></td><td><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[22:20:24]</span> <span class="muted">run-started</span> session=081 mode=pull</div>
+<div class="line"><span class="at">[22:20:25]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[22:25:12]</span> <span class="muted">run-resumed</span> session=081 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[22:25:12]</span> <span class="muted">answer-taken</span> steps=5</div>
+<div class="line"><span class="at">[22:25:12]</span> <span class="muted">plan-accepted</span> steps=[&quot;touch-choice&quot;,&quot;touch-range&quot;,&quot;touch-strip&quot;,&quot;fingering-unmarked&quot;,&quot;hint&quot;]</div>
+<div class="line"><span class="at">[22:25:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[22:25:13]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=touch-choice</div>
+<div class="line"><span class="at">[22:26:01]</span> <span class="muted">run-resumed</span> session=081 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[22:26:01]</span> <span class="muted">answer-taken</span> seq=2 step=touch-choice status=done notes=Touch is a choice (TOUCH, CHOICES, playedInstrument -&gt; piano); touchFace kept, 'staff' by default; Settings screen lists CHOICES.</div>
+<div class="line"><span class="at">[22:26:02]</span> <span class="muted">check-started</span> step=touch-choice argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[22:26:05]</span> <span class="muted">check-ended</span> step=touch-choice argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[22:26:05]</span> <span class="muted">check-started</span> step=touch-choice argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/settings.test.tsx&quot;]</div>
+<div class="line"><span class="at">[22:26:12]</span> <span class="muted">check-ended</span> step=touch-choice argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/settings.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=7</div>
+<div class="line"><span class="at">[22:26:12]</span> <span class="muted">report-accepted</span> seq=2 step=touch-choice files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/app/settings.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/settings.test.tsx&quot;] notes=Touch is a choice (TOUCH, CHOICES, playedInstrument -&gt; piano); touchFace kept, 'staff' by default; Settings screen lists CHOICES.</div>
+<div class="line"><span class="at">[22:26:12]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=touch-range</div>
+<div class="line"><span class="at">[22:26:40]</span> <span class="muted">run-resumed</span> session=081 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[22:26:40]</span> <span class="muted">answer-taken</span> seq=3 step=touch-range status=done notes=touchRange fits from the C at or below the part's lowest note at 56 px (landscape) / 43 px (portrait) buttons, widths read from the core's touchLayout; undefined when the part does not fit.</div>
+<div class="line"><span class="at">[22:26:41]</span> <span class="muted">check-started</span> step=touch-range argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[22:26:44]</span> <span class="muted">check-ended</span> step=touch-range argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[22:26:44]</span> <span class="muted">check-started</span> step=touch-range argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touchStrip.test.ts&quot;]</div>
+<div class="line"><span class="at">[22:26:48]</span> <span class="muted">check-ended</span> step=touch-range argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touchStrip.test.ts&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[22:26:48]</span> <span class="muted">report-accepted</span> seq=3 step=touch-range files=[&quot;apps/trainer/src/layout/touchStrip.ts&quot;,&quot;apps/trainer/__tests__/touchStrip.test.ts&quot;] notes=touchRange fits from the C at or below the part's lowest note at 56 px (landscape) / 43 px (portrait) buttons, widths read from the core's touchLayout; undefined when the part does not fit.</div>
+<div class="line"><span class="at">[22:26:48]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=touch-strip</div>
+<div class="line"><span class="at">[22:32:35]</span> <span class="muted">run-resumed</span> session=081 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[22:32:35]</span> <span class="muted">answer-taken</span> seq=4 step=touch-strip status=done notes=Touch plays as the piano; the strip draws touchSvg over touchRange of the part (a song's whole), memoised on part and window; faces in the list/sheet; Part chip offers only parts that fit; unfit part says turn the phone or too wide.</div>
+<div class="line"><span class="at">[22:32:35]</span> <span class="muted">check-started</span> step=touch-strip argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[22:32:38]</span> <span class="muted">check-ended</span> step=touch-strip argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[22:32:38]</span> <span class="muted">check-started</span> step=touch-strip argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[22:35:48]</span> <span class="muted">check-ended</span> step=touch-strip argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=190</div>
+<div class="line"><span class="at">[22:35:48]</span> <span class="muted">report-accepted</span> seq=4 step=touch-strip files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Touch plays as the piano; the strip draws touchSvg over touchRange of the part (a song's whole), memoised on part and window; faces in the list/sheet; Part chip offers only parts that fit; unfit part says turn the phone or too wide.</div>
+<div class="line"><span class="at">[22:35:48]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=fingering-unmarked</div>
+<div class="line"><span class="at">[22:36:39]</span> <span class="muted">run-resumed</span> session=081 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[22:36:39]</span> <span class="muted">answer-taken</span> seq=5 step=fingering-unmarked status=done notes=keyboardSvg, fretboardSvg and fingeringSvg take an optional note: with none, nothing is marked and the picture is otherwise the same; a given note out of range still throws.</div>
+<div class="line"><span class="at">[22:36:40]</span> <span class="muted">check-started</span> step=fingering-unmarked argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/instruments/keyboard.test.ts&quot;,&quot;test/instruments/fretboard.test.ts&quot;,&quot;test/instruments/instrument.test.ts&quot;]</div>
+<div class="line"><span class="at">[22:36:43]</span> <span class="muted">check-ended</span> step=fingering-unmarked argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;test/instruments/keyboard.test.ts&quot;,&quot;test/instruments/fretboard.test.ts&quot;,&quot;test/instruments/instrument.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[22:36:43]</span> <span class="muted">report-accepted</span> seq=5 step=fingering-unmarked files=[&quot;packages/core/src/instruments/keyboard.ts&quot;,&quot;packages/core/src/instruments/fretboard.ts&quot;,&quot;packages/core/src/instruments/instrument.ts&quot;,&quot;packages/core/test/instruments/keyboard.test.ts&quot;,&quot;packages/core/test/instruments/fretboard.test.ts&quot;,&quot;packages/core/test/instruments/instrument.test.ts&quot;] notes=keyboardSvg, fretboardSvg and fingeringSvg take an optional note: with none, nothing is marked and the picture is otherwise the same; a given note out of range still throws.</div>
+<div class="line"><span class="at">[22:36:43]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=hint</div>
+<div class="line"><span class="at">[22:45:33]</span> <span class="muted">run-resumed</span> session=081 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[22:45:33]</span> <span class="muted">answer-taken</span> seq=6 step=hint status=done notes=The lit note is marked (fingering's mark, touch button's hint ring) in Listen and Manual Touch, and nothing in Your turn; label and comments say the mark is Listen's.</div>
+<div class="line"><span class="at">[22:45:33]</span> <span class="muted">check-started</span> step=hint argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[22:45:36]</span> <span class="muted">check-ended</span> step=hint argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[22:45:36]</span> <span class="muted">check-started</span> step=hint argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[22:48:43]</span> <span class="muted">check-ended</span> step=hint argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=186</div>
+<div class="line"><span class="at">[22:48:43]</span> <span class="muted">report-accepted</span> seq=6 step=hint files=[&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=The lit note is marked (fingering's mark, touch button's hint ring) in Listen and Manual Touch, and nothing in Your turn; label and comments say the mark is Listen's.</div>
+<div class="line"><span class="at">[22:48:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[22:48:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[22:48:43]</span> <span class="muted">job-started</span> name=verification pid=47308 log=.dabbler/runs/s81/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[22:50:21]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s81/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[22:50:21]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[22:50:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[22:50:22]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[22:50:22]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=50348 log=.dabbler/runs/s81/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[22:50:24]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s81/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[22:50:25]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[22:50:25]</span> <span class="muted">job-started</span> name=run of record: app-check pid=54008 log=.dabbler/runs/s81/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[22:53:38]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s81/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[22:53:39]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[22:53:39]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=29408 log=.dabbler/runs/s81/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[22:56:41]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s81/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[22:56:41]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[22:56:41]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=56596 log=.dabbler/runs/s81/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[22:56:44]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s81/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[22:56:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[22:56:45]</span> <span class="muted">committing</span> subject=Session 81: Touch as an instrument on the screen (V10 S6)</div>
+<div class="line"><span class="at">[22:56:45]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[22:56:48]</span> <span class="muted">landed</span> commit=4f7cc081d6588450413f71704c86e5bbb9da9b3e</div>
+<div class="line"><span class="at">[22:56:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[22:56:48]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[22:56:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[22:56:48]</span> <span class="muted">job-started</span> name=close pid=46332 log=.dabbler/runs/s81/driver/jobs/close.log</div>
+<div class="line"><span class="at">[22:56:54]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s81/driver/jobs/close.log</div>
+<div class="line"><span class="at">[22:56:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[22:56:54]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>335</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>193s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>182s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "id": "ukulele",
+  "name": "Ukulele",
+  "template": "fretboard",
+  "transposition": 0,
+  "start": { "lowest": 60, "highest": 72 },
+  "range": { "lowest": 60, "highest": 84 },
+  "keys": ["C", "F", "G"],
+  "tuning": [67, 60, 64, 69],
+  "frets": 15,
+  "source": "Session 121's plan (V14 S9): the soprano or concert ukulele in standard re-entrant tuning, G4 C4 E4 A4 with the G string high (the guitar's top four strings a fourth up), notated at pitch; fifteen frets, as a concert ukulele and many sopranos have, so range C4 (the open C string) to C6 (the A string's fifteenth fret), which every song needs in F and G (Yankee Doodle spans a thirteenth); start C4-C5, the first position's notes on the C, E and A strings (frets 0 to 3); beginner keys C, F and G, the keys of the first chords C, F, G7 and Am. Not yet checked against a method book."
+}

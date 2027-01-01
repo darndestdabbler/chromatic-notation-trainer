@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 088 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 088 transcript</h1>
+<p class="stamp">Rendered 2026-12-08T10:29:32.253Z by dabbler-ai-router 3.42.2 at cccf2049553c957082db83a2ab7399385befa08b.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-08T05:07:18.820-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 88: Guitar mode, single notes and chords (V11 S3)</h3>
+<p>The operator's choice of 2026-12-08: two guitar modes. In *Guitar* a held button frets one note, under the lockout; in *Guitar chords* the buttons fret any number of notes, a pluck sounds them all and clears the fretboard, so a chord is built afresh before each strum, which the operator sees as a lesson in itself.</p>
+<ol><li>Register.</li><li><code>tools/build-bank.mjs</code> builds the piano's and the guitar's banks up to B6, for the fourth string. Jest tests in <code>apps/trainer/__tests__/soundBank.test.ts</code> (suite <code>app-check</code>): every pitch from C3 to B6 within a semitone of a sample in both banks.</li><li>App <code>src/player/touches.ts</code>. *Guitar*: a held button frets its pitch class and sounds nothing by itself; a string's touch plucks, with the guitar's bank, the fretted note in that string's octave; the note rings on after the string lifts, until its button lifts or its sample ends. Session 87's lockout holds, its side rule turned about: while a button on one side is held, that side's strings are ignored, the string being the other thumb's. *Guitar chords*: a button's touch toggles its fret on or off, as many times as the player likes before the strum, so a fret set by mistake is taken off again; any number are fretted at once, and a fret sounds nothing; a string's touch plucks every fretted note in that string's octave and clears every fret; the notes ring until their samples end or the next pluck; no lockout. Nothing rests on a held string in any mode, so Demo 11's held string that stopped after some seconds has no rule left to break. Jest tests in <code>apps/trainer/__tests__/touches.test.ts</code> (suite <code>app-check</code>), with the fake audio clock: each rule of both modes; a chord of three plucked together; a fret toggled on and off again not plucked; the frets clear after a pluck; a second pluck ends the first chord.</li><li>App <code>src/settings/settingsStore.ts</code> and <code>src/app/index.tsx</code>: the mode, one of *Piano*, *Guitar* and *Guitar chords*, a stored setting chosen in the instrument list, *Piano* by default; a fretted button drawn pressed in *Guitar chords* until the pluck. Jest tests in <code>settingsStore.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>): the mode kept and read back, a mode not understood read as *Piano*; a chord fretted, drawn, plucked and cleared on the screen.</li></ol>
+<h2>Work Plan</h2>
+<p>Guitar mode, single notes and chords (V11 S3), the operator's choice of 2026-12-08. tools/build-bank.mjs builds the piano's bank up to C7 (96) and the guitar's up to B♭6 (94), so every pitch of the fourth string, C6-B6, is within a semitone of a sample in both; the new samples are built and listed in apps/trainer/src/audio/soundBank.ts. In apps/trainer/src/player/touches.ts the guiano gains two modes beside piano mode. Guitar: a held button frets its pitch class and sounds nothing; a string's touch plucks the fretted note in that string's octave from the guitar's bank, which rings after the string lifts until its button lifts (or gives way to the other thumb's) or its sample ends; session 87's lockout holds, a held button locking its side's strings. Guitar chords: a button's touch toggles its fret, any number fretted at once and none sounding; a string's touch plucks every fretted note in its octave together and clears the frets; the chord rings until its samples end or the next pluck ends it; no lockout. Nothing rests on a held string in any mode. The mode, Piano, Guitar or Guitar chords, is a stored setting (apps/trainer/src/settings/settingsStore.ts), Piano by default and a mode not understood read as Piano, chosen in the instrument list with Touch chosen; apps/trainer/src/app/index.tsx plays the guiano in it and draws a fretted button pressed until the pluck. Jest tests (app-check) in soundBank.test.ts, touches.test.ts, settingsStore.test.ts and index.test.tsx.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/f90ef99f70ef4a644e2f4db08bf3202ae48925e3"><code>f90ef99f70ef4a644e2f4db08bf3202ae48925e3</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Banks to b6</td><td><p>In tools/build-bank.mjs the piano's keys become every3(39, 96), twenty samples, E♭2 to C7, and the guitar's every3(49, 94), sixteen samples, C♯3 to B♭6, so every pitch from C3 (48) to B6 (95) is within a semitone of a sample in both banks; the LICENSE.md words (count, highest, and the guitar's comment) follow. Run the tool for both instruments (fluidsynth at FLUIDSYNTH, ffmpeg on PATH, MS Basic.sf3) to write the new samples, piano 87, 90, 93, 96 and guitar 85, 88, 91, 94, and both LICENSE.md files; the samples already there are rebuilt identically or left as they are. List the new samples in BANKS in apps/trainer/src/audio/soundBank.ts and update its comment. In apps/trainer/__tests__/soundBank.test.ts: the two banks' key lists updated; every pitch from C3 (48) to B6 (95) has a sample within a semitone in both the piano's and the guitar's bank; the guitar's end beyond 95 updated.</p></td><td></td><td><code>node tools/build-bank.mjs --check --instrument piano</code><br><code>node tools/build-bank.mjs --check --instrument guitar</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/soundBank.test.ts</code></td><td>yes</td></tr>
+<tr><td>Guitar modes</td><td><p>In apps/trainer/src/player/touches.ts guianoTouches takes the mode, 'piano' (as now, the default), 'guitar' or 'guitar-chords' (an exported type). Guitar: a held button frets its pitch class and sounds nothing by itself; a string's touch plucks, from the guitar's bank through the port's hold, the fretted note in that string's octave (nothing when none is fretted); the note rings on after the string lifts, until its button lifts or gives way to the other side's button, or its sample ends. Session 87's lockout holds: a touch on a side where something is held is ignored, a button on the other side takes over the fret (ending the held button's note), and while a button on one side is held that side's strings are ignored, the string being the other thumb's; the middle string locks nothing. Guitar chords: a button's touch toggles its fret on or off, any number at once, a fret sounding nothing; a string's touch plucks every fretted note in that string's octave together and clears every fret; the notes ring until their samples end or the next pluck stops them; no lockout. A string sets nothing that lasts while held in either guitar mode. pressed() gives the held or fretted pitch classes (the frets in Guitar chords) and the held strings, and the octave set. In apps/trainer/__tests__/touches.test.ts, with the fake port: each rule of both modes; a chord of three plucked together; a fret toggled on and off again not plucked; the frets clear after a pluck; a second pluck ends the first chord; the piano tests kept.</p></td><td><span class="mono">apps/trainer/src/player/touches.ts</span><br><span class="mono">apps/trainer/__tests__/touches.test.ts</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/touches.test.ts</code></td><td>yes</td></tr>
+<tr><td>Touch mode setting</td><td><p>In apps/trainer/src/settings/settingsStore.ts add the stored setting touchMode, 'piano', 'guitar' or 'guitar-chords', 'piano' by default, a value not understood read as 'piano', with its choices' names Piano, Guitar and Guitar chords. In apps/trainer/src/app/index.tsx, with Touch chosen, the instrument list offers the three modes after the faces, the chosen one selected; the guiano's touches are made in the stored mode (anew when it changes), and a fretted button is drawn pressed in Guitar chords until the pluck. In apps/trainer/__tests__/settingsStore.test.ts: the mode kept and read back, a mode not understood read as Piano, Piano by default. In apps/trainer/__tests__/index.test.tsx: the modes offered in the instrument list with Touch chosen and the choice kept; in Guitar chords a chord fretted on the screen drawn pressed, plucked by a string (its notes held from the guitar's bank) and its buttons drawn unpressed after.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[10:07:18]</span> <span class="muted">run-started</span> session=088 mode=pull</div>
+<div class="line"><span class="at">[10:07:18]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[10:08:52]</span> <span class="muted">run-resumed</span> session=088 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[10:08:52]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[10:08:52]</span> <span class="muted">plan-accepted</span> steps=[&quot;banks-to-b6&quot;,&quot;guitar-modes&quot;,&quot;touch-mode-setting&quot;]</div>
+<div class="line"><span class="at">[10:08:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[10:08:52]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=banks-to-b6</div>
+<div class="line"><span class="at">[10:14:08]</span> <span class="muted">run-resumed</span> session=088 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:14:08]</span> <span class="muted">answer-taken</span> seq=2 step=banks-to-b6 status=done notes=Piano bank to C7 (96) and guitar to Bb6 (94); new samples built with fluidsynth 2.6.1, the existing piano samples left as they were (a rebuild differed byte-wise); BANKS and tests updated</div>
+<div class="line"><span class="at">[10:14:09]</span> <span class="muted">check-started</span> step=banks-to-b6 argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;piano&quot;]</div>
+<div class="line"><span class="at">[10:14:09]</span> <span class="muted">check-ended</span> step=banks-to-b6 argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;piano&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[10:14:09]</span> <span class="muted">check-started</span> step=banks-to-b6 argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;guitar&quot;]</div>
+<div class="line"><span class="at">[10:14:09]</span> <span class="muted">check-ended</span> step=banks-to-b6 argv=[&quot;node&quot;,&quot;tools/build-bank.mjs&quot;,&quot;--check&quot;,&quot;--instrument&quot;,&quot;guitar&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[10:14:09]</span> <span class="muted">check-started</span> step=banks-to-b6 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;]</div>
+<div class="line"><span class="at">[10:14:12]</span> <span class="muted">check-ended</span> step=banks-to-b6 argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/soundBank.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[10:14:13]</span> <span class="muted">report-accepted</span> seq=2 step=banks-to-b6 files=[] notes=Piano bank to C7 (96) and guitar to Bb6 (94); new samples built with fluidsynth 2.6.1, the existing piano samples left as they were (a rebuild differed byte-wise); BANKS and tests updated</div>
+<div class="line"><span class="at">[10:14:13]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=guitar-modes</div>
+<div class="line"><span class="at">[10:15:17]</span> <span class="muted">run-resumed</span> session=088 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:15:17]</span> <span class="muted">answer-taken</span> seq=3 step=guitar-modes status=done notes=guianoTouches takes a TouchMode: guitar frets a held button and plucks it from a string under the lockout; guitar chords toggles frets and strums them all, clearing them, a pluck ending the last chord</div>
+<div class="line"><span class="at">[10:15:18]</span> <span class="muted">check-started</span> step=guitar-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[10:15:21]</span> <span class="muted">check-ended</span> step=guitar-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[10:15:21]</span> <span class="muted">check-started</span> step=guitar-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;]</div>
+<div class="line"><span class="at">[10:15:23]</span> <span class="muted">check-ended</span> step=guitar-modes argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/touches.test.ts&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[10:15:24]</span> <span class="muted">report-accepted</span> seq=3 step=guitar-modes files=[&quot;apps/trainer/src/player/touches.ts&quot;,&quot;apps/trainer/__tests__/touches.test.ts&quot;] notes=guianoTouches takes a TouchMode: guitar frets a held button and plucks it from a string under the lockout; guitar chords toggles frets and strums them all, clearing them, a pluck ending the last chord</div>
+<div class="line"><span class="at">[10:15:24]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=touch-mode-setting</div>
+<div class="line"><span class="at">[10:19:11]</span> <span class="muted">run-resumed</span> session=088 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:19:11]</span> <span class="muted">answer-taken</span> seq=4 step=touch-mode-setting status=done notes=touchMode stored (Piano by default, unknown read as Piano); with Touch chosen the list offers Piano mode, Guitar mode and Guitar chords mode (named so, beside the piano itself); the guiano plays in the stored mode, frets drawn pressed until the pluck</div>
+<div class="line"><span class="at">[10:19:12]</span> <span class="muted">check-started</span> step=touch-mode-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[10:19:15]</span> <span class="muted">check-ended</span> step=touch-mode-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[10:19:15]</span> <span class="muted">check-started</span> step=touch-mode-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="muted">check-ended</span> step=touch-mode-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=167</div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="muted">report-accepted</span> seq=4 step=touch-mode-setting files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=touchMode stored (Piano by default, unknown read as Piano); with Touch chosen the list offers Piano mode, Guitar mode and Guitar chords mode (named so, beside the piano itself); the guiano plays in the stored mode, frets drawn pressed until the pluck</div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:22:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:22:03]</span> <span class="muted">job-started</span> name=verification pid=45144 log=.dabbler/runs/s88/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:23:37]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s88/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:23:37]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:23:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:23:37]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[10:23:37]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=15220 log=.dabbler/runs/s88/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:23:40]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s88/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[10:23:40]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[10:23:40]</span> <span class="muted">job-started</span> name=run of record: app-check pid=5804 log=.dabbler/runs/s88/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:26:24]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s88/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:26:24]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[10:26:24]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=41968 log=.dabbler/runs/s88/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:29:19]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s88/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:29:19]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[10:29:19]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=27700 log=.dabbler/runs/s88/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[10:29:22]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s88/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[10:29:22]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:29:22]</span> <span class="muted">committing</span> subject=Session 88: Guitar mode, single notes and chords (V11 S3)</div>
+<div class="line"><span class="at">[10:29:23]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:29:26]</span> <span class="muted">landed</span> commit=f90ef99f70ef4a644e2f4db08bf3202ae48925e3</div>
+<div class="line"><span class="at">[10:29:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:29:26]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:29:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:29:26]</span> <span class="muted">job-started</span> name=close pid=21844 log=.dabbler/runs/s88/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:29:32]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s88/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:29:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:29:32]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, no test exercises switching `touchMode` while frets are active in `Guitar chords mode` ( verifying the `useEffect(() =&gt; setHeld(touches.pressed()), [touches])` reset). A test could start in `portrait` with `{ instrument: 'touch', touchMode: 'guitar-chords' }`, tap button `'0'` (`await fingerDown(1, '0'); await fingerUp(1, '0')`) so `guianoPressed()` is `['0']`, then open `'Instrument: Touch'` and press `'Guitar mode'`, and assert `expect(guianoPressed()).toEqual([])`.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>336</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>164s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>174s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
