@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 091 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 091 transcript</h1>
+<p class="stamp">Rendered 2026-12-08T21:43:23.275Z by dabbler-ai-router 3.42.2 at 63facd9520985c94a69b27c69e0433923428cdd8.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-08T16:12:43.595-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 91: Assistance on the PitchOct (V11 S6)</h3>
+<p>Two settings, each chosen by itself in the instrument list (the operator, 2026-12-07). They act in Your turn; Listen and Manual Touch keep the hint. No touch is ever moved to another button because of them.</p>
+<ol><li>Register.</li><li>Core, new <code>packages/core/src/instruments/assist.ts</code>: the next note of a part at a time, the note whose start is nearest, so that a tap near a note's start belongs to that note and the octave is ready before the tap; and the pitch classes of a key's scale. Tests in <code>packages/core/test/instruments/assist.test.ts</code> (suite <code>core-unit</code>): before the first note, midway between two notes, across a rest and after the last; each major and minor key's seven.</li><li>The buttons' setting (<code>src/settings/settingsStore.ts</code>, <code>src/app/index.tsx</code>), one of four. *All*: as now. *In the key*: the buttons outside the key's scale are dimmed and still sound, and the next note's button is never dimmed. *Next note marked*: the next note's button is ringed and every button sounds (Sol's and Argon's addition). *Next note only*: every other button is dimmed and sounds nothing, nor frets in a guitar mode; its name in the list says it is rhythm practice. Jest tests in <code>settingsStore.test.ts</code> and <code>index.test.tsx</code> (suite <code>app-check</code>): each setting's buttons at a note in the key and at one outside it; a dimmed button sounding in *In the key* and silent in *Next note only*; nothing marked in *All*.</li><li>The octave's setting, one of three, listed in the order a learner moves through them (the operator, 2026-12-08: *The octave's aids on by default* in <code>docs/planning/solution-plan.md</code>). *Automatic*: in piano mode the octave is set from the next note, as LilyPond's relative pitches read an octave from context; the strings are still drawn, the octave set drawn set and the next note's string ringed, and a string's touch changes nothing: a string of another octave is outlined in red, and a toast says the octave is automatic, so the strings are off. In both guitar modes *Automatic* draws the row of strings as one strum line across the bottom, each string's octave number grey behind it about where its string stands; a touch anywhere on the line plucks in the next note's octave, and the line has no side and locks nothing. *Hinted*, the default: the next note's string is ringed when its octave is not the one set. *By hand*: as now. Jest tests in the same files (suite <code>app-check</code>): *Hinted* by default and a setting not understood read as *Hinted*; each setting across a run over B and C; in *Automatic* a button sounds the next note's octave with no string touched, and a string touched is outlined in red, changes nothing and brings the toast; in a guitar mode's *Automatic* a touch at either end of the line plucks in the next note's octave, the grey numbers drawn.</li></ol>
+<h2>Work Plan</h2>
+<p>Assistance on the PitchOct: two settings, each chosen by itself in the instrument list with Touch chosen, acting in Your turn while Listen and Manual Touch keep the hint, and never moving a touch to another button. The core gains packages/core/src/instruments/assist.ts: the next note of a part at a playhead (the note whose start is nearest, so a tap near a note's start belongs to it and its octave is ready before the tap) and the pitch classes of a key's scale; and the PitchOct's marks and layout gain what the settings draw (a string ringed with no button, a string outlined in red, and the strings as one strum line). The buttons' setting is one of four: All (as now), In the key (buttons outside the key's scale dimmed and still sounding, the next note's never dimmed), Next note marked (its button ringed, every button sounding) and Next note only (every other button dimmed and silent, fretting nothing, named in the list as rhythm practice). The octave's setting is one of three in the order a learner moves through them: Automatic (in Strike the octave set from the next note, the strings drawn with the set string set and the next note's ringed, a string's touch changing nothing, outlined in red, with a toast that the octave is automatic; in Pluck and Strum the strings drawn as one strum line with each octave's number grey behind it, a touch anywhere on it plucking in the next note's octave, with no side and no lock), Hinted, the default (the next note's string ringed when its octave is not the one set) and By hand (as now). Tests follow in assist.test.ts and touch.test.ts (core-unit) and settingsStore.test.ts, touches.test.ts and index.test.tsx (app-check).</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/efdc062ef176a8ba785d3cea3f1238ff6a3dd761"><code>efdc062ef176a8ba785d3cea3f1238ff6a3dd761</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Core assist</td><td><p>Create packages/core/src/instruments/assist.ts with two functions, exported from packages/core/src/index.ts. nextNote(phrase, beat): the next note of the part at a playhead in beats (null or undefined before the pass, read as the pass's start), as the {bar, note} of the sounding note whose start is nearest the playhead, so a tap a little before or after a note's start belongs to that note: before the first note the first, past the last the last, a rest never chosen, and midway between two starts the later; a tied note's continuation is not a start of its own. scalePitchClasses(key): the seven pitch classes of a key's scale, major or natural minor, from its tonic. Tests in packages/core/test/instruments/assist.test.ts: before the first note, just before and just after a start, midway between two notes, across a rest and after the last; each major and minor key's seven (all twelve tonics, both modes) against the scale's intervals.</p></td><td><span class="mono">packages/core/src/instruments/assist.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/instruments/assist.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/instruments/assist.test.ts</code></td><td>yes</td></tr>
+<tr><td>Core marks</td><td><p>In packages/core/src/instruments/touch.ts give the PitchOct what the settings draw. pitchOctMarks rings a button and a string apart, so a string can be ringed with no button ringed (the existing hint, a written pitch ringing both, kept as it is beside a new option ringing a string alone), and takes a refused string, every cell of it outlined in red. pitchOctLayout takes an option for the strum line: the strings as one cell across the whole bottom row, with no side, keeping each string's octave and place so pitchOctSvg draws each octave's number in grey behind the line about where its string stands; pitchOctAt gives a touch anywhere on the line as the line, sideless. Tests in packages/core/test/instruments/touch.test.ts: a string ringed alone, a refused string's red outline, the strum line's one sideless cell across the width with its grey numbers, and a touch at either end of it found as the line.</p></td><td><span class="mono">packages/core/src/instruments/touch.ts</span><br><span class="mono">packages/core/test/instruments/touch.test.ts</span></td><td><code>npm exec -w packages/core -- tsc --noEmit</code><br><code>node --import tsx --test --test-timeout=300000 packages/core/test/instruments/touch.test.ts</code></td><td>yes</td></tr>
+<tr><td>Buttons setting</td><td><p>The buttons' setting, one of four, kept in apps/trainer/src/settings/settingsStore.ts as touchButtons ('all' the default, 'key', 'marked', 'only'), a value not understood read as 'all', listed with its names: All; In the key; Next note marked; Next note only, its name saying it is rhythm practice. In apps/trainer/src/player/touches.ts a button's touch may be told it sounds nothing: in Strike it strikes nothing, in Pluck and Strum it frets nothing, and no touch is moved to another button. In apps/trainer/src/app/index.tsx list the four after Touch's modes, each chosen by itself, and in Your turn take the next note from nextNote at the playhead: In the key dims the buttons outside scalePitchClasses of the phrase's key, still sounding, never the next note's; Next note marked rings the next note's button, every button sounding; Next note only dims every other button and they sound nothing. Listen and Manual Touch keep the hint as now. Jest tests: apps/trainer/__tests__/settingsStore.test.ts reads each value back and an unknown one as 'all'; apps/trainer/__tests__/touches.test.ts a silenced button in each mode; apps/trainer/__tests__/index.test.tsx each setting's marks at a next note in the key and at one outside it, a dimmed button sounding in In the key and silent in Next note only, and nothing marked in All.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/player/touches.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/touches.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/touches.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Octave setting</td><td><p>The octave's setting, one of three, kept in apps/trainer/src/settings/settingsStore.ts as touchOctave ('automatic', 'hinted' the default, 'manual'), a value not understood read as 'hinted', listed in that order as Automatic, Hinted, By hand. In apps/trainer/src/player/touches.ts the octave may be given from outside: in Strike a button sounds in the octave given, and a string's touch changes nothing and is reported refused; in Pluck and Strum the strum line's touch plucks in the octave given, sideless, locking nothing. In apps/trainer/src/app/index.tsx, in Your turn the next note is nextNote's at the playhead and elsewhere the hint's note. Automatic in Strike sets the octave from the next note, draws the set string set and the next note's string ringed, and a string touched of another octave is outlined in red with a toast saying the octave is automatic, so the strings are off; Automatic in Pluck and Strum draws the strum line. Hinted rings the next note's string when its octave is not the one set. By hand is as now. Jest tests: apps/trainer/__tests__/settingsStore.test.ts Hinted by default and an unknown value read as Hinted; apps/trainer/__tests__/touches.test.ts the octave given in each mode and a refused string; apps/trainer/__tests__/index.test.tsx each setting across a run over B and C, in Automatic a button sounding the next note's octave with no string touched and a string touched outlined in red, changing nothing and bringing the toast, and in Pluck's Automatic a touch at either end of the line plucking in the next note's octave with the grey numbers drawn.</p></td><td><span class="mono">apps/trainer/src/settings/settingsStore.ts</span><br><span class="mono">apps/trainer/src/player/touches.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/settingsStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/touches.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/settingsStore.test.ts __tests__/touches.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:12:43]</span> <span class="muted">run-started</span> session=091 mode=pull</div>
+<div class="line"><span class="at">[21:12:43]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:14:17]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:14:17]</span> <span class="muted">answer-taken</span> steps=4</div>
+<div class="line"><span class="at">[21:14:17]</span> <span class="muted">plan-accepted</span> steps=[&quot;core-assist&quot;,&quot;core-marks&quot;,&quot;buttons-setting&quot;,&quot;octave-setting&quot;]</div>
+<div class="line"><span class="at">[21:14:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:14:17]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=core-assist</div>
+<div class="line"><span class="at">[21:15:06]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:15:06]</span> <span class="muted">answer-taken</span> seq=2 step=core-assist status=done notes=assist.ts: nextNote (nearest start, ties to the later, rests and tie continuations skipped) and scalePitchClasses (major and natural minor), exported; 10 tests</div>
+<div class="line"><span class="at">[21:15:07]</span> <span class="muted">check-started</span> step=core-assist argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:15:09]</span> <span class="muted">check-ended</span> step=core-assist argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[21:15:09]</span> <span class="muted">check-started</span> step=core-assist argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/assist.test.ts&quot;]</div>
+<div class="line"><span class="at">[21:15:09]</span> <span class="muted">check-ended</span> step=core-assist argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/assist.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:15:09]</span> <span class="muted">report-accepted</span> seq=2 step=core-assist files=[&quot;packages/core/src/instruments/assist.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/instruments/assist.test.ts&quot;] notes=assist.ts: nextNote (nearest start, ties to the later, rests and tie continuations skipped) and scalePitchClasses (major and natural minor), exported; 10 tests</div>
+<div class="line"><span class="at">[21:15:09]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=core-marks</div>
+<div class="line"><span class="at">[21:16:41]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:16:41]</span> <span class="muted">answer-taken</span> seq=3 step=core-marks status=done notes=pitchOctMarks takes ringedString (a string ringed alone) and refused (red outline); pitchOctLayout's strumLine option gives one sideless cell across the row with each octave behind it, drawn grey by pitchOctSvg; 5 tests</div>
+<div class="line"><span class="at">[21:16:41]</span> <span class="muted">check-started</span> step=core-marks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:16:43]</span> <span class="muted">check-ended</span> step=core-marks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;packages/core&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[21:16:43]</span> <span class="muted">check-started</span> step=core-marks argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;]</div>
+<div class="line"><span class="at">[21:16:44]</span> <span class="muted">check-ended</span> step=core-marks argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;--test-timeout=300000&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:16:44]</span> <span class="muted">report-accepted</span> seq=3 step=core-marks files=[&quot;packages/core/src/instruments/touch.ts&quot;,&quot;packages/core/test/instruments/touch.test.ts&quot;] notes=pitchOctMarks takes ringedString (a string ringed alone) and refused (red outline); pitchOctLayout's strumLine option gives one sideless cell across the row with each octave behind it, drawn grey by pitchOctSvg; 5 tests</div>
+<div class="line"><span class="at">[21:16:44]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=buttons-setting</div>
+<div class="line"><span class="at">[21:22:49]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:22:49]</span> <span class="muted">answer-taken</span> seq=4 step=buttons-setting status=done notes=touchButtons (all|key|marked|only) kept and listed as Buttons: ...; Your turn's next note from nextNote at the playhead dims, rings or silences buttons; touches take a silent predicate asked per touch; Listen and Manual Touch unchanged</div>
+<div class="line"><span class="at">[21:22:50]</span> <span class="muted">check-started</span> step=buttons-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:22:53]</span> <span class="muted">check-ended</span> step=buttons-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:22:53]</span> <span class="muted">check-started</span> step=buttons-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/touches.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:25:52]</span> <span class="muted">check-ended</span> step=buttons-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/touches.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=179</div>
+<div class="line"><span class="at">[21:25:52]</span> <span class="muted">report-accepted</span> seq=4 step=buttons-setting files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/player/touches.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/touches.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=touchButtons (all|key|marked|only) kept and listed as Buttons: ...; Your turn's next note from nextNote at the playhead dims, rings or silences buttons; touches take a silent predicate asked per touch; Listen and Manual Touch unchanged</div>
+<div class="line"><span class="at">[21:25:52]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=octave-setting</div>
+<div class="line"><span class="at">[21:32:04]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:32:04]</span> <span class="muted">answer-taken</span> seq=5 step=octave-setting status=done notes=touchOctave (automatic|hinted default|manual) listed as Octave: ...; touches take a given octave and report refused strings; Automatic sets/rings the next note's octave, red outline and toast on another string, strum line in Pluck/Strum; Hinted rings the next note's string off the set octave in Your turn</div>
+<div class="line"><span class="at">[21:32:04]</span> <span class="muted">check-started</span> step=octave-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[21:32:07]</span> <span class="muted">check-ended</span> step=octave-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[21:32:07]</span> <span class="muted">check-started</span> step=octave-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/touches.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[21:35:07]</span> <span class="muted">check-ended</span> step=octave-setting argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/settingsStore.test.ts&quot;,&quot;__tests__/touches.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=180</div>
+<div class="line"><span class="at">[21:35:07]</span> <span class="muted">report-accepted</span> seq=5 step=octave-setting files=[&quot;apps/trainer/src/settings/settingsStore.ts&quot;,&quot;apps/trainer/src/player/touches.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/settingsStore.test.ts&quot;,&quot;apps/trainer/__tests__/touches.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=touchOctave (automatic|hinted default|manual) listed as Octave: ...; touches take a given octave and report refused strings; Automatic sets/rings the next note's octave, red outline and toast on another string, strum line in Pluck/Strum; Hinted rings the next note's string off the set octave in Your turn</div>
+<div class="line"><span class="at">[21:35:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:35:07]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:35:07]</span> <span class="muted">job-started</span> name=verification pid=46072 log=.dabbler/runs/s91/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:37:03]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:37:03]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:37:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:37:03]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[21:37:03]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=35388 log=.dabbler/runs/s91/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:37:05]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[21:37:05]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[21:37:06]</span> <span class="muted">job-started</span> name=run of record: app-check pid=29328 log=.dabbler/runs/s91/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:40:04]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[21:40:04]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[21:40:04]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=47888 log=.dabbler/runs/s91/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:43:08]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[21:43:08]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[21:43:08]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=12452 log=.dabbler/runs/s91/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[21:43:11]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[21:43:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:43:12]</span> <span class="muted">committing</span> subject=Session 91: Assistance on the PitchOct (V11 S6)</div>
+<div class="line"><span class="at">[21:43:13]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:43:16]</span> <span class="muted">landed</span> commit=efdc062ef176a8ba785d3cea3f1238ff6a3dd761</div>
+<div class="line"><span class="at">[21:43:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:43:16]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:43:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:43:16]</span> <span class="muted">job-started</span> name=close pid=43380 log=.dabbler/runs/s91/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:43:23]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:43:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:43:23]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>5 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/__tests__/index.test.tsx`, the `Next note marked` test verifies that the next note's button is ringed and no buttons are dimmed, but does not fire a touch on a non-next button to assert at the screen level that every button still sounds in `'marked'` mode.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Precondition:** `PracticeScreen` rendered in portrait under `instrument: 'touch'`, `touchButtons: 'marked'`, in `Your turn` on `CHROMATIC_QUARTERS` stopped at beat 0 (next note C4, pitch class `0`).</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Input:** `await fingerDown(1, '1')` (touching C#, a button other than the ringed next note).</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Expectation:** `expect(held()).toEqual([heldNote('piano', 61)])` (passes with current code since `assist.current.silent` is empty unless `buttonsAid === 'only'`, pinning the requirement against regressions).</td><td>not answered</td></tr>
+<tr><td>4</td><td><strong>minor</strong></td><td>**Nit:** In `apps/trainer/src/app/index.tsx`, `refused` is cleared only by the `TOAST_MS` (2000ms) timeout. If a learner touches a string of another octave in Strike's `Automatic` mode and then switches `touchOctave` to `Hinted`/`By hand` or `touchMode` to `Pluck`/`Strum` within those 2 seconds, the toast and red outline persist until the timer fires.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>353</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>178s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>183s</td><td>1523</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>11</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
