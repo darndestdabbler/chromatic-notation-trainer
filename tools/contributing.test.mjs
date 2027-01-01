@@ -35,6 +35,12 @@ test('the workflow runs on every pull request and every push to main', () => {
   assert.match(read(WORKFLOW), /^on:\n  pull_request:\n  push:\n    branches: \[main\]\n\n/m);
 });
 
+test('the workflow runs on a named Ubuntu release, never ubuntu-latest', () => {
+  const runners = [...read(WORKFLOW).matchAll(/^ *runs-on: (.+)$/gm)].map((m) => m[1]);
+  assert.ok(runners.length > 0);
+  for (const runner of runners) assert.match(runner, /^ubuntu-\d\d\.\d\d$/);
+});
+
 test('the workflow checks the Configurator out at the release the packs are built from', () => {
   assert.ok(read(WORKFLOW).includes(`repository: darndestdabbler/chromatic-notation-configurator\n          ref: ${REF}\n`));
 });
