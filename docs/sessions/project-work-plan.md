@@ -163,7 +163,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 149 | The clef whole on a song's tape (from the operator's consultation) | no | 2027-01-01 |
 | 150 | Oval-4-48's 45° heads, and a song from the window's left edge (from the operator's consultation) | no | 2027-01-01 |
 | 151 | The changelog and version 1.1.0 (from the operator's consultation) | no | 2027-01-01 |
-| 152 | Release 1.1.0 (release: 1.1.0) | — | not declared |
+| 152 | Release 1.1.0 (release: 1.1.0) | yes | 2027-01-01 |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1205,3 +1205,9 @@ Build the nine reference packs and the core's fixtures from Configurator 1.7.2, 
 **Releasable: no.**
 
 Ready the repository for release 1.1.0, without releasing it. CHANGELOG.md gains a dated 1.1.0 entry saying what is new since 1.0.0 (the three commands, the schemas, a notation opened from a file, the two guide pages and the community files, Touch put right in a browser, the ovals first with the stem at the side, Oval-4-48 on the 45-degree head, a song's tape from the window's left edge with its clef whole) and what is still not there (chords, the store builds). Every file that carries the version says 1.1.0. The fifteen store screenshots in docs/images/store/ are replaced by those taken from session 150's web build, each looked at; the icon and the feature graphic stay. The release archive is rehearsed and its list read. No feature work.
+
+### Session 152 — Release 1.1.0 (release: 1.1.0)
+
+**Releasable: yes.**
+
+Release 1.1.0: the framework packs and publishes what is on the trunk.
