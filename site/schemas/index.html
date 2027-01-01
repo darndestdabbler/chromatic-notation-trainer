@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Schemas · Chromatic Notation Trainer</title>
+  <style>
+    :root { --bg: #fbfaf7; --text: #1f1d1a; --accent: #2f5f8a; --rule: #e2ddd4; --shade: #e7eef5; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #16181b; --text: #ebe8e3; --accent: #8fbbe3; --rule: #33363b; --shade: #22303d; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    nav, main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 0; }
+    main { padding-bottom: 3rem; overflow-wrap: break-word; }
+    h1 { margin: 0 0 0.75rem; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.15; }
+    h2 { margin: 2.5rem 0 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); line-height: 1.25; }
+    p { margin: 0 0 1rem; }
+    a { color: var(--accent); }
+    code { padding: 0.1em 0.3em; border-radius: 0.25rem; background: var(--shade); font-size: 0.9em; }
+    pre { padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--shade); overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; }
+  </style>
+</head>
+<body>
+  <nav><a href="../">Chromatic Notation Trainer</a></nav>
+  <main>
+    <h1>Schemas</h1>
+    <p>What the trainer's two kinds of file may hold, for a program or an AI to read. The commands below run in a clone of the
+      <a href="https://github.com/darndestdabbler/chromatic-notation-trainer">trainer's repository</a>, after <code>npm install</code>.</p>
+
+    <h2>Notation packs</h2>
+    <p><a href="pack-manifest-1.schema.json">pack-manifest-1.schema.json</a> is the JSON Schema (2020-12) of a pack's <code>manifest.json</code>.
+      The config beside the manifest is the Configurator's, and has
+      <a href="https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json">the Configurator's own schema</a>.</p>
+    <p>To make a pack of the Configurator's two files, and to check one:</p>
+    <pre><code>npm run make-pack -- config.json export.ly --out my-pack
+npm run check-pack -- my-pack</code></pre>
+    <p>The guide has <a href="../guide/packs.html#making-a-notation-of-your-own">the steps in full</a>.</p>
+
+    <h2>Programs</h2>
+    <p>A program of series is ABC text, so it has no JSON Schema.
+      <a href="program-format-1.json">program-format-1.json</a> is a summary of the format, version 1: each line and symbol the trainer reads,
+      and each it refuses with what to write instead. The same is written out for people in
+      <a href="../guide/program-files.html">the guide</a>.</p>
+    <p>To check a program:</p>
+    <pre><code>npm run check-program -- my-program.abc</code></pre>
+  </main>
+</body>
+</html>
