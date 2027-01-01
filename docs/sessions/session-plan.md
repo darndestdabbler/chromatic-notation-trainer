@@ -4901,10 +4901,11 @@ that checks it).
 
 ### Session 145: Contributing, CI, and a word for a visiting AI (from the operator's consultation)
 
-Nothing tells a person how to contribute, that Dabbler is not needed to
-do so, or that the code may be cloned and taken elsewhere; no test runs
-on a pull request; and a visitor's AI that opens the repository reads
-`AGENTS.md` and takes itself for the orchestrator. No release.
+Nothing tells a person how to contribute, how the maintainer would have
+the work done, or that the code may be cloned and taken elsewhere; no
+test runs on a pull request; and a visitor's AI that opens the
+repository reads `AGENTS.md` and takes itself for the orchestrator. No
+release.
 
 **Before it starts**, the operator: turns GitHub Discussions on for the
 repository (Issues are on); gives the address the Code of Conduct names
@@ -4912,33 +4913,69 @@ for reports; and confirms or changes the rule for outside pull requests
 proposed in step 2.
 
 1. Register.
-2. **`CONTRIBUTING.md`.** How to set up (`npm ci`, Chromium once for the
-   UAT), run each suite and what each needs (the Configurator's and the
-   engine's checkouts for `packs-build` and `core-oracle`), and add a
-   test beside the file it tests. That the licence is CC0 1.0, with the
-   sound banks under their own, so a contribution is given to the public
-   domain and anyone may clone the code and build something else from
-   it, with no permission asked. That Dabbler, `AGENTS.md`,
-   `dabbler.yaml`, `docs/sessions/` and `docs/transcripts/` are the
-   maintainer's own way of working with AI and are needed by no
-   contributor. **Proposed rule for a pull request from outside:** it is
-   opened against `main`, CI runs `core-unit`, `app-check` and
-   `tools-unit`, the maintainer runs the others, reviews it and merges
-   it between sessions, and a change too large to review in one reading
-   is asked for in parts. Where to ask a question (Discussions) and
-   report a fault (Issues). What is wanted most, from the README's *The
-   work ahead*: chords, instruments, notations as packs, programs for
-   `site/programs/`. A short map of the source: the core, the app, the
-   packs, the tools, the site.
+2. **`CONTRIBUTING.md`, modelled on the toolkit's.** The model is
+   `CONTRIBUTING.md` in `inkscape-music-glyph-toolkit`: the same
+   sections in the same order, under the same headings, with a list of
+   them at the top, and its wording kept wherever it fits this
+   repository. The step reads that file first, and a difference from it
+   is one this repository needs.
+   - **Where to ask, and where to report.** A question or help getting
+     started in Discussions, a fault or an idea in Issues (a fault says
+     the device, the browser or the build, the pack, and what
+     happened), a security fault privately as `SECURITY.md` says, and
+     the Code of Conduct.
+   - **The licence: CC0 1.0.** A contribution is given to the public
+     domain, and anyone may clone the code and build something else
+     from it, with no permission asked and a fork owed nothing back.
+     The sound banks are under their own licences, which is unaffected.
+   - **Setting up.** `npm ci`, Chromium once for the UAT, and what each
+     suite needs beyond that (the Configurator's and the engine's
+     checkouts for `packs-build` and `core-oracle`). A short map of the
+     source: the core, the app, the packs, the tools, the site.
+   - **Running the tests.** A table of the suites in `dabbler.yaml`,
+     each with what it covers and its command, and which of them CI
+     runs.
+   - **Adding a test.** A file's tests are in the file named after it,
+     beside it; a new function gets a test there, a changed one has its
+     tests updated, a removed one takes its tests with it; a new suite
+     goes in `dabbler.yaml` and, where CI can run it, in the workflow.
+   - **How the maintainer would have the work done.** The maintainer
+     **strongly prefers** that a contributor work with
+     [dabbler-ai-orchestration](https://github.com/darndestdabbler/dabbler-ai-orchestration),
+     or with something equivalent, which means anything that ensures
+     three things: all work is cross-verified by another AI agent, one
+     that did not write it; all work is covered by automated tests; and
+     all work is sufficiently documented, for the person who uses the
+     trainer and for the next person who changes it. The repository is
+     already set up for it: `AGENTS.md`, `dabbler.yaml`,
+     `docs/sessions/` and `docs/transcripts/`. It is a strong
+     preference and not a condition, so a pull request made another way
+     is still read. The maintainer is happy to help any developer get
+     started with dabbler-ai-orchestration, and says to ask in
+     Discussions.
+   - **A pull request from outside.** **Proposed rule:** it is opened
+     against `main`, and the template asks how the change was
+     cross-verified, which tests cover it and what documents it; CI
+     runs `core-unit`, `app-check` and `tools-unit`, and a failing
+     suite is fixed in the pull request; the maintainer runs the
+     others, reviews it and merges it between sessions, never in the
+     middle of one; and a change too large to review in one reading is
+     asked for in parts. A change to what the trainer does says so in
+     `CHANGELOG.md` and in the README or the guide's page that
+     describes it. Then what is wanted most, from the README's *The
+     work ahead*: chords, instruments, notations as packs, programs for
+     `site/programs/`.
 3. **`CODE_OF_CONDUCT.md`**, the Contributor Covenant 2.1, with the
    operator's address for reports. **`SECURITY.md`**, short: the app
    keeps its data on the device, as the guide's privacy page says, and
    how to report a fault privately.
 4. **`.github/`**: issue forms for a fault (the device, the browser or
    the build, the pack, what happened), for an idea, and for a program
-   or a notation offered to the site; a pull request template; and a
-   workflow, apart from `pages.yml`, that runs `core-unit`, `app-check`
-   and `tools-unit` on every pull request and every push to `main`.
+   or a notation offered to the site; a pull request template with the
+   three questions step 2 names (how the change was cross-verified,
+   which tests cover it, what documents it); and a workflow, apart from
+   `pages.yml`, that runs `core-unit`, `app-check` and `tools-unit` on
+   every pull request and every push to `main`.
 5. **`AGENTS.md`, outside the managed fence**, and `CLAUDE.md`'s tail: a
    paragraph for an AI that was not started by Dabbler. It is not the
    orchestrator; to write a program or a pack it reads
@@ -4952,7 +4989,10 @@ Non-goals: no code change; no oracle, pack build or UAT in CI, which
 need LilyPond, the companions' checkouts and a browser.
 
 Tests: a test in `tools-unit` compares the workflow's commands with
-`dabbler.yaml`'s and follows every link in the README and the new files.
+`dabbler.yaml`'s, follows every link in the README and the new files,
+and holds `CONTRIBUTING.md` to its seven headings, to every suite in
+`dabbler.yaml` being in its table, and to the three things the
+preference names.
 
 ### Session 146: The changelog and version 1.1.0 (from the operator's consultation)
 
