@@ -1,0 +1,58 @@
+% Keys: sharps, flats and naturals, and series in four keys.
+%
+% ^ before a note sharpens it, _ flattens it and = makes it natural. An
+% accidental holds for that note to the end of its bar, and a new bar starts
+% again from the key. K: gives the key, and its sharps or flats apply to
+% every note written without an accidental: K:G sharpens every F, K:F
+% flattens every B, and K:Am is A minor.
+%%program-title Keys
+
+X:1
+T:Sharps, flats and naturals
+%%series bars
+M:4/4
+L:1/4
+K:C
+C ^C D _E | E F ^F G | ^G A _B B | c4 |]
+
+X:2
+T:An accidental carried through its bar
+%%series bars
+M:4/4
+L:1/4
+% In bar 1 the second F is sharp too; in bar 2 =F makes it natural again.
+K:C
+C ^F G F | ^F G =F E | D4 | C4 |]
+
+X:3
+T:In G major
+%%series bars
+M:4/4
+L:1/4
+K:G
+G A B c | d e f g | g f e d | c B A G |]
+
+X:4
+T:In F major
+%%series bars
+M:4/4
+L:1/4
+K:F
+F G A B | c d e f | f e d c | B A G F |]
+
+X:5
+T:In B flat major
+%%series bars
+M:4/4
+L:1/4
+K:Bb
+B, C D E | F G A B | B A G F | E D C B, |]
+
+X:6
+T:In A minor
+%%series bars
+M:4/4
+L:1/4
+% The raised seventh, ^G, lasts to the end of bar 2: in bar 3 G is natural again.
+K:Am
+A, B, C D | E F ^G A | A G F E | D C B, A, |]
