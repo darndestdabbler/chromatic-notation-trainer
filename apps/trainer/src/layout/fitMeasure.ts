@@ -28,7 +28,7 @@ export const TWO_BAR_SHARE = 0.85;
 /**
  * A bar of four quarters, the room either side of it but not the clef and key
  * signature before it, in semitones (a drawing's unit): series 4's bar laid
- * out on one line in Kite 4-369 (62), the pack the app starts on. The staff's
+ * out on one line in Kite 4-369 (62), the pack the app started on until session 148. The staff's
  * scale is set so it spans STAFF_SHARE of the column's inner width. Since
  * session 133 some of the nine bundled notations' heads are wider (their bar
  * is 46 in Para-3-3579 to 92.01 in Oval-4-48): their notes are set closer to

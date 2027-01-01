@@ -95,16 +95,19 @@ jest.mock('../src/audio/audioApiPort', () => ({
 }));
 /** Leaves the practice screen for another, as opening one over it does: the cleanup of its focus effect. */
 let mockBlur: (() => void) | undefined;
+/** Comes back to the practice screen from another opened over it: its focus effect run again. */
+let mockFocus: () => void;
 /** The practice screen's parameters: a tapped program's link, which a test sets (session 130). */
 let mockParams: { program?: string } = {};
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), setParams: jest.fn() },
   useLocalSearchParams: () => mockParams,
-  // The screen is focused while mounted; a test blurs it through mockBlur.
+  // The screen is focused while mounted; a test blurs it through mockBlur, and focuses it again through mockFocus.
   useFocusEffect: (effect: () => (() => void) | undefined) =>
     require('react').useEffect(() => {
-      mockBlur = effect();
-      return mockBlur;
+      mockFocus = () => void (mockBlur = effect());
+      mockFocus();
+      return () => mockBlur?.();
     }, [effect]),
 }));
 // The platform's picker, which a test sets to give a file (session 130).
@@ -115,6 +118,8 @@ jest.mock('react-native-svg', () => ({
     require('react').createElement('SvgXml', props),
 }));
 
+/** The bundled Kite 4-369 pack. */
+const KITE = BUNDLED_PACKS.find((p) => p.manifest.id === 'kite-4-369')!;
 /** The practice screen's colour, which fills a hollow head. */
 const SURFACE = '#f2f2f2';
 
@@ -293,7 +298,7 @@ test('the screen, drawn with no native header, keeps clear of the status bar, a 
   for (const edge of ['top', 'left', 'right', 'bottom']) expect(root.props.edges[edge]).toBe('additive');
 });
 
-test('the first bar is four Kite 4-369 heads, none lit before play', async () => {
+test('the first bar is four Oval-4-369 heads, none lit before play', async () => {
   await renderPractice();
   const first = measure();
   expect(first.heads).toHaveLength(4);
@@ -317,7 +322,7 @@ test("the series' dropdown shows its short title, its bars its value, following 
   expect(place()).toMatch(/^Series 12 · bar 1 of /);
 });
 
-/** The units the pack's clef and key signature take before a phrase's first bar: Kite 4-369's unless named. */
+/** The units the pack's clef and key signature take before a phrase's first bar: Oval-4-369's unless named. */
 const signatureRoom = (phrase: Phrase, notation = BUNDLED_PACK.notation) =>
   phraseScene(notation, phrase, Infinity, 1, { signature: true }).lines[0].width -
   phraseScene(notation, phrase, Infinity).lines[0].width;
@@ -1401,6 +1406,36 @@ test('Notation pack in General opens the pack screen, closing the popup as it go
   expect(screen.queryByTestId('popup')).toBeNull();
 });
 
+test.each([
+  ['General', 'Notation pack'],
+  ['Series', 'Open or load…'],
+])("Back from the pack screen opens the popup again on the tab it was left from, %s, by %s, once, with nothing playing", async (tab, way) => {
+  const [oval4, oval3] = BUNDLED_PACKS;
+  await act(() => settings.update({ stems: { [oval4.manifest.id]: 'middle' } }));
+  await renderAlaCarte();
+  await press('Settings');
+  await showTab(tab);
+  await press(way);
+  expect(router.push).toHaveBeenLastCalledWith('/pack');
+  await act(async () => mockBlur!());
+  expect(screen.queryByTestId('popup')).toBeNull();
+  await act(() => packs.choose(oval3));
+  play.mockClear();
+  await act(async () => mockFocus());
+  expect(tabs().shown).toBe(tab);
+  await advance(10_000);
+  expect(play).not.toHaveBeenCalled();
+  // The Stem switch is the pack's now in use, whose stem stands at the side.
+  await showTab('General');
+  expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: true });
+  // Closed, it stays closed when another screen is opened and left.
+  await press('Close');
+  await act(async () => mockBlur!());
+  await act(async () => mockFocus());
+  expect(screen.queryByTestId('popup')).toBeNull();
+  await act(() => packs.choose(oval4));
+});
+
 test('a place pressed on the Progress tab goes there, the popup staying open with it marked', async () => {
   await renderPractice();
   await press('Settings');
@@ -1560,7 +1595,7 @@ test('on a portrait window wider than the column the measure is no wider than th
   const { xml, width, height } = screen.getByTestId('measure').props as { xml: string; width: number; height: number };
   const [, , boxWidth, boxHeight] = xml.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
   expect(width).toBeGreaterThan(0);
-  // Held at 70% of the column's inner width (within a pixel: Kite 4-369's bar is BAR_SEMITONES to a hundredth), and
+  // Held at 70% of the column's inner width (within a pixel), and
   // the key signature's room on top of it.
   const room = signatureRoom(fixedExercise()) * (width / boxWidth);
   expect(width - room).toBeCloseTo(STAFF_SHARE * (COLUMN_PIXELS - 2 * 16), 0);
@@ -1671,13 +1706,13 @@ test('the colourblind-safe setting redraws the measure in the safe colours', asy
   await act(() => settings.update({ series: 8, group: 1 }));
   await renderPractice();
   const colours = () => new Set([...measure().xml.matchAll(/fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]));
-  // Series 8's bars climb through every pitch class: turn to one drawn in Kite 4-369's sky blue.
-  for (let i = 0; i < 12 && !colours().has('#50b4e9'); i++) await press('Next');
+  // Series 8's bars climb through every pitch class: turn to one drawn in Oval-4-369's sky blue and violet.
+  for (let i = 0; i < 12 && !['#50b4e9', '#725def'].every((c) => colours().has(c)); i++) await press('Next');
   const before = [...colours()];
-  expect(before).toContain('#50b4e9');
+  expect(before).toEqual(expect.arrayContaining(['#50b4e9', '#725def']));
   await act(() => settings.update({ colourblindSafe: true }));
-  // Kite 4-369's sky blue becomes Okabe-Ito's; its rose and black already are.
-  expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c))));
+  // Oval-4-369's sky blue and violet become Okabe-Ito's sky blue and blue; its puce and black already are its.
+  expect(colours()).toEqual(new Set(before.map((c) => (c === '#50b4e9' ? '#56b4e9' : c === '#725def' ? '#0072b2' : c))));
 });
 
 /** Each stem drawn in a score, its x. */
@@ -1685,13 +1720,13 @@ const stemXs = (testID: string) =>
   [...drawnSvg(testID)!.xml.matchAll(/<rect x="([-\d.]+)"[^>]*fill="#000000"/g)].map((m) => Number(m[1]));
 
 test("the Stem switch redraws the bars, the scale card and a song's tape at the chosen place, for the chosen pack alone, the place in the program kept", async () => {
-  const [kite, oval] = BUNDLED_PACKS;
-  /** Draws `testID` with the stems in the middle, then at the side: every stem moves by its anchor's offset. */
+  const [oval4, oval3] = BUNDLED_PACKS;
+  /** Draws `testID` with the stems in the middle, then at the side, where they start: every stem moves by its anchor's offset. */
   const redrawn = async (testID: string) => {
-    await act(() => settings.update({ stems: {} }));
+    await act(() => settings.update({ stems: { [oval4.manifest.id]: 'middle' } }));
     const middle = stemXs(testID);
     expect(middle.length).toBeGreaterThan(0);
-    await act(() => settings.update({ stems: { [kite.manifest.id]: 'side' } }));
+    await act(() => settings.update({ stems: {} }));
     const side = stemXs(testID);
     expect(side).toHaveLength(middle.length);
     side.forEach((x, i) => expect(Math.abs(x - middle[i])).toBeGreaterThan(1));
@@ -1708,15 +1743,18 @@ test("the Stem switch redraws the bars, the scale card and a song's tape at the 
   await press('Settings');
   await press('Stem: Middle');
   expect(stemXs('measure')).not.toEqual(side);
+  const middle = stemXs('measure');
   await press('Stem: Side');
   expect(stemXs('measure')).toEqual(side);
   expect(settings.get()).toMatchObject({ series: 7, group: 0 });
-  // Another pack stands at its own place.
-  await act(() => packs.choose(oval));
+  await press('Stem: Middle');
+  expect(stemXs('measure')).toEqual(middle);
+  // Another pack keeps its own place, the side.
+  await act(() => packs.choose(oval3));
   const ovals = stemXs('measure');
   await act(() => settings.update({ stems: {} }));
   expect(stemXs('measure')).toEqual(ovals);
-  await act(() => packs.choose(kite));
+  await act(() => packs.choose(oval4));
   await screen.unmount();
   await renderSong();
   await redrawn('tape-line');
@@ -1738,20 +1776,20 @@ test("a hollow head is filled with the colour of the screen it is drawn on, in t
   filled('tape-line');
 });
 
-test("the measure starts in Kite 4-369's heads, and choosing Oval-4-369 on the pack screen draws its ovals", async () => {
-  const [kite, oval4] = BUNDLED_PACKS;
-  const kitePaths = Object.values(kite.notation.shapes).map((s) => s.svgPath);
+test("the measure starts in Oval-4-369's heads, and choosing Kite 4-369 on the pack screen draws its kites", async () => {
+  const [oval4] = BUNDLED_PACKS;
+  const kitePaths = Object.values(KITE.notation.shapes).map((s) => s.svgPath);
   const ovalPaths = Object.values(oval4.notation.shapes).map((s) => s.svgPath);
   const paths = () => [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
   await renderPractice();
   expect(paths().length).toBeGreaterThan(0);
-  expect(paths().every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
+  expect(paths().every((d) => ovalPaths.some((k) => d.startsWith(k)))).toBe(true);
   await render(<PackScreen />);
-  await press('Use Oval-4-369');
+  await press('Use Kite 4-369');
   await renderPractice();
   expect(paths().length).toBeGreaterThan(0);
-  expect(paths().every((d) => ovalPaths.some((k) => d.startsWith(k)))).toBe(true);
-  await act(() => packs.choose(kite));
+  expect(paths().every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
+  await act(() => packs.choose(oval4));
 });
 
 const FOUR_EIGHTHS: ExerciseParams = {
@@ -1774,7 +1812,7 @@ test("a la carte the top line's dropdown reads its exercise, the chromatic seque
   expect(screen.queryByText(/^Series 1/)).toBeNull();
   // Before anything plays (session 125): the exercise in the Series tab's words, the sequence then the rhythm.
   expect(screen.getByTestId('series').props.children).toBe('Chromatic sequence · 4 beamed eighths');
-  expect(within(screen.getByTestId('top-line')).queryByText(/Kite 4-369/)).toBeNull();
+  expect(within(screen.getByTestId('top-line')).queryByText(/Oval-4-369/)).toBeNull();
   expect(button('Exercise: Chromatic sequence · 4 beamed eighths')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
   await press('Exercise: Chromatic sequence · 4 beamed eighths');
@@ -1844,30 +1882,30 @@ test('the note count steps from 1 to 8 and no further', async () => {
   expect(screen.getByText('= one 4/4 bar')).toBeTruthy();
 });
 
-test("choosing Oval-4-369 in the notation row draws the heads in its shapes; Open or load… opens the pack screen", async () => {
-  const [kite, oval4] = BUNDLED_PACKS;
+test("choosing Kite 4-369 in the notation row draws the heads in its shapes; Open or load… opens the pack screen", async () => {
+  const [oval4] = BUNDLED_PACKS;
   await renderAlaCarte();
   await press(/^Exercise: /);
-  expect(button('Kite 4-369').props.accessibilityState).toMatchObject({ selected: true });
-  await press('Oval-4-369');
-  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
-  const ovalPaths = Object.values(oval4.notation.shapes).map((s) => s.svgPath);
-  expect(paths.length).toBeGreaterThan(0);
-  expect(paths.every((d) => ovalPaths.some((k) => d.startsWith(k)))).toBe(true);
   expect(button('Oval-4-369').props.accessibilityState).toMatchObject({ selected: true });
+  await press('Kite 4-369');
+  const paths = [...measure().xml.matchAll(/<path d="([^"]+)"[^>]*transform="translate\(/g)].map((m) => m[1]);
+  const kitePaths = Object.values(KITE.notation.shapes).map((s) => s.svgPath);
+  expect(paths.length).toBeGreaterThan(0);
+  expect(paths.every((d) => kitePaths.some((k) => d.startsWith(k)))).toBe(true);
+  expect(button('Kite 4-369').props.accessibilityState).toMatchObject({ selected: true });
   await press('Open or load…');
   expect(router.push).toHaveBeenCalledWith('/pack');
-  await act(() => packs.choose(kite));
+  await act(() => packs.choose(oval4));
 });
 
 test("the learner's own packs follow the nine in the notation row, there to choose again until removed", async () => {
-  const [kite, oval4] = BUNDLED_PACKS;
+  const [oval4] = BUNDLED_PACKS;
   const config = { ...(oval4.config as object), meta: { notationLabel: 'Whole-tone ovals' } };
   await act(() => packs.openFiles([{ name: 'whole-tone-ovals.json', read: async () => JSON.stringify(config) }]));
   await renderAlaCarte();
   await press(/^Exercise: /);
   const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
-  const first = names.indexOf(kite.manifest.name);
+  const first = names.indexOf(oval4.manifest.name);
   expect(names.slice(first, first + 11)).toEqual([...BUNDLED_PACKS.map((p) => p.manifest.name), 'Whole-tone ovals', 'Open or load…']);
   expect(button('Whole-tone ovals').props.accessibilityState).toMatchObject({ selected: true });
   await press('Kite 4-369');
@@ -1876,7 +1914,7 @@ test("the learner's own packs follow the nine in the notation row, there to choo
   expect(packs.get().pack.file).toBe('whole-tone-ovals.json');
   await act(() => packs.remove(packs.get().pack));
   expect(screen.queryByRole('button', { name: 'Whole-tone ovals' })).toBeNull();
-  expect(button('Kite 4-369').props.accessibilityState).toMatchObject({ selected: true });
+  expect(button('Oval-4-369').props.accessibilityState).toMatchObject({ selected: true });
 });
 
 test('a la carte New gives another exercise of the same parameters', async () => {
@@ -2153,12 +2191,12 @@ test('on a short window, where the practice measure is drawn small, the scale ca
 
 test('a scale of eight is one bar on the narrowest card that holds it, to the pixel; on a card a pixel narrower, two', async () => {
   const before = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  // On the Kite staff the scale's one bar is 118 wide, its clef and key signature before it. A window this short is landscape (session
+  // In Oval-4-369 the scale's one bar is 125.09 wide, its clef and key signature before it. A window this short is landscape (session
   // 75): at 845/3 high the staff region, all the top bar (40 since session 116) and the strip leave since the rhythm
   // graph went (session 115), is 129 high, the tallest one-staff place's 43 semitones at 3 pixels, so a semitone is 3
   // pixels; in landscape the card fills the window (session 76), less 16 pixels either side.
   const height = 845 / 3;
-  const drawn = 3 * (118 + signatureRoom(fixedExercise()));
+  const drawn = 3 * (125.09 + signatureRoom(fixedExercise()));
   const narrowest = Math.ceil(drawn) + 2 * 16;
   for (const width of [narrowest, narrowest - 1]) expect(landscapeSemitonePixels(landscapeRegions({ width, height }).staff, 16)).toBeCloseTo(3);
   for (const [width, bars] of [
@@ -2281,7 +2319,7 @@ test('on the mandolin the program is in C major from C4 too, inside its range', 
   expect(midis(phrase)).toEqual(C_MAJOR.flatMap((midi) => [midi, midi]));
   const fingering = screen.getByTestId('fingering').props as { xml: string };
   expect(fingering.xml).toBe(fingeringSvg(mandolin, 60));
-  expect(measure().heads).toHaveLength(4); // two half notes, two Kite 4-369 heads each
+  expect(measure().heads).toHaveLength(4); // two half notes, two Oval-4-369 heads each
 });
 
 test("a la carte the sequence row offers each beginner key's scale and random notes; a choice is kept and draws that exercise", async () => {
@@ -2329,7 +2367,7 @@ test("the mandolin's sequence row offers G, D and A", async () => {
 
 /** Frère Jacques, the song after series 3. */
 const SONG = 'frere-jacques';
-/** The staff of the pack the screen starts on, Kite 4-369's: a song is placed with the most notes on it. */
+/** The staff of the pack the screen starts on, Oval-4-369's: a song is placed with the most notes on it. */
 const STAFF = staffSpan(BUNDLED_PACK.notation);
 /** A song as the screen plays it, whole: its melody in a key, on the piano unless given, on a pack's staff (the first pack's unless given). */
 const wholeSong = (id: string, key = 'C', instrument = piano, staff = STAFF, range?: PitchRange) => ({
@@ -2696,7 +2734,7 @@ test.each(
 test.each(['piano', 'touch'] as const)(
   'with Kite 4-369 on a portrait phone with the %s, the measure holds the continued lines below the staff, each across the heads that take it',
   async (instrument) => {
-    const kite = BUNDLED_PACK;
+    const kite = KITE;
     await onWindow(PORTRAIT, async () => {
       await act(() => packs.choose(kite));
       await act(() => settings.update({ instrument, series: 1, group: 0 }));
@@ -3071,7 +3109,7 @@ function onsets(bar: Note[]): number[] {
   });
 }
 
-/** The drawn measure's heads of each note of the one-bar phrase, in Kite 4-369 (the scene's heads in its order). */
+/** The drawn measure's heads of each note of the one-bar phrase, in Oval-4-369 (the scene's heads in its order). */
 function headsOfNote(drawn: ReturnType<typeof measure>, phrase: Phrase) {
   const scene = phraseScene(BUNDLED_PACK.notation, phrase, Infinity).lines[0].heads;
   expect(scene).toHaveLength(drawn.heads.length);
@@ -3377,7 +3415,7 @@ test('in portrait the chips are on one line under the top line, scrolling sidewa
 });
 
 // Since session 110, stopped and playing (docs/planning/mockups/presentation-mode.svg). Series 1's C4 takes the line
-// group below Kite 4-369's staff; with Touch in Pluck or Strum the instruction's line says how to pull until the first pull.
+// group below Oval-4-369's staff; with Touch in Pluck or Strum the instruction's line says how to pull until the first pull.
 // Since session 122 with each instrument of the list: the piano's keyboard, the mandolin's and the ukulele's
 // fretboards and the recorder's holes, the largest picture among them included.
 test.each([
@@ -4355,7 +4393,7 @@ test("on a 640 by 360 phone a song's tape keeps its two-bar spacing", async () =
     await act(() => settings.update({ series: 15, song: 'yankee-doodle', group: 0, songKey: 'C' }));
     await renderPractice();
     const { phrase } = wholeSong('yankee-doodle');
-    expect(drawnSvg('tape-line')!.xml).toBe(tapeOf(BUNDLED_PACK.notation, phrase, TWO_BAR_SPACING, { surface: SURFACE }).svg);
+    expect(drawnSvg('tape-line')!.xml).toBe(tapeOf(BUNDLED_PACK.notation, phrase, TWO_BAR_SPACING, { stemPlace: 'side', surface: SURFACE }).svg);
   });
 });
 
@@ -4611,7 +4649,7 @@ const notePlays = (state: PlayerState, span: PitchRange) =>
   );
 /** The plays the screen has made. */
 const notesPlayed = () => rounded(play.mock.calls);
-/** The heads a phrase's scene draws in Kite 4-369, every line's: what the score shows of its notes. */
+/** The heads a phrase's scene draws in Oval-4-369, every line's: what the score shows of its notes. */
 const sceneHeads = (phrase: Phrase) =>
   phraseScene(BUNDLED_PACK.notation, phrase, Infinity).lines.flatMap((l) => l.heads).length;
 /** Whether every MIDI number lies in F#3 to B5. */

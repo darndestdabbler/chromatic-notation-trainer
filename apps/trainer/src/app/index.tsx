@@ -303,6 +303,8 @@ function PracticeScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   /** The popup's tab: General at first, then the one last shown. */
   const [tab, setTab] = useState<Tab>('General');
+  /** Whether the pack screen was opened from the popup, so Back from it opens the popup again (session 148). */
+  const backToPopup = useRef(false);
   const [choosingInstrument, setChoosingInstrument] = useState(false);
   /** Whether the program's places are open, from the strip's place. */
   const [choosingPlace, setChoosingPlace] = useState(false);
@@ -620,8 +622,15 @@ function PracticeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [staff]);
 
-  // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds.
-  useFocusEffect(useCallback(() => () => dispatch({ type: 'pause' }), []));
+  // Another screen opened over this one leaves it mounted beneath: pause on leaving, which cancels the pass's sounds,
+  // and back from the pack screen opened from the settings popup, open the popup again on its tab.
+  useFocusEffect(
+    useCallback(() => {
+      if (backToPopup.current) setMenuOpen(true);
+      backToPopup.current = false;
+      return () => dispatch({ type: 'pause' });
+    }, []),
+  );
 
   // Follow the stored speed, click and lead-in when they change.
   useEffect(() => {
@@ -838,6 +847,11 @@ function PracticeScreen() {
     setChoosingInstrument(false);
     setChoosingPlace(false);
     setPlacesShown(false);
+  };
+  /** Closes the popup as the pack screen is opened from it, to be open again on the way back. */
+  const leaveForPacks = () => {
+    closeSheet();
+    backToPopup.current = true;
   };
   /** Opens the settings popup on the tab given, else on the one last shown. */
   const openSettings = (on?: Tab) =>
@@ -1310,11 +1324,11 @@ function PracticeScreen() {
   );
   const tabBody =
     tab === 'General' ? (
-      <GeneralGroups onLeave={closeSheet} />
+      <GeneralGroups onLeave={leaveForPacks} />
     ) : tab === 'Series' ? (
       <Groups>
         <PractiseGroup />
-        {alaCarte ? rowGroups(pack, own, stored.alaCarte, instrument.keys, closeSheet) : placeGroup}
+        {alaCarte ? rowGroups(pack, own, stored.alaCarte, instrument.keys, leaveForPacks) : placeGroup}
         <TeacherProgramGroup />
       </Groups>
     ) : tab === 'Progress' ? (

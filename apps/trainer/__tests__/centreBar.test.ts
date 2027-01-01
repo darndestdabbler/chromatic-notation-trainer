@@ -4,7 +4,7 @@ import { centreBar } from '../src/layout/centreBar';
 import { BUNDLED_PACKS } from '../src/pack/packStore';
 
 /** The bundled Kite pack. */
-const [kite] = BUNDLED_PACKS;
+const kite = BUNDLED_PACKS.find((p) => p.manifest.id === 'kite-4-369')!;
 
 /**
  * The first bar of the chromatic sequence (V3's series 1) on the Kite staff, a bar a line: four

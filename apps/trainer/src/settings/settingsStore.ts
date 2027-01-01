@@ -173,11 +173,11 @@ function readStems(value: unknown): Record<string, StemPlace> {
 }
 
 /**
- * Where a pack's stems stand (session 134): the place kept for it where it offers the choice, else its own; none where
- * its heads have no one place of their own.
+ * Where a pack's stems stand (session 134): where it offers the choice the place kept for it, or the side if none is
+ * (session 148); else its own, or none where its heads have no one place of their own.
  */
 export const stemPlaceOf = (s: Settings, { manifest, notation: { stems } }: Pack): StemPlace | undefined =>
-  (stems.choosable ? s.stems[manifest.id] : undefined) ?? stems.own ?? undefined;
+  stems.choosable ? (s.stems[manifest.id] ?? 'side') : (stems.own ?? undefined);
 
 export interface Settings {
   /** Whether the practice screen follows the training program or the learner's own parameters. */

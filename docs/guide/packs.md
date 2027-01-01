@@ -8,10 +8,12 @@ one you choose.
 To choose, open the settings, and at the foot of the *General* tab tap
 **Notation pack**.
 
-![The Notation pack page: the current pack, the nine bundled packs, a notation opened from a file under Your packs, the Open a file button, and a field for a pack's URL](images/packs.png)
+![The Notation pack page: the current pack, the nine bundled packs, a notation opened from a file under Your packs, blue because it is in use, the Open a file button, and a field for a pack's URL](images/packs.png)
 
-Under **Bundled packs**, tap the one you want: *Use Oval-4-369*, say. The
-arrow at the top takes you back.
+Under **Bundled packs**, tap the one you want: *Use Oval-3-369*, say. The pack
+in use is blue. The arrow at the top takes you back to the settings, where you
+can set the pack's [**Stem**](settings.md#general): it starts at the *Side* of
+the head, and can stand at the *Middle*.
 
 ## The nine packs
 
@@ -26,13 +28,13 @@ at 3, 5, 7 and 9, and *48* at 4 and 8, the staff of the notation called Clairnot
 
 | Pack | How it looks | What to know |
 | --- | --- | --- |
-| **Kite 4-369** | ![Kite 4-369](images/pack-kite-4-369.png) | The one the trainer starts with. Three colours, solid and hollow by turns; the kites point up and down. |
-| **Oval-4-369** | ![Oval-4-369](images/pack-oval-4-369.png) | Large, round heads on the same staff. |
+| **Oval-4-369** | ![Oval-4-369](images/pack-oval-4-369.png) | The one the trainer starts with. Large, round heads. |
 | **Oval-3-369** | ![Oval-3-369](images/pack-oval-3-369.png) | The same with smaller heads. |
 | **Oval-2-3579** | ![Oval-2-3579](images/pack-oval-2-3579.png) | The smallest heads, on a staff with more lines. |
 | **Oval-3-3579** | ![Oval-3-3579](images/pack-oval-3-3579.png) | Larger heads on that staff. |
 | **Oval-3-48** | ![Oval-3-48](images/pack-oval-3-48.png) | The staff with the fewest lines. |
 | **Oval-4-48** | ![Oval-4-48](images/pack-oval-4-48.png) | The same with larger heads. |
+| **Kite 4-369** | ![Kite 4-369](images/pack-kite-4-369.png) | On the same staff as Oval-4-369. Three colours, solid and hollow by turns; the kites point up and down. |
 | **Heart-4-369** | ![Heart-4-369](images/pack-heart-4-369.png) | Hearts: solid, or with one half hollow. |
 | **Para-3-3579** | ![Para-3-3579](images/pack-para-3-3579.png) | Parallelograms, on the staff with more lines. |
 
@@ -60,7 +62,7 @@ have changed the design and saved it again, open the new file: under the same
 name, it takes the old one's place.
 
 **Remove**, beside a pack of yours, takes it off the list. Your file is not
-touched, and if that pack was in use, Kite 4-369 takes its place.
+touched, and if that pack was in use, Oval-4-369 takes its place.
 
 If a file cannot be opened, the page says why, and the pack you had stays.
 

@@ -27,13 +27,13 @@ const SITE = 'https://notationtrainer.darndestdabbler.org/packs/';
 
 /** The packs the pack screen offers: the nine on the trainer's site, and the one tools/serve-packs.mjs serves. */
 export const PACK_URLS = [
-  { name: 'Kite 4-369', url: `${SITE}kite-4-369/` },
   { name: 'Oval-4-369', url: `${SITE}oval-4-369/` },
   { name: 'Oval-3-369', url: `${SITE}oval-3-369/` },
   { name: 'Oval-2-3579', url: `${SITE}oval-2-3579/` },
   { name: 'Oval-3-3579', url: `${SITE}oval-3-3579/` },
   { name: 'Oval-3-48', url: `${SITE}oval-3-48/` },
   { name: 'Oval-4-48', url: `${SITE}oval-4-48/` },
+  { name: 'Kite 4-369', url: `${SITE}kite-4-369/` },
   { name: 'Heart-4-369', url: `${SITE}heart-4-369/` },
   { name: 'Para-3-3579', url: `${SITE}para-3-3579/` },
   { name: 'Local Kite', url: 'http://localhost:8080/kite-4-369/' },
@@ -48,18 +48,18 @@ const bundled = (url: string, manifest: unknown, config: unknown): Pack => ({
 
 /** The packs bundled with the app, to choose between with no network: the nine on the trainer's site, in their order. */
 export const BUNDLED_PACKS: readonly Pack[] = [
-  bundled(PACK_URLS[0].url, kiteManifest, kiteConfig),
-  bundled(PACK_URLS[1].url, oval4369Manifest, oval4369Config),
-  bundled(PACK_URLS[2].url, oval3369Manifest, oval3369Config),
-  bundled(PACK_URLS[3].url, oval23579Manifest, oval23579Config),
-  bundled(PACK_URLS[4].url, oval33579Manifest, oval33579Config),
-  bundled(PACK_URLS[5].url, oval348Manifest, oval348Config),
-  bundled(PACK_URLS[6].url, oval448Manifest, oval448Config),
+  bundled(PACK_URLS[0].url, oval4369Manifest, oval4369Config),
+  bundled(PACK_URLS[1].url, oval3369Manifest, oval3369Config),
+  bundled(PACK_URLS[2].url, oval23579Manifest, oval23579Config),
+  bundled(PACK_URLS[3].url, oval33579Manifest, oval33579Config),
+  bundled(PACK_URLS[4].url, oval348Manifest, oval348Config),
+  bundled(PACK_URLS[5].url, oval448Manifest, oval448Config),
+  bundled(PACK_URLS[6].url, kiteManifest, kiteConfig),
   bundled(PACK_URLS[7].url, heart4369Manifest, heart4369Config),
   bundled(PACK_URLS[8].url, para33579Manifest, para33579Config),
 ];
 
-/** The bundled Kite 4-369 pack, current until another is loaded, chosen or restored. */
+/** The bundled Oval-4-369 pack, current until another is loaded, chosen or restored. */
 export const BUNDLED_PACK = BUNDLED_PACKS[0];
 
 export interface PackState {
@@ -119,7 +119,7 @@ function readPack(text: string | null): Pack | undefined {
   if (!text) return undefined;
   try {
     const entry = JSON.parse(text);
-    if (entry.manifest?.id === '45deg-369') return BUNDLED_PACKS[1];
+    if (entry.manifest?.id === '45deg-369') return BUNDLED_PACKS.find((p) => p.manifest.id === 'oval-4-369');
     return reread(entry);
   } catch {
     return undefined;
@@ -129,7 +129,7 @@ function readPack(text: string | null): Pack | undefined {
 /**
  * The current pack and the learner's own ones, kept in `storage`. A pack is
  * loaded through `load`, opened from the files `pick` gives, or chosen from
- * those in hand: the bundled Kite 4-369 pack is current until `restore` reads
+ * those in hand: the bundled Oval-4-369 pack is current until `restore` reads
  * a kept one. A URL that fails to load, or a file that is refused, leaves the
  * last good pack current and holds the core's error.
  */
@@ -255,7 +255,7 @@ export function packStore(
       loads++;
       await use(pack);
     },
-    /** Takes one of the learner's own packs off the device; if it was current, the bundled Kite 4-369 is. */
+    /** Takes one of the learner's own packs off the device; if it was current, the bundled Oval-4-369 is. */
     async remove({ url }: Pack) {
       loads++;
       const own = edited((list) => list.filter((p) => p.url !== url));

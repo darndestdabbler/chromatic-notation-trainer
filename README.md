@@ -38,8 +38,8 @@ does not do yet.
 - **Touch**: an instrument on the screen, thirty hexagons laid out as the
   notes climb the staff, to strike, pluck or strum. The music can wait for
   the student on every note.
-- **Nine notations**: Kite 4-369, Oval-4-369, Oval-3-369, Oval-2-3579,
-  Oval-3-3579, Oval-3-48, Oval-4-48, Heart-4-369 and Para-3-3579. Another can
+- **Nine notations**: Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579,
+  Oval-3-48, Oval-4-48, Kite 4-369, Heart-4-369 and Para-3-3579. Another can
   be opened from a file, as the
   [Configurator](https://configurator.darndestdabbler.org/) saves it, or
   loaded from its web address, and

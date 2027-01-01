@@ -14,7 +14,7 @@ const read = (dir, id, name) => lf(readFileSync(join(dir, id, name), "utf8"));
 test("nine notations are built, in the operator's order", () => {
   assert.deepEqual(
     NOTATIONS.map((n) => n.name),
-    ["Kite 4-369", "Oval-4-369", "Oval-3-369", "Oval-2-3579", "Oval-3-3579", "Oval-3-48", "Oval-4-48", "Heart-4-369", "Para-3-3579"],
+    ["Oval-4-369", "Oval-3-369", "Oval-2-3579", "Oval-3-3579", "Oval-3-48", "Oval-4-48", "Kite 4-369", "Heart-4-369", "Para-3-3579"],
   );
   assert.deepEqual(readdirSync(BUILT).sort(), NOTATIONS.map((n) => n.id).sort());
 });

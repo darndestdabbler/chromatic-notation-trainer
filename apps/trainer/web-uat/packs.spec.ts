@@ -18,7 +18,16 @@ const drawing = (page: Page) =>
 async function openPacks(page: Page) {
   await openSettings(page, 'General');
   await page.getByRole('button', { name: 'Notation pack' }).click();
-  await expect(page.getByText('Current pack: Kite 4-369')).toBeVisible();
+  await expect(page.getByText('Current pack: Oval-4-369')).toBeVisible();
+}
+
+/** Back from the pack screen to the settings popup it was opened from, and out of that to the practice screen. */
+async function backToBars(page: Page) {
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'Notation pack' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByTestId('popup')).toHaveCount(0);
+  await expect(page.getByTestId('measure')).toBeVisible();
 }
 
 /** Chooses files in the picker Open a file brings up. */
@@ -28,21 +37,53 @@ async function openFile(page: Page, files: string | { name: string; mimeType: st
   await (await chooser).setFiles(files);
 }
 
-test('a bundled pack chosen is the one the bars are drawn in', async ({ page }) => {
+test('a bundled pack chosen is blue and the one the bars are drawn in, and Back is to the settings, to set its stem', async ({ page }) => {
+  const BLUE = 'rgb(30, 136, 229)';
   await openSeriesOne(page);
-  const kite = await bar(page);
+  // Quarters, which have stems; series 1's whole notes have none.
+  await openSettings(page, 'Progress');
+  await page.getByRole('button', { name: /^Series 7 · / }).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  const ovals = await bar(page);
   await openPacks(page);
-  await page.getByRole('button', { name: 'Use Heart-4-369' }).click();
+  const use = (name: string) => page.getByRole('button', { name: `Use ${name}`, exact: true });
+  await expect(use('Oval-4-369')).toHaveCSS('background-color', BLUE);
+  await use('Heart-4-369').click();
   await expect(page.getByText('Current pack: Heart-4-369')).toBeVisible();
+  await expect(use('Heart-4-369')).toHaveCSS('background-color', BLUE);
+  await expect(use('Heart-4-369')).toHaveAttribute('aria-selected', 'true');
+  await expect(use('Oval-4-369')).not.toHaveCSS('background-color', BLUE);
+  await expect(use('Oval-4-369')).toHaveAttribute('aria-selected', 'false');
+
   await page.goBack();
-  await expect(page.getByTestId('measure')).toBeVisible();
-  expect(await bar(page)).not.toBe(kite);
+  await expect(page.getByText(/^In use: Heart-4-369\./)).toBeVisible();
+  const side = page.getByRole('button', { name: 'Stem: Side' });
+  const middle = page.getByRole('button', { name: 'Stem: Middle' });
+  await expect(side).toHaveCSS('background-color', BLUE);
+  const atTheSide = await bar(page);
+  expect(atTheSide).not.toBe(ovals);
+  await middle.click();
+  await expect(middle).toHaveCSS('background-color', BLUE);
+  await expect(side).not.toHaveCSS('background-color', BLUE);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  expect(await bar(page)).not.toBe(atTheSide);
+});
+
+test('Back from the pack screen opened from the à la carte rows is to the Series tab', async ({ page }) => {
+  await openSeriesOne(page);
+  await openSettings(page, 'Series');
+  await page.getByRole('button', { name: 'À la carte' }).click();
+  await page.getByRole('button', { name: 'Open or load…' }).click();
+  await expect(page.getByText('Current pack: Oval-4-369')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('tab-series')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open or load…' })).toBeVisible();
 });
 
 test('a pack is loaded by its URL, and one that is not there leaves it in use', async ({ page, faults }) => {
   const url = 'https://notationtrainer.darndestdabbler.org/packs/oval-3-48/';
   await openSeriesOne(page);
-  const kite = await bar(page);
+  const ovals = await bar(page);
   await openPacks(page);
   await page.getByRole('textbox', { name: 'Pack URL' }).fill(url);
   const manifest = page.waitForResponse(`${url}manifest.json`);
@@ -58,15 +99,19 @@ test('a pack is loaded by its URL, and one that is not there leaves it in use', 
   // The browser's own word for the 404 is the one error looked for here.
   expect(faults.splice(0)).toEqual([expect.stringContaining('404')]);
 
-  await page.goBack();
-  await expect(page.getByTestId('measure')).toBeVisible();
-  expect(await bar(page)).not.toBe(kite);
+  await backToBars(page);
+  expect(await bar(page)).not.toBe(ovals);
 });
 
 test('a notation opened from a file is practised for a series, and is there after a restart', async ({ page }) => {
   await openSeriesOne(page);
-  const kite = await drawing(page);
   await openPacks(page);
+  await page.getByRole('button', { name: 'Use Kite 4-369' }).click();
+  await expect(page.getByText('Current pack: Kite 4-369')).toBeVisible();
+  await backToBars(page);
+  const kite = await drawing(page);
+  await openSettings(page, 'General');
+  await page.getByRole('button', { name: 'Notation pack' }).click();
   // From another notation, so that the bars show the file is the one in use.
   await page.getByRole('button', { name: 'Use Oval-3-48' }).click();
   await expect(page.getByText('Current pack: Oval-3-48')).toBeVisible();
@@ -75,7 +120,7 @@ test('a notation opened from a file is practised for a series, and is there afte
   const inUse = page.getByText('Current pack: Kite 4-369 (Procedure)');
   await expect(inUse).toBeVisible();
   await expect(page.getByText('kite-4-369-config.json, opened from a file')).toBeVisible();
-  await page.goBack();
+  await backToBars(page);
   expect(await drawing(page)).toEqual(kite);
 
   // The series' first bar is played through, a Listen and a Your turn, and each of its eight is marked.
@@ -112,6 +157,6 @@ test('a file that is no notation is refused in words, and the pack in use stays'
   await expect(page.getByTestId('file-error')).toHaveText('Could not open shopping.json: version: is missing');
   await openFile(page, { name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('eggs, milk') });
   await expect(page.getByTestId('file-error')).toHaveText('Could not open notes.json: is not JSON');
-  await expect(page.getByText('Current pack: Kite 4-369')).toBeVisible();
+  await expect(page.getByText('Current pack: Oval-4-369')).toBeVisible();
   await expect(page.getByTestId('own-pack')).toHaveCount(0);
 });

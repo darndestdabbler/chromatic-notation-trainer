@@ -17,8 +17,8 @@ The trainer keeps your choices for the next time.
 | **Speed** | From 0.25x, a quarter of full speed, to 2x, twice as fast. |
 | **Lead-in** | The count before each pass: a *Full bar*, or its last *Two beats*. |
 | **Palette** | The colours of the noteheads: *Standard*, the notation's own, or *Colourblind-safe*, colours that are easier to tell apart if you are colourblind. |
-| **Stem** | Where a note's stem stands: at the *Middle* of the head or at its *Side*. The trainer remembers it for each notation pack, and shows it only for a pack that offers both; all nine of its own do. |
-| **Notation pack** | Opens the page where you choose the notation itself. See [Notation packs](packs.md). |
+| **Stem** | Where a note's stem stands: at the *Side* of the head, where it starts, or at its *Middle*. The trainer remembers it for each notation pack, and shows it only for a pack that offers both; all nine of its own do. |
+| **Notation pack** | Opens the page where you choose the notation itself; going back from it brings you back here. See [Notation packs](packs.md). |
 
 With *Touch* chosen, four more settings appear under *Instrument*: **Touch's
 face**, **Touch plays**, **Touch's buttons** and **Touch's rhythm**. They are

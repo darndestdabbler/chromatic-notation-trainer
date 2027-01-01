@@ -9,7 +9,7 @@ test('the settings, the pack and the progress are still there after a reload', a
   await page.getByRole('button', { name: 'Mandolin' }).click();
   await page.getByRole('button', { name: 'Speed 1.5x' }).click();
   await page.getByRole('button', { name: 'Notation pack' }).click();
-  await page.getByRole('button', { name: 'Use Oval-4-369' }).click();
+  await page.getByRole('button', { name: 'Use Kite 4-369' }).click();
   await page.goBack();
 
   await page.reload();
@@ -20,7 +20,7 @@ test('the settings, the pack and the progress are still there after a reload', a
   await expect(page.getByTestId('tab-progress').getByText('✓')).toHaveCount(1);
   await page.getByRole('tab', { name: 'General' }).click();
   await page.getByRole('button', { name: 'Notation pack' }).click();
-  await expect(page.getByText('Current pack: Oval-4-369')).toBeVisible();
+  await expect(page.getByText('Current pack: Kite 4-369')).toBeVisible();
 });
 
 test("a teacher's program and its own progress are still there after a reload", async ({ page }) => {

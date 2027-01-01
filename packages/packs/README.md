@@ -1,7 +1,7 @@
 # The reference notation packs
 
-`build.mjs` builds the nine reference notation packs: Kite 4-369,
-Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48,
+`build.mjs` builds the nine reference notation packs: Oval-4-369,
+Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Kite 4-369,
 Heart-4-369 and Para-3-3579. It builds them from a Configurator release,
 `v1.5.0` today. Each pack is a directory in `built/<id>/` with three
 files:

@@ -159,8 +159,10 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 145 | Contributing, CI, and a word for a visiting AI (from the operator's consultation) | no | 2027-01-01 |
 | 146 | The Tests workflow on a runner Playwright supports (from the operator's consultation) | no | 2027-01-01 |
 | 147 | Touch in a browser (from the operator's consultation) | no | 2027-01-01 |
-| 148 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
-| 149 | Release 1.1.0 (release: 1.1.0) | — | not declared |
+| 148 | Ovals first, the stem at the side, and the pack screen (from the operator's consultation) | no | 2027-01-01 |
+| 149 | The clef whole on a song's tape (from the operator's consultation) | — | not declared |
+| 150 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
+| 151 | Release 1.1.0 (release: 1.1.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1174,3 +1176,9 @@ Make the Tests workflow run on Linux. Its runner becomes ubuntu-24.04, which the
 **Releasable: no.**
 
 Make Touch playable in a browser. Each finger's place on the NoteComb is taken from its pageX and pageY less the comb's left and top on the page, read as the touch arrives, in a browser and on Android alike, so each hexagon sounds its own note on an iPhone; noteCombAt gives no hexagon for a place that is not a number. In a browser the mouse's button pressed on a hexagon, moved and released, on the comb or off it, is a touch landing, pulling and lifting, and a finger's touch is never sounded a second time by the mouse events that follow it. A pull that starts on the comb neither scrolls the page nor selects anything. The suite app-web-uat presses and pulls hexagons with a finger and with the mouse, and the unit tests cover the place on the page. Touch's look, modes and sounds do not change.
+
+### Session 148 — Ovals first, the stem at the side, and the pack screen (from the operator's consultation)
+
+**Releasable: no.**
+
+List the nine notation packs ovals first, with Oval-4-369 as the pack a new learner starts on and the one that takes a removed pack's place; stand the stem at the side wherever a pack offers the choice and the learner has kept none; show the pack in use in blue and as selected on the pack screen; bring Back from the pack screen to the settings popup it was opened from, on the same tab; and bring the guide, its pictures and the README up to date. No pack's files, the core, or the LilyPond export change.

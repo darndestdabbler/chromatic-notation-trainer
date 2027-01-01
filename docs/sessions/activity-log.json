@@ -1367,6 +1367,13 @@
       "dateTime": "2027-01-01T09:28:36.208000-05:00",
       "task": "Make Touch playable in a browser. Each finger's place on the NoteComb is taken from its pageX and pageY less the comb's left and top on the page, read as the touch arrives, in a browser and on Android alike, so each hexagon sounds its own note on an iPhone; noteCombAt gives no hexagon for a place that is not a number. In a browser the mouse's button pressed on a hexagon, moved and released, on the comb or off it, is a touch landing, pulling and lifting, and a finger's touch is never sounded a second time by the mouse events that follow it. A pull that starts on the comb neither scrolls the page nor selects anything. The suite app-web-uat presses and pulls hexagons with a finger and with the mouse, and the unit tests cover the place on the page. Touch's look, modes and sounds do not change.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 148,
+      "dateTime": "2027-01-01T10:16:58.336000-05:00",
+      "task": "List the nine notation packs ovals first, with Oval-4-369 as the pack a new learner starts on and the one that takes a removed pack's place; stand the stem at the side wherever a pack offers the choice and the learner has kept none; show the pack in use in blue and as selected on the pack screen; bring Back from the pack screen to the settings popup it was opened from, on the same tab; and bring the guide, its pictures and the README up to date. No pack's files, the core, or the LilyPond export change.",
+      "releasable": false
     }
   ]
 }

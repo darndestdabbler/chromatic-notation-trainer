@@ -21,20 +21,21 @@ or flats to remember: what you see is the note you play, and the same
 distance on the staff is always the same distance in sound.
 
 There are many chromatic notations. The trainer comes with nine, called
-[notation packs](packs.md), and starts with *Kite 4-369*:
+[notation packs](packs.md), and starts with *Oval-4-369*:
 
-![The first four notes of the chromatic scale in Kite 4-369: C, C sharp, D and D sharp, each kite a step higher than the last, in black, blue, rose and black, solid and hollow by turns](images/pack-kite-4-369.png)
+![The first four notes of the chromatic scale in Oval-4-369: C, C sharp, D and D sharp, each oval a step higher than the last, in black, blue, puce and violet, the second and third with white in them](images/pack-oval-4-369.png)
 
-*C, C♯, D and D♯ in Kite 4-369, each a step higher than the one before. The
+*C, C♯, D and D♯ in Oval-4-369, each a step higher than the one before. The
 clef at the left stacks all the notes from C to C.*
 
 Three things to know before you start:
 
 - **Height is pitch.** Each step up is one semitone, the next key on a piano,
   black or white.
-- **Colour and shape help you name the note.** In Kite 4-369 the colours
-  come round every three semitones, and kites are solid and hollow by turns.
-  A hollow head is *not* a longer note here.
+- **Colour and fill help you name the note.** In Oval-4-369 the four colours
+  come round every four semitones, and the three ways of filling a head every
+  three, so each of the twelve pitches has a look of its own. A head with
+  white in it is *not* a longer note here.
 - **Repeated heads are length.** One head with a stem is a quarter note, two
   heads side by side a half note, and four heads a whole note.
 

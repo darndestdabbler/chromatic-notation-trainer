@@ -11,8 +11,9 @@ const WIDE = 600;
 /**
  * Choose the notation pack (docs/planning/mockups/notation-from-a-file.html):
  * one bundled with the app, one of the learner's own, one opened from a file,
- * or one loaded by URL; a pack that is refused or fails to load leaves the
- * current one in use. It scrolls, so a short window reaches Load and the error
+ * or one loaded by URL; the one in use is blue, as a chosen option is in the
+ * settings. A pack that is refused or fails to load leaves the current one in
+ * use. It scrolls, so a short window reaches Load and the error
  * under it; a tap on a button reaches it with the field's keyboard up.
  */
 export default function PackScreen() {
@@ -39,6 +40,7 @@ export default function PackScreen() {
           <Button
             key={p.url}
             label={`Use ${p.manifest.name}`}
+            selected={p.url === pack.url}
             onPress={() => {
               setUrl(p.url);
               void packs.choose(p);
@@ -55,6 +57,7 @@ export default function PackScreen() {
             <View style={[styles.row, styles.ownRow]}>
               <Button
                 label={`Use ${p.manifest.name}`}
+                selected={p.url === pack.url}
                 onPress={() => {
                   if (!p.file) setUrl(p.url);
                   void packs.choose(p);
@@ -114,15 +117,28 @@ export default function PackScreen() {
   );
 }
 
-function Button({ label, disabled, onPress }: { label: string; disabled?: boolean; onPress: () => void }) {
+/** A button, blue where it is the option chosen; `selected` is left out of one that is no option. */
+function Button({
+  label,
+  selected,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  selected?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled }}
+      // Said in a browser too, where react-native-web passes no accessibilityState on.
+      aria-selected={selected}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.button, disabled && styles.disabled]}>
-      <Text style={styles.buttonText}>{label}</Text>
+      style={[styles.button, selected && styles.selected, disabled && styles.disabled]}>
+      <Text style={[styles.buttonText, selected && styles.selectedText]}>{label}</Text>
     </Pressable>
   );
 }
@@ -147,7 +163,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: '#e8e8e8',
   },
+  selected: { backgroundColor: '#1e88e5' },
   disabled: { opacity: 0.5 },
   buttonText: { fontSize: 16, fontWeight: '600' },
+  selectedText: { color: '#ffffff' },
   error: { color: '#b00020', fontSize: 15 },
 });

@@ -85,13 +85,13 @@ test('the notation pack button opens the pack screen', async () => {
 });
 
 test('the line under Notation pack names the one in use and the ways to another', async () => {
-  const [kite, oval] = BUNDLED_PACKS;
+  const [oval4, oval3] = BUNDLED_PACKS;
   await render(<SettingsScreen />);
   const line = (name: string) => `In use: ${name}. Choose another, open one from a file, or load one from its URL.`;
-  expect(screen.getByText(line('Kite 4-369'))).toBeTruthy();
-  await act(() => packs.choose(oval));
   expect(screen.getByText(line('Oval-4-369'))).toBeTruthy();
-  await act(() => packs.choose(kite));
+  await act(() => packs.choose(oval3));
+  expect(screen.getByText(line('Oval-3-369'))).toBeTruthy();
+  await act(() => packs.choose(oval4));
 });
 
 // Session 117: the speed's slider and the palette's switch are each a row of option buttons.
@@ -134,29 +134,31 @@ test("with Touch chosen its face, how it plays, its buttons and its rhythm are o
   }
 });
 
-test("the Stem switch, between Palette and Notation pack, starts at the pack's own place and keeps the choice for that pack alone", async () => {
-  const [kite, oval] = BUNDLED_PACKS;
+test("the Stem switch, between Palette and Notation pack, starts at Side and keeps the choice for that pack alone", async () => {
+  const [oval4, oval3] = BUNDLED_PACKS;
   await render(<SettingsScreen />);
   const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
   expect(names.slice(-4)).toEqual(['Colourblind-safe', 'Stem: Middle', 'Stem: Side', 'Notation pack']);
+  expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: true });
+  await fireEvent.press(button('Stem: Middle'));
   expect(button('Stem: Middle').props.accessibilityState).toMatchObject({ selected: true });
-  await fireEvent.press(button('Stem: Side'));
+  expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: false });
+  expect((await kept()).stems).toEqual({ [oval4.manifest.id]: 'middle' });
+  // A pack newly chosen has its stem at the side.
+  await act(() => packs.choose(oval3));
   expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: true });
   expect(button('Stem: Middle').props.accessibilityState).toMatchObject({ selected: false });
-  expect((await kept()).stems).toEqual({ [kite.manifest.id]: 'side' });
-  await act(() => packs.choose(oval));
+  await act(() => packs.choose(oval4));
   expect(button('Stem: Middle').props.accessibilityState).toMatchObject({ selected: true });
-  await act(() => packs.choose(kite));
-  expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: true });
 });
 
 test('a pack whose heads have one set of stem anchors shows no Stem switch', async () => {
-  const [kite] = BUNDLED_PACKS;
-  await act(() => packs.choose({ ...kite, notation: { ...kite.notation, stems: { own: 'middle', choosable: false } } }));
+  const [oval4] = BUNDLED_PACKS;
+  await act(() => packs.choose({ ...oval4, notation: { ...oval4.notation, stems: { own: 'middle', choosable: false } } }));
   await render(<SettingsScreen />);
   expect(screen.queryByText('Stem')).toBeNull();
   expect(screen.queryByRole('button', { name: /^Stem: / })).toBeNull();
-  await act(() => packs.choose(kite));
+  await act(() => packs.choose(oval4));
 });
 
 test('the groups are between horizontal rules, one fewer than the groups', async () => {

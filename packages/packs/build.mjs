@@ -22,12 +22,6 @@ export const SITE = "https://notationtrainer.darndestdabbler.org/packs/";
 /** The nine, in the order the pack screen and the settings list them. */
 export const NOTATIONS = [
   {
-    id: "kite-4-369",
-    name: "Kite 4-369",
-    description:
-      "Kite noteheads pointing up or down, 4 semitones tall, three colours repeating every 3 semitones (black, sky blue, rose), solid and hollow by turns, stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
-  },
-  {
     id: "oval-4-369",
     name: "Oval-4-369",
     description:
@@ -62,6 +56,12 @@ export const NOTATIONS = [
     name: "Oval-4-48",
     description:
       "Tilted ovals 4.25 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, on Clairnote's staff with lines at 4 and 8 semitones.",
+  },
+  {
+    id: "kite-4-369",
+    name: "Kite 4-369",
+    description:
+      "Kite noteheads pointing up or down, 4 semitones tall, three colours repeating every 3 semitones (black, sky blue, rose), solid and hollow by turns, stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
   },
   {
     id: "heart-4-369",

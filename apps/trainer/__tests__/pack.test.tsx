@@ -51,6 +51,7 @@ beforeAll(() => {
   globalThis.fetch = fetchMock as unknown as typeof fetch;
 });
 
+const KITE = BUNDLED_PACKS.find((p) => p.manifest.id === 'kite-4-369')!;
 const field = () => screen.getByLabelText('Pack URL');
 
 // The tests share the app's one pack store and run in order: the bundled
@@ -58,7 +59,7 @@ const field = () => screen.getByLabelText('Pack URL');
 
 test('the pack screen shows the current pack and its URL in the field', async () => {
   await render(<PackScreen />);
-  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
+  expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy();
   expect(field().props.value).toBe(BUNDLED_PACK.url);
   expect(screen.queryByTestId('pack-error')).toBeNull();
 });
@@ -77,7 +78,7 @@ test("a URL that fails to load keeps the current pack and shows the core's error
   await fireEvent.press(screen.getByRole('button', { name: 'Load' }));
   await waitFor(() => expect(screen.getByTestId('pack-error')).toBeTruthy());
   expect(screen.getByText(/http:\/\/localhost:8080\/missing\/manifest\.json: could not be fetched: status 404/)).toBeTruthy();
-  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
+  expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy();
   expect(packs.get().pack).toBe(BUNDLED_PACK);
 });
 
@@ -118,15 +119,15 @@ test('each bundled pack is chosen with no fetch, and becomes current', async () 
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('Oval-4-369 is chosen with no fetch, its URL in the field, and Kite can be chosen back', async () => {
+test('Kite 4-369 is chosen with no fetch, its URL in the field, and Oval-4-369 can be chosen back', async () => {
   await render(<PackScreen />);
   fetchMock.mockClear();
-  await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-4-369' }));
-  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
-  expect(packs.get().pack).toBe(BUNDLED_PACKS[1]);
-  expect(field().props.value).toBe(BUNDLED_PACKS[1].url);
   await fireEvent.press(screen.getByRole('button', { name: 'Use Kite 4-369' }));
   await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
+  expect(packs.get().pack).toBe(KITE);
+  expect(field().props.value).toBe(KITE.url);
+  await fireEvent.press(screen.getByRole('button', { name: 'Use Oval-4-369' }));
+  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
   expect(packs.get().pack).toBe(BUNDLED_PACK);
   expect(fetchMock).not.toHaveBeenCalled();
 });
@@ -176,7 +177,7 @@ test('on a 640 by 360 window the pack screen scrolls, every pack, the field, the
   });
 });
 
-/** Takes the learner's own packs off the store the tests share, and puts Kite 4-369 back. */
+/** Takes the learner's own packs off the store the tests share, and puts Oval-4-369 back. */
 const clearOwn = async () => {
   for (const p of packs.get().own) await act(() => packs.remove(p));
   await act(() => packs.choose(BUNDLED_PACK));
@@ -189,7 +190,7 @@ test('with no pack of the learner\'s own there is no such heading, and Open a fi
   await render(<PackScreen />);
   expect(screen.queryByText('Your packs')).toBeNull();
   const names = screen.getAllByRole('button').map((b) => within(b).getByText(/./).props.children);
-  expect(names.slice(8, 11)).toEqual(['Use Para-3-3579', 'Open a file', 'Kite 4-369']);
+  expect(names.slice(8, 11)).toEqual(['Use Para-3-3579', 'Open a file', 'Oval-4-369']);
 });
 
 test('a notation opened from a file is in use at once and listed with its file, chosen again from there, and removed', async () => {
@@ -203,15 +204,15 @@ test('a notation opened from a file is in use at once and listed with its file, 
   expect(screen.getByText('Your packs')).toBeTruthy();
   expect(within(screen.getByTestId('own-pack')).getByText('whole-tone-ovals.json')).toBeTruthy();
 
-  await press('Use Oval-4-369');
-  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
+  await press('Use Kite 4-369');
+  await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
   await press('Use Whole-tone ovals');
   await waitFor(() => expect(screen.getByText('Current pack: Whole-tone ovals')).toBeTruthy());
   // The field is for addresses: a file's pack leaves it as it was.
-  expect(field().props.value).toBe(BUNDLED_PACKS[1].url);
+  expect(field().props.value).toBe(KITE.url);
 
   await press('Remove Whole-tone ovals');
-  await waitFor(() => expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy());
   expect(screen.queryByText('Your packs')).toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
 });
@@ -244,9 +245,9 @@ test('a refused file says why under the button and leaves the pack in use, until
   picks({ 'shopping.json': { eggs: 6 } });
   await press('Open a file');
   await waitFor(() => expect(screen.getByTestId('file-error')).toHaveTextContent('Could not open shopping.json: version: is missing'));
-  expect(screen.getByText('Current pack: Kite 4-369')).toBeTruthy();
+  expect(screen.getByText('Current pack: Oval-4-369')).toBeTruthy();
   expect(screen.queryByTestId('pack-error')).toBeNull();
-  await press('Use Oval-4-369');
+  await press('Use Kite 4-369');
   await waitFor(() => expect(screen.queryByTestId('file-error')).toBeNull());
   await clearOwn();
 });
@@ -269,4 +270,29 @@ test('a .json the phone opened the trainer with is opened as the screen shows, o
   expect(screen.getByText('Current pack: Whole-tone ovals')).toBeTruthy();
   mockParams = {};
   await clearOwn();
+});
+
+test('the pack in use, bundled or the learner\'s own, is blue with white words and selected, no other is, and it moves with a choice', async () => {
+  await clearOwn();
+  await act(() => packs.openFiles([{ name: 'whole-tone-ovals.json', read: async () => JSON.stringify(ovals) }]));
+  await render(<PackScreen />);
+  const inUse = async (name: string) => {
+    await waitFor(() => expect(screen.getByText(`Current pack: ${name}`)).toBeTruthy());
+    for (const use of screen.getAllByRole('button', { name: /^Use / })) {
+      const words = within(use).getByText(/^Use /);
+      const chosen = words.props.children === `Use ${name}`;
+      expect(use.props.accessibilityState.selected).toBe(chosen);
+      expect(StyleSheet.flatten(use.props.style).backgroundColor).toBe(chosen ? '#1e88e5' : '#e8e8e8');
+      expect(StyleSheet.flatten(words.props.style).color).toBe(chosen ? '#ffffff' : undefined);
+    }
+  };
+  await inUse('Whole-tone ovals');
+  await press('Use Heart-4-369');
+  await inUse('Heart-4-369');
+  await press('Use Whole-tone ovals');
+  await inUse('Whole-tone ovals');
+  await press('Remove Whole-tone ovals');
+  await inUse('Oval-4-369');
+  // The other buttons are no options, so none is said to be selected or not.
+  expect(screen.getByRole('button', { name: 'Open a file' }).props.accessibilityState.selected).toBeUndefined();
 });

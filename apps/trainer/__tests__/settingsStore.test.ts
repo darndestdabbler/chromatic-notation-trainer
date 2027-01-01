@@ -455,27 +455,29 @@ test('resetProgress clears the marks and puts the learner at series 1, keeping e
   expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, ...kept });
 });
 
-test("a stem's place starts at the pack's own and is kept for each pack apart, across a restart, the progress untouched", async () => {
-  const [kite, oval] = BUNDLED_PACKS;
+test("a stem's place starts at the side and is kept for each pack apart, across a restart, the progress untouched", async () => {
+  const [oval4, oval3] = BUNDLED_PACKS;
   const { storage, items } = fakeStorage();
   const store = settingsStore(storage);
   await store.update({ series: 3, group: 1 });
-  expect(stemPlaceOf(store.get(), kite)).toBe('middle');
-  await store.update({ stems: { [kite.manifest.id]: 'side' } });
+  for (const pack of BUNDLED_PACKS) expect(stemPlaceOf(store.get(), pack)).toBe('side');
+  await store.update({ stems: { [oval4.manifest.id]: 'middle' } });
   const restarted = settingsStore(fakeStorage(items).storage);
   await restarted.restore();
-  expect(stemPlaceOf(restarted.get(), kite)).toBe('side');
-  expect(stemPlaceOf(restarted.get(), oval)).toBe('middle');
+  expect(stemPlaceOf(restarted.get(), oval4)).toBe('middle');
+  expect(stemPlaceOf(restarted.get(), oval3)).toBe('side');
   expect(restarted.get()).toMatchObject({ series: 3, group: 1 });
 });
 
 test("a kept stem's place the pack no longer offers falls back to the pack's own, and one that is no place is dropped", () => {
-  const [kite] = BUNDLED_PACKS;
-  const kept = readSettings(JSON.stringify({ stems: { [kite.manifest.id]: 'side', other: 'top', odd: 3 } }));
-  expect(kept.stems).toEqual({ [kite.manifest.id]: 'side' });
-  const withStems = (stems: typeof kite.notation.stems) => ({ ...kite, notation: { ...kite.notation, stems } });
+  const [oval4] = BUNDLED_PACKS;
+  const kept = readSettings(JSON.stringify({ stems: { [oval4.manifest.id]: 'side', other: 'top', odd: 3 } }));
+  expect(kept.stems).toEqual({ [oval4.manifest.id]: 'side' });
+  const withStems = (stems: typeof oval4.notation.stems) => ({ ...oval4, notation: { ...oval4.notation, stems } });
   expect(stemPlaceOf(kept, withStems({ own: 'middle', choosable: false }))).toBe('middle');
   expect(stemPlaceOf(kept, withStems({ own: null, choosable: false }))).toBeUndefined();
+  // With no place kept either, a pack with no choice keeps its own.
+  expect(stemPlaceOf(DEFAULT_SETTINGS, withStems({ own: 'middle', choosable: false }))).toBe('middle');
   for (const stems of ['side', ['side'], null]) expect(readSettings(JSON.stringify({ stems })).stems).toEqual({});
 });
 
