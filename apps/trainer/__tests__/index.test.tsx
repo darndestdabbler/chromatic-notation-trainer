@@ -56,7 +56,7 @@ import PracticeScreen, {
   songSpacing,
   TWO_BAR_SPACING,
 } from '../src/app/index';
-import { PLAYHEAD_SHARE, playheadX } from '../src/layout/Tape';
+import { playheadX } from '../src/layout/Tape';
 import { appIconSvg } from '../src/icons/appIcon';
 import { METRONOME_OFF, METRONOME_ON } from '../src/icons/metronome';
 import {
@@ -4374,36 +4374,24 @@ function tapeBars(): number[] {
   return barLines.slice(1).map((x, i) => (x - barLines[i]) * line.scale);
 }
 
-/**
- * Songs whose eighths, as close as they can stand, are wider than the room right of the playhead in a pack: Oval-4-48's
- * four heads to a note and its wide clef. Their bars are as close as they can be.
- */
-const TOO_WIDE: Record<string, string[]> = { 'oval-4-48': ['frere-jacques', 'yankee-doodle'] };
-
-// The clefs of Oval-3-48 and Oval-4-48 are wider than the playhead's share of the window (session 149).
+// The staff's scale grows with the phone's width as the room does, so a wide phone is no easier (session 150).
 test.each(
-  ['oval-4-369', 'oval-3-48', 'oval-4-48'].flatMap((id) => songs.map((song) => [song.title, id, song] as const)),
-)('on a 360 by 640 phone %s in %s keeps its widest bar in the room right of the playhead: one full bar ahead', async (_, id, song) => {
+  [360, 412].flatMap((width) =>
+    BUNDLED_PACKS.map((p) => p.manifest.id).flatMap((id) => songs.map((song) => [width, song.title, id, song] as const)),
+  ),
+)('on a phone %s wide %s in %s keeps its widest bar in the room right of the playhead: one full bar ahead', async (width, _, id, song) => {
   const pack = BUNDLED_PACKS.find((p) => p.manifest.id === id)!;
   const { notation } = pack;
   const { phrase } = wholeSong(song.id, 'C', piano, staffSpan(notation));
-  const width = Math.min(PORTRAIT.width, COLUMN_PIXELS);
   await act(() => packs.choose(pack));
-  await onWindow(PORTRAIT, async () => {
+  await onWindow({ ...PORTRAIT, width, height: width === 360 ? 640 : 915 }, async () => {
     await act(() => settings.update({ series: song.after, song: song.id, group: 0, songKey: 'C' }));
     await renderPractice();
     const { scale } = measure('tape-line');
-    const playhead = playheadX(notation, tapeOf(notation, phrase).line, scale, width);
-    if (id !== 'oval-4-369') expect(playhead).toBeGreaterThan(PLAYHEAD_SHARE * width + 1);
+    const playhead = playheadX(tapeOf(notation, phrase).line, scale);
     const bars = tapeBars();
     expect(bars.length).toBeGreaterThan(0);
-    const widest = Math.max(...bars);
-    if (TOO_WIDE[id]?.includes(song.id)) {
-      const closest = phrase.bars.map((bar) => phraseScene(notation, { ...phrase, bars: [bar] }, Infinity, 0).lines[0].width);
-      expect(widest).toBeCloseTo(Math.max(...closest) * scale, 1);
-    } else {
-      expect(widest).toBeLessThanOrEqual(width - playhead + 1e-6);
-    }
+    expect(Math.max(...bars)).toBeLessThanOrEqual(width - playhead + 1e-6);
   });
   await act(() => packs.choose(BUNDLED_PACK));
 });

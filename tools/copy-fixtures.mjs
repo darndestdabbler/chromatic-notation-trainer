@@ -5,7 +5,7 @@
 // hand), and the lines beyond the staff of the nine
 // (lines-beyond-the-staff.json: each notation's nominal head, and each
 // semitone's continued lines and gap ledgers under each setting). The ref is
-// the Configurator's release v1.5.0, which carries the nine notations and
+// the Configurator's release v1.7.2, which carries the nine notations and
 // both sets of stem anchors; the packs builder builds from the same tag.
 //
 //   node tools/copy-fixtures.mjs [--configurator <path>] [--check]
@@ -19,7 +19,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REF = "v1.5.0";
+const REF = "v1.7.2";
 const PACKS = [
   "kite-4-369",
   "oval-4-369",

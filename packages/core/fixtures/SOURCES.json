@@ -1,8 +1,8 @@
 {
   "configurator": {
     "repository": "chromatic-notation-configurator",
-    "ref": "v1.5.0",
-    "commit": "274e66b91f7459b5f210276990f496a9490c0243",
+    "ref": "v1.7.2",
+    "commit": "5e772a570b057d06d2b25da700f3658dfeb45155",
     "files": {
       "kite-4-369-config.json": "cnb/fixtures/kite-4-369-config.json",
       "lines-beyond-the-staff.json": "cnb/fixtures/lines-beyond-the-staff.json",

@@ -82,8 +82,15 @@ function expectWhole(digits: { left: number; right: number }[]) {
   }
 }
 
+/** Where the staff starts on the tape, its leftmost level line, in pixels from the left of the browser's window. */
+const staffLeft = (page: Page) =>
+  page.evaluate(() => {
+    const level = [...document.querySelectorAll('[data-testid="tape"] line')].filter((l) => l.getAttribute('y1') === l.getAttribute('y2'));
+    return Math.min(...level.map((l) => l.getBoundingClientRect().left));
+  });
+
 for (const pack of ['Oval-4-48', 'Oval-3-48']) {
-  test(`a song's clef is whole on its tape in ${pack} on a narrow phone, at rest and as its first note sounds`, async ({ page }) => {
+  test(`a song's staff starts at the window's left edge in ${pack} at rest, its clef whole then and as its first note sounds`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openSeriesOne(page);
     await openSettings(page, 'General');
@@ -97,6 +104,13 @@ for (const pack of ['Oval-4-48', 'Oval-3-48']) {
     await expect(page.getByTestId('series')).toHaveText('Mary Had a Little Lamb');
     await expect(page.getByTestId('tape')).toBeVisible();
     expectWhole(await clefInside(page));
+    expect(Math.abs(await staffLeft(page))).toBeLessThan(1);
+    // The phone turned, and back.
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(async () => Math.abs(await staffLeft(page))).toBeLessThan(1);
+    expectWhole(await clefInside(page));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByTestId('tape')).toBeVisible();
 
     // The tape moves on as soon as the note sounds, so the page itself looks, in the frame the band first lights it.
     await page.evaluate(() => {

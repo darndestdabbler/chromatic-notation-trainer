@@ -31,7 +31,7 @@ export const TWO_BAR_SHARE = 0.85;
  * out on one line in Kite 4-369 (62), the pack the app started on until session 148. The staff's
  * scale is set so it spans STAFF_SHARE of the column's inner width. Since
  * session 133 some of the nine bundled notations' heads are wider (their bar
- * is 46 in Para-3-3579 to 92.01 in Oval-4-48): their notes are set closer to
+ * is 46 in Para-3-3579 to 71.01 in Oval-3-48): their notes are set closer to
  * fit, and the staff keeps its scale.
  */
 export const BAR_SEMITONES = 62.01;

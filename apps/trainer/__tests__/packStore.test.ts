@@ -166,6 +166,25 @@ test('a choice kept under the old name 45deg-369 restores as the bundled Oval-4-
   expect(restarted.get().pack.manifest.name).toBe('Oval-4-369');
 });
 
+test("a kept Oval-4-48 with an earlier version's heads restores with the app's own, and one opened from a file keeps its heads", async () => {
+  const oval = BUNDLED_PACKS.find((p) => p.manifest.id === 'oval-4-48')!;
+  // The heads as wide as before session 150: 6 semitones, 4.25 tall.
+  const old = structuredClone(oval.config) as { shapes: Record<string, { naturalWidth: number }> };
+  for (const shape of Object.values(old.shapes)) shape.naturalWidth *= 6 / 4.25;
+  const { storage, items } = fakeStorage();
+  items.pack = JSON.stringify({ url: oval.url, manifest: oval.manifest, config: old });
+  const updated = packStore(storage, load);
+  await updated.restore();
+  expect(updated.get().pack).toBe(oval);
+  expect(updated.get().own).toEqual([]);
+
+  await updated.openFiles([file('old.json', old)]);
+  const restarted = packStore(storage, load);
+  await restarted.restore();
+  expect(restarted.get().pack.notation).toEqual(loadNotation(old));
+  expect(restarted.get().pack.notation).not.toEqual(oval.notation);
+});
+
 test("a choice of Kite kept under its old platform URL is still restored, as it was kept", async () => {
   const { storage, items } = fakeStorage();
   items.pack = JSON.stringify({ url: `${OLD_SITE}kite-4-369/`, manifest: kiteManifest, config: kiteConfig });

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadManifest, NotationError, packFromFiles, packLoader, PackError, type Fetch } from "../../src/index.ts";
+import { loadManifest, loadNotation, NotationError, packFromFiles, packLoader, PackError, type Fetch } from "../../src/index.ts";
 import { PACKS } from "../packs.ts";
 
 const packDir = join(import.meta.dirname, "..", "..", "fixtures", "packs", "kite-4-369");
@@ -54,7 +54,7 @@ test("loadManifest reads the Kite fixture's manifest", () => {
   assert.equal(m.name, "Kite 4-369");
   assert.equal(m.config, "kite-4-369-config.json");
   assert.equal(m.lilypondInclude, "kite-4-369-from-configurator.ly");
-  assert.equal(m.built.configurator, "1.5.0");
+  assert.equal(m.built.configurator, "1.7.2");
   assert.equal(m.printables, undefined);
 });
 
@@ -129,6 +129,21 @@ test("packLoader loads the nine bundled packs, each with its staff and head heig
     assert.ok(shapes.length > 0, id);
     assert.ok(shapes.every((s) => s.semitoneHeight === height), id);
     assert.deepEqual(pack.notation.stems, { own: "middle", choosable: true }, id);
+  }
+});
+
+test("Oval-4-48's heads are as wide as they are tall, and Oval-3-369's sit half a semitone under their pitch", () => {
+  const shapes = (id: string) => {
+    const file = join(import.meta.dirname, "..", "..", "fixtures", "packs", id, `${id}-config.json`);
+    return Object.values(loadNotation(JSON.parse(readFileSync(file, "utf8"))).shapes);
+  };
+  for (const s of shapes("oval-4-48")) {
+    const width = (s.naturalWidth * s.semitoneHeight) / s.naturalHeight;
+    assert.ok(Math.abs(width - 4.25) < 0.01, `${width}`);
+  }
+  for (const s of shapes("oval-3-369")) {
+    const centre = (s.reference!.y * s.semitoneHeight) / s.naturalHeight;
+    assert.ok(Math.abs(centre + 0.5) < 0.01, `${centre}`);
   }
 });
 

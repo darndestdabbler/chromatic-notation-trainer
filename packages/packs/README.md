@@ -3,21 +3,21 @@
 `build.mjs` builds the nine reference notation packs: Oval-4-369,
 Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Kite 4-369,
 Heart-4-369 and Para-3-3579. It builds them from a Configurator release,
-`v1.5.0` today. Each pack is a directory in `built/<id>/` with three
+`v1.7.2` today. Each pack is a directory in `built/<id>/` with three
 files:
 
 - `manifest.json`: the pack's name, description, licence and homepage, the
   files beside it, and `built`, the Configurator release it was built from
-  (`{"configurator": "1.5.0"}`);
+  (`{"configurator": "1.7.2"}`);
 - `<id>-config.json`: the Configurator config;
 - `<id>-from-configurator.ly`: its LilyPond export.
 
 ## Building
 
 ```sh
-npm run build -w packages/packs            # write built/ from v1.5.0
+npm run build -w packages/packs            # write built/ from v1.7.2
 node packages/packs/build.mjs --check      # write nothing; exit 1 naming each stale file
-node packages/packs/build.mjs --ref v1.6.0 --configurator ../chromatic-notation-configurator
+node packages/packs/build.mjs --ref v1.7.1 --configurator ../chromatic-notation-configurator
 ```
 
 The files are read from the release tag with `git show`, in the Configurator

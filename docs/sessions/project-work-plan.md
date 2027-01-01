@@ -161,8 +161,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 147 | Touch in a browser (from the operator's consultation) | no | 2027-01-01 |
 | 148 | Ovals first, the stem at the side, and the pack screen (from the operator's consultation) | no | 2027-01-01 |
 | 149 | The clef whole on a song's tape (from the operator's consultation) | no | 2027-01-01 |
-| 150 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
-| 151 | Release 1.1.0 (release: 1.1.0) | — | not declared |
+| 150 | Oval-4-48's 45° heads, and a song from the window's left edge (from the operator's consultation) | no | 2027-01-01 |
+| 151 | The changelog and version 1.1.0 (from the operator's consultation) | — | not declared |
+| 152 | Release 1.1.0 (release: 1.1.0) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1188,3 +1189,13 @@ List the nine notation packs ovals first, with Oval-4-369 as the pack a new lear
 **Releasable: no.**
 
 Keep the dozenal clef and key signature whole on a song's tape: the tape's playhead stands PLAYHEAD_SHARE (0.22) of the window from its left, or further right where the line's start (its margin, clef and key signature up to its first note) is wider than that, in every bundled pack and any pack of the learner's own. The strip and the lit band follow that one playhead, and a song's spacing in portrait takes the room right of it, so a full bar ahead stays in view. Nothing moves where the share already holds the line's start, as in landscape and on a wide window. The clef, the key signature, the core's drawing and a series' bars do not change, and nothing is released.
+
+### Session 150 — Oval-4-48's 45° heads, and a song from the window's left edge (from the operator's consultation)
+
+**Releasable: no.**
+
+Build the nine reference packs and the core's fixtures from Configurator 1.7.2, so Oval-4-48 has the 45-degree heads, 4.25 semitones tall and as wide, and start a song's tape at the left edge of its window. Oval-3-369's heads also change with 1.7.2, sitting half a semitone lower on the pitch point the other 3-semitone heads use, which the operator accepted in this session; the other seven packs draw as before. The exports need engine 1.14.0 or later, and the documents and the oracle say so. On the tape the playhead stands where the staff's left edge is at the window's, in every pack and every window, PLAYHEAD_SHARE goes, the lit band follows, and a song's spacing in portrait takes the room right of the playhead. A bundled pack kept in storage is restored with its current heads; a notation opened from a file keeps its own. The full bar ahead is measured again in the nine packs and four songs at 360, 390 and 412 wide, the tests, the solution plan and the guide's pictures follow. Nothing is released.
+
+**Amended after acceptance:**
+
+- 2027-01-01 — the session's section of the session plan: a person approved the edited text from its card (darndestdabbler)

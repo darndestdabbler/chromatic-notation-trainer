@@ -12,8 +12,8 @@
 // printPhrase writes it (`\time 4/4 \key c \major c'4 c'4 | ...`).
 //
 // The engine checkout is CNB_ENGINE, else ../lilypond-chromatic-notation-base
-// beside this repository, and must be engine 1.13.0 or later: the packs'
-// exports (Configurator 1.5.0) set cnb:stem-place, which an earlier engine
+// beside this repository, and must be engine 1.14.0 or later: the packs'
+// exports (Configurator 1.7.2) set cnb:collision-semitones, which an earlier engine
 // leaves unbound, and LilyPond stops. Python is CNB_PYTHON, else `python`
 // on Windows and `python3` elsewhere. The harvest records a head's colour but not whether
 // it is hollow, so that is read from the SVG: the engine draws a hollow

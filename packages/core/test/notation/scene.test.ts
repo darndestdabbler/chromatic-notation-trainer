@@ -1170,7 +1170,7 @@ test("phraseScene without signature draws neither clef nor key signature", () =>
   }
 });
 
-// The Configurator's lines beyond the staff (v1.5.0, lines-beyond-the-staff.json):
+// The Configurator's lines beyond the staff (v1.7.2, lines-beyond-the-staff.json):
 // each reference notation's nominal head, and each semitone's continued lines
 // and gap ledgers under each combination of reveal, floating and gapLedgersHold.
 const fixturesDir = join(import.meta.dirname, "..", "..", "fixtures");

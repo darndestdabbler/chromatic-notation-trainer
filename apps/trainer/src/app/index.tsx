@@ -452,12 +452,12 @@ function PracticeScreen() {
   // where the notes can stand that close; where they cannot, the measure scrolls. A song runs past on the tape at a two-bar
   // group's spacing; in portrait closer, as close as it must be and no closer, so that the room right of the playhead
   // holds its widest bar: one full bar ahead is in view (the operator's goal, 2026-12-06), save where its notes cannot
-  // stand that close, as Oval-4-48's eighths, whose wide clef sets the playhead further right.
+  // stand that close.
   const spacing = useMemo(() => {
     if (song && wide) return TWO_BAR_SPACING;
     if (song) {
       const line = phraseScene(notation, phrase, Infinity, TWO_BAR_SPACING, { signature: true }).lines[0];
-      return songSpacing(notation, phrase, (column - playheadX(notation, line, unit, column)) / unit);
+      return songSpacing(notation, phrase, (column - playheadX(line, unit)) / unit);
     }
     const units = (spacing: number) => barsUnits(notation, phrase, spacing);
     const base = twoBars ? TWO_BAR_SPACING : 1;

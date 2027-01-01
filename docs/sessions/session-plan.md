@@ -5252,8 +5252,11 @@ narrower than that. No release: session 152 publishes.
    their own commands, the fixtures' hand-written manifests saying 1.7.2.
    Oval-4-48's heads are then Oval-4-369's, and its manifest's
    description, in `build.mjs`, says they are as wide as they are tall.
-   The other eight are to draw as they did: of the three compared, each
-   config gains only `collisionSemis`, which is for chords. The exports
+   Oval-3-369's heads sit half a semitone lower, on the pitch point of
+   the other heads 3 semitones tall, as 1.7.2 has them, and its
+   description says so (the operator, 2027-01-01, in this session). The
+   other seven draw as they did: each config gains only
+   `collisionSemis`, which is for chords. The exports
    need engine 1.14.0 or later, and `tools/oracle.mjs`, `dabbler.yaml`
    and the documents that say 1.13.0 say so; `core-oracle` holds on both
    LilyPonds. A learner who has the bundled Oval-4-48 in use, kept from
@@ -5274,17 +5277,17 @@ narrower than that. No release: session 152 publishes.
    struck from it where they now fit, and `docs/planning/solution-plan.md`
    says where the playhead stands and which songs, if any, still run
    wider.
-5. The guide's picture of Oval-4-48 (`docs/guide/images/`) is made again,
-   with any other that shows its old heads or a song's old margin, and
-   looked at.
+5. The guide's pictures of Oval-4-48 and Oval-3-369
+   (`docs/guide/images/`) are made again, with any other that shows their
+   old heads or a song's old margin, and looked at.
 
 Non-goals: no change to the core's drawing, to the clef or to a series'
 bars; no chords; nothing else taken from the Configurator's 1.6.0 to
 1.7.2; no change to a notation opened from a file.
 
 Tests: `packs-build` finds the built packs current with v1.7.2. The
-core's pack tests have Oval-4-48's heads 4.25 semitones wide and the
-version 1.7.2. `packStore.test.ts` restores a kept Oval-4-48 with the new
+core's pack tests have Oval-4-48's heads 4.25 semitones wide,
+Oval-3-369's half a semitone under their pitch and the version 1.7.2. `packStore.test.ts` restores a kept Oval-4-48 with the new
 heads. `Tape.test.tsx` has the staff's left edge at the window's, for a
 narrow window and a wide one, with the band at the same playhead.
 `index.test.tsx` has the widest bars in the room right of it.

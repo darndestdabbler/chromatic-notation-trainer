@@ -3,16 +3,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-/** The playhead's place across the tape's window, from its left, where the line's start is no wider (playheadX). */
-export const PLAYHEAD_SHARE = 0.22;
-
 /**
- * The playhead's x in a tape's window `width` pixels wide, the line drawn at `scale`: the beat sounding stands under it.
- * It is PLAYHEAD_SHARE of the window, or further right where the line's start (the staff space the drawing leaves before
- * it, its clef and its key signature, up to its first note) is wider than that, so at rest the clef is whole.
+ * The playhead's x in a tape's window, the line drawn at `scale`: the beat sounding stands under it. It is the first
+ * note's distance from the staff's left edge, so at rest and at the first beat the staff starts at the window's left
+ * edge, its clef whole.
  */
-export function playheadX(notation: Notation, line: PhraseLine, scale: number, width: number): number {
-  return Math.max(PLAYHEAD_SHARE * width, (notation.staff.semitonesPerStaffSpace + line.onsets[0].x) * scale);
+export function playheadX(line: PhraseLine, scale: number): number {
+  return line.onsets[0].x * scale;
 }
 
 export interface TapeProps {
@@ -44,7 +41,7 @@ export function Tape({ notation, phrase, spacing = 1, stemPlace, surface, scale,
   const drawn = useMemo(() => {
     const tape = tapeOf(notation, phrase, spacing, { stemPlace, surface });
     const [left, , w, h] = tape.svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-    const fixedX = playheadX(notation, tape.line, scale, width);
+    const fixedX = playheadX(tape.line, scale);
     const beats = [...tape.line.onsets.map((o) => o.beat), tape.beats];
     return {
       tape,
@@ -55,7 +52,7 @@ export function Tape({ notation, phrase, spacing = 1, stemPlace, surface, scale,
       outputRange: beats.map((beat) => fixedX - (tape.x(beat) - left) * scale),
       line: <SvgXml testID="tape-line" xml={tape.svg} width={w * scale} height={h * scale} />,
     };
-  }, [notation, phrase, spacing, stemPlace, surface, scale, width]);
+  }, [notation, phrase, spacing, stemPlace, surface, scale]);
 
   const beat = useRef(new Animated.Value(0)).current;
   const translateX = useMemo(

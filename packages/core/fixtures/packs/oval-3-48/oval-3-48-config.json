@@ -434,7 +434,8 @@
     "falseHollowColor": "#ffffff",
     "defaultMagnify": "7/4",
     "indent": 0,
-    "collisionThreshold": 1
+    "collisionThreshold": 1,
+    "collisionSemis": 3
   },
   "meta": {
     "configName": "Oval-3-48",

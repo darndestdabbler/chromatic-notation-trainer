@@ -23,7 +23,7 @@ for (const { id } of NOTATIONS) {
   test(`the built ${id} pack loads, naming the files beside it`, () => {
     const manifest = loadManifest(JSON.parse(read(BUILT, id, "manifest.json")));
     assert.equal(manifest.id, id);
-    assert.deepEqual(manifest.built, { configurator: "1.5.0" });
+    assert.deepEqual(manifest.built, { configurator: "1.7.2" });
     assert.ok(existsSync(join(BUILT, id, manifest.lilypondInclude)), manifest.lilypondInclude);
     const notation = loadNotation(JSON.parse(read(BUILT, id, manifest.config)));
     assert.ok(notation.staff, "a staff");

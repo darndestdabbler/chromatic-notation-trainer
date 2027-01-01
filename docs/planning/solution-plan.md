@@ -1130,10 +1130,12 @@ the first for songs and makes the second its own, not a piano keyboard.
   need a change of screen with no look ahead, so exercises stay at two
   bars or fewer.
 - **A song scrolls, whole.** It runs in sequence past a fixed playhead,
-  22% from the left, with the rhythm graph on the same tape; cut into
-  groups a song loses its value. Since session 149 the playhead stands
-  further right where the clef and key signature need it, so the clef is
-  whole as the song starts.
+  with the rhythm graph on the same tape; cut into groups a song loses its
+  value. Since session 150 the playhead stands where the first note is when
+  the staff starts at the window's left edge, in every window: 64 to 100
+  pixels from the left, by the pack, on a phone 360 wide. The
+  clef is whole as the song starts, with no margin before it. Until then the
+  playhead stood 22% from the left, or further right where the clef needed it.
 - **The app's part of a song is heard, not drawn.** Two drawn parts cost
   too much height on a phone. Tried and dropped: both parts on one staff
   with the app's at 30% opacity (the parts lie an octave apart, so the
@@ -1313,9 +1315,9 @@ real sizes on the operator's design canvas.
 - **One full bar ahead.** In portrait, a song's tape is set close enough
   that the song's widest bar always fits between the playhead and the
   window's right edge. The staff keeps its height: scores scroll and never
-  shrink. Since session 149, whose playhead leaves the clef whole, a song
-  whose notes cannot stand that close runs wider: in Oval-4-48 on a phone,
-  *Frère Jacques* by a few pixels and *Yankee Doodle* by more.
+  shrink. Measured in session 150, every song fits so in all nine bundled
+  packs on phones 360, 390 and 412 wide. A notation of the learner's own
+  whose notes cannot stand that close would run wider.
 
 - **Three strings, configurable.** By default, and throughout V10, three
   strings, C3 to B5: every part of every song in every key lies within C3

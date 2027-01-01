@@ -113,14 +113,15 @@ const withPack = (own: readonly Pack[], pack: Pack): readonly Pack[] =>
 
 /**
  * A kept pack read back through the core, or undefined if it no longer
- * loads. One kept under 45deg-369, Oval-4-369's old name, is Oval-4-369.
+ * loads. One kept under 45deg-369, Oval-4-369's old name, is Oval-4-369. A
+ * bundled one is the app's own copy, not the one kept, which may be older.
  */
 function readPack(text: string | null): Pack | undefined {
   if (!text) return undefined;
   try {
     const entry = JSON.parse(text);
     if (entry.manifest?.id === '45deg-369') return BUNDLED_PACKS.find((p) => p.manifest.id === 'oval-4-369');
-    return reread(entry);
+    return BUNDLED_PACKS.find((p) => p.url === entry.url) ?? reread(entry);
   } catch {
     return undefined;
   }

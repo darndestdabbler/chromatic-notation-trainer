@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 import { Animated, NativeModules, StyleSheet } from 'react-native';
 
-import { PLAYHEAD_SHARE, playheadX, Tape } from '../src/layout/Tape';
+import { playheadX, Tape } from '../src/layout/Tape';
 
 // A host element standing in for SvgXml, counting each render of each SVG it draws.
 const mockRenders = new Map<string, number>();
@@ -20,8 +20,8 @@ const notation = loadNotation(kiteConfig);
 const phrase: Phrase = parsePhrase("c'4 r4 d'8 e'8 f'4 | g'4. a'8 b'2 | c''16 d''16 e''16 f''16 g''4 a''2 | r1");
 const SCALE = 3;
 const WIDTH = 400;
-/** Where the playhead stands in that window. */
-const PLAYHEAD_X = playheadX(notation, tape(notation, phrase).line, SCALE, WIDTH);
+/** Where the playhead stands in the window. */
+const PLAYHEAD_X = playheadX(tape(notation, phrase).line, SCALE);
 /** The tempo the fake audio clock plays the pass at, and the clock's frame. */
 const SECONDS_PER_BEAT = 0.5;
 const FRAME_MS = 50;
@@ -94,22 +94,21 @@ test("with the fake audio clock, the tape's offset at each beat is the playhead'
 });
 
 // The clef was cut off on the left in Oval-4-48 and Oval-3-48 (session 149).
+// Its staff starts at the window's left edge, whatever the window's width (session 150).
 test.each([
-  ['wider than the share rests with its left edge at the window\'s, its clef whole', 1.25, true],
-  ['narrower than the share rests with its first note where the share puts it', 0.75, false],
-])('a line whose start is %s, the band at the same playhead', async (_, ofShare, wider) => {
+  ['narrow', 360],
+  ['wide', 1200],
+])('in a %s window the staff starts at the left edge at rest and at the first beat, the band at the playhead', async (_, width) => {
   const core = tape(notation, phrase);
   const left = Number(core.svg.match(/viewBox="([^"]+)"/)![1].split(' ')[0]);
-  const start = (core.x(0) - left) * SCALE;
-  // The window in which the line's start is this many times the share.
-  const width = start / (ofShare * PLAYHEAD_SHARE);
-  const x = wider ? start : PLAYHEAD_SHARE * width;
-  expect(playheadX(notation, core.line, SCALE, width)).toBeCloseTo(x, 6);
+  const x = core.x(0) * SCALE;
+  // The line's x is 0 where its staff starts, `left` before it in the drawing.
+  const staffLeft = () => translateX() - left * SCALE;
   const props = { notation, phrase, scale: SCALE, width };
   await render(<Tape {...props} playhead={null} cursor={null} />);
-  expect(translateX()).toBeCloseTo(x - start, 6);
-  expect(translateX()).toBeGreaterThanOrEqual(-1e-6);
+  expect(staffLeft()).toBeCloseTo(0, 6);
   await screen.rerender(<Tape {...props} playhead={0} cursor={cursorAt(0)} />);
+  expect(staffLeft()).toBeCloseTo(0, 6);
   const band = StyleSheet.flatten(screen.getByTestId('tape-band').props.style);
   expect(band.left).toBeCloseTo(x - notation.staff.semitonesPerStaffSpace * SCALE, 6);
 });

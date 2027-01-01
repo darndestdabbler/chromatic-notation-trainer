@@ -23,7 +23,7 @@ export const STEM_PAST_HEAD: Record<string, number> = {
   "oval-2-3579": 5.2087,
   "oval-3-3579": 6.3044,
   "oval-3-48": 8.3329,
-  "oval-4-48": 10.4172,
+  "oval-4-48": 9.0991,
   "heart-4-369": 8.3644,
   "para-3-3579": 6.0437,
 };

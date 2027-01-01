@@ -440,7 +440,8 @@
     "falseHollowColor": "#ffffff",
     "defaultMagnify": "7/4",
     "indent": 0,
-    "collisionThreshold": 2
+    "collisionThreshold": 2,
+    "collisionSemis": 3
   },
   "meta": {
     "configName": "Para-3-3579",

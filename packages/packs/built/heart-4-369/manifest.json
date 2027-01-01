@@ -10,6 +10,6 @@
   "configSchema": "1.0",
   "lilypondInclude": "heart-4-369-from-configurator.ly",
   "built": {
-    "configurator": "1.5.0"
+    "configurator": "1.7.2"
   }
 }
