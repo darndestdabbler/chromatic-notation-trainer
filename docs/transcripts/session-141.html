@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 141 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 141 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T10:02:06.191Z by dabbler-ai-router 4.3.0 at 57c6a9ededa5080d2f852372488debc21bb97ed1.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T04:18:40.780-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 141: The oracle suite, faster and only when code changes (from the operator's consultation)</h3>
+<p>From the operator's consultation of 2027-01-01. Session 140 changed the README and a picture, and waited 29 minutes for <code>core-oracle</code>, which usually takes about seven and a half. The suite engraves one phrase at a time, and for each it starts three programs in turn: LilyPond to ask its version, LilyPond to engrave, and Python to harvest. The operator's rule is that the one run that must be whole is the run before a release. This session keeps every comparison, makes the suite faster, and leaves it out of a session that changes no code. No release.</p>
+<ol><li>Register.</li><li><strong>The version asked once.</strong> <code>packages/core/oracle/oracle.test.ts</code> checks each LilyPond's version once in a run, not once an engraving. A missing or wrong version still fails every test that needs it, in the same words.</li><li><strong>Several engravings at a time.</strong> <code>tools/oracle.mjs</code> runs its programs without blocking (<code>execFile</code> in place of <code>execFileSync</code>), and the tests take their engravings from one small pool, each in its own temporary folder as now. The pool is half the machine's processors, at least one and at most eight, so that the computer stays usable. A program's time limit starts when the program starts, and no test fails for the time it waited its turn. <code>node tools/oracle.mjs &lt;music.ly&gt;</code> prints what it prints now. The check is that the tests' names and number are the same before and after and all pass, and that a place made wrong on purpose still fails, then is put back. The suite is timed before and after, one after the other on the same machine, and both times are reported.</li><li><strong>Only when code changes.</strong> In <code>dabbler.yaml</code>, <code>core-oracle</code> declares <code>select</code> and <code>test_name</code>, and <code>testing.selection.smoke</code> names <code>packages/core/oracle/oracle.test.ts</code>, so that the framework (4.2.1) runs the oracle when a <code>.ts</code> or <code>.mjs</code> source file changes and none of it when only documents and pictures do. The framework still runs the suite whole before a release, and whole where its last whole run was short. The file's comment says so, and says what does not start the oracle before a release: a change to a program in <code>site/programs/</code> or to a fixture alone. The check asks the framework's own selection, or reads its code where no command shows it, for three changes: <code>README.md</code> alone selects nothing, <code>packages/core/src/notation/scene.ts</code> selects the oracle, and <code>tools/oracle.mjs</code> selects it. If the framework cannot be set so, report the step blocked and say why.</li></ol>
+<p>Non-goals: no phrase, pack, LilyPond version or tolerance is dropped or loosened; no result is kept from one run to the next; no other suite's settings change, since each of them is usually done in under two minutes; no change to the framework, which the operator is changing separately.</p>
+<p>Tests: suite <code>core-oracle</code> itself.</p>
+<h2>Work Plan</h2>
+<p>Make the core-oracle suite faster without dropping or loosening any comparison, and leave it out of a session that changes no code. Each LilyPond's version is checked once a run instead of once an engraving; tools/oracle.mjs runs its programs without blocking and the tests take their engravings from one pool of half the machine's processors (at least one, at most eight), each in its own temporary folder, a program's time limit starting when it starts. dabbler.yaml then lets the framework select core-oracle: a changed .ts or .mjs source file runs it, and a change to documents and pictures alone runs none of it, the whole suite still running before a release. No release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/7934759dee99e181e3fe399ae6528c252fb32878"><code>7934759dee99e181e3fe399ae6528c252fb32878</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Version once</td><td><p>In packages/core/oracle/oracle.test.ts, check each LilyPond's version once in a run rather than once an engraving. A missing or wrong version still fails every test that needs it, in the same words. The suite's time and its tests' names before any change are recorded first, for the comparison in the next step.</p></td><td><span class="mono">packages/core/oracle/oracle.test.ts</span></td><td>done</td></tr>
+<tr><td>Engraving pool</td><td><p>Make tools/oracle.mjs run its programs without blocking (execFile in place of execFileSync), its command line printing what it prints now, and have the oracle tests take their engravings from one small pool: half the machine's processors, at least one and at most eight, each engraving in its own temporary folder, a program's time limit starting when the program starts and no test failing for the time it waited its turn. Check that the tests' names and number are the same before and after and all pass, that a place made wrong on purpose fails and is put back, and that a wrong or missing version fails in the same words. Report the suite's time before and after.</p></td><td><span class="mono">packages/core/oracle/oracle.test.ts</span><br><span class="mono">tools/oracle.mjs</span></td><td>done</td></tr>
+<tr><td>Select on code</td><td><p>In dabbler.yaml, give core-oracle <code>select</code> and <code>test_name</code>, and name packages/core/oracle/oracle.test.ts in testing.selection.smoke, so that the oracle is selected when a .ts or .mjs source file changes and not when only documents and pictures do. Say so in the file's comment, with what does not start the oracle before a release: a change to a program in site/programs/ or to a fixture alone. Check with <code>dabbler affected --path</code> that README.md alone selects nothing, and that packages/core/src/notation/scene.ts and tools/oracle.mjs each select the oracle, and that the select command runs.</p></td><td><span class="mono">dabbler.yaml</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[09:18:40]</span> <span class="muted">run-started</span> session=141 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[09:18:46]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:24:48]</span> <span class="muted">run-resumed</span> session=141 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:24:48]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[09:24:48]</span> <span class="muted">plan-accepted</span> steps=[&quot;version-once&quot;,&quot;engraving-pool&quot;,&quot;select-on-code&quot;]</div>
+<div class="line"><span class="at">[09:25:03]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:25:03]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=version-once</div>
+<div class="line"><span class="at">[09:28:18]</span> <span class="muted">run-resumed</span> session=141 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:28:18]</span> <span class="muted">answer-taken</span> seq=2 step=version-once status=done notes=oracle.test.ts asks each LilyPond its version once a run and keeps the answer, or the failure; a wrong and a missing version each fail every test that needs it in the same words</div>
+<div class="line"><span class="at">[09:28:49]</span> <span class="muted">report-accepted</span> seq=2 step=version-once files=[&quot;packages/core/oracle/oracle.test.ts&quot;] notes=oracle.test.ts asks each LilyPond its version once a run and keeps the answer, or the failure; a wrong and a missing version each fail every test that needs it in the same words</div>
+<div class="line"><span class="at">[09:28:49]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=engraving-pool</div>
+<div class="line"><span class="at">[09:55:07]</span> <span class="muted">run-resumed</span> session=141 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:55:07]</span> <span class="muted">answer-taken</span> seq=3 step=engraving-pool status=done notes=Whole suite 1029 s before (other work ran beside it for about half a minute), 50-57 s after, 8 at a time. Same 2569 test names and number. Six whole runs after: five all green; the FIRST had one LilyPond 2.24.2 exit with an error and no output, failing its 8 tests (Oval-3-3579, Ode to Joy in F). Not reproduced in five more suite runs and about 1900 further engravings at 8 at a time, cause unknown; no retry was added, and the error now names the exit code. A head moved 0.2 semitones on purpose failed, then was put back. Wrong, missing and unset versions fail in the same words; the command line prints the same bytes.</div>
+<div class="line"><span class="at">[09:55:07]</span> <span class="muted">report-accepted</span> seq=3 step=engraving-pool files=[&quot;packages/core/oracle/oracle.test.ts&quot;,&quot;tools/oracle.mjs&quot;] notes=Whole suite 1029 s before (other work ran beside it for about half a minute), 50-57 s after, 8 at a time. Same 2569 test names and number. Six whole runs after: five all green; the FIRST had one LilyPond 2.24.2 exit with an error and no output, failing its 8 tests (Oval-3-3579, Ode to Joy in F). Not reproduced in five more suite runs and about 1900 further engravings at 8 at a time, cause unknown; no retry was added, and the error now names the exit code. A head moved 0.2 semitones on purpose failed, then was put back. Wrong, missing and unset versions fail in the same words; the command line prints the same bytes.</div>
+<div class="line"><span class="at">[09:55:07]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=select-on-code</div>
+<div class="line"><span class="at">[09:56:28]</span> <span class="muted">run-resumed</span> session=141 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:56:28]</span> <span class="muted">answer-taken</span> seq=4 step=select-on-code status=done notes=dabbler affected --path: README.md, a picture and a site/programs .abc each select nothing; scene.ts and tools/oracle.mjs each select the oracle; the select command ran 2569 tests, all green, in 54 s. By the framework's short-run rule (limit about 148 s on recent sessions), a 54 s oracle will still run whole even in a documents-only session, which the plan allows; selection takes effect only where the last whole run was longer than the limit.</div>
+<div class="line"><span class="at">[09:56:28]</span> <span class="muted">report-accepted</span> seq=4 step=select-on-code files=[&quot;dabbler.yaml&quot;] notes=dabbler affected --path: README.md, a picture and a site/programs .abc each select nothing; scene.ts and tools/oracle.mjs each select the oracle; the select command ran 2569 tests, all green, in 54 s. By the framework's short-run rule (limit about 148 s on recent sessions), a 54 s oracle will still run whole even in a documents-only session, which the plan allows; selection takes effect only where the last whole run was longer than the limit.</div>
+<div class="line"><span class="at">[09:56:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:56:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:56:29]</span> <span class="muted">job-started</span> name=verification pid=24748 log=.dabbler/runs/s141/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:58:13]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:58:13]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:58:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:58:15]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[09:58:15]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=51516 log=.dabbler/runs/s141/driver/jobs/run-of-record-core-unit.log usual=0:19</div>
+<div class="line"><span class="at">[09:58:28]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[09:58:28]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[09:58:28]</span> <span class="muted">job-started</span> name=run of record: app-check pid=25940 log=.dabbler/runs/s141/driver/jobs/run-of-record-app-check.log usual=1:44</div>
+<div class="line"><span class="at">[10:00:03]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[10:00:03]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[10:00:03]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=52452 log=.dabbler/runs/s141/driver/jobs/run-of-record-app-web-uat.log usual=0:29</div>
+<div class="line"><span class="at">[10:00:29]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[10:00:29]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-targeted why=the last whole run of core-oracle took 1722s, past 148s command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[10:00:30]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=71684 log=.dabbler/runs/s141/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:01:50]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[10:01:50]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[10:01:50]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=19504 log=.dabbler/runs/s141/driver/jobs/run-of-record-packs-build.log usual=0:12</div>
+<div class="line"><span class="at">[10:01:54]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[10:01:54]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs tools/build-guide.test.mjs</div>
+<div class="line"><span class="at">[10:01:54]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=60800 log=.dabbler/runs/s141/driver/jobs/run-of-record-tools-unit.log usual=0:03</div>
+<div class="line"><span class="at">[10:01:55]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[10:01:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:01:57]</span> <span class="muted">committing</span> subject=Session 141: The oracle suite, faster and only when code changes (from…</div>
+<div class="line"><span class="at">[10:01:57]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:01:59]</span> <span class="muted">landed</span> commit=7934759dee99e181e3fe399ae6528c252fb32878</div>
+<div class="line"><span class="at">[10:01:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:01:59]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:01:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:01:59]</span> <span class="muted">job-started</span> name=close pid=9740 log=.dabbler/runs/s141/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:02:06]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s141/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:02:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:02:06]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** The cluster-overlap tests in `packages/core/oracle/oracle.test.ts` bypass `reportedVersion`. If `CNB_LILYPOND_2_26` points to 2.24.2 and only an overlap test is selected, it can pass despite its 2.26.0 name; a full suite still fails through the phrase tests.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>8s</td><td>454</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>94s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>25s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-targeted</td><td><span class="good">passed</span></td><td>79s</td><td>2569</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=600000 packages/core/oracle/oracle.test.ts</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>29</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>12</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs tools/build-guide.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

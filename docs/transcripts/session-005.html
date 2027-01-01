@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 005 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 005 transcript</h1>
+<p class="stamp">Rendered 2026-11-20T01:58:41.885Z by dabbler-ai-router 3.38.0 at 5f146083f4801253d923f9d1f3627599172798a3.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-19T20:40:15.941-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 5: One note on the Kite staff (V0 S2, Demo 1a)</h3>
+<ol><li>Register.</li><li>Core <code>pack/</code>: <code>tools/copy-fixtures.mjs</code> copies <code>cnb/fixtures/kite-4-369-config.json</code> from the pinned Configurator checkout into <code>packages/core/fixtures/</code> and records the commit in <code>packages/core/fixtures/SOURCES.json</code>; load and validate a config into a typed <code>Notation</code>, throwing a typed error that names the field at fault. Tests in <code>packages/core/test/pack/</code> (suite <code>core-unit</code>): the Kite fixture loads; each missing or unsupported field is named.</li><li>Core <code>notation/</code>: one written pitch at a quarter → a scene (staff lines from <code>semitonePattern</code>, the head by <code>noteheadRules</code> and <code>palette</code>, the stem from the shape's anchor, ledgers when needed) → an SVG string. Tests in <code>packages/core/test/notation/</code> (suite <code>core-unit</code>): head positions in semitone units and rule resolution for all twelve pitch classes.</li><li>App: one screen drawing that SVG with <code>react-native-svg</code> (<code>SvgXml</code>) and a pitch stepper, with a jest test of the stepper (suite <code>app-check</code>). Add to <code>docs/planning/feedback.md</code> a dated *Demo 1a* heading saying how to run it (<code>npx expo start --web</code>, Expo Go by QR) and what to look at: a Kite quarter note through the twelve pitch classes.</li></ol>
+<h2>Work Plan</h2>
+<p>Put one Kite 4-369 quarter note on screen (V0 S2, Demo 1a). A root script, tools/copy-fixtures.mjs, reads cnb/fixtures/kite-4-369-config.json at the pinned Configurator tag v1.1.0 (git show from the sibling checkout, ../chromatic-notation-configurator by default), writes it to packages/core/fixtures/ and records the tag and commit in packages/core/fixtures/SOURCES.json; its --check mode exits non-zero when the copy or the record is not current. The core's pack/ module validates parsed config JSON into a typed Notation (shapes, staff, ledgers, noteheadRules, durations, display), throwing a NotationError that names the field at fault for a missing or wrong-typed field and for an unsupported one (a version other than &quot;1.0&quot;, an unknown representationMode, an enabled pitchAxis, a legacy palette section -- the Configurator moved colours onto noteheadRules, so head colour comes from the rules, black when none applies). The core's notation/ module turns one written pitch (MIDI number) at a quarter into a scene -- staff lines from semitonePattern around the midpoint, the head's shape, hollowness and colour by resolving noteheadRules in priority order, the stem from the shape's crotchet anchor, ledgers by the ledger templates and proximity rule, all in semitone units -- and renders the scene to an SVG string, porting the semantics of the Configurator's staff and ledger code at the same tag. The app's index screen draws that SVG with react-native-svg's SvgXml under a pitch stepper (down/up a semitone, showing the pitch name), and docs/planning/feedback.md gains a dated Demo 1a heading saying how to run it and what to look at.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/29bd8de9e802a06bb123bbaf78721d07637f40d4"><code>29bd8de9e802a06bb123bbaf78721d07637f40d4</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Pack</td><td><p>Write tools/copy-fixtures.mjs (Node ESM, no dependencies): pinned ref v1.1.0, configurator path from --configurator or ../chromatic-notation-configurator; resolve the ref to its commit with git rev-parse, read cnb/fixtures/kite-4-369-config.json with git show &lt;commit&gt;:&lt;path&gt;, write it byte for byte to packages/core/fixtures/kite-4-369-config.json and write packages/core/fixtures/SOURCES.json recording repository, ref, commit and the source path of each copied file; with --check write nothing and exit 1 naming whatever differs. Run it to produce the two fixture files. Add packages/core/src/pack/notation.ts: the Notation types (only the fields the renderer reads), NotationError (field, message) and loadNotation(config: unknown): Notation, validating presence and type of each field read and rejecting the unsupported ones named in the task; export them from src/index.ts. Add an exports entry &quot;./fixtures/*&quot; to packages/core/package.json so the app can import the fixture. Tests in packages/core/test/pack/notation.test.ts: the Kite fixture loads with the expected staff and shapes; SOURCES.json names the copied file and a 40-hex commit; each required field removed in turn is named by the error; each unsupported value is named.</p></td><td><span class="mono">tools/copy-fixtures.mjs</span><br><span class="mono">packages/core/fixtures/kite-4-369-config.json</span><br><span class="mono">packages/core/fixtures/SOURCES.json</span><br><span class="mono">packages/core/package.json</span><br><span class="mono">packages/core/src/pack/notation.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/pack/notation.test.ts</span></td><td><code>node tools/copy-fixtures.mjs --check</code><br><code>node node_modules/typescript/bin/tsc -p packages/core</code></td><td>yes</td></tr>
+<tr><td>Notation</td><td><p>Add packages/core/src/notation/scene.ts: resolveHead(notation, pitchClass, duration) applying noteheadRules in ascending priority (later rules override the fields they set; shape and hollow default from the duration definition, colour black), and quarterNoteScene(notation, writtenMidi) returning a Scene in semitone units relative to the staff midpoint (staff lines from semitonePattern over the octaves the midpoint spans, the head at its semitone position with shape path, hollow path and colour, the stem from the shape's crotchetUp or crotchetDown anchor by side of the midpoint, extended by display.stemExtension, and the ledgers the ledger templates and proximity rule call for outside the staff). Add packages/core/src/notation/svg.ts: sceneToSvg(scene, notation) producing a self-contained SVG string with a viewBox fitting the scene, line thicknesses from the staff and ledger lineDefaults, hollow heads drawn with the hollow path cut out (evenodd). Export both from src/index.ts. Tests in packages/core/test/notation/scene.test.ts: head positions in semitone units and the resolved shape, hollow and colour for all twelve pitch classes against the fixture's documented table (shape kite-down for semitone mod 4 = 0|3 else kite-up; odd semitones hollow; mod 3 = 0 skyblue, 1 rose, 2 black), staff lines, stem direction and ledgers for a pitch above and below the staff; packages/core/test/notation/svg.test.ts: the SVG has one path per head with the resolved colour, one line per staff line and ledger, and a viewBox containing them.</p></td><td><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/src/notation/svg.ts</span><br><span class="mono">packages/core/src/index.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span><br><span class="mono">packages/core/test/notation/svg.test.ts</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code></td><td>yes</td></tr>
+<tr><td>App</td><td><p>Add apps/trainer/src/components/PitchStepper.tsx: a controlled component (value as written MIDI, min, max, onChange) with down and up buttons a semitone apart, disabled at the bounds, showing the pitch name with octave. Rewrite apps/trainer/src/app/index.tsx to load the Kite fixture through loadNotation once, keep the written pitch in state (starting at middle C, stepping over at least an octave and a half so all twelve pitch classes and ledgers show), and draw sceneToSvg(quarterNoteScene(...)) with SvgXml from react-native-svg beneath the title and above the stepper. Tests: apps/trainer/__tests__/PitchStepper.test.tsx (pressing up and down calls onChange with the next and previous semitone; the buttons are disabled at the bounds) and apps/trainer/__tests__/index.test.tsx updated (the title shows, the SVG renders, a step changes the shown pitch name). Add docs/planning/feedback.md with a dated heading 'Demo 1a (2026-11-19)': run from apps/trainer with npx expo start --web, or scan the QR code with Expo Go on the phone; look at a Kite quarter note stepped through the twelve pitch classes -- shape, hollowness, colour, stem side and ledgers -- and write what to change under it.</p></td><td><span class="mono">apps/trainer/src/components/PitchStepper.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/PitchStepper.test.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">docs/planning/feedback.md</span></td><td><code>npm run check -w apps/trainer</code><br><code>node -e const r=require('fs').readFileSync('docs/planning/feedback.md','utf8');for(const s of ['Demo 1a','npx expo start --web','Expo Go','twelve pitch classes'])if(!r.includes(s))throw new Error('feedback.md lacks '+s);</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No durations other than the quarter, no repeat-mode heads, no phrases, bar lines, beams or line breaks: session 8.</li><li>No clef, key signature, accidentals or pitchAxis mapping: the Kite fixture has keys disabled and no pitchAxis, and an enabled pitchAxis is rejected as unsupported.</li><li>No sound, transposition or AudioPort: session 6.</li><li>No pack manifest, URL loading or caching, and no copy of the 45deg-369 fixture: session 11 and V5.</li><li>No colourblind-safe palette switching or settings screen: session 11.</li><li>No change to dabbler.yaml suites, packaging or the Configurator checkout.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:40:15]</span> <span class="muted">run-started</span> session=005 mode=pull</div>
+<div class="line"><span class="at">[01:40:16]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:42:23]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:42:23]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[01:42:23]</span> <span class="muted">plan-accepted</span> steps=[&quot;pack&quot;,&quot;notation&quot;,&quot;app&quot;] non_goals=6</div>
+<div class="line"><span class="at">[01:42:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:42:25]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=pack</div>
+<div class="line"><span class="at">[01:45:13]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:45:13]</span> <span class="muted">answer-taken</span> seq=2 step=pack status=done notes=Fixture copied from Configurator v1.1.0 (076a66f) via git show; --check compares with line endings normalised (core.autocrlf). loadNotation validates the fields the renderer reads; Kite at v1.1.0 has no palette (colours live on noteheadRules), so a palette section is rejected as unsupported.</div>
+<div class="line"><span class="at">[01:45:17]</span> <span class="muted">check-started</span> step=pack argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;]</div>
+<div class="line"><span class="at">[01:45:21]</span> <span class="muted">check-ended</span> step=pack argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:45:21]</span> <span class="muted">check-started</span> step=pack argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[01:45:23]</span> <span class="muted">check-ended</span> step=pack argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:45:25]</span> <span class="muted">report-accepted</span> seq=2 step=pack files=[&quot;tools/copy-fixtures.mjs&quot;,&quot;packages/core/fixtures/kite-4-369-config.json&quot;,&quot;packages/core/fixtures/SOURCES.json&quot;,&quot;packages/core/package.json&quot;,&quot;packages/core/src/pack/notation.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;] notes=Fixture copied from Configurator v1.1.0 (076a66f) via git show; --check compares with line endings normalised (core.autocrlf). loadNotation validates the fields the renderer reads; Kite at v1.1.0 has no palette (colours live on noteheadRules), so a palette section is rejected as unsupported.</div>
+<div class="line"><span class="at">[01:45:25]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=notation</div>
+<div class="line"><span class="at">[01:47:22]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:47:22]</span> <span class="muted">answer-taken</span> seq=3 step=notation status=done notes=Staff, ledger and stem rules ported from Configurator v1.1.0 (cnb-staff getPositions, cnb-ledger-set resolve, cnb-stem direction). Stem length and line thicknesses use LilyPond's defaults in staff spaces (stem 3.5 long, 0.13 thick; staff 0.1; ledgers 0.2 thick, 1.5 heads long), as the Configurator itself draws them since its session 34 - display.stemExtension and lineDefaults change none of them there, so the Notation does not carry them.</div>
+<div class="line"><span class="at">[01:47:23]</span> <span class="muted">check-started</span> step=notation argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[01:47:27]</span> <span class="muted">check-ended</span> step=notation argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:47:29]</span> <span class="muted">report-accepted</span> seq=3 step=notation files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/src/notation/svg.ts&quot;,&quot;packages/core/src/index.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/test/notation/svg.test.ts&quot;] notes=Staff, ledger and stem rules ported from Configurator v1.1.0 (cnb-staff getPositions, cnb-ledger-set resolve, cnb-stem direction). Stem length and line thicknesses use LilyPond's defaults in staff spaces (stem 3.5 long, 0.13 thick; staff 0.1; ledgers 0.2 thick, 1.5 heads long), as the Configurator itself draws them since its session 34 - display.stemExtension and lineDefaults change none of them there, so the Notation does not carry them.</div>
+<div class="line"><span class="at">[01:47:29]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=app</div>
+<div class="line"><span class="at">[01:49:02]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:49:02]</span> <span class="muted">answer-taken</span> seq=4 step=app status=done notes=Index screen draws the Kite quarter note with SvgXml above a PitchStepper (C3-C6, starting at middle C); the fixture is imported through the core's ./fixtures/* export. app-check passes (6 tests) and expo export --platform web bundles cleanly (into the scratchpad, outside the tree).</div>
+<div class="line"><span class="at">[01:49:05]</span> <span class="muted">check-started</span> step=app argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[01:49:33]</span> <span class="muted">check-ended</span> step=app argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=29</div>
+<div class="line"><span class="at">[01:49:33]</span> <span class="muted">check-started</span> step=app argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const r=require('fs').readFileSync('docs/planning/feedback.md','utf8');for(const s of ['Demo 1a','npx expo start --web','Expo Go','twelve pitch classes'])if(!r.includes(s))throw new Error('feedback.md lacks '+s);&quot;]</div>
+<div class="line"><span class="at">[01:49:37]</span> <span class="muted">check-ended</span> step=app argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const r=require('fs').readFileSync('docs/planning/feedback.md','utf8');for(const s of ['Demo 1a','npx expo start --web','Expo Go','twelve pitch classes'])if(!r.includes(s))throw new Error('feedback.md lacks '+s);&quot;] outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[01:49:39]</span> <span class="muted">report-accepted</span> seq=4 step=app files=[&quot;apps/trainer/src/components/PitchStepper.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/PitchStepper.test.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;docs/planning/feedback.md&quot;] notes=Index screen draws the Kite quarter note with SvgXml above a PitchStepper (C3-C6, starting at middle C); the fixture is imported through the core's ./fixtures/* export. app-check passes (6 tests) and expo export --platform web bundles cleanly (into the scratchpad, outside the tree).</div>
+<div class="line"><span class="at">[01:49:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:49:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:49:43]</span> <span class="muted">job-started</span> name=verification pid=48064 log=.dabbler/runs/s5/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:51:56]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s5/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:51:56]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[01:51:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[01:51:56]</span> <span class="muted">instruction-issued</span> seq=5 kind=rejection reasons=4</div>
+<div class="line"><span class="at">[01:53:10]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[01:53:10]</span> <span class="muted">answer-taken</span> seq=5 round=1 dispositions=3</div>
+<div class="line"><span class="at">[01:53:11]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[01:53:11]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[1,2] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;The pack step's ask, which the plan accepted, scopes the Notation to 'only the fields the renderer reads', and the renderer reads no display setting by design: stem length and thickness and the staff and ledger line sizes are LilyPond's fixed defaults in staff spaces, as the engine engraves them and as the pinned Configurator's own preview draws them (its cnb-stem.js: 'no config setting changes them', session 34). The header comments of scene.ts and svg.ts state this. Carrying display into the Notation would add validated fields nothing reads; the rest of display (label font, card shadow, debug grid) is Configurator UI chrome. A config's display section is therefore neither read nor required, exactly as other unread sections (meta, engine, keys) are not.&quot;},{&quot;finding&quot;:1,&quot;action&quot;:&quot;fix&quot;},{&quot;finding&quot;:2,&quot;action&quot;:&quot;fix&quot;}]</div>
+<div class="line"><span class="at">[01:53:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">fix</span></div>
+<div class="line"><span class="at">[01:53:11]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=fix-round-1</div>
+<div class="line"><span class="at">[01:54:31]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">fix</span> mode=pull</div>
+<div class="line"><span class="at">[01:54:31]</span> <span class="muted">answer-taken</span> seq=6 step=fix-round-1 status=done notes=[1] Ledgers now port CNBLedgerSet.ledgersFor exactly (templates and staff pattern repeated within two octaves of the note), so C#3 and D3 take the C3 ledger; a test covers every pitch C3-C5. The stepper is narrowed to C3-C5, the semitones 0-24 whose ledgers the Configurator's export hands the engine; feedback.md says C5. [2] pitchAxis.enabled must be a boolean; 'true' as a string is named.</div>
+<div class="line"><span class="at">[01:54:36]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] owner=pack</div>
+<div class="line"><span class="at">[01:54:41]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;tools/copy-fixtures.mjs&quot;,&quot;--check&quot;] owner=pack outcome=<span class="good">passed</span> seconds=5</div>
+<div class="line"><span class="at">[01:54:41]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=pack</div>
+<div class="line"><span class="at">[01:54:45]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=pack outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[01:54:45]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=notation</div>
+<div class="line"><span class="at">[01:54:49]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] owner=notation outcome=<span class="good">passed</span> seconds=4</div>
+<div class="line"><span class="at">[01:54:49]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=app</div>
+<div class="line"><span class="at">[01:55:23]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] owner=app outcome=<span class="good">passed</span> seconds=34</div>
+<div class="line"><span class="at">[01:55:23]</span> <span class="muted">check-started</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const r=require('fs').readFileSync('docs/planning/feedback.md','utf8');for(const s of ['Demo 1a','npx expo start --web','Expo Go','twelve pitch classes'])if(!r.includes(s))throw new Error('feedback.md lacks '+s);&quot;] owner=app</div>
+<div class="line"><span class="at">[01:55:26]</span> <span class="muted">check-ended</span> step=fix-round-1 argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const r=require('fs').readFileSync('docs/planning/feedback.md','utf8');for(const s of ['Demo 1a','npx expo start --web','Expo Go','twelve pitch classes'])if(!r.includes(s))throw new Error('feedback.md lacks '+s);&quot;] owner=app outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[01:55:28]</span> <span class="muted">report-accepted</span> seq=6 step=fix-round-1 files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;packages/core/src/pack/notation.ts&quot;,&quot;packages/core/test/pack/notation.test.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;docs/planning/feedback.md&quot;] notes=[1] Ledgers now port CNBLedgerSet.ledgersFor exactly (templates and staff pattern repeated within two octaves of the note), so C#3 and D3 take the C3 ledger; a test covers every pitch C3-C5. The stepper is narrowed to C3-C5, the semitones 0-24 whose ledgers the Configurator's export hands the engine; feedback.md says C5. [2] pitchAxis.enabled must be a boolean; 'true' as a string is named.</div>
+<div class="line"><span class="at">[01:55:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:55:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:55:29]</span> <span class="muted">job-started</span> name=verification pid=57680 log=.dabbler/runs/s5/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:56:59]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s5/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:56:59]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[01:56:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[01:57:01]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[01:57:02]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=21460 log=.dabbler/runs/s5/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:57:13]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s5/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[01:57:14]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[01:57:16]</span> <span class="muted">job-started</span> name=run of record: app-check pid=60980 log=.dabbler/runs/s5/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:57:38]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s5/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[01:57:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[01:57:46]</span> <span class="muted">committing</span> subject=Session 5: One note on the Kite staff (V0 S2, Demo 1a)</div>
+<div class="line"><span class="at">[01:57:49]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[01:57:56]</span> <span class="muted">landed</span> commit=29bd8de9e802a06bb123bbaf78721d07637f40d4</div>
+<div class="line"><span class="at">[01:57:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[01:57:57]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[01:57:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[01:57:59]</span> <span class="muted">job-started</span> name=close pid=30356 log=.dabbler/runs/s5/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:58:41]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s5/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:58:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[01:58:41]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details open><summary>4 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>The loader drops the required display section.**</td><td>disputed — The pack step's ask, which the plan accepted, scopes the Notation to 'only the fields the renderer reads', and the renderer reads no display setting by design: stem length and thickness and the staff and ledger line sizes are LilyPond's fixed defaults in staff spaces, as the engine engraves them and as the pinned Configurator's own preview draws them (its cnb-stem.js: 'no config setting changes them', session 34). The header comments of scene.ts and svg.ts state this. Carrying display into the Notation would add validated fields nothing reads; the rest of display (label font, card shadow, debug grid) is Configurator UI chrome. A config's display section is therefore neither read nor required, exactly as other unread sections (meta, engine, keys) are not.</td></tr>
+<tr><td>1</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>The lower C ledger is omitted for triggered pitches.**</td><td>fixed — [1] Ledgers now port CNBLedgerSet.ledgersFor exactly (templates and staff pattern repeated within two octaves of the note), so C#3 and D3 take the C3 ledger; a test covers every pitch C3-C5. The stepper is narrowed to C3-C5, the semitones 0-24 whose ledgers the Configurator's export hands the engine; feedback.md says C5. [2] pitchAxis.enabled must be a boolean; 'true' as a string is named. — (packages/core/src/notation/scene.ts, packages/core/test/notation/scene.test.ts, packages/core/src/pack/notation.ts, packages/core/test/pack/notation.test.ts, apps/trainer/src/app/index.tsx, docs/planning/feedback.md)</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** With `pitchAxis: { enabled: &quot;true&quot; }`, `loadNotation` accepts the config instead of raising `NotationError` for `pitchAxis.enabled`: the code checks only whether the value is exactly `true`. A test should supply that value and assert the named error.</td><td>fixed — [1] Ledgers now port CNBLedgerSet.ledgersFor exactly (templates and staff pattern repeated within two octaves of the note), so C#3 and D3 take the C3 ledger; a test covers every pitch C3-C5. The stepper is narrowed to C3-C5, the semitones 0-24 whose ledgers the Configurator's export hands the engine; feedback.md says C5. [2] pitchAxis.enabled must be a boolean; 'true' as a string is named. — (packages/core/src/notation/scene.ts, packages/core/test/notation/scene.test.ts, packages/core/src/pack/notation.ts, packages/core/test/pack/notation.test.ts, apps/trainer/src/app/index.tsx, docs/planning/feedback.md)</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Nit:** The visible tests do not exercise `copy-fixtures.mjs --check`. In a temporary checkout with a valid sibling Configurator, change the copied fixture or source record, run `--check`, and assert a nonzero exit without rewriting either file. The current tests only inspect the recorded commit’s format and source path.</td><td>not answered</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>5 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Display — WITHDRAW:** The work plan lists `display`, but the cited renderer comments support fixed engraving sizes, and no display-dependent consumer is shown. The omission is not substantiated as a material demo failure.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Lower C ledger — RESOLVED for the supported app range:** The new assertions cover C3, C♯3, D3 and every other pitch through C5.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**`pitchAxis.enabled` type — RESOLVED:** The new test supplies `&quot;true&quot;` and asserts the named error.</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Issue → Location → Fix:** The former C2 ledger assertion was removed while the core still accepts MIDI 36 → `packages/core/test/notation/scene.test.ts`, `packages/core/src/notation/scene.ts` → With the Kite notation, assert that MIDI 36 produces both C2 and C3 ledgers (`[-24, -12]`); the repeated virtual staff lines now suppress the C3 ledger. This is outside the app’s revised range.</td><td>not answered</td></tr>
+<tr><td>4</td><td><strong>minor</strong></td><td>**Issue → Location → Fix:** Round 1’s `--check` test remains unverified; the visible delta adds no such test → `tools/copy-fixtures.mjs` → In a temporary checkout with the pinned sibling source, alter the copied fixture or source record, run `--check`, and assert a nonzero exit with neither file rewritten. Other tests outside the visible delta cannot be assessed.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>6s</td><td>23</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>16s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
