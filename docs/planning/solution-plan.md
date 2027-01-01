@@ -1131,7 +1131,9 @@ the first for songs and makes the second its own, not a piano keyboard.
   bars or fewer.
 - **A song scrolls, whole.** It runs in sequence past a fixed playhead,
   22% from the left, with the rhythm graph on the same tape; cut into
-  groups a song loses its value.
+  groups a song loses its value. Since session 149 the playhead stands
+  further right where the clef and key signature need it, so the clef is
+  whole as the song starts.
 - **The app's part of a song is heard, not drawn.** Two drawn parts cost
   too much height on a phone. Tried and dropped: both parts on one staff
   with the app's at 30% opacity (the parts lie an octave apart, so the
@@ -1311,7 +1313,9 @@ real sizes on the operator's design canvas.
 - **One full bar ahead.** In portrait, a song's tape is set close enough
   that the song's widest bar always fits between the playhead and the
   window's right edge. The staff keeps its height: scores scroll and never
-  shrink.
+  shrink. Since session 149, whose playhead leaves the clef whole, a song
+  whose notes cannot stand that close runs wider: in Oval-4-48 on a phone,
+  *Frère Jacques* by a few pixels and *Yankee Doodle* by more.
 
 - **Three strings, configurable.** By default, and throughout V10, three
   strings, C3 to B5: every part of every song in every key lies within C3

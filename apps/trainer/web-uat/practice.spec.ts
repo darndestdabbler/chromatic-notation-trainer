@@ -61,3 +61,57 @@ test('a song is opened from the places and its key changed', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Key: G' })).toBeVisible();
   await expect.poll(() => html(page, 'tape-line')).not.toBe(inC);
 });
+
+/** How far each of the clef's digits stands inside the tape's window, in pixels from the window's left and right edges. */
+const clefInside = (page: Page) =>
+  page.evaluate(() => {
+    const tape = document.querySelector('[data-testid="tape"]')!;
+    const window = tape.getBoundingClientRect();
+    return [...tape.querySelectorAll('text.clef')].map((digit) => {
+      const { left, right } = digit.getBoundingClientRect();
+      return { left: left - window.left, right: window.right - right };
+    });
+  });
+
+/** Both of the clef's digits are there, and neither is cut by the tape's window. */
+function expectWhole(digits: { left: number; right: number }[]) {
+  expect(digits).toHaveLength(2);
+  for (const { left, right } of digits) {
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeGreaterThanOrEqual(0);
+  }
+}
+
+for (const pack of ['Oval-4-48', 'Oval-3-48']) {
+  test(`a song's clef is whole on its tape in ${pack} on a narrow phone, at rest and as its first note sounds`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSeriesOne(page);
+    await openSettings(page, 'General');
+    await page.getByRole('button', { name: 'Notation pack' }).click();
+    await page.getByRole('button', { name: `Use ${pack}`, exact: true }).click();
+    await expect(page.getByText(`Current pack: ${pack}`)).toBeVisible();
+    await page.goBack();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: /^Place: / }).click();
+    await page.getByRole('button', { name: /Mary Had a Little Lamb/ }).click();
+    await expect(page.getByTestId('series')).toHaveText('Mary Had a Little Lamb');
+    await expect(page.getByTestId('tape')).toBeVisible();
+    expectWhole(await clefInside(page));
+
+    // The tape moves on as soon as the note sounds, so the page itself looks, in the frame the band first lights it.
+    await page.evaluate(() => {
+      const seen = new MutationObserver(() => {
+        if (!document.querySelector('[data-testid="tape-band"]')) return;
+        seen.disconnect();
+        const left = document.querySelector('[data-testid="tape"]')!.getBoundingClientRect().left;
+        const digits = [...document.querySelectorAll('[data-testid="tape"] text.clef')];
+        Object.assign(window, { clefLefts: digits.map((digit) => digit.getBoundingClientRect().left - left) });
+      });
+      seen.observe(document.body, { childList: true, subtree: true });
+    });
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    const lefts = () => page.evaluate(() => (window as unknown as { clefLefts?: number[] }).clefLefts);
+    await expect.poll(lefts, { timeout: 15_000 }).toHaveLength(2);
+    for (const left of (await lefts())!) expect(left).toBeGreaterThanOrEqual(0);
+  });
+}

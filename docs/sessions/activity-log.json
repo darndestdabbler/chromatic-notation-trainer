@@ -1374,6 +1374,13 @@
       "dateTime": "2027-01-01T10:16:58.336000-05:00",
       "task": "List the nine notation packs ovals first, with Oval-4-369 as the pack a new learner starts on and the one that takes a removed pack's place; stand the stem at the side wherever a pack offers the choice and the learner has kept none; show the pack in use in blue and as selected on the pack screen; bring Back from the pack screen to the settings popup it was opened from, on the same tab; and bring the guide, its pictures and the README up to date. No pack's files, the core, or the LilyPond export change.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 149,
+      "dateTime": "2027-01-01T10:35:55.171000-05:00",
+      "task": "Keep the dozenal clef and key signature whole on a song's tape: the tape's playhead stands PLAYHEAD_SHARE (0.22) of the window from its left, or further right where the line's start (its margin, clef and key signature up to its first note) is wider than that, in every bundled pack and any pack of the learner's own. The strip and the lit band follow that one playhead, and a song's spacing in portrait takes the room right of it, so a full bar ahead stays in view. Nothing moves where the share already holds the line's start, as in landscape and on a wide window. The clef, the key signature, the core's drawing and a series' bars do not change, and nothing is released.",
+      "releasable": false
     }
   ]
 }

@@ -75,7 +75,7 @@ import {
   TWO_BAR_SHARE,
 } from '@/layout/fitMeasure';
 import { isLandscape, landscapeRegions } from '@/layout/landscape';
-import { PLAYHEAD_SHARE, Tape } from '@/layout/Tape';
+import { playheadX, Tape } from '@/layout/Tape';
 import { BUNDLED_PACKS, packs, usePack } from '@/pack/packStore';
 import {
   adaptive,
@@ -451,10 +451,14 @@ function PracticeScreen() {
   // notes need more room than that at a bar's, up to the whole column, less the clef and key signature before them
   // where the notes can stand that close; where they cannot, the measure scrolls. A song runs past on the tape at a two-bar
   // group's spacing; in portrait closer, as close as it must be and no closer, so that the room right of the playhead
-  // holds its widest bar: one full bar ahead is always in view (the operator's goal, 2026-12-06).
+  // holds its widest bar: one full bar ahead is in view (the operator's goal, 2026-12-06), save where its notes cannot
+  // stand that close, as Oval-4-48's eighths, whose wide clef sets the playhead further right.
   const spacing = useMemo(() => {
     if (song && wide) return TWO_BAR_SPACING;
-    if (song) return songSpacing(notation, phrase, ((1 - PLAYHEAD_SHARE) * column) / unit);
+    if (song) {
+      const line = phraseScene(notation, phrase, Infinity, TWO_BAR_SPACING, { signature: true }).lines[0];
+      return songSpacing(notation, phrase, (column - playheadX(notation, line, unit, column)) / unit);
+    }
     const units = (spacing: number) => barsUnits(notation, phrase, spacing);
     const base = twoBars ? TWO_BAR_SPACING : 1;
     const share = twoBars

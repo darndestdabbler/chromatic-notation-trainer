@@ -1,10 +1,19 @@
-import { tape as tapeOf, type Notation, type Phrase, type StemPlace } from '@cnt/core';
+import { tape as tapeOf, type Notation, type Phrase, type PhraseLine, type StemPlace } from '@cnt/core';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-/** The playhead's place across the tape's window, from its left: the beat sounding stands under it. */
+/** The playhead's place across the tape's window, from its left, where the line's start is no wider (playheadX). */
 export const PLAYHEAD_SHARE = 0.22;
+
+/**
+ * The playhead's x in a tape's window `width` pixels wide, the line drawn at `scale`: the beat sounding stands under it.
+ * It is PLAYHEAD_SHARE of the window, or further right where the line's start (the staff space the drawing leaves before
+ * it, its clef and its key signature, up to its first note) is wider than that, so at rest the clef is whole.
+ */
+export function playheadX(notation: Notation, line: PhraseLine, scale: number, width: number): number {
+  return Math.max(PLAYHEAD_SHARE * width, (notation.staff.semitonesPerStaffSpace + line.onsets[0].x) * scale);
+}
 
 export interface TapeProps {
   notation: Notation;
@@ -17,7 +26,7 @@ export interface TapeProps {
   surface?: string;
   /** Pixels per semitone. */
   scale: number;
-  /** The tape's window, in pixels: the playhead stands PLAYHEAD_SHARE of it from its left. */
+  /** The tape's window, in pixels: the playhead stands at playheadX in it. */
   width: number;
   /** The beats of the pass heard so far; none outside a pass. */
   playhead: number | null;
@@ -27,21 +36,23 @@ export interface TapeProps {
 
 /**
  * The phrase on one line, drawn once and moved by a native-driven transform so
- * the beat sounding stands under a playhead fixed PLAYHEAD_SHARE of the width
- * from the left. The lit band is drawn over the tape at the playhead, not into
- * it. The rhythm graph once drawn under it went in session 115.
+ * the beat sounding stands under a playhead fixed at playheadX. The lit band is
+ * drawn over the tape at the playhead, not into it. The rhythm graph once drawn
+ * under it went in session 115.
  */
 export function Tape({ notation, phrase, spacing = 1, stemPlace, surface, scale, width, playhead, cursor }: TapeProps) {
   const drawn = useMemo(() => {
     const tape = tapeOf(notation, phrase, spacing, { stemPlace, surface });
     const [left, , w, h] = tape.svg.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+    const fixedX = playheadX(notation, tape.line, scale, width);
     const beats = [...tape.line.onsets.map((o) => o.beat), tape.beats];
     return {
       tape,
+      fixedX,
       height: h * scale,
       // Each beat's offset: the playhead's x less the line's x for it, in pixels.
       inputRange: beats,
-      outputRange: beats.map((beat) => PLAYHEAD_SHARE * width - (tape.x(beat) - left) * scale),
+      outputRange: beats.map((beat) => fixedX - (tape.x(beat) - left) * scale),
       line: <SvgXml testID="tape-line" xml={tape.svg} width={w * scale} height={h * scale} />,
     };
   }, [notation, phrase, spacing, stemPlace, surface, scale, width]);
@@ -65,13 +76,12 @@ export function Tape({ notation, phrase, spacing = 1, stemPlace, surface, scale,
     beat.setValue(playhead ?? 0);
   }, [beat, playhead]);
 
-  const playheadX = PLAYHEAD_SHARE * width;
   const pad = notation.staff.semitonesPerStaffSpace;
   const heads = cursor ? drawn.tape.line.heads.filter((h) => h.bar === cursor.bar && h.note === cursor.note) : [];
   // The band a head wide plus pads, its first head at the playhead, as the staff drew it behind the lit heads.
   const band =
     playhead !== null && heads.length > 0
-      ? { left: playheadX - pad * scale, width: (Math.max(...heads.map((h) => h.x)) - heads[0].x + 2 * pad) * scale }
+      ? { left: drawn.fixedX - pad * scale, width: (Math.max(...heads.map((h) => h.x)) - heads[0].x + 2 * pad) * scale }
       : null;
 
   return (

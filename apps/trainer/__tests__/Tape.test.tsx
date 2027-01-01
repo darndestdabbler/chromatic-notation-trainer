@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 import { Animated, NativeModules, StyleSheet } from 'react-native';
 
-import { PLAYHEAD_SHARE, Tape } from '../src/layout/Tape';
+import { PLAYHEAD_SHARE, playheadX, Tape } from '../src/layout/Tape';
 
 // A host element standing in for SvgXml, counting each render of each SVG it draws.
 const mockRenders = new Map<string, number>();
@@ -20,6 +20,8 @@ const notation = loadNotation(kiteConfig);
 const phrase: Phrase = parsePhrase("c'4 r4 d'8 e'8 f'4 | g'4. a'8 b'2 | c''16 d''16 e''16 f''16 g''4 a''2 | r1");
 const SCALE = 3;
 const WIDTH = 400;
+/** Where the playhead stands in that window. */
+const PLAYHEAD_X = playheadX(notation, tape(notation, phrase).line, SCALE, WIDTH);
 /** The tempo the fake audio clock plays the pass at, and the clock's frame. */
 const SECONDS_PER_BEAT = 0.5;
 const FRAME_MS = 50;
@@ -84,11 +86,32 @@ test("with the fake audio clock, the tape's offset at each beat is the playhead'
     for (let frame = 1; frame * FRAME_MS <= core.beats * SECONDS_PER_BEAT * 1000; frame++) {
       await act(() => jest.advanceTimersByTime(FRAME_MS));
       const beat = (Date.now() / 1000 - start) / SECONDS_PER_BEAT;
-      expect(translateX()).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - (core.x(beat) - left) * SCALE, 6);
+      expect(translateX()).toBeCloseTo(PLAYHEAD_X - (core.x(beat) - left) * SCALE, 6);
     }
   } finally {
     undo();
   }
+});
+
+// The clef was cut off on the left in Oval-4-48 and Oval-3-48 (session 149).
+test.each([
+  ['wider than the share rests with its left edge at the window\'s, its clef whole', 1.25, true],
+  ['narrower than the share rests with its first note where the share puts it', 0.75, false],
+])('a line whose start is %s, the band at the same playhead', async (_, ofShare, wider) => {
+  const core = tape(notation, phrase);
+  const left = Number(core.svg.match(/viewBox="([^"]+)"/)![1].split(' ')[0]);
+  const start = (core.x(0) - left) * SCALE;
+  // The window in which the line's start is this many times the share.
+  const width = start / (ofShare * PLAYHEAD_SHARE);
+  const x = wider ? start : PLAYHEAD_SHARE * width;
+  expect(playheadX(notation, core.line, SCALE, width)).toBeCloseTo(x, 6);
+  const props = { notation, phrase, scale: SCALE, width };
+  await render(<Tape {...props} playhead={null} cursor={null} />);
+  expect(translateX()).toBeCloseTo(x - start, 6);
+  expect(translateX()).toBeGreaterThanOrEqual(-1e-6);
+  await screen.rerender(<Tape {...props} playhead={0} cursor={cursorAt(0)} />);
+  const band = StyleSheet.flatten(screen.getByTestId('tape-band').props.style);
+  expect(band.left).toBeCloseTo(x - notation.staff.semitonesPerStaffSpace * SCALE, 6);
 });
 
 test('on the native driver each frame sends its beat to the native transform, once the tape has rendered', async () => {
@@ -149,7 +172,7 @@ test('the band starts a staff space before the playhead, as wide as the lit head
   await act(() => jest.advanceTimersByTime(6 * SECONDS_PER_BEAT * 1000 + FRAME_MS));
   const heads = core.line.heads.filter((h) => h.bar === 1 && h.note === 2);
   const band = StyleSheet.flatten(screen.getByTestId('tape-band').props.style);
-  expect(band.left).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - pad * SCALE, 6);
+  expect(band.left).toBeCloseTo(PLAYHEAD_X - pad * SCALE, 6);
   expect(band.width).toBeCloseTo((heads.at(-1)!.x - heads[0].x + 2 * pad) * SCALE, 6);
 });
 
@@ -167,9 +190,9 @@ test("a song's tape moved along and past the playhead logs no 'Cannot update a c
     // Half way through, then a beat past the tape's end, where the strip stays at its last beat.
     await act(() => jest.advanceTimersByTime((core.beats / 2) * SECONDS_PER_BEAT * 1000));
     const beat = (Date.now() / 1000 - start) / SECONDS_PER_BEAT;
-    expect(translateX()).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - (core.x(beat) - left) * SCALE, 6);
+    expect(translateX()).toBeCloseTo(PLAYHEAD_X - (core.x(beat) - left) * SCALE, 6);
     await act(() => jest.advanceTimersByTime((core.beats / 2 + 1) * SECONDS_PER_BEAT * 1000));
-    expect(translateX()).toBeCloseTo(PLAYHEAD_SHARE * WIDTH - (core.x(core.beats) - left) * SCALE, 6);
+    expect(translateX()).toBeCloseTo(PLAYHEAD_X - (core.x(core.beats) - left) * SCALE, 6);
     const updates = error.mock.calls.filter((args) => args.some((a) => String(a).includes('Cannot update a component')));
     expect(updates).toEqual([]);
   } finally {
