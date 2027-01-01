@@ -4956,10 +4956,11 @@ proposed in step 2.
    - **A pull request from outside.** **Proposed rule:** it is opened
      against `main`, and the template asks how the change was
      cross-verified, which tests cover it and what documents it; CI
-     runs `core-unit`, `app-check` and `tools-unit`, and a failing
-     suite is fixed in the pull request; the maintainer runs the
-     others, reviews it and merges it between sessions, never in the
-     middle of one; and a change too large to review in one reading is
+     runs every suite but `core-oracle` (`core-unit`, `app-check`,
+     `app-web-uat`, `packs-build` and `tools-unit`), and a failing
+     suite is fixed in the pull request; the maintainer runs
+     `core-oracle`, reviews it and merges it between sessions, never in
+     the middle of one; and a change too large to review in one reading is
      asked for in parts. A change to what the trainer does says so in
      `CHANGELOG.md` and in the README or the guide's page that
      describes it. Then what is wanted most, from the README's *The
@@ -4974,8 +4975,19 @@ proposed in step 2.
    or a notation offered to the site; a pull request template with the
    three questions step 2 names (how the change was cross-verified,
    which tests cover it, what documents it); and a workflow, apart from
-   `pages.yml`, that runs `core-unit`, `app-check` and `tools-unit` on
-   every pull request and every push to `main`.
+   `pages.yml`, that runs `core-unit`, `app-check`, `app-web-uat`,
+   `packs-build` and `tools-unit`, each with `dabbler.yaml`'s command,
+   on every pull request and every push to `main`. For `app-web-uat`
+   it installs Chromium. For `packs-build` it checks the Configurator
+   out beside this repository, at the release the packs pin, where
+   `packages/packs/test/build.test.mjs` looks for it
+   (`../chromatic-notation-configurator`); a runner checks out only
+   within its workspace, so both repositories go into folders of their
+   own there. Neither suite has run on Linux: the session's own push
+   is the first run, the step reads its result, and a suite that fails
+   there for the runner's reasons and not the code's is reported, with
+   the reason, and left out of the workflow and the rule rather than
+   loosened.
 5. **`AGENTS.md`, outside the managed fence**, and `CLAUDE.md`'s tail: a
    paragraph for an AI that was not started by Dabbler. It is not the
    orchestrator; to write a program or a pack it reads
@@ -4985,11 +4997,14 @@ proposed in step 2.
    phone by name, `npm run phone`) moves to `docs/maintaining.md`,
    linked, nothing lost; what a contributor needs stays.
 
-Non-goals: no code change; no oracle, pack build or UAT in CI, which
-need LilyPond, the companions' checkouts and a browser.
+Non-goals: no code change; no oracle in CI, which needs two LilyPond
+versions, Python and the engine's checkout, has run only on Windows, and
+is run whole before every release. An oracle job started by hand is a
+later session's, once a first run on Linux shows it passes.
 
-Tests: a test in `tools-unit` compares the workflow's commands with
-`dabbler.yaml`'s, follows every link in the README and the new files,
+Tests: a test in `tools-unit` holds the workflow to `dabbler.yaml`:
+every suite but `core-oracle` is there, with its command, and no other;
+it follows every link in the README and the new files,
 and holds `CONTRIBUTING.md` to its seven headings, to every suite in
 `dabbler.yaml` being in its table, and to the three things the
 preference names.
