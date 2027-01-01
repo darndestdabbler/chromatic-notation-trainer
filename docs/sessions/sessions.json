@@ -3374,9 +3374,9 @@
     {
       "number": 150,
       "title": "Oval-4-48's 45\u00b0 heads, and a song from the window's left edge (from the operator's consultation)",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T12:12:02.345000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T12:28:24.906000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -3398,6 +3398,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "5cc3b65a5d77313e061fd9fbb8f127cdaefdbc63",
+        "pushed": true
       }
     },
     {
@@ -3420,7 +3427,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "844e741083a428f5bb0b5c96e9d8e631446c7d1c",
+    "lookedAt": "5cc3b65a5d77313e061fd9fbb8f127cdaefdbc63",
     "commits": []
   }
 }
