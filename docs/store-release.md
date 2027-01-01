@@ -141,7 +141,7 @@ and it worked.
 
 ## The steps
 
-Do these after version 1.0.0 is in `apps/trainer/app.json`. Run every command
+Do these after version 1.1.0 is in `apps/trainer/app.json`. Run every command
 in `apps/trainer`.
 
 ### 1. The accounts
@@ -226,5 +226,5 @@ The trainer has not yet run on an iPhone: this build is its first try there.
 - **App Store**: fill in the text, the pictures and the forms above, choose the
   TestFlight build and send it for review.
 
-Each later build gets its build number from EAS. The version, such as 1.0.1, is
+Each later build gets its build number from EAS. The version, such as 1.1.1, is
 raised in `app.json`.

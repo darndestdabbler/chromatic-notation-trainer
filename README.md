@@ -21,7 +21,7 @@ give to the AI.
 
 ## What it does
 
-Version 1.0.0; the [change log](CHANGELOG.md) says what is in it and what it
+Version 1.1.0; the [change log](CHANGELOG.md) says what is in it and what it
 does not do yet.
 
 - **Listen, then Your turn.** The trainer plays a bar, each note lit as it
