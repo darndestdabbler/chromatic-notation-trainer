@@ -5311,7 +5311,14 @@ Proposed as 1.1.0, a minor version. No release: the next session publishes.
    `version.json`, `apps/trainer/app.json` and the `package.json` files
    that carry a version say 1.1.0, with `package-lock.json`. The check
    compares the versions; `app-check` holds.
-3. `dabbler packaging --rehearse`, and the archive's list read: the
+3. **The stores' screenshots**, at the operator's word (2027-01-01): the
+   fifteen in `docs/images/store/` are replaced by those taken from
+   session 150's web build, in `.dabbler/scratch/store150/out/`, at the
+   same names and sizes, or taken again with `store150/shots.mjs` if the
+   app has changed since. They show Oval-4-369, its stems at the side and
+   its staff from the window's left edge; the fifth, another notation, is
+   Kite 4-369. Each is looked at. The icon and the feature graphic stay.
+4. `dabbler packaging --rehearse`, and the archive's list read: the
    commands, the schemas, the guide and the community files in, the
    process records out, as `.gitattributes` says.
 
