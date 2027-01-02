@@ -5413,7 +5413,7 @@ What it changed in the operator's draft, and why:
 - **Spelling**: American, at the operator's word (2027-01-02), ahead of
   the rest of the site, which session 154 changes.
 
-Open point, for the operator to settle when approving this session:
+Left for this session to check, at the operator's word (2027-01-02):
 
 - Not checked, and left as the draft had them under its own caveat
   ("as it is usually described"): the table's rows for shape notes,
@@ -5429,21 +5429,36 @@ Open point, for the operator to settle when approving this session:
    where the page says, and a claim whose source no longer bears it out
    is changed to what the source says, or taken out, and the step's
    notes say which.
-3. **In the guide.** `tools/build-guide.mjs` has the page in `PAGES`,
+3. **The four rows.** Each of the table's rows for shape notes, Jianpu,
+   tonic sol-fa and guitar tablature is read against one source that
+   describes the notation, cell by cell: how pitch is known, the staff,
+   the grid, short notes, long notes and the instrument. A cell the
+   source does not bear out is changed to what it says. Shape notes'
+   grid is expected to become "seven letters, and four or seven
+   degrees", the four-shape system having four shapes for seven
+   degrees. "Accounts differ" on Jianpu in teaching stays only if two
+   sources are found that differ, and is otherwise taken out. The
+   operator's suggested source,
+   `https://chromatone.center/theory/notes/alternative/`, is read
+   first: what it bears out may be cited from it, and if it is a fair
+   survey the page links to it beside the Music Notation Project. The
+   step's notes name the source used for each row. The caveat under
+   the table stays.
+4. **In the guide.** `tools/build-guide.mjs` has the page in `PAGES`,
    named *Background*, after *With an AI*; `docs/guide/index.md` lists
    it in *The pages of this guide*, after *Using the four tools with an
    AI*, and *For teachers and designers* there points to it in a
    sentence. `docs/guide/make-your-own.md` links to it once, where it
    says which notations the tools are for.
-4. **Elsewhere.** `README.md` names the page where it names the guide's
+5. **Elsewhere.** `README.md` names the page where it names the guide's
    pages for teachers and designers. `CHANGELOG.md` is not touched: it
    has no section for what is not yet released, and the next release's
    session writes the entry.
 
 Non-goals: no release and no version change; no change to the app, the
 packs or the other guide pages' claims; no line for the page in
-`llms.txt`; no new research beyond checking the page's own links; no
-blog post, and nothing from the research report that the page does not
+`llms.txt`; no new research beyond checking the page's own links and the
+four rows; no blog post, and nothing from the research report that the page does not
 use.
 
 Tests: `tools/build-guide.test.mjs` already holds every source to a page
