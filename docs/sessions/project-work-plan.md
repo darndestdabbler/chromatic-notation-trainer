@@ -166,6 +166,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 152 | Release 1.1.0 (release: 1.1.0) | yes | 2027-01-01 |
 | 153 | A Background page in the guide (from the operator's consultation) | no | 2027-01-02 |
 | 154 | American English across the site (from the operator's consultation) | no | 2027-01-02 |
+| 155 | A shorter Background page (from the operator's consultation) | no | 2027-01-02 |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1225,3 +1226,9 @@ Add the page Background: kinds of notation, and what is known to the guide, from
 **Releasable: no.**
 
 Put the trainer's app, guide, site and repository documents into American English. The words a learner sees or hears in the app (Practice, Colorblind-safe, and the messages that name a meter or a color) change, while stored keys such as colourblindSafe, identifiers, file names and schema fields keep their names. The guide, program-files.md, llms.txt, the example programs, the program format's texts, the packs' descriptions, README, CONTRIBUTING, CHANGELOG, the store listing and the GitHub templates change likewise, with every link to a changed heading still working. make-pack takes --license as well as --licence and writes the same manifest. A test holds that no built page of the guide, nor llms.txt, has a British spelling from a short list. The guide's pictures and the stores' screenshots that show a changed word are taken again and looked at. No release.
+
+### Session 155 — A shorter Background page (from the operator's consultation)
+
+**Releasable: no.**
+
+Replace the guide's Background page with the shorter text the session plan gives, keeping its two tables as they are but for a link on Klavarskribo and one on Dodeka; bring the two sentences in docs/guide/index.md that lead to it into line; and read the built page at a phone's width and a desktop's. No notation, palette, tool or test changes.

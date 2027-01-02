@@ -70,7 +70,7 @@ Too fast? Tap **Speed** until it says 0.5x or 0.75x.
 | [Privacy and licenses](privacy.md) | What the trainer keeps, and whose sounds it plays. |
 | [Make your own notation and lessons](make-your-own.md) | For teachers and designers: the four tools, from a shape you draw to a lesson. |
 | [Using the four tools with an AI](ai.md) | The same with an AI doing the work: what to give it, an example and prompts. |
-| [Background](background.md) | For teachers and designers: kinds of notation, what has been tried elsewhere, and what is not known. |
+| [Background](background.md) | For teachers and designers: kinds of notation, and where the trainer's sit among them. |
 | [Writing a program](../program-files.md) | For teachers: a set of series of your own. |
 
 ## For teachers and designers
@@ -79,7 +79,7 @@ Start with [Make your own notation and lessons](make-your-own.md). It shows
 the four tools that go together, and how to use each one by hand or with an
 AI. [Using the four tools with an AI](ai.md) is the page to give to the AI.
 [Background](background.md) says where the trainer's notations sit among other
-ways of writing music, and what evidence there is about learning from them.
+ways of writing music.
 
 You can give your students a **program** of your own, exercises and songs in
 the order you teach them, in place of the trainer's. It is one text file in
