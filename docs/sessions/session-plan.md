@@ -5371,7 +5371,7 @@ What it changed in the operator's draft, and why:
   needed is lost in one color.
 - **Pitch patterns** are found "in the lines of a notation's staff or in
   its noteheads", as the Project's tutorial has it, where the draft had
-  lines, colour or shape. Kite 4-369's 6-6 pattern is confirmed from its
+  lines, color or shape. Kite 4-369's 6-6 pattern is confirmed from its
   config (odd semitones hollow). "The other eight have neither" is now
   said of their heads only: see the first open point.
 - **Long notes.** Clairnote DN and TwinNote are named for the double
@@ -5387,14 +5387,14 @@ What it changed in the operator's draft, and why:
 - **The 2024 study** (Cheng et al., read in full): 213 adults aged 18 to
   81, each seeing four of the ten notations, two of which were made for
   the study. The tasks and the result are restated as the paper has
-  them. One of the ten, a piano tablature with coloured lines for the
+  them. One of the ten, a piano tablature with colored lines for the
   black keys and conventional signs for length, is the nearest to a
   chromatic staff, and the page now names it with its mixed result,
   where the draft said only that none of the ten was one.
 - **The 1991 study** (Rogers). The publisher's page refuses automated
   readers, so it was read from its ERIC abstract (EJ434991) and
-  Wikipedia's summary: no clear evidence that colour improved
-  achievement, and some pupils unable to read uncoloured notation well.
+  Wikipedia's summary: no clear evidence that color improved
+  achievement, and some pupils unable to read uncolored notation well.
   The page gains the first of these.
 - **Spelling**: American, at the operator's word (2027-01-02), ahead of
   the rest of the site, which session 154 changes.
