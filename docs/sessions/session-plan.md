@@ -5361,8 +5361,14 @@ What it changed in the operator's draft, and why:
   the draft names (octave periodicity, the twelve pitches spaced
   proportionally, independence of any instrument); none fixes a
   direction for time or asks for conventional rhythm signs. Number 7,
-  one colour, "considered essential", is one that eight of the nine
-  packs do not meet as drawn, and the page now says so.
+  one color, "considered essential", is one the nine packs do not meet
+  as drawn, and the page now says so. At the operator's word
+  (2027-01-02) it then gives the designer's argument for a looser
+  reading, marked as an argument: a notation must not rely on color,
+  and may use it as a second sign. In each of the nine, pitch is shown
+  twice over, by the place on the staff and by the head (its color with
+  its shape or fill), so the system is overdetermined and nothing
+  needed is lost in one color.
 - **Pitch patterns** are found "in the lines of a notation's staff or in
   its noteheads", as the Project's tutorial has it, where the draft had
   lines, colour or shape. Kite 4-369's 6-6 pattern is confirmed from its
@@ -5390,7 +5396,8 @@ What it changed in the operator's draft, and why:
   Wikipedia's summary: no clear evidence that colour improved
   achievement, and some pupils unable to read uncoloured notation well.
   The page gains the first of these.
-- **Spelling**: colour, as in the rest of the guide.
+- **Spelling**: American, at the operator's word (2027-01-02), ahead of
+  the rest of the site, which session 154 changes.
 
 Open points, for the operator to settle when approving this session:
 
@@ -5438,6 +5445,60 @@ every page, after *With an AI*, and that the index's table names it.
 
 **After it:** the push publishes the site, and the operator reads
 `https://notationtrainer.darndestdabbler.org/guide/background.html`.
+
+### Session 154: American English across the site (from the operator's consultation)
+
+The operator, 2027-01-02: the whole site is to be in American English,
+not British. Today the app says *Practise* and *Colourblind*, the guide
+has a page called *Practising* and writes colours, licence and grey, and
+the README, the changelog, the contributing page and the example
+programs do the same. Session 153's page is already American. No
+release: the push publishes the site, and the next release carries the
+app's words to the stores.
+
+1. Register.
+2. **The app's words.** Every word a learner sees or a screen reader
+   says is American: *Practice* for the verb as for the noun, *Color*,
+   *Colorblind*, *gray*, *center* and the rest, in the settings, the
+   practice screen, Progress, the pack screen, About and the page's
+   HTML. What is kept on a device does not change: a stored key such as
+   `colourblindSafe` keeps its name, so nobody's settings are lost.
+3. **The guide and the site.** `docs/guide/*.md`,
+   `docs/program-files.md`, `site/llms.txt` and the comments in
+   `site/programs/*.abc` and `site/examples/`, with `README.md`,
+   `CONTRIBUTING.md`, `CHANGELOG.md` and `docs/store-release.md`'s
+   listing texts. *Practising* becomes *Practicing* as the page's title
+   and its name in `PAGES`; the file stays `practice.md`, and a heading
+   whose words change keeps every link to it working. Where the guide
+   gives both names of a note value, the American comes first, as now.
+   A quotation, a licence's own text and another project's name are
+   left as they are written.
+4. **The formats stay.** A pack manifest's `licence` field is part of
+   the published schema (pack-manifest-1) and of every pack made so
+   far, and keeps its spelling; the guide's prose says *license* and
+   names the field as it is. `make-pack` takes `--license` as well as
+   `--licence`, and the guide shows `--license`.
+5. **The pictures.** The guide's pictures and the stores' screenshots
+   that show a changed word are taken again, and each is looked at.
+
+Non-goals: no renaming of files, identifiers, stored keys or schema
+fields; no change to comments in the source or to the planning and
+session documents; no change to the Configurator's site or the other
+two tools, which are their own repositories; no change of wording
+beyond spelling and the few words that differ (*practise*, *grey*,
+*licence*, *towards*, *learnt*).
+
+Tests: the app's tests that look for *Practise* or *Colourblind* look
+for the new words, and one holds that settings kept under the old keys
+are still read. `tools/make-pack.test.mjs` has `--license` and
+`--licence` writing the same manifest. `tools/build-guide.test.mjs`
+gains a test that no built page of the guide, nor `llms.txt`, holds a
+word from a short list of British spellings (colour, practis-, grey,
+centre, favour, licence outside code), so the site stays American.
+`app-web-uat` finds the settings by their new names.
+
+**After it:** the push publishes the site, and the operator reads the
+settings in the app and the guide's first pages.
 
 ---
 

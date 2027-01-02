@@ -69,11 +69,20 @@ These are the notations the four tools are for:
 [Make your own notation and lessons](make-your-own.md) says what they can and
 cannot make.
 
-The criteria also ask that a notation can be written in one colour, which the
-Project calls essential, partly for readers who are colour-blind. Eight of
-the trainer's nine use four colours. The colours repeat what a note's place
-on the staff already says, so a note can be read without them, but as the
-trainer draws them these eight are not in one colour.
+The criteria also ask that a notation can be written in one color, which the
+Project calls essential, partly for readers who are color-blind. The
+trainer's nine all use color, so as the trainer draws them they do not meet
+this one.
+
+Their designer would argue for a looser reading of it: that a notation must
+not *rely* on color, and may use it as a second sign of what the staff
+already says. In each of the nine a note's pitch is shown twice over, once by
+its place on the staff and once by its head, in the head's color together
+with its shape or its fill. Either is enough alone. Printed in one color, or
+read by somebody who cannot tell the colors apart, every note is still where
+it is on the staff, and nothing needed is lost. Whether the second sign helps
+a beginner, or only makes the page busier, is one of the things nobody has
+tested.
 
 Inside the family the notations differ. The gallery sorts them by the first
 three of these differences:
@@ -102,14 +111,14 @@ one of these notations apart from another: the **shape** of its heads, how
 semitones above each C. Oval-4-369 has oval heads about four semitones tall,
 on lines 3, 6 and 9 semitones above each C.
 [Notation packs](packs.md#the-nine-packs) shows all nine. The name leaves out
-the colours and fills, and how long notes are written.
+the colors and fills, and how long notes are written.
 
 - **Lines.** *369* has lines a minor third apart, *3579* a whole step apart,
   and *48* a major third apart, which is [Clairnote's staff](https://clairnote.org/staff/).
   All three spacings are in the gallery.
 - **Pitch pattern.** Kite 4-369 has a 6-6 pattern in its heads: they are
   solid and hollow by turns. The heads of the other eight have neither a 6-6
-  nor a 7-5 pattern. Their four colours come round every four semitones and
+  nor a 7-5 pattern. Their four colors come round every four semitones and
   their three fills every three, so that each of the twelve pitches has a
   look of its own.
 - **Solid and hollow** show pitch, never length.
@@ -145,19 +154,19 @@ will make a notation that chooses otherwise.
   whole, and piano roll was rated the simplest and was the one most liked.
   The people were judging excerpts, not learning to play. None of the ten was
   a chromatic staff of the family described above. The nearest was a piano
-  tablature, with coloured lines for the black keys and conventional signs
+  tablature, with colored lines for the black keys and conventional signs
   for length: its excerpts were among the hardest to tell apart, and among
   the easiest to match to a melody.
-- **Colour.** In [a study published in 1991](https://journals.sagepub.com/doi/10.2307/3344609),
+- **Color.** In [a study published in 1991](https://journals.sagepub.com/doi/10.2307/3344609),
   92 beginners on wind instruments were taught from books with or without a
-  colour for each pitch. Most found the coloured notes easier.
+  color for each pitch. Most found the colored notes easier.
   [Its abstract](https://eric.ed.gov/?id=EJ434991) reports no clear evidence
-  that colour improved their playing or their naming of notes, and that some
+  that color improved their playing or their naming of notes, and that some
   pupils came to depend on it: as
   [the study is summarized](https://en.wikipedia.org/wiki/Colored_music_notation),
-  those taught with colour read plain notation less well than the others.
-  That study added colour to conventional notation. It says nothing directly
-  about colour on a chromatic staff, though it is a reason to be careful
+  those taught with color read plain notation less well than the others.
+  That study added color to conventional notation. It says nothing directly
+  about color on a chromatic staff, though it is a reason to be careful
   about any help that is later taken away.
 
 ## What is not known
@@ -166,7 +175,7 @@ will make a notation that chooses otherwise.
   chromatic staff of this family, beside others on conventional notation.
 - We know of no study of how easily somebody who began on such a staff goes
   on to conventional notation.
-- Repeated heads for long notes, colours and fills together, and tall heads
+- Repeated heads for long notes, colors and fills together, and tall heads
   have not been tested against the alternatives.
 - The trainer is not evidence either. It keeps no record of anybody's
   progress except on their own device, so it cannot say whether its students
