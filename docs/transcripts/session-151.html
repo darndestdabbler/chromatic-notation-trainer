@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 151 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 151 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T17:44:45.542Z by dabbler-ai-router 4.3.0 at 62b1d1764ad16b0534bc673fd8e6662ee983d2ee.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T12:38:24.918-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 151: The changelog and version 1.1.0 (from the operator's consultation)</h3>
+<p>1.1.0 is the three commands, the schemas, a notation opened from a file, the two guide pages and the community files, Touch put right in a browser, the ovals first with the stem at the side, Oval-4-48 on the 45° head, and a song's tape from the window's left edge, its clef whole. Proposed as 1.1.0, a minor version. No release: the next session publishes.</p>
+<ol><li>Register.</li><li><code>CHANGELOG.md</code> gains 1.1.0, dated, with what is new and what is still not there (chords; the store builds, whichever way they stand). <code>version.json</code>, <code>apps/trainer/app.json</code> and the <code>package.json</code> files that carry a version say 1.1.0, with <code>package-lock.json</code>. The check compares the versions; <code>app-check</code> holds.</li><li><strong>The stores' screenshots</strong>, at the operator's word (2027-01-01): the fifteen in <code>docs/images/store/</code> are replaced by those taken from session 150's web build, in <code>.dabbler/scratch/store150/out/</code>, at the same names and sizes, or taken again with <code>store150/shots.mjs</code> if the app has changed since. They show Oval-4-369, its stems at the side and its staff from the window's left edge; the fifth, another notation, is Kite 4-369. Each is looked at. The icon and the feature graphic stay.</li><li><code>dabbler packaging --rehearse</code>, and the archive's list read: the commands, the schemas, the guide and the community files in, the process records out, as <code>.gitattributes</code> says.</li></ol>
+<p>Non-goals: no feature work.</p>
+<p>Tests: every suite, whole, as before a release.</p>
+<h2>Work Plan</h2>
+<p>Ready the repository for release 1.1.0, without releasing it. CHANGELOG.md gains a dated 1.1.0 entry saying what is new since 1.0.0 (the three commands, the schemas, a notation opened from a file, the two guide pages and the community files, Touch put right in a browser, the ovals first with the stem at the side, Oval-4-48 on the 45-degree head, a song's tape from the window's left edge with its clef whole) and what is still not there (chords, the store builds). Every file that carries the version says 1.1.0. The fifteen store screenshots in docs/images/store/ are replaced by those taken from session 150's web build, each looked at; the icon and the feature graphic stay. The release archive is rehearsed and its list read. No feature work.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/398f1c20ef9a2cf4516c126510be6a1af06d513e"><code>398f1c20ef9a2cf4516c126510be6a1af06d513e</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Changelog and version</td><td><p>Turn CHANGELOG.md's 'Not yet released' section into 1.1.0, dated, with what is new and what is still not there, each statement checked against the repository. Set 1.1.0 in version.json, apps/trainer/app.json, the package.json files that carry a version, package-lock.json, and the README's line that names the version. Check that the versions agree and that app-check holds.</p></td><td><span class="mono">CHANGELOG.md</span><br><span class="mono">README.md</span><br><span class="mono">apps/trainer/app.json</span><br><span class="mono">apps/trainer/package.json</span><br><span class="mono">docs/store-release.md</span><br><span class="mono">package-lock.json</span><br><span class="mono">packages/core/package.json</span><br><span class="mono">packages/packs/package.json</span><br><span class="mono">version.json</span></td><td>done</td></tr>
+<tr><td>Store screenshots</td><td><p>Confirm the app has not changed since session 150's web build, then replace the fifteen screenshots in docs/images/store/ with those in .dabbler/scratch/store150/out/, at the same names and sizes, looking at each. Leave the icon and the feature graphic. Correct any document that describes the screenshots and no longer matches them.</p></td><td><span class="mono">docs/images/store/large-1-song.png</span><br><span class="mono">docs/images/store/large-2-listen.png</span><br><span class="mono">docs/images/store/large-3-ukulele.png</span><br><span class="mono">docs/images/store/large-4-touch.png</span><br><span class="mono">docs/images/store/large-5-another-notation.png</span><br><span class="mono">docs/images/store/medium-1-song.png</span><br><span class="mono">docs/images/store/medium-2-listen.png</span><br><span class="mono">docs/images/store/medium-3-ukulele.png</span><br><span class="mono">docs/images/store/medium-4-touch.png</span><br><span class="mono">docs/images/store/medium-5-another-notation.png</span><br><span class="mono">docs/images/store/play-1-song.png</span><br><span class="mono">docs/images/store/play-2-listen.png</span><br><span class="mono">docs/images/store/play-3-ukulele.png</span><br><span class="mono">docs/images/store/play-4-touch.png</span><br><span class="mono">docs/images/store/play-5-another-notation.png</span></td><td>done</td></tr>
+<tr><td>Packaging rehearsal</td><td><p>Run dabbler packaging --rehearse and read the archive's list: the commands, the schemas, the guide and the community files are in, and the process records are out, as .gitattributes says. Mend .gitattributes only if the list is wrong.</p></td><td></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[17:38:24]</span> <span class="muted">run-started</span> session=151 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[17:38:25]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[17:38:38]</span> <span class="muted">run-resumed</span> session=151 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[17:38:38]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[17:38:38]</span> <span class="muted">plan-accepted</span> steps=[&quot;changelog-and-version&quot;,&quot;store-screenshots&quot;,&quot;packaging-rehearsal&quot;]</div>
+<div class="line"><span class="at">[17:38:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[17:38:38]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=changelog-and-version</div>
+<div class="line"><span class="at">[17:40:42]</span> <span class="muted">run-resumed</span> session=151 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:40:42]</span> <span class="muted">answer-taken</span> seq=2 step=changelog-and-version status=done notes=CHANGELOG.md has 1.1.0, dated 2027-01-01; version.json, app.json, the three package.json files, package-lock.json, README.md and docs/store-release.md say 1.1.0; the versions compared and equal; app-check passes</div>
+<div class="line"><span class="at">[17:40:42]</span> <span class="muted">report-accepted</span> seq=2 step=changelog-and-version files=[&quot;CHANGELOG.md&quot;,&quot;README.md&quot;,&quot;apps/trainer/app.json&quot;,&quot;apps/trainer/package.json&quot;,&quot;docs/store-release.md&quot;,&quot;package-lock.json&quot;,&quot;packages/core/package.json&quot;,&quot;packages/packs/package.json&quot;,&quot;version.json&quot;] notes=CHANGELOG.md has 1.1.0, dated 2027-01-01; version.json, app.json, the three package.json files, package-lock.json, README.md and docs/store-release.md say 1.1.0; the versions compared and equal; app-check passes</div>
+<div class="line"><span class="at">[17:40:42]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=store-screenshots</div>
+<div class="line"><span class="at">[17:41:22]</span> <span class="muted">run-resumed</span> session=151 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:41:22]</span> <span class="muted">answer-taken</span> seq=3 step=store-screenshots status=done notes=The fifteen screenshots replaced by session 150's, same names and sizes, each looked at; a web build made now has the same 1,104 modules and assets as the one they were taken from; icon and feature graphic untouched; store-release.md's descriptions still match</div>
+<div class="line"><span class="at">[17:41:22]</span> <span class="muted">report-accepted</span> seq=3 step=store-screenshots files=[&quot;docs/images/store/large-1-song.png&quot;,&quot;docs/images/store/large-2-listen.png&quot;,&quot;docs/images/store/large-3-ukulele.png&quot;,&quot;docs/images/store/large-4-touch.png&quot;,&quot;docs/images/store/large-5-another-notation.png&quot;,&quot;docs/images/store/medium-1-song.png&quot;,&quot;docs/images/store/medium-2-listen.png&quot;,&quot;docs/images/store/medium-3-ukulele.png&quot;,&quot;docs/images/store/medium-4-touch.png&quot;,&quot;docs/images/store/medium-5-another-notation.png&quot;,&quot;docs/images/store/play-1-song.png&quot;,&quot;docs/images/store/play-2-listen.png&quot;,&quot;docs/images/store/play-3-ukulele.png&quot;,&quot;docs/images/store/play-4-touch.png&quot;,&quot;docs/images/store/play-5-another-notation.png&quot;] notes=The fifteen screenshots replaced by session 150's, same names and sizes, each looked at; a web build made now has the same 1,104 modules and assets as the one they were taken from; icon and feature graphic untouched; store-release.md's descriptions still match</div>
+<div class="line"><span class="at">[17:41:22]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=packaging-rehearsal</div>
+<div class="line"><span class="at">[17:41:36]</span> <span class="muted">run-resumed</span> session=151 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[17:41:36]</span> <span class="muted">answer-taken</span> seq=4 step=packaging-rehearsal status=done notes=Rehearsal passed for chromatic-notation-trainer-1.1.0.zip; the same git archive listed, 389 files: the commands, the schemas, the guide and the community files in; only .vscode, AGENTS.md, CLAUDE.md, docs/planning, docs/sessions and docs/transcripts out, as .gitattributes says; nothing to mend</div>
+<div class="line"><span class="at">[17:41:36]</span> <span class="muted">report-accepted</span> seq=4 step=packaging-rehearsal files=[] notes=Rehearsal passed for chromatic-notation-trainer-1.1.0.zip; the same git archive listed, 389 files: the commands, the schemas, the guide and the community files in; only .vscode, AGENTS.md, CLAUDE.md, docs/planning, docs/sessions and docs/transcripts out, as .gitattributes says; nothing to mend</div>
+<div class="line"><span class="at">[17:41:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[17:41:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[17:41:37]</span> <span class="muted">job-started</span> name=verification pid=72896 log=.dabbler/runs/s151/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[17:42:31]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s151/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[17:42:31]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[17:42:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[17:42:31]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[17:42:31]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=59184 log=.dabbler/runs/s151/driver/jobs/run-of-record-core-unit.log usual=0:02</div>
+<div class="line"><span class="at">[17:42:34]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s151/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[17:42:35]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[17:42:35]</span> <span class="muted">job-started</span> name=run of record: app-check pid=47280 log=.dabbler/runs/s151/driver/jobs/run-of-record-app-check.log usual=1:09</div>
+<div class="line"><span class="at">[17:43:55]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s151/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[17:43:55]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[17:43:55]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=10428 log=.dabbler/runs/s151/driver/jobs/run-of-record-app-web-uat.log usual=0:26</div>
+<div class="line"><span class="at">[17:44:28]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s151/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[17:44:28]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[17:44:28]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=37552 log=.dabbler/runs/s151/driver/jobs/run-of-record-packs-build.log usual=0:03</div>
+<div class="line"><span class="at">[17:44:32]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s151/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[17:44:32]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</div>
+<div class="line"><span class="at">[17:44:32]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=55816 log=.dabbler/runs/s151/driver/jobs/run-of-record-tools-unit.log usual=0:01</div>
+<div class="line"><span class="at">[17:44:34]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s151/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[17:44:34]</span> <span class="muted">suite-not-run</span> suite=core-oracle reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[17:44:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[17:44:36]</span> <span class="muted">committing</span> subject=Session 151: The changelog and version 1.1.0 (from the operator's consu…</div>
+<div class="line"><span class="at">[17:44:36]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[17:44:39]</span> <span class="muted">landed</span> commit=398f1c20ef9a2cf4516c126510be6a1af06d513e</div>
+<div class="line"><span class="at">[17:44:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[17:44:39]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[17:44:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[17:44:39]</span> <span class="muted">job-started</span> name=close pid=71732 log=.dabbler/runs/s151/driver/jobs/close.log</div>
+<div class="line"><span class="at">[17:44:45]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s151/driver/jobs/close.log</div>
+<div class="line"><span class="at">[17:44:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[17:44:45]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>473</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>80s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>32s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>31</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>94</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

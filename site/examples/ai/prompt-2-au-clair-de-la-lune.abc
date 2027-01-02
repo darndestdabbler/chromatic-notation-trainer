@@ -1,0 +1,39 @@
+% Written by an AI for prompt 2 of the guide's page "Using the four tools with an AI".
+%%program-title Au clair de la lune
+%%program-passes listen your-turn
+
+X:1
+T:G, A and B by step
+%%series bars
+M:4/4
+L:1/4
+K:G
+G A B A | G2 A2 | B2 A2 | B A G2 |]
+
+X:2
+T:From G to B and back
+%%series bars
+M:4/4
+L:1/4
+K:G
+G B G B | G B A2 | B G B G | G B A A |]
+
+X:3
+T:Down from A to D
+%%series bars
+M:4/4
+L:1/4
+K:G
+A G F E | D4 | A2 E2 | A G F E |]
+
+X:4
+T:Au clair de la lune
+%%series score
+%%program-passes listen listen your-turn
+M:4/4
+L:1/4
+K:G
+G G G A | B2 A2 | G B A A | G4 |
+G G G A | B2 A2 | G B A A | G4 |
+A A A A | E2 E2 | A G F E | D4 |
+G G G A | B2 A2 | G B A A | G4 |]

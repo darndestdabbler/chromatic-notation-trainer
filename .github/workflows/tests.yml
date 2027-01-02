@@ -1,0 +1,58 @@
+# Runs the suites dabbler.yaml names, each with the same command, on every pull
+# request and every push to main. All but core-oracle, which needs two LilyPond
+# versions, Python and the engine's checkout: the maintainer runs that one.
+# tools/contributing.test.mjs holds the steps below to dabbler.yaml: a suite
+# added there is added here too.
+#
+# packs-build reads the Configurator's releases from a checkout beside this
+# repository. A runner checks out only within its workspace, so each of the two
+# goes into a folder of its own there. fetch-depth: 0 brings the release tags:
+# the one the packs are built from, and the older one that a test refuses.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: chromatic-notation-trainer
+
+jobs:
+  suites:
+    # Not ubuntu-latest: that is Ubuntu 26.04 now, and the Playwright pinned in
+    # package-lock.json, 1.60, has no Chromium for it. The name moves on when the
+    # pinned Playwright supports a later release.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: chromatic-notation-trainer
+      - uses: actions/checkout@v5
+        with:
+          repository: darndestdabbler/chromatic-notation-configurator
+          ref: v1.7.2
+          path: chromatic-notation-configurator
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install the packages
+        run: npm ci
+      - name: Install Chromium, for app-web-uat
+        run: npx playwright install --with-deps chromium
+      - name: core-unit
+        run: npm test -w packages/core
+      - name: app-check
+        run: npm run check -w apps/trainer
+      - name: app-web-uat
+        run: npm run uat -w apps/trainer
+      - name: packs-build
+        run: npm run check -w packages/packs
+      - name: tools-unit
+        run: node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 146 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 146 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T14:12:27.445Z by dabbler-ai-router 4.3.0 at cb9a750a8b329555e64f390f0a0bb584d96c2942.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T09:06:08.706-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 146: The Tests workflow on a runner Playwright supports (from the operator's consultation)</h3>
+<p>Inserted before the changelog and the release, which become 147 and 148. Every run of the Tests workflow has failed since session 145 added it, all three at the same step, before a single suite ran: <code>npx playwright install --with-deps chromium</code> ends with *Playwright does not support chromium on ubuntu26.04-x64*. <code>ubuntu-latest</code> is now Ubuntu 26.04, and the Playwright the app pins, 1.60, has no build for it. So no suite has yet run on Linux, and session 145's first run proved nothing. No release.</p>
+<ol><li>Register.</li><li><strong>The runner named.</strong> <code>.github/workflows/tests.yml</code> runs on <code>ubuntu-24.04</code>, which Playwright 1.60 supports, and not on <code>ubuntu-latest</code>; its comment says why, and that the name moves on when the pinned Playwright supports a later release. <code>pages.yml</code> installs no browser and keeps <code>ubuntu-latest</code>. <code>CONTRIBUTING.md</code> says which runner CI uses only where it already names one.</li><li><strong>A run on Linux before the session lands.</strong> The step puts its change on a branch of its own at the remote, without moving <code>main</code> and without leaving anything in the working tree, and opens a draft pull request from it, which starts the workflow. It reads the run. A step that fails for the workflow's reasons (a package the runner lacks, a path, a checkout) is fixed in the workflow, in this session, and run again. A suite that fails for the code's reasons, or that cannot pass on Linux, is reported with its log and the reason, and is left out of the workflow, of <code>CONTRIBUTING.md</code>'s table of what CI runs and of the test that holds the two together, rather than loosened; a later session gets it. The pull request is closed and the branch deleted when the step ends, whichever way it went.</li></ol>
+<p>Non-goals: no newer Playwright, which would change what <code>app-web-uat</code> runs with and is a session of its own; no code change outside the workflow, the test that holds it and the document that describes it; no oracle in CI.</p>
+<p>Tests: <code>tools/contributing.test.mjs</code> holds the workflow's runner to a named Ubuntu release, never <code>ubuntu-latest</code>, beside what it already holds. The run of record for the workflow is step 3's, green, and then the session's own push to <code>main</code>, which the operator reads.</p>
+<h2>Work Plan</h2>
+<p>Make the Tests workflow run on Linux. Its runner becomes ubuntu-24.04, which the pinned Playwright 1.60 supports, in place of ubuntu-latest, which is now Ubuntu 26.04 and which it does not; a comment says why and when the name moves on, and tools/contributing.test.mjs holds the runner to a named Ubuntu release. The change is then proven by a real run, from a temporary branch and a draft pull request that are closed and deleted when the step ends. What fails for the workflow's reasons is fixed in the workflow; a suite that cannot pass on Linux for the code's reasons is reported and left out of the workflow, CONTRIBUTING.md's table and the test, never loosened. pages.yml, Playwright's version and the code stay as they are, and CONTRIBUTING.md names no runner, so it changes only if a suite is left out. No release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/34ceacf66f4ad2b314cf75bd62f5395e106660e9"><code>34ceacf66f4ad2b314cf75bd62f5395e106660e9</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Runner named</td><td><p>In .github/workflows/tests.yml set runs-on to ubuntu-24.04, with a comment that says why it is not ubuntu-latest and that the name moves on when the pinned Playwright supports a later release. In tools/contributing.test.mjs add a test that holds the workflow's runner to a named Ubuntu release, never ubuntu-latest. Leave pages.yml as it is. Run the tools tests.</p></td><td><span class="mono">.github/workflows/tests.yml</span><br><span class="mono">tools/contributing.test.mjs</span></td><td>done</td></tr>
+<tr><td>Run on linux</td><td><p>Put the change on a temporary branch at the remote, without moving main and without leaving anything in the working tree, and open a draft pull request from it, which starts the Tests workflow. Read the run. Fix in the workflow what fails for the workflow's reasons, and run again until it is green; a suite that fails for the code's reasons or cannot pass on Linux is reported with its log and the reason, and left out of the workflow, of CONTRIBUTING.md's table and of the test that holds them together. Close the pull request and delete the branch when the step ends, whichever way it went, and report the run's address and result.</p></td><td></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[14:06:08]</span> <span class="muted">run-started</span> session=146 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[14:06:08]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[14:06:22]</span> <span class="muted">run-resumed</span> session=146 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[14:06:22]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[14:06:22]</span> <span class="muted">plan-accepted</span> steps=[&quot;runner-named&quot;,&quot;run-on-linux&quot;]</div>
+<div class="line"><span class="at">[14:06:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[14:06:23]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=runner-named</div>
+<div class="line"><span class="at">[14:06:37]</span> <span class="muted">run-resumed</span> session=146 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:06:37]</span> <span class="muted">answer-taken</span> seq=2 step=runner-named status=done notes=tests.yml runs on ubuntu-24.04, with the reason in a comment; contributing.test.mjs holds the runner to a named Ubuntu release; 94 tools tests pass</div>
+<div class="line"><span class="at">[14:06:37]</span> <span class="muted">report-accepted</span> seq=2 step=runner-named files=[&quot;.github/workflows/tests.yml&quot;,&quot;tools/contributing.test.mjs&quot;] notes=tests.yml runs on ubuntu-24.04, with the reason in a comment; contributing.test.mjs holds the runner to a named Ubuntu release; 94 tools tests pass</div>
+<div class="line"><span class="at">[14:06:37]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=run-on-linux</div>
+<div class="line"><span class="at">[14:11:18]</span> <span class="muted">run-resumed</span> session=146 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:11:18]</span> <span class="muted">answer-taken</span> seq=3 step=run-on-linux status=done notes=Green at the first run on ubuntu-24.04, no suite left out: https://github.com/darndestdabbler/chromatic-notation-trainer/actions/runs/53149389123 (core-unit 471, app-check 619, app-web-uat 19, packs-build 31, tools-unit 94, all passed). Draft pull request 2 closed unmerged, its branch deleted, main not moved; this step changed no file.</div>
+<div class="line"><span class="at">[14:11:18]</span> <span class="muted">report-accepted</span> seq=3 step=run-on-linux files=[] notes=Green at the first run on ubuntu-24.04, no suite left out: https://github.com/darndestdabbler/chromatic-notation-trainer/actions/runs/53149389123 (core-unit 471, app-check 619, app-web-uat 19, packs-build 31, tools-unit 94, all passed). Draft pull request 2 closed unmerged, its branch deleted, main not moved; this step changed no file.</div>
+<div class="line"><span class="at">[14:11:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[14:11:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[14:11:19]</span> <span class="muted">job-started</span> name=verification pid=75824 log=.dabbler/runs/s146/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:12:10]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s146/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:12:10]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[14:12:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[14:12:11]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</div>
+<div class="line"><span class="at">[14:12:11]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=61220 log=.dabbler/runs/s146/driver/jobs/run-of-record-tools-unit.log usual=0:02</div>
+<div class="line"><span class="at">[14:12:17]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s146/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[14:12:17]</span> <span class="muted">suite-not-run</span> suite=core-unit reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[14:12:17]</span> <span class="muted">suite-not-run</span> suite=app-check reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[14:12:17]</span> <span class="muted">suite-not-run</span> suite=app-web-uat reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[14:12:17]</span> <span class="muted">suite-not-run</span> suite=core-oracle reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[14:12:17]</span> <span class="muted">suite-not-run</span> suite=packs-build reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[14:12:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[14:12:18]</span> <span class="muted">committing</span> subject=Session 146: The Tests workflow on a runner Playwright supports (from t…</div>
+<div class="line"><span class="at">[14:12:19]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[14:12:21]</span> <span class="muted">landed</span> commit=34ceacf66f4ad2b314cf75bd62f5395e106660e9</div>
+<div class="line"><span class="at">[14:12:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[14:12:21]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[14:12:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[14:12:21]</span> <span class="muted">job-started</span> name=close pid=77432 log=.dabbler/runs/s146/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:12:27]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s146/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:12:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[14:12:27]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>94</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

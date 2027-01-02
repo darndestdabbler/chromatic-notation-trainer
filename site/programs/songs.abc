@@ -1,0 +1,45 @@
+% Songs: the trainer's four built-in songs as Score series, practised two
+% bars at a time as the trainer's own songs are. %%series score could be
+% left out: a series is a score unless it says otherwise.
+%%program-title Four songs
+
+X:1
+T:Frère Jacques
+C:Traditional French round
+%%series score
+M:4/4
+L:1/4
+K:C
+C D E C | C D E C | E F G2 | E F G2 |
+G/A/G/F/ E C | G/A/G/F/ E C | C G, C2 | C G, C2 |]
+
+X:2
+T:Mary Had a Little Lamb
+C:Traditional American nursery song
+%%series score
+M:C
+% No L: field: under M:C the unit is an eighth.
+K:C
+E2 D2 C2 D2 | E2 E2 E4 | D2 D2 D4 | E2 G2 G4 |
+E2 D2 C2 D2 | E2 E2 E2 E2 | D2 D2 E2 D2 | C8 |]
+
+X:3
+T:Yankee Doodle
+C:Traditional American song
+%%series score
+M:4/4
+L:1/8
+K:C
+CCDE CED2 | CCDE C2B,2 | CCDE FEDC | B,G,A,B, C2C2 |
+A,B,A,G, A,B,C2 | G,A,G,F, E,2G,2 | A,B,A,G, A,B,CA, | G,CB,D C2C2 |]
+
+X:4
+T:Ode to Joy
+C:Ludwig van Beethoven
+N:the theme's first eight bars, from the finale of the Ninth Symphony
+%%series score
+M:4/4
+L:1/4
+K:C
+E E F G | G F E D | C C D E | E3/2 D/ D2 |
+E E F G | G F E D | C C D E | D3/2 C/ C2 |]
