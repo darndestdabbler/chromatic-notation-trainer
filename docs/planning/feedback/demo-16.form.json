@@ -1,0 +1,1043 @@
+{
+  "formTitle": "Chromatic Notation Trainer: Demo 16",
+  "formDescription": "The end of V15 (sessions 125–130), Demo 15's fixes, Pluck and Strum apart, and a teacher's program: the Play Area, the About tab as two lists and à la carte's first label (125); the recorder's sound, the piano in Strike and the web's Tape warning (126); Pluck and Strum as modes of their own (127); the ABC subset read by the core (128); the program file, its examples and its guide (129); and a program opened from a file or a link, its progress kept apart (130). 21 short tests, each saying first how to set the app up, then the measurements and the closing questions. Save as you go; press Mark Feedback as Complete when done, and save the completed copy over this file in the repository before session 132.",
+  "formVersion": "1.0",
+  "createdBy": "Claude (session 131)",
+  "createdDate": "2026-12-20T00:00:00Z",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "navigation": {
+    "navigationTitle": "Demo 16",
+    "groups": [
+      {
+        "groupId": "setup",
+        "groupLabel": "Before you start",
+        "target": {
+          "sectionId": "setup",
+          "fieldId": "tested-on"
+        }
+      },
+      {
+        "groupId": "screen",
+        "groupLabel": "The screen",
+        "target": {
+          "sectionId": "screen",
+          "fieldId": "play-area-presentation"
+        }
+      },
+      {
+        "groupId": "sound",
+        "groupLabel": "Sound",
+        "target": {
+          "sectionId": "sound",
+          "fieldId": "recorder-exercise"
+        }
+      },
+      {
+        "groupId": "pluck",
+        "groupLabel": "Pluck and Strum",
+        "target": {
+          "sectionId": "pluck",
+          "fieldId": "pluck-tap"
+        }
+      },
+      {
+        "groupId": "program",
+        "groupLabel": "A teacher's program",
+        "target": {
+          "sectionId": "program",
+          "fieldId": "program-file"
+        }
+      },
+      {
+        "groupId": "measurements",
+        "groupLabel": "Measurements",
+        "target": {
+          "sectionId": "measurements",
+          "fieldId": "tap-to-sound-strike"
+        }
+      },
+      {
+        "groupId": "overall",
+        "groupLabel": "Closing questions",
+        "target": {
+          "sectionId": "overall",
+          "fieldId": "margin-right"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "setup",
+      "sectionTitle": "Before you start",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "how-to-run",
+          "fieldLabel": "How to run Demo 16",
+          "fieldType": "html-block",
+          "questionHtml": "<p>From the repository's root:</p><ul><li><strong>Phone:</strong> <strong>a new development build is needed first.</strong> Session 130 added two native packages (<code>expo-document-picker</code> for the file picker, <code>expo-file-system</code>) and an Android intent filter in <code>apps/trainer/app.json</code> (a link to a .abc file opening the trainer), so the last build cannot open a file. From <code>apps/trainer</code>, with the phone attached by USB: <code>npx expo prebuild --platform android --clean</code>; put <code>sdk.dir</code> and <code>cmake.dir</code> (CMake 4.1.2) back into <code>android/local.properties</code>, and undo the prebuild's change to <code>package.json</code> with <code>git checkout apps/trainer/package.json</code>; then <code>npx expo run:android --device</code>. After that, <code>npm run phone</code> from the root, and open the app at <code>http://localhost:8081</code>.</li><li><strong>Web:</strong> <code>npm run web</code>. The NoteComb is played with two thumbs at once, so on the web it needs a touch screen; with a mouse alone, mark its tests <em>Did not test</em>. Presentation mode is portrait only: on the web, use the browser's device toolbar (F12, then Ctrl+Shift+M) for a portrait window.</li></ul><p><strong>Where things are.</strong> The <strong>top line</strong> is the app's icon (which opens the settings on their <strong>About</strong> tab), the series' dropdown and the <strong>Listen/Your turn</strong> toggle. Under it the <strong>chips line</strong>: the <strong>gear</strong>, the <strong>instrument chip</strong> (<em>Piano ▾</em>), a song's <em>Key: …</em>, <strong>Got it</strong> (a check mark) and the <strong>Metronome</strong>. The instrument chip opens the instrument list: <strong>Touch</strong>, <strong>Mandolin</strong>, <strong>Piano</strong>, <strong>Recorder</strong>, <strong>Ukulele</strong>.</p><p>The gear opens the <strong>Settings</strong> popup, which stays open after a choice; its ✕ or a tap outside closes it. <strong>General</strong> holds <strong>Instrument</strong>, and with Touch chosen <strong>Touch's face</strong>, <strong>Touch plays</strong> (<strong>Strike</strong>, <strong>Pluck</strong>, <strong>Strum</strong>, the chosen one's line under them), <strong>Touch's buttons</strong> and <strong>Touch's rhythm</strong>; then <strong>Speed</strong> (0.25x to 2x), <strong>Lead-in</strong>, <strong>Palette</strong> and <strong>Notation pack</strong>. <strong>Series</strong> holds <strong>Practise</strong> (<strong>Training program</strong>, a teacher's program by its title once one is open, <strong>À la carte</strong>), <strong>Place</strong>, and <strong>Teacher's program</strong>: with none open, <strong>Open a file</strong> and <strong>Open a link</strong> (a field and <strong>Open</strong>); with one, its title, its file and the day it was opened, <strong>Open another</strong> and <strong>Remove</strong>. <strong>Progress</strong> shows the chosen program's progress; <strong>About</strong> the two lists and the link.</p><p><strong>A teacher's program.</strong> The examples are at https://notationtrainer.darndestdabbler.org/programs/ by name (<code>starter.abc</code>, <code>octaves.abc</code>, <code>durations.abc</code>, <code>keys.abc</code>, <code>songs.abc</code>, <code>first-term.abc</code>), listed on the site's home page, <a href=\"https://notationtrainer.darndestdabbler.org/\">notationtrainer.darndestdabbler.org</a>. The guide to writing one is <code>docs/program-files.md</code>.</p><p>Each test says how to set the app up, then what to do and what should happen. Choose a result for each; <em>Did not test</em> is fine.</p>"
+        },
+        {
+          "fieldId": "tested-on",
+          "fieldLabel": "Where did you test?",
+          "fieldType": "checkbox-group",
+          "required": true,
+          "options": [
+            {
+              "value": "phone",
+              "label": "Phone (Samsung), new development build"
+            },
+            {
+              "value": "web",
+              "label": "Web"
+            },
+            {
+              "value": "web-touch",
+              "label": "Web on a touch screen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sectionId": "screen",
+      "sectionTitle": "The screen",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "play-area-presentation",
+          "fieldLabel": "1. The Play Area in presentation mode, each instrument, on a tall screen",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>1. The Play Area in presentation mode, each instrument, on a tall screen</strong></p><p><strong>Do:</strong> On the phone in portrait (a tall screen). tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Piano</strong>; Tap the gear (first on the chips line), the <strong>Series</strong> tab, under <strong>Practise</strong> <strong>Training program</strong>, under <strong>Place</strong> the dropdown, <em>Series 6 · Four quarters, four pitches</em>; close the popup with its <strong>✕</strong>. Press Play, and once in presentation mode look at where the score and the keyboard sit; then the exit, first on the line. Do the same with <strong>Mandolin</strong>, <strong>Ukulele</strong>, <strong>Recorder</strong> and <strong>Touch</strong> (the gear, <strong>General</strong>, <strong>Touch plays</strong> <strong>Strike</strong>) chosen with the instrument chip.</p><p><strong>Expect:</strong> With every instrument the score, a margin and the instrument are one block, centred vertically between presentation mode's line and the screen's bottom, the instrument just under the music rather than at the bottom. Where the screen has room the margin between the score and the instrument is 100 px, the same with each instrument; nothing is cut and nothing scrolls.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "play-area-presentation-notes",
+          "fieldLabel": "1. The Play Area in presentation mode, each instrument, on a tall screen: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "play-area-presentation",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "play-area-short",
+          "fieldLabel": "2. The Play Area on a short screen: the margin shrinks",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>2. The Play Area on a short screen: the margin shrinks</strong></p><p><strong>Do:</strong> On the web (<code>npm run web</code>): open the browser's device toolbar (F12, then Ctrl+Shift+M) and set it to 360 × 640, a short portrait screen; reload. tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Touch</strong> (the gear, <strong>General</strong>, <strong>Touch plays</strong> <strong>Strike</strong>), the tallest instrument; then <strong>Piano</strong>. With each, choose <em>Series 6 · Four quarters, four pitches</em> (the gear, <strong>Series</strong>, <strong>Place</strong>), close the popup with its <strong>✕</strong>, and press Play. Then set the toolbar to a tall screen, 412 × 915, and play again. On the phone, Touch in portrait is the short case.</p><p><strong>Expect:</strong> On the short screen the margin between the score and the instrument shrinks until the block fits, never under about 20 px; where even that does not fit, the screen scrolls rather than cutting the score or the instrument. On the tall screen the margin is back at 100 px and the block centred, with space above and below it.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "play-area-short-notes",
+          "fieldLabel": "2. The Play Area on a short screen: the margin shrinks: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "play-area-short",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "play-area-stopped",
+          "fieldLabel": "3. The Play Area on the stopped screen",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>3. The Play Area on the stopped screen</strong></p><p><strong>Do:</strong> On the phone in portrait. tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Piano</strong>; Tap the gear (first on the chips line), <strong>Series</strong>, under <strong>Place</strong> <em>Series 6 · Four quarters, four pitches</em>; close the popup with its <strong>✕</strong>. Without pressing Play, look at the screen; then press Play, Pause, and the exit, first on presentation mode's line. Do the same with <strong>Recorder</strong> and <strong>Touch</strong>.</p><p><strong>Expect:</strong> Stopped, the same Play Area sits under the chips line, as session 125's form chose (<em>with</em>): the score, the margin and the instrument as one block, the instrument just under the music; the top line, the chips line and the transport stay where they were.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "play-area-stopped-notes",
+          "fieldLabel": "3. The Play Area on the stopped screen: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "play-area-stopped",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "about-tab",
+          "fieldLabel": "4. The About tab's bullets and link",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>4. The About tab's bullets and link</strong></p><p><strong>Do:</strong> tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Piano</strong>; tap a few notes on the staff. Then tap the app's icon, first on the top line (or the gear and the <strong>About</strong> tab). Tap the link.</p><p><strong>Expect:</strong> The <strong>About</strong> tab shows two short lists: <em>For learning a chromatic notation</em> (Plays selected bars and songs; Progressively harder exercises; In Adaptive rhythm, waits for the right note) and <em>For playing along</em> (An on-board instrument that looks like the notes; Fingering shown for some instruments; Strike, Pluck and Strum); then <em>Instructions:</em> and the link <em>notationtrainer.darndestdabbler.org</em>, which opens the site in the browser; and <em>Tap to sound: … ms</em> after the taps. No long paragraphs.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "about-tab-notes",
+          "fieldLabel": "4. The About tab's bullets and link: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "about-tab",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "a-la-carte-label",
+          "fieldLabel": "5. À la carte's first label",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>5. À la carte's first label</strong></p><p><strong>Do:</strong> Tap the gear (first on the chips line), the <strong>Series</strong> tab; under <strong>Practise</strong> choose <strong>À la carte</strong>; close the popup with its <strong>✕</strong> without playing anything. Read the top line's dropdown. Then, on the gear's <strong>Series</strong> tab, change the exercise's rows and read it again.</p><p><strong>Expect:</strong> Before anything plays the dropdown reads the exercise, by default <em>Chromatic sequence · 4 beamed eighths</em>, and not the notation pack's name; after a change it reads the new exercise. Tapping it opens the exercise's rows on the <strong>Series</strong> tab.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "a-la-carte-label-notes",
+          "fieldLabel": "5. À la carte's first label: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "a-la-carte-label",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "sound",
+      "sectionTitle": "Sound",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "recorder-exercise",
+          "fieldLabel": "6. The recorder's sound in an exercise",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>6. The recorder's sound in an exercise</strong></p><p><strong>Do:</strong> tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Recorder</strong>; Tap the gear (first on the chips line), <strong>General</strong>, <strong>Speed</strong> 1x; then <strong>Series</strong>, under <strong>Place</strong> <em>Series 6 · Four quarters, four pitches</em>; close the popup with its <strong>✕</strong>. Press Play and listen through Listen; then choose <em>Song · Mary Had a Little Lamb</em> the same way and listen.</p><p><strong>Expect:</strong> Each note sounds at the score's pace, as a recorder: clean, at its own pitch (an octave above the written note, as a soprano recorder's is), held for its written length and ended there. Demo 15 heard it <em>way too slow and garbled</em>; nothing of that is left.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "recorder-exercise-notes",
+          "fieldLabel": "6. The recorder's sound in an exercise: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "recorder-exercise",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "recorder-whole-note",
+          "fieldLabel": "7. A whole note held on the recorder at 0.25x",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>7. A whole note held on the recorder at 0.25x</strong></p><p><strong>Do:</strong> tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Recorder</strong>; Tap the gear (first on the chips line), <strong>General</strong>, <strong>Speed</strong> 0.25x; then <strong>Series</strong>, under <strong>Place</strong> <em>Series 1 · Whole notes</em>; close the popup with its <strong>✕</strong>. Press Play and listen through a few whole notes in Listen.</p><p><strong>Expect:</strong> Each whole note sounds steadily to its end (sixteen seconds at 0.25x), with no gap, click or pulse where the sound loops, and stops at the note's end, not before it and not after.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "recorder-whole-note-notes",
+          "fieldLabel": "7. A whole note held on the recorder at 0.25x: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "recorder-whole-note",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "strike-piano",
+          "fieldLabel": "8. The piano in Strike beside the Piano",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>8. The piano in Strike beside the Piano</strong></p><p><strong>Do:</strong> Tap the gear (first on the chips line) and the <strong>General</strong> tab; under <strong>Instrument</strong> choose <strong>Touch</strong>, under <strong>Touch plays</strong> choose <strong>Strike</strong>; close the popup with its <strong>✕</strong>. Tap a few hexagons, then hold one down for a few seconds. Then tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Piano</strong>, and tap and hold the same notes on the keyboard. Go back and forth.</p><p><strong>Expect:</strong> A hexagon struck sounds exactly as the Piano's key for the same note: the same sample, the same attack and the same fade, held or released. Demo 15 found Strike <em>still off</em>; now the two cannot be told apart.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "strike-piano-notes",
+          "fieldLabel": "8. The piano in Strike beside the Piano: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "strike-piano",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "tape-warning-web",
+          "fieldLabel": "9. No Tape warning on the web",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>9. No Tape warning on the web</strong></p><p><strong>Do:</strong> On the web (<code>npm run web</code>), open the browser's console (F12). tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Piano</strong>; Tap the gear (first on the chips line), <strong>Series</strong>, under <strong>Place</strong> <em>Song · Frère Jacques</em>; close the popup with its <strong>✕</strong>. Press Play and let the song run to its end; then do it once more with <strong>Touch</strong>.</p><p><strong>Expect:</strong> The song's tape runs past the playhead as before, and the console shows no <em>Cannot update a component (`ForwardRef`) while rendering a different component (`Tape`)</em> warning, nor any other red line.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "tape-warning-web-notes",
+          "fieldLabel": "9. No Tape warning on the web: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "tape-warning-web",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "pluck",
+      "sectionTitle": "Pluck and Strum",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "pluck-tap",
+          "fieldLabel": "10. Pluck: a tap chooses nothing, a pull plucks",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>10. Pluck: a tap chooses nothing, a pull plucks</strong></p><p><strong>Do:</strong> Tap the gear (first on the chips line) and the <strong>General</strong> tab; under <strong>Instrument</strong> choose <strong>Touch</strong>, under <strong>Touch plays</strong> choose <strong>Pluck</strong>; close the popup with its <strong>✕</strong>. Stopped, tap two hexagons without pulling; then touch a third and pull it a little. Then press Play and, while it plays, tap a hexagon and pull another.</p><p><strong>Expect:</strong> In Pluck a tap chooses nothing, stopped or playing: no hexagon stays marked and nothing sounds. A pull plucks its own note alone, once, with the guitar's sound; no chord is ever strummed.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "pluck-tap-notes",
+          "fieldLabel": "10. Pluck: a tap chooses nothing, a pull plucks: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "pluck-tap",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "strum-chord",
+          "fieldLabel": "11. Strum: taps choose a chord, a pull strums it",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>11. Strum: taps choose a chord, a pull strums it</strong></p><p><strong>Do:</strong> Tap the gear (first on the chips line) and the <strong>General</strong> tab; under <strong>Instrument</strong> choose <strong>Touch</strong>, under <strong>Touch plays</strong> choose <strong>Strum</strong>; close the popup with its <strong>✕</strong>. Stopped, tap two hexagons, then touch a third and pull it down the screen; tap two others, pull a third up. Then press Play and, while it plays, pull a hexagon.</p><p><strong>Expect:</strong> Stopped, the two taps mark their hexagons and the pull strums all three as a chord, pulled down lowest first, up highest first. While a passage plays Strum only plucks, as before.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "strum-chord-notes",
+          "fieldLabel": "11. Strum: taps choose a chord, a pull strums it: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "strum-chord",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "mode-lines",
+          "fieldLabel": "12. Each mode's line and instruction",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>12. Each mode's line and instruction</strong></p><p><strong>Do:</strong> Tap the gear (first on the chips line) and the <strong>General</strong> tab; under <strong>Instrument</strong> choose <strong>Touch</strong>; under <strong>Touch plays</strong> choose <strong>Strike</strong>, then <strong>Pluck</strong>, then <strong>Strum</strong>, reading the line under the row each time. Choose <strong>Pluck</strong>, close the popup with its <strong>✕</strong>, and read the instruction line over the NoteComb; pull a note. Then go back to the gear, choose <strong>Strum</strong>, close, and read it again.</p><p><strong>Expect:</strong> Three modes, each with its line: <em>Strike: like a piano, one note at a time.</em>, <em>Pluck: like a guitar: pull a note to pluck it.</em>, <em>Strum: like a guitar: tap notes first, then pull one to strum the chord; for playing freely, the exercises have no chords yet.</em> Until the first pull, Pluck's instruction reads <em>Touch a note and pull it a little</em> and Strum's <em>Tap one or two notes, then touch another and pull it a little</em>; after the first pull it is gone. A mode stored before (Pluck/Strum) comes back as Pluck.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "mode-lines-notes",
+          "fieldLabel": "12. Each mode's line and instruction: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "mode-lines",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "program",
+      "sectionTitle": "A teacher's program",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "program-file",
+          "fieldLabel": "13. A teacher's program opened from a file",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>13. A teacher's program opened from a file</strong></p><p><strong>Do:</strong> On the phone: in the phone's browser open <a href=\"https://notationtrainer.darndestdabbler.org/\">notationtrainer.darndestdabbler.org</a>, long-press <em>octaves.abc</em> and choose to download it. In the trainer, Tap the gear (first on the chips line), the <strong>Series</strong> tab; under <strong>Teacher's program</strong> tap <strong>Open a file</strong> and pick <em>octaves.abc</em> from Downloads. Then on the web (<code>npm run web</code>), the same with the file saved from https://notationtrainer.darndestdabbler.org/programs/octaves.abc.</p><p><strong>Expect:</strong> The program opens and is practised at once: the <strong>Teacher's program</strong> group shows <em>Octaves · 6 series</em> and <em>octaves.abc, opened …</em> with the day, and <strong>Open another</strong> and <strong>Remove</strong>; under <strong>Practise</strong> <em>Octaves</em> sits between <strong>Training program</strong> and <strong>À la carte</strong>, chosen; the top line's dropdown reads <em>Octaves 1 · Over the C below middle C</em>. Only .abc files can be picked.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "program-file-notes",
+          "fieldLabel": "13. A teacher's program opened from a file: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "program-file",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "program-link",
+          "fieldLabel": "14. A teacher's program opened from a link",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>14. A teacher's program opened from a link</strong></p><p><strong>Do:</strong> Tap the gear (first on the chips line), the <strong>Series</strong> tab; under <strong>Teacher's program</strong> tap <strong>Open another</strong> (or, with none open, go on), then <strong>Open a link</strong>, paste <code>https://notationtrainer.darndestdabbler.org/programs/durations.abc</code> into the field and tap <strong>Open</strong>. On the phone, also tap the link to <em>songs.abc</em> on the site's page in the phone's browser. Then turn the phone's network off, close the trainer and open it again. Do the link on the web too.</p><p><strong>Expect:</strong> The link opens <em>Durations · 8 series</em>, which replaces the program open before; tapped in the phone's browser, a link to a .abc file opens the trainer on the <strong>Series</strong> tab with that program open (the new development build is needed for this). Offline, the program last opened is still there, kept on the device. On the web the link opens the same way.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "program-link-notes",
+          "fieldLabel": "14. A teacher's program opened from a link: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "program-link",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "bars-series",
+          "fieldLabel": "15. A Bars series played a bar at a time",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>15. A Bars series played a bar at a time</strong></p><p><strong>Do:</strong> Open <em>octaves.abc</em> again (Tap the gear (first on the chips line), <strong>Series</strong>, <strong>Teacher's program</strong>, <strong>Open another</strong>, <strong>Open a link</strong>, <code>https://notationtrainer.darndestdabbler.org/programs/octaves.abc</code>, <strong>Open</strong>); tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Piano</strong>; the top line's dropdown, <em>2 · Over middle C</em>; press Play through a few groups, with Next and Back. Then tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Recorder</strong> and open the dropdown again.</p><p><strong>Expect:</strong> A Bars series is practised a bar at a time, in the chosen notation, with the program's passes (Listen, then Your turn); Next goes on to the next bar, then to the next series. The dropdown lists the series by number and name under the program's title (<em>a teacher's program</em>), the current one blue, and ends with <em>Training program, Octaves or À la carte: change on the Series tab ›</em>. A series no octave of the recorder fits is grey with its reason, cannot be chosen, and Next and Back pass over it.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "bars-series-notes",
+          "fieldLabel": "15. A Bars series played a bar at a time: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "bars-series",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "score-series",
+          "fieldLabel": "16. A Score series played two bars at a time",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>16. A Score series played two bars at a time</strong></p><p><strong>Do:</strong> Open <em>songs.abc</em> (Tap the gear (first on the chips line), <strong>Series</strong>, <strong>Teacher's program</strong>, <strong>Open another</strong>, <strong>Open a link</strong>, <code>https://notationtrainer.darndestdabbler.org/programs/songs.abc</code>, <strong>Open</strong>). tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) and choose <strong>Piano</strong>; the top line's dropdown, <em>Four songs 2 · Mary Had a Little Lamb</em>; press Play and go on with Next.</p><p><strong>Expect:</strong> A Score series is practised two bars at a time, as the built-in songs are: the same melody as <em>Song · Mary Had a Little Lamb</em> in the training program, its bars, notes and lengths the same.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "score-series-notes",
+          "fieldLabel": "16. A Score series played two bars at a time: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "score-series",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "octaves-abc",
+          "fieldLabel": "17. The octaves' example read against its ABC",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>17. The octaves' example read against its ABC</strong></p><p><strong>Do:</strong> Open <code>https://notationtrainer.darndestdabbler.org/programs/octaves.abc</code> in a browser beside the trainer (or paste it into an online ABC editor, as <code>docs/program-files.md</code> says). Open <em>Octaves</em> in the trainer again by its link, as in the Bars test, and with <strong>Piano</strong> chosen with the instrument chip, go through its six series with the top line's dropdown, reading each bar against the file.</p><p><strong>Expect:</strong> Every note is at the octave the ABC gives: <em>B, C</em> crossing the C below middle C, <em>B c</em> middle C's octave into the next, <em>b c'</em> the one above, the leaps and the two-octave run each at their own pitches; where the piano cannot play a series as written, the whole series is moved by octaves, never one note alone.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "octaves-abc-notes",
+          "fieldLabel": "17. The octaves' example read against its ABC: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "octaves-abc",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "durations-abc",
+          "fieldLabel": "18. The durations' example read against its ABC",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>18. The durations' example read against its ABC</strong></p><p><strong>Do:</strong> Open <code>https://notationtrainer.darndestdabbler.org/programs/durations.abc</code> beside the trainer, as in the last test. Open <em>Durations</em> in the trainer (Tap the gear (first on the chips line), <strong>Series</strong>, <strong>Teacher's program</strong>, <strong>Open a link</strong>), <strong>Piano</strong> chosen with the instrument chip, and go through its eight series, playing each.</p><p><strong>Expect:</strong> Each note is drawn and played at the length the ABC gives: quarters, eighths and sixteenths, a dotted quarter and its eighth, a double dot, a half against quarters; series 5 (<em>L:1/4</em>) and 6 (<em>L:1/8</em>) look and sound alike; the rests are rests; tied notes sound as one, inside a bar and across a bar line. Beamed as the built-in music is.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "durations-abc-notes",
+          "fieldLabel": "18. The durations' example read against its ABC: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "durations-abc",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "program-progress",
+          "fieldLabel": "19. A program's progress kept apart from the built-in program's",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>19. A program's progress kept apart from the built-in program's</strong></p><p><strong>Do:</strong> Tap the gear (first on the chips line), <strong>Series</strong>, under <strong>Practise</strong> <strong>Training program</strong>; mark a place <strong>Got it</strong> (the check mark on the chips line); then the <strong>Progress</strong> tab and note what is got. Under <strong>Practise</strong> choose the open program (e.g. <em>Durations</em>); mark its series 1 <strong>Got it</strong>; read the <strong>Progress</strong> tab; use its <em>Reset Durations' progress</em>. Then choose <strong>Training program</strong> again and read <strong>Progress</strong>.</p><p><strong>Expect:</strong> Got it in the teacher's program marks only that program's series; its <strong>Progress</strong> tab lists its series with a check on those got; its reset clears only its own progress, after asking. The training program's progress is untouched throughout, as it was before session 130.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "program-progress-notes",
+          "fieldLabel": "19. A program's progress kept apart from the built-in program's: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "program-progress",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "program-edited",
+          "fieldLabel": "20. An example changed in a text editor, by the guide, and opened",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>20. An example changed in a text editor, by the guide, and opened</strong></p><p><strong>Do:</strong> Save <code>https://notationtrainer.darndestdabbler.org/programs/starter.abc</code>; open it in a text editor (Notepad will do) and change it as its comments and the guide (<code>docs/program-files.md</code>) say: the program's title, a series' name, a few notes in a bar, and a third series of your own. Look and listen to it in an online ABC editor if you like. Then in the trainer, Tap the gear (first on the chips line), <strong>Series</strong>, <strong>Teacher's program</strong>, <strong>Open another</strong>, <strong>Open a file</strong>, and pick it; on the phone, copy it over by USB first.</p><p><strong>Expect:</strong> The program opens under its new title, its three series by their names, the changed notes drawn and played as written. The guide was enough to make the change without guessing.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "program-edited-notes",
+          "fieldLabel": "20. An example changed in a text editor, by the guide, and opened: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "program-edited",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "program-fault",
+          "fieldLabel": "21. A bad program refused with words that say what to fix",
+          "fieldType": "radio",
+          "required": true,
+          "questionHtml": "<p><strong>21. A bad program refused with words that say what to fix</strong></p><p><strong>Do:</strong> In the file of the last test, change one bar to hold a chord, e.g. <code>[CEG] D E F |</code>, and save it as a new file; in a second copy, take a note out of a bar so it is too short. tap the instrument chip (the second chip, <em>Piano ▾</em> until changed) any instrument; Tap the gear (first on the chips line), <strong>Series</strong>, <strong>Teacher's program</strong>, <strong>Open another</strong>, <strong>Open a file</strong>, and pick each in turn.</p><p><strong>Expect:</strong> Neither opens. The group shows <em>… was not opened</em>, then <em>Line N: …</em> in words a teacher can act on (<em>chords are not supported yet</em>; <em>bar … is too short for 4/4</em>), the line between its neighbours, the faulty one marked; the program open before <em>is still open, its progress kept</em>; a link, <em>What the trainer reads, and what to write ›</em>, opens the guide; <strong>Dismiss ✕</strong> clears it.</p>",
+          "options": [
+            {
+              "value": "works",
+              "label": "Works as described"
+            },
+            {
+              "value": "problem",
+              "label": "Works, but something is off"
+            },
+            {
+              "value": "broken",
+              "label": "Does not work"
+            },
+            {
+              "value": "not-tested",
+              "label": "Did not test"
+            }
+          ]
+        },
+        {
+          "fieldId": "program-fault-notes",
+          "fieldLabel": "21. A bad program refused with words that say what to fix: what you saw or heard",
+          "fieldType": "textarea",
+          "rows": 2,
+          "helpText": "Optional when it works. Say which device (phone or web) if it matters.",
+          "visibleWhen": {
+            "fieldId": "program-fault",
+            "operator": "notEmpty"
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "measurements",
+      "sectionTitle": "Measurements",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "measure-how",
+          "fieldLabel": "What to measure",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Rough figures are fine, and so is leaving one blank. <strong>Tap to sound in Strike:</strong> tap the gear (first on the chips line), <strong>General</strong>; under <strong>Instrument</strong> choose <strong>Touch</strong>, under <strong>Touch plays</strong> <strong>Strike</strong>; close the popup and play ten notes on the NoteComb; then tap the gear, the <strong>About</strong> tab, and read <em>Tap to sound: … ms</em>, the average of the last ten notes. <strong>Touch to sound in Pluck:</strong> the same with <strong>Pluck</strong> and ten pulls; the figure starts when the pull is taken, not when the thumb lands, so say too whether the sound feels late after the touch. <strong>Drift:</strong> turn the <strong>Metronome</strong> on (the last icon on the chips line), set <strong>Speed</strong> to 1x (the gear, <strong>General</strong>), and play a series for one minute beside a reference metronome started with it, on the phone and on the web.</p>"
+        },
+        {
+          "fieldId": "tap-to-sound-strike",
+          "fieldLabel": "Tap to sound in Strike, on the phone",
+          "fieldType": "text",
+          "helpText": "The About tab's figure after ten notes in Strike, e.g. \"24 ms\"; and whether it feels immediate."
+        },
+        {
+          "fieldId": "touch-to-sound-pluck",
+          "fieldLabel": "Touch to sound in Pluck, on the phone",
+          "fieldType": "text",
+          "helpText": "The About tab's figure after ten pulls in Pluck, e.g. \"26 ms\"; and whether the sound feels late after the touch."
+        },
+        {
+          "fieldId": "drift-phone",
+          "fieldLabel": "Drift with the Metronome after one minute, on the phone",
+          "fieldType": "text",
+          "helpText": "How far the clicks were from the reference after a minute, e.g. \"none\", \"about half a beat late\"."
+        },
+        {
+          "fieldId": "drift-web",
+          "fieldLabel": "Drift with the Metronome after one minute, on the web",
+          "fieldType": "text",
+          "helpText": "As above, in the browser."
+        }
+      ]
+    },
+    {
+      "sectionId": "overall",
+      "sectionTitle": "Closing questions",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "margin-right",
+          "fieldLabel": "The Play Area's margin: right, or change it?",
+          "fieldType": "radio",
+          "helpText": "At most 100 px between the score and the instrument, shrinking to 20 px on a short screen, the block centred; the stopped screen the same.",
+          "options": [
+            {
+              "value": "right",
+              "label": "Right as it is"
+            },
+            {
+              "value": "more",
+              "label": "More margin"
+            },
+            {
+              "value": "less",
+              "label": "Less margin"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "fieldId": "margin-right-notes",
+          "fieldLabel": "What to change, and where",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "margin-right",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "program-file-right",
+          "fieldLabel": "The program file and its guide: clear enough for a teacher?",
+          "fieldType": "radio",
+          "helpText": "One ABC file, each tune a series (Bars or Score), with %%program-title, %%program-passes and %%series; the examples at notationtrainer.darndestdabbler.org/programs/ and the guide docs/program-files.md.",
+          "options": [
+            {
+              "value": "right",
+              "label": "Clear as it is"
+            },
+            {
+              "value": "change",
+              "label": "Change something"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "fieldId": "program-file-right-notes",
+          "fieldLabel": "What a teacher would trip on, or what to add",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "program-file-right",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "pluck-strum-right",
+          "fieldLabel": "Pluck and Strum apart: right, or change it?",
+          "fieldType": "radio",
+          "helpText": "Three modes, Strike, Pluck and Strum, where Demo 15 had Strike and Pluck/Strum.",
+          "options": [
+            {
+              "value": "right",
+              "label": "Right as it is"
+            },
+            {
+              "value": "change",
+              "label": "Change it"
+            },
+            {
+              "value": "unsure",
+              "label": "Not sure yet"
+            }
+          ]
+        },
+        {
+          "fieldId": "pluck-strum-right-notes",
+          "fieldLabel": "What to change",
+          "fieldType": "textarea",
+          "rows": 2,
+          "visibleWhen": {
+            "fieldId": "pluck-strum-right",
+            "operator": "notEmpty"
+          }
+        },
+        {
+          "fieldId": "most-important",
+          "fieldLabel": "The one change that matters most next",
+          "fieldType": "textarea",
+          "rows": 3,
+          "helpText": "V16 is the release: the web build hosted, the store builds, the guides and version 1.0.0. Say what must be fixed in V15's work before it, or what should come first."
+        },
+        {
+          "fieldId": "anything-else",
+          "fieldLabel": "Anything else",
+          "fieldType": "textarea",
+          "rows": 4,
+          "helpText": "Something not covered above, or an idea for later."
+        }
+      ]
+    }
+  ]
+}

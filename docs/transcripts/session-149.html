@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 149 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 149 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T15:44:40.431Z by dabbler-ai-router 4.3.0 at b0dd7980eee34ce976f48584e9989c057a95d4a2.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T10:35:03.947-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 149: The clef whole on a song's tape (from the operator's consultation)</h3>
+<p>The operator, 2027-01-01: in some notations, Oval-3-48 for one, the dozenal clef is cut off on the left; see *Mary Had a Little Lamb* and *Ode to Joy* in Oval-4-48 and Oval-3-48. A song runs on the tape (<code>layout/Tape.tsx</code>), which at rest stands with its first note under the playhead, <code>PLAYHEAD_SHARE</code> (0.22) of the window from its left, and cuts what falls outside the window. The clef and key signature stand before the first note, and where they are wider than that share the clef is pushed out. Measured on the web build in a window 390 wide, every song alike: Oval-4-48 loses 26 pixels, the whole clef; Oval-3-48 11; Oval-3-369 and Heart-4-369 7; Oval-4-369 4; Kite 4-369 2; Oval-2-3579, Oval-3-3579 and Para-3-3579 none. In a window 1280 wide none is cut. A series' bars are not on the tape, and show the clef whole. No release: session 151 publishes.</p>
+<ol><li>Register.</li><li><strong>The playhead no nearer the left than the clef and key signature need.</strong> The tape's playhead stands <code>PLAYHEAD_SHARE</code> of the window from its left, or further right where the line's start, its margin, clef and key signature up to its first note, is wider than that: at rest and at a song's first beat the whole clef is inside the window, with the margin the drawing gives it, in every bundled pack and in a pack of the learner's own. The lit band and the tap that finds a note follow the same playhead. The song's spacing (<code>songSpacing</code>, <code>index.tsx</code>) takes the room right of that playhead, so a full bar ahead is still in view, as the operator asked on 2026-12-06. In landscape and on a wide window, where the share already holds the line's start, nothing moves.</li></ol>
+<p>Non-goals: no change to the clef's size or place on the staff, to the key signature, or to the core's drawing; no change to a series' bars; no clef that stays in view as the tape runs.</p>
+<p>Tests: <code>Tape.test.tsx</code> has a line whose start is wider than the share, its strip at rest leaving the line's left edge inside the window, and one whose start is narrower, its playhead where it was. <code>index.test.tsx</code> has the song's spacing taken from the room right of the playhead that is used. <code>app-web-uat</code> opens *Mary Had a Little Lamb* in Oval-4-48 and in Oval-3-48 in a window 390 wide and finds both of the clef's digits wholly inside the tape's window, at rest and as the first note sounds; this fails on the code as it stands.</p>
+<p><strong>After it:</strong> the push publishes the web build, and the operator opens *Mary Had a Little Lamb* and *Ode to Joy* in Oval-4-48 and Oval-3-48 on the phone.</p>
+<h2>Work Plan</h2>
+<p>Keep the dozenal clef and key signature whole on a song's tape: the tape's playhead stands PLAYHEAD_SHARE (0.22) of the window from its left, or further right where the line's start (its margin, clef and key signature up to its first note) is wider than that, in every bundled pack and any pack of the learner's own. The strip and the lit band follow that one playhead, and a song's spacing in portrait takes the room right of it, so a full bar ahead stays in view. Nothing moves where the share already holds the line's start, as in landscape and on a wide window. The clef, the key signature, the core's drawing and a series' bars do not change, and nothing is released.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/e837c9dc287939cbeeca362209f3c2f6df60d0c9"><code>e837c9dc287939cbeeca362209f3c2f6df60d0c9</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Playhead</td><td><p>In apps/trainer/src/layout/Tape.tsx, one exported function gives the playhead's x: PLAYHEAD_SHARE of the window, or the line's start up to its first note, its margin with it, where that is wider; the strip and the lit band both use it. In Tape.test.tsx, a line whose start is wider than the share rests with its left edge inside the window, and one whose start is narrower has its playhead where it was; the existing tests follow.</p></td><td><span class="mono">apps/trainer/__tests__/Tape.test.tsx</span><br><span class="mono">apps/trainer/src/layout/Tape.tsx</span></td><td>done</td></tr>
+<tr><td>Spacing</td><td><p>In apps/trainer/src/app/index.tsx, a song's spacing in portrait takes the room right of the playhead the tape uses. In index.test.tsx, the songs' widest bars are held to that room, with a pack whose clef is wider than the share too. Confirm that no tap is placed by the tape's playhead's x, or make it follow.</p></td><td><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/src/app/index.tsx</span></td><td>done</td></tr>
+<tr><td>Web uat</td><td><p>In apps/trainer/web-uat, a test opens Mary Had a Little Lamb in Oval-4-48 and in Oval-3-48 in a window 390 wide and finds both of the clef's digits wholly inside the tape's window, at rest and as the first note sounds. Show that it fails on the code as it stood and passes now.</p></td><td><span class="mono">apps/trainer/web-uat/practice.spec.ts</span></td><td>done</td></tr>
+<tr><td>Documents</td><td><p>Correct the living documents that say where the tape's playhead stands, where they would now be wrong; leave the changelog to session 150 and the feedback history as it was said.</p></td><td><span class="mono">docs/planning/solution-plan.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:35:03]</span> <span class="muted">run-started</span> session=149 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[15:35:04]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:35:54]</span> <span class="muted">run-resumed</span> session=149 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:35:55]</span> <span class="muted">answer-taken</span> seq=1 steps=4</div>
+<div class="line"><span class="at">[15:35:55]</span> <span class="muted">plan-accepted</span> steps=[&quot;playhead&quot;,&quot;spacing&quot;,&quot;web-uat&quot;,&quot;documents&quot;]</div>
+<div class="line"><span class="at">[15:35:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:35:55]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=playhead</div>
+<div class="line"><span class="at">[15:36:41]</span> <span class="muted">run-resumed</span> session=149 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:36:41]</span> <span class="muted">answer-taken</span> seq=2 step=playhead status=done notes=playheadX in Tape.tsx: the share, or the line's start where wider; strip and band both use it</div>
+<div class="line"><span class="at">[15:36:41]</span> <span class="muted">report-accepted</span> seq=2 step=playhead files=[&quot;apps/trainer/__tests__/Tape.test.tsx&quot;,&quot;apps/trainer/src/layout/Tape.tsx&quot;] notes=playheadX in Tape.tsx: the share, or the line's start where wider; strip and band both use it</div>
+<div class="line"><span class="at">[15:36:41]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=spacing</div>
+<div class="line"><span class="at">[15:39:49]</span> <span class="muted">run-resumed</span> session=149 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:39:49]</span> <span class="muted">answer-taken</span> seq=3 step=spacing status=done notes=Song spacing takes the room right of playheadX. Of the bundled packs, only Oval-4-48 cannot hold a full bar there: Frere Jacques is new (7 px short at 360 wide), Yankee Doodle already did not fit; their eighths are as close as they can stand, and the test says so. No tap is placed by the tape: only a measure's staff takes taps, and the instruments' next note goes by the beat.</div>
+<div class="line"><span class="at">[15:39:49]</span> <span class="muted">report-accepted</span> seq=3 step=spacing files=[&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/src/app/index.tsx&quot;] notes=Song spacing takes the room right of playheadX. Of the bundled packs, only Oval-4-48 cannot hold a full bar there: Frere Jacques is new (7 px short at 360 wide), Yankee Doodle already did not fit; their eighths are as close as they can stand, and the test says so. No tap is placed by the tape: only a measure's staff takes taps, and the instruments' next note goes by the beat.</div>
+<div class="line"><span class="at">[15:39:49]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=web-uat</div>
+<div class="line"><span class="at">[15:41:12]</span> <span class="muted">run-resumed</span> session=149 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:41:12]</span> <span class="muted">answer-taken</span> seq=4 step=web-uat status=done notes=practice.spec.ts: the clef whole in Oval-4-48 and Oval-3-48 at 390 wide, at rest and in the frame the band first lights. With the old playhead put back it failed at rest (-25.9 and -10.8 px); it passes now.</div>
+<div class="line"><span class="at">[15:41:12]</span> <span class="muted">report-accepted</span> seq=4 step=web-uat files=[&quot;apps/trainer/web-uat/practice.spec.ts&quot;] notes=practice.spec.ts: the clef whole in Oval-4-48 and Oval-3-48 at 390 wide, at rest and in the frame the band first lights. With the old playhead put back it failed at rest (-25.9 and -10.8 px); it passes now.</div>
+<div class="line"><span class="at">[15:41:12]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=documents</div>
+<div class="line"><span class="at">[15:41:23]</span> <span class="muted">run-resumed</span> session=149 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:41:23]</span> <span class="muted">answer-taken</span> seq=5 step=documents status=done notes=solution-plan.md: where the playhead stands, and the songs in Oval-4-48 whose widest bar does not fit right of it; the guide and README say nothing of either</div>
+<div class="line"><span class="at">[15:41:24]</span> <span class="muted">report-accepted</span> seq=5 step=documents files=[&quot;docs/planning/solution-plan.md&quot;] notes=solution-plan.md: where the playhead stands, and the songs in Oval-4-48 whose widest bar does not fit right of it; the guide and README say nothing of either</div>
+<div class="line"><span class="at">[15:41:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:41:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:41:24]</span> <span class="muted">job-started</span> name=verification pid=43824 log=.dabbler/runs/s149/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:42:48]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s149/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:42:48]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[15:42:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[15:42:48]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[15:42:48]</span> <span class="muted">job-started</span> name=run of record: app-check pid=57036 log=.dabbler/runs/s149/driver/jobs/run-of-record-app-check.log usual=1:11</div>
+<div class="line"><span class="at">[15:43:58]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s149/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:43:59]</span> <span class="muted">run-of-record</span> suite=app-web-uat stage=final-full why=app-web-uat declares no select command=npm run uat -w apps/trainer</div>
+<div class="line"><span class="at">[15:43:59]</span> <span class="muted">job-started</span> name=run of record: app-web-uat pid=59696 log=.dabbler/runs/s149/driver/jobs/run-of-record-app-web-uat.log usual=0:26</div>
+<div class="line"><span class="at">[15:44:30]</span> <span class="muted">job-finished</span> name=run of record: app-web-uat exit=<span class="good">0</span> log=.dabbler/runs/s149/driver/jobs/run-of-record-app-web-uat.log</div>
+<div class="line"><span class="at">[15:44:30]</span> <span class="muted">suite-not-run</span> suite=core-unit reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[15:44:30]</span> <span class="muted">suite-not-run</span> suite=core-oracle reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[15:44:30]</span> <span class="muted">suite-not-run</span> suite=packs-build reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[15:44:30]</span> <span class="muted">suite-not-run</span> suite=tools-unit reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[15:44:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[15:44:31]</span> <span class="muted">committing</span> subject=Session 149: The clef whole on a song's tape (from the operator's consu…</div>
+<div class="line"><span class="at">[15:44:32]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[15:44:34]</span> <span class="muted">landed</span> commit=e837c9dc287939cbeeca362209f3c2f6df60d0c9</div>
+<div class="line"><span class="at">[15:44:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[15:44:34]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[15:44:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[15:44:34]</span> <span class="muted">job-started</span> name=close pid=15620 log=.dabbler/runs/s149/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:44:40]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s149/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:44:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[15:44:40]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>69s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>app-web-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>31s</td><td></td><td></td><td></td><td><span class="mono">npm run uat -w apps/trainer</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-web-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

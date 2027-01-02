@@ -1,0 +1,52 @@
+name: A fault
+description: The trainer did something wrong, or stopped when it should not have.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. A security fault is reported privately, as SECURITY.md says, not here.
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: The phone, tablet or computer, and its system's version.
+      placeholder: "Samsung Galaxy A52, Android 14"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, or build
+      description: The browser and its version. If you ran the Android app, or a build of your own, say so, and from which commit or version.
+      placeholder: "Chrome 148"
+    validations:
+      required: true
+  - type: input
+    id: pack
+    attributes:
+      label: Notation pack
+      description: The pack's name, as Settings shows it. For one of your own, give its address, or attach its files below.
+      placeholder: "Oval-3-3579"
+    validations:
+      required: true
+  - type: textarea
+    id: doing
+    attributes:
+      label: What you were doing
+      description: The instrument, the series or the teacher's program, and the steps that lead to it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The message the trainer showed, or what you saw or heard. A screenshot helps.
+    validations:
+      required: true
