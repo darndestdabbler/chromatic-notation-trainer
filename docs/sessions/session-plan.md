@@ -5371,9 +5371,23 @@ What it changed in the operator's draft, and why:
   needed is lost in one color.
 - **Pitch patterns** are found "in the lines of a notation's staff or in
   its noteheads", as the Project's tutorial has it, where the draft had
-  lines, color or shape. Kite 4-369's 6-6 pattern is confirmed from its
-  config (odd semitones hollow). "The other eight have neither" is now
-  said of their heads only: see the first open point.
+  lines, color or shape. The operator, 2027-01-02, doubts that either
+  pattern holds in any of the nine, and the page now says none is best
+  described as 6-6 or 7-5: eight are 4-3 (four colors, three fills) and
+  Kite 4-369 is 3-2-2 (three colors, two fills, two directions), each
+  pitch having its own look beside its own place. Kite's config does
+  make odd semitones hollow, which alone would be 6-6, and the page
+  says that and why it does not read so. The lines' pattern is hard to
+  see where a three-semitone head's pitch point is off its middle and
+  where a head is taller than the space between lines (3-3579, 4-369).
+  The Configurator can make a 6-6 or a 7-5 notation, by two fills or by
+  where the lines are put, and the page says so.
+- **Examples, not proposals.** At the operator's word, and to be very
+  clear on the page: the nine notations are there to exercise the tools
+  and show that they take more than solid and hollow ovals. The
+  operator is not selling them. The page says this in bold near its
+  top and again under the nine packs, and the argument about color is
+  given as an argument, not as the designer's case for the packs.
 - **Long notes.** Clairnote DN and TwinNote are named for the double
   stem on a half note, from their own pages. Clairnote SN writes rhythm
   conventionally, so "Clairnote" alone would be wrong there.
@@ -5399,14 +5413,8 @@ What it changed in the operator's draft, and why:
 - **Spelling**: American, at the operator's word (2027-01-02), ahead of
   the rest of the site, which session 154 changes.
 
-Open points, for the operator to settle when approving this session:
+Open point, for the operator to settle when approving this session:
 
-- Whether the staves of the 3579 and 48 packs carry a 6-6 pattern in
-  their lines. On a staff with lines a whole step apart the notes on the
-  lines within it belong to one whole-tone scale, and Clairnote SN
-  claims a 6-6 pattern for the 48 staff by lines and spaces. With heads
-  three and four semitones tall the trainer's packs may not show either.
-  The draft claims nothing about the staves; a sentence may be wanted.
 - Not checked, and left as the draft had them under its own caveat
   ("as it is usually described"): the table's rows for shape notes,
   Jianpu, tonic sol-fa and guitar tablature, and "Accounts differ" on
@@ -5415,8 +5423,9 @@ Open points, for the operator to settle when approving this session:
 1. Register.
 2. **The page.** `docs/planning/background-page.md` becomes
    `docs/guide/background.md`, without its comment, and the draft in
-   `docs/planning/` is removed. The open points are worded as the
-   operator settled them. Every link on the page is opened: each leads
+   `docs/planning/` is removed. The sentence that the nine are examples
+   and not proposals stays in bold near the top, whatever else is
+   reworded. Every link on the page is opened: each leads
    where the page says, and a claim whose source no longer bears it out
    is changed to what the source says, or taken out, and the step's
    notes say which.

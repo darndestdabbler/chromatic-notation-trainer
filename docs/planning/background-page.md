@@ -9,6 +9,13 @@ This page is for teachers and designers who want to know where the trainer's
 notations sit among other ways of writing music, and what evidence there is
 about learning from them. You do not need any of it to use the trainer.
 
+**The trainer's nine notations are examples, not proposals.** They were made
+to exercise the four tools and to show what the tools can do, which is more
+than solid and hollow ovals. Nobody is offering them as the notations people
+ought to learn, and nothing on this page argues that they are better than
+another. The tools are the point: they are for making and teaching a
+notation of your own.
+
 The sorting below is a rough one, made for this guide by someone who is not a
 music scholar. It is meant to make comparison easier, and a better one may
 well exist.
@@ -74,7 +81,7 @@ Project calls essential, partly for readers who are color-blind. The
 trainer's nine all use color, so as the trainer draws them they do not meet
 this one.
 
-Their designer would argue for a looser reading of it: that a notation must
+There is an argument for a looser reading of it: that a notation must
 not *rely* on color, and may use it as a second sign of what the staff
 already says. In each of the nine a note's pitch is shown twice over, once by
 its place on the staff and once by its head, in the head's color together
@@ -116,20 +123,33 @@ the colors and fills, and how long notes are written.
 - **Lines.** *369* has lines a minor third apart, *3579* a whole step apart,
   and *48* a major third apart, which is [Clairnote's staff](https://clairnote.org/staff/).
   All three spacings are in the gallery.
-- **Pitch pattern.** Kite 4-369 has a 6-6 pattern in its heads: they are
-  solid and hollow by turns. The heads of the other eight have neither a 6-6
-  nor a 7-5 pattern. Their four colors come round every four semitones and
-  their three fills every three, so that each of the twelve pitches has a
-  look of its own.
+- **Pitch pattern.** None of the nine is best described as a 6-6 or a 7-5
+  notation. Eight have what might be called a 4-3 pattern: four colors that
+  come round every four semitones, and three fills that come round every
+  three. Kite 4-369 has a 3-2-2 pattern: three colors, two fills and kites
+  pointing two ways. Either gives each of the twelve pitches a look of its
+  own, beside its own place on the staff. Kite 4-369's kites are solid and
+  hollow by turns, which alone would be a 6-6 pattern, but with the colors
+  and the two directions over it the heads do not fall into two sets to the
+  eye.
+- **The lines' pattern** is not easy to see either. Where a head is three
+  semitones tall, the point that marks its pitch is not at its middle, and
+  in the 3-3579 and 4-369 packs a head is taller than the space between two
+  lines, so notes do not sit simply on a line or in a space.
+- **What the Configurator can do instead.** It will make a 6-6 or a 7-5
+  notation. For a pattern in the heads, two fills are enough, solid and
+  hollow. For a pattern in the lines, the lines are put where the pattern
+  needs them, though large heads may make it harder to see.
 - **Solid and hollow** show pitch, never length.
 - **Long notes** are repeated heads: two for a half note, four for a whole
   note.
 - **Height.** Some heads are taller than the space between two lines: in
   Oval-4-369 a head is about four semitones tall, on lines three apart.
 
-These are one designer's choices. Nobody has tested them against the
-alternatives, and the [Configurator](https://configurator.darndestdabbler.org/)
-will make a notation that chooses otherwise.
+These choices were made to show the range of what the tools can draw, not to
+recommend them. Nobody has tested them against the alternatives, and the
+[Configurator](https://configurator.darndestdabbler.org/) will make a
+notation that chooses otherwise, plain solid and hollow ovals among them.
 
 ## What has been tried elsewhere
 
