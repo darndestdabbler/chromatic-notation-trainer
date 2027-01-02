@@ -29,6 +29,7 @@ export const PAGES = [
   { source: path.join(DOCS, 'guide/privacy.md'), name: 'Privacy and licences' },
   { source: path.join(DOCS, 'guide/make-your-own.md'), name: 'Make your own' },
   { source: path.join(DOCS, 'guide/ai.md'), name: 'With an AI' },
+  { source: path.join(DOCS, 'guide/background.md'), name: 'Background' },
   { source: path.join(DOCS, 'program-files.md'), name: 'Writing a program' },
 ];
 

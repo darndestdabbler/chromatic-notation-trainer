@@ -164,6 +164,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 150 | Oval-4-48's 45° heads, and a song from the window's left edge (from the operator's consultation) | no | 2027-01-01 |
 | 151 | The changelog and version 1.1.0 (from the operator's consultation) | no | 2027-01-01 |
 | 152 | Release 1.1.0 (release: 1.1.0) | yes | 2027-01-01 |
+| 153 | A Background page in the guide (from the operator's consultation) | no | 2027-01-02 |
+| 154 | American English across the site (from the operator's consultation) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -1211,3 +1213,9 @@ Ready the repository for release 1.1.0, without releasing it. CHANGELOG.md gains
 **Releasable: yes.**
 
 Release 1.1.0: the framework packs and publishes what is on the trunk.
+
+### Session 153 — A Background page in the guide (from the operator's consultation)
+
+**Releasable: no.**
+
+Add the page Background: kinds of notation, and what is known to the guide, from the consultation's corrected draft in docs/planning/background-page.md, which is removed. Open every link on the page and correct or take out any claim its source does not bear out; check the table's rows for shape notes, Jianpu, tonic sol-fa and guitar tablature cell by cell, each against a source that describes the notation. List the page in the guide's builder, index and Make your own page, with a test, and name it in README.md. No release, no version change, no change to the app, the packs or the other pages' claims.

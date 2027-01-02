@@ -40,6 +40,15 @@ test('each page has its title and lists every page, itself marked', () => {
   }
 });
 
+test("every page lists Background after With an AI, and the index's table names it", () => {
+  for (const page of pages) {
+    const listed = [...read(page).matchAll(/<li><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g)].map((m) => [m[1], m[2]]);
+    const ai = listed.findIndex(([href]) => href === 'ai.html');
+    assert.deepEqual(listed[ai + 1], ['background.html', 'Background'], page);
+  }
+  assert.match(read('index.html'), /<td><a href="background\.html">Background<\/a><\/td>/);
+});
+
 test('every link between pages leads to a page that is there, and to a heading on it', () => {
   for (const page of pages) {
     for (const href of values(read(page), 'href').filter((h) => !isExternal(h) && h !== '../')) {

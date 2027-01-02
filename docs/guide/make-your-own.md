@@ -15,7 +15,8 @@ or have an AI do it.
 [Music Notation Project's gallery](https://musicnotation.org/systems/), on a
 horizontal staff whose lines repeat in every octave. They do not make
 notations read from top to bottom, as Klavar is, or ones where a note's width
-shows its length, as in Dodeka. The trainer opens fewer notations than the
+shows its length, as in Dodeka. [Background](background.md) sets these kinds
+side by side. The trainer opens fewer notations than the
 Configurator can design: [step 2](#2-design-the-notation) says which.
 
 \*\* If you only want a score you have turned into an alternative notation, an

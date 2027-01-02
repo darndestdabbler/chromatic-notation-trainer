@@ -14,6 +14,8 @@ the first five minutes.
 [Make your own notation and lessons](docs/guide/make-your-own.md), by hand or
 with an AI. [Using the four tools with an AI](docs/guide/ai.md) is the page to
 give to the AI.
+[Background](docs/guide/background.md) says where the trainer's notations sit
+among other ways of writing music, and what is known about learning from them.
 
 <img src="docs/images/trainer.jpg" width="360" alt="The trainer's practice screen on a phone: the song Frère Jacques in G, in the Oval-3-3579 notation, with the Touch instrument's hexagons under the staff, the first note's hexagon ringed in yellow, and the Play button at the foot">
 

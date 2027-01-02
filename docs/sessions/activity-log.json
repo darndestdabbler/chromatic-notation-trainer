@@ -1410,6 +1410,13 @@
       "dateTime": "2027-01-01T12:45:09.138000-05:00",
       "task": "Release 1.1.0: the framework packs and publishes what is on the trunk.",
       "releasable": true
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 153,
+      "dateTime": "2027-01-02T06:08:29.650000-05:00",
+      "task": "Add the page Background: kinds of notation, and what is known to the guide, from the consultation's corrected draft in docs/planning/background-page.md, which is removed. Open every link on the page and correct or take out any claim its source does not bear out; check the table's rows for shape notes, Jianpu, tonic sol-fa and guitar tablature cell by cell, each against a source that describes the notation. List the page in the guide's builder, index and Make your own page, with a test, and name it in README.md. No release, no version change, no change to the app, the packs or the other pages' claims.",
+      "releasable": false
     }
   ]
 }

@@ -1,10 +1,5 @@
 # Background: kinds of notation, and what is known
 
-<!-- The draft for session 153, which moves it to docs/guide/background.md
-     without this comment. It is the operator's draft of 2027-01-02 as
-     corrected by the consultation of that day; the session's section in
-     docs/sessions/session-plan.md lists what was checked and what was not. -->
-
 This page is for teachers and designers who want to know where the trainer's
 notations sit among other ways of writing music, and what evidence there is
 about learning from them. You do not need any of it to use the trainer.
@@ -40,13 +35,13 @@ answer the two differently, the trainer's among them.
 | Notation | Layout | Pitch | Staff | Grid | Short notes | Long notes | Instrument |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Conventional | Time →, pitch ↑ | Place | Five lines; each octave looks different | Seven letters, with sharps and flats | Stems, flags, beams | Hollow heads | Any |
-| Shape notes | Time →, pitch ↑ | Place, and the head's shape names the scale degree | Five lines; each octave looks different | Seven letters, and seven degrees | Stems, flags, beams | Hollow heads | Any; made for singers |
+| [Shape notes](https://fasola.org/resources/Grayson_Beginners_Guide_2024.pdf) | Time →, pitch ↑ | Place, and the head's shape gives the syllable to sing | Five lines; each octave looks different | Seven letters, and the seven degrees, shown by four shapes or seven | Stems, flags, beams | Hollow heads | Voice first |
 | Chromatic staff notations, the trainer's among them | Time →, pitch ↑ | Place | Repeats every octave | Twelve | Stems, flags, beams | Differs from one to the next | Any |
 | Dodeka | Time →, pitch ↑ | Place | Repeats every octave | Twelve | Drawn length | Drawn length | Any |
 | Klavarskribo | Time ↓, pitch → | Place | Repeats every octave, as a piano's black keys do | Twelve | Distance down the page | Distance down the page | Any; keyboard first |
-| Jianpu (numbered notation) | Time → | Sign: a numeral | None | Seven degrees | Underlines | Dashes | Any; much used for singing |
-| Tonic sol-fa | Time → | Sign: a letter | None | Seven degrees | Punctuation | Punctuation | Voice first |
-| Guitar tablature | Time → | Fingering | A line for each string | None | Often not shown | Often not shown | Guitar only |
+| [Jianpu](https://en.wikipedia.org/wiki/Numbered_musical_notation) (numbered notation) | Time → | Sign: a numeral | None | Seven degrees | Underlines | Dashes | Any; much used for singing |
+| [Tonic sol-fa](https://en.wikipedia.org/wiki/Tonic_sol-fa) | Time → | Sign: a letter | None | Seven degrees | Punctuation that divides the beat | Dashes | Voice first |
+| [Guitar tablature](https://en.wikipedia.org/wiki/Tablature) | Time → | Fingering | A line for each string | Frets | Not always shown; if so, a letter above | Not always shown; if so, a letter above | Guitar; the same style serves other fretted instruments |
 
 Each row is the notation as it is usually described. Most of these have
 variants that would be sorted a little differently.
@@ -106,7 +101,8 @@ three of these differences:
   conventional notation. In others they show its pitch, or neither.
 - **Long notes.** Where solid and hollow show pitch, a half note cannot be a
   hollow head, and the notation needs another way to write it:
-  [Clairnote DN](https://clairnote.org/dn/rhythm-notation/) and TwinNote give
+  [Clairnote DN](https://clairnote.org/dn/rhythm-notation/) and
+  [TwinNote](https://twinnote.clairnote.org/learn/rhythm-notation/) give
   it a double stem. This is why the six answers above stop at the quarter
   note.
 
@@ -161,8 +157,7 @@ notation that chooses otherwise, plain solid and hollow ovals among them.
   music world to take his notation up, the article says, and was
   disappointed.
 - **Jianpu** is widely used in China and elsewhere, beside staff notation.
-  Accounts differ on how much of teaching now uses each.
-- **Dodeka**, designed in the 1980s, had
+- **Dodeka**, [designed in the 1980s](https://en.wikipedia.org/wiki/Dodeka_music_notation), had
   [a short test by its makers](https://dodekamusic.com/company/dodeka-blog/study-on-dodeka-easier-way-to-learn-music)
   in 2018: 25 students, five minutes, with fewer mistakes in the group that
   read Dodeka. Its makers call it a small study. We know of no independent
@@ -170,8 +165,12 @@ notation that chooses otherwise, plain solid and hollow ovals among them.
 - **Ten notations compared.** In [a study published in 2024](https://eprints.whiterose.ac.uk/220861/1/cheng-et-al-2024-exploring-the-comprehensibility-of-ten-different-musical-notation-systems-and-underlying-factors.pdf),
   213 adults, each seeing four of ten notations, said whether two short
   excerpts were the same and chose the excerpt that matched a melody they
-  heard. Notations that show pitch and length by position did best on the
-  whole, and piano roll was rated the simplest and was the one most liked.
+  heard. On the whole, position was an easier sign to read than color or
+  shape, though Figurenotes, which uses color and shape, did well at both
+  tasks. Piano roll, which shows pitch and length by position alone, was
+  rated the simplest, and nobody who commented disliked it. Conventional
+  notation drew the most comments in its favor, nearly all from people who
+  knew it already.
   The people were judging excerpts, not learning to play. None of the ten was
   a chromatic staff of the family described above. The nearest was a piano
   tablature, with colored lines for the black keys and conventional signs
@@ -179,12 +178,14 @@ notation that chooses otherwise, plain solid and hollow ovals among them.
   the easiest to match to a melody.
 - **Color.** In [a study published in 1991](https://journals.sagepub.com/doi/10.2307/3344609),
   92 beginners on wind instruments were taught from books with or without a
-  color for each pitch. Most found the colored notes easier.
+  color for each pitch.
   [Its abstract](https://eric.ed.gov/?id=EJ434991) reports no clear evidence
   that color improved their playing or their naming of notes, and that some
   pupils came to depend on it: as
   [the study is summarized](https://en.wikipedia.org/wiki/Colored_music_notation),
   those taught with color read plain notation less well than the others.
+  Nearly all of them found the colored notes easier to play, and fewer than
+  half of the others did.
   That study added color to conventional notation. It says nothing directly
   about color on a chromatic staff, though it is a reason to be careful
   about any help that is later taken away.
