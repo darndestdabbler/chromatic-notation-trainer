@@ -5332,6 +5332,113 @@ Tests: every suite, whole, as before a release.
 `https://notationtrainer.darndestdabbler.org/llms.txt` and the two guide
 pages, and a notation from a file on the phone.
 
+### Session 153: A Background page in the guide (from the operator's consultation)
+
+The operator, 2027-01-02, brought a draft page, *Background: kinds of
+notation, and what is known*, with a patch that adds it to the guide, and
+a note of the errors and unverified claims in the research behind it (a
+deep-research report and a review of it). The page sorts notations by
+seven questions, places the trainer's nine among the chromatic staff
+notations of the Music Notation Project, and says what has been tried
+elsewhere and what nobody has tested. It is for teachers and designers,
+and is the first page of the guide that makes claims about other
+people's work, so each claim was read against its source before this
+session was planned. No release: the push publishes the site, and the
+page goes into the next release's archive with the rest of the guide.
+
+The consultation's corrected draft is `docs/planning/background-page.md`.
+What it changed in the operator's draft, and why:
+
+- **The gallery.** "Most of them give the same six answers" became a
+  statement about the trainer's nine, with "many in the gallery" beside
+  it and the admission that the gallery was not gone through system by
+  system. The gallery page states no such count and sorts by neither
+  layout nor rhythm signs.
+- **What the gallery sorts by**: line spacing and lines per octave, the
+  6-6 and 7-5 patterns, and what solid and hollow show. It does not sort
+  by how long notes are written, which the draft said.
+- **The criteria.** They are seventeen. Numbers 9, 8 and 3 are the three
+  the draft names (octave periodicity, the twelve pitches spaced
+  proportionally, independence of any instrument); none fixes a
+  direction for time or asks for conventional rhythm signs. Number 7,
+  one colour, "considered essential", is one that eight of the nine
+  packs do not meet as drawn, and the page now says so.
+- **Pitch patterns** are found "in the lines of a notation's staff or in
+  its noteheads", as the Project's tutorial has it, where the draft had
+  lines, colour or shape. Kite 4-369's 6-6 pattern is confirmed from its
+  config (odd semitones hollow). "The other eight have neither" is now
+  said of their heads only: see the first open point.
+- **Long notes.** Clairnote DN and TwinNote are named for the double
+  stem on a half note, from their own pages. Clairnote SN writes rhythm
+  conventionally, so "Clairnote" alone would be wrong there.
+- **Klavarskribo.** "Mostly in the Netherlands" went: Wikipedia's figure
+  is for "the Netherlands and abroad". Its two figures carry no citation
+  there, and the page says so. "As its inventor had hoped" became what
+  the article says: Pot expected the music world to take it up and was
+  disappointed. The table has "Any; keyboard first".
+- **Dodeka.** Designed in the 1980s (not 2016), tested by its makers in
+  2018, who call the study small.
+- **The 2024 study** (Cheng et al., read in full): 213 adults aged 18 to
+  81, each seeing four of the ten notations, two of which were made for
+  the study. The tasks and the result are restated as the paper has
+  them. One of the ten, a piano tablature with coloured lines for the
+  black keys and conventional signs for length, is the nearest to a
+  chromatic staff, and the page now names it with its mixed result,
+  where the draft said only that none of the ten was one.
+- **The 1991 study** (Rogers). The publisher's page refuses automated
+  readers, so it was read from its ERIC abstract (EJ434991) and
+  Wikipedia's summary: no clear evidence that colour improved
+  achievement, and some pupils unable to read uncoloured notation well.
+  The page gains the first of these.
+- **Spelling**: colour, as in the rest of the guide.
+
+Open points, for the operator to settle when approving this session:
+
+- Whether the staves of the 3579 and 48 packs carry a 6-6 pattern in
+  their lines. On a staff with lines a whole step apart the notes on the
+  lines within it belong to one whole-tone scale, and Clairnote SN
+  claims a 6-6 pattern for the 48 staff by lines and spaces. With heads
+  three and four semitones tall the trainer's packs may not show either.
+  The draft claims nothing about the staves; a sentence may be wanted.
+- Not checked, and left as the draft had them under its own caveat
+  ("as it is usually described"): the table's rows for shape notes,
+  Jianpu, tonic sol-fa and guitar tablature, and "Accounts differ" on
+  Jianpu in teaching.
+
+1. Register.
+2. **The page.** `docs/planning/background-page.md` becomes
+   `docs/guide/background.md`, without its comment, and the draft in
+   `docs/planning/` is removed. The open points are worded as the
+   operator settled them. Every link on the page is opened: each leads
+   where the page says, and a claim whose source no longer bears it out
+   is changed to what the source says, or taken out, and the step's
+   notes say which.
+3. **In the guide.** `tools/build-guide.mjs` has the page in `PAGES`,
+   named *Background*, after *With an AI*; `docs/guide/index.md` lists
+   it in *The pages of this guide*, after *Using the four tools with an
+   AI*, and *For teachers and designers* there points to it in a
+   sentence. `docs/guide/make-your-own.md` links to it once, where it
+   says which notations the tools are for.
+4. **Elsewhere.** `README.md` names the page where it names the guide's
+   pages for teachers and designers. `CHANGELOG.md` is not touched: it
+   has no section for what is not yet released, and the next release's
+   session writes the entry.
+
+Non-goals: no release and no version change; no change to the app, the
+packs or the other guide pages' claims; no line for the page in
+`llms.txt`; no new research beyond checking the page's own links; no
+blog post, and nothing from the research report that the page does not
+use.
+
+Tests: `tools/build-guide.test.mjs` already holds every source to a page
+and every link between pages to a heading, so it fails until the page is
+in `PAGES` and passes with it, `packs.md#the-nine-packs` among its
+links. It gains a test that the built *Background* page is listed by
+every page, after *With an AI*, and that the index's table names it.
+
+**After it:** the push publishes the site, and the operator reads
+`https://notationtrainer.darndestdabbler.org/guide/background.html`.
+
 ---
 
 ## Later slices (not yet numbered)
