@@ -5439,9 +5439,16 @@ Left for this session to check, at the operator's word (2027-01-02):
    degrees. "Accounts differ" on Jianpu in teaching stays only if two
    sources are found that differ, and is otherwise taken out. The
    operator's suggested source,
-   `https://chromatone.center/theory/notes/alternative/`, is read
-   first: what it bears out may be cited from it, and if it is a fair
-   survey the page links to it beside the Music Notation Project. The
+   `https://chromatone.center/theory/notes/alternative/`, was read by
+   the consultation: it is a list of nine notations with a page each,
+   naming no author and citing no study. It has nothing on shape notes
+   or tonic sol-fa, and its numbered-notation page does not say how
+   lengths are written, so it settles none of those three rows. Its
+   tablature page bears out "fingering" for pitch ("instrument
+   fingering rather than musical pitches") and may be cited for that
+   row; its unsourced claims, such as how many in China read jianpu,
+   are not taken up. The page may link to it as another list of
+   alternative notations, and claims nothing on its strength. The
    step's notes name the source used for each row. The caveat under
    the table stays.
 4. **In the guide.** `tools/build-guide.mjs` has the page in `PAGES`,
