@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 118 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 118 transcript</h1>
+<p class="stamp">Rendered 2026-12-15T23:54:18.312Z by dabbler-ai-router 3.44.0 at fa91dcab478cda4551e50edfae80bf4212f20683.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-15T18:31:02.133-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 118: Every pull plucks, and the piano as it was (V14 S6, the operator's report of 2026-12-15)</h3>
+<p>The operator, 2026-12-15, during session 117: with Touch in *Pluck/Strum* a pull sometimes sounds nothing and has to be made again; in *Strike* the piano sounds bad since session 115's sustain tone. The operator chose to remove the tone: a piano note is its sample alone, as before session 115.</p>
+<ol><li>Register.</li><li>Every pull plucks. The practice screen scrolls, and a pull up or down the NoteComb can be taken by its scroll view, the touch cancelled before it has pulled: the NoteComb keeps every touch it starts until the finger lifts. Since session 114 the touches are made anew as a passage starts or stops, dropping a pull then under way: they are made once, and whether a passage plays is read as each pull sounds (<code>src/app/index.tsx</code>, <code>src/player/noteCombTouches.ts</code>). Jest tests in <code>__tests__/noteCombTouches.test.ts</code> and <code>__tests__/index.test.tsx</code> (suite <code>app-check</code>): a pull begun while stopped and finished after Play still plucks; the NoteComb does not give its touch up to the scroll view; a pull down, up and sideways each sounds.</li><li>The piano as it was: session 115's tone removed, <code>tone</code> from <code>src/audio/AudioPort.ts</code> and <code>src/audio/audioApiPort.ts</code> and its uses in <code>src/audio/soundBank.ts</code>, <code>src/player/noteCombTouches.ts</code> and the player; session 115's decode fix stays. Tests in <code>__tests__/audioApiPort.test.ts</code>, <code>__tests__/soundBank.test.ts</code>, <code>__tests__/noteCombTouches.test.ts</code> and <code>__tests__/exercisePlayer.test.ts</code> (suite <code>app-check</code>): the tone's tests go; a note in *Strike* and a piano note in Listen start their sample and no tone.</li></ol>
+<h2>Work Plan</h2>
+<p>From the operator's report of 2026-12-15: with Touch in Pluck/Strum every pull plucks, and the piano sounds as it did before session 115. The NoteComb claims the touch it starts and keeps it until the finger lifts -- it becomes the touch's responder, blocks the native scroll view from intercepting it and refuses to give it up -- so a pull up or down the comb is no longer taken by the practice screen's scroll view and cancelled before it has pulled. The NoteComb's touches are made once for a mode, not anew as a passage starts or stops: whether a passage plays is read as each pull sounds, so a pull begun while stopped and finished after Play still plucks. Session 115's sustain tone is removed: <code>tone</code> goes from the AudioPort and the audio-api port with its envelope constants, playNote plays a note's sample alone, Strike holds its sample alone, and a note's Sound in the player no longer carries the written length only the tone used; session 115's decode fix stays. Tests in noteCombTouches, index, audioApiPort, soundBank and exercisePlayer are updated: the tone's tests go, and a pull down, up and sideways each sounds.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/f946d77627f8f6a660a2ce936911342be2f1dcab"><code>f946d77627f8f6a660a2ce936911342be2f1dcab</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Every pull plucks</td><td><p>In src/player/noteCombTouches.ts take whether a passage plays as a function read as each pull sounds (and as each tap), not a value fixed when the touches are made. In src/app/index.tsx make the NoteComb's touches once per mode (useMemo on the mode only), passing a function that reads the current status through a ref; and make the NoteComb's view claim its touch and keep it until the finger lifts: onStartShouldSetResponder true, onResponderGrant returning true (blocking the native scroll view), onResponderTerminationRequest false. Tests: in __tests__/noteCombTouches.test.ts a pull begun while stopped and finished after the passage starts plucks its note alone, and a pull down, up and sideways each sounds; in __tests__/index.test.tsx the NoteComb claims its touch and refuses to give it up to the scroll view, and a pull begun stopped and finished after Play still plucks. Update the comments that describe the session 114 remaking.</p></td><td><span class="mono">apps/trainer/src/player/noteCombTouches.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/noteCombTouches.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/noteCombTouches.test.ts __tests__/index.test.tsx</code></td><td>yes</td></tr>
+<tr><td>Piano as it was</td><td><p>Remove session 115's sustain tone: <code>tone</code> from src/audio/AudioPort.ts; <code>tone</code>, startTone, TONE_LEVEL, TONE_RISE, TONE_RELEASE, HARMONICS and the wave from src/audio/audioApiPort.ts (its decode fix stays); playNote's <code>length</code> and SUSTAINED from src/audio/soundBank.ts, so a note plays its sample alone; Strike's tone from src/player/noteCombTouches.ts, so a held note is its held sample; the note Sound's <code>length</code> from src/player/exercisePlayer.ts; and the lengths passed to playNote in src/app/index.tsx. Tests: the tone's tests and mock nodes go from __tests__/audioApiPort.test.ts; in __tests__/soundBank.test.ts a piano note in a pass starts its sample and nothing else; in __tests__/noteCombTouches.test.ts a held Strike note holds its sample and no tone; in __tests__/exercisePlayer.test.ts the length tests go and a piano note in Listen sounds as its sample alone; the port mock's <code>tone</code> goes from __tests__/index.test.tsx.</p></td><td><span class="mono">apps/trainer/src/audio/AudioPort.ts</span><br><span class="mono">apps/trainer/src/audio/audioApiPort.ts</span><br><span class="mono">apps/trainer/src/audio/soundBank.ts</span><br><span class="mono">apps/trainer/src/player/noteCombTouches.ts</span><br><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/src/app/index.tsx</span><br><span class="mono">apps/trainer/__tests__/audioApiPort.test.ts</span><br><span class="mono">apps/trainer/__tests__/soundBank.test.ts</span><br><span class="mono">apps/trainer/__tests__/noteCombTouches.test.ts</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>npm exec -w apps/trainer -- tsc --noEmit</code><br><code>npm exec -w apps/trainer -- jest --ci --testTimeout=60000 __tests__/audioApiPort.test.ts __tests__/soundBank.test.ts __tests__/noteCombTouches.test.ts __tests__/exercisePlayer.test.ts</code><br><code>node -e const fs=require('fs');const bad=['apps/trainer/src/audio/AudioPort.ts','apps/trainer/src/audio/audioApiPort.ts','apps/trainer/src/audio/soundBank.ts','apps/trainer/src/player/noteCombTouches.ts'].filter(f=&gt;/\btone\(|startTone|TONE_/.test(fs.readFileSync(f,'utf8')));if(bad.length){console.error('tone left in: '+bad.join(', '));process.exit(1)}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[23:31:02]</span> <span class="muted">run-started</span> session=118 mode=pull</div>
+<div class="line"><span class="at">[23:31:02]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[23:33:14]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[23:33:14]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[23:33:16]</span> <span class="muted">plan-accepted</span> steps=[&quot;every-pull-plucks&quot;,&quot;piano-as-it-was&quot;]</div>
+<div class="line"><span class="at">[23:33:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[23:33:20]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=every-pull-plucks</div>
+<div class="line"><span class="at">[23:35:58]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[23:35:58]</span> <span class="muted">answer-taken</span> seq=2 step=every-pull-plucks status=done notes=NoteComb claims and keeps its touch (responder granted, native scroll blocked, termination refused); touches made once per mode, playing read per pull and tap; chosen notes hidden (not cleared) while a passage plays</div>
+<div class="line"><span class="at">[23:36:02]</span> <span class="muted">check-started</span> step=every-pull-plucks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[23:36:12]</span> <span class="muted">check-ended</span> step=every-pull-plucks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=10</div>
+<div class="line"><span class="at">[23:36:12]</span> <span class="muted">check-started</span> step=every-pull-plucks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/noteCombTouches.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;]</div>
+<div class="line"><span class="at">[23:37:23]</span> <span class="muted">check-ended</span> step=every-pull-plucks argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/noteCombTouches.test.ts&quot;,&quot;__tests__/index.test.tsx&quot;] outcome=<span class="good">passed</span> seconds=70</div>
+<div class="line"><span class="at">[23:37:24]</span> <span class="muted">report-accepted</span> seq=2 step=every-pull-plucks files=[&quot;apps/trainer/src/player/noteCombTouches.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/noteCombTouches.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=NoteComb claims and keeps its touch (responder granted, native scroll blocked, termination refused); touches made once per mode, playing read per pull and tap; chosen notes hidden (not cleared) while a passage plays</div>
+<div class="line"><span class="at">[23:37:24]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=piano-as-it-was</div>
+<div class="line"><span class="at">[23:40:41]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[23:40:41]</span> <span class="muted">answer-taken</span> seq=3 step=piano-as-it-was status=done notes=Session 115's sustain tone removed from the port, the bank, Strike and the player (a note's Sound carries no length); decode fix kept; tone tests replaced by sample-alone tests</div>
+<div class="line"><span class="at">[23:40:45]</span> <span class="muted">check-started</span> step=piano-as-it-was argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;]</div>
+<div class="line"><span class="at">[23:40:53]</span> <span class="muted">check-ended</span> step=piano-as-it-was argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;tsc&quot;,&quot;--noEmit&quot;] outcome=<span class="good">passed</span> seconds=8</div>
+<div class="line"><span class="at">[23:40:53]</span> <span class="muted">check-started</span> step=piano-as-it-was argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/soundBank.test.ts&quot;,&quot;__tests__/noteCombTouches.test.ts&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;]</div>
+<div class="line"><span class="at">[23:41:23]</span> <span class="muted">check-ended</span> step=piano-as-it-was argv=[&quot;npm&quot;,&quot;exec&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;,&quot;--&quot;,&quot;jest&quot;,&quot;--ci&quot;,&quot;--testTimeout=60000&quot;,&quot;__tests__/audioApiPort.test.ts&quot;,&quot;__tests__/soundBank.test.ts&quot;,&quot;__tests__/noteCombTouches.test.ts&quot;,&quot;__tests__/exercisePlayer.test.ts&quot;] outcome=<span class="good">passed</span> seconds=30</div>
+<div class="line"><span class="at">[23:41:23]</span> <span class="muted">check-started</span> step=piano-as-it-was argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const bad=['apps/trainer/src/audio/AudioPort.ts','apps/trainer/src/audio/audioApiPort.ts','apps/trainer/src/audio/soundBank.ts','apps/trainer/src/player/noteCombTouches.ts'].filter(f=&gt;/\\btone\\(|startTone|TONE_/.test(fs.readFileSync(f,'utf8')));if(bad.length){console.error('tone left in: '+bad.join(', '));process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[23:41:26]</span> <span class="muted">check-ended</span> step=piano-as-it-was argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const bad=['apps/trainer/src/audio/AudioPort.ts','apps/trainer/src/audio/audioApiPort.ts','apps/trainer/src/audio/soundBank.ts','apps/trainer/src/player/noteCombTouches.ts'].filter(f=&gt;/\\btone\\(|startTone|TONE_/.test(fs.readFileSync(f,'utf8')));if(bad.length){console.error('tone left in: '+bad.join(', '));process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=3</div>
+<div class="line"><span class="at">[23:41:28]</span> <span class="muted">report-accepted</span> seq=3 step=piano-as-it-was files=[&quot;apps/trainer/src/audio/AudioPort.ts&quot;,&quot;apps/trainer/src/audio/audioApiPort.ts&quot;,&quot;apps/trainer/src/audio/soundBank.ts&quot;,&quot;apps/trainer/src/player/noteCombTouches.ts&quot;,&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/src/app/index.tsx&quot;,&quot;apps/trainer/__tests__/audioApiPort.test.ts&quot;,&quot;apps/trainer/__tests__/soundBank.test.ts&quot;,&quot;apps/trainer/__tests__/noteCombTouches.test.ts&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=Session 115's sustain tone removed from the port, the bank, Strike and the player (a note's Sound carries no length); decode fix kept; tone tests replaced by sample-alone tests</div>
+<div class="line"><span class="at">[23:41:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[23:41:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[23:41:30]</span> <span class="muted">job-started</span> name=verification pid=67384 log=.dabbler/runs/s118/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[23:46:46]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s118/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[23:46:46]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[23:46:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[23:46:46]</span> <span class="muted">instruction-issued</span> seq=4 kind=rejection reasons=1</div>
+<div class="line"><span class="at">[23:47:04]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[23:47:04]</span> <span class="muted">answer-taken</span> seq=4 round=1 dispositions=1</div>
+<div class="line"><span class="at">[23:47:05]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[23:47:05]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;Not a finding about the change: the verifier's raw output for round 1 is empty (0 bytes), so the framework recorded '(unparseable verifier response)' with nothing cited. There is no defect named to fix; the round should be reviewed again.&quot;}]</div>
+<div class="line"><span class="at">[23:47:05]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[23:47:05]</span> <span class="muted">job-started</span> name=verification pid=54556 log=.dabbler/runs/s118/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[23:48:49]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[23:48:49]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[23:48:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[23:48:52]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[23:48:53]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=9484 log=.dabbler/runs/s118/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[23:49:15]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[23:49:16]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[23:49:17]</span> <span class="muted">job-started</span> name=run of record: app-check pid=64460 log=.dabbler/runs/s118/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[23:50:17]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[23:50:20]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[23:50:20]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=8544 log=.dabbler/runs/s118/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[23:52:46]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[23:52:49]</span> <span class="muted">run-of-record</span> suite=packs-build stage=final-full why=packs-build declares no select command=npm run check -w packages/packs</div>
+<div class="line"><span class="at">[23:52:49]</span> <span class="muted">job-started</span> name=run of record: packs-build pid=49508 log=.dabbler/runs/s118/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[23:53:12]</span> <span class="muted">job-finished</span> name=run of record: packs-build exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/run-of-record-packs-build.log</div>
+<div class="line"><span class="at">[23:53:14]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --test tools/phone.test.mjs</div>
+<div class="line"><span class="at">[23:53:14]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=56220 log=.dabbler/runs/s118/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[23:53:20]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[23:53:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[23:53:30]</span> <span class="muted">committing</span> subject=Session 118: Every pull plucks, and the piano as it was (V14 S6, the op…</div>
+<div class="line"><span class="at">[23:53:32]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[23:53:39]</span> <span class="muted">landed</span> commit=f946d77627f8f6a660a2ce936911342be2f1dcab</div>
+<div class="line"><span class="at">[23:53:39]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[23:53:41]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[23:53:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[23:53:42]</span> <span class="muted">job-started</span> name=close pid=45088 log=.dabbler/runs/s118/driver/jobs/close.log</div>
+<div class="line"><span class="at">[23:54:18]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/close.log</div>
+<div class="line"><span class="at">[23:54:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[23:54:18]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details open><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>(unparseable verifier response)</td><td>disputed — Not a finding about the change: the verifier's raw output for round 1 is empty (0 bytes), so the framework recorded '(unparseable verifier response)' with nothing cited. There is no defect named to fix; the round should be reviewed again.</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>fix-delta</td><td><span class="good">VERIFIED</span></td><td>gemini-4-argon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** Because Round 1 produced a 0-byte verifier output and Round 2 supplies only the tree-to-tree fix delta (`490f266fc364 -&gt; 490f266fc364`, empty following the dispute), the full base-to-working-tree hunks for the 14 modified files were not rendered in this round's prompt for line-level code or test-assertion inspection.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>19s</td><td>362</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>56s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>143s</td><td>646</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+<tr><td>packs-build</td><td>final-full</td><td><span class="good">passed</span></td><td>18s</td><td>13</td><td>0</td><td>0</td><td><span class="mono">npm run check -w packages/packs</span></td></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>3s</td><td>7</td><td>0</td><td>0</td><td><span class="mono">node --test tools/phone.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-packs-build</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

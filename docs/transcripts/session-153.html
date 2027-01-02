@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 153 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 153 transcript</h1>
+<p class="stamp">Rendered 2027-01-02T11:13:19.903Z by dabbler-ai-router 4.3.0 at cf2c1b92d9f475c94466f945db692cbfd4938502.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-02T06:08:03.287-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 153: A Background page in the guide (from the operator's consultation)</h3>
+<p>The operator, 2027-01-02, brought a draft page, *Background: kinds of notation, and what is known*, with a patch that adds it to the guide, and a note of the errors and unverified claims in the research behind it (a deep-research report and a review of it). The page sorts notations by seven questions, places the trainer's nine among the chromatic staff notations of the Music Notation Project, and says what has been tried elsewhere and what nobody has tested. It is for teachers and designers, and is the first page of the guide that makes claims about other people's work, so each claim was read against its source before this session was planned. No release: the push publishes the site, and the page goes into the next release's archive with the rest of the guide.</p>
+<p>The consultation's corrected draft is <code>docs/planning/background-page.md</code>. What it changed in the operator's draft, and why:</p>
+<ul><li><strong>The gallery.</strong> &quot;Most of them give the same six answers&quot; became a statement about the trainer's nine, with &quot;many in the gallery&quot; beside it and the admission that the gallery was not gone through system by system. The gallery page states no such count and sorts by neither layout nor rhythm signs.</li><li><strong>What the gallery sorts by</strong>: line spacing and lines per octave, the 6-6 and 7-5 patterns, and what solid and hollow show. It does not sort by how long notes are written, which the draft said.</li><li><strong>The criteria.</strong> They are seventeen. Numbers 9, 8 and 3 are the three the draft names (octave periodicity, the twelve pitches spaced proportionally, independence of any instrument); none fixes a direction for time or asks for conventional rhythm signs. Number 7, one color, &quot;considered essential&quot;, is one the nine packs do not meet as drawn, and the page now says so. At the operator's word (2027-01-02) it then gives the designer's argument for a looser reading, marked as an argument: a notation must not rely on color, and may use it as a second sign. In each of the nine, pitch is shown twice over, by the place on the staff and by the head (its color with its shape or fill), so the system is overdetermined and nothing needed is lost in one color.</li><li><strong>Pitch patterns</strong> are found &quot;in the lines of a notation's staff or in its noteheads&quot;, as the Project's tutorial has it, where the draft had lines, color or shape. The operator, 2027-01-02, doubts that either pattern holds in any of the nine, and the page now says none is best described as 6-6 or 7-5: eight are 4-3 (four colors, three fills) and Kite 4-369 is 3-2-2 (three colors, two fills, two directions), each pitch having its own look beside its own place. Kite's config does make odd semitones hollow, which alone would be 6-6, and the page says that and why it does not read so. The lines' pattern is hard to see where a three-semitone head's pitch point is off its middle and where a head is taller than the space between lines (3-3579, 4-369). The Configurator can make a 6-6 or a 7-5 notation, by two fills or by where the lines are put, and the page says so.</li><li><strong>Examples, not proposals.</strong> At the operator's word, and to be very clear on the page: the nine notations are there to exercise the tools and show that they take more than solid and hollow ovals. The operator is not selling them. The page says this in bold near its top and again under the nine packs, and the argument about color is given as an argument, not as the designer's case for the packs.</li><li><strong>Long notes.</strong> Clairnote DN and TwinNote are named for the double stem on a half note, from their own pages. Clairnote SN writes rhythm conventionally, so &quot;Clairnote&quot; alone would be wrong there.</li><li><strong>Klavarskribo.</strong> &quot;Mostly in the Netherlands&quot; went: Wikipedia's figure is for &quot;the Netherlands and abroad&quot;. Its two figures carry no citation there, and the page says so. &quot;As its inventor had hoped&quot; became what the article says: Pot expected the music world to take it up and was disappointed. The table has &quot;Any; keyboard first&quot;.</li><li><strong>Dodeka.</strong> Designed in the 1980s (not 2016), tested by its makers in 2018, who call the study small.</li><li><strong>The 2024 study</strong> (Cheng et al., read in full): 213 adults aged 18 to 81, each seeing four of the ten notations, two of which were made for the study. The tasks and the result are restated as the paper has them. One of the ten, a piano tablature with colored lines for the black keys and conventional signs for length, is the nearest to a chromatic staff, and the page now names it with its mixed result, where the draft said only that none of the ten was one.</li><li><strong>The 1991 study</strong> (Rogers). The publisher's page refuses automated readers, so it was read from its ERIC abstract (EJ434991) and Wikipedia's summary: no clear evidence that color improved achievement, and some pupils unable to read uncolored notation well. The page gains the first of these.</li><li><strong>Spelling</strong>: American, at the operator's word (2027-01-02), ahead of the rest of the site, which session 154 changes.</li></ul>
+<p>Left for this session to check, at the operator's word (2027-01-02):</p>
+<ul><li>Not checked, and left as the draft had them under its own caveat (&quot;as it is usually described&quot;): the table's rows for shape notes, Jianpu, tonic sol-fa and guitar tablature, and &quot;Accounts differ&quot; on Jianpu in teaching.</li></ul>
+<ol><li>Register.</li><li><strong>The page.</strong> <code>docs/planning/background-page.md</code> becomes <code>docs/guide/background.md</code>, without its comment, and the draft in <code>docs/planning/</code> is removed. The sentence that the nine are examples and not proposals stays in bold near the top, whatever else is reworded. Every link on the page is opened: each leads where the page says, and a claim whose source no longer bears it out is changed to what the source says, or taken out, and the step's notes say which.</li><li><strong>The four rows.</strong> Each of the table's rows for shape notes, Jianpu, tonic sol-fa and guitar tablature is read against one source that describes the notation, cell by cell: how pitch is known, the staff, the grid, short notes, long notes and the instrument. A cell the source does not bear out is changed to what it says. Shape notes' grid is expected to become &quot;seven letters, and four or seven degrees&quot;, the four-shape system having four shapes for seven degrees. &quot;Accounts differ&quot; on Jianpu in teaching stays only if two sources are found that differ, and is otherwise taken out. The operator's suggested source, <code>https://chromatone.center/theory/notes/alternative/</code>, was read by the consultation: it is a list of nine notations with a page each, naming no author and citing no study. It has nothing on shape notes or tonic sol-fa, and its numbered-notation page does not say how lengths are written, so it settles none of those three rows. Its tablature page bears out &quot;fingering&quot; for pitch (&quot;instrument fingering rather than musical pitches&quot;) and may be cited for that row; its unsourced claims, such as how many in China read jianpu, are not taken up. The page may link to it as another list of alternative notations, and claims nothing on its strength. The step's notes name the source used for each row. The caveat under the table stays.</li><li><strong>In the guide.</strong> <code>tools/build-guide.mjs</code> has the page in <code>PAGES</code>, named *Background*, after *With an AI*; <code>docs/guide/index.md</code> lists it in *The pages of this guide*, after *Using the four tools with an AI*, and *For teachers and designers* there points to it in a sentence. <code>docs/guide/make-your-own.md</code> links to it once, where it says which notations the tools are for.</li><li><strong>Elsewhere.</strong> <code>README.md</code> names the page where it names the guide's pages for teachers and designers. <code>CHANGELOG.md</code> is not touched: it has no section for what is not yet released, and the next release's session writes the entry.</li></ol>
+<p>Non-goals: no release and no version change; no change to the app, the packs or the other guide pages' claims; no line for the page in <code>llms.txt</code>; no new research beyond checking the page's own links and the four rows; no blog post, and nothing from the research report that the page does not use.</p>
+<p>Tests: <code>tools/build-guide.test.mjs</code> already holds every source to a page and every link between pages to a heading, so it fails until the page is in <code>PAGES</code> and passes with it, <code>packs.md#the-nine-packs</code> among its links. It gains a test that the built *Background* page is listed by every page, after *With an AI*, and that the index's table names it.</p>
+<p><strong>After it:</strong> the push publishes the site, and the operator reads <code>https://notationtrainer.darndestdabbler.org/guide/background.html</code>.</p>
+<h2>Work Plan</h2>
+<p>Add the page Background: kinds of notation, and what is known to the guide, from the consultation's corrected draft in docs/planning/background-page.md, which is removed. Open every link on the page and correct or take out any claim its source does not bear out; check the table's rows for shape notes, Jianpu, tonic sol-fa and guitar tablature cell by cell, each against a source that describes the notation. List the page in the guide's builder, index and Make your own page, with a test, and name it in README.md. No release, no version change, no change to the app, the packs or the other pages' claims.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/5316927a01f02ce09b5e26c41f1bb9e238282a09"><code>5316927a01f02ce09b5e26c41f1bb9e238282a09</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Page</td><td><p>Move docs/planning/background-page.md to docs/guide/background.md without its comment, and remove the draft. Keep in bold near the top the sentence that the nine notations are examples and not proposals. Open every link on the page and read what it is cited for: a claim its source does not bear out is changed to what the source says, or taken out, and the notes say which.</p></td><td><span class="mono">docs/guide/background.md</span></td><td>done</td></tr>
+<tr><td>Rows</td><td><p>In docs/guide/background.md, read each of the table's rows for shape notes, Jianpu, tonic sol-fa and guitar tablature against one source that describes the notation, cell by cell (pitch, staff, grid, short notes, long notes, instrument), and change any cell the source does not bear out. Keep 'Accounts differ' on Jianpu in teaching only if two sources are found that differ; otherwise take it out. Keep the caveat under the table. The notes name the source used for each row.</p></td><td><span class="mono">docs/guide/background.md</span></td><td>done</td></tr>
+<tr><td>Guide</td><td><p>Put the page in the guide: in PAGES of tools/build-guide.mjs, named Background, after With an AI; in docs/guide/index.md's table after Using the four tools with an AI, and in a sentence of its For teachers and designers; and one link from docs/guide/make-your-own.md where it says which notations the tools are for. Add a test to tools/build-guide.test.mjs that every built page lists Background after With an AI and that the index's table names it. Run the tests, build the guide and look at the page.</p></td><td><span class="mono">docs/guide/index.md</span><br><span class="mono">docs/guide/make-your-own.md</span><br><span class="mono">tools/build-guide.mjs</span><br><span class="mono">tools/build-guide.test.mjs</span></td><td>done</td></tr>
+<tr><td>Readme</td><td><p>Name the Background page in README.md where it names the guide's pages for teachers and designers. CHANGELOG.md is not touched.</p></td><td><span class="mono">README.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:08:03]</span> <span class="muted">run-started</span> session=153 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[11:08:03]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[11:08:29]</span> <span class="muted">run-resumed</span> session=153 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[11:08:29]</span> <span class="muted">answer-taken</span> seq=1 steps=4</div>
+<div class="line"><span class="at">[11:08:29]</span> <span class="muted">plan-accepted</span> steps=[&quot;page&quot;,&quot;rows&quot;,&quot;guide&quot;,&quot;readme&quot;]</div>
+<div class="line"><span class="at">[11:08:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[11:08:29]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=page</div>
+<div class="line"><span class="at">[11:11:01]</span> <span class="muted">run-resumed</span> session=153 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:11:01]</span> <span class="muted">answer-taken</span> seq=2 step=page status=done notes=Moved to docs/guide/background.md, draft removed, bold sentence kept. Every link was opened; all lead where the page says, except the 1991 study's SAGE page, which answers 403 to automated readers, so that study rests on its ERIC abstract and Wikipedia's summary. Changed: (1) 2024 study: 'the one most liked' is not what Table 9 shows (49 likes for staff notation, 44 from people who knew it; 18 likes and 0 dislikes for piano roll), and 'notations that show pitch and length by position' now says position beat color and shape on the whole, with Figurenotes the exception; (2) 1991 study: 'most found the colored notes easier' hid a split (all but 3 of those taught with color, 18 of the 46 others), now stated; (3) links added for Dodeka's 1980s date (Wikipedia) and TwinNote's double stem (its own rhythm page), which had none. Gallery counted: 52 systems. No other claim needed a change.</div>
+<div class="line"><span class="at">[11:11:01]</span> <span class="muted">report-accepted</span> seq=2 step=page files=[&quot;docs/guide/background.md&quot;] notes=Moved to docs/guide/background.md, draft removed, bold sentence kept. Every link was opened; all lead where the page says, except the 1991 study's SAGE page, which answers 403 to automated readers, so that study rests on its ERIC abstract and Wikipedia's summary. Changed: (1) 2024 study: 'the one most liked' is not what Table 9 shows (49 likes for staff notation, 44 from people who knew it; 18 likes and 0 dislikes for piano roll), and 'notations that show pitch and length by position' now says position beat color and shape on the whole, with Figurenotes the exception; (2) 1991 study: 'most found the colored notes easier' hid a split (all but 3 of those taught with color, 18 of the 46 others), now stated; (3) links added for Dodeka's 1980s date (Wikipedia) and TwinNote's double stem (its own rhythm page), which had none. Gallery counted: 52 systems. No other claim needed a change.</div>
+<div class="line"><span class="at">[11:11:01]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=rows</div>
+<div class="line"><span class="at">[11:11:17]</span> <span class="muted">run-resumed</span> session=153 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:11:17]</span> <span class="muted">answer-taken</span> seq=3 step=rows status=done notes=Each of the four rows now links its source. Shape notes: Grayson, A Beginner's Guide to Shape-Note Singing (fasola.org, 2024), pages 6-7 and 13, chosen over Wikipedia because its scores show lengths (hollow half notes, filled quarters, beamed eighths); pitch became 'the head's shape gives the syllable to sing' (in the four-shape system a shape serves two degrees), grid 'the seven degrees, shown by four shapes or seven' (the plan expected 'four or seven degrees', but there are seven degrees either way), instrument 'Voice first'. Jianpu: Wikipedia, Numbered musical notation; no cell changed. Tonic sol-fa: Wikipedia, Tonic sol-fa; short notes 'Punctuation that divides the beat', long notes 'Dashes'. Guitar tablature: Wikipedia, Tablature; grid 'Frets', lengths 'Not always shown; if so, a letter above', instrument no longer 'Guitar only' since the source says the style serves banjo, mandolin and ukulele. 'Accounts differ' taken out: sources found speak of staff notation in school and of jianpu being more widely read, and no two differ on how much of teaching uses each. Caveat kept.</div>
+<div class="line"><span class="at">[11:11:18]</span> <span class="muted">report-accepted</span> seq=3 step=rows files=[&quot;docs/guide/background.md&quot;] notes=Each of the four rows now links its source. Shape notes: Grayson, A Beginner's Guide to Shape-Note Singing (fasola.org, 2024), pages 6-7 and 13, chosen over Wikipedia because its scores show lengths (hollow half notes, filled quarters, beamed eighths); pitch became 'the head's shape gives the syllable to sing' (in the four-shape system a shape serves two degrees), grid 'the seven degrees, shown by four shapes or seven' (the plan expected 'four or seven degrees', but there are seven degrees either way), instrument 'Voice first'. Jianpu: Wikipedia, Numbered musical notation; no cell changed. Tonic sol-fa: Wikipedia, Tonic sol-fa; short notes 'Punctuation that divides the beat', long notes 'Dashes'. Guitar tablature: Wikipedia, Tablature; grid 'Frets', lengths 'Not always shown; if so, a letter above', instrument no longer 'Guitar only' since the source says the style serves banjo, mandolin and ukulele. 'Accounts differ' taken out: sources found speak of staff notation in school and of jianpu being more widely read, and no two differ on how much of teaching uses each. Caveat kept.</div>
+<div class="line"><span class="at">[11:11:18]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=guide</div>
+<div class="line"><span class="at">[11:11:43]</span> <span class="muted">run-resumed</span> session=153 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:11:43]</span> <span class="muted">answer-taken</span> seq=4 step=guide status=done notes=Background is in PAGES after With an AI, in the index's table and its For teachers and designers, and linked once from make-your-own.md's note on which notations the tools are for. New test: every page lists Background right after With an AI, and the index's table names it. The guide was built and the page looked at in a browser; both tables and the page list read well.</div>
+<div class="line"><span class="at">[11:11:43]</span> <span class="muted">report-accepted</span> seq=4 step=guide files=[&quot;docs/guide/index.md&quot;,&quot;docs/guide/make-your-own.md&quot;,&quot;tools/build-guide.mjs&quot;,&quot;tools/build-guide.test.mjs&quot;] notes=Background is in PAGES after With an AI, in the index's table and its For teachers and designers, and linked once from make-your-own.md's note on which notations the tools are for. New test: every page lists Background right after With an AI, and the index's table names it. The guide was built and the page looked at in a browser; both tables and the page list read well.</div>
+<div class="line"><span class="at">[11:11:43]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=readme</div>
+<div class="line"><span class="at">[11:11:53]</span> <span class="muted">run-resumed</span> session=153 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:11:53]</span> <span class="muted">answer-taken</span> seq=5 step=readme status=done notes=README.md names the Background page after the two pages for teachers and designers near its top. CHANGELOG.md not touched.</div>
+<div class="line"><span class="at">[11:11:53]</span> <span class="muted">report-accepted</span> seq=5 step=readme files=[&quot;README.md&quot;] notes=README.md names the Background page after the two pages for teachers and designers near its top. CHANGELOG.md not touched.</div>
+<div class="line"><span class="at">[11:11:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[11:11:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[11:11:54]</span> <span class="muted">job-started</span> name=verification pid=32836 log=.dabbler/runs/s153/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:13:08]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s153/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:13:08]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[11:13:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[11:13:09]</span> <span class="muted">run-of-record</span> suite=tools-unit stage=final-full why=tools-unit declares no select command=node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</div>
+<div class="line"><span class="at">[11:13:09]</span> <span class="muted">job-started</span> name=run of record: tools-unit pid=42816 log=.dabbler/runs/s153/driver/jobs/run-of-record-tools-unit.log usual=0:01</div>
+<div class="line"><span class="at">[11:13:11]</span> <span class="muted">job-finished</span> name=run of record: tools-unit exit=<span class="good">0</span> log=.dabbler/runs/s153/driver/jobs/run-of-record-tools-unit.log</div>
+<div class="line"><span class="at">[11:13:11]</span> <span class="muted">suite-not-run</span> suite=core-unit reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[11:13:11]</span> <span class="muted">suite-not-run</span> suite=app-check reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[11:13:11]</span> <span class="muted">suite-not-run</span> suite=app-web-uat reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[11:13:11]</span> <span class="muted">suite-not-run</span> suite=core-oracle reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[11:13:11]</span> <span class="muted">suite-not-run</span> suite=packs-build reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[11:13:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[11:13:12]</span> <span class="muted">committing</span> subject=Session 153: A Background page in the guide (from the operator's consul…</div>
+<div class="line"><span class="at">[11:13:12]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[11:13:14]</span> <span class="muted">landed</span> commit=5316927a01f02ce09b5e26c41f1bb9e238282a09</div>
+<div class="line"><span class="at">[11:13:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[11:13:14]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[11:13:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[11:13:14]</span> <span class="muted">job-started</span> name=close pid=44156 log=.dabbler/runs/s153/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:13:19]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s153/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:13:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[11:13:19]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>tools-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>1s</td><td>95</td><td>0</td><td>0</td><td><span class="mono">node --import tsx --test --test-timeout=120000 tools/phone.test.mjs tools/build-guide.test.mjs tools/check-program.test.mjs tools/check-pack.test.mjs tools/make-pack.test.mjs tools/contributing.test.mjs</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-tools-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

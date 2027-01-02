@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 012 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 012 transcript</h1>
+<p class="stamp">Rendered 2026-11-21T15:10:04.831Z by dabbler-ai-router 3.40.0 at 4963768dd95c93f81100a7af46c9ee788a0445b8.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-21T10:00:16.712-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 12: One measure at a time (V1, from session 11's feedback)</h3>
+<ol><li>Register.</li><li>App: the exercise player steps by measure: previous- and next-measure actions move the cursor to the start of the measure before or after it, staying put at the first and the last, and starting a new pass when playing. Auto-advance (cycling the sequence) and looping the measure stay as they are. Jest tests of the new transitions (suite <code>app-check</code>).</li><li>App: the exercise screen shows one measure at a time, drawn large like the home screen's quarter note and filling the screen's width; the shown measure follows the cursor, so playback turns to the next measure as it reaches it, and previous- and next-measure buttons sit with the player's controls. The fingering picture and tapping a note to hear it stay. A jest render test (suite <code>app-check</code>): one measure is drawn, and it changes as the cursor moves on and with the buttons.</li></ol>
+<h2>Work Plan</h2>
+<p>Make the exercise screen work one measure at a time (V1, from session 11's feedback). The exercise player (apps/trainer/src/player/exercisePlayer.ts) gains previous- and next-measure actions that move the cursor to the first note of the measure before or after the cursor's, staying put at the first and the last measure, and start a new pass when the player is counting in or playing (and only move the cursor when it is stopped or paused); auto-advance through the sequence and looping the measure are unchanged. The exercise screen (apps/trainer/src/app/exercise.tsx) stops drawing the whole phrase as scrolling staff lines and draws only the measure at the cursor, scaled to fill the screen's width as large as the home screen's quarter note, so it turns to the next measure as playback reaches it; previous- and next-measure buttons join the player's controls; the fingering picture, the cursor highlight and tapping a note to hear it stay. Jest tests in apps/trainer/__tests__/exercisePlayer.test.ts for the transitions and in apps/trainer/__tests__/exercise.test.tsx for the one-measure view (suite app-check).</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/6469d53c7730f4a0e04384ba55445771bd6bb968"><code>6469d53c7730f4a0e04384ba55445771bd6bb968</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Player measures</td><td><p>In apps/trainer/src/player/exercisePlayer.ts add the actions previousMeasure and nextMeasure: each moves the cursor to note 0 of the bar before or after the cursor's bar, leaving the state unchanged at the first or the last bar; when the player is counting in or playing it starts a new pass (pass + 1) from there with its status kept, and when it is stopped or paused it only moves the cursor. The number of bars comes from the state's exercise, so the actions take nothing beyond the type, and reduce is given the bar count it needs without changing how the screen dispatches other actions (the simplest way that keeps reduce pure). Auto-advance and the measure loop are unchanged. Jest tests in apps/trainer/__tests__/exercisePlayer.test.ts: next and previous move to the start of the adjacent measure from mid-measure, stay put at the last and the first measure, start a new pass while playing and not while stopped or paused.</p></td><td><span class="mono">apps/trainer/src/player/exercisePlayer.ts</span><br><span class="mono">apps/trainer/__tests__/exercisePlayer.test.ts</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Screen one measure</td><td><p>In apps/trainer/src/app/exercise.tsx replace the scrolling staff lines with one measure: the bar at the cursor laid out alone and scaled to the screen's width less its padding, as large as the home screen's quarter note, with the cursor highlight and tapping a note to hear it as before; it follows the cursor, so it turns to the next measure as playback reaches it. Add previous- and next-measure buttons (accessibility labels 'Previous measure' and 'Next measure') to the player's controls, dispatching the new actions. The fingering picture stays. Drop the scroll-into-view code that the single measure no longer needs. Update apps/trainer/__tests__/exercise.test.tsx: exactly one measure is drawn; it changes when playback reaches the next measure and with the next- and previous-measure buttons; the existing tests are adjusted to the single measure.</p></td><td><span class="mono">apps/trainer/src/app/exercise.tsx</span><br><span class="mono">apps/trainer/__tests__/exercise.test.tsx</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to auto-advance (cycling the sequence) or to looping the measure: the cycle picker and the end-of-pass behaviour stay as they are.</li><li>No change to the core (packages/core): the screen lays out one bar with the existing phraseScene and phraseSceneToSvg.</li><li>No swipe gestures, page-turn animation or preview of the next measure: the shown measure follows the cursor and the buttons only.</li><li>No other screen changes: the home, pack and settings screens are untouched.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:00:16]</span> <span class="muted">run-started</span> session=012 mode=pull</div>
+<div class="line"><span class="at">[15:00:17]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:01:08]</span> <span class="muted">run-resumed</span> session=012 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:01:08]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[15:01:09]</span> <span class="muted">plan-accepted</span> steps=[&quot;player-measures&quot;,&quot;screen-one-measure&quot;] non_goals=4</div>
+<div class="line"><span class="at">[15:01:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:01:16]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=player-measures</div>
+<div class="line"><span class="at">[15:02:49]</span> <span class="muted">run-resumed</span> session=012 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:02:49]</span> <span class="muted">answer-taken</span> seq=2 step=player-measures status=done notes=previousMeasure/nextMeasure actions; bar count from the player's own exported RANGE (C3-C5), which the tests now import</div>
+<div class="line"><span class="at">[15:02:54]</span> <span class="muted">check-started</span> step=player-measures argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[15:03:33]</span> <span class="muted">check-ended</span> step=player-measures argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=39</div>
+<div class="line"><span class="at">[15:03:36]</span> <span class="muted">report-accepted</span> seq=2 step=player-measures files=[&quot;apps/trainer/src/player/exercisePlayer.ts&quot;,&quot;apps/trainer/__tests__/exercisePlayer.test.ts&quot;] notes=previousMeasure/nextMeasure actions; bar count from the player's own exported RANGE (C3-C5), which the tests now import</div>
+<div class="line"><span class="at">[15:03:36]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=screen-one-measure</div>
+<div class="line"><span class="at">[15:05:55]</span> <span class="muted">run-resumed</span> session=012 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:05:55]</span> <span class="muted">answer-taken</span> seq=3 step=screen-one-measure status=done notes=Exercise screen draws only the cursor's bar at full width, with previous/next-measure buttons; scroll-into-view dropped; RANGE now imported from the player</div>
+<div class="line"><span class="at">[15:05:57]</span> <span class="muted">check-started</span> step=screen-one-measure argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[15:06:33]</span> <span class="muted">check-ended</span> step=screen-one-measure argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=36</div>
+<div class="line"><span class="at">[15:06:36]</span> <span class="muted">report-accepted</span> seq=3 step=screen-one-measure files=[&quot;apps/trainer/src/app/exercise.tsx&quot;,&quot;apps/trainer/__tests__/exercise.test.tsx&quot;] notes=Exercise screen draws only the cursor's bar at full width, with previous/next-measure buttons; scroll-into-view dropped; RANGE now imported from the player</div>
+<div class="line"><span class="at">[15:06:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:06:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:06:38]</span> <span class="muted">job-started</span> name=verification pid=2316 log=.dabbler/runs/s12/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:08:04]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s12/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:08:04]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[15:08:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[15:08:07]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[15:08:08]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=43632 log=.dabbler/runs/s12/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[15:08:25]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s12/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[15:08:27]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[15:08:28]</span> <span class="muted">job-started</span> name=run of record: app-check pid=17200 log=.dabbler/runs/s12/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:08:52]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s12/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[15:08:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[15:09:02]</span> <span class="muted">committing</span> subject=Session 12: One measure at a time (V1, from session 11's feedback)</div>
+<div class="line"><span class="at">[15:09:08]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[15:09:15]</span> <span class="muted">landed</span> commit=6469d53c7730f4a0e04384ba55445771bd6bb968</div>
+<div class="line"><span class="at">[15:09:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[15:09:16]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[15:09:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[15:09:19]</span> <span class="muted">job-started</span> name=close pid=47232 log=.dabbler/runs/s12/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:10:04]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s12/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:10:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[15:10:04]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Tap coordinates:** `apps/trainer/src/app/exercise.tsx` gives the `Pressable` 16 pixels of padding but passes `locationX` directly to `measure.noteAt`, which expects coordinates relative to the SVG. Test a half-note measure by tapping just left of the midpoint between its two notes, with the event coordinate measured from the padded `Pressable`; the first note should sound. The current conversion shifts that point 16 pixels right and can select the second note instead. Move the padding outside the `Pressable` or account for it in the conversion.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Fingering after a tap:** The rewritten fingering test checks measure navigation rather than the previously tested tap path. In a half-note measure, tap the second note and assert that the fingering shows its pitch. The current tests assert the tap’s sound and highlight, but do not distinguish a stale fingering picture after that tap.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>11s</td><td>103</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>17s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

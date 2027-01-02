@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 034 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 034 transcript</h1>
+<p class="stamp">Rendered 2026-11-30T20:22:45.696Z by dabbler-ai-router 3.41.0 at 2600f06a897c68c65f2aef40f09812f862982085.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-30T15:11:36.700-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 34: Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback)</h3>
+<p>Demo 4's point 5: the heads are too small; Oval-4-369 by default.</p>
+<ol><li>Register.</li><li>App <code>pack/packStore.ts</code>: <strong>Oval-4-369</strong> the bundled default in place of Kite, which stays on the pack screen; a pack the learner chose and kept is still restored. Jest tests in <code>apps/trainer/__tests__/packStore.test.ts</code> and <code>pack.test.tsx</code> (suite <code>app-check</code>).</li><li>The notation larger and closer: core <code>notation/scene.ts</code> sets the notes a little closer along the staff, with no head, stem or ledger of one note touching the next's; app <code>layout/fitMeasure.ts</code> draws the staff and its heads larger in the room the top row of markers leaves (session 33), still fitting the window. Tests in <code>packages/core/test/notation/scene.test.ts</code> (suite <code>core-unit</code>) and <code>apps/trainer/__tests__/fitMeasure.test.ts</code> (suite <code>app-check</code>).</li><li>Add a dated *Demo 5* heading to <code>docs/planning/feedback.md</code>: how to run it (the web, and the Samsung's development build as in Demo 4), and what to look at — the fourteen series in C major and then the chromatic scale, the scale card before each run, Listen then Your turn with the click off and the <strong>Click</strong> toggle, the rhythm graph and its playhead, Next and the pair count, and the larger Oval-4-369 notation, on piano and mandolin. Ask the operator to measure, in a table, the delay from a tap to its sound, whether a head is lit before it is heard, and, with the click on, its drift over a minute at 1x, on the phone and the web. The operator writes Demo 5's feedback under it before session 35.</li></ol>
+<h2>Work Plan</h2>
+<p>Make the notation larger and Oval-4-369 the default, from Demo 4's point 5, and write up Demo 5. In apps/trainer/src/pack/packStore.ts the bundled default (BUNDLED_PACK, the store's starting pack) becomes Oval-4-369 in place of Kite 4-369; Kite stays bundled and on the pack screen, the pack list and its order are unchanged, and a pack the learner chose and kept is still restored over the default. In the core, notation/scene.ts sets notes a little closer along the staff (fewer head widths per eighth of time) while no head, stem or ledger line of one note touches the next note's, in every bundled notation; in the app, layout/fitMeasure.ts draws the measure larger -- a higher staff cap, using the room above the staff the removed top marker row left (session 33) -- while it still fits within the window's width and the height left under the content above it. docs/planning/feedback.md gains a dated Demo 5 heading: how to run it on the web and on the operator's Samsung development build as in Demo 4, what to look at (the fourteen series in C major then the chromatic scale, the scale card before each run, Listen then Your turn with the click off and the Click toggle, the rhythm graph and its playhead, Next and the pair count, the larger Oval-4-369 notation, on piano and mandolin), and a table for the operator to measure tap-to-sound delay, whether a head is lit before it is heard, and the click's drift over a minute at 1x, on the phone and the web; the operator writes Demo 5's feedback under it before session 35.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-trainer/commit/8eea3fdbd629ef909f400617c41a3134adfb5bb3"><code>8eea3fdbd629ef909f400617c41a3134adfb5bb3</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Default pack</td><td><p>In apps/trainer/src/pack/packStore.ts make BUNDLED_PACK, the store's starting pack, the bundled Oval-4-369 (BUNDLED_PACKS[1]) instead of Kite, its doc comments updated; PACK_URLS and BUNDLED_PACKS keep their order and members, and restore still makes a kept pack current. Update apps/trainer/__tests__/packStore.test.ts (the store starts on Oval-4-369; a kept Kite choice is restored over it; an empty or broken kept value leaves Oval-4-369) and apps/trainer/__tests__/pack.test.tsx (the pack screen opens on 'Current pack: Oval-4-369', Kite can be chosen and chosen back to Oval-4-369). apps/trainer/__tests__/index.test.tsx's tests that assume Kite as the starting pack (the first bar's Kite heads, 'Exercise: Kite 4-369') are updated to Oval-4-369 or choose Kite explicitly, and apps/trainer/__tests__/centreBar.test.ts takes the Kite pack explicitly so its 'Kite staff' stays true.</p></td><td><span class="mono">apps/trainer/src/pack/packStore.ts</span><br><span class="mono">apps/trainer/__tests__/packStore.test.ts</span><br><span class="mono">apps/trainer/__tests__/pack.test.tsx</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span><br><span class="mono">apps/trainer/__tests__/centreBar.test.ts</span></td><td><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Larger notation</td><td><p>In packages/core/src/notation/scene.ts lower EIGHTH_HEADS (head widths per eighth of time) so the notes sit a little closer, its comment updated, keeping the bar-widening for clusters. Add tests to packages/core/test/notation/scene.test.ts that, for every bundled notation (Kite 4-369, Oval-4-369, Oval-3-3579, Oval-3-48) and for the chromatic sequence and the C major scale in quarters and in beamed eighths, no head's box, stem or ledger line of one note overlaps or touches the next note's along the staff, and that notes are closer than before (an eighth's step under two head widths). In apps/trainer/src/layout/fitMeasure.ts raise STAFF_PIXELS so the measure is drawn larger in the room above the staff the top marker row left, still within the window's width less the pad and the height left under the content above it; apps/trainer/__tests__/fitMeasure.test.ts covers the new cap (a wide desktop window draws taller than the old 320 and at the cap), and the phone and landscape cases still fit the window.</p></td><td><span class="mono">packages/core/src/notation/scene.ts</span><br><span class="mono">packages/core/test/notation/scene.test.ts</span><br><span class="mono">apps/trainer/src/layout/fitMeasure.ts</span><br><span class="mono">apps/trainer/__tests__/fitMeasure.test.ts</span><br><span class="mono">apps/trainer/__tests__/index.test.tsx</span></td><td><code>node node_modules/typescript/bin/tsc -p packages/core</code><br><code>node --import tsx --test packages/core/test/notation/scene.test.ts</code><br><code>npm run check -w apps/trainer</code></td><td>yes</td></tr>
+<tr><td>Demo 5</td><td><p>Add a '## Demo 5 (2026-11-30)' heading to docs/planning/feedback.md after Demo 4's section, in Demo 4's form: what it covers (V4 sessions 31-34), how to run it (from apps/trainer: npx expo start --web; on the operator's Samsung the Android development build as in Demo 4, rebuilt only if the native modules changed, then npx expo start), and what to look at and listen for, on piano and then mandolin: the fourteen series in C major and then the chromatic scale, the scale card before each run, Listen then Your turn with the click off and the Click toggle, the rhythm graph and its playhead, Next and the pair count, and the larger Oval-4-369 notation (Kite still on the pack screen). Then a table, phone and web as columns, for the operator to fill in: the delay from a tap to its sound, whether a head is lit before it is heard, and with the click on its drift over a minute at 1x; and a line asking the operator to write Demo 5's feedback under the heading before session 35.</p></td><td><span class="mono">docs/planning/feedback.md</span></td><td><code>git grep -q -e ^## Demo 5 ( -- docs/planning/feedback.md</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>Kite 4-369 is not removed or reordered: it stays bundled and on the pack screen; only the default changes, and no pack's notation file changes.</li><li>No change to the rhythm graph, the passes, the click, the speeds, the curriculum or the scale card beyond the notation's size and spacing.</li><li>No settings for notation size or spacing: the new spacing and staff cap are constants.</li><li>Demo 5's feedback itself is not written: the operator writes it under the heading before session 35.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[20:11:36]</span> <span class="muted">run-started</span> session=034 mode=pull</div>
+<div class="line"><span class="at">[20:11:36]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[20:12:59]</span> <span class="muted">run-resumed</span> session=034 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[20:12:59]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[20:12:59]</span> <span class="muted">plan-accepted</span> steps=[&quot;default-pack&quot;,&quot;larger-notation&quot;,&quot;demo-5&quot;] non_goals=4</div>
+<div class="line"><span class="at">[20:12:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[20:12:59]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=default-pack</div>
+<div class="line"><span class="at">[20:16:15]</span> <span class="muted">run-resumed</span> session=034 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:16:15]</span> <span class="muted">answer-taken</span> seq=2 step=default-pack status=done notes=BUNDLED_PACK is now Oval-4-369 (BUNDLED_PACKS[1]); pack/home tests updated to start on Oval-4-369 and choose Kite explicitly; centreBar and the Kite-calibrated scale-card width test take Kite explicitly</div>
+<div class="line"><span class="at">[20:16:15]</span> <span class="muted">check-started</span> step=default-pack argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[20:16:30]</span> <span class="muted">check-ended</span> step=default-pack argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=15</div>
+<div class="line"><span class="at">[20:16:31]</span> <span class="muted">report-accepted</span> seq=2 step=default-pack files=[&quot;apps/trainer/src/pack/packStore.ts&quot;,&quot;apps/trainer/__tests__/packStore.test.ts&quot;,&quot;apps/trainer/__tests__/pack.test.tsx&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;,&quot;apps/trainer/__tests__/centreBar.test.ts&quot;] notes=BUNDLED_PACK is now Oval-4-369 (BUNDLED_PACKS[1]); pack/home tests updated to start on Oval-4-369 and choose Kite explicitly; centreBar and the Kite-calibrated scale-card width test take Kite explicitly</div>
+<div class="line"><span class="at">[20:16:31]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=larger-notation</div>
+<div class="line"><span class="at">[20:20:01]</span> <span class="muted">run-resumed</span> session=034 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:20:01]</span> <span class="muted">answer-taken</span> seq=3 step=larger-notation status=done notes=EIGHTH_HEADS 2 -&gt; 1.75 (above a ledger's 1.5 head widths); scene tests prove no note touches the next in all four bundled notations and an eighth's step is under two head widths; STAFF_PIXELS 320 -&gt; 400, fitMeasure's height clamped against a rounding overshoot; Kite scale-card width test recalibrated (134 -&gt; 118 units)</div>
+<div class="line"><span class="at">[20:20:01]</span> <span class="muted">check-started</span> step=larger-notation argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;]</div>
+<div class="line"><span class="at">[20:20:02]</span> <span class="muted">check-ended</span> step=larger-notation argv=[&quot;node&quot;,&quot;node_modules/typescript/bin/tsc&quot;,&quot;-p&quot;,&quot;packages/core&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:20:02]</span> <span class="muted">check-started</span> step=larger-notation argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;]</div>
+<div class="line"><span class="at">[20:20:03]</span> <span class="muted">check-ended</span> step=larger-notation argv=[&quot;node&quot;,&quot;--import&quot;,&quot;tsx&quot;,&quot;--test&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:20:03]</span> <span class="muted">check-started</span> step=larger-notation argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;]</div>
+<div class="line"><span class="at">[20:20:19]</span> <span class="muted">check-ended</span> step=larger-notation argv=[&quot;npm&quot;,&quot;run&quot;,&quot;check&quot;,&quot;-w&quot;,&quot;apps/trainer&quot;] outcome=<span class="good">passed</span> seconds=16</div>
+<div class="line"><span class="at">[20:20:19]</span> <span class="muted">report-accepted</span> seq=3 step=larger-notation files=[&quot;packages/core/src/notation/scene.ts&quot;,&quot;packages/core/test/notation/scene.test.ts&quot;,&quot;apps/trainer/src/layout/fitMeasure.ts&quot;,&quot;apps/trainer/__tests__/fitMeasure.test.ts&quot;,&quot;apps/trainer/__tests__/index.test.tsx&quot;] notes=EIGHTH_HEADS 2 -&gt; 1.75 (above a ledger's 1.5 head widths); scene tests prove no note touches the next in all four bundled notations and an eighth's step is under two head widths; STAFF_PIXELS 320 -&gt; 400, fitMeasure's height clamped against a rounding overshoot; Kite scale-card width test recalibrated (134 -&gt; 118 units)</div>
+<div class="line"><span class="at">[20:20:19]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=demo-5</div>
+<div class="line"><span class="at">[20:20:59]</span> <span class="muted">run-resumed</span> session=034 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:20:59]</span> <span class="muted">answer-taken</span> seq=4 step=demo-5 status=done notes=Added the dated Demo 5 section: what V4 covers, how to run it on web and the Samsung dev build, what to look at on piano and mandolin, an empty phone/web measurement table, and the request for the operator's feedback before session 35</div>
+<div class="line"><span class="at">[20:21:00]</span> <span class="muted">check-started</span> step=demo-5 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;-e&quot;,&quot;^## Demo 5 (&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;]</div>
+<div class="line"><span class="at">[20:21:00]</span> <span class="muted">check-ended</span> step=demo-5 argv=[&quot;git&quot;,&quot;grep&quot;,&quot;-q&quot;,&quot;-e&quot;,&quot;^## Demo 5 (&quot;,&quot;--&quot;,&quot;docs/planning/feedback.md&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[20:21:00]</span> <span class="muted">report-accepted</span> seq=4 step=demo-5 files=[&quot;docs/planning/feedback.md&quot;] notes=Added the dated Demo 5 section: what V4 covers, how to run it on web and the Samsung dev build, what to look at on piano and mandolin, an empty phone/web measurement table, and the request for the operator's feedback before session 35</div>
+<div class="line"><span class="at">[20:21:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[20:21:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[20:21:01]</span> <span class="muted">job-started</span> name=verification pid=20520 log=.dabbler/runs/s34/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:22:13]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s34/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:22:13]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[20:22:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[20:22:13]</span> <span class="muted">run-of-record</span> suite=core-unit stage=final-full why=core-unit declares whole_at_close command=npm test -w packages/core</div>
+<div class="line"><span class="at">[20:22:13]</span> <span class="muted">job-started</span> name=run of record: core-unit pid=41248 log=.dabbler/runs/s34/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:22:16]</span> <span class="muted">job-finished</span> name=run of record: core-unit exit=<span class="good">0</span> log=.dabbler/runs/s34/driver/jobs/run-of-record-core-unit.log</div>
+<div class="line"><span class="at">[20:22:16]</span> <span class="muted">run-of-record</span> suite=app-check stage=final-full why=app-check declares no select command=npm run check -w apps/trainer</div>
+<div class="line"><span class="at">[20:22:16]</span> <span class="muted">job-started</span> name=run of record: app-check pid=17332 log=.dabbler/runs/s34/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:22:27]</span> <span class="muted">job-finished</span> name=run of record: app-check exit=<span class="good">0</span> log=.dabbler/runs/s34/driver/jobs/run-of-record-app-check.log</div>
+<div class="line"><span class="at">[20:22:27]</span> <span class="muted">run-of-record</span> suite=core-oracle stage=final-full why=core-oracle declares no select command=npm run oracle -w packages/core</div>
+<div class="line"><span class="at">[20:22:27]</span> <span class="muted">job-started</span> name=run of record: core-oracle pid=28500 log=.dabbler/runs/s34/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:22:34]</span> <span class="muted">job-finished</span> name=run of record: core-oracle exit=<span class="good">0</span> log=.dabbler/runs/s34/driver/jobs/run-of-record-core-oracle.log</div>
+<div class="line"><span class="at">[20:22:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[20:22:35]</span> <span class="muted">committing</span> subject=Session 34: Larger notation, and Demo 5 (V4 S4, from Demo 4's feedback)</div>
+<div class="line"><span class="at">[20:22:35]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[20:22:38]</span> <span class="muted">landed</span> commit=8eea3fdbd629ef909f400617c41a3134adfb5bb3</div>
+<div class="line"><span class="at">[20:22:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[20:22:38]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[20:22:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[20:22:38]</span> <span class="muted">job-started</span> name=close pid=52220 log=.dabbler/runs/s34/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:22:45]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s34/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:22:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[20:22:45]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>Mixed durations and descending pitches are not covered by the new spacing test.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>core-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>2s</td><td>200</td><td>0</td><td>0</td><td><span class="mono">npm test -w packages/core</span></td></tr>
+<tr><td>app-check</td><td>final-full</td><td><span class="good">passed</span></td><td>11s</td><td></td><td></td><td></td><td><span class="mono">npm run check -w apps/trainer</span></td></tr>
+<tr><td>core-oracle</td><td>final-full</td><td><span class="good">passed</span></td><td>6s</td><td>20</td><td>0</td><td>0</td><td><span class="mono">npm run oracle -w packages/core</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-app-check</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-oracle</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-core-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

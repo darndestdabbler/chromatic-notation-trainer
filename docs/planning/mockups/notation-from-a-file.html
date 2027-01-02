@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session 143: a notation opened from a file</title>
+<style>
+  body { margin: 0; padding: 24px; width: 1180px; background: #fff; color: #1d1f22; font-family: Roboto, 'Segoe UI', Arial, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  h2 { margin: 0 0 4px; font-size: 16px; }
+  .note { margin: 0 0 12px; font-size: 14px; line-height: 1.4; color: #5f6368; }
+  .frames { display: grid; grid-template-columns: repeat(3, 360px); gap: 32px 40px; margin-top: 24px; align-items: end; }
+  .wide { margin-top: 32px; }
+  .screen { position: relative; box-sizing: border-box; width: 360px; height: 640px; overflow: hidden; border: 2px solid #9aa0a6; border-radius: 18px; }
+  .desktop .screen { width: 1120px; height: 640px; border-radius: 6px; }
+  .bar { height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #dadce0; font-size: 20px; font-weight: 500; }
+  .body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .scrolled { margin-top: -290px; }
+  .clip { overflow: hidden; }
+  .current { font-size: 20px; font-weight: 600; }
+  .detail { font-size: 14px; color: #555; }
+  .heading { font-size: 16px; font-weight: 600; margin-top: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .button { padding: 10px 16px; border-radius: 20px; background: #e8e8e8; font-size: 16px; line-height: 19px; font-weight: 600; }
+  .plain { padding: 10px 8px; font-size: 16px; line-height: 19px; font-weight: 600; color: #1a73e8; }
+  .input { border: 1px solid #bbb; border-radius: 8px; padding: 10px; font-size: 16px; white-space: nowrap; overflow: hidden; }
+  .error { color: #b00020; font-size: 15px; line-height: 1.35; }
+  .new { outline: 2px dashed #12a4a0; outline-offset: 5px; border-radius: 4px; }
+  .tabs { display: flex; gap: 24px; padding: 12px 16px; border-bottom: 1px solid #dadce0; font-size: 15px; color: #5f6368; }
+  .tabs b { color: #1a73e8; }
+  .label { font-size: 13px; font-weight: 700; color: #5f6368; }
+  .chip { padding: 8px 14px; border: 1px solid #dadce0; border-radius: 17px; background: #f1f3f4; font-size: 14px; }
+  .on { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .rule { border-top: 1px solid #dadce0; }
+</style>
+</head>
+<body>
+<h1>Session 143: a notation opened from a file</h1>
+<p class="note">The Notation pack page and Settings, on a 360 by 640 phone and at a desktop width. What is new is in teal dashes.
+The example is a notation saved by the Configurator as whole-tone-ovals.json and named there "Whole-tone ovals".</p>
+<p class="note" id="status"><b>Status:</b> approved as drawn by the operator on 2027-01-01, all seven parts. Remove acts at once, without asking: put to the operator as a question of its own, and confirmed.</p>
+
+<div class="frames">
+  <section>
+    <h2>1 · Before anything is opened</h2>
+    <p class="note">Open a file comes after the nine packs and before the address. The page scrolls, as it does now.</p>
+    <div class="screen">
+      <div class="bar"><span>←</span>Notation pack</div>
+      <div class="body">
+        <div class="current">Current pack: Kite 4-369</div>
+        <div class="detail">https://notationtrainer.darndestdabbler.org/packs/kite-4-369/</div>
+        <div class="heading">Bundled packs</div>
+        <div class="row">
+          <span class="button">Use Kite 4-369</span><span class="button">Use Oval-4-369</span>
+          <span class="button">Use Oval-3-369</span><span class="button">Use Oval-2-3579</span>
+          <span class="button">Use Oval-3-3579</span><span class="button">Use Oval-3-48</span>
+          <span class="button">Use Oval-4-48</span><span class="button">Use Heart-4-369</span>
+          <span class="button">Use Para-3-3579</span>
+        </div>
+        <div class="new body" style="padding:0">
+          <div class="heading">From a file</div>
+          <div class="detail">A notation saved by the Configurator (.json), or a pack's manifest.json and its config, chosen together.</div>
+          <div class="row"><span class="button">Open a file</span></div>
+        </div>
+        <div class="heading">Pack URL</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · Opened: the page scrolled down</h2>
+    <p class="note">It is in use at once. Your packs lists what you opened or loaded, each with Remove. With none, the heading is not there.</p>
+    <div class="screen">
+      <div class="bar"><span>←</span>Notation pack</div>
+      <div class="clip"><div class="body scrolled">
+        <div class="current">Current pack: Whole-tone ovals</div>
+        <div class="detail new">whole-tone-ovals.json, opened from a file</div>
+        <div class="heading">Bundled packs</div>
+        <div class="row">
+          <span class="button">Use Kite 4-369</span><span class="button">Use Oval-4-369</span>
+          <span class="button">Use Oval-3-369</span><span class="button">Use Oval-2-3579</span>
+          <span class="button">Use Oval-3-3579</span><span class="button">Use Oval-3-48</span>
+          <span class="button">Use Oval-4-48</span><span class="button">Use Heart-4-369</span>
+          <span class="button">Use Para-3-3579</span>
+        </div>
+        <div class="new body" style="padding:0">
+          <div class="heading">Your packs</div>
+          <div class="row"><span class="button">Use Whole-tone ovals</span><span class="plain">Remove</span></div>
+          <div class="detail" style="margin-top:-6px">whole-tone-ovals.json</div>
+          <div class="row"><span class="button">Use Week 3 kites</span><span class="plain">Remove</span></div>
+          <div class="detail" style="margin-top:-6px">https://example.org/week-3/</div>
+        </div>
+        <div class="heading">From a file</div>
+        <div class="detail">A notation saved by the Configurator (.json), or a pack's manifest.json and its config, chosen together.</div>
+        <div class="row"><span class="button">Open a file</span></div>
+        <div class="heading">Pack URL</div>
+        <div class="input">https://example.org/week-3/</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · A file that is refused</h2>
+    <p class="note">The reason is under the button, in the same words an address gets. The pack in use stays.</p>
+    <div class="screen">
+      <div class="bar"><span>←</span>Notation pack</div>
+      <div class="clip"><div class="body scrolled">
+        <div class="current">Current pack: Kite 4-369</div>
+        <div class="detail">https://notationtrainer.darndestdabbler.org/packs/kite-4-369/</div>
+        <div class="heading">Bundled packs</div>
+        <div class="row">
+          <span class="button">Use Kite 4-369</span><span class="button">Use Oval-4-369</span>
+          <span class="button">Use Oval-3-369</span><span class="button">Use Oval-2-3579</span>
+          <span class="button">Use Oval-3-3579</span><span class="button">Use Oval-3-48</span>
+          <span class="button">Use Oval-4-48</span><span class="button">Use Heart-4-369</span>
+          <span class="button">Use Para-3-3579</span>
+        </div>
+        <div class="heading">From a file</div>
+        <div class="detail">A notation saved by the Configurator (.json), or a pack's manifest.json and its config, chosen together.</div>
+        <div class="row"><span class="button">Open a file</span></div>
+        <div class="error new">Could not open shopping.json: version: is missing</div>
+        <div class="detail"><i>Other reasons it can give:</i><br>
+          Could not open notes.json: is not JSON<br>
+          Could not open manifest.json: choose it together with my-notation-config.json, the config it names</div>
+        <div class="heading">Pack URL</div>
+        <div class="input">https://notationtrainer.darndestdabbler.org/…</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4 · Settings, General</h2>
+    <p class="note">The line under Notation pack says which is in use and that a file can be opened.</p>
+    <div class="screen" style="height:360px">
+      <div class="bar">Settings</div>
+      <div class="tabs"><b>General</b><span>Series</span><span>Progress</span><span>About</span></div>
+      <div class="body">
+        <div class="label">Palette</div>
+        <div class="row"><span class="chip on">Standard</span><span class="chip">Colourblind-safe</span></div>
+        <div class="rule"></div>
+        <div class="label">Notation pack</div>
+        <div class="detail new">In use: Whole-tone ovals. Choose another, open one from a file, or load one from its URL.</div>
+        <div class="row"><span class="chip">Notation pack</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5 · Settings, Series, À la carte</h2>
+    <p class="note">Your packs follow the nine. "Load from URL" becomes "Open or load…"; both lead to the Notation pack page.</p>
+    <div class="screen" style="height:360px">
+      <div class="bar">Settings</div>
+      <div class="tabs"><span>General</span><b>Series</b><span>Progress</span><span>About</span></div>
+      <div class="body">
+        <div class="label">Notation</div>
+        <div class="row" style="gap:6px">
+          <span class="chip">Kite 4-369</span><span class="chip">Oval-4-369</span><span class="chip">Oval-3-369</span>
+          <span class="chip">Oval-2-3579</span><span class="chip">Oval-3-3579</span><span class="chip">Oval-3-48</span>
+          <span class="chip">Oval-4-48</span><span class="chip">Heart-4-369</span><span class="chip">Para-3-3579</span>
+          <span class="chip on new">Whole-tone ovals</span><span class="chip new">Open or load…</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="align-self:start">
+    <h2>6 · How it behaves</h2>
+    <ul class="note" style="padding-left:18px">
+      <li>The name is the one the design has in the Configurator, else the file's name.</li>
+      <li>Opening or loading a pack again, under the same name from a file or from the same address, replaces the one in the list. So a design saved again is simply opened again.</li>
+      <li>Remove takes it off the device's list at once, without asking; the file itself is not touched. If it was in use, Kite 4-369 takes its place.</li>
+      <li>Your packs are kept on the device and open with no network.</li>
+    </ul>
+  </section>
+</div>
+
+<section class="wide desktop">
+  <h2>7 · The Notation pack page at a desktop width</h2>
+  <p class="note">The same page, its rows wider; the whole of it is seen without scrolling.</p>
+  <div class="screen" style="height:830px">
+    <div class="bar"><span>←</span>Notation pack</div>
+    <div class="body">
+      <div class="current">Current pack: Whole-tone ovals</div>
+      <div class="detail new">whole-tone-ovals.json, opened from a file</div>
+      <div class="heading">Bundled packs</div>
+      <div class="row">
+        <span class="button">Use Kite 4-369</span><span class="button">Use Oval-4-369</span>
+        <span class="button">Use Oval-3-369</span><span class="button">Use Oval-2-3579</span>
+        <span class="button">Use Oval-3-3579</span><span class="button">Use Oval-3-48</span>
+        <span class="button">Use Oval-4-48</span><span class="button">Use Heart-4-369</span>
+        <span class="button">Use Para-3-3579</span>
+      </div>
+      <div class="new body" style="padding:0">
+        <div class="heading">Your packs</div>
+        <div class="row"><span class="button">Use Whole-tone ovals</span><span class="plain">Remove</span><span class="detail">whole-tone-ovals.json</span></div>
+        <div class="row"><span class="button">Use Week 3 kites</span><span class="plain">Remove</span><span class="detail">https://example.org/week-3/</span></div>
+        <div class="heading">From a file</div>
+        <div class="detail">A notation saved by the Configurator (.json), or a pack's manifest.json and its config, chosen together.</div>
+        <div class="row"><span class="button">Open a file</span></div>
+      </div>
+      <div class="heading">Pack URL</div>
+      <div class="input">https://example.org/week-3/</div>
+      <div class="row">
+        <span class="button">Kite 4-369</span><span class="button">Oval-4-369</span><span class="button">Oval-3-369</span>
+        <span class="button">Oval-2-3579</span><span class="button">Oval-3-3579</span><span class="button">Oval-3-48</span>
+        <span class="button">Oval-4-48</span><span class="button">Heart-4-369</span><span class="button">Para-3-3579</span>
+        <span class="button">Local Kite</span>
+      </div>
+      <div class="row"><span class="button">Load</span></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>
