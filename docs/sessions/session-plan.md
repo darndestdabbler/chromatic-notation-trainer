@@ -5533,13 +5533,17 @@ settings in the app and the guide's first pages.
 
 ---
 
-### Session 155: The nine notations' colors, on the Background page (from the operator's consultation)
+### Session 155: A shorter Background page (from the operator's consultation)
 
-The operator, 2027-01-02, on the guide's *Background* page: it says the
-trainer's nine all use color and so do not meet the Music Notation
-Project's criterion, and does not say that the colors came from palettes
-made for color-blind readers, or that they tell the reader something more.
-No release: the push publishes the site.
+The operator, 2027-01-02, on the guide's *Background* page: it is busy, and
+claims more expertise than its author has. What sorts the notations stays;
+most of the rest, the research above all, is greatly condensed, and the page
+without its tables comes to about half its length (1,704 words now, 770 in
+the text below). The page also says that the trainer's nine all use color
+and so do not meet the Music Notation Project's criterion, and is to say
+that the colors came from palettes made for color-blind readers, and that
+they tell the reader something more. No release: the push publishes the
+site.
 
 What was checked on 2027-01-02, so the session need not do it again:
 
@@ -5558,39 +5562,141 @@ What was checked on 2027-01-02, so the session need not do it again:
   every three in Kite 4-369.
 
 1. Register.
-2. **The passage.** In `docs/guide/background.md`, under *The family the
-   trainer's notations belong to*, the paragraph that begins *The criteria
-   also ask that a notation can be written in one color* becomes these two,
-   wrapped as the page is:
+2. **The page.** `docs/guide/background.md` becomes the text below. Its two
+   tables are kept as they are, where the brackets say, but for two links:
+   in the second, *Klavarskribo* leads to
+   `https://en.wikipedia.org/wiki/Klavarskribo` and *Dodeka* to
+   `https://en.wikipedia.org/wiki/Dodeka_music_notation`, which the text
+   taken out held.
 
-   > The criteria also ask that a notation can be written in one color,
-   > which the Project calls essential, partly for readers who are
-   > color-blind. The trainer's nine all use color, so as the trainer draws
-   > them they do not meet this one as it is written. Their colors do have
-   > those readers in mind. They come from two
-   > [palettes made to be safe for color-blind readers](https://www.nceas.ucsb.edu/sites/default/files/2022-06/Colorblind%20Safe%20Color%20Schemes.pdf):
-   > black, sky blue and puce from Okabe and Ito's, and violet from the IBM
-   > Design Library's. In simulations of the three main kinds of color
-   > blindness, every pair of them stays apart, the closest being sky blue
-   > and puce.
+   > # Background: kinds of notation
    >
-   > The colors also tell the reader something more. In eight of the nine,
-   > notes of the same color are four semitones apart, or a multiple of
-   > four, so a major third keeps its color. In Kite 4-369 it is three
-   > semitones, a minor third.
+   > This page is for teachers and designers who want to know where the trainer's
+   > notations sit among other ways of writing music. You do not need it to use
+   > the trainer.
+   >
+   > The sorting is a rough one, made for this guide by someone who is not a music
+   > scholar. The trainer's nine notations are **examples, not proposals**: they
+   > show what the four tools can do, and nothing here argues that they are better
+   > than another.
+   >
+   > ## Seven questions to ask of a notation
+   >
+   > [The first table, as it is]
+   >
+   > Short and long notes are asked about separately because several notations
+   > answer the two differently, the trainer's among them.
+   >
+   > ## Some notations, sorted
+   >
+   > [The second table, with two links added]
+   >
+   > Most of these have variants that would be sorted a little differently.
+   >
+   > ## The family the trainer's notations belong to
+   >
+   > The [Music Notation Project](https://musicnotation.org/) has collected some
+   > fifty chromatic staff notations in
+   > [its gallery](https://musicnotation.org/systems/gallery/). The trainer's nine,
+   > like many of those, give these six answers:
+   >
+   > - time runs left to right, and pitch is height;
+   > - a note is known by its place on the staff;
+   > - the staff's lines repeat in every octave;
+   > - there are twelve places to an octave;
+   > - a quarter note and anything shorter is written as in conventional
+   >   notation, with stems, flags and beams;
+   > - the notation is not tied to one instrument.
+   >
+   > These are the notations the four tools are for:
+   > [Make your own notation and lessons](make-your-own.md) says what they can and
+   > cannot make.
+   >
+   > Inside the family the notations differ:
+   >
+   > - **The staff's lines**: how far apart they are, and how many there are to an
+   >   octave.
+   > - **The pitch pattern.** A [6-6 pattern](https://musicnotation.org/tutorials/6-6-and-7-5-pitch-patterns/)
+   >   tells the two whole-tone scales apart, so that a chord or an interval looks
+   >   alike in every key. A 7-5 pattern tells A to G apart from the other five, as
+   >   a piano's keys do. Either is found in the staff's lines or in the noteheads.
+   > - **What solid and hollow mean**: a note's length, its pitch, or neither.
+   > - **Long notes.** Where solid and hollow show pitch, a half note needs another
+   >   sign, such as the double stem of
+   >   [Clairnote DN](https://clairnote.org/dn/rhythm-notation/).
+   >
+   > ### Where the trainer's nine packs sit
+   >
+   > A pack's name has three parts: the **shape** of its heads, how **tall** a head
+   > is in semitones, and **where the staff's lines are**, in semitones above each
+   > C. Oval-4-369 has oval heads about four semitones tall, on lines 3, 6 and 9
+   > semitones above each C. [Notation packs](packs.md#the-nine-packs) shows all
+   > nine.
+   >
+   > - **Lines.** *369* has lines a minor third apart, *3579* a whole step apart,
+   >   and *48* a major third apart, which is
+   >   [Clairnote's staff](https://clairnote.org/staff/).
+   > - **Pitch pattern.** None of the nine is best described as 6-6 or 7-5. Eight
+   >   have what might be called a 4-3 pattern: four colors that come round every
+   >   four semitones, and three fills that come round every three. Kite 4-369 has
+   >   a 3-2-2 pattern: three colors, two fills and kites pointing two ways. Either
+   >   gives each of the twelve pitches a look of its own.
+   > - **Solid and hollow** show pitch, never length.
+   > - **Long notes** are repeated heads: two for a half note, four for a whole
+   >   note.
+   >
+   > The [Configurator](https://configurator.darndestdabbler.org/) will make a
+   > notation that chooses otherwise, a 6-6 or a 7-5 one among them.
+   >
+   > ### Color
+   >
+   > The Project's [criteria](https://musicnotation.org/systems/criteria/) ask that
+   > a notation can be written in one color, partly for readers who are
+   > color-blind. The trainer's nine all use color, so as they are drawn they do
+   > not meet this one. Their colors do come from two
+   > [palettes made for color-blind readers](https://www.nceas.ucsb.edu/sites/default/files/2022-06/Colorblind%20Safe%20Color%20Schemes.pdf),
+   > Okabe and Ito's and the IBM Design Library's, and no note depends on them: its
+   > place on the staff is enough alone.
+   >
+   > What the color adds is a sign of the interval. In eight of the nine, a note
+   > keeps its color when it moves by a major third; in Kite 4-369, by a minor
+   > third.
+   >
+   > ## What is known about learning from them
+   >
+   > Very little, as far as we know. We have found no study that follows beginners
+   > on a chromatic staff like these, or that asks how easily they go on to
+   > conventional notation. The choices made in the nine packs are untested, and
+   > the trainer collects no results.
+   >
+   > Two studies of other notations are a place to start reading:
+   >
+   > - [Ten notations compared](https://eprints.whiterose.ac.uk/220861/1/cheng-et-al-2024-exploring-the-comprehensibility-of-ten-different-musical-notation-systems-and-underlying-factors.pdf)
+   >   (2024), none of them a chromatic staff of this family.
+   > - [Color added to conventional notation](https://eric.ed.gov/?id=EJ434991)
+   >   (1991), for beginners on wind instruments. It found no clear evidence that
+   >   the color helped.
+   >
+   > If you know of work that belongs here, or of a mistake on this page,
+   > [Contributing](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/CONTRIBUTING.md)
+   > says where to write.
 
-3. Read the built page, and see that the paragraph after it, *There is an
-   argument for a looser reading of it*, still follows on.
+3. **What leads to it.** In `docs/guide/index.md`, the table's row says *For
+   teachers and designers: kinds of notation, and where the trainer's sit
+   among them.*, and the sentence under *For teachers and designers* ends at
+   *other ways of writing music*. The page's name in the list stays
+   *Background*.
+4. Read the built page, at a phone's width and a desktop's.
 
-Non-goals: no change to the notations' colors, to the *Colorblind-safe*
-palette or to the rest of the page; no claim that the colors were tested
-with color-blind readers.
+Non-goals: no change to the tables but the two links; no change to the
+notations' colors or to the *Colorblind-safe* palette; no claim that the
+colors were tested with color-blind readers; no new research.
 
 Tests: none new. `tools/build-guide.test.mjs` builds the page, follows the
 guide's own links and holds its spelling American.
 
-**After it:** the push publishes the site, and the operator reads the
-passage at `https://notationtrainer.darndestdabbler.org/guide/background.html`.
+**After it:** the push publishes the site, and the operator reads
+`https://notationtrainer.darndestdabbler.org/guide/background.html`.
 
 ---
 
