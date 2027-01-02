@@ -89,6 +89,15 @@ test('llms.txt leads to the two pages for it, the formats, the examples and the 
   for (const tool of ['inkscape-music-glyph-toolkit/', 'configurator.darndestdabbler.org/guide/', 'lilypond-chromatic-notation-base/']) assert.ok(text.includes(tool), tool);
 });
 
+/** British spellings the site, which is in American English, does not use. */
+const BRITISH = /\w*(?:colour|practis|grey|centre|centring|favour|licence|neighbour|metre\b|towards|learnt)\w*/gi;
+
+test('the guide and llms.txt are in American English, outside code', () => {
+  const withoutCode = (html) => html.replace(/<pre>[^]*?<\/pre>|<code>[^]*?<\/code>/g, '');
+  for (const page of pages) assert.deepEqual(withoutCode(read(page)).match(BRITISH) ?? [], [], page);
+  assert.deepEqual(readFileSync(path.join(site, 'llms.txt'), 'utf8').match(BRITISH) ?? [], [], 'llms.txt');
+});
+
 test('a link to a file that is not a page, and a picture that is not there, are refused by name', () => {
   const source = path.join(temporary, 'page.md');
   const build = (markdown) => {

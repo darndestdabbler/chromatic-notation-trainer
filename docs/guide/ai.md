@@ -52,7 +52,7 @@ browser and attach them.
 ## One example, from end to end
 
 An AI ran the commands in the six steps below on 1 January 2027. They make a
-notation called *Lens-3-369* and a program to practise in it. The files are
+notation called *Lens-3-369* and a program to practice in it. The files are
 here to open and compare.
 
 To run the commands, put the four repositories side by side in one folder, and
@@ -90,7 +90,7 @@ The result is [lens-notehead-formatted.svg](https://notationtrainer.darndestdabb
 ### 2. The notation
 
 The AI wrote [lens-3-369.json](https://notationtrainer.darndestdabbler.org/examples/ai/lens-3-369.json):
-three staff lines an octave, three colours that come round every three
+three staff lines an octave, three colors that come round every three
 semitones, and lenses solid and hollow by turns. It copied the two outlines
 from the formatted file into the notation's `shapes`, and the stems' places
 from its stem rectangles. Then it checked the file and drew it:
@@ -135,7 +135,7 @@ A pack is for putting a notation on the web. To open it from a file, the
 trainer can open it:
 
 ```sh
-npm run make-pack -- site/examples/ai/lens-3-369.json site/examples/ai/lens-3-369.ly --out site/examples/ai/lens-3-369-pack --description "Lenses in three colours, solid and hollow by turns" --licence CC0-1.0
+npm run make-pack -- site/examples/ai/lens-3-369.json site/examples/ai/lens-3-369.ly --out site/examples/ai/lens-3-369-pack --description "Lenses in three colors, solid and hollow by turns" --license CC0-1.0
 npm run check-pack -- site/examples/ai/lens-3-369-pack
 ```
 
@@ -201,14 +201,14 @@ is the whole of what it reads.
 
 ### What it holds, and what it refuses
 
-A program has a title and one or more series, each in its own key and metre.
+A program has a title and one or more series, each in its own key and meter.
 A series is **a melody, one note at a time**, with rests and ties. The trainer
 refuses, among others:
 
 - **chords**, and chord symbols such as `"G7"`;
 - **tuplets**, such as a triplet;
 - **repeats and endings**: write the music out;
-- **pickup bars**: every bar fills its metre, so put rests before the first
+- **pickup bars**: every bar fills its meter, so put rests before the first
   note;
 - slurs, grace notes, ornaments and words.
 
@@ -228,13 +228,13 @@ The command cannot judge this part, so tell the AI who the program is for.
 
 - **One new thing in each series**: a note, a length, a leap. The next series
   uses it again.
-- **Few notes at first.** Three neighbouring notes make a first series. Add
+- **Few notes at first.** Three neighboring notes make a first series. Add
   the next note beside them.
 - **Steps before leaps, and long notes before short ones.**
 - **Short series.** Four bars are enough for an exercise, and eight to sixteen
   for a song.
 - **End with a song** that uses only what the series before it taught.
-- **`%%series bars` for an exercise**, practised a bar at a time, and
+- **`%%series bars` for an exercise**, practiced a bar at a time, and
   **`%%series score` for a song**, two bars at a time. Each bar or pair of
   bars is heard and played by itself, so it should make sense alone.
 - **Hear it again where it is hard**: `%%program-passes listen listen
@@ -292,8 +292,8 @@ Write a program for the Chromatic Notation Trainer that teaches the
 French folk song "Au clair de la lune", in G major and 4/4, all
 sixteen bars. First look at what the song needs: its steps, its
 leaps and its range. Write an exercise of four bars for each of
-those, easiest first, practised a bar at a time. Then write the
-song, practised two bars at a time and heard twice before it is
+those, easiest first, practiced a bar at a time. Then write the
+song, practiced two bars at a time and heard twice before it is
 played.
 
 Read https://notationtrainer.darndestdabbler.org/guide/ai.html and
@@ -317,7 +317,7 @@ pickup bar, chord symbols and slurs.
 
 ```text
 Make this ABC tune into a program for the Chromatic Notation
-Trainer, as one song practised two bars at a time. Keep every note
+Trainer, as one song practiced two bars at a time. Keep every note
 and its length. Change only what the trainer refuses, and tell me
 each thing you changed.
 

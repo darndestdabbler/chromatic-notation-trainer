@@ -36,7 +36,7 @@ You need not start at the first, or use them all:
 ## What you need
 
 Two of the steps need nothing but a web browser: designing a notation in the
-Configurator, and practising in the trainer with a notation and a program
+Configurator, and practicing in the trainer with a notation and a program
 opened from files.
 
 | Step | By hand | With an AI that runs commands |
@@ -54,7 +54,7 @@ check them when you open them:
 ## 1. Draw a notehead
 
 The [Music Glyph Toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit)
-adds two commands to Inkscape, a free drawing program. They centre your
+adds two commands to Inkscape, a free drawing program. They center your
 drawing, scale it to a height in semitones and mark where the stems go.
 
 - **What goes in:** a drawing, its outline named `notehead`, and a smaller
@@ -75,7 +75,7 @@ them: the trainer opens only noteheads that have both.
 
 The [Chromatic Notation Configurator](https://configurator.darndestdabbler.org/)
 is a web page where you choose everything that makes a notation: the staff's
-lines, the noteheads with their colours and fills, the key signature and the
+lines, the noteheads with their colors and fills, the key signature and the
 clef. It draws the notes as you go, in twelve steps.
 
 - **What goes in:** your `.svg` files, or the noteheads it already has.

@@ -22,7 +22,7 @@ test('the settings screen shows the defaults', async () => {
   await render(<SettingsScreen />);
   expect(button('Speed 1x').props.accessibilityState).toMatchObject({ selected: true });
   expect(button('Standard').props.accessibilityState).toMatchObject({ selected: true });
-  expect(button('Colourblind-safe').props.accessibilityState).toMatchObject({ selected: false });
+  expect(button('Colorblind-safe').props.accessibilityState).toMatchObject({ selected: false });
   expect(screen.queryByText('Half speed first')).toBeNull();
   expect(screen.queryByLabelText('Half speed first')).toBeNull();
   expect(screen.queryByLabelText('Metronome')).toBeNull();
@@ -106,10 +106,10 @@ test('the speed buttons set and keep the speed, every speed offered, the one cho
   expect((await kept()).speed).toBe(0.5);
 });
 
-test('the palette buttons set and keep the palette: Colourblind-safe, then Standard', async () => {
+test('the palette buttons set and keep the palette: Colorblind-safe, then Standard', async () => {
   await render(<SettingsScreen />);
-  await fireEvent.press(button('Colourblind-safe'));
-  expect(button('Colourblind-safe').props.accessibilityState).toMatchObject({ selected: true });
+  await fireEvent.press(button('Colorblind-safe'));
+  expect(button('Colorblind-safe').props.accessibilityState).toMatchObject({ selected: true });
   expect(button('Standard').props.accessibilityState).toMatchObject({ selected: false });
   expect(await kept()).toMatchObject({ colourblindSafe: true });
   await fireEvent.press(button('Standard'));
@@ -138,7 +138,7 @@ test("the Stem switch, between Palette and Notation pack, starts at Side and kee
   const [oval4, oval3] = BUNDLED_PACKS;
   await render(<SettingsScreen />);
   const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
-  expect(names.slice(-4)).toEqual(['Colourblind-safe', 'Stem: Middle', 'Stem: Side', 'Notation pack']);
+  expect(names.slice(-4)).toEqual(['Colorblind-safe', 'Stem: Middle', 'Stem: Side', 'Notation pack']);
   expect(button('Stem: Side').props.accessibilityState).toMatchObject({ selected: true });
   await fireEvent.press(button('Stem: Middle'));
   expect(button('Stem: Middle').props.accessibilityState).toMatchObject({ selected: true });
@@ -192,14 +192,14 @@ test('on a 640 by 360 window the settings scroll, every setting on them and no w
     await render(<SettingsScreen />);
     const scroll = screen.getByTestId('settings-screen');
     expect(scroll.props.horizontal).toBeFalsy();
-    for (const name of ['Training program', 'À la carte', 'Piano', 'Mandolin', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colourblind-safe', 'Notation pack']) {
+    for (const name of ['Training program', 'À la carte', 'Piano', 'Mandolin', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colorblind-safe', 'Notation pack']) {
       expect(within(scroll).getByRole('button', { name })).toBeTruthy();
     }
     for (const width of widths(screen.root as unknown as Host)) expect(width).toBeLessThanOrEqual(LANDSCAPE.width - 2 * 16);
   });
 });
 
-test("Practise offers the training program and à la carte; with a teacher's program open, its title between them, chosen and kept", async () => {
+test("Practice offers the training program and à la carte; with a teacher's program open, its title between them, chosen and kept", async () => {
   const practise = () => screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
   await render(<PractiseGroup />);
   expect(practise()).toEqual(['Training program', 'À la carte']);

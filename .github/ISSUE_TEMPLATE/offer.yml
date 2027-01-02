@@ -39,7 +39,7 @@ body:
   - type: checkboxes
     id: licence
     attributes:
-      label: Licence
+      label: License
       options:
         - label: It is mine to give, or in the public domain (the tunes as well), and I dedicate it to the public domain under CC0 1.0.
           required: true

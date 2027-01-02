@@ -1,7 +1,7 @@
 # Notation packs
 
 A notation pack is one chromatic notation: its staff, its noteheads, their
-colours and its clef. The trainer comes with nine, and can open others.
+colors and its clef. The trainer comes with nine, and can open others.
 Everything in the trainer, the exercises, the songs and Touch, is drawn in the
 one you choose.
 
@@ -34,16 +34,16 @@ at 3, 5, 7 and 9, and *48* at 4 and 8, the staff of the notation called Clairnot
 | **Oval-3-3579** | ![Oval-3-3579](images/pack-oval-3-3579.png) | Larger heads on that staff. |
 | **Oval-3-48** | ![Oval-3-48](images/pack-oval-3-48.png) | The staff with the fewest lines. |
 | **Oval-4-48** | ![Oval-4-48](images/pack-oval-4-48.png) | The same with larger heads. |
-| **Kite 4-369** | ![Kite 4-369](images/pack-kite-4-369.png) | On the same staff as Oval-4-369. Three colours, solid and hollow by turns; the kites point up and down. |
+| **Kite 4-369** | ![Kite 4-369](images/pack-kite-4-369.png) | On the same staff as Oval-4-369. Three colors, solid and hollow by turns; the kites point up and down. |
 | **Heart-4-369** | ![Heart-4-369](images/pack-heart-4-369.png) | Hearts: solid, or with one half hollow. |
 | **Para-3-3579** | ![Para-3-3579](images/pack-para-3-3579.png) | Parallelograms, on the staff with more lines. |
 
-All but Kite 4-369 use four colours, which come round every four semitones,
+All but Kite 4-369 use four colors, which come round every four semitones,
 and three ways of filling a head, which come round every three. Together they
 give each of the twelve pitches a look of its own.
 
 If you do not know which to choose, stay with the first until you have
-practised a few series, or use the one your teacher uses. Your progress is
+practiced a few series, or use the one your teacher uses. Your progress is
 the same whichever you choose.
 
 ## Opening a notation from a file
@@ -85,14 +85,14 @@ The buttons under the field fill in the addresses of the trainer's own packs;
 
 The [Chromatic Notation Configurator](https://configurator.darndestdabbler.org/)
 is a free web page where you design a chromatic notation: you choose the
-staff's lines, the noteheads' shapes, colours and fills, the clef and the key
+staff's lines, the noteheads' shapes, colors and fills, the clef and the key
 signature, and see the notes drawn as you go. Its tutorial builds a notation
 step by step.
 
-To practise from your notation in the trainer:
+To practice from your notation in the trainer:
 
 1. In the Configurator, **Save** your design. That gives you a `.json` file,
-   which is the whole notation: its staff, noteheads, colours, clef and key
+   which is the whole notation: its staff, noteheads, colors, clef and key
    signature, and its name.
 2. In the trainer, [open that file](#opening-a-notation-from-a-file).
 
@@ -136,9 +136,9 @@ terminal, and for somewhere on the web to put the folder.
    | --- | --- |
    | `--name "My notation"` | The name the trainer shows. Left out, it is the one your design has in the Configurator. |
    | `--id my-notation` | A short name without spaces, which the files are named after. Left out, it is made from the name. |
-   | `--description "Ovals in three colours"` | What the notation looks like. |
+   | `--description "Ovals in three colors"` | What the notation looks like. |
    | `--author "Your name"` | Who designed it. |
-   | `--licence CC0-1.0` | The licence you share it under. |
+   | `--license CC0-1.0` | The license you share it under. The manifest keeps it in its field `licence`. |
    | `--homepage https://example.org/my-notation/` | Where it is on the web. |
 
 4. Put the folder on the web, where other pages may read its files.

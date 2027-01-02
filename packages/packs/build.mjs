@@ -25,55 +25,55 @@ export const NOTATIONS = [
     id: "oval-4-369",
     name: "Oval-4-369",
     description:
-      "Ovals 4.25 semitones tall and as wide (formerly 45deg-369), four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
+      "Ovals 4.25 semitones tall and as wide (formerly 45deg-369), four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
   },
   {
     id: "oval-3-369",
     name: "Oval-3-369",
     description:
-      "Tilted ovals 3.19 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
+      "Tilted ovals 3.19 semitones tall, four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
   },
   {
     id: "oval-2-3579",
     name: "Oval-2-3579",
     description:
-      "Tilted ovals 2.13 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, staff lines at 3, 5, 7 and 9 semitones.",
+      "Tilted ovals 2.13 semitones tall, four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, staff lines at 3, 5, 7 and 9 semitones.",
   },
   {
     id: "oval-3-3579",
     name: "Oval-3-3579",
     description:
-      "Ovals 3.19 semitones tall and as wide, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, staff lines at 3, 5, 7 and 9 semitones.",
+      "Ovals 3.19 semitones tall and as wide, four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, staff lines at 3, 5, 7 and 9 semitones.",
   },
   {
     id: "oval-3-48",
     name: "Oval-3-48",
     description:
-      "Tilted ovals 3.19 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, on Clairnote's staff with lines at 4 and 8 semitones.",
+      "Tilted ovals 3.19 semitones tall, four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, on Clairnote's staff with lines at 4 and 8 semitones.",
   },
   {
     id: "oval-4-48",
     name: "Oval-4-48",
     description:
-      "Ovals 4.25 semitones tall and as wide, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, on Clairnote's staff with lines at 4 and 8 semitones.",
+      "Ovals 4.25 semitones tall and as wide, four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), stems at the middle or the side of the head, on Clairnote's staff with lines at 4 and 8 semitones.",
   },
   {
     id: "kite-4-369",
     name: "Kite 4-369",
     description:
-      "Kite noteheads pointing up or down, 4 semitones tall, three colours repeating every 3 semitones (black, sky blue, rose), solid and hollow by turns, stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
+      "Kite noteheads pointing up or down, 4 semitones tall, three colors repeating every 3 semitones (black, sky blue, rose), solid and hollow by turns, stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
   },
   {
     id: "heart-4-369",
     name: "Heart-4-369",
     description:
-      "Hearts 4 semitones tall, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, left half hollow, right half hollow), stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
+      "Hearts 4 semitones tall, four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, left half hollow, right half hollow), stems at the middle or the side of the head, staff lines at ±3, 6 and 9 semitones.",
   },
   {
     id: "para-3-3579",
     name: "Para-3-3579",
     description:
-      "Parallelograms 3 semitones tall and as wide, four colours repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, staff lines at 3, 5, 7 and 9 semitones.",
+      "Parallelograms 3 semitones tall and as wide, four colors repeating every 4 semitones (black, sky blue, puce, violet) by three fills repeating every 3 (solid, split, backslash), each aligned to its pitch 2/3 of the way up, stems at the middle or the side of the head, staff lines at 3, 5, 7 and 9 semitones.",
   },
 ];
 

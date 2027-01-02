@@ -1337,7 +1337,7 @@ test("the gear opens the settings popup on General, its large tabs General, Seri
   expect(screen.getByTestId('popup-title').props.children).toBe('Settings');
   expect(tabs()).toEqual({ names: ['General', 'Series', 'Progress', 'About'], shown: 'General' });
   // General: Settings' screen, each group a row of option buttons, the one chosen shown.
-  for (const name of ['Piano', 'Mandolin', 'Touch', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colourblind-safe', 'Stem: Middle', 'Stem: Side', 'Notation pack']) {
+  for (const name of ['Piano', 'Mandolin', 'Touch', 'Speed 1x', 'Full bar', 'Two beats', 'Standard', 'Colorblind-safe', 'Stem: Middle', 'Stem: Side', 'Notation pack']) {
     expect(inPopup()).toContain(name);
   }
   expect(button('Piano').props.accessibilityState).toMatchObject({ selected: true });
@@ -1830,7 +1830,7 @@ test("a la carte the top line's dropdown reads its exercise, the chromatic seque
   expect(button(/^Exercise: /)).toBeTruthy();
 });
 
-test("a la carte the gear's Series tab has Practise, then the exercise's rows, each a group between rules; no Change button", async () => {
+test("a la carte the gear's Series tab has Practice, then the exercise's rows, each a group between rules; no Change button", async () => {
   await renderAlaCarte();
   expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Beamed eighths' })).toBeNull();
@@ -4851,7 +4851,7 @@ describe("a teacher's program on the Series tab", () => {
     expect(screen.queryByRole('button', { name: 'Octaves' })).toBeNull();
   });
 
-  test('a program opened from a file is shown, its title offered under Practise and chosen, its first series practised', async () => {
+  test('a program opened from a file is shown, its title offered under Practice and chosen, its first series practised', async () => {
     picks('octaves.abc', OCTAVES);
     await renderSeriesTab();
     await press('Open a file');

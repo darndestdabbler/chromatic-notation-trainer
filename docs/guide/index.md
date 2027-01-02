@@ -32,7 +32,7 @@ Three things to know before you start:
 
 - **Height is pitch.** Each step up is one semitone, the next key on a piano,
   black or white.
-- **Colour and fill help you name the note.** In Oval-4-369 the four colours
+- **Color and fill help you name the note.** In Oval-4-369 the four colors
   come round every four semitones, and the three ways of filling a head every
   three, so each of the twelve pitches has a look of its own. A head with
   white in it is *not* a longer note here.
@@ -63,11 +63,11 @@ Too fast? Tap **Speed** until it says 0.5x or 0.75x.
 
 | Page | What it covers |
 | --- | --- |
-| [Practising](practice.md) | The practice screen, *Listen* and *Your turn*, the lead-in, the Metronome, songs and *Got it*. |
+| [Practicing](practice.md) | The practice screen, *Listen* and *Your turn*, the lead-in, the Metronome, songs and *Got it*. |
 | [Settings](settings.md) | The settings popup, tab by tab. |
 | [Instruments and Touch](instruments.md) | The four instruments, and Touch, the one you play on the screen. |
 | [Notation packs](packs.md) | The nine notations, opening another, and making your own. |
-| [Privacy and licences](privacy.md) | What the trainer keeps, and whose sounds it plays. |
+| [Privacy and licenses](privacy.md) | What the trainer keeps, and whose sounds it plays. |
 | [Make your own notation and lessons](make-your-own.md) | For teachers and designers: the four tools, from a shape you draw to a lesson. |
 | [Using the four tools with an AI](ai.md) | The same with an AI doing the work: what to give it, an example and prompts. |
 | [Background](background.md) | For teachers and designers: kinds of notation, what has been tried elsewhere, and what is not known. |
@@ -90,9 +90,9 @@ or from a link, on the [Series tab](settings.md#a-teachers-program).
 The exercises, the songs and the programs hold no chords yet: each is a
 melody, one note at a time.
 
-You can also practise and teach from a **notation** of your own. The
+You can also practice and teach from a **notation** of your own. The
 [Chromatic Notation Configurator](https://configurator.darndestdabbler.org/)
 is a free web page for designing one: you choose the staff's lines, the
-noteheads and their colours, the clef and the key signature, and it draws the
+noteheads and their colors, the clef and the key signature, and it draws the
 notes as you go. The trainer
 [opens the file it saves](packs.md#making-a-notation-of-your-own).

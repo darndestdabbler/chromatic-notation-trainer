@@ -22,4 +22,4 @@
 ---
 
 - [ ] It is against `main`, and small enough to review in one reading.
-- [ ] I dedicate this contribution to the public domain under CC0 1.0, as [CONTRIBUTING.md](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/CONTRIBUTING.md#the-licence-cc0-10) says.
+- [ ] I dedicate this contribution to the public domain under CC0 1.0, as [CONTRIBUTING.md](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/CONTRIBUTING.md#the-license-cc0-10) says.

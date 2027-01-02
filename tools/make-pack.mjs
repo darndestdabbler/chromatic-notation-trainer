@@ -19,7 +19,7 @@ import { readText, typedPath } from "./read-text.mjs";
 
 const USAGE =
   "Usage: npm run make-pack -- <config.json> <export.ly> --out <folder>\n" +
-  "  [--id <id>] [--name <name>] [--description <text>] [--author <name>] [--licence <licence>] [--homepage <address>]";
+  "  [--id <id>] [--name <name>] [--description <text>] [--author <name>] [--license <license>] [--homepage <address>]";
 
 /** An id made from a name: "Été in 3 (draft)" is ete-in-3-draft. */
 const idFrom = (name) => name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -59,9 +59,10 @@ async function main(args) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { out: text, id: text, name: text, description: text, author: text, licence: text, homepage: text },
+    options: { out: text, id: text, name: text, description: text, author: text, license: text, licence: text, homepage: text },
   });
-  const { out, ...about } = values;
+  const { out, license, ...about } = values;
+  if (license !== undefined) about.licence = license;
   if (positionals.length !== 2 || !out) throw new Error(USAGE);
   const result = await makePack(...positionals, out, about);
   if (result.errors.length) {

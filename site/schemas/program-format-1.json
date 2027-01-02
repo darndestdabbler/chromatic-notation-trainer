@@ -38,7 +38,7 @@
     },
     {
       "symbol": "`M:`",
-      "meaning": "The metre: a fraction, or `C` for 4/4 and `C|` for 2/2.",
+      "meaning": "The meter: a fraction, or `C` for 4/4 and `C|` for 2/2.",
       "under": "`M:3/4`",
       "bar": "`C D E |]`"
     },
@@ -62,7 +62,7 @@
     },
     {
       "symbol": "`L:`",
-      "meaning": "The unit note: the length of a letter written alone. Left out, it is an eighth (a sixteenth in a metre shorter than 3/4).",
+      "meaning": "The unit note: the length of a letter written alone. Left out, it is an eighth (a sixteenth in a meter shorter than 3/4).",
       "under": "`L:1/8`",
       "bar": "`C2 D2 E2 F2 |]`"
     },
@@ -170,7 +170,7 @@
     },
     {
       "symbol": "`|`",
-      "meaning": "A bar line. Every bar fills its metre exactly.",
+      "meaning": "A bar line. Every bar fills its meter exactly.",
       "under": "",
       "bar": "`C D E F | G A B c |]`"
     },
@@ -264,7 +264,7 @@
       },
       "fieldInMusic": {
         "wrote": "A field inside the music: `[K:G]`, `M:3/4` after `K:`",
-        "instead": "A new series in the new key or metre.",
+        "instead": "A new series in the new key or meter.",
         "says": "a field is not supported inside the music yet: header fields go before K:"
       },
       "doubleAccidental": {
@@ -284,17 +284,17 @@
       },
       "pickup": {
         "wrote": "A first bar too short, a pickup bar among them",
-        "instead": "A bar that fills the metre; a pickup bar filled out with rests before it.",
+        "instead": "A bar that fills the meter; a pickup bar filled out with rests before it.",
         "says": "bar {bar} is too short for {metre}; a pickup bar is not supported yet"
       },
       "shortBar": {
         "wrote": "A later bar too short",
-        "instead": "A bar that fills the metre.",
+        "instead": "A bar that fills the meter.",
         "says": "bar {bar} is too short for {metre}"
       },
       "longBar": {
         "wrote": "A bar too long",
-        "instead": "A bar that fills the metre, and the rest in the next.",
+        "instead": "A bar that fills the meter, and the rest in the next.",
         "says": "bar {bar} is too long for {metre}"
       },
       "invisibleRest": {
@@ -333,14 +333,14 @@
         "says": "continues a line only at the line's end"
       },
       "noMetre": {
-        "wrote": "No `M:` (free metre)",
-        "instead": "A metre: `M:4/4`.",
-        "says": "comes before any M: field: give the metre, such as M:4/4, before the key"
+        "wrote": "No `M:` (free meter)",
+        "instead": "A meter: `M:4/4`.",
+        "says": "comes before any M: field: give the meter, such as M:4/4, before the key"
       },
       "metre": {
-        "wrote": "A metre that is not a fraction of the notes the trainer reads: `M:none`, `M:5/7`",
+        "wrote": "A meter that is not a fraction of the notes the trainer reads: `M:none`, `M:5/7`",
         "instead": "A fraction such as `M:3/4`, or `M:C` or `M:C|`.",
-        "says": "is not a metre this reader knows: write a fraction such as 3/4, or C or C|"
+        "says": "is not a meter this reader knows: write a fraction such as 3/4, or C or C|"
       },
       "unit": {
         "wrote": "A unit note that is not a fraction: `L:1`",

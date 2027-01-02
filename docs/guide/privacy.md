@@ -1,4 +1,4 @@
-# Privacy and licences
+# Privacy and licenses
 
 ## Privacy
 
@@ -39,7 +39,7 @@ The trainer's own website, with this guide, is hosted by GitHub Pages, which
 sees the address of a device that opens it, under
 [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-## Licences
+## Licenses
 
 The trainer and its nine notation packs are given to the public domain, under
 [CC0 1.0](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/main/LICENSE).
@@ -50,7 +50,7 @@ The source is on
 
 The piano, mandolin, recorder, ukulele and guitar are sampled from *MS
 Basic*, the soundfont that comes with MuseScore 4 (MuseScore General 0.2). It
-is shared under the MIT licence, whose notice and acknowledgements follow in
+is shared under the MIT license, whose notice and acknowledgments follow in
 full.
 
 ```text

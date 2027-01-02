@@ -79,7 +79,7 @@ test("makePack gives the check's errors for a config the trainer cannot draw", a
   assert.deepEqual(errors, [{ file: "bad-config.json", message: "staff: is missing" }]);
 });
 
-test("the command makes the pack and says how to load it, and exits 1 on a bad one", () => {
+test("the command makes the pack and says how to load it, takes --license and --licence alike, and exits 1 on a bad one", () => {
   const run = (...args) =>
     spawnSync(process.execPath, ["--import", "tsx", join("tools", "make-pack.mjs"), ...args], { cwd: root, encoding: "utf8", timeout: 60000 });
   const out = join(temporary, "command");
@@ -87,6 +87,14 @@ test("the command makes the pack and says how to load it, and exits 1 on a bad o
   assert.equal(good.status, 0, good.stderr);
   assert.match(good.stdout, /^Mine\n[^]*put the folder on a website/);
   assert.equal(JSON.parse(read(out, "manifest.json")).author, "A. Person");
+  const manifests = ["--license", "--licence"].map((option) => {
+    const folder = join(temporary, `command${option}`);
+    const made = run(CONFIG, EXPORT, "--out", folder, option, "CC0-1.0");
+    assert.equal(made.status, 0, made.stderr);
+    return read(folder, "manifest.json");
+  });
+  assert.equal(JSON.parse(manifests[0]).licence, "CC0-1.0");
+  assert.equal(manifests[0], manifests[1]);
   const bad = run(configWith((config) => delete config.staff), EXPORT, "--out", join(temporary, "command-bad"));
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /would not load it:\n.*staff: is missing/);

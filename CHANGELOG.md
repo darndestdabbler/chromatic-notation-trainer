@@ -82,7 +82,7 @@ The first release. It runs in a web browser at
 - **Touch**, thirty notes played on the screen, with *Strike*, *Pluck* and
   *Strum*, and a rhythm that can wait for the student.
 - **Nine notation packs**, each with its stems at the middle or the side of
-  the head, a colourblind-safe palette, and packs loaded from a web address.
+  the head, a colorblind-safe palette, and packs loaded from a web address.
 - **Teachers' programs**, written in ABC notation and opened from a file or a
   link, with six examples.
 - **A guide** for students and teachers, at

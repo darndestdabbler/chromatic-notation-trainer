@@ -22,11 +22,11 @@ const DOCS = fileURLToPath(new URL('../docs/', import.meta.url));
 /** The guide's pages, in the order each page lists them: the Markdown each is made from, and its name in the list. */
 export const PAGES = [
   { source: path.join(DOCS, 'guide/index.md'), name: 'Start here' },
-  { source: path.join(DOCS, 'guide/practice.md'), name: 'Practising' },
+  { source: path.join(DOCS, 'guide/practice.md'), name: 'Practicing' },
   { source: path.join(DOCS, 'guide/settings.md'), name: 'Settings' },
   { source: path.join(DOCS, 'guide/instruments.md'), name: 'Instruments and Touch' },
   { source: path.join(DOCS, 'guide/packs.md'), name: 'Notation packs' },
-  { source: path.join(DOCS, 'guide/privacy.md'), name: 'Privacy and licences' },
+  { source: path.join(DOCS, 'guide/privacy.md'), name: 'Privacy and licenses' },
   { source: path.join(DOCS, 'guide/make-your-own.md'), name: 'Make your own' },
   { source: path.join(DOCS, 'guide/ai.md'), name: 'With an AI' },
   { source: path.join(DOCS, 'guide/background.md'), name: 'Background' },

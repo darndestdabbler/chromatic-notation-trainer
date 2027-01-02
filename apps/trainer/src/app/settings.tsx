@@ -85,7 +85,7 @@ export function PractiseGroup() {
   const { open } = useProgram();
   const modes: [Mode, string][] = open ? [MODES[0], ['teacher', open.program.title], MODES[1]] : MODES;
   return (
-    <OptionGroup label="Practise">
+    <OptionGroup label="Practice">
       {modes.map(([value, label]) => (
         <Choice key={value} label={label} selected={mode === value} onPress={() => void settings.update({ mode: value })} />
       ))}
@@ -170,7 +170,7 @@ export function GeneralGroups({ onLeave, children }: { onLeave?: () => void; chi
       <OptionGroup label="Palette">
         <Choice label="Standard" selected={!s.colourblindSafe} onPress={() => void settings.update({ colourblindSafe: false })} />
         <Choice
-          label="Colourblind-safe"
+          label="Colorblind-safe"
           selected={s.colourblindSafe}
           onPress={() => void settings.update({ colourblindSafe: true })}
         />

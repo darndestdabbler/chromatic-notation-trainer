@@ -1087,3 +1087,10 @@
 - Orchestrator provider (excluded): anthropic
 - Verifier's read surface: agency: 10 read(s), 0 search(es), 1 listing(s); 1 read(s) of the transport's own handoff file, not counted
 - Raw round output: `.dabbler/runs/s153/`
+
+## Session 154 verification — VERIFIED after 2 round(s)
+
+- Verifier: mai-code-2 (microsoft) over copilot-cli
+- Orchestrator provider (excluded): anthropic
+- Verifier's read surface: agency: 11 read(s), 0 search(es), 0 listing(s); 1 read(s) of the transport's own handoff file, not counted
+- Raw round output: `.dabbler/runs/s154/`

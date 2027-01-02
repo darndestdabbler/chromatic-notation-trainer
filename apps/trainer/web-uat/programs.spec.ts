@@ -7,6 +7,7 @@ const OCTAVES = 'https://notationtrainer.darndestdabbler.org/programs/octaves.ab
 test("a teacher's program is opened from its link and practised", async ({ page }) => {
   await openSeriesOne(page);
   await openSettings(page, 'Series');
+  await expect(page.getByTestId('tab-series').getByText('Practice', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Open a link' }).click();
   await page.getByRole('textbox', { name: "The program's link" }).fill(OCTAVES);
   await page.getByRole('button', { name: 'Open', exact: true }).click();

@@ -35,11 +35,11 @@ export const directives: Construct[] = [
 export const constructs: Construct[] = [
   { symbol: "`X:`", meaning: "The series' number: `X:3`.", under: "", bar: "`C D E F |]`" },
   { symbol: "`T:`", meaning: "The series' name: `T:Steps up`.", under: "", bar: "`C D E F |]`" },
-  { symbol: "`M:`", meaning: "The metre: a fraction, or `C` for 4/4 and `C|` for 2/2.", under: "`M:3/4`", bar: "`C D E |]`" },
+  { symbol: "`M:`", meaning: "The meter: a fraction, or `C` for 4/4 and `C|` for 2/2.", under: "`M:3/4`", bar: "`C D E |]`" },
   { symbol: "`M:C`", meaning: "4/4, common time.", under: "`M:C`", bar: "`C D E F |]`" },
   { symbol: "`M:C|`", meaning: "2/2, cut time.", under: "`M:C|`", bar: "`C2 E2 |]`" },
   { symbol: "`M:6/8`", meaning: "Six eighths a bar.", under: "`M:6/8` `L:1/8`", bar: "`C D E F G A |]`" },
-  { symbol: "`L:`", meaning: "The unit note: the length of a letter written alone. Left out, it is an eighth (a sixteenth in a metre shorter than 3/4).", under: "`L:1/8`", bar: "`C2 D2 E2 F2 |]`" },
+  { symbol: "`L:`", meaning: "The unit note: the length of a letter written alone. Left out, it is an eighth (a sixteenth in a meter shorter than 3/4).", under: "`L:1/8`", bar: "`C2 D2 E2 F2 |]`" },
   { symbol: "`K:`", meaning: "The key: a major key by its tonic, `K:G`, `K:Bb`, `K:F#`. Its sharps or flats apply to every note written without an accidental.", under: "`K:G`", bar: "`G A B F |]`" },
   { symbol: "`K:` *m*", meaning: "A minor key: `K:Am`, `K:Em`, `K:Dm`.", under: "`K:Am`", bar: "`A, B, C D |]`" },
   { symbol: "`C` to `B`", meaning: "The octave from middle C up.", under: "", bar: "`C D E F |]`" },
@@ -57,7 +57,7 @@ export const constructs: Construct[] = [
   { symbol: "`7/4`", meaning: "A double-dotted note: one and three quarter units.", under: "", bar: "`C7/4 D// E2 |]`" },
   { symbol: "`z`", meaning: "A rest, its length written as a note's is.", under: "", bar: "`C z2 E |]`" },
   { symbol: "`-`", meaning: "A tie to the next note, of the same pitch: inside a bar, or across a bar line.", under: "", bar: "`C2- C D |]`" },
-  { symbol: "`|`", meaning: "A bar line. Every bar fills its metre exactly.", under: "", bar: "`C D E F | G A B c |]`" },
+  { symbol: "`|`", meaning: "A bar line. Every bar fills its meter exactly.", under: "", bar: "`C D E F | G A B c |]`" },
   { symbol: "`||`", meaning: "A double bar line.", under: "", bar: "`C D E F || G A B c |]`" },
   { symbol: "`|]`", meaning: "The final bar line.", under: "", bar: "`C4 |]`" },
   { symbol: "A space", meaning: "Only groups notes for the eye; it changes nothing the trainer plays.", under: "`L:1/8`", bar: "`CDEF GABc |]`" },
@@ -100,7 +100,7 @@ export const musicRefusals = {
   },
   fieldInMusic: {
     wrote: "A field inside the music: `[K:G]`, `M:3/4` after `K:`",
-    instead: "A new series in the new key or metre.",
+    instead: "A new series in the new key or meter.",
     says: "a field is not supported inside the music yet: header fields go before K:",
   },
   doubleAccidental: {
@@ -120,11 +120,11 @@ export const musicRefusals = {
   },
   pickup: {
     wrote: "A first bar too short, a pickup bar among them",
-    instead: "A bar that fills the metre; a pickup bar filled out with rests before it.",
+    instead: "A bar that fills the meter; a pickup bar filled out with rests before it.",
     says: "bar {bar} is too short for {metre}; a pickup bar is not supported yet",
   },
-  shortBar: { wrote: "A later bar too short", instead: "A bar that fills the metre.", says: "bar {bar} is too short for {metre}" },
-  longBar: { wrote: "A bar too long", instead: "A bar that fills the metre, and the rest in the next.", says: "bar {bar} is too long for {metre}" },
+  shortBar: { wrote: "A later bar too short", instead: "A bar that fills the meter.", says: "bar {bar} is too short for {metre}" },
+  longBar: { wrote: "A bar too long", instead: "A bar that fills the meter, and the rest in the next.", says: "bar {bar} is too long for {metre}" },
   invisibleRest: { wrote: "An invisible rest: `x`", instead: "A rest: `z`.", says: "invisible rests are not supported yet: write z" },
   wholeBarRest: {
     wrote: "A rest of whole bars: `Z`",
@@ -157,14 +157,14 @@ export const musicRefusals = {
     says: "continues a line only at the line's end",
   },
   noMetre: {
-    wrote: "No `M:` (free metre)",
-    instead: "A metre: `M:4/4`.",
-    says: "comes before any M: field: give the metre, such as M:4/4, before the key",
+    wrote: "No `M:` (free meter)",
+    instead: "A meter: `M:4/4`.",
+    says: "comes before any M: field: give the meter, such as M:4/4, before the key",
   },
   metre: {
-    wrote: "A metre that is not a fraction of the notes the trainer reads: `M:none`, `M:5/7`",
+    wrote: "A meter that is not a fraction of the notes the trainer reads: `M:none`, `M:5/7`",
     instead: "A fraction such as `M:3/4`, or `M:C` or `M:C|`.",
-    says: "is not a metre this reader knows: write a fraction such as 3/4, or C or C|",
+    says: "is not a meter this reader knows: write a fraction such as 3/4, or C or C|",
   },
   unit: {
     wrote: "A unit note that is not a fraction: `L:1`",

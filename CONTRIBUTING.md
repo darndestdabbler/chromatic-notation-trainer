@@ -5,7 +5,7 @@ and add its tests, how the maintainer would have the work done, and how a
 pull request from outside is taken.
 
 - [Where to ask, and where to report](#where-to-ask-and-where-to-report)
-- [The licence: CC0 1.0](#the-licence-cc0-10)
+- [The license: CC0 1.0](#the-license-cc0-10)
 - [Setting up](#setting-up)
 - [Running the tests](#running-the-tests)
 - [Adding a test](#adding-a-test)
@@ -25,7 +25,7 @@ pull request from outside is taken.
 
 Everyone taking part keeps the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## The licence: CC0 1.0
+## The license: CC0 1.0
 
 The trainer is dedicated to the public domain under
 [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
@@ -38,7 +38,7 @@ The trainer is dedicated to the public domain under
   repository's direction or another, with no permission asked and none
   needed. A fork does not have to come back here.
 
-The sound banks the app plays are under their own licences, and that is
+The sound banks the app plays are under their own licenses, and that is
 unaffected: see [*The sounds*](docs/guide/privacy.md#the-sounds) in the guide.
 
 ## Setting up

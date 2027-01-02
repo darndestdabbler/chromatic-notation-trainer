@@ -66,7 +66,7 @@ What is drawn on the hexagons.
 
 - **Heads on a staff**: the noteheads, on the lines of the staff they are
   written on, as in the picture above. A note is where you read it.
-- **Letters**: the notes' names, in the noteheads' colours.
+- **Letters**: the notes' names, in the noteheads' colors.
 - **Large heads**: the noteheads, without the staff.
 
 ![Touch with the face Letters: each hexagon has its note's name, F sharp to B](images/touch-letters.png)

@@ -8,6 +8,7 @@ test('the settings, the pack and the progress are still there after a reload', a
   await openSettings(page, 'General');
   await page.getByRole('button', { name: 'Mandolin' }).click();
   await page.getByRole('button', { name: 'Speed 1.5x' }).click();
+  await page.getByRole('button', { name: 'Colorblind-safe' }).click();
   await page.getByRole('button', { name: 'Notation pack' }).click();
   await page.getByRole('button', { name: 'Use Kite 4-369' }).click();
   await page.goBack();
@@ -19,6 +20,7 @@ test('the settings, the pack and the progress are still there after a reload', a
   await openSettings(page, 'Progress');
   await expect(page.getByTestId('tab-progress').getByText('✓')).toHaveCount(1);
   await page.getByRole('tab', { name: 'General' }).click();
+  await expect(page.getByRole('button', { name: 'Colorblind-safe' })).toHaveCSS('background-color', 'rgb(30, 136, 229)');
   await page.getByRole('button', { name: 'Notation pack' }).click();
   await expect(page.getByText('Current pack: Kite 4-369')).toBeVisible();
 });

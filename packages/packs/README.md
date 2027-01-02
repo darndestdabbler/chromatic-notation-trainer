@@ -6,7 +6,7 @@ Heart-4-369 and Para-3-3579. It builds them from a Configurator release,
 `v1.7.2` today. Each pack is a directory in `built/<id>/` with three
 files:
 
-- `manifest.json`: the pack's name, description, licence and homepage, the
+- `manifest.json`: the pack's name, description, license and homepage, the
   files beside it, and `built`, the Configurator release it was built from
   (`{"configurator": "1.7.2"}`);
 - `<id>-config.json`: the Configurator config;

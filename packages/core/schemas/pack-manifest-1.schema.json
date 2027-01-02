@@ -40,7 +40,7 @@
       "type": "string"
     },
     "licence": {
-      "description": "The licence the pack is given under, as an SPDX identifier such as CC0-1.0. May be empty.",
+      "description": "The license the pack is given under, as an SPDX identifier such as CC0-1.0. May be empty.",
       "type": "string"
     },
     "homepage": {

@@ -102,7 +102,7 @@ from a Configurator release, are on the trainer's site too, at
 
 The training program is a run of short series, each adding one thing to
 the one before: a longer note, another pitch, a new rhythm, then the whole
-scale, first in C major and then chromatically. Each series is practised a
+scale, first in C major and then chromatically. Each series is practiced a
 bar group at a time: the student hears the bars played first, each note
 lit in time and its fingering shown on the instrument's own picture, then
 plays them on their own instrument while the notes are lit again in
@@ -177,7 +177,7 @@ exits 1 on an error:
 - **`make-pack`** makes a notation pack of the two files the Configurator
   gives, its saved config and its LilyPond export, and checks it. The name is
   the config's own, or `--name`; `--id`, `--description`, `--author`,
-  `--licence` and `--homepage` fill in the rest of the manifest.
+  `--license` and `--homepage` fill in the rest of the manifest.
 - **`check-pack`** checks a pack in a folder or at a web address, and prints
   each error with its file and field, of the config the first. With none it
   prints the pack's name, staff lines, heads and stem places. A property the
@@ -274,4 +274,4 @@ root:
 and enter `http://localhost:8080/kite-4-369/` on the app's pack screen (on
 a phone, this machine's network address in place of `localhost`).
 
-Licence: CC0 1.0 (see [`LICENSE`](LICENSE)).
+License: CC0 1.0 (see [`LICENSE`](LICENSE)).

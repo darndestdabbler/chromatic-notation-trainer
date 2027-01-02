@@ -296,6 +296,10 @@ test('update changes the settings at once, tells subscribers and keeps them for 
   expect(restarted.get()).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, click: true, colourblindSafe: true });
 });
 
+test('the palette kept by an earlier version, under the key colourblindSafe, is still read', () => {
+  expect(readSettings('{"speed":0.5,"colourblindSafe":true}')).toEqual({ ...DEFAULT_SETTINGS, speed: 0.5, colourblindSafe: true });
+});
+
 test('the lead-in is a full bar by default; Two beats is kept across a restart, and an unknown value is read as a full bar', async () => {
   const { storage, items } = fakeStorage();
   const store = settingsStore(storage);

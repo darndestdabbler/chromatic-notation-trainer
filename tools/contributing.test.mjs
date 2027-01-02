@@ -61,7 +61,7 @@ test('CONTRIBUTING.md has its seven headings, in order, and lists them at the to
   const headings = tokens('CONTRIBUTING.md', 'heading').filter((h) => h.depth === 2).map((h) => h.text);
   assert.deepEqual(headings, [
     'Where to ask, and where to report',
-    'The licence: CC0 1.0',
+    'The license: CC0 1.0',
     'Setting up',
     'Running the tests',
     'Adding a test',

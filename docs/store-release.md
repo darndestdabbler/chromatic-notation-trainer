@@ -91,7 +91,7 @@ the student's progress is not copied to a Google account either.
 | Age rating | both | No to every question on violence, gambling, user content and the rest. |
 | Target age | Google Play | 13 and over. A younger group brings in Play's Families rules; it can be added later. |
 | Foreground service | Google Play | Not asked: the app declares none. |
-| Content rights | App Store | The sounds are used under the MIT licence, whose notice is on the [privacy and licences page](guide/privacy.md#licences). |
+| Content rights | App Store | The sounds are used under the MIT license, whose notice is on the [privacy and licenses page](guide/privacy.md#licenses). |
 
 ## The pictures
 
@@ -222,7 +222,7 @@ The trainer has not yet run on an iPhone: this build is its first try there.
 - **Google Play**: fill in the store listing, the pictures and the forms above.
   A personal account made after 13 November 2023 must also run a *closed* test,
   with at least 12 testers for 14 days in a row, before it may ask for
-  production. The internal test does not count towards it.
+  production. The internal test does not count toward it.
 - **App Store**: fill in the text, the pictures and the forms above, choose the
   TestFlight build and send it for review.
 

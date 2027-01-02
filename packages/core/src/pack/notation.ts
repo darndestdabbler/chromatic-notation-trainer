@@ -385,7 +385,7 @@ function lineStyle(value: unknown): LineStyle {
   const above0 = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0;
   return {
     thickness: check("thickness", above0, "must be a number above 0"),
-    color: check("color", (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v), "must be a #RRGGBB colour"),
+    color: check("color", (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v), "must be a #RRGGBB color"),
     length: check("length", above0, "must be a number above 0"),
     join: check("join", (v) => typeof v === "boolean", "must be true or false"),
   };
@@ -465,7 +465,7 @@ export function loadNotation(config: unknown): Notation {
   const version = string(c.version, "version");
   if (version !== "1.0") throw new NotationError("version", `is not supported: "${version}"`);
   if (c.palette !== undefined) {
-    throw new NotationError("palette", "is not supported: notehead colours belong on noteheadRules");
+    throw new NotationError("palette", "is not supported: notehead colors belong on noteheadRules");
   }
   if (c.pitchAxis !== undefined) {
     const enabled = object(c.pitchAxis, "pitchAxis").enabled;

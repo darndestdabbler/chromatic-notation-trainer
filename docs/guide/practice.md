@@ -1,4 +1,4 @@
-# Practising
+# Practicing
 
 Everything happens on one screen. You hear a bar, you play it, and you go on
 when you are ready. Nothing you play is recorded or marked: you are the judge.
@@ -18,7 +18,7 @@ From the top:
 | **Piano ▾** | Your [instrument](instruments.md). Tap it to choose another. |
 | The check mark | *Got it*: marks this series, or this song, as learned. |
 | The metronome | Turns the Metronome on and off. It is crossed out while it is off. |
-| The staff | The bar you are practising. Tap a note to hear it. |
+| The staff | The bar you are practicing. Tap a note to hear it. |
 | The picture under it | Your instrument, with the fingering of the note. |
 | **∞** | *Passes*: how many times the bar is heard and played before it stops. |
 | **Back**, **Play**, **Next** | The bar before, start, the bar after. Hold *Back* to go to the first bar of the series. |
@@ -53,7 +53,7 @@ Then *Listen* comes round again, and so on, until you do something about it:
   stop it), 1, 2, 5 or 10.
 
 To hear a single note again, tap it. The screen says *Manual Touch: tap any
-note to hear it, or Play*, and **Play** goes back to practising.
+note to hear it, or Play*, and **Play** goes back to practicing.
 
 ## The lead-in and the Metronome
 
@@ -91,7 +91,7 @@ Four songs wait among the series: *Frère Jacques* after series 3, *Mary Had a
 Little Lamb* after series 7, *Yankee Doodle* after series 15 and *Ode to Joy*
 after series 17.
 
-![Frère Jacques playing: the notes run leftwards under a yellow band that stays in place](images/song.png)
+![Frère Jacques playing: the notes run leftward under a yellow band that stays in place](images/song.png)
 
 A song is played whole, *Listen* and then *Your turn*. The music runs past
 and the yellow band stays where it is, so keep your eyes a little to its
