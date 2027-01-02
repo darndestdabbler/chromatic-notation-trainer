@@ -5533,6 +5533,67 @@ settings in the app and the guide's first pages.
 
 ---
 
+### Session 155: The nine notations' colors, on the Background page (from the operator's consultation)
+
+The operator, 2027-01-02, on the guide's *Background* page: it says the
+trainer's nine all use color and so do not meet the Music Notation
+Project's criterion, and does not say that the colors came from palettes
+made for color-blind readers, or that they tell the reader something more.
+No release: the push publishes the site.
+
+What was checked on 2027-01-02, so the session need not do it again:
+
+- **Where the colors come from.** [NCEAS's list of palettes](https://www.nceas.ucsb.edu/sites/default/files/2022-06/Colorblind%20Safe%20Color%20Schemes.pdf),
+  page 2, shows Okabe and Ito's, with black, sky blue `#56b4e9` (ours is
+  `#50b4e9`) and puce `#cc79a7` (ours exactly), and the IBM Design
+  Library's, whose violet swatch is ours, `#725def`, as near as the picture
+  can be measured. The RGB numbers printed under the IBM row are Paul Tol's
+  by mistake: measure the swatch, do not read them.
+- **Whether they stay apart.** Complete protan, deutan and tritan vision
+  simulated (Machado and others, 2009) on the packs' colors: the closest
+  pair under each is 14 (sky blue and puce), 16 (sky blue and puce) and 23
+  (sky blue and violet) in CIEDE2000. No real reader was asked.
+- **What they tell.** The page's own *Pitch pattern* entry: four colors
+  that come round every four semitones in eight of the nine, and three
+  every three in Kite 4-369.
+
+1. Register.
+2. **The passage.** In `docs/guide/background.md`, under *The family the
+   trainer's notations belong to*, the paragraph that begins *The criteria
+   also ask that a notation can be written in one color* becomes these two,
+   wrapped as the page is:
+
+   > The criteria also ask that a notation can be written in one color,
+   > which the Project calls essential, partly for readers who are
+   > color-blind. The trainer's nine all use color, so as the trainer draws
+   > them they do not meet this one as it is written. Their colors do have
+   > those readers in mind. They come from two
+   > [palettes made to be safe for color-blind readers](https://www.nceas.ucsb.edu/sites/default/files/2022-06/Colorblind%20Safe%20Color%20Schemes.pdf):
+   > black, sky blue and puce from Okabe and Ito's, and violet from the IBM
+   > Design Library's. In simulations of the three main kinds of color
+   > blindness, every pair of them stays apart, the closest being sky blue
+   > and puce.
+   >
+   > The colors also tell the reader something more. In eight of the nine,
+   > notes of the same color are four semitones apart, or a multiple of
+   > four, so a major third keeps its color. In Kite 4-369 it is three
+   > semitones, a minor third.
+
+3. Read the built page, and see that the paragraph after it, *There is an
+   argument for a looser reading of it*, still follows on.
+
+Non-goals: no change to the notations' colors, to the *Colorblind-safe*
+palette or to the rest of the page; no claim that the colors were tested
+with color-blind readers.
+
+Tests: none new. `tools/build-guide.test.mjs` builds the page, follows the
+guide's own links and holds its spelling American.
+
+**After it:** the push publishes the site, and the operator reads the
+passage at `https://notationtrainer.darndestdabbler.org/guide/background.html`.
+
+---
+
 ## Later slices (not yet numbered)
 
 Each slice is broken into numbered sessions by the plan session that ends
